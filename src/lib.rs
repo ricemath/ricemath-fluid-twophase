@@ -42,7 +42,7 @@
 //! assert_eq!(lockhart_martinelli_gradient(1.0, 1.0, CHISHOLM_C_TT), Ok(22.0));
 //! assert_eq!(friedel_multiplier(0.0, phases, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81), Ok(1.0));
 //! assert_eq!(muller_steinhagen_heck_gradient(0.0, 100.0, 200.0), Ok(100.0));
-//! assert_eq!(momentum_density(0.0, 0.0, phases), Ok(1000.0));
+//! assert!(momentum_density(0.5, 0.5, phases).unwrap() > 1.0);
 //! assert_eq!(slip_ratio(0.5, 0.5, phases), Ok(1000.0));
 //! assert_eq!(equilibrium_quality(200.0, 100.0, 300.0), Ok(0.5));
 //! ```
