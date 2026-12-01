@@ -28,7 +28,7 @@ mod common;
 
 // Destructure each fixture signature so argument access is checked without indexing.
 macro_rules! replay {
-    ($function:ident, $a:ident, [$($arg:pat),*], $($value:expr),+) => {
+    ($function:ident; $a:ident [$($arg:pat),*] => ($($value:expr),+)) => {
         (stringify!($function), common::replay::<T, _>(stringify!($function), |$a| {
             let [$($arg),*] = *$a else {
                 return Err(Error::InvalidInput {
@@ -43,228 +43,72 @@ macro_rules! replay {
 
 fn basic_reports<T: Float>() -> [(&'static str, common::Report); 5] {
     [
-        replay!(
-            homogeneous_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            homogeneous_density,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            mcadams_viscosity,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            lockhart_martinelli_xtt,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            slip_void_fraction,
-            a,
-            [a0, _, _, _, _, a5],
-            a0,
-            common::phases(a, 1)?,
-            a5
-        ),
+        replay! { homogeneous_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { homogeneous_density; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { mcadams_viscosity; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { lockhart_martinelli_xtt; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { slip_void_fraction; a [a0, _, _, _, _, a5] => (a0, common::phases(a, 1)?, a5) },
     ]
 }
 
 fn void_slip_reports<T: Float>() -> [(&'static str, common::Report); 5] {
     [
-        replay!(
-            zivi_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            chisholm_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            smith_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            armand_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            lockhart_martinelli_void_fraction,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
+        replay! { zivi_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { chisholm_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { smith_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { armand_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { lockhart_martinelli_void_fraction; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
     ]
 }
 
 fn void_drift_reports<T: Float>() -> [(&'static str, common::Report); 2] {
     [
-        replay!(
-            drift_flux_void_fraction,
-            a,
-            [a0, _, _, _, _, a5, a6, a7],
-            a0,
-            common::phases(a, 1)?,
-            a5,
-            a6,
-            a7
-        ),
-        replay!(
-            rouhani_axelsson_void_fraction,
-            a,
-            [a0, _, _, _, _, a5, a6, a7],
-            a0,
-            common::phases(a, 1)?,
-            a5,
-            a6,
-            a7
-        ),
+        replay! { drift_flux_void_fraction; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
+        replay! { rouhani_axelsson_void_fraction; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
     ]
 }
 
 fn chisholm_reports<T: Float>() -> [(&'static str, common::Report); 4] {
     [
-        replay!(martinelli_parameter, a, [a0, a1], a0, a1),
-        replay!(chisholm_liquid_multiplier, a, [a0, a1], a0, a1),
-        replay!(chisholm_gas_multiplier, a, [a0, a1], a0, a1),
-        replay!(lockhart_martinelli_gradient, a, [a0, a1, a2], a0, a1, a2),
+        replay! { martinelli_parameter; a [a0, a1] => (a0, a1) },
+        replay! { chisholm_liquid_multiplier; a [a0, a1] => (a0, a1) },
+        replay! { chisholm_gas_multiplier; a [a0, a1] => (a0, a1) },
+        replay! { lockhart_martinelli_gradient; a [a0, a1, a2] => (a0, a1, a2) },
     ]
 }
 
 fn friedel_reports<T: Float>() -> [(&'static str, common::Report); 3] {
     [
-        replay!(
-            friedel_multiplier,
-            a,
-            [a0, _, _, _, _, a5, a6, a7, a8, a9, a10],
-            a0,
-            common::phases(a, 1)?,
-            a5,
-            a6,
-            a7,
-            a8,
-            a9,
-            a10
-        ),
-        replay!(two_phase_froude_number, a, [a0, a1, a2, a3], a0, a1, a2, a3),
-        replay!(two_phase_weber_number, a, [a0, a1, a2, a3], a0, a1, a2, a3),
+        replay! { friedel_multiplier; a [a0, _, _, _, _, a5, a6, a7, a8, a9, a10] => (a0, common::phases(a, 1)?, a5, a6, a7, a8, a9, a10) },
+        replay! { two_phase_froude_number; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+        replay! { two_phase_weber_number; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
     ]
 }
 
 fn gradient_reports<T: Float>() -> [(&'static str, common::Report); 2] {
     [
-        replay!(friction_gradient, a, [a0, a1, a2, a3], a0, a1, a2, a3),
-        replay!(muller_steinhagen_heck_gradient, a, [a0, a1, a2], a0, a1, a2),
+        replay! { friction_gradient; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+        replay! { muller_steinhagen_heck_gradient; a [a0, a1, a2] => (a0, a1, a2) },
     ]
 }
 
 fn separated_reports<T: Float>() -> [(&'static str, common::Report); 5] {
     [
-        replay!(
-            void_weighted_density,
-            a,
-            [a0, _, _, _, _],
-            a0,
-            common::phases(a, 1)?
-        ),
-        replay!(
-            momentum_density,
-            a,
-            [a0, a1, _, _, _, _],
-            a0,
-            a1,
-            common::phases(a, 2)?
-        ),
-        replay!(
-            hydrostatic_gradient,
-            a,
-            [a0, _, _, _, _, a5, a6],
-            a0,
-            common::phases(a, 1)?,
-            a5,
-            a6
-        ),
-        replay!(
-            gas_velocity,
-            a,
-            [a0, a1, _, _, _, _, a6],
-            a0,
-            a1,
-            common::phases(a, 2)?,
-            a6
-        ),
-        replay!(
-            liquid_velocity,
-            a,
-            [a0, a1, _, _, _, _, a6],
-            a0,
-            a1,
-            common::phases(a, 2)?,
-            a6
-        ),
+        replay! { void_weighted_density; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay! { momentum_density; a [a0, a1, _, _, _, _] => (a0, a1, common::phases(a, 2)?) },
+        replay! { hydrostatic_gradient; a [a0, _, _, _, _, a5, a6] => (a0, common::phases(a, 1)?, a5, a6) },
+        replay! { gas_velocity; a [a0, a1, _, _, _, _, a6] => (a0, a1, common::phases(a, 2)?, a6) },
+        replay! { liquid_velocity; a [a0, a1, _, _, _, _, a6] => (a0, a1, common::phases(a, 2)?, a6) },
     ]
 }
 
 fn flow_reports<T: Float>() -> [(&'static str, common::Report); 5] {
     [
-        replay!(
-            superficial_gas_velocity,
-            a,
-            [a0, _, _, _, _, a5],
-            a0,
-            common::phases(a, 1)?,
-            a5
-        ),
-        replay!(
-            superficial_liquid_velocity,
-            a,
-            [a0, _, _, _, _, a5],
-            a0,
-            common::phases(a, 1)?,
-            a5
-        ),
-        replay!(equilibrium_quality, a, [a0, a1, a2], a0, a1, a2),
-        replay!(
-            slip_quality,
-            a,
-            [a0, _, _, _, _, a5],
-            a0,
-            common::phases(a, 1)?,
-            a5
-        ),
-        replay!(
-            slip_ratio,
-            a,
-            [a0, a1, _, _, _, _],
-            a0,
-            a1,
-            common::phases(a, 2)?
-        ),
+        replay! { superficial_gas_velocity; a [a0, _, _, _, _, a5] => (a0, common::phases(a, 1)?, a5) },
+        replay! { superficial_liquid_velocity; a [a0, _, _, _, _, a5] => (a0, common::phases(a, 1)?, a5) },
+        replay! { equilibrium_quality; a [a0, a1, a2] => (a0, a1, a2) },
+        replay! { slip_quality; a [a0, _, _, _, _, a5] => (a0, common::phases(a, 1)?, a5) },
+        replay! { slip_ratio; a [a0, a1, _, _, _, _] => (a0, a1, common::phases(a, 2)?) },
     ]
 }
 
