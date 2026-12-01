@@ -148,11 +148,11 @@ fn two_phase_frictional_pressure_gradient_block_1() -> Result<(), ricemath_fluid
     println!("Lockhart-Martinelli {dp:.2} Pa/m");
 
     // Friedel and Muller-Steinhagen-Heck: the whole flow as one phase.
-    let dp_lo = friction_gradient(f_l, mass_flux, diameter, rho_l)?;
-    let dp_go = friction_gradient(f_g, mass_flux, diameter, rho_g)?;
+    let liquid_only = friction_gradient(f_l, mass_flux, diameter, rho_l)?;
+    let gas_only = friction_gradient(f_g, mass_flux, diameter, rho_g)?;
     let phi = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_l, f_g, g)?;
-    println!("Friedel {:.2} Pa/m", phi * dp_lo);
-    let dp = muller_steinhagen_heck_gradient(x, dp_lo, dp_go)?;
+    println!("Friedel {:.2} Pa/m", phi * liquid_only);
+    let dp = muller_steinhagen_heck_gradient(x, liquid_only, gas_only)?;
     println!("Muller-Steinhagen-Heck {dp:.2} Pa/m");
 
     match friction_gradient(f_l, mass_flux, 0.0, rho_l) {
@@ -228,6 +228,32 @@ fn quality_and_slip_ratio_block_1() -> Result<(), ricemath_fluid_twophase::Error
         Err(error) => return Err(error),
     }
     Ok::<(), Error>(())
+}
+
+// Given each guide page, when checked, then its one Rust block is the body of a test above.
+#[test]
+fn guide_rust_blocks_match_executable_tests() {
+    let pages = [
+        include_str!("../docs/guide/void-fraction-and-mixture-properties.md"),
+        include_str!("../docs/guide/two-phase-frictional-pressure-gradient.md"),
+        include_str!("../docs/guide/separated-flow-density-and-phase-velocities.md"),
+        include_str!("../docs/guide/quality-and-slip-ratio.md"),
+    ];
+    let tests = include_str!("doc_examples.rs");
+    let unindented = tests
+        .lines()
+        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for page in pages {
+        let mut count = 0;
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default().trim_end();
+            assert!(unindented.contains(body), "Rust block must match its test");
+            count += 1;
+        }
+        assert_eq!(count, 1, "each guide page has one Rust block");
+    }
 }
 
 fn metadata_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {

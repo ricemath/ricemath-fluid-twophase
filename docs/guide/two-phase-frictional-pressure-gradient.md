@@ -21,11 +21,11 @@ let dp = lockhart_martinelli_gradient(dp_l, dp_g, CHISHOLM_C_TT)?;
 println!("Lockhart-Martinelli {dp:.2} Pa/m");
 
 // Friedel and Muller-Steinhagen-Heck: the whole flow as one phase.
-let dp_lo = friction_gradient(f_l, mass_flux, diameter, rho_l)?;
-let dp_go = friction_gradient(f_g, mass_flux, diameter, rho_g)?;
+let liquid_only = friction_gradient(f_l, mass_flux, diameter, rho_l)?;
+let gas_only = friction_gradient(f_g, mass_flux, diameter, rho_g)?;
 let phi = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_l, f_g, g)?;
-println!("Friedel {:.2} Pa/m", phi * dp_lo);
-let dp = muller_steinhagen_heck_gradient(x, dp_lo, dp_go)?;
+println!("Friedel {:.2} Pa/m", phi * liquid_only);
+let dp = muller_steinhagen_heck_gradient(x, liquid_only, gas_only)?;
 println!("Muller-Steinhagen-Heck {dp:.2} Pa/m");
 
 match friction_gradient(f_l, mass_flux, 0.0, rho_l) {
@@ -56,7 +56,7 @@ Worst error in [the validation report](../validation-report.json), f64 / f32, in
 `friction_gradient` 0.66 / 0.43; Lockhart-Martinelli gradient 0.92 / 0.81; `martinelli_parameter` 0.88 / 0.93; liquid multiplier 0.74 / 0.96; gas multiplier 1.0 / 0.89; Friedel multiplier 1.8 / 4.7; Froude 0.95 / 0.82; Weber 0.95 / 0.89; Muller-Steinhagen-Heck 0.91 / 1.0.
 ## Avoid pitfalls
 - `dp_liquid` is the liquid flowing alone at `G (1 - x)`; `dp_liquid_only` is the whole flow as liquid at `G`. Do not swap them.
-- `friction_gradient` takes a Darcy factor, which is 4 times the Fanning factor. Friedel uses only the ratio of its two factors, so both must follow one convention.
+- `friction_gradient` takes a Darcy factor, not a Fanning factor. Friedel uses only the ratio of its two factors, so both must follow one convention.
 - Pick C by liquid then gas regime: `CHISHOLM_C_TT` 20, `CHISHOLM_C_VT` 12, `CHISHOLM_C_TV` 10, `CHISHOLM_C_VV` 5 (T turbulent, V viscous).
 - In `f32`, a liquid multiplier at `X = 1e-30`, or Froude and Weber numbers at `G = 1e20`, return `NoValue`.
 - No published range is checked; results outside it are extrapolated. Friedel's coefficients are the commonly quoted ones; `fluids` 1.3.1 differs by about 0.3 % ([spec](../../spec/friedel.yaml)).
