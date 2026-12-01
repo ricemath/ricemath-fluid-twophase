@@ -42,8 +42,8 @@ def mask_non_code(source: str) -> str:
     return "".join(parts)
 
 
-def preceding_docs(source: str, code: str, start: int) -> list[str]:
-    """Read the attached /// block, skipping whitespace, comments and attributes."""
+def preceding_docs(source: str, code: str, start: int) -> set[str]:
+    """Find headings outside code fences in the attached /// block."""
     original = source[:start].splitlines()
     masked = code[:start].splitlines()
     docs = []
@@ -58,14 +58,9 @@ def preceding_docs(source: str, code: str, start: int) -> list[str]:
         text = original_line.strip()
         if text.startswith("///") and not text.startswith("////"):
             docs.append(text[3:].strip())
-    return list(reversed(docs))
-
-
-def headings(docs: list[str]) -> set[str]:
-    """Return level-one Markdown headings outside fenced code examples."""
     found = set()
     fence = ""
-    for line in docs:
+    for line in reversed(docs):
         marker = re.match(r"(`{3,}|~{3,})", line)
         if marker:
             run = marker.group()
@@ -97,7 +92,7 @@ def check_file(path: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
             if depth == 0:
                 break
         required = (*REQUIRED, "Errors") if RESULT.search(signature[close + 1:]) else REQUIRED
-        present = headings(preceding_docs(source, code, match.start()))
+        present = preceding_docs(source, code, match.start())
         missing = [f"# {section}" for section in required if section not in present]
         if missing:
             line = code.count("\n", 0, match.start()) + 1
