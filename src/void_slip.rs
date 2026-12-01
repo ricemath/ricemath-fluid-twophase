@@ -34,25 +34,36 @@ pub const SMITH_K: f64 = 0.4;
 
 /// The void fraction by Zivi's slip ratio `S = (rho_liquid / rho_gas).cbrt()`.
 ///
-/// `x` is finite and in `[0, 1]`. `S` is passed to [`slip_void_fraction`]. The cube root is
-/// [`Float::cbrt`].
+/// # Usage
+///
+/// Use Zivi for a slip ratio determined by the density ratio alone; use
+/// [`chisholm_void_fraction`] for a slip ratio that also depends on quality.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// Use one consistent set of units; the returned gas area fraction is dimensionless.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
+/// if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// // rho_liquid / rho_gas = 8, so S = 2. At x = 0.5:
-/// // alpha = 4 / (4 + 2 * 0.5 * 1) = 0.8.
-/// let p = Phases::new(8.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::zivi_void_fraction(0.5, p),
-///     Ok(0.8)
-/// );
+/// use ricemath_fluid_twophase::{Phases, zivi_void_fraction};
+/// let phases = Phases::new(8.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// // Density ratio 8 gives slip 2 at this quality.
+/// assert_eq!(zivi_void_fraction(0.5, phases), Ok(0.8));
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_void_fraction`]: quality-dependent slip.
+/// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - [`homogeneous_void_fraction`]: assume equal phase velocities.
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -63,24 +74,36 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 
 /// The void fraction by Chisholm's slip ratio `S = (1 + x (rho_liquid / rho_gas - 1)).sqrt()`.
 ///
-/// `x` is finite and in `[0, 1]`. `S` is passed to [`slip_void_fraction`].
+/// # Usage
+///
+/// Use Chisholm for slip that depends on quality and the density ratio; use
+/// [`zivi_void_fraction`] for slip determined by the density ratio alone.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// Use one consistent set of units; the returned gas area fraction is dimensionless.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
+/// if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// // rho_liquid / rho_gas = 7 and x = 0.5: S = sqrt(1 + 0.5 * 6) = 2.
-/// // alpha = 3.5 / (3.5 + 2 * 0.5 * 1) = 3.5 / 4.5.
-/// let p = Phases::new(7.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::chisholm_void_fraction(0.5, p),
-///     Ok(3.5 / 4.5)
-/// );
+/// use ricemath_fluid_twophase::{Phases, chisholm_void_fraction};
+/// let phases = Phases::new(7.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// // At x = 0.5 the slip is sqrt(1 + 0.5 * 6) = 2.
+/// assert_eq!(chisholm_void_fraction(0.5, phases), Ok(3.5 / 4.5));
 /// ```
+///
+/// # See also
+///
+/// - [`zivi_void_fraction`]: density-only slip.
+/// - [`smith_void_fraction`]: slip with liquid entrainment.
+/// - [`slip_void_fraction`]: supply a known slip ratio.
 pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -92,28 +115,36 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// The void fraction by Smith's slip ratio with [`SMITH_K`]:
 /// `q = K (1 - x)`, `S = K + (1 - K) ((x r + q) / (x + q)).sqrt()`, `r = rho_liquid / rho_gas`.
 ///
-/// `x` is finite and in `[0, 1]`. `S` is passed to [`slip_void_fraction`]. Multiplying the
-/// numerator and the denominator by `x` (the form above) gives `S = 1` and a void fraction
-/// of 0 at `x = 0`. The published form divides by `x` and is `NaN` there.
+/// # Usage
+///
+/// Use Smith for slip with liquid entrainment fixed by [`SMITH_K`]; use
+/// [`slip_void_fraction`] for a known slip ratio. The stable form accepts `x = 0`.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// Use one consistent set of units; the returned gas area fraction is dimensionless.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
+/// if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::smith_void_fraction(0.0, p),
-///     Ok(0.0)
-/// );
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::smith_void_fraction(1.0, p),
-///     Ok(1.0)
-/// );
+/// use ricemath_fluid_twophase::{Phases, smith_void_fraction};
+/// let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// assert_eq!(smith_void_fraction(0.0, phases), Ok(0.0));
+/// assert_eq!(smith_void_fraction(1.0, phases), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_void_fraction`]: quality-dependent slip without Smith's entrainment term.
+/// - [`zivi_void_fraction`]: density-only slip.
+/// - [`slip_void_fraction`]: supply a known slip ratio.
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -127,26 +158,34 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 
 /// The void fraction by Armand's factor: `0.833` times the homogeneous void fraction.
 ///
-/// `x` is finite and in `[0, 1]`. At `x = 0` the result is 0; at `x = 1` it is `0.833`.
+/// # Usage
+///
+/// Use Armand for a fixed correction to [`homogeneous_void_fraction`]; use that
+/// function for equal phase velocities. At `x = 1` Armand returns `0.833`, not 1.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// Use one consistent set of units; the returned gas area fraction is dimensionless.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::armand_void_fraction(0.0, p),
-///     Ok(0.0)
-/// );
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::armand_void_fraction(1.0, p),
-///     Ok(0.833)
-/// );
+/// use ricemath_fluid_twophase::{Phases, armand_void_fraction};
+/// let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// assert_eq!(armand_void_fraction(0.0, phases), Ok(0.0));
+/// assert_eq!(armand_void_fraction(1.0, phases), Ok(0.833));
 /// ```
+///
+/// # See also
+///
+/// - [`homogeneous_void_fraction`]: the unscaled equal-velocity model.
+/// - [`zivi_void_fraction`]: density-dependent slip instead of a fixed factor.
+/// - [`smith_void_fraction`]: quality-dependent slip with liquid entrainment.
 pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let alpha = homogeneous_void_fraction(x, phases)?;
@@ -157,29 +196,36 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// `alpha = 1 / (1 + 0.28 t.powf(0.71))`, with
 /// `t = ((1 - x) / x).powf(0.9) (rho_gas / rho_liquid).sqrt() (mu_liquid / mu_gas).powf(0.1)`.
 ///
-/// `x` is finite and in `[0, 1]`. `t` uses the same operation order as
-/// [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt). At `x = 0`, `t` is infinite and
-/// `alpha` is 0. That function is not called: it has no finite value there. At `x = 1`, `t`
-/// is 0 and `alpha` is 1.
+/// # Usage
+///
+/// Use this for void fraction from turbulent-turbulent `Xtt`; use
+/// [`crate::lockhart_martinelli_xtt`] for the parameter itself, which fails at `x = 0`.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// Use one consistent set of units; the returned gas area fraction is dimensionless.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// Unlike [`crate::lockhart_martinelli_xtt`], this function does not return
+/// [`Error::NoValue`] at `x = 0`: an infinite `t` gives a void fraction of 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::lockhart_martinelli_void_fraction(0.0, p),
-///     Ok(0.0)
-/// );
-/// assert_eq!(
-///     ricemath_fluid_twophase::void_slip::lockhart_martinelli_void_fraction(1.0, p),
-///     Ok(1.0)
-/// );
+/// use ricemath_fluid_twophase::{Phases, lockhart_martinelli_void_fraction};
+/// let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// assert_eq!(lockhart_martinelli_void_fraction(0.0, phases), Ok(0.0));
+/// assert_eq!(lockhart_martinelli_void_fraction(1.0, phases), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): the parameter itself.
+/// - [`zivi_void_fraction`]: density-only slip, without a viscosity dependence.
+/// - [`homogeneous_void_fraction`]: assume equal phase velocities.
 pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
