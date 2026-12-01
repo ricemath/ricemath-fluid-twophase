@@ -18,20 +18,7 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
 // Given a README Rust block, when checked, then its complete body is in its own test above.
 #[test]
 fn readme_rust_blocks_match_executable_tests() {
-    let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let unindented = tests
-        .lines()
-        .map(|line| line.strip_prefix("    ").unwrap_or(line))
-        .collect::<Vec<_>>()
-        .join("\n");
-    let mut count = 0;
-    for block in readme.split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap_or_default().trim_end();
-        assert!(unindented.contains(body), "Rust block must match its test");
-        count += 1;
-    }
-    assert_eq!(count, 1, "README has one quick start Rust block");
+    assert_one_tested_block(include_str!("../README.md"));
 }
 
 // Given root function re-exports, when indexed, then every function has a README row.
@@ -179,19 +166,15 @@ fn separated_flow_density_and_phase_velocities_block_1()
     let alpha = zivi_void_fraction(x, phases)?; // Gas volume fraction.
 
     println!("alpha {alpha:.4}");
-    println!(
-        "density {:.3} kg/m^3",
-        void_weighted_density(alpha, phases)?
-    );
+    let density = void_weighted_density(alpha, phases)?;
+    println!("density {density:.3} kg/m^3");
     let momentum = momentum_density(x, alpha, phases)?;
     println!("momentum density {momentum:.3} kg/m^3");
     let dp = hydrostatic_gradient(alpha, phases, 9.80665, 1.0)?; // Vertical, upward.
     println!("hydrostatic {dp:.1} Pa/m");
     println!("u_g {:.3} m/s", gas_velocity(x, alpha, phases, mass_flux)?);
-    println!(
-        "u_l {:.3} m/s",
-        liquid_velocity(x, alpha, phases, mass_flux)?
-    );
+    let u_l = liquid_velocity(x, alpha, phases, mass_flux)?;
+    println!("u_l {u_l:.3} m/s");
     let j_g = superficial_gas_velocity(x, phases, mass_flux)?;
     let j_l = superficial_liquid_velocity(x, phases, mass_flux)?;
     println!("j_g {j_g:.3} m/s, j_l {j_l:.3} m/s");
@@ -233,27 +216,29 @@ fn quality_and_slip_ratio_block_1() -> Result<(), ricemath_fluid_twophase::Error
 // Given each guide page, when checked, then its one Rust block is the body of a test above.
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
-    let pages = [
+    for page in [
         include_str!("../docs/guide/void-fraction-and-mixture-properties.md"),
         include_str!("../docs/guide/two-phase-frictional-pressure-gradient.md"),
         include_str!("../docs/guide/separated-flow-density-and-phase-velocities.md"),
         include_str!("../docs/guide/quality-and-slip-ratio.md"),
-    ];
-    let tests = include_str!("doc_examples.rs");
-    let unindented = tests
+    ] {
+        assert_one_tested_block(page);
+    }
+}
+
+fn assert_one_tested_block(page: &str) {
+    let unindented = include_str!("doc_examples.rs")
         .lines()
         .map(|line| line.strip_prefix("    ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n");
-    for page in pages {
-        let mut count = 0;
-        for block in page.split("```rust\n").skip(1) {
-            let body = block.split("```").next().unwrap_or_default().trim_end();
-            assert!(unindented.contains(body), "Rust block must match its test");
-            count += 1;
-        }
-        assert_eq!(count, 1, "each guide page has one Rust block");
+    let mut count = 0;
+    for block in page.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default().trim_end();
+        assert!(unindented.contains(body), "Rust block must match its test");
+        count += 1;
     }
+    assert_eq!(count, 1, "the page has one Rust block");
 }
 
 fn metadata_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
