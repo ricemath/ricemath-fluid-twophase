@@ -22,26 +22,37 @@ use crate::float::Float;
 
 /// The single-phase frictional pressure gradient `f G^2 / (2 D rho)`.
 ///
-/// `darcy_f` is the Darcy friction factor, `mass_flux` the mass flux, `diameter` the pipe
-/// diameter and `density` the density of the phase. Computed as
-/// `darcy_f * mass_flux * (mass_flux / density) / (2 * diameter)`.
+/// # Usage
 ///
-/// `darcy_f`, `diameter` and `density` are finite and greater than 0. `mass_flux` is finite
-/// and at least 0.
+/// Use for one phase, or to supply the liquid-only and gas-only gradients to
+/// [`muller_steinhagen_heck_gradient`]. All inputs must be finite: Darcy factor
+/// `darcy_f > 0`, `mass_flux >= 0` (kg/(m² s)), `diameter > 0` (m), and
+/// `density > 0` (kg/m³) give a gradient in Pa/m. Use one consistent unit set.
+/// Use the Darcy factor, not the Fanning factor; mass flux is not mass flow rate.
+/// Zero mass flux gives zero gradient.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"darcy_f"`, `"mass_flux"`, `"diameter"` or `"density"`, for the
-/// first input that is outside its domain. [`Error::NoValue`] when the result is not a finite
-/// value of the type.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `darcy_f`, `mass_flux`, `diameter`, then `density` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 2 * 4 * (4 / 2) / (2 * 2) = 4, exact in binary floating point.
-/// let y = ricemath_fluid_twophase::gradient::friction_gradient(2.0_f64, 4.0, 2.0, 2.0);
-/// assert_eq!(y, Ok(4.0));
+/// use ricemath_fluid_twophase::{friction_gradient, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let gradient = friction_gradient(0.02_f64, 1000.0, 0.02, 1000.0)?;
+///     assert_eq!(gradient, 500.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`muller_steinhagen_heck_gradient`]: combines whole-flow single-phase gradients.
+/// - [`crate::lockhart_martinelli_gradient`]: combines actual phase gradients.
 pub fn friction_gradient<T: Float>(
     darcy_f: T,
     mass_flux: T,
@@ -57,29 +68,38 @@ pub fn friction_gradient<T: Float>(
 
 /// The two-phase frictional pressure gradient of Muller-Steinhagen and Heck.
 ///
-/// With `a` the liquid-only gradient `dp_liquid_only`, `b` the gas-only gradient
-/// `dp_gas_only` and `x` the quality:
-/// `(a + 2 (b - a) x) (1 - x)^(1/3) + b x^3`.
+/// # Usage
 ///
-/// Computed as `(a + 2 * (b - a) * x) * (1 - x).cbrt() + b * (x * x * x)`, where `cbrt` is
-/// [`Float::cbrt`]. `x` is finite and in `[0, 1]`. Both gradients are finite and at least 0.
-/// At `x = 0` the result is `dp_liquid_only`; at `x = 1` it is `dp_gas_only`.
+/// Use to estimate two-phase friction from liquid-only and gas-only gradients;
+/// use [`friction_gradient`] to calculate these at the whole mass flux.
+/// All inputs must be finite: mass quality `x` in `[0, 1]`, and
+/// `dp_liquid_only`, `dp_gas_only >= 0` (Pa/m in SI). Use matching gradient units.
+/// Do not supply gradients at the individual phase mass fluxes.
+/// At `x = 0` the result is liquid-only; at `x = 1` it is gas-only.
+/// No published correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"`, `"dp_liquid_only"` or `"dp_gas_only"`, for the first input
-/// that is outside its domain. [`Error::NoValue`] when the result is not a finite value of
-/// the type.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, `dp_liquid_only`, then `dp_gas_only` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // At quality 0 the gradient is the liquid-only gradient, exactly.
-/// let y = ricemath_fluid_twophase::gradient::muller_steinhagen_heck_gradient(
-///     0.0_f64, 100.0, 2000.0,
-/// );
-/// assert_eq!(y, Ok(100.0));
+/// use ricemath_fluid_twophase::{muller_steinhagen_heck_gradient, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let gradient = muller_steinhagen_heck_gradient(0.0_f64, 100.0, 2000.0)?;
+///     assert_eq!(gradient, 100.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`friction_gradient`]: computes each whole-flow single-phase gradient.
+/// - [`crate::lockhart_martinelli_gradient`]: uses Chisholm's coefficient and phase gradients.
 pub fn muller_steinhagen_heck_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,
