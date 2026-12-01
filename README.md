@@ -26,9 +26,9 @@ ricemath-fluid-twophase = { path = "../ricemath-fluid-twophase" }
 This quick start uses illustrative phase properties; supply properties for your fluid and conditions.
 
 ```rust
-use ricemath_fluid_twophase::{
-    Error, Phases, homogeneous_density, homogeneous_void_fraction,
-};
+use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
+
+// Supply phase properties in one consistent unit system.
 let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
 let x = 0.01; // Gas mass fraction; phase densities in kg/m^3, viscosities in Pa s.
 let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, unitless.
