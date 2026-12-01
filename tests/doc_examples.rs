@@ -291,7 +291,7 @@ fn guide_rust_blocks_match_executable_tests() {
 }
 
 // Given README and the guide pages, when their links are followed, then each names a repository
-// path, and the guide index links every other guide page.
+// file, and the guide index links every other guide page.
 #[test]
 fn readme_and_guide_links_resolve() -> std::io::Result<()> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -313,7 +313,11 @@ fn readme_and_guide_links_resolve() -> std::io::Result<()> {
             let target = link.split([')', '#']).next().unwrap_or_default();
             if !target.is_empty() && !target.starts_with("https://") {
                 let path = page.parent().unwrap_or(root).join(target);
-                assert!(path.exists(), "broken link in {}: {target}", page.display());
+                assert!(
+                    path.is_file(),
+                    "broken link in {}: {target}",
+                    page.display()
+                );
             }
         }
     }

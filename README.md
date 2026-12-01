@@ -94,7 +94,7 @@ The first suffix character describes liquid flow, the second gas flow: T means t
 `Error` is non-exhaustive and implements `Display` and `core::error::Error`.
 `InvalidInput { name, reason }` identifies a non-finite input or a violated domain rule.
 `NoValue { reason }` indicates a quantity without a finite result, such as Xtt at x = 0 or overflow.
-Checks precede endpoint handling and follow argument order; details are in [spec/](spec/).
+Checks precede endpoint handling and follow argument order; details are in the spec files, such as [spec/basic.yaml](spec/basic.yaml).
 
 - `Phases::new` requires positive finite densities and viscosities, `rho_gas < rho_liquid`, and `mu_gas <= mu_liquid`.
 - Quality and void fraction inputs accept [0, 1], except `slip_ratio` requires both in (0, 1), and `momentum_density`, `gas_velocity`, and `liquid_velocity` require alpha in (0, 1).
