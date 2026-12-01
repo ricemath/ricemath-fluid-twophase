@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: separated
+module: separated
+status: planned
+row: SEPARATED-FLOW
+functions: [void_weighted_density, momentum_density, hydrostatic_gradient, gas_velocity, liquid_velocity]
+signatures: |
+  pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn hydrostatic_gradient<T: Float>(alpha: T, phases: Phases<T>, g: T, sin_angle: T) -> Result<T, Error>
+  pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  pub fn liquid_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+summary: "the void-weighted density, the momentum density, the hydrostatic gradient and the true phase velocities of the separated-flow model"
+fixture: values.tsv void_weighted_density
+formula: "rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 / ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) / (rho_l (1 - alpha))"
+range_note: "alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0, 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules"
+citations:
+  - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow model)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: rho_l - alpha (rho_l - rho_g), the momentum density over one denominator, the superficial velocities over the area fractions, at 120 digits."
+    test: tests/separated.rs
+  - route: X
+    what: "numpy float64 of the textbook forms (fluids has no function with these inputs); the x column"
+    test: tests/separated.rs
+  - route: P
+    what: "the density falls with alpha, the gas velocity rises with x (the mono column); u_g / u_l is the slip ratio of the flow module; the momentum density at the homogeneous void fraction is the homogeneous density; f32 agrees with f64"
+    test: tests/separated.rs
+types: [f32, f64]

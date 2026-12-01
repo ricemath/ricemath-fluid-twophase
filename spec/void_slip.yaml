@@ -1,0 +1,46 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: void_slip
+module: void_slip
+status: planned
+row: VOID-SLIP-CORRELATIONS
+functions: [zivi_void_fraction, chisholm_void_fraction, smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction]
+signatures: |
+  pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+summary: "the void fraction by the slip ratios of Zivi, Chisholm and Smith, by Armand's factor and by the Lockhart-Martinelli parameter"
+fixture: values.tsv zivi_void_fraction
+formula: "slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g)) (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4 (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)"
+range_note: "x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked (the published ranges were not read)"
+citations:
+  - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes (paper, 1946 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: the slip form as 1 / (1 + S (1 - x) / x rho_g / rho_l) at 120 digits with each power as exp(p log b); Smith in the form multiplied by x."
+    test: tests/void_slip.rs
+  - route: X
+    what: "fluids Zivi, Chisholm_voidage, Smith, Armand for 0 < x < 1; numpy float64 of the Lockhart-Martinelli form; the x column"
+    test: tests/void_slip.rs
+  - route: P
+    what: "each void fraction rises with x (the mono column) and is in [0, 1]; each is at most the homogeneous void fraction (Armand: 0.833 times it); alpha is 0 at x = 0 and 1 at x = 1; f32 agrees with f64"
+    test: tests/void_slip.rs
+types: [f32, f64]

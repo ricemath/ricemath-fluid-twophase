@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gradient
+module: gradient
+status: planned
+row: FRICTION-GRADIENT-MSH
+functions: [friction_gradient, muller_steinhagen_heck_gradient]
+signatures: |
+  pub fn friction_gradient<T: Float>(darcy_f: T, mass_flux: T, diameter: T, density: T) -> Result<T, Error>
+  pub fn muller_steinhagen_heck_gradient<T: Float>(x: T, dp_liquid_only: T, dp_gas_only: T) -> Result<T, Error>
+summary: "the single-phase frictional gradient f G^2 / (2 D rho) and the two-phase gradient of Muller-Steinhagen and Heck"
+fixture: values.tsv friction_gradient
+formula: "dp/dz = f G^2 / (2 D rho); MSH: (A + 2 (B - A) x) (1 - x)^(1/3) + B x^3 with A = dp_liquid_only, B = dp_gas_only"
+range_note: "darcy_f, diameter, density finite > 0, mass_flux finite >= 0; x finite in [0, 1], dp_liquid_only and dp_gas_only finite >= 0; NoValue above the largest value of the type"
+citations:
+  - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase flow in pipes (paper, 1986 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: rho v^2 / 2 f / D with v = G / rho; A (1 - 2 x) c + B (2 x c + x^3) with c = exp(log(1 - x) / 3), at 120 digits."
+    test: tests/gradient.rs
+  - route: X
+    what: "fluids Muller_Steinhagen_Heck (smooth pipe, 0.02 m, A and B from fluids.friction_factor) for 20 rows; numpy float64 of the textbook forms for the others; the x column"
+    test: tests/gradient.rs
+  - route: P
+    what: "the MSH gradient is A at x = 0 and B at x = 1; the friction gradient rises with the mass flux (the mono column); f32 agrees with f64"
+    test: tests/gradient.rs
+types: [f32, f64]

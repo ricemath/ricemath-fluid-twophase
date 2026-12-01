@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: chisholm
+module: chisholm
+status: planned
+row: LOCKHART-MARTINELLI-CHISHOLM
+functions: [martinelli_parameter, chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient]
+signatures: |
+  pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error>
+  pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error>
+summary: "the Martinelli parameter, Chisholm's two-phase multipliers of the liquid and the gas, and the Lockhart-Martinelli frictional gradient"
+fixture: values.tsv martinelli_parameter
+formula: "X = sqrt(dp_l / dp_g); phi_l^2 = 1 + C / X + 1 / X^2; phi_g^2 = 1 + C X + X^2; dp = phi_l^2 dp_l = dp_l + C sqrt(dp_l dp_g) + dp_g; C = 20, 12, 10, 5 (tt, vt, tv, vv)"
+range_note: "dp_liquid finite >= 0, dp_gas finite > 0 (martinelli_parameter) or >= 0 (gradient); martinelli finite > 0 (liquid) or >= 0 (gas); c finite >= 0; NoValue above the largest value of the type"
+citations:
+  - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow (paper, 1967 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: (X^2 + C X + 1) / X^2, X^2 phi_l^2 and dp_l + C sqrt(dp_l dp_g) + dp_g at 120 digits."
+    test: tests/chisholm.rs
+  - route: X
+    what: "numpy float64 of the textbook forms (fluids has no function with these inputs); the x column"
+    test: tests/chisholm.rs
+  - route: P
+    what: "phi_l^2 falls and phi_g^2 rises with X, the gradient rises with dp_l (the mono column); phi_g^2 = X^2 phi_l^2; the gradient is dp_l phi_l^2 and dp_g phi_g^2; f32 agrees with f64"
+    test: tests/chisholm.rs
+types: [f32, f64]

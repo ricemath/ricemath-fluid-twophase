@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: void_drift
+module: void_drift
+status: planned
+row: VOID-DRIFT-FLUX
+functions: [drift_flux_void_fraction, rouhani_axelsson_void_fraction]
+signatures: |
+  pub fn drift_flux_void_fraction<T: Float>(x: T, phases: Phases<T>, mass_flux: T, c0: T, drift_velocity: T) -> Result<T, Error>
+  pub fn rouhani_axelsson_void_fraction<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, g: T) -> Result<T, Error>
+summary: "the void fraction by the drift-flux model (C0, drift velocity) and by the correlation of Rouhani and Axelsson"
+fixture: values.tsv drift_flux_void_fraction
+formula: "alpha = (x / rho_g) / (C0 (x / rho_g + (1 - x) / rho_l) + v_gj / G); Rouhani-Axelsson: C0 = 1 + 0.12 (1 - x), v_gj = 1.18 (1 - x) (g sigma (rho_l - rho_g))^0.25 / rho_l^0.5"
+range_note: "x finite in [0, 1]; mass_flux, sigma, g finite > 0; c0 finite >= 1; drift_velocity finite >= 0 (else InvalidInput with the name); Phases rules"
+citations:
+  - source: "Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow systems (paper, 1965 as commonly cited; the drift-flux model)"
+    locator: "missing"
+    read: none
+  - source: "Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the subcooled and quality boiling regions (paper, 1970 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat Atlas, 1993 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: the superficial velocities j_g / (C0 j + v_gj) at 120 digits, v_gj in exp/log form."
+    test: tests/void_drift.rs
+  - route: X
+    what: "fluids Steiner (the Rouhani-Axelsson form of Steiner, with the mass flow of a 0.05 m pipe); numpy float64 of the drift-flux form; the x column"
+    test: tests/void_drift.rs
+  - route: P
+    what: "alpha rises with x (the mono column); C0 = 1 and v_gj = 0 give the homogeneous void fraction; a larger v_gj gives a smaller alpha; f32 agrees with f64"
+    test: tests/void_drift.rs
+types: [f32, f64]
