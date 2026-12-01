@@ -5,3 +5,4 @@ Read the root exports, all specs, provenance, and validation report; found 31 fr
 - 2026-12-01T15:27:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2e2aa778a2904ea49f4a8bb8ae19d12b.md, tests/doc_examples.rs.
 The README block parity test failed against the original README as intended. Wrote the replacement README, shorter package description, and discovery metadata; next run focused tests and lint.
 Focused documentation tests pass. The first gate stopped at rustfmt's import layout; aligned the README and test bodies with its layout while retaining ten example lines. Next: metadata bounds and full gate.
+Metadata bounds passed the local TOML check. Added Rust assertions for metadata limits; Cargo does not supply keyword/category environment variables, so the test now reads those declarations from the manifest. Rerunning focused tests and the gate.
