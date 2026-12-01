@@ -55,22 +55,42 @@ use crate::phases::Phases;
 /// `x` must be finite in `[0, 1]`; all scalar arguments after `phases` must be
 /// finite and positive. Phase properties are checked by [`Phases::new`].
 ///
+/// # Usage
+///
+/// Use it to scale the liquid-only gradient (whole flow as liquid):
+/// `dp = phi_lo^2 * dp_liquid_only`. For phase-alone gradients use `lockhart_martinelli_gradient`.
+/// Inputs: `x` in `[0, 1]`; all others finite and `> 0`, in one unit set: `sigma` (N/m),
+/// `mass_flux` (kg/(m^2 s)), `diameter` (m), `g` (m/s^2); friction factors have no unit.
+/// No correlation range is checked. A result too large for `f32` gives `NoValue`.
+/// Common mistakes: one Darcy and one Fanning factor, or `sigma` in mN/m.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input in argument order.
-/// [`Error::NoValue`] means the computed result is not finite in `T`.
+/// [`Error::InvalidInput`] `"x"` when it is not finite or is outside `[0, 1]`;
+/// [`Error::InvalidInput`] `"sigma"`, `"mass_flux"`, `"diameter"`, `"f_liquid_only"`,
+/// `"f_gas_only"` or `"g"` when it is not finite or is not greater than 0 (the first
+/// invalid input in argument order is named);
+/// [`Error::NoValue`] when the computed result is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::friedel::friedel_multiplier;
+/// use ricemath_fluid_twophase::friedel_multiplier;
 /// let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
 /// let result = friedel_multiplier(
 ///     0.0, phases, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665,
 /// ).unwrap();
 /// assert_eq!(result, 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`muller_steinhagen_heck_gradient`](crate::muller_steinhagen_heck_gradient): another method with whole-flow gradients.
+/// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): uses phase-alone gradients.
+/// - [`two_phase_froude_number`]: the Froude number it uses.
+/// - [`two_phase_weber_number`]: the Weber number it uses.
+/// - [`friction_gradient`](crate::friction_gradient): a single-phase gradient from a Darcy factor.
 pub fn friedel_multiplier<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -113,17 +133,34 @@ pub fn friedel_multiplier<T: Float>(
 /// must be finite and positive. Computed as `v * v / (g * diameter)`,
 /// where `v = mass_flux / density`.
 ///
+/// # Usage
+///
+/// Use it for the Froude number of a homogeneous mixture.
+/// For the Weber number use `two_phase_weber_number`.
+/// Inputs: `mass_flux >= 0` (kg/(m^2 s)); `density` (kg/m^3, usually from
+/// `homogeneous_density`), `diameter` (m) and `g` (m/s^2) `> 0`; all finite.
+/// In `f32`, a very large `mass_flux` (for example `1e20`) gives `NoValue`; use `f64`.
+/// Common mistakes: a velocity instead of the mass flux, or the liquid density.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input in argument order.
-/// [`Error::NoValue`] means the computed result is not finite in `T`.
+/// [`Error::InvalidInput`] `"mass_flux"` when it is not finite or is negative;
+/// [`Error::InvalidInput`] `"density"`, `"diameter"` or `"g"` when it is not finite or is
+/// not greater than 0;
+/// [`Error::NoValue`] when the computed result is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::friedel::two_phase_froude_number;
+/// use ricemath_fluid_twophase::two_phase_froude_number;
 /// assert_eq!(two_phase_froude_number(4.0_f64, 2.0, 1.0, 2.0), Ok(2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`two_phase_weber_number`]: the Weber number of the mixture.
+/// - [`friedel_multiplier`]: uses this number.
+/// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 pub fn two_phase_froude_number<T: Float>(
     mass_flux: T,
     density: T,
@@ -143,17 +180,34 @@ pub fn two_phase_froude_number<T: Float>(
 /// must be finite and positive. Computed as
 /// `mass_flux * (mass_flux / density) * diameter / sigma`.
 ///
+/// # Usage
+///
+/// Use it for the Weber number of a homogeneous mixture.
+/// For the Froude number use `two_phase_froude_number`.
+/// Inputs: `mass_flux >= 0` (kg/(m^2 s)); `density` (kg/m^3, usually from
+/// `homogeneous_density`), `diameter` (m) and `sigma` (N/m) `> 0`; all finite.
+/// In `f32`, a very large `mass_flux` (for example `1e20`) gives `NoValue`; use `f64`.
+/// Common mistakes: a velocity instead of the mass flux, or the liquid density.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input in argument order.
-/// [`Error::NoValue`] means the computed result is not finite in `T`.
+/// [`Error::InvalidInput`] `"mass_flux"` when it is not finite or is negative;
+/// [`Error::InvalidInput`] `"density"`, `"diameter"` or `"sigma"` when it is not finite or is
+/// not greater than 0;
+/// [`Error::NoValue`] when the computed result is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::friedel::two_phase_weber_number;
+/// use ricemath_fluid_twophase::two_phase_weber_number;
 /// assert_eq!(two_phase_weber_number(4.0_f64, 2.0, 1.0, 2.0), Ok(4.0));
 /// ```
+///
+/// # See also
+///
+/// - [`two_phase_froude_number`]: the Froude number of the mixture.
+/// - [`friedel_multiplier`]: uses this number.
+/// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 pub fn two_phase_weber_number<T: Float>(
     mass_flux: T,
     density: T,

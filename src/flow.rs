@@ -55,19 +55,33 @@ use crate::phases::Phases;
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
 /// Properties in `phases` are already checked.
 ///
+/// # Usage
+///
+/// Use it for the gas velocity as if the gas filled the whole pipe section.
+/// For the actual gas velocity (needs a void fraction) use `gas_velocity`.
+/// Inputs: `x` (mass fraction) in `[0, 1]`; `mass_flux >= 0` (total, for example
+/// kg/(m^2 s)); densities in `phases` in matching units (kg/m^3 gives m/s).
+/// Common mistakes: mass flow rate (kg/s) instead of mass flux, or `x` in percent.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid input, or [`Error::NoValue`]
-/// if the result is not finite.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`;
+/// [`Error::InvalidInput`] `"mass_flux"` when it is not finite or is negative;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::{flow::superficial_gas_velocity, Phases};
+/// use ricemath_fluid_twophase::{superficial_gas_velocity, Phases};
 /// let p = Phases::new(1000.0_f64, 2.0, 1e-3, 1e-5)?;
 /// assert_eq!(superficial_gas_velocity(0.5, p, 100.0)?, 25.0);
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`superficial_liquid_velocity`]: the same quantity of the other phase.
+/// - [`gas_velocity`](crate::gas_velocity): the actual velocity in the phase area.
 pub fn superficial_gas_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -83,19 +97,33 @@ pub fn superficial_gas_velocity<T: Float>(
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
 /// Properties in `phases` are already checked.
 ///
+/// # Usage
+///
+/// Use it for the liquid velocity as if the liquid filled the whole pipe section.
+/// For the actual liquid velocity (needs a void fraction) use `liquid_velocity`.
+/// Inputs: `x` (mass fraction) in `[0, 1]`; `mass_flux >= 0` (total, for example
+/// kg/(m^2 s)); densities in `phases` in matching units (kg/m^3 gives m/s).
+/// Common mistakes: mass flow rate (kg/s) instead of mass flux, or `x` in percent.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid input, or [`Error::NoValue`]
-/// if the result is not finite.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`;
+/// [`Error::InvalidInput`] `"mass_flux"` when it is not finite or is negative;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::{flow::superficial_liquid_velocity, Phases};
+/// use ricemath_fluid_twophase::{superficial_liquid_velocity, Phases};
 /// let p = Phases::new(1000.0_f64, 2.0, 1e-3, 1e-5)?;
 /// assert_eq!(superficial_liquid_velocity(0.5, p, 1000.0)?, 0.5);
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`superficial_gas_velocity`]: the same quantity of the other phase.
+/// - [`liquid_velocity`](crate::liquid_velocity): the actual velocity in the phase area.
 pub fn superficial_liquid_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -111,19 +139,35 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// All enthalpies must be finite, with `h_gas > h_liquid`. The result is not clamped:
 /// subcooled liquid gives a negative quality and superheated gas a quality above one.
 ///
+/// # Usage
+///
+/// Use it for the thermodynamic quality from enthalpies. For the quality from a
+/// void fraction use `slip_quality`.
+/// Inputs: finite specific enthalpies in one unit (for example J/kg), `h_gas > h_liquid`
+/// (saturated values). Outside saturation the result is below 0 or above 1 (no clamp).
+/// Common mistakes: to mix J/kg and kJ/kg, or to pass a result outside `[0, 1]` to a
+/// function that needs `x` in that range.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first non-finite enthalpy, then for
-/// `h_gas <= h_liquid` (name `"h_gas"`), or [`Error::NoValue`] for a non-finite result.
+/// [`Error::InvalidInput`] `"enthalpy"`, `"h_liquid"` or `"h_gas"` when it is not finite;
+/// [`Error::InvalidInput`] `"h_gas"` when `h_gas <= h_liquid`;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::flow::equilibrium_quality;
+/// use ricemath_fluid_twophase::equilibrium_quality;
 /// assert_eq!(equilibrium_quality(3.0_f64, 2.0, 4.0)?, 0.5);
 /// assert_eq!(equilibrium_quality(1.0_f64, 2.0, 4.0)?, -0.5);
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`slip_quality`]: flow quality from a void fraction.
+/// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): void fraction from a quality in `[0, 1]`.
+/// - [`superficial_gas_velocity`]: takes a quality in `[0, 1]`.
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
     check_finite("enthalpy", enthalpy)?;
     check_finite("h_liquid", h_liquid)?;
@@ -143,19 +187,34 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// Void fraction `alpha` must be finite in `[0, 1]`, and `slip` finite and positive.
 /// Properties in `phases` are already checked.
 ///
+/// # Usage
+///
+/// Use it for the quality from a void fraction and a known slip ratio. For the slip
+/// ratio from `x` and `alpha` use `slip_ratio`; from enthalpies, `equilibrium_quality`.
+/// Inputs: `alpha` (area fraction) in `[0, 1]`; `slip` (gas over liquid velocity) `> 0`;
+/// both without unit; densities in `phases` in one unit.
+/// Common mistakes: to give the quality as `alpha`, or `slip` as liquid over gas.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid input, or [`Error::NoValue`]
-/// if the result is not finite.
+/// [`Error::InvalidInput`] `"alpha"` when it is not finite or is outside `[0, 1]`;
+/// [`Error::InvalidInput`] `"slip"` when it is not finite or is not greater than 0;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::{flow::slip_quality, Phases};
+/// use ricemath_fluid_twophase::{slip_quality, Phases};
 /// let p = Phases::new(4.0_f64, 2.0, 1e-3, 1e-5)?;
 /// assert_eq!(slip_quality(0.5, p, 2.0)?, 0.5);
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`slip_void_fraction`](crate::slip_void_fraction): the inverse: `alpha` from `x`.
+/// - [`slip_ratio`]: `S` from `x` and `alpha`.
+/// - [`equilibrium_quality`]: quality from enthalpies.
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     check_positive("slip", slip)?;
@@ -168,19 +227,35 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// Quality `x` and void fraction `alpha` must both be finite and strictly between zero
 /// and one. Properties in `phases` are already checked.
 ///
+/// # Usage
+///
+/// Use it for the slip ratio from a quality and a known void fraction. For `alpha`
+/// from a known slip ratio use `slip_void_fraction`.
+/// Inputs: `x` and `alpha` strictly between 0 and 1, no unit; densities in `phases` in
+/// one unit.
+/// Common mistakes: to swap `x` and `alpha`, or to pass the end values 0 or 1.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid fraction, or [`Error::NoValue`]
-/// if the result is not finite.
+/// [`Error::InvalidInput`] `"x"` or `"alpha"` when it is not finite or is not strictly between
+/// 0 and 1;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::{flow::slip_ratio, Phases};
+/// use ricemath_fluid_twophase::{slip_ratio, Phases};
 /// let p = Phases::new(4.0_f64, 2.0, 1e-3, 1e-5)?;
 /// assert_eq!(slip_ratio(0.5, 0.5, p)?, 2.0);
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`slip_void_fraction`](crate::slip_void_fraction): `alpha` from `x` and `S`.
+/// - [`slip_quality`]: `x` from `alpha` and `S`.
+/// - [`gas_velocity`](crate::gas_velocity): the actual gas velocity.
+/// - [`liquid_velocity`](crate::liquid_velocity): the actual liquid velocity.
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, true)?;
     check_fraction("alpha", alpha, true)?;
