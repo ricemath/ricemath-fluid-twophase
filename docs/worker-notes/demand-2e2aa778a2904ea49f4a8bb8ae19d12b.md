@@ -3,3 +3,4 @@ I will keep changes within the documentation, metadata, and documentation exampl
 I will verify every Rust example with a public API test and run the declared project gate.
 Read the root exports, all specs, provenance, and validation report; found 31 free functions and no language bindings. Next: add failing documentation checks before rewriting the README.
 - 2026-12-01T15:27:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2e2aa778a2904ea49f4a8bb8ae19d12b.md, tests/doc_examples.rs.
+The README block parity test failed against the original README as intended. Wrote the replacement README, shorter package description, and discovery metadata; next run focused tests and lint.
