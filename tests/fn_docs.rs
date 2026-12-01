@@ -36,7 +36,8 @@ impl Drop for SourceTree {
     }
 }
 
-const DOCS: &str = "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
+const DOCS: &str =
+    "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
@@ -46,8 +47,14 @@ fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
         let output = tree.check();
         assert_eq!(output.status.code(), Some(1));
         let diagnostic = String::from_utf8(output.stdout).unwrap();
-        assert!(diagnostic.contains("nested/functions.rs:6:"), "{diagnostic}");
-        assert!(diagnostic.contains(&format!("missing # {section}")), "{diagnostic}");
+        assert!(
+            diagnostic.contains("nested/functions.rs:6:"),
+            "{diagnostic}"
+        );
+        assert!(
+            diagnostic.contains(&format!("missing # {section}")),
+            "{diagnostic}"
+        );
     }
     let output = SourceTree::new("pub fn bare() {}\n").check();
     assert_eq!(output.status.code(), Some(1));
@@ -64,7 +71,11 @@ fn given_multiline_result_when_errors_missing_then_fails() {
     );
     let output = SourceTree::new(&source).check();
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout).unwrap().contains("missing # Errors"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("missing # Errors")
+    );
     let output = SourceTree::new(&format!("/// # Errors\n/// Invalid input.\n{source}")).check();
     assert!(output.status.success(), "{output:?}");
 }
@@ -100,7 +111,8 @@ pub(crate) fn internal() {}
 
 #[test]
 fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
-    let source = "/// # Examples\n/// ```text\n/// # Usage\n/// # See also\n/// ```\npub fn sample() {}\n";
+    let source =
+        "/// # Examples\n/// ```text\n/// # Usage\n/// # See also\n/// ```\npub fn sample() {}\n";
     let output = SourceTree::new(source).check();
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8(output.stdout).unwrap();
