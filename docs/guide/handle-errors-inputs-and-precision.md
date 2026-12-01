@@ -45,4 +45,4 @@ Set `default-features = false` on the dependency. The crate allocates nothing an
 ## Avoid pitfalls
 
 - No published correlation validity range is checked: a returned value can be an extrapolation ([PLAN.md](../../PLAN.md), design point C4).
-- Input ranges differ by function; see each page in the [guide index](index.md) and the [specs](../../spec/).
+- Input ranges differ by function; see each page in the [guide index](index.md) and the specs linked from [citations](citations-and-licence.md).
