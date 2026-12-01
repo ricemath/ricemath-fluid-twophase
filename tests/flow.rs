@@ -107,11 +107,17 @@ fn input_errors() {
     ));
     assert!(matches!(
         equilibrium_quality(f64::NAN, f64::NAN, f64::NAN),
-        Err(Error::InvalidInput { name: "enthalpy", .. })
+        Err(Error::InvalidInput {
+            name: "enthalpy",
+            ..
+        })
     ));
     assert!(matches!(
         equilibrium_quality(1.0, f64::NAN, f64::NAN),
-        Err(Error::InvalidInput { name: "h_liquid", .. })
+        Err(Error::InvalidInput {
+            name: "h_liquid",
+            ..
+        })
     ));
     for x in [0.0, 1.0] {
         assert!(matches!(
