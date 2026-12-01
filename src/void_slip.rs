@@ -178,10 +178,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 ///     Ok(1.0)
 /// );
 /// ```
-pub fn lockhart_martinelli_void_fraction<T: Float>(
-    x: T,
-    phases: Phases<T>,
-) -> Result<T, Error> {
+pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
