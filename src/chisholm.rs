@@ -69,16 +69,32 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// Both gradients must be finite; `dp_liquid >= 0` and `dp_gas > 0`.
 /// Taking the square roots separately avoids overflow of their ratio.
 ///
+/// # Usage
+///
+/// Use it when you have the frictional gradients of each phase flowing alone (at mass
+/// fluxes `G (1 - x)` and `G x`). From `x` and properties, use `lockhart_martinelli_xtt`.
+/// Inputs: `dp_liquid >= 0` and `dp_gas > 0`, finite, in one unit (for example Pa/m).
+/// The result is not checked for overflow: an extreme ratio in `f32` can give infinity.
+/// Common mistakes: liquid-only or gas-only gradients (whole flow as one phase), or
+/// swapped arguments.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument outside its domain.
+/// [`Error::InvalidInput`] `"dp_liquid"` when `dp_liquid` is not finite or is negative;
+/// [`Error::InvalidInput`] `"dp_gas"` when `dp_gas` is not finite or is not greater than 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::chisholm::martinelli_parameter;
+/// use ricemath_fluid_twophase::martinelli_parameter;
 /// assert_eq!(martinelli_parameter(100.0_f64, 400.0), Ok(0.5));
 /// ```
+///
+/// # See also
+///
+/// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): from the quality, turbulent-turbulent.
+/// - [`chisholm_liquid_multiplier`]: liquid multiplier from this parameter.
+/// - [`chisholm_gas_multiplier`]: gas multiplier from this parameter.
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_positive("dp_gas", dp_gas)?;
@@ -90,17 +106,34 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// `martinelli` (`X`) must be finite and positive; `c` must be finite and
 /// nonnegative. Computed as `r = 1 / X; 1 + r * (c + r)`.
 ///
+/// # Usage
+///
+/// Use it to scale the liquid-alone gradient: `dp = phi_l^2 * dp_liquid`. For the
+/// gas-alone gradient use `chisholm_gas_multiplier`.
+/// Inputs: `martinelli > 0` and `c >= 0`, finite, no unit; `c` is usually `CHISHOLM_C_TT`,
+/// `_VT`, `_TV` or `_VV` (liquid regime first, then gas).
+/// In `f32`, a very small `martinelli` (for example `1e-30`) gives `NoValue`; use `f64`.
+/// Common mistakes: `martinelli = 0`, or to multiply the liquid-only gradient.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument outside its domain.
-/// [`Error::NoValue`] means the result is not finite in the chosen type.
+/// [`Error::InvalidInput`] `"martinelli"` when it is not finite or is not greater than 0;
+/// [`Error::InvalidInput`] `"c"` when it is not finite or is negative;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::chisholm::chisholm_liquid_multiplier;
+/// use ricemath_fluid_twophase::chisholm_liquid_multiplier;
 /// assert_eq!(chisholm_liquid_multiplier(1.0_f64, 20.0), Ok(22.0));
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_gas_multiplier`]: multiplies the gas-alone gradient.
+/// - [`lockhart_martinelli_gradient`]: the gradient in one call.
+/// - [`martinelli_parameter`]: gives the `martinelli` input.
+/// - [`friedel_multiplier`](crate::friedel_multiplier): multiplies the liquid-only gradient.
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -113,17 +146,32 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// `martinelli` (`X`) and `c` must be finite and nonnegative.
 /// Computed as `1 + X * (c + X)`.
 ///
+/// # Usage
+///
+/// Use it to scale the gas-alone gradient: `dp = phi_g^2 * dp_gas`. For the
+/// liquid-alone gradient use `chisholm_liquid_multiplier`.
+/// Inputs: `martinelli >= 0` and `c >= 0`, finite, no unit; `c` is usually `CHISHOLM_C_TT`,
+/// `_VT`, `_TV` or `_VV` (liquid regime first, then gas).
+/// In `f32`, a very large `martinelli` can give `NoValue`; use `f64`.
+/// Common mistake: to multiply the liquid-alone or the gas-only gradient.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument outside its domain.
-/// [`Error::NoValue`] means the result is not finite in the chosen type.
+/// [`Error::InvalidInput`] `"martinelli"` or `"c"` when it is not finite or is negative;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::chisholm::chisholm_gas_multiplier;
+/// use ricemath_fluid_twophase::chisholm_gas_multiplier;
 /// assert_eq!(chisholm_gas_multiplier(0.0_f64, 20.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_liquid_multiplier`]: multiplies the liquid-alone gradient.
+/// - [`lockhart_martinelli_gradient`]: the gradient in one call.
+/// - [`martinelli_parameter`]: gives the `martinelli` input.
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -137,17 +185,34 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// Separate square roots avoid forming the product of the gradients;
 /// zero gradients are valid single-phase limits.
 ///
+/// # Usage
+///
+/// Use it for the two-phase frictional gradient from the two phase-alone gradients.
+/// With liquid-only and gas-only gradients, use `muller_steinhagen_heck_gradient`.
+/// Inputs: `dp_liquid`, `dp_gas` (each phase alone, for example Pa/m) `>= 0`, one unit;
+/// `c >= 0` (no unit), usually `CHISHOLM_C_TT`, `_VT`, `_TV` or `_VV`. All finite.
+/// In `f32`, a result above the largest `f32` gives `NoValue`.
+/// Common mistakes: negative gradients (give magnitudes), or `c` for the wrong regime.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument outside its domain.
-/// [`Error::NoValue`] means the result is not finite in the chosen type.
+/// [`Error::InvalidInput`] `"dp_liquid"`, `"dp_gas"` or `"c"` (the first in this order) when it is
+/// not finite or is negative;
+/// [`Error::NoValue`] when the result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::chisholm::lockhart_martinelli_gradient;
+/// use ricemath_fluid_twophase::lockhart_martinelli_gradient;
 /// assert_eq!(lockhart_martinelli_gradient(1.0_f64, 4.0, 20.0), Ok(45.0));
 /// ```
+///
+/// # See also
+///
+/// - [`martinelli_parameter`]: the parameter from the same gradients.
+/// - [`chisholm_liquid_multiplier`]: the multiplier only.
+/// - [`muller_steinhagen_heck_gradient`](crate::muller_steinhagen_heck_gradient): from liquid-only and gas-only gradients.
+/// - [`friedel_multiplier`](crate::friedel_multiplier): a multiplier of the liquid-only gradient.
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_non_negative("dp_gas", dp_gas)?;
