@@ -1,3 +1,5 @@
 - Plan: release 0.1 dry run: README table, CHANGELOG, PLAN status, version 0.1.0, checklist. No publish.
 - `cargo package --list` and an awk read of specs were refused (needs approval); not retrying them.
 - Next: read spec files with Read, then edit.
+- Edited the seven files; tools/gate.sh: GATE GREEN.
+- Last: PARTIAL. The real `cargo package --offline --locked --list --allow-dirty` output is missing; the checklist list is derived from git ls-files and says so.
