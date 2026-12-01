@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: void_drift
 module: void_drift
-status: planned
+status: implemented
 row: VOID-DRIFT-FLUX
 functions: [drift_flux_void_fraction, rouhani_axelsson_void_fraction]
 signatures: |
