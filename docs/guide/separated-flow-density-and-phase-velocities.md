@@ -26,7 +26,6 @@ println!("u_l {u_l:.3} m/s");
 let j_g = superficial_gas_velocity(x, phases, mass_flux)?;
 let j_l = superficial_liquid_velocity(x, phases, mass_flux)?;
 println!("j_g {j_g:.3} m/s, j_l {j_l:.3} m/s");
-
 match momentum_density(0.0, 0.0, phases) {
     Ok(density) => println!("{density} kg/m^3"),
     Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
