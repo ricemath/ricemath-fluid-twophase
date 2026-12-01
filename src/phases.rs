@@ -93,6 +93,7 @@ impl<T: Float> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (kg/m³ in SI) and is
     /// finite and positive. Gas density is strictly below liquid density.
     /// Do not confuse density with specific volume.
+    ///
     /// # Examples
     ///
     /// ```
@@ -122,6 +123,7 @@ impl<T: Float> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (kg/m³ in SI) and is
     /// finite and positive. Gas density is strictly below liquid density.
     /// Do not confuse density with specific volume.
+    ///
     /// # Examples
     ///
     /// ```
@@ -151,6 +153,7 @@ impl<T: Float> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (Pa s in SI) and is
     /// finite and positive. Gas viscosity is at most liquid viscosity.
     /// This is dynamic viscosity, not kinematic viscosity.
+    ///
     /// # Examples
     ///
     /// ```
@@ -180,6 +183,7 @@ impl<T: Float> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (Pa s in SI) and is
     /// finite and positive. Gas viscosity is at most liquid viscosity.
     /// This is dynamic viscosity, not kinematic viscosity.
+    ///
     /// # Examples
     ///
     /// ```
