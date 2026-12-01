@@ -18,7 +18,10 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
 // Given a README Rust block, when checked, then its complete body is in its own test above.
 #[test]
 fn readme_rust_blocks_match_executable_tests() {
-    let readme = include_str!("../README.md");
+    assert_one_tested_block(include_str!("../README.md"));
+}
+
+fn assert_one_tested_block(page: &str) {
     let tests = include_str!("doc_examples.rs");
     let unindented = tests
         .lines()
@@ -26,12 +29,12 @@ fn readme_rust_blocks_match_executable_tests() {
         .collect::<Vec<_>>()
         .join("\n");
     let mut count = 0;
-    for block in readme.split("```rust\n").skip(1) {
+    for block in page.split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default().trim_end();
         assert!(unindented.contains(body), "Rust block must match its test");
         count += 1;
     }
-    assert_eq!(count, 1, "README has one quick start Rust block");
+    assert_eq!(count, 1, "the page has one Rust block");
 }
 
 // Given root function re-exports, when indexed, then every function has a README row.
@@ -84,6 +87,154 @@ fn package_and_repository_metadata_fit_discovery_limits() {
                 assert!(value.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
             }
         }
+    }
+}
+
+// Given the void fraction guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn void_fraction_and_mixture_properties_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{
+        Error, Phases, armand_void_fraction, chisholm_void_fraction, drift_flux_void_fraction,
+        homogeneous_density, homogeneous_void_fraction, lockhart_martinelli_void_fraction,
+        lockhart_martinelli_xtt, mcadams_viscosity, rouhani_axelsson_void_fraction,
+        smith_void_fraction, zivi_void_fraction,
+    };
+
+    // Water and steam: densities in kg/m^3, viscosities in Pa s.
+    let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)?;
+    let x = 0.1; // Gas mass quality.
+    let sigma = 0.0589; // Surface tension, N/m.
+    let mass_flux = 300.0; // kg/(m^2 s).
+    let g = 9.80665; // m/s^2.
+
+    println!("homogeneous {:.4}", homogeneous_void_fraction(x, phases)?);
+    println!("Zivi {:.4}", zivi_void_fraction(x, phases)?);
+    println!("Chisholm {:.4}", chisholm_void_fraction(x, phases)?);
+    println!("Smith {:.4}", smith_void_fraction(x, phases)?);
+    println!("Armand {:.4}", armand_void_fraction(x, phases)?);
+    let alpha = lockhart_martinelli_void_fraction(x, phases)?;
+    println!("Lockhart-Martinelli {alpha:.4}");
+    let alpha = rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g)?;
+    println!("Rouhani-Axelsson {alpha:.4}");
+    let alpha = drift_flux_void_fraction(x, phases, mass_flux, 1.2, 0.25)?; // C0, m/s.
+    println!("drift flux {alpha:.4}");
+    println!("density {:.4} kg/m^3", homogeneous_density(x, phases)?);
+    println!("viscosity {:.4e} Pa s", mcadams_viscosity(x, phases)?);
+    match lockhart_martinelli_xtt(0.0, phases) {
+        Ok(xtt) => println!("Xtt {xtt}"),
+        Err(Error::NoValue { reason }) => println!("Xtt has no value: {reason}"),
+        Err(error) => return Err(error),
+    }
+    Ok::<(), Error>(())
+}
+
+// Given the pressure gradient guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn two_phase_frictional_pressure_gradient_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{
+        CHISHOLM_C_TT, Error, Phases, friction_gradient, friedel_multiplier,
+        lockhart_martinelli_gradient, muller_steinhagen_heck_gradient,
+    };
+
+    let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)?; // kg/m^3, Pa s.
+    let x = 0.1; // Gas mass quality.
+    let (mass_flux, diameter) = (300.0, 0.05); // kg/(m^2 s), m.
+    let (sigma, g) = (0.0589, 9.80665); // N/m, m/s^2.
+    let (f_l, f_g) = (0.02, 0.025); // Darcy factors, illustrative; compute your own.
+    let (rho_l, rho_g) = (phases.rho_liquid(), phases.rho_gas());
+
+    // Lockhart-Martinelli: each phase alone, at its own mass flux.
+    let dp_l = friction_gradient(f_l, mass_flux * (1.0 - x), diameter, rho_l)?;
+    let dp_g = friction_gradient(f_g, mass_flux * x, diameter, rho_g)?;
+    let dp = lockhart_martinelli_gradient(dp_l, dp_g, CHISHOLM_C_TT)?;
+    println!("Lockhart-Martinelli {dp:.2} Pa/m");
+
+    // Friedel and Muller-Steinhagen-Heck: the whole flow as one phase.
+    let liquid_only = friction_gradient(f_l, mass_flux, diameter, rho_l)?;
+    let gas_only = friction_gradient(f_g, mass_flux, diameter, rho_g)?;
+    let phi = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_l, f_g, g)?;
+    println!("Friedel {:.2} Pa/m", phi * liquid_only);
+    let dp = muller_steinhagen_heck_gradient(x, liquid_only, gas_only)?;
+    println!("Muller-Steinhagen-Heck {dp:.2} Pa/m");
+    match friction_gradient(f_l, mass_flux, 0.0, rho_l) {
+        Ok(dp) => println!("{dp} Pa/m"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+        Err(error) => return Err(error),
+    }
+    Ok::<(), Error>(())
+}
+
+// Given the separated-flow guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn separated_flow_density_and_phase_velocities_block_1()
+-> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{
+        Error, Phases, gas_velocity, hydrostatic_gradient, liquid_velocity, momentum_density,
+        superficial_gas_velocity, superficial_liquid_velocity, void_weighted_density,
+        zivi_void_fraction,
+    };
+
+    let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)?; // kg/m^3, Pa s.
+    let x = 0.1; // Gas mass quality.
+    let mass_flux = 300.0; // kg/(m^2 s).
+    let alpha = zivi_void_fraction(x, phases)?; // Gas volume fraction.
+
+    println!("alpha {alpha:.4}");
+    let density = void_weighted_density(alpha, phases)?;
+    println!("density {density:.3} kg/m^3");
+    let momentum = momentum_density(x, alpha, phases)?;
+    println!("momentum density {momentum:.3} kg/m^3");
+    let dp = hydrostatic_gradient(alpha, phases, 9.80665, 1.0)?; // Vertical, upward.
+    println!("hydrostatic {dp:.1} Pa/m");
+    println!("u_g {:.3} m/s", gas_velocity(x, alpha, phases, mass_flux)?);
+    let u_l = liquid_velocity(x, alpha, phases, mass_flux)?;
+    println!("u_l {u_l:.3} m/s");
+    let j_g = superficial_gas_velocity(x, phases, mass_flux)?;
+    let j_l = superficial_liquid_velocity(x, phases, mass_flux)?;
+    println!("j_g {j_g:.3} m/s, j_l {j_l:.3} m/s");
+    match momentum_density(0.0, 0.0, phases) {
+        Ok(density) => println!("{density} kg/m^3"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+        Err(error) => return Err(error),
+    }
+    Ok::<(), Error>(())
+}
+
+// Given the quality and slip ratio guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn quality_and_slip_ratio_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{
+        Error, Phases, equilibrium_quality, slip_quality, slip_ratio, slip_void_fraction,
+    };
+
+    // Illustrative specific enthalpies in J/kg: flow, saturated liquid, saturated gas.
+    let x_e = equilibrium_quality(620e3_f64, 400e3, 2600e3)?;
+    println!("equilibrium quality {x_e:.4}");
+
+    let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)?; // kg/m^3, Pa s.
+    let x = x_e.clamp(0.0, 1.0); // The crate does not clamp.
+    let alpha = slip_void_fraction(x, phases, 5.0)?; // Slip ratio u_g / u_l = 5.
+    println!("void fraction {alpha:.4}");
+    println!("quality {:.4}", slip_quality(alpha, phases, 5.0)?);
+    println!("slip ratio {:.4}", slip_ratio(x, alpha, phases)?);
+    match slip_ratio(0.0, alpha, phases) {
+        Ok(slip) => println!("slip {slip}"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+        Err(error) => return Err(error),
+    }
+    Ok::<(), Error>(())
+}
+
+// Given each guide page, when checked, then its one Rust block is the body of a test above.
+#[test]
+fn guide_rust_blocks_match_executable_tests() {
+    for page in [
+        include_str!("../docs/guide/void-fraction-and-mixture-properties.md"),
+        include_str!("../docs/guide/two-phase-frictional-pressure-gradient.md"),
+        include_str!("../docs/guide/separated-flow-density-and-phase-velocities.md"),
+        include_str!("../docs/guide/quality-and-slip-ratio.md"),
+    ] {
+        assert_one_tested_block(page);
     }
 }
 
