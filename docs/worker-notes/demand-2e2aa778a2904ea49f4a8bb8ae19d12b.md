@@ -2,3 +2,4 @@ I will update the README and package metadata from the public API, specs, and va
 I will keep changes within the documentation, metadata, and documentation example tests authorized by this task.
 I will verify every Rust example with a public API test and run the declared project gate.
 Read the root exports, all specs, provenance, and validation report; found 31 free functions and no language bindings. Next: add failing documentation checks before rewriting the README.
+- 2026-12-01T15:27:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2e2aa778a2904ea49f4a8bb8ae19d12b.md, tests/doc_examples.rs.
