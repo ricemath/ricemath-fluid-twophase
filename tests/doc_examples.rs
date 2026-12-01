@@ -21,6 +21,22 @@ fn readme_rust_blocks_match_executable_tests() {
     assert_one_tested_block(include_str!("../README.md"));
 }
 
+fn assert_one_tested_block(page: &str) {
+    let tests = include_str!("doc_examples.rs");
+    let unindented = tests
+        .lines()
+        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut count = 0;
+    for block in page.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default().trim_end();
+        assert!(unindented.contains(body), "Rust block must match its test");
+        count += 1;
+    }
+    assert_eq!(count, 1, "the page has one Rust block");
+}
+
 // Given root function re-exports, when indexed, then every function has a README row.
 #[test]
 fn readme_indexes_all_root_functions() {
@@ -104,7 +120,6 @@ fn void_fraction_and_mixture_properties_block_1() -> Result<(), ricemath_fluid_t
     println!("drift flux {alpha:.4}");
     println!("density {:.4} kg/m^3", homogeneous_density(x, phases)?);
     println!("viscosity {:.4e} Pa s", mcadams_viscosity(x, phases)?);
-
     match lockhart_martinelli_xtt(0.0, phases) {
         Ok(xtt) => println!("Xtt {xtt}"),
         Err(Error::NoValue { reason }) => println!("Xtt has no value: {reason}"),
@@ -224,21 +239,6 @@ fn guide_rust_blocks_match_executable_tests() {
     ] {
         assert_one_tested_block(page);
     }
-}
-
-fn assert_one_tested_block(page: &str) {
-    let unindented = include_str!("doc_examples.rs")
-        .lines()
-        .map(|line| line.strip_prefix("    ").unwrap_or(line))
-        .collect::<Vec<_>>()
-        .join("\n");
-    let mut count = 0;
-    for block in page.split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap_or_default().trim_end();
-        assert!(unindented.contains(body), "Rust block must match its test");
-        count += 1;
-    }
-    assert_eq!(count, 1, "the page has one Rust block");
 }
 
 fn metadata_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {

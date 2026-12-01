@@ -1,5 +1,5 @@
 # Compute equilibrium quality, flow quality and slip ratio
-Equilibrium (thermodynamic) quality comes from specific enthalpy (J/kg). Mass quality `x`, gas void fraction `alpha` and slip ratio `S` (gas velocity / liquid velocity), all unitless, convert into each other with the phase densities.
+Equilibrium (thermodynamic) quality comes from specific enthalpy (J/kg). Mass quality `x`, gas void fraction `alpha` and slip ratio `S` (gas velocity / liquid velocity), all unitless, convert into each other with the phase densities: `slip_void_fraction` gives `alpha` from `x` and `S`, `slip_quality` gives `x` from `alpha` and `S`, and `slip_ratio` gives `S` from `x` and `alpha`.
 ## Compute quality from enthalpy and convert it with a slip ratio
 ```rust
 use ricemath_fluid_twophase::{
@@ -25,15 +25,6 @@ match slip_ratio(0.0, alpha, phases) {
 Ok::<(), Error>(())
 ```
 Run it in a function returning `Result<(), Error>`. It prints: equilibrium quality 0.1000, void fraction 0.9727, quality 0.1000, slip ratio 5.0000, bad x: must be greater than 0 and less than 1.
-## Choose the conversion
-
-| You have | You want | Function |
-|---|---|---|
-| enthalpy, `h_liquid`, `h_gas` | equilibrium quality | `equilibrium_quality` |
-| `x`, `S` | `alpha` | `slip_void_fraction` |
-| `alpha`, `S` | `x` | `slip_quality` |
-| `x`, `alpha` | `S` | `slip_ratio` |
-
 ## Check the inputs and their ranges
 All finite. A value outside the valid range returns `InvalidInput` with the argument name.
 

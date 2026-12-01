@@ -29,7 +29,6 @@ let alpha = drift_flux_void_fraction(x, phases, mass_flux, 1.2, 0.25)?; // C0, m
 println!("drift flux {alpha:.4}");
 println!("density {:.4} kg/m^3", homogeneous_density(x, phases)?);
 println!("viscosity {:.4e} Pa s", mcadams_viscosity(x, phases)?);
-
 match lockhart_martinelli_xtt(0.0, phases) {
     Ok(xtt) => println!("Xtt {xtt}"),
     Err(Error::NoValue { reason }) => println!("Xtt has no value: {reason}"),
