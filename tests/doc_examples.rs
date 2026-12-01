@@ -54,3 +54,46 @@ fn readme_indexes_all_root_functions() {
         }
     }
 }
+
+// Given discovery metadata, when checked, then package and repository fields fit their limits.
+#[test]
+fn package_and_repository_metadata_fit_discovery_limits() {
+    assert!((1..=200).contains(&env!("CARGO_PKG_DESCRIPTION").len()));
+    let package = include_str!("../Cargo.toml");
+    let keywords = metadata_array(package, "keywords");
+    assert!((1..=5).contains(&keywords.len()));
+    for keyword in keywords {
+        assert!(keyword.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
+    }
+    for category in metadata_array(package, "categories") {
+        assert!(["science", "mathematics", "no-std"].contains(&category));
+    }
+    let metadata = include_str!("../docs/metadata.toml");
+    let description = metadata
+        .lines()
+        .find_map(|line| line.strip_prefix("description = \""))
+        .unwrap_or_default()
+        .trim_end_matches('"');
+    assert!((1..=350).contains(&description.len()));
+    for (key, bounds) in [("topics", 1..=20), ("search_phrases", 10..=20)] {
+        let values = metadata_array(metadata, key);
+        assert!(bounds.contains(&values.len()), "invalid {key} count");
+        for value in values {
+            assert!(!value.is_empty());
+            if key == "topics" {
+                assert!(value.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
+            }
+        }
+    }
+}
+
+fn metadata_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
+    source
+        .split_once(&format!("{key} = ["))
+        .and_then(|(_, rest)| rest.split_once(']'))
+        .map_or("", |(entries, _)| entries)
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .collect()
+}
