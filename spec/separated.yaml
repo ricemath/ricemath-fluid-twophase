@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: separated
 module: separated
-status: planned
+status: implemented
 row: SEPARATED-FLOW
 functions: [void_weighted_density, momentum_density, hydrostatic_gradient, gas_velocity, liquid_velocity]
 signatures: |
