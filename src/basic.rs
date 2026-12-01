@@ -33,11 +33,20 @@ use crate::phases::Phases;
 /// `x` is finite and in `[0, 1]`; `slip` is finite and greater than 0. Computed as
 /// `a = x * rho_l; a / (a + slip * (1 - x) * rho_g)`.
 ///
+/// # Usage
+///
+/// Use it when you know the slip ratio. For `S = 1` use `homogeneous_void_fraction`;
+/// with no known slip ratio, use a correlation such as `smith_void_fraction`.
+/// Inputs: `x` (mass fraction, no unit) in `[0, 1]`; `slip` (gas over liquid velocity,
+/// no unit) `> 0`; densities in `phases` in one unit (for example kg/m^3).
+/// Common mistakes: `x` in percent, or `slip` given as liquid over gas velocity.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` or `"slip"` for an input outside its domain.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`;
+/// [`Error::InvalidInput`] `"slip"` when `slip` is not finite or is not greater than 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::{Phases, slip_void_fraction};
@@ -45,6 +54,13 @@ use crate::phases::Phases;
 /// // x = 0.5, S = 1000: alpha = 500 / (500 + 500) = 0.5.
 /// assert_eq!(slip_void_fraction(0.5, p, 1000.0), Ok(0.5));
 /// ```
+///
+/// # See also
+///
+/// - [`homogeneous_void_fraction`]: the case `S = 1`.
+/// - [`slip_quality`](crate::slip_quality): the inverse: `x` from `alpha`.
+/// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
+/// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
 pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("slip", slip)?;
@@ -57,11 +73,19 @@ pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `a = x * rho_l; a / (a + (1 - x) * rho_g)`.
 ///
+/// # Usage
+///
+/// Use it when both phases move at one velocity (`S = 1`), or for the volumetric
+/// quality. If you know a slip ratio, use `slip_void_fraction` instead.
+/// Inputs: `x` (mass fraction, no unit) in `[0, 1]`; densities in `phases` in one unit
+/// (for example kg/m^3).
+/// Common mistakes: to read `x` as the void fraction, or to give `x` in percent.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction};
@@ -69,6 +93,13 @@ pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<
 /// let alpha = homogeneous_void_fraction(0.5, p).unwrap();
 /// assert!((alpha - 1000.0 / 1001.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`slip_void_fraction`]: the same with a slip ratio.
+/// - [`armand_void_fraction`](crate::armand_void_fraction): a correlation below this value.
+/// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
+/// - [`homogeneous_density`]: the density of the same model.
 pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let a = x * phases.rho_liquid();
@@ -79,11 +110,19 @@ pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T,
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `rho_g / (x + (1 - x) * (rho_g / rho_l))`.
 ///
+/// # Usage
+///
+/// Use it for the mixture density of the homogeneous model (`S = 1`). For a measured
+/// or correlated void fraction, use `void_weighted_density`.
+/// Inputs: `x` (mass fraction, no unit) in `[0, 1]`; densities in `phases` in one unit;
+/// the result has that unit.
+/// Common mistake: to pass a void fraction as `x`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::{Phases, homogeneous_density};
@@ -91,6 +130,13 @@ pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T,
 /// assert_eq!(homogeneous_density(0.0, p), Ok(1000.0));
 /// assert_eq!(homogeneous_density(1.0, p), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`void_weighted_density`](crate::void_weighted_density): density from a void fraction.
+/// - [`momentum_density`](crate::momentum_density): density for the momentum balance.
+/// - [`homogeneous_void_fraction`]: the void fraction of the same model.
+/// - [`mcadams_viscosity`]: the viscosity of the mixture.
 pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_gas = phases.rho_gas();
@@ -102,11 +148,19 @@ pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `mu_g / (x + (1 - x) * (mu_g / mu_l))`.
 ///
+/// # Usage
+///
+/// Use it for the mixture viscosity of the homogeneous model, for example for a
+/// Reynolds number. For the mixture density use `homogeneous_density`.
+/// Inputs: `x` (mass fraction, no unit) in `[0, 1]`; dynamic viscosities in `phases` in
+/// one unit (for example Pa s), with `mu_gas <= mu_liquid`.
+/// Common mistakes: kinematic viscosity (m^2/s), or a void fraction as `x`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite.
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::{Phases, mcadams_viscosity};
@@ -115,6 +169,11 @@ pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// let mu = mcadams_viscosity(0.5, p).unwrap();
 /// assert!((mu - 1.0 / 50_500.0).abs() < 1e-19);
 /// ```
+///
+/// # See also
+///
+/// - [`homogeneous_density`]: the density of the same model.
+/// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let mu_gas = phases.mu_gas();
@@ -128,13 +187,23 @@ pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> 
 /// `((1 - x) / x).powf(0.9) * (rho_g / rho_l).sqrt() * (mu_l / mu_g).powf(0.1)`, each
 /// coefficient by `T::from_f64`.
 ///
+/// # Usage
+///
+/// Use it for the parameter from the quality, with turbulent liquid and turbulent gas.
+/// If you have the two single-phase gradients, use `martinelli_parameter`.
+/// Inputs: `x` (mass fraction, no unit) in `(0, 1]` for a value; densities and
+/// viscosities in `phases`, each pair in one unit.
+/// In `f32`, a value above the largest `f32` gives `NoValue`; the powers also amplify
+/// rounding, so prefer `f64` when accuracy matters.
+/// Common mistakes: `x = 0` (no finite value), or use for laminar flow.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"` for an `x` outside `[0, 1]` or not finite;
+/// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`;
 /// [`Error::NoValue`] at `x = 0` (the parameter is infinite) and when the value is above the
 /// largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::{Phases, lockhart_martinelli_xtt};
@@ -144,6 +213,12 @@ pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> 
 /// assert!((xtt - 0.1).abs() < 1e-16);
 /// assert!(lockhart_martinelli_xtt(0.0, p).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`martinelli_parameter`](crate::martinelli_parameter): from the two single-phase gradients.
+/// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
+/// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
 pub fn lockhart_martinelli_xtt<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let q = ((T::ONE - x) / x).powf(T::from_f64(0.9));
