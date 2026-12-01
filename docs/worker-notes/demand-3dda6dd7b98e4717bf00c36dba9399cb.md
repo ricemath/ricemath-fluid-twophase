@@ -1,7 +1,7 @@
-# Worker notes: demand-3dda6dd7b98e4717bf00c36dba9399cb
+# TWOPH-FRICTION-GRADIENT-MSH
 
-- 2026-12-01T09:12:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:13:32Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-3dda6dd7b98e4717bf00c36dba9399cb.md.
-- 2026-12-01T09:14:32Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-3dda6dd7b98e4717bf00c36dba9399cb.md.
-- 2026-12-01T09:15:32Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-3dda6dd7b98e4717bf00c36dba9399cb.md.
-- 2026-12-01T09:16:32Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-3dda6dd7b98e4717bf00c36dba9399cb.md.
+Implement `friction_gradient` and `muller_steinhagen_heck_gradient` in `src/gradient.rs` from the stub method (Darcy form as `f * G * (G / rho) / (2 * D)`, MSH as `(a + 2*(b-a)*x) * cbrt(1-x) + b*(x*x*x)`), with input checks in argument order and `value` on the result.
+
+Prove them with `tests/gradient.rs`: fixture replay (45/15 and 104/9 for f64 and f32) plus the route P limits. Set `status: implemented` in `spec/gradient.yaml` only. No other files.
+
+Next: write the test and the two functions, then `cargo test --offline --test gradient` and `tools/gate.sh`.
