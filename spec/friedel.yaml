@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: friedel
+module: friedel
+status: planned
+row: FRIEDEL-MULTIPLIER
+functions: [friedel_multiplier, two_phase_froude_number, two_phase_weber_number]
+signatures: |
+  pub fn friedel_multiplier<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, diameter: T, f_liquid_only: T, f_gas_only: T, g: T) -> Result<T, Error>
+  pub fn two_phase_froude_number<T: Float>(mass_flux: T, density: T, diameter: T, g: T) -> Result<T, Error>
+  pub fn two_phase_weber_number<T: Float>(mass_flux: T, density: T, diameter: T, sigma: T) -> Result<T, Error>
+summary: "Friedel's two-phase multiplier of the liquid-only gradient, and the Froude and Weber numbers of a homogeneous mixture"
+fixture: values.tsv friedel_multiplier
+formula: "phi_lo^2 = E + 3.24 F H / (Fr^0.045 We^0.035); E = (1 - x)^2 + x^2 rho_l f_gas_only / (rho_g f_liquid_only); F = x^0.78 (1 - x)^0.224; H = (rho_l / rho_g)^0.91 (mu_g / mu_l)^0.19 (1 - mu_g / mu_l)^0.7; Fr = G^2 / (g D rho_h^2); We = G^2 D / (sigma rho_h)"
+range_note: "x finite in [0, 1]; sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g finite > 0 (Friedel); mass_flux finite >= 0 and the others > 0 (Fr, We); Phases rules; NoValue above the largest value of the type; no correlation range is checked"
+citations:
+  - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-phase pipe flow (paper, 1979 as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: the second term as one exp of a sum of logarithms at 120 digits; Fr and We from v = G / rho. fluids Friedel was called and is about 0.3 % away from the commonly quoted form (design point C8): it is not a route."
+    test: tests/friedel.rs
+  - route: X
+    what: "numpy float64 of the published form; the x column"
+    test: tests/friedel.rs
+  - route: P
+    what: "phi_lo^2 is 1 at x = 0 and rho_l f_gas_only / (rho_g f_liquid_only) at x = 1; equal viscosities give phi_lo^2 = E; Fr and We rise with the mass flux (the mono column); f32 agrees with f64"
+    test: tests/friedel.rs
+types: [f32, f64]

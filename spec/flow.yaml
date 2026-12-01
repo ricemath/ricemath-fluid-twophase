@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flow
+module: flow
+status: planned
+row: FLOW-QUANTITIES
+functions: [superficial_gas_velocity, superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio]
+signatures: |
+  pub fn superficial_gas_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  pub fn superficial_liquid_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error>
+  pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+  pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+summary: "the superficial velocities, the equilibrium quality from the enthalpy, the quality from a void fraction and a slip ratio, and the slip ratio"
+fixture: values.tsv superficial_gas_velocity
+formula: "j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)"
+range_note: "x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid (else InvalidInput h_gas); x_e is not clamped"
+citations:
+  - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of the flow quantities)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S agree to 1e-45), values.tsv and its _f32 twin; the error rows. Route S: x (G / rho_g), G / rho_l - x G / rho_l, 1 - (h_g - h) / (h_g - h_l), 1 / (1 + (1 - alpha) / alpha rho_l / (S rho_g)), u_g / u_l, at 120 digits."
+    test: tests/flow.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column"
+    test: tests/flow.rs
+  - route: P
+    what: "j_g rises with x, x_e rises with h, x from alpha rises with alpha (the mono column); slip_quality inverts basic::slip_void_fraction; slip_ratio of (x, slip void fraction) gives S back; f32 agrees with f64"
+    test: tests/flow.rs
+types: [f32, f64]
