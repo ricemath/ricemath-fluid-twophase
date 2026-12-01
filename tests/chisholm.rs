@@ -23,9 +23,10 @@ fn replay_all<T: Float>() -> [(usize, usize); 4] {
         counts(common::replay::<T, _>("chisholm_gas_multiplier", |a| {
             chisholm_gas_multiplier(a[0], a[1])
         })),
-        counts(common::replay::<T, _>("lockhart_martinelli_gradient", |a| {
-            lockhart_martinelli_gradient(a[0], a[1], a[2])
-        })),
+        counts(common::replay::<T, _>(
+            "lockhart_martinelli_gradient",
+            |a| lockhart_martinelli_gradient(a[0], a[1], a[2]),
+        )),
     ]
 }
 
@@ -44,8 +45,8 @@ fn gas_multiplier_equals_scaled_liquid_multiplier() {
     for martinelli in [1e-3_f64, 0.1, 1.0, 7.0, 1e3] {
         for c in [0.0, 5.0, 20.0] {
             let gas = chisholm_gas_multiplier(martinelli, c).unwrap();
-            let scaled = martinelli * martinelli
-                * chisholm_liquid_multiplier(martinelli, c).unwrap();
+            let scaled =
+                martinelli * martinelli * chisholm_liquid_multiplier(martinelli, c).unwrap();
             assert!((gas - scaled).abs() <= 8.0 * f64::EPSILON * gas.abs());
         }
     }
@@ -88,7 +89,10 @@ fn constants_follow_liquid_then_gas_regimes() {
 fn invalid_inputs_name_the_argument() {
     assert!(matches!(
         chisholm_liquid_multiplier(0.0_f64, 20.0),
-        Err(Error::InvalidInput { name: "martinelli", .. })
+        Err(Error::InvalidInput {
+            name: "martinelli",
+            ..
+        })
     ));
     assert!(matches!(
         martinelli_parameter(1.0_f64, 0.0),
