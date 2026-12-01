@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: friedel
 module: friedel
-status: planned
+status: implemented
 row: FRIEDEL-MULTIPLIER
 functions: [friedel_multiplier, two_phase_froude_number, two_phase_weber_number]
 signatures: |
