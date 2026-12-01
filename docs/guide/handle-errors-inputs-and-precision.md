@@ -5,7 +5,9 @@ Find out why a two-phase flow calculation returned an error (invalid input, NaN,
 ## Match invalid input and no-value errors
 
 ```rust
-use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_xtt, two_phase_froude_number};
+use ricemath_fluid_twophase::{
+    Error, Phases, lockhart_martinelli_xtt, two_phase_froude_number,
+};
 
 // Gas density above liquid density is rejected.
 match Phases::new(1.0_f64, 1000.0, 1e-3, 1.8e-5) {
@@ -18,8 +20,8 @@ match lockhart_martinelli_xtt(0.0, phases) {
     other => println!("{other:?}"),
 }
 // The same large mass flux overflows f32 but not f64.
-let single = two_phase_froude_number(1e20_f32, 1000.0, 0.05, 9.81);
-let double = two_phase_froude_number(1e20_f64, 1000.0, 0.05, 9.81);
+let single = two_phase_froude_number(1e25_f32, 1000.0, 0.05, 9.81);
+let double = two_phase_froude_number(1e25_f64, 1000.0, 0.05, 9.81);
 println!("f32 ok: {}, f64 ok: {}", single.is_ok(), double.is_ok());
 Ok::<(), Error>(())
 ```

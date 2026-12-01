@@ -256,8 +256,8 @@ fn handle_errors_inputs_and_precision_block_1() -> Result<(), ricemath_fluid_two
         other => println!("{other:?}"),
     }
     // The same large mass flux overflows f32 but not f64.
-    let single = two_phase_froude_number(1e20_f32, 1000.0, 0.05, 9.81);
-    let double = two_phase_froude_number(1e20_f64, 1000.0, 0.05, 9.81);
+    let single = two_phase_froude_number(1e25_f32, 1000.0, 0.05, 9.81);
+    let double = two_phase_froude_number(1e25_f64, 1000.0, 0.05, 9.81);
     println!("f32 ok: {}, f64 ok: {}", single.is_ok(), double.is_ok());
     Ok::<(), Error>(())
 }
