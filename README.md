@@ -1,88 +1,144 @@
 # ricemath-fluid-twophase
 
-Gas-liquid two-phase flow in pipes in Rust for `f32` and `f64`: the homogeneous model (void fraction,
-density, McAdams viscosity), void fraction correlations (slip ratio, Zivi, Chisholm, Smith, Armand,
-Lockhart-Martinelli, drift flux, Rouhani-Axelsson), the Lockhart-Martinelli method with Chisholm's
-constant, Friedel's multiplier, the Muller-Steinhagen-Heck gradient and the quantities of the
-separated-flow model. `no_std`, no allocation, no unsafe code, results bit-identical on every platform
-(all transcendental math through `libm`).
+Compute gas-liquid two-phase pipe flow in Rust for engineers and scientists: void fraction, mixture properties, velocities (m/s), and pressure gradients (Pa/m) with homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Friedel, and Muller-Steinhagen-Heck methods.
 
-## Status: release 0.1 is ready for the owner, nothing published
+## What you can compute
 
-The 31 functions of release 0.1 are written. Nothing is on crates.io yet; the crate has
-`publish = false`. The owner does the first publish (`docs/release-checklist-0.1.md`).
+- [Compute void fraction and mixture properties](docs/guide/void-fraction-and-mixture-properties.md): homogeneous density, McAdams viscosity, Zivi, Chisholm, Smith, Armand, Lockhart-Martinelli, and Rouhani-Axelsson (Steiner's form).
+- [Compute frictional pressure gradients](docs/guide/two-phase-frictional-pressure-gradient.md): Lockhart-Martinelli with Chisholm's constants, Friedel's multiplier, Froude and Weber numbers, and Muller-Steinhagen-Heck.
+- [Compute separated-flow density and phase velocities](docs/guide/separated-flow-density-and-phase-velocities.md): momentum density, hydrostatic gradient, true velocities, and superficial velocities.
+- [Compute quality and slip ratio](docs/guide/quality-and-slip-ratio.md): equilibrium quality from enthalpy and conversions between mass quality, void fraction, and slip ratio.
 
-Every function is checked against an mpmath oracle at 70 digits (two independent calculations that must
-agree), against the Python package `fluids` (where it has the relation) or numpy in float64, and by
-properties (void fractions rise with the quality, limits at the qualities 0 and 1, inverse pairs). The
-published validity ranges of the correlations are not checked in release 0.1, and some coefficients are
-not yet checked against their papers (`PLAN.md`, design points C4 and C8).
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the function index below in the meantime.
 
-```rust
-use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction, lockhart_martinelli_xtt};
+## Install and compute homogeneous void fraction
 
-// Water and steam at 1 bar: rho_l, rho_g in kg/m^3, mu_l, mu_g in Pa s.
-let p = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
-let alpha = homogeneous_void_fraction(0.1, p).unwrap(); // 0.994...
-let xtt = lockhart_martinelli_xtt(0.1, p).unwrap(); // 0.2468...
+Release 0.1.0 is prepared for the owner; it is not published on crates.io.
+For a local checkout, add this dependency to your application's `Cargo.toml`
+(replace the path with the checkout location):
+
+```toml
+[dependencies]
+ricemath-fluid-twophase = { path = "../ricemath-fluid-twophase" }
 ```
 
-A void fraction correlation takes the same inputs:
+This quick start uses illustrative phase properties; supply properties for your fluid and conditions.
 
 ```rust
-use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction, smith_void_fraction};
+use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
 
-let p = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
-let smith = smith_void_fraction(0.1, p).unwrap();
-// With slip between the phases the void fraction is not above the homogeneous one.
-assert!(smith <= homogeneous_void_fraction(0.1, p).unwrap());
+// Supply phase properties in one consistent unit system.
+let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+let x = 0.01; // Gas mass fraction; phase densities in kg/m^3, viscosities in Pa s.
+let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, unitless.
+let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
+assert!((0.0..=1.0).contains(&alpha));
+assert!((phases.rho_gas()..=phases.rho_liquid()).contains(&density));
+Ok::<(), Error>(())
 ```
 
-The crate is unit-neutral: give the inputs of one call in one consistent set of units (for example SI:
-kg/m^3, Pa s, kg/(m^2 s), m, N/m, m/s^2, Pa/m, J/kg). Quality, void fraction, slip ratio, multipliers and
-the Martinelli parameter have no unit. Fluid properties are inputs; the crate has no property tables.
+Run the block in a function returning `Result<(), Error>`.
+The same body runs in `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Functions
+## Find a function by quantity
 
-The input rules are checked; a broken rule gives `InvalidInput`. "Phases" means the rules of
-`Phases::new`. No published correlation range is checked. The last two columns are the largest route O
-error over the fixture rows, from `docs/validation-report.json`, in units of `eps * scale` of the row
-(`eps` of the type; see `PLAN.md`, design point C9).
+The table lists every free function re-exported by [src/lib.rs](src/lib.rs).
+All return `Result<T, Error>`. Units below are SI examples; the crate accepts any consistent unit system.
+`x` is gas mass quality, `alpha` is gas volume fraction, and slip is gas velocity / liquid velocity.
+These quantities, friction factors, `c`, `c0`, and all multipliers are unitless.
+`phases` supplies liquid and gas densities (kg/m³) and dynamic viscosities (Pa s) through `Phases::new`.
+`G` denotes `mass_flux` (kg/(m² s)), `D` denotes `diameter` (m), `sigma` is surface tension (N/m),
+and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient (Pa/m).
 
-| Function | What it gives | Input rules | f64 | f32 |
-|---|---|---|---|---|
-| `homogeneous_void_fraction` | Homogeneous void fraction | x in [0, 1]; Phases | 0.6292 | 0.8251 |
-| `homogeneous_density` | Homogeneous density | x in [0, 1]; Phases | 0.8928 | 0.8132 |
-| `mcadams_viscosity` | McAdams viscosity | x in [0, 1]; Phases | 0.9151 | 0.8108 |
-| `lockhart_martinelli_xtt` | Lockhart-Martinelli parameter Xtt | x in [0, 1]; Phases; `NoValue` at x = 0 | 7.183 | 13.78 |
-| `slip_void_fraction` | Void fraction from a slip ratio | x in [0, 1]; slip > 0; Phases | 1.452 | 1.445 |
-| `zivi_void_fraction` | Void fraction, Zivi slip ratio | x in [0, 1]; Phases | 0.9702 | 1.487 |
-| `chisholm_void_fraction` | Void fraction, Chisholm slip ratio | x in [0, 1]; Phases | 1.680 | 1.304 |
-| `smith_void_fraction` | Void fraction, Smith slip ratio | x in [0, 1]; Phases | 1.662 | 1.586 |
-| `armand_void_fraction` | Void fraction, Armand's factor | x in [0, 1]; Phases | 1.277 | 0.9596 |
-| `lockhart_martinelli_void_fraction` | Void fraction from the Lockhart-Martinelli parameter | x in [0, 1]; Phases | 5.228 | 20.86 |
-| `drift_flux_void_fraction` | Void fraction, drift-flux model | x in [0, 1]; mass_flux > 0; c0 >= 1; drift_velocity >= 0; Phases | 0.9786 | 1.093 |
-| `rouhani_axelsson_void_fraction` | Void fraction, Rouhani and Axelsson | x in [0, 1]; mass_flux, sigma, g > 0; Phases | 1.655 | 1.199 |
-| `martinelli_parameter` | Martinelli parameter | dp_liquid >= 0; dp_gas > 0 | 0.8777 | 0.9343 |
-| `chisholm_liquid_multiplier` | Chisholm's liquid multiplier | martinelli > 0; c >= 0 | 0.7379 | 0.9552 |
-| `chisholm_gas_multiplier` | Chisholm's gas multiplier | martinelli >= 0; c >= 0 | 0.9950 | 0.8918 |
-| `lockhart_martinelli_gradient` | Lockhart-Martinelli frictional gradient | dp_liquid, dp_gas, c >= 0 | 0.9219 | 0.8067 |
-| `friedel_multiplier` | Friedel's liquid-only multiplier | x in [0, 1]; sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g > 0; Phases | 1.775 | 4.650 |
-| `two_phase_froude_number` | Froude number of the homogeneous mixture | mass_flux >= 0; others > 0 | 0.9477 | 0.8233 |
-| `two_phase_weber_number` | Weber number of the homogeneous mixture | mass_flux >= 0; others > 0 | 0.9487 | 0.8902 |
-| `friction_gradient` | Single-phase frictional gradient f G^2 / (2 D rho) | darcy_f, diameter, density > 0; mass_flux >= 0 | 0.6646 | 0.4319 |
-| `muller_steinhagen_heck_gradient` | Muller-Steinhagen-Heck gradient | x in [0, 1]; dp_liquid_only, dp_gas_only >= 0 | 0.9095 | 1.004 |
-| `void_weighted_density` | Void-weighted density | alpha in [0, 1]; Phases | 0.9262 | 0.7989 |
-| `momentum_density` | Momentum density | x in [0, 1]; alpha in (0, 1); Phases | 1.610 | 1.204 |
-| `hydrostatic_gradient` | Hydrostatic gradient | alpha in [0, 1]; g > 0; sin_angle in [-1, 1]; Phases | 0.8370 | 0.7117 |
-| `gas_velocity` | True gas velocity | x in [0, 1]; alpha in (0, 1); mass_flux >= 0; Phases | 0.9653 | 1.084 |
-| `liquid_velocity` | True liquid velocity | x in [0, 1]; alpha in (0, 1); mass_flux >= 0; Phases | 0.8459 | 0.6542 |
-| `superficial_gas_velocity` | Superficial gas velocity | x in [0, 1]; mass_flux >= 0; Phases | 0.9274 | 0.5293 |
-| `superficial_liquid_velocity` | Superficial liquid velocity | x in [0, 1]; mass_flux >= 0; Phases | 0.7994 | 0.7475 |
-| `equilibrium_quality` | Equilibrium quality from the enthalpy (not clamped) | enthalpies finite; h_gas > h_liquid | 0.000 | 0.07407 |
-| `slip_quality` | Quality from a void fraction and a slip ratio | alpha in [0, 1]; slip > 0; Phases | 1.175 | 1.323 |
-| `slip_ratio` | Slip ratio | x and alpha in (0, 1); Phases | 1.979 | 0.7580 |
+| Function | Returns (SI units) | Main inputs (SI units as defined above) | Note |
+|---|---|---|---|
+| `homogeneous_void_fraction` | Gas void fraction (unitless) | x, phases | Equal phase velocities. |
+| `homogeneous_density` | Mixture density (kg/m³) | x, phases | Homogeneous model. |
+| `mcadams_viscosity` | Mixture dynamic viscosity (Pa s) | x, phases | McAdams harmonic mixture. |
+| `lockhart_martinelli_xtt` | Xtt (unitless) | x, phases | Turbulent-turbulent parameter; `NoValue` at x = 0. |
+| `slip_void_fraction` | Gas void fraction (unitless) | x, phases, slip | Converts mass quality using a specified velocity ratio. |
+| `zivi_void_fraction` | Gas void fraction (unitless) | x, phases | Zivi slip correlation. |
+| `chisholm_void_fraction` | Gas void fraction (unitless) | x, phases | Chisholm slip correlation. |
+| `smith_void_fraction` | Gas void fraction (unitless) | x, phases | Smith with `SMITH_K = 0.4`. |
+| `armand_void_fraction` | Gas void fraction (unitless) | x, phases | Armand factor; single-phase endpoints are handled explicitly. |
+| `lockhart_martinelli_void_fraction` | Gas void fraction (unitless) | x, phases | Uses Xtt with the Butterworth-cited void relation. |
+| `drift_flux_void_fraction` | Gas void fraction (unitless) | x, phases, G, c0, drift_velocity (m/s) | Zuber-Findlay form with supplied distribution and drift. |
+| `rouhani_axelsson_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, g | Rouhani-Axelsson in Steiner's form. |
+| `martinelli_parameter` | X (unitless) | dp_liquid, dp_gas | Square root of the phase gradient ratio. |
+| `chisholm_liquid_multiplier` | Liquid multiplier phi_l² (unitless) | martinelli, c | Multiply the liquid-phase gradient. |
+| `chisholm_gas_multiplier` | Gas multiplier phi_g² (unitless) | martinelli, c | Multiply the gas-phase gradient. |
+| `lockhart_martinelli_gradient` | Frictional gradient (Pa/m) | dp_liquid, dp_gas, c | Phase gradients use each phase's own mass flux. |
+| `friedel_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, phases, sigma, G, D, f_liquid_only, f_gas_only, g | Multiply the liquid-only gradient at total mass flux; use one friction-factor convention. |
+| `two_phase_froude_number` | Froude number (unitless) | G, density (kg/m³), D, g | Supply homogeneous mixture density. |
+| `two_phase_weber_number` | Weber number (unitless) | G, density (kg/m³), D, sigma | Supply homogeneous mixture density. |
+| `friction_gradient` | Single-phase frictional gradient (Pa/m) | darcy_f, G, D, density (kg/m³) | Uses a Darcy friction factor. |
+| `muller_steinhagen_heck_gradient` | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only | Both input gradients use total mass flux. |
+| `void_weighted_density` | Mixture density (kg/m³) | alpha, phases | Volume-weighted phase densities. |
+| `momentum_density` | Momentum density (kg/m³) | x, alpha, phases | Separated-flow momentum definition. |
+| `hydrostatic_gradient` | Signed hydrostatic gradient (Pa/m) | alpha, phases, g, sin_angle (unitless) | Sign follows the inclination sine. |
+| `gas_velocity` | True gas velocity (m/s) | x, alpha, phases, G | Uses the gas area fraction. |
+| `liquid_velocity` | True liquid velocity (m/s) | x, alpha, phases, G | Uses the liquid area fraction. |
+| `superficial_gas_velocity` | Superficial gas velocity (m/s) | x, phases, G | Gas flow divided by full pipe area. |
+| `superficial_liquid_velocity` | Superficial liquid velocity (m/s) | x, phases, G | Liquid flow divided by full pipe area. |
+| `equilibrium_quality` | Equilibrium quality (unitless) | enthalpy, h_liquid, h_gas (J/kg) | Result is not clamped to [0, 1]. |
+| `slip_quality` | Gas mass quality (unitless) | alpha, phases, slip | Inverts `slip_void_fraction`. |
+| `slip_ratio` | Gas/liquid velocity ratio (unitless) | x, alpha, phases | Requires both fractions strictly between 0 and 1. |
 
-## Licence
+The root also exposes `Phases`, `Float`, `Error`, `VERSION`, `SMITH_K`, and the Chisholm constants:
+`CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5`.
+The first suffix character describes liquid flow, the second gas flow: T means turbulent, V viscous.
+`Phases::new` validates properties; its `rho_liquid`, `rho_gas`, `mu_liquid`, and `mu_gas` methods return them.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+## Handle errors and choose inputs and precision
+
+`Error` is non-exhaustive and implements `Display` and `core::error::Error`.
+`InvalidInput { name, reason }` identifies a non-finite input or a violated domain rule.
+`NoValue { reason }` indicates a quantity without a finite result, such as Xtt at x = 0 or overflow.
+Checks precede endpoint handling and follow argument order; details are in [spec/](spec/).
+
+- `Phases::new` requires positive finite densities and viscosities, `rho_gas < rho_liquid`, and `mu_gas <= mu_liquid`.
+- Quality and void fraction inputs accept [0, 1], except `slip_ratio` requires both in (0, 1), and `momentum_density`, `gas_velocity`, and `liquid_velocity` require alpha in (0, 1).
+- Slip must be positive; `c` must be nonnegative. Drift-flux requires positive G, c0 >= 1, and nonnegative drift velocity. Rouhani-Axelsson requires positive sigma, G, and g.
+- Friedel requires positive sigma, G, D, both friction factors, and g. Froude and Weber accept nonnegative G with all other inputs positive. `friction_gradient` requires positive darcy_f, D, and density, and nonnegative G.
+- `martinelli_parameter` requires nonnegative dp_liquid and positive dp_gas. The liquid Chisholm multiplier requires positive X; the gas multiplier accepts zero X. Lockhart-Martinelli and Muller-Steinhagen-Heck gradients accept nonnegative gradient inputs.
+- `hydrostatic_gradient` requires positive g and sin_angle in [-1, 1]. Phase velocities and superficial velocities accept nonnegative G. Equilibrium quality requires finite enthalpies and h_gas > h_liquid; its output can lie outside [0, 1].
+
+Functions use the sealed `Float` trait for `f32` and `f64`; choose the type with a literal suffix
+such as `1000.0_f32` or `1000.0_f64`. The report below checks both types.
+For `no_std`, set `default-features = false` on the dependency above.
+The crate allocates nothing and uses `libm` for transcendental math.
+No published correlation validity range is checked; inputs outside those ranges are extrapolated.
+See [PLAN.md](PLAN.md) design points C4 and C8 for range and coefficient limits.
+
+## Interpret accuracy and validation
+
+[docs/validation-report.json](docs/validation-report.json) records 31 functions in both precisions, with 3,578 fixture replays per type: 644 expected errors for f64 and 658 for f32.
+Route O compares with mpmath at 70 digits; independent route S at 120 digits checks the oracle during generation.
+Route X uses called `fluids` values or numpy forms: 2,892 comparisons for f64 and 2,878 for f32; Friedel uses numpy because its `fluids` result differs (see [PROVENANCE.md](PROVENANCE.md)).
+Route P checks properties, endpoints, monotonicity, and inverse relations; its counts are not in the report.
+The report's `worst` is error in units of epsilon times the row's scale, checked against each fixture's bound; it is not a percentage or experimental accuracy claim.
+No comparison with measured void fractions or pressure drops is recorded in [PLAN.md](PLAN.md).
+
+## Trace citations and licence
+
+The specifications record these sources with `read: none`; no paper or book text was read,
+and their locators are `missing`. These are recorded attributions of commonly quoted forms,
+not claims that the original publications were verified.
+
+| Recorded source | Relation | Spec |
+|---|---|---|
+| Lockhart and Martinelli (1949); McAdams and others (1942) | Xtt, frictional gradient; mixture viscosity | [basic](spec/basic.yaml), [chisholm](spec/chisholm.yaml) |
+| Zivi (1964); Chisholm (1973); Smith (1969); Armand (1946); Butterworth (1975) | Slip and void fraction correlations | [void_slip](spec/void_slip.yaml) |
+| Zuber and Findlay (1965); Rouhani and Axelsson (1970); Steiner, VDI Heat Atlas (1993) | Drift-flux and Rouhani-Axelsson forms | [void_drift](spec/void_drift.yaml) |
+| Chisholm (1967) | Lockhart-Martinelli multipliers | [chisholm](spec/chisholm.yaml) |
+| Friedel (1979) | Liquid-only friction multiplier | [friedel](spec/friedel.yaml) |
+| Muller-Steinhagen and Heck (1986) | Frictional pressure gradient | [gradient](spec/gradient.yaml) |
+| Collier and Thome, Convective Boiling and Condensation | Separated-flow and flow definitions | [separated](spec/separated.yaml), [flow](spec/flow.yaml) |
+
+The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with the locator
+"route X values only (called for values; its source was not read)".
+[PROVENANCE.md](PROVENANCE.md) lists mpmath 1.4.1 (BSD-3-Clause), numpy 2.5.5 (BSD-3-Clause),
+and `fluids` as permitted documentation sources for validation; it records no upstream code port.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
