@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gradient
 module: gradient
-status: planned
+status: implemented
 row: FRICTION-GRADIENT-MSH
 functions: [friction_gradient, muller_steinhagen_heck_gradient]
 signatures: |
