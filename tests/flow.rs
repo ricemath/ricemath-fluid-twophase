@@ -52,7 +52,9 @@ fn water_steam() -> Phases<f64> {
 /// Given water and steam, inverse slip relations recover quality and slip (route P).
 #[test]
 fn slip_round_trip() {
-    let p = water_steam();
+    // Rounded high-pressure water/steam properties keep alpha away from one,
+    // where rounding of the forward relation is amplified by the inverse.
+    let p = Phases::new(700.0, 35.0, 8e-5, 2e-5).unwrap();
     for x in [1e-6, 0.1, 0.5, 0.9] {
         for slip in [1.0, 2.5] {
             let alpha = slip_void_fraction(x, p, slip).unwrap();
@@ -66,6 +68,35 @@ fn slip_round_trip() {
                 assert!(
                     (recovered - slip).abs() <= 64.0 * f64::EPSILON * slip,
                     "x={x}, slip={slip}, recovered={recovered}"
+                );
+            }
+        }
+    }
+}
+
+/// Given near-unit void fractions, inverse error includes forward rounding sensitivity.
+#[test]
+fn atmospheric_slip_round_trip() {
+    let p = water_steam();
+    for x in [1e-6, 0.1, 0.5, 0.9] {
+        for slip in [1.0, 2.5] {
+            let alpha = slip_void_fraction(x, p, slip).unwrap();
+            // For q(alpha), relative sensitivity is (1 - q) / (1 - alpha);
+            // for S(alpha), it is 1 / (1 - alpha). Allow forward rounding
+            // as well as the arithmetic of each inverse, without changing
+            // the fixture bounds or the well-conditioned 64-epsilon test.
+            let quality_bound = 64.0 * f64::EPSILON * x * (1.0 - x) / (1.0 - alpha);
+            let quality = slip_quality(alpha, p, slip).unwrap();
+            assert!(
+                (quality - x).abs() <= quality_bound,
+                "x={x}, slip={slip}, alpha={alpha}, quality={quality}"
+            );
+            if x < 0.9 {
+                let slip_bound = 64.0 * f64::EPSILON * slip / (1.0 - alpha);
+                let recovered = slip_ratio(x, alpha, p).unwrap();
+                assert!(
+                    (recovered - slip).abs() <= slip_bound,
+                    "x={x}, slip={slip}, alpha={alpha}, recovered={recovered}"
                 );
             }
         }
