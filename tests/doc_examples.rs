@@ -79,7 +79,7 @@ fn package_and_repository_metadata_fit_discovery_limits() {
         let values = metadata_array(metadata, key);
         assert!(bounds.contains(&values.len()), "invalid {key} count");
         for value in values {
-            assert!(!value.is_empty());
+            assert_ne!(value, "");
             if key == "topics" {
                 assert!(value.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
             }
