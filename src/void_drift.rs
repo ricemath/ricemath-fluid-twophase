@@ -47,8 +47,11 @@ use crate::float::Float;
 use crate::phases::Phases;
 
 /// The drift-flux void fraction with distribution parameter `c0` and drift velocity:
-/// `alpha = x / (c0 * (x + (1 - x) * (rho_gas / rho_liquid))
-/// + rho_gas * drift_velocity / mass_flux)`.
+///
+/// ```text
+/// alpha = x / (c0 * (x + (1 - x) * (rho_gas / rho_liquid))
+///              + rho_gas * drift_velocity / mass_flux)
+/// ```
 ///
 /// All inputs must be finite: `x` in `[0, 1]`, `mass_flux > 0`, `c0 >= 1`,
 /// and `drift_velocity >= 0`. Use one consistent set of units for the phase properties,
@@ -82,9 +85,12 @@ pub fn drift_flux_void_fraction<T: Float>(
 }
 
 /// The Rouhani-Axelsson void fraction in Steiner's form: the drift-flux relation with
-/// `w = 1 - x`, `c0 = 1 + 0.12 * w` and
-/// `vgj = 1.18 * w * (g * sigma * ((rho_liquid - rho_gas) / rho_liquid)
-/// / rho_liquid).sqrt().sqrt()`.
+/// `w = 1 - x`, `c0 = 1 + 0.12 * w` and the drift velocity:
+///
+/// ```text
+/// vgj = 1.18 * w * (g * sigma * ((rho_liquid - rho_gas) / rho_liquid)
+///                  / rho_liquid).sqrt().sqrt()
+/// ```
 ///
 /// All inputs must be finite: `x` in `[0, 1]`; surface tension `sigma`, total
 /// `mass_flux` and gravity acceleration `g` strictly positive. Use one consistent
