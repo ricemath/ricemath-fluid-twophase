@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: chisholm
 module: chisholm
-status: planned
+status: implemented
 row: LOCKHART-MARTINELLI-CHISHOLM
 functions: [martinelli_parameter, chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient]
 signatures: |
