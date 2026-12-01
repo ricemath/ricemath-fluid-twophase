@@ -1,32 +1,4 @@
-# Worker notes: demand-952add5c9b3b4e55bbb0b7f7518d6f7d
-
-- 2026-12-01T09:12:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:13:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:14:29Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:15:29Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:16:29Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:17:29Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:18:29Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:19:30Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:20:30Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:21:30Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:22:30Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:23:30Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:24:31Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:25:31Z launcher: no commit for 60 s; 872 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:26:31Z launcher: no commit for 60 s; 932 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:27:31Z launcher: no commit for 60 s; 992 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:28:31Z launcher: no commit for 60 s; 1052 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:29:31Z launcher: no commit for 60 s; 1112 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:30:31Z launcher: no commit for 60 s; 1172 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:31:32Z launcher: no commit for 60 s; 1233 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:32:32Z launcher: no commit for 60 s; 1293 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:33:32Z launcher: no commit for 60 s; 1353 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:34:33Z launcher: no commit for 60 s; 1413 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:35:33Z launcher: no commit for 60 s; 1474 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:36:33Z launcher: no commit for 60 s; 1534 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:37:33Z launcher: no commit for 60 s; 1594 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:38:33Z launcher: no commit for 60 s; 1654 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:39:33Z launcher: no commit for 60 s; 1714 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:40:33Z launcher: no commit for 60 s; 1774 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
-- 2026-12-01T09:41:34Z launcher: no commit for 60 s; 1835 s elapsed. Files changed so far: docs/worker-notes/demand-952add5c9b3b4e55bbb0b7f7518d6f7d.md.
+Implement the Friedel module from its existing mathematical specification and stub.
+Write replay and property tests first and confirm they fail before adding the functions.
+Preserve fixture provenance, operation order, and the three-file implementation scope.
+Run focused tests and tools/gate.sh; keep this required execution record current.
