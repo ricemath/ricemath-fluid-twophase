@@ -2,3 +2,5 @@ Implement the permanent public-function rustdoc section check requested by this 
 Read the project plan and lint conventions before editing the checker and gate.
 Verify missing-section failures with focused cases, then run the complete project gate.
 Keep fixture data and library behavior unchanged.
+
+All 36 public functions already have required sections; gate already runs cargo doc with warnings denied. Adding checker and Rust regression tests.
