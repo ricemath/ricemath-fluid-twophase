@@ -16,7 +16,6 @@ let alpha = slip_void_fraction(x, phases, 5.0)?; // Slip ratio u_g / u_l = 5.
 println!("void fraction {alpha:.4}");
 println!("quality {:.4}", slip_quality(alpha, phases, 5.0)?);
 println!("slip ratio {:.4}", slip_ratio(x, alpha, phases)?);
-
 match slip_ratio(0.0, alpha, phases) {
     Ok(slip) => println!("slip {slip}"),
     Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),

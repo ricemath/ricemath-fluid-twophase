@@ -27,7 +27,6 @@ let phi = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_l, f_g, g)
 println!("Friedel {:.2} Pa/m", phi * liquid_only);
 let dp = muller_steinhagen_heck_gradient(x, liquid_only, gas_only)?;
 println!("Muller-Steinhagen-Heck {dp:.2} Pa/m");
-
 match friction_gradient(f_l, mass_flux, 0.0, rho_l) {
     Ok(dp) => println!("{dp} Pa/m"),
     Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),

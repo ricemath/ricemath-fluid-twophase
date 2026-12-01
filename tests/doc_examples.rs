@@ -156,7 +156,6 @@ fn two_phase_frictional_pressure_gradient_block_1() -> Result<(), ricemath_fluid
     println!("Friedel {:.2} Pa/m", phi * liquid_only);
     let dp = muller_steinhagen_heck_gradient(x, liquid_only, gas_only)?;
     println!("Muller-Steinhagen-Heck {dp:.2} Pa/m");
-
     match friction_gradient(f_l, mass_flux, 0.0, rho_l) {
         Ok(dp) => println!("{dp} Pa/m"),
         Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
@@ -193,7 +192,6 @@ fn separated_flow_density_and_phase_velocities_block_1()
     let j_g = superficial_gas_velocity(x, phases, mass_flux)?;
     let j_l = superficial_liquid_velocity(x, phases, mass_flux)?;
     println!("j_g {j_g:.3} m/s, j_l {j_l:.3} m/s");
-
     match momentum_density(0.0, 0.0, phases) {
         Ok(density) => println!("{density} kg/m^3"),
         Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
@@ -219,7 +217,6 @@ fn quality_and_slip_ratio_block_1() -> Result<(), ricemath_fluid_twophase::Error
     println!("void fraction {alpha:.4}");
     println!("quality {:.4}", slip_quality(alpha, phases, 5.0)?);
     println!("slip ratio {:.4}", slip_ratio(x, alpha, phases)?);
-
     match slip_ratio(0.0, alpha, phases) {
         Ok(slip) => println!("slip {slip}"),
         Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
