@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: flow
 module: flow
-status: planned
+status: implemented
 row: FLOW-QUANTITIES
 functions: [superficial_gas_velocity, superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio]
 signatures: |
