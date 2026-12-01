@@ -53,23 +53,40 @@ use crate::phases::Phases;
 ///              + rho_gas * drift_velocity / mass_flux)
 /// ```
 ///
-/// All inputs must be finite: `x` in `[0, 1]`, `mass_flux > 0`, `c0 >= 1`,
-/// and `drift_velocity >= 0`. Use one consistent set of units for the phase properties,
-/// total mass flux and drift velocity. Phase properties are checked by [`Phases::new`].
+/// # Usage
+///
+/// Use when `c0` and drift velocity are known; use
+/// [`rouhani_axelsson_void_fraction`] to estimate them from fluid properties.
+/// All inputs must be finite: dimensionless mass quality `x` in `[0, 1]`,
+/// `mass_flux > 0` (kg/(m² s)), dimensionless `c0 >= 1`, and `drift_velocity >= 0`
+/// (m/s). With [`Phases::new`] densities in kg/m³, the result is dimensionless.
+/// Use total mass flux, not mass flow rate; zero flux is rejected even at `x = 0`.
+/// At `x = 1`, arbitrary drift parameters need not give a void fraction of 1.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input, checked in argument order.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, `mass_flux`, `c0`, then `drift_velocity` (including NaN or infinity).
 /// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::void_drift::drift_flux_void_fraction;
-/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(drift_flux_void_fraction(1.0, p, 300.0, 2.0, 0.0), Ok(0.5));
+/// use ricemath_fluid_twophase::{drift_flux_void_fraction, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let alpha = drift_flux_void_fraction(1.0, phases, 300.0, 2.0, 0.0)?;
+///     assert_eq!(alpha, 0.5);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rouhani_axelsson_void_fraction`]: estimates distribution and drift parameters.
+/// - [`crate::homogeneous_void_fraction`]: the `c0 = 1`, zero-drift limit.
+/// - [`crate::slip_void_fraction`]: uses a supplied gas-to-liquid velocity ratio.
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -92,23 +109,40 @@ pub fn drift_flux_void_fraction<T: Float>(
 ///                  / rho_liquid).sqrt().sqrt()
 /// ```
 ///
-/// All inputs must be finite: `x` in `[0, 1]`; surface tension `sigma`, total
-/// `mass_flux` and gravity acceleration `g` strictly positive. Use one consistent
-/// set of units. Phase properties are checked by [`Phases::new`].
+/// # Usage
+///
+/// Use to estimate void fraction from properties and total mass flux; use
+/// [`drift_flux_void_fraction`] when distribution and drift parameters are known.
+/// All inputs must be finite: dimensionless mass quality `x` in `[0, 1]`,
+/// `sigma > 0` (surface tension, N/m), `mass_flux > 0` (kg/(m² s)), and
+/// `g > 0` (m/s²). With [`Phases::new`] densities in kg/m³, the result is dimensionless.
+/// Use total mass flux, not mass flow rate; zero flux is rejected at both endpoints.
+/// Qualities 0 and 1 give void fractions 0 and 1; no correlation validity range is checked.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid input, checked in argument order.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, `sigma`, `mass_flux`, then `g` (including NaN or infinity).
 /// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::void_drift::rouhani_axelsson_void_fraction;
-/// let p = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
-/// assert_eq!(rouhani_axelsson_void_fraction(1.0, p, 0.0589, 300.0, 9.80665), Ok(1.0));
+/// use ricemath_fluid_twophase::{rouhani_axelsson_void_fraction, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)?;
+///     let alpha = rouhani_axelsson_void_fraction(1.0, phases, 0.0589, 300.0, 9.80665)?;
+///     assert_eq!(alpha, 1.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
+/// - [`crate::homogeneous_void_fraction`]: assumes no slip between phases.
+/// - [`crate::zivi_void_fraction`]: estimates void fraction using densities without mass flux.
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
