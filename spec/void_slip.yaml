@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: void_slip
 module: void_slip
-status: planned
+status: implemented
 row: VOID-SLIP-CORRELATIONS
 functions: [zivi_void_fraction, chisholm_void_fraction, smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction]
 signatures: |
