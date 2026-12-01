@@ -1,8 +1,8 @@
 //! Given/When/Then regression tests for the public-function documentation gate.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
@@ -118,6 +118,26 @@ fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
     let diagnostic = String::from_utf8(output.stdout).unwrap();
     assert!(diagnostic.contains("# Usage"), "{diagnostic}");
     assert!(diagnostic.contains("# See also"), "{diagnostic}");
+}
+
+#[test]
+fn given_inline_function_when_undocumented_then_fails_without_borrowing_docs() {
+    let source = format!("{DOCS}pub fn documented() {{}} pub fn bare() {{}}\n");
+    let output = SourceTree::new(&source).check();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("bare: missing")
+    );
+}
+
+#[test]
+fn given_result_argument_when_return_is_plain_then_errors_not_required() {
+    let source =
+        format!("{DOCS}pub fn sample(callback: fn() -> Result<(), Error>) -> u32 {{ 1 }}\n");
+    let output = SourceTree::new(&source).check();
+    assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
