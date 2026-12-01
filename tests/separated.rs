@@ -66,10 +66,19 @@ fn homogeneous_relations() {
 #[test]
 fn density_limits_and_hydrostatic_symmetry() {
     let p = phases();
-    assert_eq!(void_weighted_density(0.0, p).unwrap().to_bits(), p.rho_liquid().to_bits());
-    assert_eq!(void_weighted_density(1.0, p).unwrap().to_bits(), p.rho_gas().to_bits());
+    assert_eq!(
+        void_weighted_density(0.0, p).unwrap().to_bits(),
+        p.rho_liquid().to_bits()
+    );
+    assert_eq!(
+        void_weighted_density(1.0, p).unwrap().to_bits(),
+        p.rho_gas().to_bits()
+    );
     for alpha in [0.0, 0.5, 1.0] {
-        assert_eq!(hydrostatic_gradient(alpha, p, 9.8, 0.0).unwrap().to_bits(), 0);
+        assert_eq!(
+            hydrostatic_gradient(alpha, p, 9.8, 0.0).unwrap().to_bits(),
+            0
+        );
         let upward = hydrostatic_gradient(alpha, p, 9.8, 1.0).unwrap();
         let downward = hydrostatic_gradient(alpha, p, 9.8, -1.0).unwrap();
         assert_eq!(downward.to_bits(), (-upward).to_bits());
@@ -80,6 +89,15 @@ fn density_limits_and_hydrostatic_symmetry() {
 #[test]
 fn invalid_inputs() {
     let p = phases();
-    assert!(matches!(momentum_density(0.3, 0.0, p), Err(Error::InvalidInput { name: "alpha", .. })));
-    assert!(matches!(hydrostatic_gradient(0.5, p, 9.8, 1.5), Err(Error::InvalidInput { name: "sin_angle", .. })));
+    assert!(matches!(
+        momentum_density(0.3, 0.0, p),
+        Err(Error::InvalidInput { name: "alpha", .. })
+    ));
+    assert!(matches!(
+        hydrostatic_gradient(0.5, p, 9.8, 1.5),
+        Err(Error::InvalidInput {
+            name: "sin_angle",
+            ..
+        })
+    ));
 }
