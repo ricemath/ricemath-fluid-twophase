@@ -29,6 +29,24 @@
 //! assert!((alpha - 10.0 / 10.99).abs() < 1e-15);
 //! assert_eq!(homogeneous_density(1.0, p), Ok(1.0));
 //! ```
+//! Public functions and correlation constants are also available at the crate root:
+//!
+//! ```
+//! use ricemath_fluid_twophase::{
+//!     smith_void_fraction, rouhani_axelsson_void_fraction, lockhart_martinelli_gradient,
+//!     CHISHOLM_C_TT, friedel_multiplier, muller_steinhagen_heck_gradient,
+//!     momentum_density, slip_ratio, equilibrium_quality, Phases,
+//! };
+//! let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
+//! assert_eq!(smith_void_fraction(0.0, phases), Ok(0.0));
+//! assert_eq!(rouhani_axelsson_void_fraction(0.0, phases, 0.07, 300.0, 9.81), Ok(0.0));
+//! assert_eq!(lockhart_martinelli_gradient(1.0, 1.0, CHISHOLM_C_TT), Ok(22.0));
+//! assert_eq!(friedel_multiplier(0.0, phases, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81), Ok(1.0));
+//! assert_eq!(muller_steinhagen_heck_gradient(0.0, 100.0, 200.0), Ok(100.0));
+//! assert_eq!(momentum_density(0.0, 0.0, phases), Ok(1000.0));
+//! assert_eq!(slip_ratio(0.5, 0.5, phases), Ok(1000.0));
+//! assert_eq!(equilibrium_quality(200.0, 100.0, 300.0), Ok(0.5));
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
