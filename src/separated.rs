@@ -12,21 +12,37 @@ use crate::phases::Phases;
 
 /// The void-weighted density: `alpha * rho_g + (1 - alpha) * rho_l`.
 ///
-/// The void fraction `alpha` must be finite and in `[0, 1]`. Properties use one consistent
-/// set of units, for example SI.
+/// # Usage
+///
+/// Use for mixture mass per total volume at a known void fraction; use
+/// [`crate::homogeneous_density`] when only mass quality and no slip are assumed.
+/// Dimensionless `alpha` must be finite in `[0, 1]`; `phases` comes from [`Phases::new`].
+/// Phase densities in kg/m³ give a density in kg/m³; keep property units consistent.
+/// Do not substitute mass quality for void fraction. Endpoints give pure-phase densities.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for an invalid `alpha`; [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `alpha` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::separated::void_weighted_density;
-/// let p = Phases::new(8.0_f64, 2.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(void_weighted_density(0.5, p), Ok(5.0));
+/// use ricemath_fluid_twophase::{void_weighted_density, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let density = void_weighted_density(0.5, phases)?;
+///     assert_eq!(density, 500.5);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`momentum_density`]: effective density for momentum transport.
+/// - [`crate::homogeneous_density`]: density from mass quality with no slip.
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     value(alpha * phases.rho_gas() + (T::ONE - alpha) * phases.rho_liquid())
@@ -35,22 +51,38 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// The momentum density:
 /// `1 / (x * x / (alpha * rho_g) + (1 - x) * (1 - x) / ((1 - alpha) * rho_l))`.
 ///
-/// Quality `x` must be finite and in `[0, 1]`; void fraction `alpha` must be finite and
-/// strictly between 0 and 1.
+/// # Usage
+///
+/// Use for momentum transport or the accelerational pressure change described in
+/// this module; use [`void_weighted_density`] for mixture mass per volume.
+/// Dimensionless mass quality `x` must be finite in `[0, 1]`; dimensionless void
+/// fraction `alpha` must be finite in `(0, 1)`. Use [`Phases::new`] for properties.
+/// Densities in kg/m³ give a momentum density in kg/m³.
+/// Do not confuse `x` with `alpha`; pure-phase void fractions are rejected.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first invalid argument, `x` then `alpha`;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, then `alpha` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::separated::momentum_density;
-/// let p = Phases::new(8.0_f64, 2.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(momentum_density(1.0, 0.5, p), Ok(1.0));
+/// use ricemath_fluid_twophase::{momentum_density, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let density = momentum_density(1.0, 0.5, phases)?;
+///     assert_eq!(density, 0.5);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`void_weighted_density`]: mixture mass per volume.
+/// - [`crate::homogeneous_void_fraction`]: no-slip void fraction for a known quality.
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -64,23 +96,38 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 
 /// The hydrostatic pressure gradient: `(alpha * rho_g + (1 - alpha) * rho_l) * g * sin_angle`.
 ///
-/// Void fraction `alpha` must be finite and in `[0, 1]`; gravity `g` must be finite and
-/// positive; `sin_angle` must be finite and in `[-1, 1]`. Positive angles describe upward
-/// flow. Use consistent units, for example SI for a gradient in Pa/m.
+/// # Usage
+///
+/// Use for the gravity contribution; use [`crate::friction_gradient`] for friction.
+/// Dimensionless `alpha` must be finite in `[0, 1]`, `g` finite and positive (m/s²),
+/// and dimensionless `sin_angle` finite in `[-1, 1]`. With [`Phases::new`] densities
+/// in kg/m³, the result is Pa/m. Positive angles describe upward flow.
+/// Pass the sine, not an angle in degrees or radians. Horizontal flow gives zero;
+/// `alpha = 0` and `alpha = 1` are valid pure-phase limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first invalid argument, `alpha`, `g`, then `sin_angle`;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `alpha`, `g`, then `sin_angle` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::separated::hydrostatic_gradient;
-/// let p = Phases::new(8.0_f64, 2.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(hydrostatic_gradient(0.5, p, 10.0, -1.0), Ok(-50.0));
+/// use ricemath_fluid_twophase::{hydrostatic_gradient, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let gradient = hydrostatic_gradient(0.5, phases, 10.0, -1.0)?;
+///     assert_eq!(gradient, -5005.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`void_weighted_density`]: density used in the gravity term.
+/// - [`crate::friction_gradient`]: single-phase friction contribution.
 pub fn hydrostatic_gradient<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -96,23 +143,40 @@ pub fn hydrostatic_gradient<T: Float>(
 
 /// The true gas velocity: `mass_flux * x / (rho_g * alpha)`.
 ///
-/// Quality `x` must be finite and in `[0, 1]`; void fraction `alpha` must be finite and
-/// strictly between 0 and 1; total `mass_flux` must be finite and nonnegative.
-/// Use consistent units, for example SI for a velocity in m/s.
+/// # Usage
+///
+/// Use for gas speed within its occupied area; use
+/// [`crate::superficial_gas_velocity`] for speed based on the full pipe area.
+/// Dimensionless mass quality `x` must be finite in `[0, 1]`, dimensionless void
+/// fraction `alpha` finite in `(0, 1)`, and total `mass_flux` finite and nonnegative.
+/// With flux in kg/(m² s) and [`Phases::new`] densities in kg/m³, the result is m/s.
+/// Do not pass mass flow rate as flux; `alpha = 0` or `alpha = 1` is rejected,
+/// even when quality or flux is zero.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first invalid argument, `x`, `alpha`, then `mass_flux`;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, `alpha`, then `mass_flux` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::separated::gas_velocity;
-/// let p = Phases::new(8.0_f64, 2.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(gas_velocity(0.5, 0.5, p, 16.0), Ok(8.0));
+/// use ricemath_fluid_twophase::{gas_velocity, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let velocity = gas_velocity(0.5, 0.5, phases, 1000.0)?;
+///     assert_eq!(velocity, 1000.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`crate::superficial_gas_velocity`]: uses the full pipe area.
+/// - [`liquid_velocity`]: true liquid speed.
+/// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -122,23 +186,40 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 
 /// The true liquid velocity: `mass_flux * (1 - x) / (rho_l * (1 - alpha))`.
 ///
-/// Quality `x` must be finite and in `[0, 1]`; void fraction `alpha` must be finite and
-/// strictly between 0 and 1; total `mass_flux` must be finite and nonnegative.
-/// Use consistent units, for example SI for a velocity in m/s.
+/// # Usage
+///
+/// Use for liquid speed within its occupied area; use
+/// [`crate::superficial_liquid_velocity`] for speed based on the full pipe area.
+/// Dimensionless mass quality `x` must be finite in `[0, 1]`, dimensionless void
+/// fraction `alpha` finite in `(0, 1)`, and total `mass_flux` finite and nonnegative.
+/// With flux in kg/(m² s) and [`Phases::new`] densities in kg/m³, the result is m/s.
+/// Do not pass mass flow rate as flux; `alpha = 0` or `alpha = 1` is rejected,
+/// even when quality or flux is zero.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first invalid argument, `x`, `alpha`, then `mass_flux`;
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
+/// as `x`, `alpha`, then `mass_flux` (including NaN or infinity).
+/// [`Error::NoValue`] means the computed result is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_twophase::Phases;
-/// use ricemath_fluid_twophase::separated::liquid_velocity;
-/// let p = Phases::new(8.0_f64, 2.0, 1e-3, 1e-5).unwrap();
-/// assert_eq!(liquid_velocity(0.5, 0.5, p, 16.0), Ok(2.0));
+/// use ricemath_fluid_twophase::{liquid_velocity, Phases, Error};
+///
+/// fn main() -> Result<(), Error> {
+///     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5)?;
+///     let velocity = liquid_velocity(0.5, 0.5, phases, 1000.0)?;
+///     assert_eq!(velocity, 1.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`crate::superficial_liquid_velocity`]: uses the full pipe area.
+/// - [`gas_velocity`]: true gas speed.
+/// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 pub fn liquid_velocity<T: Float>(
     x: T,
     alpha: T,
