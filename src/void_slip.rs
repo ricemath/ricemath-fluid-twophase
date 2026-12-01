@@ -19,7 +19,7 @@
 //! Smith's form is the published ratio with the numerator and the denominator multiplied by
 //! `x`, so `S = 1` and the void fraction is 0 at `x = 0` (the published form is `NaN` there).
 //! In the Lockhart-Martinelli form `t` is infinite at `x = 0` and the void fraction is 0.
-//! `t` is computed in the same operation order as [`lockhart_martinelli_xtt`]; that function
+//! `t` is computed in the same operation order as [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt); that function
 //! is not called (it has no finite value at `x = 0`). Every coefficient is `T::from_f64` of
 //! the decimal. No correlation range is checked.
 
@@ -157,7 +157,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// `t = ((1 - x) / x).powf(0.9) (rho_gas / rho_liquid).sqrt() (mu_liquid / mu_gas).powf(0.1)`.
 ///
 /// `x` is finite and in `[0, 1]`. `t` uses the same operation order as
-/// [`lockhart_martinelli_xtt`]. At `x = 0`, `t` is infinite and `alpha` is 0. That function
+/// [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt). At `x = 0`, `t` is infinite and `alpha` is 0. That function
 /// is not called: it has no finite value there. At `x = 1`, `t` is 0 and `alpha` is 1.
 ///
 /// # Errors
