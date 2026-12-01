@@ -1,0 +1,3 @@
+- Plan: release 0.1 dry run: README table, CHANGELOG, PLAN status, version 0.1.0, checklist. No publish.
+- `cargo package --list` and an awk read of specs were refused (needs approval); not retrying them.
+- Next: read spec files with Read, then edit.
