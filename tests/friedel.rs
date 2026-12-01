@@ -9,7 +9,14 @@ use ricemath_fluid_twophase::{Error, Float, Phases};
 fn replay_all<T: Float>() -> [(usize, usize); 3] {
     let multiplier = common::replay::<T, _>("friedel_multiplier", |a| {
         friedel_multiplier(
-            a[0], common::phases(a, 1)?, a[5], a[6], a[7], a[8], a[9], a[10],
+            a[0],
+            common::phases(a, 1)?,
+            a[5],
+            a[6],
+            a[7],
+            a[8],
+            a[9],
+            a[10],
         )
     });
     let froude = common::replay::<T, _>("two_phase_froude_number", |a| {
@@ -83,7 +90,10 @@ fn dimensionless_number_definitions() {
         mass_flux * mass_flux * diameter / (sigma * density),
     );
     assert_eq!(two_phase_froude_number(0.0, density, diameter, g), Ok(0.0));
-    assert_eq!(two_phase_weber_number(0.0, density, diameter, sigma), Ok(0.0));
+    assert_eq!(
+        two_phase_weber_number(0.0, density, diameter, sigma),
+        Ok(0.0)
+    );
 }
 
 #[test]
@@ -102,13 +112,22 @@ fn invalid_geometry_and_flux() {
     for (mass_flux, diameter, name) in [(500.0, 0.0, "diameter"), (-1.0, 0.05, "mass_flux")] {
         let results = [
             friedel_multiplier(
-                0.5, water_steam(), 0.0589, mass_flux, diameter, 0.02, 0.025, 9.80665,
+                0.5,
+                water_steam(),
+                0.0589,
+                mass_flux,
+                diameter,
+                0.02,
+                0.025,
+                9.80665,
             ),
             two_phase_froude_number(mass_flux, 50.0, diameter, 9.80665),
             two_phase_weber_number(mass_flux, 50.0, diameter, 0.0589),
         ];
         for result in results {
-            assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+            );
         }
     }
 }

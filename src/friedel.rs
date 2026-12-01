@@ -1,10 +1,9 @@
 //! Friedel's two-phase multiplier of the liquid-only frictional gradient, and the Froude and
 //! Weber numbers of the homogeneous mixture that it uses.
 //!
-//! Status: planned. Row `FRIEDEL-MULTIPLIER` writes this module and its test file `tests/friedel.rs`, and
-//! sets `status: implemented` in `spec/friedel.yaml`. Nothing else is in this file yet.
+//! Row `FRIEDEL-MULTIPLIER`. Spec: `spec/friedel.yaml`; tests: `tests/friedel.rs`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
+//! Public signatures (the spec file holds the formula, the input
 //! rules, the citations and the routes; `Phases` is `crate::phases::Phases`):
 //!
 //! ```text
@@ -44,3 +43,135 @@
 //! coefficients are the commonly quoted ones; `fluids` 1.3.1 gives values about 0.3 % away
 //! for its `Friedel` function (its source was not read; `PLAN.md` design point C8): route X of
 //! this module is numpy of the form above.
+
+use crate::error::{Error, check_fraction, check_non_negative, check_positive, value};
+use crate::float::Float;
+use crate::phases::Phases;
+
+/// Friedel's liquid-only multiplier: `E + 3.24 F H / (Fr^0.045 We^0.035)`,
+/// with `E`, `F`, `H` and the homogeneous mixture numbers defined in the module doc.
+/// Friction factors must use the same convention (Darcy or Fanning).
+///
+/// `x` must be finite in `[0, 1]`; all scalar arguments after `phases` must be
+/// finite and positive. Phase properties are checked by [`Phases::new`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input in argument order.
+/// [`Error::NoValue`] means the computed result is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::friedel::friedel_multiplier;
+/// let phases = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
+/// let result = friedel_multiplier(
+///     0.0, phases, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665,
+/// ).unwrap();
+/// assert_eq!(result, 1.0);
+/// ```
+pub fn friedel_multiplier<T: Float>(
+    x: T,
+    phases: Phases<T>,
+    sigma: T,
+    mass_flux: T,
+    diameter: T,
+    f_liquid_only: T,
+    f_gas_only: T,
+    g: T,
+) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    check_positive("sigma", sigma)?;
+    check_positive("mass_flux", mass_flux)?;
+    check_positive("diameter", diameter)?;
+    check_positive("f_liquid_only", f_liquid_only)?;
+    check_positive("f_gas_only", f_gas_only)?;
+    check_positive("g", g)?;
+
+    let rho_h = crate::basic::homogeneous_density(x, phases)?;
+    let w = T::ONE - x;
+    let r = phases.rho_liquid() / phases.rho_gas();
+    let mu_liquid = phases.mu_liquid();
+    let mu_gas = phases.mu_gas();
+    let e = w * w + x * x * (r * (f_gas_only / f_liquid_only));
+    let f = x.powf(T::from_f64(0.78)) * w.powf(T::from_f64(0.224));
+    let h = r.powf(T::from_f64(0.91))
+        * (mu_gas / mu_liquid).powf(T::from_f64(0.19))
+        * ((mu_liquid - mu_gas) / mu_liquid).powf(T::from_f64(0.7));
+    let froude = froude_unchecked(mass_flux, rho_h, diameter, g);
+    let weber = weber_unchecked(mass_flux, rho_h, diameter, sigma);
+    value(
+        e + T::from_f64(3.24) * f * h
+            / (froude.powf(T::from_f64(0.045)) * weber.powf(T::from_f64(0.035))),
+    )
+}
+
+/// The homogeneous mixture Froude number, `G^2 / (g D rho^2)`.
+///
+/// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `g`
+/// must be finite and positive. Computed as `v * v / (g * diameter)`,
+/// where `v = mass_flux / density`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input in argument order.
+/// [`Error::NoValue`] means the computed result is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_froude_number;
+/// assert_eq!(two_phase_froude_number(4.0_f64, 2.0, 1.0, 2.0), Ok(2.0));
+/// ```
+pub fn two_phase_froude_number<T: Float>(
+    mass_flux: T,
+    density: T,
+    diameter: T,
+    g: T,
+) -> Result<T, Error> {
+    check_non_negative("mass_flux", mass_flux)?;
+    check_positive("density", density)?;
+    check_positive("diameter", diameter)?;
+    check_positive("g", g)?;
+    value(froude_unchecked(mass_flux, density, diameter, g))
+}
+
+/// The homogeneous mixture Weber number, `G^2 D / (sigma rho)`.
+///
+/// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `sigma`
+/// must be finite and positive. Computed as
+/// `mass_flux * (mass_flux / density) * diameter / sigma`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid input in argument order.
+/// [`Error::NoValue`] means the computed result is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_weber_number;
+/// assert_eq!(two_phase_weber_number(4.0_f64, 2.0, 1.0, 2.0), Ok(4.0));
+/// ```
+pub fn two_phase_weber_number<T: Float>(
+    mass_flux: T,
+    density: T,
+    diameter: T,
+    sigma: T,
+) -> Result<T, Error> {
+    check_non_negative("mass_flux", mass_flux)?;
+    check_positive("density", density)?;
+    check_positive("diameter", diameter)?;
+    check_positive("sigma", sigma)?;
+    value(weber_unchecked(mass_flux, density, diameter, sigma))
+}
+
+fn froude_unchecked<T: Float>(mass_flux: T, density: T, diameter: T, g: T) -> T {
+    let v = mass_flux / density;
+    v * v / (g * diameter)
+}
+
+fn weber_unchecked<T: Float>(mass_flux: T, density: T, diameter: T, sigma: T) -> T {
+    mass_flux * (mass_flux / density) * diameter / sigma
+}
