@@ -10,13 +10,13 @@ import re
 import sys
 
 FUNCTION = re.compile(
-    r"(?m)^[ \t]*pub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b",
+    r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b",
 )
 TOKEN = re.compile(
     r'//[^\n]*|/\*|r(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)'
     r'|"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[^\n]|[^\'\\\n])\'',
 )
-RESULT = re.compile(r"->\s*(?:\w+::)*Result\s*<")
+RESULT = re.compile(r"->\s*(?:::)?(?:\w+::)*Result\s*<")
 REQUIRED = ("Usage", "Examples", "See also")
 
 
