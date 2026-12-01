@@ -225,6 +225,55 @@ fn quality_and_slip_ratio_block_1() -> Result<(), ricemath_fluid_twophase::Error
     Ok::<(), Error>(())
 }
 
+// Given the install guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn install_and_homogeneous_void_fraction_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
+
+    // Illustrative densities in kg/m^3 and viscosities in Pa s.
+    let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+    let x = 0.01; // Gas mass quality.
+    println!("void fraction {:.4}", homogeneous_void_fraction(x, phases)?);
+    println!("density {:.2} kg/m^3", homogeneous_density(x, phases)?);
+    Ok::<(), Error>(())
+}
+
+// Given the error handling guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn handle_errors_inputs_and_precision_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{
+        Error, Phases, lockhart_martinelli_xtt, two_phase_froude_number,
+    };
+
+    // Gas density above liquid density is rejected.
+    match Phases::new(1.0_f64, 1000.0, 1e-3, 1.8e-5) {
+        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
+        other => println!("{other:?}"),
+    }
+    let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+    match lockhart_martinelli_xtt(0.0, phases) {
+        Err(Error::NoValue { reason }) => println!("no value: {reason}"),
+        other => println!("{other:?}"),
+    }
+    // The same large mass flux overflows f32 but not f64.
+    let single = two_phase_froude_number(1e25_f32, 1000.0, 0.05, 9.81);
+    let double = two_phase_froude_number(1e25_f64, 1000.0, 0.05, 9.81);
+    println!("f32 ok: {}, f64 ok: {}", single.is_ok(), double.is_ok());
+    Ok::<(), Error>(())
+}
+
+// Given the accuracy guide block, when it runs, then every call it shows succeeds.
+#[test]
+fn accuracy_and_validation_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
+    use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
+
+    let single = Phases::new(1000.0_f32, 1.0, 1e-3, 1.8e-5)?;
+    let double = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+    println!("f32 {:.5}", homogeneous_void_fraction(0.01, single)?);
+    println!("f64 {:.5}", homogeneous_void_fraction(0.01, double)?);
+    Ok::<(), Error>(())
+}
+
 // Given each guide page, when checked, then its one Rust block is the body of a test above.
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
@@ -233,9 +282,46 @@ fn guide_rust_blocks_match_executable_tests() {
         include_str!("../docs/guide/two-phase-frictional-pressure-gradient.md"),
         include_str!("../docs/guide/separated-flow-density-and-phase-velocities.md"),
         include_str!("../docs/guide/quality-and-slip-ratio.md"),
+        include_str!("../docs/guide/install-and-homogeneous-void-fraction.md"),
+        include_str!("../docs/guide/handle-errors-inputs-and-precision.md"),
+        include_str!("../docs/guide/accuracy-and-validation.md"),
     ] {
         assert_one_tested_block(page);
     }
+}
+
+// Given README and the guide pages, when their links are followed, then each names a repository
+// file, and the guide index links every other guide page.
+#[test]
+fn readme_and_guide_links_resolve() -> std::io::Result<()> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let guide = root.join("docs/guide");
+    let index = std::fs::read_to_string(guide.join("index.md"))?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(&guide)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        assert!(
+            name == "index.md" || index.contains(&format!("]({name})")),
+            "not indexed: {name}"
+        );
+        pages.push(entry.path());
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for link in text.split("](").skip(1) {
+            let target = link.split([')', '#']).next().unwrap_or_default();
+            if !target.is_empty() && !target.starts_with("https://") {
+                let path = page.parent().unwrap_or(root).join(target);
+                assert!(
+                    path.is_file(),
+                    "broken link in {}: {target}",
+                    page.display()
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 fn metadata_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
