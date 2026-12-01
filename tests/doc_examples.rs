@@ -241,7 +241,9 @@ fn install_and_homogeneous_void_fraction_block_1() -> Result<(), ricemath_fluid_
 // Given the error handling guide block, when it runs, then every call it shows succeeds.
 #[test]
 fn handle_errors_inputs_and_precision_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
-    use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_xtt, two_phase_froude_number};
+    use ricemath_fluid_twophase::{
+        Error, Phases, lockhart_martinelli_xtt, two_phase_froude_number,
+    };
 
     // Gas density above liquid density is rejected.
     match Phases::new(1.0_f64, 1000.0, 1e-3, 1.8e-5) {
@@ -299,7 +301,10 @@ fn readme_and_guide_links_resolve() -> std::io::Result<()> {
     for entry in std::fs::read_dir(&guide)? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().into_owned();
-        assert!(name == "index.md" || index.contains(&format!("]({name})")), "not indexed: {name}");
+        assert!(
+            name == "index.md" || index.contains(&format!("]({name})")),
+            "not indexed: {name}"
+        );
         pages.push(entry.path());
     }
     for page in pages {
