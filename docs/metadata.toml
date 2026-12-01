@@ -1,0 +1,18 @@
+description = "Gas-liquid two-phase pipe flow in Rust: void fraction, mixture density and viscosity, phase velocities, quality and slip ratio, and frictional and hydrostatic pressure gradients. Homogeneous, drift-flux, Lockhart-Martinelli, Chisholm, Friedel and Muller-Steinhagen-Heck methods for f32 and f64; no_std, no allocation."
+topics = [
+  "rust", "no-std", "two-phase-flow", "gas-liquid", "pipe-flow",
+  "void-fraction", "pressure-drop", "pressure-gradient", "mixture-density",
+  "mixture-viscosity", "slip-ratio", "drift-flux", "lockhart-martinelli",
+  "chisholm", "friedel", "muller-steinhagen-heck", "rouhani-axelsson",
+  "zivi", "fluid-mechanics", "scientific-computing",
+]
+search_phrases = [
+  "gas liquid two phase flow Rust", "two phase pipe pressure drop",
+  "homogeneous void fraction", "gas liquid mixture density",
+  "McAdams mixture viscosity", "Lockhart Martinelli pressure gradient",
+  "Chisholm two phase multiplier", "Friedel pressure drop multiplier",
+  "Muller Steinhagen Heck correlation", "Rouhani Axelsson void fraction",
+  "Zivi Smith Armand void fraction", "drift flux void fraction",
+  "superficial gas liquid velocity", "equilibrium quality from enthalpy",
+  "void fraction slip ratio conversion", "no_std two phase flow f32 f64",
+]
