@@ -106,13 +106,17 @@ fn f32_agrees_with_f64() {
     .unwrap();
     for x in [1e-6_f32, 0.1, 0.5, 0.99] {
         let drift32 = drift_flux_void_fraction(x, p32, 300.0, 1.2, 0.5).unwrap();
-        let drift64 = drift_flux_void_fraction(
-            f64::from(x), p64, 300.0, f64::from(1.2_f32), 0.5,
-        ).unwrap();
+        let drift64 =
+            drift_flux_void_fraction(f64::from(x), p64, 300.0, f64::from(1.2_f32), 0.5).unwrap();
         let rouhani32 = rouhani_axelsson_void_fraction(x, p32, 0.0589, 300.0, 9.80665).unwrap();
         let rouhani64 = rouhani_axelsson_void_fraction(
-            f64::from(x), p64, f64::from(0.0589_f32), 300.0, f64::from(9.80665_f32),
-        ).unwrap();
+            f64::from(x),
+            p64,
+            f64::from(0.0589_f32),
+            300.0,
+            f64::from(9.80665_f32),
+        )
+        .unwrap();
         for (single, double) in [(drift32, drift64), (rouhani32, rouhani64)] {
             assert!((f64::from(single) - double).abs() <= 8.0 * f64::from(f32::EPSILON) * double);
         }
