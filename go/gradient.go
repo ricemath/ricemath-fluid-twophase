@@ -25,10 +25,8 @@ func MullerSteinhagenHeckGradient[T Float](x T, dpLiquidOnly T, dpGasOnly T) (T,
 }
 
 // GronnerudMultiplier returns the dimensionless 1+f*(x+4*(x^1.8-x^10*sqrt(f)))*(r-1),
-// where r=(rhoLiquid/rhoGas)/(muLiquid/muGas)^0.25, Fr=(massFlux/rhoLiquid)^2/(g*diameter),
-// and f=1 for Fr>=1, otherwise Fr^0.3+0.0055*log(1/Fr)^2. Use SI inputs.
-// InvalidInputError checks finite x in [0,1], mass_flux > 0, diameter > 0, then g > 0.
-// NoValueError means a nonfinite result.
+// where r=(rhoLiquid/rhoGas)/(muLiquid/muGas)^0.25, Fr=(massFlux/rhoLiquid)^2/(g*diameter), and f=1 for Fr>=1, otherwise Fr^0.3+0.0055*log(1/Fr)^2; use SI inputs.
+// InvalidInputError checks finite x in [0,1], mass_flux > 0, diameter > 0, g > 0 in order; NoValueError means a nonfinite result.
 func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
@@ -37,7 +35,7 @@ func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux T, diameter T,
 	velocity := massFlux / phases.RhoLiquid()
 	froude := T(velocity*velocity) / T(g*diameter)
 	factor := T(1)
-	if !(froude >= 1) {
+	if froude < 1 || math.IsNaN(float64(froude)) {
 		logarithm := T(math.Log(float64(T(1) / froude)))
 		factor = powf(froude, T(0.3)) + T(T(T(0.0055)*logarithm)*logarithm)
 	}
