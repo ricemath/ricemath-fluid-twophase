@@ -18,6 +18,11 @@ fn num(field: &str) -> f64 {
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
+/// `err <= bound`, false for NaN.
+fn within(err: f64, bound: f64) -> bool {
+    err <= bound
+}
+
 /// Replays one function over its rows; returns (value rows, error rows, route X rows).
 fn replay<T: Float>(text: &str, name: &str, f: Func<T>) -> (usize, usize, usize) {
     let eps = T::EPSILON.to_f64();
@@ -41,23 +46,23 @@ fn replay<T: Float>(text: &str, name: &str, f: Func<T>) -> (usize, usize, usize)
             continue;
         }
         counts.0 += 1;
-        let y = got.map_or(f64::NAN, |v| v.to_f64());
+        let y = got.map_or(f64::NAN, Float::to_f64);
         let (o, scale, k) = (num(c[3]), num(c[5]), num(c[6]));
         let bound = k * eps * scale;
-        if !((y - o).abs() <= bound) {
+        if !within((y - o).abs(), bound) {
             fails.push(format!("route O {line}: got {y:e}"));
         }
         if c[7] != "-" {
             counts.2 += 1;
             let x = num(c[7]);
-            if !((y - x).abs() <= bound + (x - o).abs()) {
+            if !within((y - x).abs(), bound + (x - o).abs()) {
                 fails.push(format!("route X {line}: got {y:e}"));
             }
         }
         if c[8] == "up" {
             let key = c[1].split_once(' ').map_or("", |(_, r)| r).to_string();
             if let Some((pk, py, pb)) = &last {
-                if *pk == key && !((py - y) <= 2.0 * bound.max(*pb)) {
+                if *pk == key && !within(py - y, 2.0 * bound.max(*pb)) {
                     fails.push(format!("route P {line}: {py:e} then {y:e}"));
                 }
             }

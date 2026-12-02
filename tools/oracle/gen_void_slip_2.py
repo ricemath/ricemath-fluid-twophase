@@ -75,9 +75,9 @@ def m_huq_loth(dt: type, x: np.floating, rl: np.floating, rg: np.floating, *_: n
     return (two * r - dt(1) + s) * x * lift / (two * r * (s + dt(1)))
 
 
-def m_baroczy(dt: type, x: np.floating, rl: np.floating, rg: np.floating, ml: np.floating,
-              mg: np.floating) -> np.floating:
+def m_baroczy(dt: type, x: np.floating, *rest: np.floating) -> np.floating:
     """Mirror: the quoted form."""
+    rl, rg, ml, mg = rest
     t = (((dt(1) - x) / x) ** dt(0.74)) * ((rg / rl) ** dt(0.65)) * ((ml / mg) ** dt(0.13))
     return dt(1) / (dt(1) + t)
 
@@ -88,13 +88,32 @@ FUNCS: dict[str, tuple[Oracle, Callable[..., np.floating], Callable[..., float]]
     "huq_loth_void_fraction": (o_huq_loth, m_huq_loth,
                                lambda x, rl, rg, *_: fluids.Huq_Loth(x, rl, rg)),
     "baroczy_void_fraction": (o_baroczy, m_baroczy,
-                              lambda x, rl, rg, ml, mg: fluids.Baroczy(x, rl, rg, ml, mg)),
+                              fluids.Baroczy),
 }
 
 
 def text(v: float | None) -> str:
     """Return the shortest round-trip text of a float, or `-`."""
     return "-" if v is None else repr(float(v))
+
+
+def set_k_and_mono(rows: list[dict[str, object]], err: dict[str, float]) -> None:
+    """Set k of each value row from the mirror errors, then the mono tag."""
+    for row in rows:
+        if row["o"] is not None:
+            k = K_FLOOR
+            while k < 4 * err.get(str(row["function"]), 0.0):
+                k *= 2
+            row["k"] = k
+    groups: dict[tuple[str, ...], list[dict[str, object]]] = {}
+    for row in rows:
+        if row["o"] is not None:
+            groups.setdefault((str(row["function"]), *[text(v) for v in row["a"][1:]]),
+                              []).append(row)
+    for grp in groups.values():
+        if all(b["o"] >= a["o"] for a, b in itertools.pairwise(grp)):
+            for row in grp:
+                row["mono"] = "up"
 
 
 def make(dt: type) -> tuple[list[dict[str, object]], dict[str, float], int]:
@@ -123,29 +142,16 @@ def make(dt: type) -> tuple[list[dict[str, object]], dict[str, float], int]:
                     raise SystemExit(msg)
             sc = abs(o)
             if sc > 0:
-                err[name] = max(err.get(name, 0.0), abs(float(mp.mpf(float(mv)) - o)) / (eps * float(sc)))
+                e = abs(float(mp.mpf(float(mv)) - o)) / (eps * float(sc))
+                err[name] = max(err.get(name, 0.0), e)
             keep = np.isfinite(xv) and abs(xv - float(o)) <= 1e-6 * float(sc)
             dropped += 0 if keep else 1
             rows.append({"function": name, "a": ar, "error": "-", "o": o, "scale": sc,
                          "k": None, "x": xv if keep else None, "mono": "-"})
-        for bx in BAD_X:
-            rows.append({"function": name, "a": [bx, *FASES[0]], "error": "InvalidInput:x",
-                         "o": None, "scale": None, "k": None, "x": None, "mono": "-"})
-    for row in rows:
-        if row["o"] is not None:
-            k = K_FLOOR
-            while k < 4 * err.get(str(row["function"]), 0.0):
-                k *= 2
-            row["k"] = k
-    groups: dict[tuple[str, ...], list[dict[str, object]]] = {}
-    for row in rows:
-        if row["o"] is not None:
-            groups.setdefault((str(row["function"]), *[text(v) for v in row["a"][1:]]),
-                              []).append(row)
-    for grp in groups.values():
-        if all(b["o"] >= a["o"] for a, b in itertools.pairwise(grp)):
-            for row in grp:
-                row["mono"] = "up"
+        rows.extend({"function": name, "a": [bx, *FASES[0]], "error": "InvalidInput:x",
+                     "o": None, "scale": None, "k": None, "x": None, "mono": "-"}
+                    for bx in BAD_X)
+    set_k_and_mono(rows, err)
     return rows, err, dropped
 
 
@@ -156,13 +162,13 @@ def write(path: pathlib.Path, dt: type, date: str) -> None:
                 f"numpy {np.__version__}, fluids {fluids.__version__}")
     lines = [
         f"# generator: tools/oracle/gen_void_slip_2.py 1.0; {versions}; date {date}",
-        f"# type: {'f32' if dt is np.float32 else 'f64'}; eps = {float(np.finfo(dt).eps)!r}; "
-        f"mpmath at {mp.mp.dps} digits",
+        (f"# type: {'f32' if dt is np.float32 else 'f64'}; eps = {float(np.finfo(dt).eps)!r}; "
+         f"mpmath at {mp.mp.dps} digits"),
         "# Columns as tests/fixtures/values.tsv; args: x rho_liquid rho_gas mu_liquid mu_gas.",
         "# Route O: |y - o| <= k * eps * scale. Route X: |y - x| <= k * eps * scale + |x - o|.",
         "# Route P: mono up: the rows of one function with the same phases rise with x.",
-        "# k = the smallest power of two at least 4 times the largest mirror error, at least "
-        f"{K_FLOOR}.",
+        ("# k = the smallest power of two at least 4 times the largest mirror error, at least "
+         f"{K_FLOOR}."),
         f"# Route X values dropped (farther than 1e-6 scale or none): {dropped}",
         "# Largest mirror error in units of eps * scale: "
         + ", ".join(f"{k} {v:.3g}" for k, v in sorted(err.items())),
