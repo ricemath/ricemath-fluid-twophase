@@ -19,9 +19,9 @@ static void check(int passed, const char *name) {
 } while (0)
 #define ENDPOINT(F, T, name, ...) do { \
     CALL(F, T, name, x, &p, __VA_ARGS__); \
-    CHECK(out == x); \
+    check(out == x, #name " endpoint"); \
 } while (0)
-#define SIMPLE_END(F, T, name) do { CALL(F, T, name, x, &p); CHECK(out == x); } while (0)
+#define SIMPLE_END(F, T, name) do { CALL(F, T, name, x, &p); check(out == x, #name " endpoint"); } while (0)
 #define PRECISION(T, S, F, L) \
 static void S(void) { \
     const L p = { (T)958.35, (T)0.5975, (T)2.82e-4, (T)1.227e-5 }; \

@@ -64,14 +64,14 @@ def declaration(name: str, args: str, result: str) -> str:
     for part in parts:
         field, rust = part.split(": ", 1)
         parameters.append(f"{ctype(rust)}{'' if rust.startswith('*') else ' '}{field}")
-    return f"{ctype(result)}{'' if result.startswith('*') else ' '}{name}" + (
+    return (f"{ctype(result)}{'' if result.startswith('*') else ' '}{name}"
         f"({', '.join(parameters) if parameters else 'void'});"
     )
 
 
 def structure(source: str, rust: str, name: str, scalar: str) -> str:
     """Read a repr(C) record, preserving every field in source order."""
-    match = re.search(rf"pub struct {rust}(?:<T>)? {{(.*?)\n}}", source, re.S)
+    match = re.search(rf"pub struct {rust}(?:<T>)? {{(.*?)\n}}", source, re.DOTALL)
     if not match:
         fail(rust)
     fields = []
@@ -115,9 +115,9 @@ def macros(line: str) -> list[str]:
     return output
 
 
-def generate(source: str) -> str:
-    """Extract constants, records and exports with diagnostics at their source line."""
-    output = [PREAMBLE]
+def constants(source: str) -> list[str]:
+    """Read boundary constants and resolve the five core coefficient values."""
+    output = []
     core = "\n".join((ROOT / f"src/{module}.rs").read_text() for module in
                      ("chisholm", "void_slip"))
     for line in source.splitlines():
@@ -129,11 +129,17 @@ def generate(source: str) -> str:
         name, scalar, value = match.groups()
         if scalar == "f64":
             found = re.search(rf"^pub const {value.split('::')[-1]}: f64 = ([0-9.]+);",
-                              core, re.M)
+                              core, re.MULTILINE)
             if not found:
                 fail(line)
             value = str(float(found[1]))
         output.append(f"#define {name} {value}{'u' if scalar == 'u32' else ''}")
+    return output
+
+
+def generate(source: str) -> str:
+    """Extract constants, records and exports with diagnostics at their source line."""
+    output = [PREAMBLE, *constants(source)]
     output += [structure(source, "RmFluidtwophasePhases", "rm_fluidtwophase_phases", "f64"),
                structure(source, "RmFluidtwophasePhases", "rm_fluidtwophase_phases_f32", "f32"),
                structure(source, "RmFluidtwophaseErrorDetail", "rm_fluidtwophase_error_detail",
@@ -159,7 +165,7 @@ def generate(source: str) -> str:
         except (ValueError, StopIteration) as error:
             msg = f"capi/src/lib.rs:{number}: {line}: {error}"
             raise ValueError(msg) from error
-    return "\n".join([*output, '#ifdef __cplusplus', '}', '#endif', '#endif', ''])
+    return "\n".join([*output, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:
