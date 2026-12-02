@@ -1,10 +1,10 @@
 //! Replay routes O and X and check route P for Chisholm's B method.
 mod common;
 
+use ricemath_fluid_twophase::Float;
 use ricemath_fluid_twophase::chisholm::{
     chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier,
 };
-use ricemath_fluid_twophase::{Error, Float};
 
 const F64_ROWS: &str = include_str!("data/chisholm_b.tsv");
 const F32_ROWS: &str = include_str!("data/chisholm_b_f32.tsv");
