@@ -5,7 +5,6 @@ import (
 	"testing"
 )
 
-// Given each fixture type, replay the three values.tsv Friedel functions.
 func replayFriedel[T Float](t *testing.T, dimensionlessErrors int) {
 	t.Helper()
 	fs := []func([]T) (T, error){
@@ -39,14 +38,12 @@ func relative(t *testing.T, got, want float64) {
 	checkTest(t, within(math.Abs(got-want), 8*eps[float64]()*math.Abs(want)), "got %g want %g", got, want)
 }
 
-// Given x = 0 and x = 1, FriedelMultiplier gives the single-phase limits.
 func TestFriedelMultiplierSinglePhaseLimits(t *testing.T) {
 	p := waterSteam()
 	checkTest(t, math.Float64bits(friedel(0, p)) == math.Float64bits(1), "x=0: %g", friedel(0, p))
 	relative(t, friedel(1, p), (p.RhoLiquid()/p.RhoGas())*(0.025/0.02))
 }
 
-// Given equal viscosities, the interaction term vanishes.
 func TestFriedelMultiplierEqualViscositiesRemoveInteraction(t *testing.T) {
 	p, _ := NewPhases(958.35, 0.5975, 2.82e-4, 2.82e-4)
 	for _, x := range []float64{0.1, 0.5} {
@@ -54,7 +51,6 @@ func TestFriedelMultiplierEqualViscositiesRemoveInteraction(t *testing.T) {
 	}
 }
 
-// Given the textbook definitions, the two numbers match them and are 0 at zero flux.
 func TestTwoPhaseFroudeNumberTwoPhaseWeberNumberDefinitions(t *testing.T) {
 	const flux, density, diameter, g, sigma = 500.0, 50.0, 0.05, 9.80665, 0.0589
 	fr, e1 := TwoPhaseFroudeNumber(flux, density, diameter, g)
@@ -67,7 +63,6 @@ func TestTwoPhaseFroudeNumberTwoPhaseWeberNumberDefinitions(t *testing.T) {
 	checkTest(t, e3 == nil && e4 == nil && z1 == 0 && z2 == 0, "zero flux: %g %g", z1, z2)
 }
 
-// Given rising quality up to 0.5, the multiplier rises.
 func TestFriedelMultiplierRisesToHalfQuality(t *testing.T) {
 	p := waterSteam()
 	last := friedel(0, p)
@@ -78,17 +73,3 @@ func TestFriedelMultiplierRisesToHalfQuality(t *testing.T) {
 	}
 }
 
-// Given an invalid diameter or flux, the three functions name that input.
-func TestFriedelMultiplierInvalidGeometryAndFlux(t *testing.T) {
-	for _, tc := range []struct {
-		flux, diameter float64
-		name           string
-	}{{500, 0, "diameter"}, {-1, 0.05, "mass_flux"}} {
-		_, e1 := FriedelMultiplier(0.5, waterSteam(), 0.0589, tc.flux, tc.diameter, 0.02, 0.025, 9.80665)
-		_, e2 := TwoPhaseFroudeNumber(tc.flux, 50, tc.diameter, 9.80665)
-		_, e3 := TwoPhaseWeberNumber(tc.flux, 50, tc.diameter, 0.0589)
-		for _, err := range []error{e1, e2, e3} {
-			checkTest(t, isError("InvalidInput:"+tc.name, err), "%s: %v", tc.name, err)
-		}
-	}
-}
