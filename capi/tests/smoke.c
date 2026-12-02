@@ -12,16 +12,16 @@ static void check(int passed, const char *name) {
     if (!passed) { (void)printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(condition) check((condition), #condition)
-#define CALL(name, ...) do { \
+#define CALL(F, T, name, ...) do { \
     out = (T)-99; \
     CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out)); \
 } while (0)
-#define ENDPOINT(name, ...) do { \
-    CALL(name, x, &p, __VA_ARGS__); \
+#define ENDPOINT(F, T, name, ...) do { \
+    CALL(F, T, name, x, &p, __VA_ARGS__); \
     CHECK(out == x); \
 } while (0)
-#define SIMPLE_END(name) do { CALL(name, x, &p); CHECK(out == x); } while (0)
+#define SIMPLE_END(F, T, name) do { CALL(F, T, name, x, &p); CHECK(out == x); } while (0)
 #define PRECISION(T, S, F, L) \
 static void S(void) { \
     const L p = { (T)958.35, (T)0.5975, (T)2.82e-4, (T)1.227e-5 }; \
@@ -38,33 +38,33 @@ static void S(void) { \
     CHECK(memcmp(&made, &p, sizeof(p)) == 0); \
     for (end = 0; end < 2; ++end) { \
         const T x = (T)end; \
-        SIMPLE_END(homogeneous_void_fraction); SIMPLE_END(zivi_void_fraction); \
-        SIMPLE_END(chisholm_void_fraction); SIMPLE_END(smith_void_fraction); \
-        SIMPLE_END(armand_void_fraction); SIMPLE_END(lockhart_martinelli_void_fraction); \
-        ENDPOINT(slip_void_fraction, (T)1.5); \
-        ENDPOINT(drift_flux_void_fraction, (T)300, (T)1, (T)0); \
-        ENDPOINT(rouhani_axelsson_void_fraction, (T)0.0589, (T)300, (T)9.80665); \
+        SIMPLE_END(F, T, homogeneous_void_fraction); SIMPLE_END(F, T, zivi_void_fraction); \
+        SIMPLE_END(F, T, chisholm_void_fraction); SIMPLE_END(F, T, smith_void_fraction); \
+        SIMPLE_END(F, T, armand_void_fraction); SIMPLE_END(F, T, lockhart_martinelli_void_fraction); \
+        ENDPOINT(F, T, slip_void_fraction, (T)1.5); \
+        ENDPOINT(F, T, drift_flux_void_fraction, (T)300, (T)1, (T)0); \
+        ENDPOINT(F, T, rouhani_axelsson_void_fraction, (T)0.0589, (T)300, (T)9.80665); \
     } \
-    CALL(drift_flux_void_fraction, (T)1, &q, (T)300, (T)2, (T)0); CHECK(out == (T)0.5); \
-    CALL(homogeneous_density, (T)0.3, &p); CALL(mcadams_viscosity, (T)0.3, &p); \
-    CALL(lockhart_martinelli_xtt, (T)0.3, &p); \
-    CALL(martinelli_parameter, (T)100, (T)400); \
-    CALL(chisholm_liquid_multiplier, (T)0.5, (T)20); \
-    CALL(chisholm_gas_multiplier, (T)0.5, (T)20); \
-    CALL(lockhart_martinelli_gradient, (T)100, (T)400, (T)20); \
-    CALL(equilibrium_quality, (T)900, (T)100, (T)2000); \
-    CALL(two_phase_froude_number, (T)500, p.rho_liquid, (T)0.05, (T)9.80665); \
-    CALL(two_phase_weber_number, (T)500, p.rho_liquid, (T)0.05, (T)0.0589); \
-    CALL(friction_gradient, (T)0.02, (T)500, (T)0.05, p.rho_liquid); \
-    CALL(muller_steinhagen_heck_gradient, (T)0.3, (T)100, (T)400); \
-    CALL(superficial_gas_velocity, (T)0.3, &p, (T)500); \
-    CALL(superficial_liquid_velocity, (T)0.3, &p, (T)500); \
-    CALL(slip_quality, (T)0.6, &p, (T)1.5); CALL(slip_ratio, (T)0.3, (T)0.6, &p); \
-    CALL(friedel_multiplier, (T)0.3, &p, (T)0.0589, (T)500, (T)0.05, (T)0.02, (T)0.025, (T)9.80665); \
-    CALL(void_weighted_density, (T)0.6, &p); CALL(momentum_density, (T)0.3, (T)0.6, &p); \
-    CALL(hydrostatic_gradient, (T)0.6, &p, (T)9.80665, (T)1); \
-    CALL(gas_velocity, (T)0.3, (T)0.6, &p, (T)500); \
-    CALL(liquid_velocity, (T)0.3, (T)0.6, &p, (T)500); \
+    CALL(F, T, drift_flux_void_fraction, (T)1, &q, (T)300, (T)2, (T)0); CHECK(out == (T)0.5); \
+    CALL(F, T, homogeneous_density, (T)0.3, &p); CALL(F, T, mcadams_viscosity, (T)0.3, &p); \
+    CALL(F, T, lockhart_martinelli_xtt, (T)0.3, &p); \
+    CALL(F, T, martinelli_parameter, (T)100, (T)400); \
+    CALL(F, T, chisholm_liquid_multiplier, (T)0.5, (T)20); \
+    CALL(F, T, chisholm_gas_multiplier, (T)0.5, (T)20); \
+    CALL(F, T, lockhart_martinelli_gradient, (T)100, (T)400, (T)20); \
+    CALL(F, T, equilibrium_quality, (T)900, (T)100, (T)2000); \
+    CALL(F, T, two_phase_froude_number, (T)500, p.rho_liquid, (T)0.05, (T)9.80665); \
+    CALL(F, T, two_phase_weber_number, (T)500, p.rho_liquid, (T)0.05, (T)0.0589); \
+    CALL(F, T, friction_gradient, (T)0.02, (T)500, (T)0.05, p.rho_liquid); \
+    CALL(F, T, muller_steinhagen_heck_gradient, (T)0.3, (T)100, (T)400); \
+    CALL(F, T, superficial_gas_velocity, (T)0.3, &p, (T)500); \
+    CALL(F, T, superficial_liquid_velocity, (T)0.3, &p, (T)500); \
+    CALL(F, T, slip_quality, (T)0.6, &p, (T)1.5); CALL(F, T, slip_ratio, (T)0.3, (T)0.6, &p); \
+    CALL(F, T, friedel_multiplier, (T)0.3, &p, (T)0.0589, (T)500, (T)0.05, (T)0.02, (T)0.025, (T)9.80665); \
+    CALL(F, T, void_weighted_density, (T)0.6, &p); CALL(F, T, momentum_density, (T)0.3, (T)0.6, &p); \
+    CALL(F, T, hydrostatic_gradient, (T)0.6, &p, (T)9.80665, (T)1); \
+    CALL(F, T, gas_velocity, (T)0.3, (T)0.6, &p, (T)500); \
+    CALL(F, T, liquid_velocity, (T)0.3, (T)0.6, &p, (T)500); \
     out = (T)-99; CHECK(F(zivi_void_fraction)((T)1.5, &p, &out, NULL) == 257); \
     CHECK(out == (T)-99); \
     CHECK(F(lockhart_martinelli_xtt)((T)0, &p, &out, NULL) == 2); CHECK(out == (T)-99); \
