@@ -55,6 +55,31 @@ use crate::phases::Phases;
 /// The fraction must lie in `[0, 1]`; `mass_flux` and `c0` must be positive,
 /// with `c0 >= 1`, and `drift_velocity` must be non-negative. If the inverse
 /// has no quality in `[0, 1]`, returns [`Error::NoValue`].
+///
+/// # Usage
+///
+/// Use this when a drift-flux void fraction is known and the mass quality is needed.
+/// Densities and flux must use consistent units.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `alpha`, `mass_flux`, `c0` or
+/// `drift_velocity`, checked in that order. Returns [`Error::NoValue`] if the
+/// inverse denominator is non-positive or the result is outside `[0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::{flow::drift_flux_quality, Phases};
+/// let phases = Phases::new(1000.0_f64, 2.0, 1e-3, 1e-5)?;
+/// assert_eq!(drift_flux_quality(0.5, phases, 300.0, 1.0, 0.0)?, 0.5);
+/// # Ok::<(), ricemath_fluid_twophase::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`crate::void_drift::drift_flux_void_fraction`]: the forward drift-flux relation.
+/// - [`slip_quality`]: quality from void fraction and slip.
 pub fn drift_flux_quality<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -73,19 +98,49 @@ pub fn drift_flux_quality<T: Float>(
     let d = rho_gas * drift_velocity / mass_flux;
     let denominator = T::ONE - alpha * c0 * p;
     if denominator <= T::ZERO {
-        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+        return Err(Error::NoValue {
+            reason: "no quality gives this drift-flux void fraction",
+        });
     }
     let x = alpha * (c0 * q + d) / denominator;
     if !x.is_finite() {
-        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+        return Err(Error::NoValue {
+            reason: "no quality gives this drift-flux void fraction",
+        });
     }
     if x > T::ONE {
-        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+        return Err(Error::NoValue {
+            reason: "no quality gives this drift-flux void fraction",
+        });
     }
     value(x)
 }
 
 /// Returns total superficial velocity `G * x / rho_gas + G * (1 - x) / rho_liquid`.
+///
+/// # Usage
+///
+/// Use this for the sum of the phase superficial velocities. Quality must be in
+/// `[0, 1]`, and mass flux must be finite and non-negative.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `x` or `mass_flux`, checked in that
+/// order. Returns [`Error::NoValue`] if the computed velocity is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::{flow::total_superficial_velocity, Phases};
+/// let phases = Phases::new(1000.0_f64, 2.0, 1e-3, 1e-5)?;
+/// assert_eq!(total_superficial_velocity(0.5, phases, 100.0)?, 25.05);
+/// # Ok::<(), ricemath_fluid_twophase::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`superficial_gas_velocity`]: gas phase contribution.
+/// - [`superficial_liquid_velocity`]: liquid phase contribution.
 pub fn total_superficial_velocity<T: Float>(
     x: T,
     phases: Phases<T>,

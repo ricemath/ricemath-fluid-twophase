@@ -19,14 +19,19 @@ fn velocity<T: Float>(a: &[T]) -> Result<T, Error> {
 }
 
 fn number(field: &str) -> f64 {
-    field.parse().unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    field
+        .parse()
+        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)) {
     let mut rows = 0;
     let mut errors = 0;
     let mut failures = Vec::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 9, "bad row {line:?}");
         if c[0] != name {
@@ -52,7 +57,9 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)
         if name == "drift_flux_quality" && number(c[3]) > 1.0 {
             errors += 1;
             if !matches!(got, Err(Error::NoValue { .. })) {
-                failures.push(format!("{c:?}: expected NoValue for out-of-domain oracle value, got {got:?}"));
+                failures.push(format!(
+                    "{c:?}: expected NoValue for out-of-domain oracle value, got {got:?}"
+                ));
             }
             continue;
         }
@@ -69,25 +76,50 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)
         }
     }
     assert_eq!((rows, errors), expected, "{name}");
-    assert!(failures.is_empty(), "{name}: {} failed rows:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{name}: {} failed rows:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
 
 fn replay_all<T: Float>(text: &str) {
     let quality_errors = if T::MANTISSA_DIGITS == 24 { 43 } else { 42 };
-    replay::<T>(text, "drift_flux_quality", quality::<T>, (134, quality_errors));
+    replay::<T>(
+        text,
+        "drift_flux_quality",
+        quality::<T>,
+        (134, quality_errors),
+    );
     replay::<T>(text, "total_superficial_velocity", velocity::<T>, (26, 6));
 }
 
 #[test]
-fn replay_f64() { replay_all::<f64>(F64_ROWS); }
+fn replay_f64() {
+    replay_all::<f64>(F64_ROWS);
+}
 
 #[test]
-fn replay_f32() { replay_all::<f32>(F32_ROWS); }
+fn replay_f32() {
+    replay_all::<f32>(F32_ROWS);
+}
 
 fn properties<T: Float>() {
-    let phases = Phases::new(T::from_f64(1000.0), T::from_f64(2.0), T::from_f64(1e-3), T::from_f64(1e-5)).unwrap();
+    let phases = Phases::new(
+        T::from_f64(1000.0),
+        T::from_f64(2.0),
+        T::from_f64(1e-3),
+        T::from_f64(1e-5),
+    )
+    .unwrap();
     let g = T::from_f64(300.0);
-    assert_eq!(drift_flux_quality(T::ZERO, phases, g, T::ONE, T::ZERO).unwrap().to_f64(), 0.0);
+    assert_eq!(
+        drift_flux_quality(T::ZERO, phases, g, T::ONE, T::ZERO)
+            .unwrap()
+            .to_f64(),
+        0.0
+    );
     for x in [0.1, 0.5, 0.9].map(T::from_f64) {
         let alpha = drift_flux_void_fraction(x, phases, g, T::ONE, T::ZERO).unwrap();
         let inv = drift_flux_quality(alpha, phases, g, T::ONE, T::ZERO).unwrap();
@@ -101,11 +133,18 @@ fn properties<T: Float>() {
     let x = T::from_f64(0.37);
     let j = total_superficial_velocity(x, phases, g).unwrap();
     let rho = homogeneous_density(x, phases).unwrap();
-    assert!((j.to_f64() - (g / rho).to_f64()).abs() <= 8.0 * T::EPSILON.to_f64() * (g / rho).to_f64().abs());
+    assert!(
+        (j.to_f64() - (g / rho).to_f64()).abs()
+            <= 8.0 * T::EPSILON.to_f64() * (g / rho).to_f64().abs()
+    );
 }
 
 #[test]
-fn route_p_f64() { properties::<f64>(); }
+fn route_p_f64() {
+    properties::<f64>();
+}
 
 #[test]
-fn route_p_f32() { properties::<f32>(); }
+fn route_p_f32() {
+    properties::<f32>();
+}
