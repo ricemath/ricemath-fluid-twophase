@@ -146,6 +146,8 @@ The C library `capi/` exposes every function to C with the bits of the Rust resu
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for builds, linking and calls.
 
+A pure Go port of every function is in `go/` (package `fluidtwophase`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Licence
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
