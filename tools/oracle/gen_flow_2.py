@@ -31,6 +31,7 @@ COLUMNS = ["function", "args", "error", "o", "o_dec", "scale", "k", "x", "mono"]
 
 
 def quality_o(a: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the inverse in high precision."""
     alpha, rl, rg, _ml, _mg, flux, c0, drift = a
     q = rg / rl
     p = (rl - rg) / rl
@@ -39,11 +40,13 @@ def quality_o(a: list[mp.mpf]) -> mp.mpf:
 
 
 def velocity_o(a: list[mp.mpf]) -> mp.mpf:
+    """Evaluate total superficial velocity in high precision."""
     x, rl, rg, _ml, _mg, flux = a
     return flux * x / rg + flux * (1 - x) / rl
 
 
 def quality_m(dt: type, a: list[float]) -> np.floating:
+    """Evaluate the inverse in the selected numpy precision."""
     alpha, rl, rg, _ml, _mg, flux, c0, drift = [dt(v) for v in a]
     q = rg / rl
     p = (rl - rg) / rl
@@ -52,43 +55,60 @@ def quality_m(dt: type, a: list[float]) -> np.floating:
 
 
 def velocity_m(dt: type, a: list[float]) -> np.floating:
+    """Evaluate total velocity in the selected numpy precision."""
     x, rl, rg, _ml, _mg, flux = [dt(v) for v in a]
     return flux * x / rg + flux * (dt(1) - x) / rl
 
 
 def quality_x(a: list[float]) -> float | None:
+    """Invert the numpy forward form with scipy brentq."""
     alpha, rl, rg, _ml, _mg, flux, c0, drift = a
     q = rg / rl
-    p = (rl - rg) / rl
     d = rg * drift / flux
     endpoint = 1 / (c0 * (q + (1 - q)) + d)
     if alpha > endpoint:
         return None
     def forward(x: float) -> float:
+        """Evaluate the independent forward form for root finding."""
         return x / (c0 * (x + (1 - x) * q) + d)
-    return float(brentq(lambda x: forward(x) - alpha, 0.0, 1.0, xtol=5e-324, rtol=4 * np.finfo(float).eps))
+    return float(
+        brentq(
+            lambda x: forward(x) - alpha,
+            0.0,
+            1.0,
+            xtol=5e-324,
+            rtol=4 * np.finfo(float).eps,
+        )
+    )
 
 
 def velocity_x(a: list[float]) -> float:
+    """Evaluate total velocity with numpy float64 operations."""
     x, rl, rg, _ml, _mg, flux = a
-    return float(np.float64(flux) * np.float64(x) / np.float64(rg)
-                 + np.float64(flux) * (np.float64(1) - np.float64(x)) / np.float64(rl))
+    return float(
+        np.float64(flux) * np.float64(x) / np.float64(rg)
+        + np.float64(flux) * (np.float64(1) - np.float64(x)) / np.float64(rl)
+    )
 
 
 def good_args() -> tuple[list[list[float]], list[list[float]]]:
+    """Build valid value rows for both functions."""
     qualities, velocities = [], []
     for pi, phase in enumerate(PHASES):
         for i, alpha in enumerate(QUALITIES):
             flux = FLUXES[(i + pi) % len(FLUXES)]
-            for c0 in C0S:
-                for drift in DRIFTS:
-                    qualities.append([alpha, *phase, flux, c0, drift])
+            qualities.extend(
+                [alpha, *phase, flux, c0, drift]
+                for c0 in C0S
+                for drift in DRIFTS
+            )
         for i, x in enumerate(QUALITIES):
             velocities.append([x, *phase, FLUXES[(i + pi) % len(FLUXES)]])
     return qualities, velocities
 
 
 def bad_args(name: str) -> list[tuple[list[float], str]]:
+    """Build invalid-input rows in check order."""
     if name == "drift_flux_quality":
         base = [0.3, *PHASES[0], 300.0, 1.13, 0.2]
         specs = [(0, [-0.1, 1.1, NAN], "alpha"), (5, [0.0, -1.0, NAN, INF], "mass_flux"),
@@ -106,6 +126,7 @@ def bad_args(name: str) -> list[tuple[list[float], str]]:
 
 
 def build(dt: type, tname: str, date: str) -> None:
+    """Write one precision table and its provenance header."""
     eps = float(np.finfo(dt).eps)
     rows: list[list[str]] = []
     worst = {"drift_flux_quality": 0.0, "total_superficial_velocity": 0.0}
@@ -127,8 +148,13 @@ def build(dt: type, tname: str, date: str) -> None:
                     continue
             m = mirror(dt, arr)
             if not np.isfinite(m):
-                raise SystemExit(f"{name} mirror gives {m} for {arr}")
-            err = abs(float(mp.mpf(float(m)) - o)) / (eps * float(abs(o))) if o else (INF if m else 0.0)
+                message = f"{name} mirror gives {m} for {arr}"
+                raise SystemExit(message)
+            err = (
+                abs(float(mp.mpf(float(m)) - o)) / (eps * float(abs(o)))
+                if o
+                else (INF if m else 0.0)
+            )
             worst[name] = max(worst[name], err)
             x = route_x(arr)
             if x is not None and o:
@@ -145,22 +171,29 @@ def build(dt: type, tname: str, date: str) -> None:
             arr = [float(dt(v)) for v in a]
             rows.append([name, " ".join(repr(v) for v in arr), e, *["-"] * 6])
     head = [
-        f"# generator: tools/oracle/gen_flow_2.py {VERSION}; python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, fluids {fluids.__version__}; date {date}",
+        (f"# generator: tools/oracle/gen_flow_2.py {VERSION}; python "
+         f"{platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}, "
+         f"fluids {fluids.__version__}; date {date}"),
         f"# type: {tname}; eps = {eps!r}; mpmath at {mp.mp.dps} digits",
-        "# Column args: arguments in signature order; phase values are rho_liquid rho_gas mu_liquid mu_gas.",
+        ("# Column args: arguments in signature order; phase values are rho_liquid rho_gas "
+         "mu_liquid mu_gas."),
         "# Route O: |y - o| <= k * eps * scale (scale = |o|; scale 0 must give exactly o).",
-        "# Route X: independent scipy brentq inversion of numpy forward form; numpy total velocity.",
+        ("# Route X: independent scipy brentq inversion of numpy forward form; numpy total "
+         "velocity."),
         f"# Route X maximum relative difference from O: {xdiff:.3g}.",
         "# Column error: InvalidInput:<argument> or NoValue; o, scale and k are - there.",
-        "# Largest mirror error in units of eps * scale: " + ", ".join(f"{k} {v:.3g}" for k, v in worst.items()),
+        "# Largest mirror error in units of eps * scale: "
+        + ", ".join(f"{k} {v:.3g}" for k, v in worst.items()),
         "\t".join(COLUMNS),
     ]
     fname = "flow_2.tsv" if tname == "f64" else "flow_2_f32.tsv"
-    (OUT / fname).write_text("\n".join([*head, *["\t".join(r) for r in rows]]) + "\n", encoding="utf-8")
+    lines = [*head, *("\t".join(row) for row in rows)]
+    (OUT / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(fname, len(rows), "rows", worst)
 
 
 def main() -> None:
+    """Parse the generation date and write both tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
