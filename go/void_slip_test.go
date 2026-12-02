@@ -90,8 +90,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoVoidPorts()
 	names := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	seen := make(map[string]bool)
-	for _, module := range []string{"basic", "chisholm", "flow", "friedel", "gradient", "separated", "void_drift", "void_slip"} {
-		source, err := os.ReadFile("../src/" + module + ".rs")
+	readers := []func() ([]byte, error){
+		func() ([]byte, error) { return os.ReadFile("../src/basic.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/chisholm.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/flow.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/friedel.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/gradient.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/separated.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/void_drift.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/void_slip.rs") },
+	}
+	for _, read := range readers {
+		source, err := read()
 		if err != nil {
 			t.Fatal(err)
 		}
