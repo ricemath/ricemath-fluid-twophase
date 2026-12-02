@@ -3,3 +3,4 @@ Keep the function mapping shared between the core and C calls and verify both fi
 Demonstrate the Smith-to-Zivi mutation is detected, then restore the implementation.
 Run the focused replay test and tools/gate.sh; record counts, timing, and outcomes here for the launcher commit.
 - 2026-12-02T11:46:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-522b2f3a934c42d99951ed8ecfb89abd.md.
+Read the core replay semantics and C exports; added the shared function table and both-precision replay checks, now compiling the focused tests.
