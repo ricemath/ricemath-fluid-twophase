@@ -2,9 +2,8 @@ package fluidtwophase
 
 import "math"
 
-// FrictionGradient returns darcyF*massFlux*(massFlux/density)/(2*diameter), in Pa/m
-// for SI inputs. InvalidInputError checks finite darcy_f > 0, mass_flux >= 0,
-// diameter > 0, density > 0 in that order. NoValueError means a nonfinite result.
+// FrictionGradient returns darcyF*massFlux*(massFlux/density)/(2*diameter), in Pa/m for SI inputs.
+// InvalidInputError checks finite darcy_f > 0, mass_flux >= 0, diameter > 0, density > 0 in order; NoValueError means a nonfinite result.
 func FrictionGradient[T Float](darcyF T, massFlux T, diameter T, density T) (T, error) {
 	if err := firstErr(checkPositive("darcy_f", darcyF), checkNonNegative("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("density", density)); err != nil {
@@ -13,10 +12,8 @@ func FrictionGradient[T Float](darcyF T, massFlux T, diameter T, density T) (T, 
 	return finiteValue(T(T(darcyF*massFlux)*(massFlux/density)) / T(2*diameter))
 }
 
-// MullerSteinhagenHeckGradient returns (a+2*(b-a)*x)*cbrt(1-x)+b*x^3 in Pa/m,
-// where a and b are the whole-flow liquid-only and gas-only gradients in Pa/m.
-// InvalidInputError checks finite x in [0,1], dp_liquid_only >= 0, then
-// dp_gas_only >= 0. NoValueError means a nonfinite result.
+// MullerSteinhagenHeckGradient returns (a+2*(b-a)*x)*cbrt(1-x)+b*x^3 in Pa/m for whole-flow liquid/gas gradients a/b.
+// InvalidInputError checks finite x in [0,1], dp_liquid_only >= 0, dp_gas_only >= 0 in order; NoValueError means a nonfinite result.
 func MullerSteinhagenHeckGradient[T Float](x T, dpLiquidOnly T, dpGasOnly T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkNonNegative("dp_liquid_only", dpLiquidOnly),
 		checkNonNegative("dp_gas_only", dpGasOnly)); err != nil {
@@ -53,10 +50,8 @@ func gronnerudFactor[T Float](froude T) T {
 	return powf(froude, T(0.3)) + T(T(T(0.0055)*logarithm)*logarithm)
 }
 
-// GronnerudGradient returns GronnerudMultiplier*dpLiquidOnly in Pa/m when
-// dpLiquidOnly is in Pa/m. InvalidInputError checks finite x in [0,1],
-// dp_liquid_only >= 0, mass_flux > 0, diameter > 0, then g > 0.
-// NoValueError means a nonfinite multiplier or result.
+// GronnerudGradient returns GronnerudMultiplier*dpLiquidOnly in Pa/m for SI inputs.
+// InvalidInputError checks finite x in [0,1], dp_liquid_only >= 0, mass_flux > 0, diameter > 0, g > 0 in order; NoValueError means a nonfinite multiplier or result.
 func GronnerudGradient[T Float](x T, phases Phases[T], dpLiquidOnly T, massFlux T, diameter T, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkNonNegative("dp_liquid_only", dpLiquidOnly)); err != nil {
 		return 0, err
