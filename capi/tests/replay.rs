@@ -28,7 +28,7 @@ struct Check {
 }
 
 fn check<T: Float>(
-    core: Result<T, Error>,
+    expected: Result<T, Error>,
     inputs: &[&str],
     fixture_error: &str,
     mut call: impl FnMut(&mut T, *mut Detail) -> i32,
@@ -39,10 +39,10 @@ fn check<T: Float>(
     let code = call(&mut out, &raw mut actual_detail);
     let mut result = Check {
         differences: Vec::new(),
-        error: core.is_err(),
+        error: expected.is_err(),
         phase_error: false,
     };
-    let (expected_code, expected_out, expected_detail) = match core {
+    let (expected_code, expected_out, expected_detail) = match expected {
         Ok(value) => (0, value, detail(0)),
         Err(error) => (
             capi::error_code(&error, inputs),
@@ -58,7 +58,9 @@ fn check<T: Float>(
         result.differences.push("output bits or error marker");
     }
     if actual_detail != expected_detail {
-        result.differences.push("core error detail or zero success detail");
+        result
+            .differences
+            .push("core error detail or zero success detail");
     }
     let (fixture_code, field) = if let Some(field) = fixture_error.strip_prefix("InvalidInput:") {
         let argument = match field {
@@ -148,7 +150,7 @@ functions! {
     ricemath_fluid_twophase::superficial_liquid_velocity, rm_fluidtwophase_superficial_liquid_velocity, rm_fluidtwophase_superficial_liquid_velocity_f32, [x], [phases], [mass_flux];
     ricemath_fluid_twophase::slip_quality, rm_fluidtwophase_slip_quality, rm_fluidtwophase_slip_quality_f32, [alpha], [phases], [slip];
     ricemath_fluid_twophase::slip_ratio, rm_fluidtwophase_slip_ratio, rm_fluidtwophase_slip_ratio_f32, [x, alpha], [phases], [];
-    ricemath_fluid_twophase::friedel_multiplier, rm_fluidtwophase_friedel_multiplier, rm_fluidtwophase_friedel_multiplier_f32, [x], [phases], [sigma, mass_flux, diameter, f_liquid_only, f_gas_only];
+    ricemath_fluid_twophase::friedel_multiplier, rm_fluidtwophase_friedel_multiplier, rm_fluidtwophase_friedel_multiplier_f32, [x], [phases], [sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g];
     ricemath_fluid_twophase::void_weighted_density, rm_fluidtwophase_void_weighted_density, rm_fluidtwophase_void_weighted_density_f32, [alpha], [phases], [];
     ricemath_fluid_twophase::momentum_density, rm_fluidtwophase_momentum_density, rm_fluidtwophase_momentum_density_f32, [x, alpha], [phases], [];
     ricemath_fluid_twophase::hydrostatic_gradient, rm_fluidtwophase_hydrostatic_gradient, rm_fluidtwophase_hydrostatic_gradient_f32, [alpha], [phases], [g, sin_angle];
@@ -176,32 +178,72 @@ fn replay<T: Float>(
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), columns.len(), "{file}: malformed row");
-        let (function, args, error) =
-            (fields[function_column], fields[args_column], fields[error_column]);
-        let values: Vec<T> = args.split(' ').map(|v| T::from_f64(v.parse::<f64>().unwrap())).collect();
+        let (function, args, error) = (
+            fields[function_column],
+            fields[args_column],
+            fields[error_column],
+        );
+        let values: Vec<T> = args
+            .split(' ')
+            .map(|v| T::from_f64(v.parse::<f64>().unwrap()))
+            .collect();
         let checked = dispatch(function, &values, error);
         rows += 1;
         errors += usize::from(checked.error);
         phase_errors += usize::from(checked.phase_error);
         functions.insert(function);
         if !checked.differences.is_empty() {
-            failures.push(format!("{file}: {function}({args}): {}", checked.differences.join(", ")));
+            failures.push(format!(
+                "{file}: {function}({args}): {}",
+                checked.differences.join(", ")
+            ));
         }
     }
-    println!("{file}: {rows} rows, {errors} errors, {phase_errors} phase errors, {} functions, {:.6} seconds", functions.len(), start.elapsed().as_secs_f64());
-    assert!(failures.is_empty(), "{} differing rows:\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
-    assert_eq!((rows, errors, phase_errors), (3578, expected_errors, 396), "{file}");
+    println!(
+        "{file}: {rows} rows, {errors} errors, {phase_errors} phase errors, {} functions, {:.6} seconds",
+        functions.len(),
+        start.elapsed().as_secs_f64()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} differing rows:\n{}",
+        failures.len(),
+        failures
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!(
+        (rows, errors, phase_errors),
+        (3578, expected_errors, 396),
+        "{file}"
+    );
     assert_eq!(FUNCTIONS.len(), 31);
-    let expected: BTreeSet<_> = FUNCTIONS.iter().map(|name| name.trim_start_matches("rm_fluidtwophase_")).collect();
+    let expected: BTreeSet<_> = FUNCTIONS
+        .iter()
+        .map(|name| name.trim_start_matches("rm_fluidtwophase_"))
+        .collect();
     assert_eq!(functions, expected, "{file}: function coverage");
 }
 
 #[test]
 fn replay_values_f64() {
-    replay("values.tsv", include_str!("../../tests/fixtures/values.tsv"), dispatch_f64, 644);
+    replay(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        dispatch_f64,
+        644,
+    );
 }
 
 #[test]
 fn replay_values_f32() {
-    replay("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), dispatch_f32, 658);
+    replay(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        dispatch_f32,
+        658,
+    );
 }
