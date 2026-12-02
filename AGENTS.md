@@ -104,3 +104,11 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1: configuration files, baselines and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` and `rm_fluidtwophase_version` omit it.
+Use compact `Fault` errors and call `finish` last, after panic capture, to write the entire detail once.
+Order: null checks, build phases, core call, outputs on success, detail, return.
+The code identifies the C argument; `field` gives the core name, such as `mu_gas` inside `phases`.
+Keep one detail struct per call in progress; the library stores no error state.
