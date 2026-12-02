@@ -54,9 +54,11 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_precisions() {
+fn routes_o_x_p_precisions() {
     replay::<f64>(F64_ROWS);
     replay::<f32>(F32_ROWS);
+    properties::<f64>();
+    properties::<f32>();
 }
 
 fn properties<T: Float>() {
@@ -89,10 +91,4 @@ fn properties<T: Float>() {
         "NoValue",
         &chisholm_b_multiplier(T::ONE, T::MIN_POSITIVE, T::MAX, T::ONE)
     ));
-}
-
-#[test]
-fn route_p_precisions() {
-    properties::<f64>();
-    properties::<f32>();
 }
