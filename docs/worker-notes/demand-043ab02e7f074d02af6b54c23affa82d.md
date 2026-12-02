@@ -11,3 +11,4 @@ The full gate has passed fixture integrity, specs, formatting, lint checks and C
 Final review corrected the drift replay filename to drift_2.tsv; the Go acceleration functions are covered by property tests, so their data tables are not listed as Go replays. Rust workspace tests passed and the gate is testing no_std mode.
 The gate passed Rust standard/no_std tests, rustdoc, microcontroller builds, C smoke checks and both C example link modes. It has reached the Go build, vet, formatting, lint, race and cross-build checks.
 The first full gate stopped when staticcheck tried to write its cache outside the writable checkout. I will rerun the unchanged gate with XDG_CACHE_HOME in /tmp, keeping all tool caches writable without changing repository configuration.
+With writable caches, staticcheck and golangci-lint passed, all Go race tests passed, and the gate reached the five target cross builds. The README change remains exactly the requested paragraph.
