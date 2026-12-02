@@ -9,10 +9,6 @@ use ricemath_fluid_twophase::chisholm::{
 const F64_ROWS: &str = include_str!("data/chisholm_b.tsv");
 const F32_ROWS: &str = include_str!("data/chisholm_b_f32.tsv");
 
-fn number(s: &str) -> f64 {
-    s.parse().unwrap()
-}
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
     let mut errors = [0; 3];
@@ -22,7 +18,7 @@ fn replay<T: Float>(text: &str) {
     {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 9);
-        let a: Vec<_> = c[1].split(' ').map(|s| T::from_f64(number(s))).collect();
+        let a: Vec<_> = c[1].split(' ').map(|s| T::from_f64(s.parse().unwrap())).collect();
         let (index, got) = match c[0] {
             "chisholm_b_coefficient" => (0, chisholm_b_coefficient(a[0], a[1])),
             "chisholm_b_multiplier" => (1, chisholm_b_multiplier(a[0], a[1], a[2], a[3])),
@@ -36,11 +32,11 @@ fn replay<T: Float>(text: &str) {
         }
         counts[index] += 1;
         let y = got.unwrap().to_f64();
-        let bound = number(c[6]) * T::EPSILON.to_f64() * number(c[5]);
-        let oracle = number(c[3]);
+        let bound = c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[5].parse::<f64>().unwrap();
+        let oracle = c[3].parse::<f64>().unwrap();
         assert!((y - oracle).abs() <= bound, "route O: {line}: {y}");
-        let external = number(c[7]);
-        assert!((external - oracle).abs() <= 1e-9 * number(c[5]));
+        let external = c[7].parse::<f64>().unwrap();
+        assert!((external - oracle).abs() <= 1e-9 * c[5].parse::<f64>().unwrap());
         assert!(
             (y - external).abs() <= bound + (external - oracle).abs(),
             "route X: {line}"
@@ -54,11 +50,8 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_precisions() {
     replay::<f64>(F64_ROWS);
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(F32_ROWS);
 }
 
@@ -95,10 +88,7 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn route_p_f64() {
+fn route_p_precisions() {
     properties::<f64>();
-}
-#[test]
-fn route_p_f32() {
     properties::<f32>();
 }
