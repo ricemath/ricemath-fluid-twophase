@@ -121,46 +121,42 @@ def values(name: str, dt: type) -> tuple[list[list[str]], float, N]:
     return rows, worst, difference
 
 
-def make(dt: type, date: str) -> str:
-    """Return the complete TSV including domain errors and provenance."""
-    rows, errors, differences = [], {}, []
-    for name in NAMES:
-        good, errors[name], diff = values(name, dt)
-        rows.extend(good)
-        differences.append(diff)
-        names = ["gamma", "mass_flux"] if name == NAMES[0] else [
-            "x", "dp_liquid_only", "dp_gas_only", "mass_flux"]
-        base = [2.0, 500.0] if name == NAMES[0] else [0.3, 100, 400, 500]
-        for i, arg in enumerate(names):
-            bad = [-0.1, 1.1, float("nan"), float("inf")] if arg == "x" else [
-                0, -1, float("nan"), float("inf")]
-            for invalid in bad:
-                a = base.copy()
-                a[i] = invalid
-                rows.append([name, " ".join(repr(float(dt(z))) for z in a),
-                             f"InvalidInput:{arg}", *["-"] * 6])
-    head = [
-        (f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
-         f"date {date}"),
-        f"# type {dt.__name__}; mpmath 70 digits; args in signature order; Gamma = 28 middle band.",
-        "# O: |y-o| <= k eps scale; scale = |o|; k power of two >= max(16, 4 mirror error).",
-        f"# X: fluids; |y-x| <= k eps scale + |x-o|; max relative difference {max(differences)}.",
-        f"# Largest mirror errors in eps scale: {errors}",
-        "# error: InvalidInput:<name>; mono unused; B monotonicity checked in Rust.",
-        "function\targs\terror\to\to_dec\tscale\tk\tx\tmono",
-    ]
-    return "\n".join([*head, *("\t".join(row) for row in rows)]) + "\n"
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
+    results = []
     with mp.workdps(70):
-        results = [(suffix, make(dt, args.date)) for suffix, dt in (
-            ("", np.float64), ("_f32", np.float32))]
+        for suffix, dt in (("", np.float64), ("_f32", np.float32)):
+            rows, errors, differences = [], {}, []
+            for name in NAMES:
+                good, errors[name], diff = values(name, dt)
+                rows.extend(good)
+                differences.append(diff)
+                names = ["gamma", "mass_flux"] if name == NAMES[0] else [
+                    "x", "dp_liquid_only", "dp_gas_only", "mass_flux"]
+                base = [2.0, 500.0] if name == NAMES[0] else [0.3, 100, 400, 500]
+                for i, arg in enumerate(names):
+                    bad = [-0.1, 1.1, float("nan"), float("inf")] if arg == "x" else [
+                        0, -1, float("nan"), float("inf")]
+                    for invalid in bad:
+                        a = base.copy()
+                        a[i] = invalid
+                        rows.append([name, " ".join(repr(float(dt(z))) for z in a),
+                                     f"InvalidInput:{arg}", *["-"] * 6])
+            head = [
+                (f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
+                f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
+                 f"date {args.date}"),
+                f"# type {dt.__name__}; mpmath 70 digits; args in signature order; Gamma = 28 middle band.",
+                "# O: |y-o| <= k eps scale; scale = |o|; k power of two >= max(16, 4 mirror error).",
+                f"# X: fluids; |y-x| <= k eps scale + |x-o|; max relative difference {max(differences)}.",
+                f"# Largest mirror errors in eps scale: {errors}",
+                "# error: InvalidInput:<name>; mono unused; B monotonicity checked in Rust.",
+                "function\targs\terror\to\to_dec\tscale\tk\tx\tmono",
+            ]
+            content = "\n".join([*head, *("\t".join(row) for row in rows)]) + "\n"
+            results.append((suffix, content))
     for suffix, content in results:
         (ROOT / "tests" / "data" / f"chisholm_b{suffix}.tsv").write_text(content, encoding="utf-8")
         print(f"chisholm_b{suffix}.tsv generated")
-

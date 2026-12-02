@@ -51,7 +51,9 @@ fn replay<T: Float>(text: &str) {
     }
     assert_eq!(counts, [15; 3]);
     assert_eq!(errors, [8, 16, 16]);
+}
 
+fn properties<T: Float>() {
     for gamma in [2.0, 9.5, 10.0, 28.0, 60.0].map(T::from_f64) {
         let mut previous = T::MAX;
         for flux in [100.0, 500.0, 501.0, 600.0, 601.0, 1899.0, 1900.0, 5000.0].map(T::from_f64) {
@@ -94,4 +96,6 @@ fn replay<T: Float>(text: &str) {
 fn routes_o_x_p_precisions() {
     replay::<f64>(F64_ROWS);
     replay::<f32>(F32_ROWS);
+    properties::<f64>();
+    properties::<f32>();
 }
