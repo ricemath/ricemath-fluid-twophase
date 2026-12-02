@@ -13,7 +13,7 @@ func cbrt[T Float](x T) T          { return T(math.Cbrt(float64(x))) }
 func powf[T Float](x, p T) T       { return T(math.Pow(float64(x), float64(p))) }
 func fromF64[T Float](v float64) T { return T(v) }
 func toF64[T Float](v T) float64   { return float64(v) }
-func isNaN[T Float](x T) bool      { return x != x }
+func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 
 func is32[T Float]() bool {

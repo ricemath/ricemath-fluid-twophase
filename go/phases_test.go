@@ -50,9 +50,10 @@ func phaseRules[T Float](t *testing.T) {
 			a[i] = T(bad)
 			_, err := NewPhases(a[0], a[1], a[2], a[3])
 			reason := "must be finite"
-			if bad == 0 {
+			switch bad {
+			case 0:
 				reason = "must be greater than 0"
-			} else if bad == -1 {
+			case -1:
 				reason = "must be at least 0"
 			}
 			requirePhaseError(t, err, name, reason)
@@ -125,6 +126,14 @@ func floatHelpers[T Float](t *testing.T, narrow bool) {
 	if is32[T]() != narrow || float64(epsilon[T]()) != expectedEpsilon || fromF64[T](0.1) != T(0.1) || toF64(T(0.5)) != 0.5 {
 		t.Fatal("conversions")
 	}
+	floatSpecialValues[T](t)
+	if fmin(T(1), T(2)) != 1 || fmax(T(3), T(2)) != 3 || abs(T(-2.5)) != 2.5 || sqrt(T(9)) != 3 || cbrt(T(8)) != 2 || powf(T(2), T(10)) != 1024 {
+		t.Fatal("math wrappers")
+	}
+}
+
+func floatSpecialValues[T Float](t *testing.T) {
+	t.Helper()
 	nan, negzero := T(math.NaN()), T(math.Copysign(0, -1))
 	if !isNaN(nan) || isNaN(T(1)) || isFinite(nan) || isFinite(T(math.Inf(1))) || !isFinite(T(1)) {
 		t.Fatal("flags")
@@ -134,9 +143,6 @@ func floatHelpers[T Float](t *testing.T, narrow bool) {
 	}
 	if !math.Signbit(float64(fmin(T(0), negzero))) || !math.Signbit(float64(fmax(T(0), negzero))) || math.Signbit(float64(abs(negzero))) {
 		t.Fatal("signed zero")
-	}
-	if fmin(T(1), T(2)) != 1 || fmax(T(3), T(2)) != 3 || abs(T(-2.5)) != 2.5 || sqrt(T(9)) != 3 || cbrt(T(8)) != 2 || powf(T(2), T(10)) != 1024 {
-		t.Fatal("math wrappers")
 	}
 }
 
