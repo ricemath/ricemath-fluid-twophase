@@ -39,14 +39,18 @@ func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux T, diameter T,
 	}
 	velocity := massFlux / phases.RhoLiquid()
 	froude := T(velocity*velocity) / T(g*diameter)
-	factor := T(1)
-	if !(froude >= 1) {
-		logarithm := T(math.Log(float64(T(1) / froude)))
-		factor = powf(froude, T(0.3)) + T(T(T(0.0055)*logarithm)*logarithm)
-	}
+	factor := gronnerudFactor(froude)
 	dpFr := factor * (x + T(4*(powf(x, T(1.8))-T(powf(x, T(10))*sqrt(factor)))))
 	ratio := (phases.RhoLiquid() / phases.RhoGas()) / powf(phases.MuLiquid()/phases.MuGas(), T(0.25))
 	return finiteValue(1 + T(dpFr*(ratio-1)))
+}
+
+func gronnerudFactor[T Float](froude T) T {
+	if froude >= 1 {
+		return 1
+	}
+	logarithm := T(math.Log(float64(T(1) / froude)))
+	return powf(froude, T(0.3)) + T(T(T(0.0055)*logarithm)*logarithm)
 }
 
 // GronnerudGradient returns GronnerudMultiplier*dpLiquidOnly in Pa/m when
