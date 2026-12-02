@@ -5,20 +5,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; otherwise kind + 256 * (k + 1), where k is the zero-based
- * named input position (a phases field uses the position of phases). Without
- * a named input the status is just kind. Kinds: 1 invalid_input, 2 no_value,
- * 3 null_pointer, 4 panic, 5 unknown_error; error_kind extracts the kind.
- * Use one consistent set of units per call, for example SI. Quality, void
- * fraction, slip ratio, Martinelli parameters and multipliers have no unit.
- * Code 0 writes *out; any other code leaves *out unchanged.
- * Required null pointers return null_pointer. A null detail is allowed and
- * never causes a null pointer error. Nonnull pointers must be aligned and
- * valid for their types; outputs must be writable. Detail must not overlap
- * other arguments; use a separate detail struct for each call in progress.
- * Each call builds and checks Phases from the struct as Phases::new does.
- * There is no state: calls with separate outputs may run concurrently.
- * Returned strings are static and must not be freed.
+/* Status: 0 success; else kind + 256 * (k + 1), k the zero-based named input
+ * position (phases fields use phases). Without a named input: just kind.
+ * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error;
+ * rm_fluidtwophase_error_kind extracts kind. Use consistent units per call (e.g. SI).
+ * Quality, void fraction, slip ratio, Martinelli parameters and multipliers are unitless.
+ * Code 0 writes *out; other codes leave it unchanged. Required null pointers give kind 3.
+ * Null detail is allowed, never a null pointer error. Nonnull pointers must be aligned,
+ * valid for their types, outputs writable; detail must not overlap other arguments.
+ * Each call builds and checks Phases as Phases::new does. No state: separate outputs
+ * and details permit concurrent calls. Returned strings are static; do not free them.
  */
 #define RM_FLUIDTWOPHASE_OK 0
 #define RM_FLUIDTWOPHASE_INVALID_INPUT 1
@@ -39,7 +35,6 @@ extern "C" {
 typedef struct rm_fluidtwophase_phases { double rho_liquid; double rho_gas; double mu_liquid; double mu_gas; } rm_fluidtwophase_phases;
 typedef struct rm_fluidtwophase_phases_f32 { float rho_liquid; float rho_gas; float mu_liquid; float mu_gas; } rm_fluidtwophase_phases_f32;
 typedef struct rm_fluidtwophase_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_fluidtwophase_error_detail;
-/* C boundary utility. */
 int32_t rm_fluidtwophase_phases_new(double rho_liquid, double rho_gas, double mu_liquid, double mu_gas, rm_fluidtwophase_phases *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_phases_new_f32(float rho_liquid, float rho_gas, float mu_liquid, float mu_gas, rm_fluidtwophase_phases_f32 *out, rm_fluidtwophase_error_detail *detail);
 /* ricemath_fluid_twophase */
@@ -85,7 +80,6 @@ int32_t rm_fluidtwophase_friction_gradient(double darcy_f, double mass_flux, dou
 int32_t rm_fluidtwophase_friction_gradient_f32(float darcy_f, float mass_flux, float diameter, float density, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient(double x, double dp_liquid_only, double dp_gas_only, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(float x, float dp_liquid_only, float dp_gas_only, float *out, rm_fluidtwophase_error_detail *detail);
-/* flow */
 int32_t rm_fluidtwophase_superficial_gas_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_superficial_gas_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_superficial_liquid_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
@@ -94,7 +88,6 @@ int32_t rm_fluidtwophase_slip_quality(double alpha, const rm_fluidtwophase_phase
 int32_t rm_fluidtwophase_slip_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float slip, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_slip_ratio(double x, double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_slip_ratio_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* friedel */
 int32_t rm_fluidtwophase_friedel_multiplier(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double diameter, double f_liquid_only, double f_gas_only, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_friedel_multiplier_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float diameter, float f_liquid_only, float f_gas_only, float g, float *out, rm_fluidtwophase_error_detail *detail);
 /* separated */
@@ -113,7 +106,6 @@ int32_t rm_fluidtwophase_drift_flux_void_fraction(double x, const rm_fluidtwopha
 int32_t rm_fluidtwophase_drift_flux_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail);
-/* C boundary utility. */
 int32_t rm_fluidtwophase_error_kind(int32_t code);
 const char *rm_fluidtwophase_error_kind_name(int32_t code);
 const char *rm_fluidtwophase_version(void);
