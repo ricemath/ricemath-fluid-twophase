@@ -7,7 +7,6 @@ import pathlib
 import platform
 
 import fluids
-import fluids.two_phase as tp
 import mpmath as mp
 import numpy as np
 
@@ -57,8 +56,9 @@ def generate(dt: type, date: str) -> str:
                                           0.05, 9.80665, dp]]
                 o, m = oracle(a), mirror(a, dt)
                 xq, rl, rg, ml, mg, gm, d, g, dp = a
-                mass = gm * np.pi * d * d / 4
-                xv = tp.Gronnerud(mass, xq, rl, rg, ml, mg, d, g=g) / tp.one_phase_dP(
+                # fluids fixes gravity: rescale G to preserve Fr for rounded f32 g.
+                mass = gm * np.sqrt(9.80665 / g) * np.pi * d * d / 4
+                xv = fluids.Gronnerud(mass, xq, rl, rg, ml, mg, d) / fluids.one_phase_dP(
                     mass, rl, ml, d) * dp
                 if abs(mp.mpf(float(xv)) - o) > mp.mpf("1e-9") * abs(o):
                     raise SystemExit(f"fluids mismatch: {name} {a}: {xv} vs {o}")
