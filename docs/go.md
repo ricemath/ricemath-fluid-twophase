@@ -170,7 +170,7 @@ the product to T, so no architecture fuses the product and sum into an FMA
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the
 additional tables in `tests/data/`: `chisholm_b.tsv`, `flow_2.tsv`,
-`gronnerud.tsv`, `void_drift_2.tsv`, `void_slip_2.tsv` and each matching
+`gronnerud.tsv`, `drift_2.tsv`, `void_slip_2.tsv` and each matching
 `_f32.tsv` table. They check successful results against the row tolerances,
 error kinds and argument names, endpoints, monotonicity and inverse relations.
 The tables are shared with Rust; do not edit them by hand.
