@@ -49,7 +49,7 @@
 //! `tests/replay_guard.rs` proves that the fixture rows reject `c * (dp_liquid *
 //! dp_gas).sqrt()`.
 
-use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::error::{Error, check_fraction, check_non_negative, check_positive, value};
 use crate::float::Float;
 
 /// Chisholm's `C = 20` for turbulent liquid and turbulent gas flow.
@@ -218,4 +218,112 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
     check_non_negative("dp_gas", dp_gas)?;
     check_non_negative("c", c)?;
     value(dp_liquid + c * dp_liquid.sqrt() * dp_gas.sqrt() + dp_gas)
+}
+
+/// Chisholm's piecewise B coefficient for `gamma = sqrt(dp_go) / sqrt(dp_lo)`.
+///
+/// # Usage
+/// `mass_flux` must be in kg/(m^2 s): the dimensional breakpoints are 500, 600
+/// and 1900 (an exception to unit neutrality). Gamma = 9.5 belongs to the first
+/// band; Gamma = 28 belongs to the middle band, matching fluids 1.3.1. The
+/// commonly quoted Chisholm (1973) form leaves Gamma = 28 open; B jumps there
+/// with either boundary choice. No paper text was read.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite or nonpositive arguments, in
+/// argument order, or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_fluid_twophase::chisholm::chisholm_b_coefficient;
+/// assert_eq!(chisholm_b_coefficient(2.0_f64, 100.0), Ok(4.8));
+/// ```
+///
+/// # See also
+/// [`chisholm_b_multiplier`], [`chisholm_b_gradient`].
+pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
+    check_positive("gamma", gamma)?;
+    check_positive("mass_flux", mass_flux)?;
+    value(b_coefficient(gamma, mass_flux))
+}
+
+fn b_coefficient<T: Float>(gamma: T, mass_flux: T) -> T {
+    if gamma <= T::from_f64(9.5) {
+        if mass_flux <= T::from_f64(500.0) {
+            T::from_f64(4.8)
+        } else if mass_flux < T::from_f64(1900.0) {
+            T::from_f64(2400.0) / mass_flux
+        } else {
+            T::from_f64(55.0) / mass_flux.sqrt()
+        }
+    } else if gamma <= T::from_f64(28.0) {
+        if mass_flux <= T::from_f64(600.0) {
+            T::from_f64(520.0) / gamma / mass_flux.sqrt()
+        } else {
+            T::from_f64(21.0) / gamma
+        }
+    } else {
+        T::from_f64(15000.0) / gamma / gamma / mass_flux.sqrt()
+    }
+}
+
+/// Chisholm's liquid-only multiplier with the B coefficient and n = 0.25.
+///
+/// # Usage
+/// Computes `1 + (gamma^2 - 1) (B (x (1-x))^0.875 + x^1.75)`.
+/// Supply positive liquid-only and gas-only gradients in consistent units;
+/// `mass_flux` is in kg/(m^2 s). See [`chisholm_b_coefficient`] for boundaries.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for x outside [0, 1], nonfinite inputs or
+/// nonpositive gradients or mass flux, in argument order. Returns
+/// [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_fluid_twophase::chisholm::chisholm_b_multiplier;
+/// assert_eq!(chisholm_b_multiplier(0.0_f64, 100.0, 400.0, 500.0), Ok(1.0));
+/// ```
+///
+/// # See also
+/// [`chisholm_b_coefficient`], [`chisholm_b_gradient`].
+pub fn chisholm_b_multiplier<T: Float>(
+    x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T,
+) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    check_positive("dp_liquid_only", dp_liquid_only)?;
+    check_positive("dp_gas_only", dp_gas_only)?;
+    check_positive("mass_flux", mass_flux)?;
+    if x == T::ZERO || dp_liquid_only == dp_gas_only {
+        return Ok(T::ONE);
+    }
+    let gamma = dp_gas_only.sqrt() / dp_liquid_only.sqrt();
+    let b = b_coefficient(gamma, mass_flux);
+    value(T::ONE + (gamma * gamma - T::ONE)
+        * (b * (x * (T::ONE - x)).powf(T::from_f64(0.875))
+            + x.powf(T::from_f64(1.75))))
+}
+
+/// Chisholm's B-method frictional gradient, `phi_lo^2 dp_liquid_only`.
+///
+/// # Usage
+/// Supply quality x in [0, 1], positive single-phase gradients in consistent
+/// units, and `mass_flux` in kg/(m^2 s).
+///
+/// # Errors
+/// The checks and errors are those of [`chisholm_b_multiplier`], in argument
+/// order, with [`Error::NoValue`] also returned for a nonfinite product.
+///
+/// # Examples
+/// ```
+/// use ricemath_fluid_twophase::chisholm::chisholm_b_gradient;
+/// assert_eq!(chisholm_b_gradient(0.0_f64, 100.0, 400.0, 500.0), Ok(100.0));
+/// ```
+///
+/// # See also
+/// [`chisholm_b_multiplier`], [`chisholm_b_coefficient`].
+pub fn chisholm_b_gradient<T: Float>(
+    x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T,
+) -> Result<T, Error> {
+    value(chisholm_b_multiplier(x, dp_liquid_only, dp_gas_only, mass_flux)? * dp_liquid_only)
 }

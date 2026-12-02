@@ -12,7 +12,8 @@ import platform
 import fluids
 import mpmath as mp
 import numpy as np
-from fluids.two_phase import Chisholm, one_phase_dP
+from fluids import one_phase_dP
+from fluids.two_phase import Chisholm
 
 mp.mp.dps = 70
 ROOT = pathlib.Path(__file__).resolve().parents[2]
