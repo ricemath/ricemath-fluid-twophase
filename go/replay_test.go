@@ -33,9 +33,7 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // finish reports every failed check together, with a stable leading phrase.
 func finish(t interface{ Errorf(string, ...any) }, file string, failures []string) {
-	if len(failures) != 0 {
-		t.Errorf("failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
-	}
+	checkTest(t, !(len(failures) != 0), "failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
 }
 
 // args converts the signature-ordered fields exactly to the fixture type.
@@ -226,50 +224,38 @@ func TestReplayGuard(t *testing.T) {
 			y, err := SlipVoidFraction(a[0], p, a[5])
 			return y * factor, err
 		})
-		if report.rows != 205 || len(failures) == 0 {
-			t.Fatalf("perturbation %g accepted: %+v", factor, report)
-		}
+		checkTest(t, !(report.rows != 205 || len(failures) == 0), "perturbation %g accepted: %+v", factor, report)
 		captured := &replayErrors{}
 		finish(captured, "values.tsv", failures)
-		if len(captured.messages) != 1 || !strings.HasPrefix(captured.messages[0], "failed rows") {
-			t.Errorf("aggregate message: %v", captured.messages)
-		}
+		checkTest(t, !(len(captured.messages) != 1 || !strings.HasPrefix(captured.messages[0], "failed rows")), "aggregate message: %v", captured.messages)
 	}
 	_, missing := collectReplay(t, "missing_function", func([]float64) (float64, error) { return 0, nil })
-	if len(missing) != 1 || !strings.Contains(missing[0], "no rows") {
-		t.Errorf("missing rows: %v", missing)
-	}
+	checkTest(t, !(len(missing) != 1 || !strings.Contains(missing[0], "no rows")), "missing rows: %v", missing)
 	_, wrong := collectReplay(t, "homogeneous_density", func([]float64) (float64, error) {
 		return 0, &InvalidInputError{Name: "slip", Reason: "wrong input"}
 	})
-	if len(wrong) != 81 {
-		t.Errorf("wrong input name not rejected for every row: %d", len(wrong))
-	}
+	checkTest(t, !(len(wrong) != 81), "wrong input name not rejected for every row: %d", len(wrong))
 }
 
 func TestReplayHelperBounds(t *testing.T) {
-	if within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !closeValue(1.0, 1+eps[float64](), 1) {
-		t.Fatal("inclusive or NaN bounds changed")
-	}
-	if _, ok := opt("-"); ok {
-		t.Fatal("dash is absent")
-	}
-	if v, ok := opt("0.5"); !ok || v != 0.5 {
-		t.Fatal("optional number")
-	}
-	if !math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1) {
-		t.Fatal("special numbers")
-	}
-	if eps[float32]() != 0x1p-23 || eps[float64]() != 0x1p-52 {
-		t.Fatal("epsilon changed")
-	}
+	checkTest(t, !(within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !closeValue(1.0, 1+eps[float64](), 1)), "inclusive or NaN bounds changed")
+	checkTest(t, !(_, ok := opt("-"); ok), "dash is absent")
+	checkTest(t, !(v, ok := opt("0.5"); !ok || v != 0.5), "optional number")
+	checkTest(t, !(!math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1)), "special numbers")
+	checkTest(t, !(eps[float32]() != 0x1p-23 || eps[float64]() != 0x1p-52), "epsilon changed")
 	if isError("InvalidInput:x", &InvalidInputError{Name: "slip"}) || isError("NoValue", nil) ||
 		!isError("NoValue", &NoValueError{}) {
 		t.Fatal("error matching changed")
 	}
 	captured := &replayErrors{}
 	finish(captured, "none", nil)
-	if len(captured.messages) != 0 {
-		t.Fatal("empty failures reported")
-	}
+	checkTest(t, !(len(captured.messages) != 0), "empty failures reported")
+}
+
+// checkTest keeps property and replay guard assertions consistent.
+func checkTest(t *testing.T, ok bool, format string, a ...any) {
+ t.Helper()
+ if !ok {
+  t.Errorf(format, a...)
+ }
 }
