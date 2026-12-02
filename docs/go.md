@@ -1,8 +1,7 @@
 # Go API
 
-The pure Go library in `go/` ports all 47 public flow functions of the Rust
-crate. The package is `fluidtwophase`, uses only the standard library, and
-requires Go 1.24 or newer. It is not published.
+The pure Go library in `go/` ports all 47 public flow functions of the Rust crate. The package is `fluidtwophase`, uses
+only the standard library, and requires Go 1.24 or newer. It is not published.
 
 ## Status
 
@@ -20,10 +19,9 @@ requires Go 1.24 or newer. It is not published.
 
 ## Use
 
-Clone the repository and use the module path
-`github.com/ricemath/ricemath-fluid-twophase-rust/go`. In your application's
-`go.mod`, require a local placeholder version and replace it with the cloned
-module directory (adjust the relative path):
+Clone the repository and use the module path `github.com/ricemath/ricemath-fluid-twophase-rust/go`. In your
+application's `go.mod`, require a local placeholder version and replace it with the cloned module directory (adjust the
+relative path):
 
 ```go
 require github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0
@@ -37,28 +35,23 @@ Import the package as follows:
 import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
 ```
 
-Construct properties with `NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)`.
-Each property must be finite and positive, checked in argument order, then
-`rhoGas < rhoLiquid` and `muGas <= muLiquid` are checked. Equal viscosities are
-allowed. Properties are stored unchanged and exposed through `RhoLiquid`,
-`RhoGas`, `MuLiquid` and `MuGas`. The zero value of `Phases` is invalid.
+Construct properties with `NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)`. Each property must be finite and positive,
+checked in argument order, then `rhoGas < rhoLiquid` and `muGas <= muLiquid` are checked. Equal viscosities are allowed.
+Properties are stored unchanged and exposed through `RhoLiquid`, `RhoGas`, `MuLiquid` and `MuGas`. The zero value of
+`Phases` is invalid.
 
 ## API
 
-Functions are generic over the type set `Float` (`~float32 | ~float64`), which
-also accepts user-defined types with those underlying types. Choose precision
-with typed arguments or an explicit type argument, such as
-`NewPhases[float32](958.35, 0.5975, 0.000282, 1.227e-05)`.
-Functions return `(T, error)`; the constructor returns `(Phases[T], error)`.
-Check the error before using the result. Arguments follow the Rust order;
-pass the constructed `Phases[T]` value where Rust takes `Phases<T>`.
+Functions are generic over the type set `Float` (`~float32 | ~float64`), which also accepts user-defined types with
+those underlying types. Choose precision with typed arguments or an explicit type argument, such as
+`NewPhases[float32](958.35, 0.5975, 0.000282, 1.227e-05)`. Functions return `(T, error)`; the constructor returns
+`(Phases[T], error)`. Check the error before using the result. Arguments follow the Rust order; pass the constructed
+`Phases[T]` value where Rust takes `Phases<T>`.
 
-Use one consistent unit set per call. The table uses SI: densities kg/m³,
-dynamic viscosities Pa s, mass flux kg/(m² s), diameter m, surface tension N/m,
-gravity m/s², drift velocity m/s, pressure gradients Pa/m and enthalpies J/kg.
-Quality `x`, gas void fraction `alpha`, slip ratio, friction factors, multipliers,
-`c`, `c0` and `sinAngle` are dimensionless. The dimensionless result is marked 1.
-Correlation validity ranges are not checked; see the repository specs for the
+Use one consistent unit set per call. The table uses SI: densities kg/m³, dynamic viscosities Pa s, mass flux kg/(m² s),
+diameter m, surface tension N/m, gravity m/s², drift velocity m/s, pressure gradients Pa/m and enthalpies J/kg. Quality
+`x`, gas void fraction `alpha`, slip ratio, friction factors, multipliers, `c`, `c0` and `sinAngle` are dimensionless.
+The dimensionless result is marked 1. Correlation validity ranges are not checked; see the repository specs for the
 range notes and validation limits.
 
 | Rust function | Go function | Result (SI) |
@@ -128,18 +121,15 @@ range notes and validation limits.
 | `CHISHOLM_C_TV` | `ChisholmCTV` (10) |
 | `CHISHOLM_C_VV` | `ChisholmCVV` (5) |
 
-`Version` is the Go library version. Smith's K = 0.4 is internal to the Go
-implementation. In Chisholm's suffixes, the first letter describes liquid flow
-and the second gas flow: T is turbulent and V is viscous (laminar).
+`Version` is the Go library version. Smith's K = 0.4 is internal to the Go implementation. In Chisholm's suffixes, the
+first letter describes liquid flow and the second gas flow: T is turbulent and V is viscous (laminar).
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, fluidtwophase.ErrInvalidInput)` or
-`errors.Is(err, fluidtwophase.ErrNoValue)` to classify an error, including one
-wrapped by a caller. Use `errors.As` with a `*InvalidInputError` or
-`*NoValueError` target to read its exported fields. The example below shows both
-operations. These types implement `error` and `Is`.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, fluidtwophase.ErrInvalidInput)` or
+`errors.Is(err, fluidtwophase.ErrNoValue)` to classify an error, including one wrapped by a caller. Use `errors.As` with
+a `*InvalidInputError` or `*NoValueError` target to read its exported fields. The example below shows both operations.
+These types implement `error` and `Is`.
 
 The error texts match Rust's `Display`:
 
@@ -148,32 +138,26 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-`InvalidInputError.Name` identifies the Rust argument, such as `x` or `mu_gas`.
-Checks report the first invalid argument in the function's documented order.
-`NoValueError` describes a quantity with no finite value, including overflow
-or a drift-flux void fraction for which no quality in [0, 1] exists.
+`InvalidInputError.Name` identifies the Rust argument, such as `x` or `mu_gas`. Checks report the first invalid argument
+in the function's documented order. `NoValueError` describes a quantity with no finite value, including overflow or a
+drift-flux void fraction for which no quality in [0, 1] exists.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. The transcendental functions
-in Go's `math` package use different algorithms from Rust's `libm`, and Go
-computes the `float32` transcendental operations in `float64` before converting
-back. Results can differ from Rust in the last bits: they are not guaranteed
-bit-identical. The Go tests hold every successful fixture result within the
-tolerance of its fixture row, with the same bounds as the Rust tests.
+The Go functions take the steps of the Rust code. The transcendental functions in Go's `math` package use different
+algorithms from Rust's `libm`, and Go computes the `float32` transcendental operations in `float64` before converting
+back. Results can differ from Rust in the last bits: they are not guaranteed bit-identical. The Go tests hold every
+successful fixture result within the tolerance of its fixture row, with the same bounds as the Rust tests.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds
-the product to T, so no architecture fuses the product and sum into an FMA
-(fused multiply-add). NaN payloads are not generally preserved.
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product to T, so no architecture
+fuses the product and sum into an FMA (fused multiply-add). NaN payloads are not generally preserved.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the
-additional tables in `tests/data/`: `chisholm_b.tsv`, `flow_2.tsv`,
-`gronnerud.tsv`, `drift_2.tsv`, `void_slip_2.tsv` and each matching
-`_f32.tsv` table. They check successful results against the row tolerances,
-error kinds and argument names, endpoints, monotonicity and inverse relations.
-The tables are shared with Rust; do not edit them by hand.
+The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the additional tables in `tests/data/`:
+`chisholm_b.tsv`, `flow_2.tsv`, `gronnerud.tsv`, `drift_2.tsv`, `void_slip_2.tsv` and each matching `_f32.tsv` table.
+They check successful results against the row tolerances, error kinds and argument names, endpoints, monotonicity and
+inverse relations. The tables are shared with Rust; do not edit them by hand.
 
 From the repository root, run the full gate:
 
@@ -181,10 +165,9 @@ From the repository root, run the full gate:
 nice -n 10 tools/gate.sh
 ```
 
-The Go steps of the gate run the following commands (from `go/`, except where
-noted). Optional lint tools run when installed. The gate sets `GOTOOLCHAIN=local`,
-`GOPROXY=off` and `GOWORK=off`, and checks that there is no `require` in the
-library's `go.mod` and no `go.sum`.
+The Go steps of the gate run the following commands (from `go/`, except where noted). Optional lint tools run when
+installed. The gate sets `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`, and checks that there is no `require` in
+the library's `go.mod` and no `go.sum`.
 
 ```sh
 go build ./...
@@ -203,9 +186,8 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The race detector uses a C compiler; without one the gate runs the tests and
-benchmarks with `CGO_ENABLED=0` and skips the race detector. The cross builds
-include big-endian linux/s390x. To run just the examples and document checks:
+The race detector uses a C compiler; without one the gate runs the tests and benchmarks with `CGO_ENABLED=0` and skips
+the race detector. The cross builds include big-endian linux/s390x. To run just the examples and document checks:
 
 ```sh
 cd go
@@ -214,14 +196,11 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-The marked bodies below come from [example_test.go](../go/example_test.go).
-Use these statements inside a function, importing `fmt`, `errors` and
-`fluidtwophase` at package level.
-The first example uses the first successful `slip_void_fraction` row of
-`values.tsv`: quality zero gives zero gas void fraction. The error example
-uses the first `homogeneous_void_fraction` error row, with quality -0.1.
-The other checked examples use the first successful row of their function in
-`values.tsv`, except `DriftFluxQuality`, whose rows are in `tests/data/flow_2.tsv`.
+The marked bodies below come from [example_test.go](../go/example_test.go). Use these statements inside a function,
+importing `fmt`, `errors` and `fluidtwophase` at package level. The first example uses the first successful
+`slip_void_fraction` row of `values.tsv`: quality zero gives zero gas void fraction. The error example uses the first
+`homogeneous_void_fraction` error row, with quality -0.1. The other checked examples use the first successful row of
+their function in `values.tsv`, except `DriftFluxQuality`, whose rows are in `tests/data/flow_2.tsv`.
 
 ```go
 phases, err := fluidtwophase.NewPhases(958.35, 0.5975, 0.000282, 1.227e-05)
