@@ -94,6 +94,43 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
     )
 }
 
+/// Accelerational pressure change between two separated-flow states.
+/// Checks mass flux, then inlet quality and void fraction, then outlet values.
+pub fn acceleration_pressure_change<T: Float>(
+    mass_flux: T,
+    x_in: T,
+    alpha_in: T,
+    phases_in: Phases<T>,
+    x_out: T,
+    alpha_out: T,
+    phases_out: Phases<T>,
+) -> Result<T, Error> {
+    check_positive("mass_flux", mass_flux)?;
+    check_fraction("x_in", x_in, false)?;
+    check_fraction("alpha_in", alpha_in, true)?;
+    check_fraction("x_out", x_out, false)?;
+    check_fraction("alpha_out", alpha_out, true)?;
+    let rho_in = momentum_density(x_in, alpha_in, phases_in)?;
+    let rho_out = momentum_density(x_out, alpha_out, phases_out)?;
+    value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
+}
+
+/// Accelerational pressure change for homogeneous states.
+pub fn homogeneous_acceleration_pressure_change<T: Float>(
+    mass_flux: T,
+    x_in: T,
+    phases_in: Phases<T>,
+    x_out: T,
+    phases_out: Phases<T>,
+) -> Result<T, Error> {
+    check_positive("mass_flux", mass_flux)?;
+    check_fraction("x_in", x_in, false)?;
+    check_fraction("x_out", x_out, false)?;
+    let rho_in = crate::basic::homogeneous_density(x_in, phases_in)?;
+    let rho_out = crate::basic::homogeneous_density(x_out, phases_out)?;
+    value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
+}
+
 /// The hydrostatic pressure gradient: `(alpha * rho_g + (1 - alpha) * rho_l) * g * sin_angle`.
 ///
 /// # Usage
