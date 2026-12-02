@@ -27,10 +27,7 @@ func replaySeparated[T Float](t *testing.T) {
 
 func accelerationProperties[T Float](t *testing.T) {
 	t.Helper()
-	p, err := NewPhases[T](1000, 1, 1e-3, 1e-5)
-	if err != nil {
-		t.Fatal(err)
-	}
+	p := basicPhases[T](t, 1000, 1, 1e-3, 1e-5)
 	y, e1 := AccelerationPressureChange(100, T(0.2), T(0.4), p, T(0.7), T(0.8), p)
 	reverse, e2 := AccelerationPressureChange(100, T(0.7), T(0.8), p, T(0.2), T(0.4), p)
 	zero, e3 := AccelerationPressureChange(100, T(0.2), T(0.4), p, T(0.2), T(0.4), p)
@@ -57,34 +54,8 @@ func TestAccelerationPressureChangeHomogeneousAccelerationPressureChangeProperti
 	accelerationProperties[float32](t)
 }
 
-func TestAccelerationPressureChangeOrderedErrors(t *testing.T) {
+func TestAccelerationPressureChangeBoundaryErrors(t *testing.T) {
 	p := waterSteam()
-	for _, tc := range []struct {
-		names []string
-		valid []float64
-		bad   []float64
-		f     func([]float64) (float64, error)
-	}{
-		{[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"}, []float64{100, 0.2, 0.4, 0.7, 0.8}, []float64{-1, math.NaN(), math.Inf(1)},
-			func(a []float64) (float64, error) {
-				return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
-			}},
-		{[]string{"mass_flux", "x_in", "x_out"}, []float64{100, 0.2, 0.7}, []float64{-1},
-			func(a []float64) (float64, error) {
-				return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
-			}},
-	} {
-		for i, name := range tc.names {
-			for _, bad := range tc.bad {
-				a := append([]float64(nil), tc.valid...)
-				for j := i; j < len(a); j++ {
-					a[j] = bad
-				}
-				_, err := tc.f(a)
-				checkTest(t, isError("InvalidInput:"+name, err), "%s: %v", name, err)
-			}
-		}
-	}
 	_, err := AccelerationPressureChange(0, 0.2, 0.5, p, 0.3, 0.5, p)
 	checkTest(t, isError("InvalidInput:mass_flux", err), "zero flux: %v", err)
 	_, err = AccelerationPressureChange(1, 0.2, 0, p, 0.3, 0.5, p)

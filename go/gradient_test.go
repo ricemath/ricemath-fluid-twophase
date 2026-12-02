@@ -52,18 +52,39 @@ func TestMullerSteinhagenHeckGradientProperties(t *testing.T) {
 	checkTest(t, isError("InvalidInput:x", err), "quality: %v", err)
 }
 
-func TestFrictionGradientOrderedErrors(t *testing.T) {
-	for i, name := range []string{"darcy_f", "mass_flux", "diameter", "density"} {
-		for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-			a := [4]float64{0.02, 300, 0.05, 958.35}
-			for j := i; j < len(a); j++ {
-				a[j] = bad
+func TestFrictionGradientAccelerationPressureChangeOrderedErrors(t *testing.T) {
+	p := waterSteam()
+	for _, tc := range []struct {
+		names []string
+		valid []float64
+		f     func([]float64) (float64, error)
+	}{
+		{[]string{"darcy_f", "mass_flux", "diameter", "density"}, []float64{0.02, 300, 0.05, 958.35},
+			func(a []float64) (float64, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
+		{[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"}, []float64{100, 0.2, 0.4, 0.7, 0.8},
+			func(a []float64) (float64, error) {
+				return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
+			}},
+		{[]string{"mass_flux", "x_in", "x_out"}, []float64{100, 0.2, 0.7},
+			func(a []float64) (float64, error) {
+				return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
+			}},
+	} {
+		for i, name := range tc.names {
+			for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+				a := append([]float64(nil), tc.valid...)
+				for j := i; j < len(a); j++ {
+					a[j] = bad
+				}
+				_, err := tc.f(a)
+				var input *InvalidInputError
+				checkTest(t, errors.As(err, &input) && input.Name == name, "%s: %v", name, err)
 			}
-			_, err := FrictionGradient(a[0], a[1], a[2], a[3])
-			var input *InvalidInputError
-			checkTest(t, errors.As(err, &input) && input.Name == name, "%s: %v", name, err)
 		}
 	}
+}
+
+func TestFrictionGradientBoundaryErrors(t *testing.T) {
 	for _, i := range []int{0, 2, 3} {
 		a := [4]float64{0.02, 300, 0.05, 958.35}
 		a[i] = 0
