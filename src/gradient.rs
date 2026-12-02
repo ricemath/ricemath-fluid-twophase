@@ -140,7 +140,11 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// # See also
 /// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
 pub fn gronnerud_multiplier<T: Float>(
-    x: T, phases: crate::Phases<T>, mass_flux: T, diameter: T, g: T,
+    x: T,
+    phases: crate::Phases<T>,
+    mass_flux: T,
+    diameter: T,
+    g: T,
 ) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("mass_flux", mass_flux)?;
@@ -148,14 +152,22 @@ pub fn gronnerud_multiplier<T: Float>(
     check_positive("g", g)?;
     let velocity = mass_flux / phases.rho_liquid();
     let froude = velocity * velocity / (g * diameter);
-    let factor = if froude >= T::ONE { T::ONE } else {
+    let factor = if froude >= T::ONE {
+        T::ONE
+    } else {
         let logarithm = T::from_f64(libm::log((T::ONE / froude).to_f64()));
         froude.powf(T::from_f64(0.3)) + T::from_f64(0.0055) * logarithm * logarithm
     };
-    let dp_fr = factor * (x + T::from_f64(4.0)
-        * (x.powf(T::from_f64(1.8)) - x.powf(T::from_f64(10.0)) * factor.sqrt()));
-    value(T::ONE + dp_fr * ((phases.rho_liquid() / phases.rho_gas())
-        / (phases.mu_liquid() / phases.mu_gas()).powf(T::from_f64(0.25)) - T::ONE))
+    let dp_fr = factor
+        * (x + T::from_f64(4.0)
+            * (x.powf(T::from_f64(1.8)) - x.powf(T::from_f64(10.0)) * factor.sqrt()));
+    value(
+        T::ONE
+            + dp_fr
+                * ((phases.rho_liquid() / phases.rho_gas())
+                    / (phases.mu_liquid() / phases.mu_gas()).powf(T::from_f64(0.25))
+                    - T::ONE),
+    )
 }
 
 /// Gronnerud's frictional gradient from the whole-flow liquid-only gradient.
@@ -180,7 +192,12 @@ pub fn gronnerud_multiplier<T: Float>(
 /// # See also
 /// [`friction_gradient`] can supply the liquid-only gradient.
 pub fn gronnerud_gradient<T: Float>(
-    x: T, phases: crate::Phases<T>, dp_liquid_only: T, mass_flux: T, diameter: T, g: T,
+    x: T,
+    phases: crate::Phases<T>,
+    dp_liquid_only: T,
+    mass_flux: T,
+    diameter: T,
+    g: T,
 ) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_non_negative("dp_liquid_only", dp_liquid_only)?;
