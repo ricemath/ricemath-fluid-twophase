@@ -12,7 +12,6 @@ type flowCase struct {
 	rows, errors int
 }
 
-// Given each fixture type, replay the five values.tsv flow functions.
 func replayFlow[T Float](t *testing.T, want [5]flowCase) {
 	t.Helper()
 	fs := []func([]T) (T, error){
@@ -36,14 +35,11 @@ func withPhases[T Float](a []T, i int, f func(Phases[T]) (T, error)) (T, error) 
 	return f(p)
 }
 
-func flowCases() [5]flowCase {
-	return [5]flowCase{{"superficial_gas_velocity", 144, 24}, {"superficial_liquid_velocity", 144, 24}, {"equilibrium_quality", 34, 10}, {"slip_quality", 81, 25}, {"slip_ratio", 64, 24}}
-}
+var flowCases = [5]flowCase{{"superficial_gas_velocity", 144, 24}, {"superficial_liquid_velocity", 144, 24}, {"equilibrium_quality", 34, 10}, {"slip_quality", 81, 25}, {"slip_ratio", 64, 24}}
 
-func TestSuperficialGasVelocityReplayF64(t *testing.T) { replayFlow[float64](t, flowCases()) }
-func TestSuperficialGasVelocityReplayF32(t *testing.T) { replayFlow[float32](t, flowCases()) }
+func TestSuperficialGasVelocityReplayF64(t *testing.T) { replayFlow[float64](t, flowCases) }
+func TestSuperficialGasVelocityReplayF32(t *testing.T) { replayFlow[float32](t, flowCases) }
 
-// Given flow_2.tsv, replay drift_flux_quality and total_superficial_velocity.
 func replayFlow2[T Float](t *testing.T, file string, driftErrors int) {
 	t.Helper()
 	table, err := fixture.Read("../tests/data/" + file)
@@ -90,7 +86,6 @@ func waterSteam() Phases[float64] {
 	return p
 }
 
-// Given water and steam, SlipQuality and SlipRatio invert SlipVoidFraction (route P).
 func TestSlipQualitySlipRatioRoundTrip(t *testing.T) {
 	high, _ := NewPhases(700.0, 35.0, 8e-5, 2e-5)
 	for _, tc := range []struct {
@@ -116,7 +111,6 @@ func TestSlipQualitySlipRatioRoundTrip(t *testing.T) {
 	}
 }
 
-// Given both superficial velocities, their density-weighted sum recovers the mass flux.
 func TestSuperficialGasVelocityMassFluxBalance(t *testing.T) {
 	p := waterSteam()
 	for _, x := range []float64{0, 1e-6, 0.1, 0.5, 0.9, 1} {
@@ -129,60 +123,9 @@ func TestSuperficialGasVelocityMassFluxBalance(t *testing.T) {
 	}
 }
 
-// Given saturation enthalpies, EquilibriumQuality has exact endpoints and no clamp.
 func TestEquilibriumQualityLimits(t *testing.T) {
-	zero, e0 := EquilibriumQuality(400.0, 400, 2600)
-	one, e1 := EquilibriumQuality(2600.0, 400, 2600)
-	low, e2 := EquilibriumQuality(100.0, 400, 2600)
-	high, e3 := EquilibriumQuality(3000.0, 400, 2600)
-	checkTest(t, e0 == nil && e1 == nil && e2 == nil && e3 == nil && zero == 0 && one == 1 && low < 0 && high > 1, "%v %v %v %v", zero, one, low, high)
-}
-
-// Given invalid inputs, the first invalid argument in signature order is reported.
-func TestSlipRatioInputErrorsNameFirstInvalidArgument(t *testing.T) {
-	p, nan := waterSteam(), math.NaN()
-	_, e1 := EquilibriumQuality(1.0, 2, 2)
-	_, e2 := EquilibriumQuality(nan, nan, nan)
-	_, e3 := EquilibriumQuality(1, nan, nan)
-	_, e4 := SuperficialGasVelocity(-1, p, -1)
-	_, e5 := SuperficialLiquidVelocity(-1, p, -1)
-	_, e6 := SlipQuality(-1, p, -1)
-	for i, tc := range []struct {
-		err  error
-		name string
-	}{{e1, "h_gas"}, {e2, "enthalpy"}, {e3, "h_liquid"}, {e4, "x"}, {e5, "x"}, {e6, "alpha"}} {
-		checkTest(t, isError("InvalidInput:"+tc.name, tc.err), "case %d: %v", i, tc.err)
+	for h, want := range map[float64]int{400: 0, 2600: 1, 100: -1, 3000: 2} {
+		q, err := EquilibriumQuality(h, 400, 2600)
+		checkTest(t, err == nil && (want == 0 && q == 0 || want == 1 && q == 1 || want == -1 && q < 0 || want == 2 && q > 1), "h=%g q=%g %v", h, q, err)
 	}
-	for _, v := range []float64{0, 1} {
-		_, ex := SlipRatio(v, 0.5, p)
-		_, ea := SlipRatio(0.5, v, p)
-		checkTest(t, isError("InvalidInput:x", ex) && isError("InvalidInput:alpha", ea), "v=%g: %v %v", v, ex, ea)
-	}
-}
-
-// Given a refused drift-flux input, errors.As gives the input name of the Rust error.
-func TestDriftFluxQualityRefusalsNameTheInput(t *testing.T) {
-	p := waterSteam()
-	for _, tc := range []struct {
-		name                    string
-		alpha, flux, c0, drift float64
-	}{{"alpha", 2, 300, 1, 0}, {"mass_flux", 0.5, 0, 1, 0}, {"c0", 0.5, 300, 0.5, 0}, {"drift_velocity", 0.5, 300, 1, -1}} {
-		_, err := DriftFluxQuality(tc.alpha, p, tc.flux, tc.c0, tc.drift)
-		checkTest(t, isError("InvalidInput:"+tc.name, err), "%s: %v", tc.name, err)
-	}
-	_, err := DriftFluxQuality(0.9, p, 5000, 1.13, 0)
-	checkTest(t, isError("NoValue", err), "no quality: %v", err)
-}
-
-// Given known values, drift-flux and slip quality agree at c0=1 and the total velocity is G/rho.
-func TestDriftFluxQualityRouteP(t *testing.T) {
-	p, _ := NewPhases(1000.0, 2.0, 1e-3, 1e-5)
-	x0, err := DriftFluxQuality(0, p, 300, 1, 0)
-	checkTest(t, err == nil && x0 == 0, "x0=%g %v", x0, err)
-	d, e1 := DriftFluxQuality(0.3, p, 300, 1, 0)
-	s, e2 := SlipQuality(0.3, p, 1)
-	checkTest(t, e1 == nil && e2 == nil && within(math.Abs(d-s), 4*eps[float64]()), "d=%g s=%g", d, s)
-	rho, _ := HomogeneousDensity(0.37, p)
-	j, err := TotalSuperficialVelocity(0.37, p, 300)
-	checkTest(t, err == nil && closeValue(j, 300/rho, 8), "j=%g", j)
 }

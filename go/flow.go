@@ -81,14 +81,13 @@ func SuperficialLiquidVelocity[T Float](x T, phases Phases[T], massFlux T) (T, e
 // "enthalpy", "h_liquid", "h_gas" when not finite, then "h_gas" when hGas <= hLiquid,
 // and NoValueError for a nonfinite result.
 func EquilibriumQuality[T Float](enthalpy T, hLiquid T, hGas T) (T, error) {
-	if err := checkFinite("enthalpy", enthalpy); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("h_liquid", hLiquid); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("h_gas", hGas); err != nil {
-		return 0, err
+	for _, in := range []struct {
+		name string
+		v    T
+	}{{"enthalpy", enthalpy}, {"h_liquid", hLiquid}, {"h_gas", hGas}} {
+		if err := checkFinite(in.name, in.v); err != nil {
+			return 0, err
+		}
 	}
 	if hGas <= hLiquid {
 		return 0, &InvalidInputError{Name: "h_gas", Reason: "must be greater than h_liquid"}
