@@ -8,8 +8,8 @@ densities set Gamma while one_phase_dP and Chisholm use the same mass flow and d
 import argparse
 import pathlib
 import platform
-from importlib import import_module
 from collections.abc import Callable
+from importlib import import_module
 from typing import Any
 
 import numpy as np
@@ -17,12 +17,11 @@ import numpy as np
 # Oracle-only packages are loaded at runtime in the dedicated oracle environment.
 fluids = import_module("fluids")
 mp = import_module("mpmath")
-one_phase_dP = fluids.one_phase_dP
-Chisholm = import_module("fluids.two_phase").Chisholm
+two_phase = import_module("fluids.two_phase")
 
 # Both mpmath arbitrary-precision and numpy fixed-precision scalars use this interface.
 N = Any
-Cast = Callable[[float], N]
+Cast = Callable[[float | str], N]
 Root = Callable[[N], N]
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAMES = ["chisholm_b_coefficient", "chisholm_b_multiplier", "chisholm_b_gradient"]
@@ -35,7 +34,7 @@ def coefficient(gamma: N, flux: N, cast: Cast, sqrt: Root) -> N:
     """Piecewise B, with Gamma = 28 in the middle band (mpmath or numpy)."""
     if gamma <= cast(9.5):
         if flux <= cast(500):
-            return cast(4.8)
+            return cast("4.8")
         return cast(2400) / flux if flux < cast(1900) else cast(55) / sqrt(flux)
     if gamma <= cast(28):
         return cast(520) / gamma / sqrt(flux) if flux <= cast(600) else cast(21) / gamma
@@ -65,8 +64,8 @@ def external(gamma: float, flux: float, x: float) -> tuple[float, float, float]:
         msg = f"cannot construct exact external G = {flux}"
         raise SystemExit(msg)
     gas_density = density / gamma**2
-    liquid = one_phase_dP(mass, density, viscosity, diameter)
-    gas = one_phase_dP(mass, gas_density, viscosity, diameter)
+    liquid = fluids.one_phase_dP(mass, density, viscosity, diameter)
+    gas = fluids.one_phase_dP(mass, gas_density, viscosity, diameter)
     # Search neighboring densities: rounded gradients can skip the exact boundary.
     if gamma in (9.5, 28):
         candidates = [gas_density]
@@ -76,14 +75,14 @@ def external(gamma: float, flux: float, x: float) -> tuple[float, float, float]:
                 candidate = float(np.nextafter(candidate, direction))
                 candidates.append(candidate)
         for candidate in candidates:
-            gas = one_phase_dP(mass, candidate, viscosity, diameter)
+            gas = fluids.one_phase_dP(mass, candidate, viscosity, diameter)
             if np.sqrt(gas / liquid) == gamma:
                 gas_density = candidate
                 break
         else:
             msg = f"cannot construct exact external Gamma = {gamma}, G = {flux}"
             raise SystemExit(msg)
-    gradient = Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
+    gradient = two_phase.Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
     return liquid, gas, gradient
 
 
@@ -94,7 +93,7 @@ def values(name: str, dt: type) -> tuple[list[list[str]], float, N]:
         x = [0, 1, 0.3, 0.01, 0.9][i % 5]
         a = [gamma, flux] if name == NAMES[0] else [x, 1, gamma**2, flux]
         ar = [float(dt(z)) for z in a]
-        oracle = evaluate(name, [mp.mpf(z) for z in ar], lambda z: mp.mpf(str(z)), mp.sqrt)
+        oracle = evaluate(name, [mp.mpf(z) for z in ar], mp.mpf, mp.sqrt)
         mirror = evaluate(name, [dt(z) for z in ar], dt, np.sqrt)
         if not np.isfinite(mirror):
             msg = f"nonfinite mirror: {name} {ar}"
@@ -139,7 +138,7 @@ def make(dt: type, date: str) -> str:
             bad = [-0.1, 1.1, float("nan"), float("inf")] if arg == "x" else [
                 0, -1, float("nan"), float("inf")]
             for invalid in bad:
-                a = list(base)
+                a = base.copy()
                 a[i] = invalid
                 rows.append([name, " ".join(repr(float(dt(z))) for z in a),
                              f"InvalidInput:{arg}", *["-"] * 6])
