@@ -15,11 +15,19 @@ type flowCase struct {
 func replayFlow[T Float](t *testing.T, want [5]flowCase) {
 	t.Helper()
 	fs := []func([]T) (T, error){
-		func(a []T) (T, error) { return withPhases(a, 1, func(p Phases[T]) (T, error) { return SuperficialGasVelocity(a[0], p, a[5]) }) },
-		func(a []T) (T, error) { return withPhases(a, 1, func(p Phases[T]) (T, error) { return SuperficialLiquidVelocity(a[0], p, a[5]) }) },
+		func(a []T) (T, error) {
+			return withPhases(a, 1, func(p Phases[T]) (T, error) { return SuperficialGasVelocity(a[0], p, a[5]) })
+		},
+		func(a []T) (T, error) {
+			return withPhases(a, 1, func(p Phases[T]) (T, error) { return SuperficialLiquidVelocity(a[0], p, a[5]) })
+		},
 		func(a []T) (T, error) { return EquilibriumQuality(a[0], a[1], a[2]) },
-		func(a []T) (T, error) { return withPhases(a, 1, func(p Phases[T]) (T, error) { return SlipQuality(a[0], p, a[5]) }) },
-		func(a []T) (T, error) { return withPhases(a, 2, func(p Phases[T]) (T, error) { return SlipRatio(a[0], a[1], p) }) },
+		func(a []T) (T, error) {
+			return withPhases(a, 1, func(p Phases[T]) (T, error) { return SlipQuality(a[0], p, a[5]) })
+		},
+		func(a []T) (T, error) {
+			return withPhases(a, 2, func(p Phases[T]) (T, error) { return SlipRatio(a[0], a[1], p) })
+		},
 	}
 	for i, tc := range want {
 		r := replay(t, tc.name, fs[i])
