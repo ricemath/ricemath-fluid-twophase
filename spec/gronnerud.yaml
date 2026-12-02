@@ -1,0 +1,31 @@
+name: gronnerud
+module: gradient
+status: implemented
+row: TWOPH-GRONNERUD-MULTIPLIER-AND-GRADIENT
+functions: [gronnerud_multiplier, gronnerud_gradient]
+signatures: |
+  pub fn gronnerud_multiplier<T: Float>(x: T, phases: Phases<T>, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+  pub fn gronnerud_gradient<T: Float>(x: T, phases: Phases<T>, dp_liquid_only: T, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+summary: "Gronnerud two-phase friction multiplier and gradient"
+fixture: ../data/gronnerud.tsv gronnerud_multiplier
+formula: "Fr = (G / rho_liquid)^2 / (g D); f = 1 if Fr >= 1 else Fr^0.3 + 0.0055 ln(1 / Fr)^2; dpFr = f (x + 4 (x^1.8 - x^10 sqrt(f))); phi = 1 + dpFr ((rho_liquid / rho_gas) / (mu_liquid / mu_gas)^0.25 - 1); gradient = phi dp_liquid_only"
+range_note: "Quoted form; published validity range not read or checked. x finite in [0,1]; dp_liquid_only finite >= 0; mass_flux, diameter, g finite > 0; checked Phases. InvalidInput in argument order; NoValue for nonfinite results. Extrapolates outside any published range."
+citations:
+  - source: "Gronnerud (commonly quoted form; no paper read)"
+    locator: missing
+    read: none
+  - source: "fluids 1.3.1 (MIT), called for values only"
+    locator: "Gronnerud / one_phase_dP; source not read"
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath and numpy mirror bounds, both types; error rows"
+    test: tests/gronnerud.rs
+  - route: X
+    what: "fluids Gronnerud / one_phase_dP, multiplied by dp_liquid_only for gradient"
+    test: tests/gronnerud.rs
+  - route: P
+    what: "x=0 multiplier exactly 1; x=1 and Fr>=1 ratio within row bound; gradient equals multiplier times dp bit for bit; dp=0 gives 0"
+    test: tests/gronnerud.rs
+types: [f32, f64]
+read: none
