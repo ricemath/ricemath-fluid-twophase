@@ -140,4 +140,12 @@ The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with the locator
 [PROVENANCE.md](PROVENANCE.md) lists mpmath 1.4.1 (BSD-3-Clause), numpy 2.5.5 (BSD-3-Clause),
 and `fluids` as permitted documentation sources for validation; it records no upstream code port.
 
+## C library
+
+The C library `capi/` exposes every function to C with the bits of the Rust result, also without `std`.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for builds, linking and calls.
+
+## Licence
+
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
