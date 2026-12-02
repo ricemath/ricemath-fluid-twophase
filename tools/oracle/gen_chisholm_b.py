@@ -4,14 +4,15 @@ Run from the repository root with --date YYYY-MM-DD. No upstream source is read.
 """
 
 import argparse
+import importlib
 import pathlib
 import platform
 
-import fluids
-import mpmath as mp
 import numpy as np
 
-mp.mp.dps = 70
+fluids = importlib.import_module("fluids")
+mp = importlib.import_module("mpmath")
+Number = mp.mpf | np.floating
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAMES = ["chisholm_b_coefficient", "chisholm_b_multiplier", "chisholm_b_gradient"]
 BANDS = [(2, 100), (9.5, 500), (9.5, 501), (2, 1899), (2, 1900),
@@ -19,7 +20,7 @@ BANDS = [(2, 100), (9.5, 500), (9.5, 501), (2, 1899), (2, 1900),
          (28, 100), (28, 600), (60, 5000), (9.49, 600), (9.51, 600)]
 
 
-def coefficient(gamma: object, flux: object, cast: object) -> object:
+def coefficient(gamma: Number, flux: Number, cast: type) -> Number:
     """Quoted piecewise B, independently evaluated in each numeric type."""
     if gamma <= cast(9.5):
         if flux <= cast(500):
@@ -30,11 +31,11 @@ def coefficient(gamma: object, flux: object, cast: object) -> object:
     return cast(15000) / (gamma * gamma * flux**cast(0.5))
 
 
-def evaluate(name: str, args: list, cast: object) -> object:
+def evaluate(name: str, args: list[float], cast: type) -> Number:
     """Evaluate O or the numpy mirror, without calling the Rust library."""
     a = [cast(v) for v in args]
     if name == NAMES[0]:
-        return coefficient(*a, cast)
+        return coefficient(a[0], a[1], cast)
     x, liquid, gas, flux = a
     gamma = gas**cast(0.5) / liquid**cast(0.5)
     b = coefficient(gamma, flux, cast)
@@ -130,7 +131,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    tables = [make(dt, args.date) for dt in (np.float64, np.float32)]
+    with mp.workdps(70):
+        tables = [make(dt, args.date) for dt in (np.float64, np.float32)]
     for suffix, table in zip(("", "_f32"), tables, strict=True):
         (ROOT / "tests" / "data" / f"chisholm_b{suffix}.tsv").write_text(table, encoding="utf-8")
 
