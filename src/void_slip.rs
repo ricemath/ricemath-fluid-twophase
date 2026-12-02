@@ -25,7 +25,7 @@
 //! No correlation range is checked.
 
 use crate::basic::{homogeneous_void_fraction, slip_void_fraction};
-use crate::error::{Error, check_fraction};
+use crate::error::{Error, check_fraction, value};
 use crate::float::Float;
 use crate::phases::Phases;
 
