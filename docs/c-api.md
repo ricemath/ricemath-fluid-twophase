@@ -203,4 +203,11 @@ The gate compiles it with both libraries and compares both outputs below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+homogeneous_void_fraction: 0.994420103193071
+zivi_void_fraction: 0.938365521399099
+lockhart_martinelli_xtt: 0.246811615256008
+friedel_multiplier: 125.160406724818
+hydrostatic_gradient: 584.751671174028 Pa/m
+zivi_void_fraction_f32: 0.938366
+invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
 ```
