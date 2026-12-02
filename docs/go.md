@@ -15,7 +15,7 @@ only the standard library, and requires Go 1.24 or newer. It is not published.
 | 6 | Done |
 | 7 | Done |
 | 8 (document and checked examples) | Done |
-| 9 (cgo package) | Planned |
+| 9 (cgo package) | Done |
 
 ## Use
 
@@ -213,3 +213,42 @@ invalid input: true
 field: x; reason: outside its interval
 error: invalid input x: outside its interval
 ```
+
+## cgo package
+
+The optional package `fluidtwophasecgo` returns the Rust results through the C library:
+
+```go
+import fluidtwophasecgo "github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo"
+```
+
+Build the static library from the repository root before building or testing a cgo caller:
+
+```sh
+cargo build --release -p ricemath-fluid-twophase-capi
+cd go
+go test -race ./cgo/
+go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+This package needs cgo and a C compiler. It links `target/release/libricemath_fluid_twophase_capi.a`.
+It covers the header's 31 flow functions and phase constructor in both precisions: unsuffixed functions
+use `float64`; functions with the `F32` suffix use `float32`. Pass `fluidtwophase.Phases[float64]` or
+`fluidtwophase.Phases[float32]`. Error types are the same `InvalidInputError` and `NoValueError` as pure Go;
+each C call owns its error detail. The package comment lists the 16 flow functions without a C entry point.
+With `CGO_ENABLED=0`, only the package documentation builds; no cgo functions are available.
+
+One run of `go test -run '^$' -bench . -benchtime=100ms ./cgo/`, on an Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkDriftFluxVoidFractionGo` | 70.54 |
+| `BenchmarkDriftFluxVoidFractionCgo` | 394.6 |
+| `BenchmarkSlipVoidFractionGo` | 23.93 |
+| `BenchmarkSlipVoidFractionCgo` | 574.5 |
+
+Arguments come from each function's first successful `values.tsv` row. These are quality-zero endpoint calls;
+the results measure those paths, including the C boundary, rather than general correlation throughput.
+Timing varies with the system and run. The one-iteration gate benchmarks check execution only.
+Choose pure Go by default for its broader API, simple builds, and lower call overhead in this run.
+Choose cgo when results must have the exact Rust bits at the selected precision.
