@@ -4,8 +4,7 @@ import "math"
 
 // DriftFluxVoidFraction returns dimensionless x/(c0*(x+(1-x)*rhoGas/rhoLiquid)+rhoGas*driftVelocity/massFlux).
 // SI units: massFlux kg/(m^2 s), driftVelocity m/s; x and c0 are dimensionless.
-// InvalidInputError checks x in [0,1], positive massFlux, c0 >= 1, then nonnegative
-// driftVelocity, all finite. NoValueError reports a nonfinite result.
+// InvalidInputError checks x in [0,1], positive massFlux, c0 >= 1, then nonnegative driftVelocity, all finite. NoValueError reports a nonfinite result.
 func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkBetween("c0", c0, 1, math.MaxFloat64),
@@ -42,8 +41,7 @@ func GregoryScottVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 
 // NicklinWilkesDavidsonVoidFraction returns the dimensionless drift-flux fraction
 // with c0=1.2 and drift=0.35*sqrt(g*diameter). SI units: massFlux kg/(m^2 s),
-// diameter m, g m/s^2. InvalidInputError checks finite x in [0,1], then positive
-// massFlux, diameter, g; NoValueError reports a nonfinite result.
+// diameter m, g m/s^2. InvalidInputError checks finite x in [0,1], then positive massFlux, diameter, g; NoValueError reports a nonfinite result.
 func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
@@ -77,8 +75,7 @@ func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (
 // RouhaniAxelsson2VoidFraction returns the dimensionless drift-flux fraction with
 // c0=1+0.2*(1-x)*(g*diameter)^0.25*sqrt(rhoLiquid/massFlux) and the Rouhani-Axelsson
 // drift velocity. SI units: sigma N/m, massFlux kg/(m^2 s), diameter m, g m/s^2.
-// InvalidInputError checks finite x in [0,1], then positive sigma, massFlux,
-// diameter, g; NoValueError reports a nonfinite result.
+// InvalidInputError checks finite x in [0,1], then positive sigma, massFlux, diameter, g; NoValueError reports a nonfinite result.
 func RouhaniAxelsson2VoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, diameter T, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
 		checkPositive("mass_flux", massFlux),
