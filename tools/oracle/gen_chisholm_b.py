@@ -69,7 +69,8 @@ def values(name: str) -> list[tuple[list[float], float]]:
             rows.append(([actual_gamma, float(flux)], b))
         else:
             drop = fluids.Chisholm(x=x, **kw)
-            rows.append(([x, liquid, gas, float(flux)], drop if name == NAMES[2] else drop / liquid))
+            output = drop if name == NAMES[2] else drop / liquid
+            rows.append(([x, liquid, gas, float(flux)], output))
     return rows
 
 
@@ -87,7 +88,8 @@ def make(dt: type, date: str) -> str:
                 msg = f"{name} {args}: fluids {reference} disagrees with oracle {x_oracle}"
                 raise SystemExit(msg)
             mirror = evaluate(name, rounded, dt)
-            err = abs(mp.mpf(float(mirror)) - oracle) / (mp.mpf(float(np.finfo(dt).eps)) * abs(oracle))
+            scale = mp.mpf(float(np.finfo(dt).eps)) * abs(oracle)
+            err = abs(mp.mpf(float(mirror)) - oracle) / scale
             worst = max(worst, float(err))
             rows.append([name, " ".join(map(repr, rounded)), "-", repr(float(oracle)),
                          mp.nstr(oracle, 40), repr(float(abs(oracle))), "", repr(reference), "-"])
@@ -107,11 +109,14 @@ def make(dt: type, date: str) -> str:
             for value in bad:
                 a = defaults.copy()
                 a[i] = value
-                lines.append("\t".join([name, " ".join(map(repr, a)), f"InvalidInput:{arg}", *["-"] * 6]))
+                fields = [name, " ".join(map(repr, a)), f"InvalidInput:{arg}", *["-"] * 6]
+                lines.append("\t".join(fields))
     header = [
-        f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; date {date}",
-        f"# type: {dt.__name__}; O mpmath 70 digits; scale = |o|; k = power of two >= 4 mirror errors.",
+        (f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; "
+         f"fluids {fluids.__version__}; date {date}"),
+        (f"# type: {dt.__name__}; O mpmath 70 digits; scale = |o|; "
+         "k is a power of 2 >= 4 mirror errors."),
         "# O: |y-o| <= k eps scale. X: |y-x| <= k eps scale + |x-o|; fluids checked to 1e-9.",
         "# args in signature order; errors InvalidInput:<argument>; mono unused.",
         "# Largest mirror errors / (eps scale): " + ", ".join(summary),
