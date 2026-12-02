@@ -6,21 +6,10 @@
 // fluidtwophase.Phases, InvalidInputError, and NoValueError. Results have Rust's bits.
 // Only functions declared by the C header are covered (31 flow functions and
 // the phase constructor, each in both precisions). The following remain pure Go only:
-// AccelerationPressureChange
-// BaroczyVoidFraction
-// ChisholmBCoefficient
-// ChisholmBGradient
-// ChisholmBMultiplier
-// DixVoidFraction
-// DriftFluxQuality
-// FauskeVoidFraction
-// GregoryScottVoidFraction
-// GronnerudGradient
-// GronnerudMultiplier
-// HomogeneousAccelerationPressureChange
-// HuqLothVoidFraction
-// NicklinWilkesDavidsonVoidFraction
-// RouhaniAxelsson2VoidFraction
-// TotalSuperficialVelocity
+// AccelerationPressureChange, HomogeneousAccelerationPressureChange,
+// ChisholmBCoefficient, ChisholmBGradient, ChisholmBMultiplier, DriftFluxQuality,
+// TotalSuperficialVelocity, GronnerudGradient, GronnerudMultiplier, DixVoidFraction,
+// GregoryScottVoidFraction, NicklinWilkesDavidsonVoidFraction, RouhaniAxelsson2VoidFraction,
+// BaroczyVoidFraction, FauskeVoidFraction, and HuqLothVoidFraction.
 // With cgo disabled this package contains documentation only.
 package fluidtwophasecgo

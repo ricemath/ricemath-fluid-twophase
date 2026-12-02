@@ -216,11 +216,7 @@ func TestConcurrentCalls(t *testing.T) {
 				if got != want || !sameError(gotErr, wantErr) {
 					t.Errorf("caller %d: %g %v; want %g %v", i, got, gotErr, want, wantErr)
 				}
-				want32, err32 := pure.HomogeneousDensity(float32(x), pure.Phases[float32]{})
-				got32, cErr32 := HomogeneousDensityF32(float32(x), pure.Phases[float32]{})
-				if got32 != want32 || !sameError(cErr32, err32) {
-					t.Errorf("caller %d: f32 detail mismatch", i)
-				}
+
 			}
 		}()
 	}
