@@ -8,6 +8,7 @@ densities set Gamma while one_phase_dP and Chisholm use the same mass flow and d
 import argparse
 import pathlib
 import platform
+from collections.abc import Callable
 
 import fluids
 import mpmath as mp
@@ -15,6 +16,9 @@ import numpy as np
 from fluids import one_phase_dP
 from fluids.two_phase import Chisholm
 
+N = mp.mpf | np.floating
+Cast = Callable[[float], N]
+Root = Callable[[N], N]
 mp.mp.dps = 70
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAMES = ["chisholm_b_coefficient", "chisholm_b_multiplier", "chisholm_b_gradient"]
@@ -23,7 +27,7 @@ BANDS = [(2, 100), (9.5, 500), (9.5, 501), (2, 1899), (2, 1900),
          (60, 5000), (2, 5000), (9.49, 600), (9.51, 600), (27.99, 600)]
 
 
-def coefficient(gamma, flux, cast, sqrt):
+def coefficient(gamma: N, flux: N, cast: Cast, sqrt: Root) -> N:
     """Piecewise B, with Gamma = 28 in the middle band (mpmath or numpy)."""
     if gamma <= cast(9.5):
         if flux <= cast(500):
@@ -34,7 +38,7 @@ def coefficient(gamma, flux, cast, sqrt):
     return cast(15000) / gamma / gamma / sqrt(flux)
 
 
-def evaluate(name, a, cast, sqrt):
+def evaluate(name: str, a: list[N], cast: Cast, sqrt: Root) -> N:
     """Evaluate the quoted form independently of the Rust crate."""
     if name == NAMES[0]:
         return coefficient(*a, cast, sqrt)
@@ -46,7 +50,7 @@ def evaluate(name, a, cast, sqrt):
     return result * liquid if name == NAMES[2] else result
 
 
-def external(gamma, flux, x):
+def external(gamma: float, flux: float, x: float) -> tuple[float, float, float]:
     """Return gradients and route X using fluids calls, never its source."""
     diameter, viscosity, density = 0.05, 0.001, 1000.0
     area = 0.25 * np.pi * diameter * diameter
@@ -54,7 +58,8 @@ def external(gamma, flux, x):
     if mass / area != flux:
         mass = float(np.nextafter(mass, 0 if mass / area > flux else np.inf))
     if mass / area != flux:
-        raise SystemExit(f"cannot construct exact external G = {flux}")
+        msg = f"cannot construct exact external G = {flux}"
+        raise SystemExit(msg)
     gas_density = density / gamma**2
     liquid = one_phase_dP(mass, density, viscosity, diameter)
     gas = one_phase_dP(mass, gas_density, viscosity, diameter)
@@ -72,12 +77,13 @@ def external(gamma, flux, x):
                 gas_density = candidate
                 break
         else:
-            raise SystemExit(f"cannot construct exact external Gamma = {gamma}, G = {flux}")
+            msg = f"cannot construct exact external Gamma = {gamma}, G = {flux}"
+            raise SystemExit(msg)
     gradient = Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
     return liquid, gas, gradient
 
 
-def values(name, dt):
+def values(name: str, dt: type) -> tuple[list[list[str]], float, mp.mpf]:
     """Make value rows and derive k from the mirror's largest error."""
     rows, worst, difference = [], 0.0, mp.mpf(0)
     for i, (gamma, flux) in enumerate(BANDS):
@@ -87,13 +93,14 @@ def values(name, dt):
         oracle = evaluate(name, [mp.mpf(z) for z in ar], lambda z: mp.mpf(str(z)), mp.sqrt)
         mirror = evaluate(name, [dt(z) for z in ar], dt, np.sqrt)
         if not np.isfinite(mirror):
-            raise SystemExit(f"nonfinite mirror: {name} {ar}")
+            msg = f"nonfinite mirror: {name} {ar}"
+            raise SystemExit(msg)
         worst = max(worst, float(abs(mp.mpf(float(mirror)) - oracle)
                                  / (float(np.finfo(dt).eps) * abs(oracle))))
         # Route X is at the rounded arguments: choose densities to reproduce their ratio.
-        g, flux = ar if name == NAMES[0] else [float(mp.sqrt(ar[2] / ar[1])), ar[3]]
+        g, rounded_flux = ar if name == NAMES[0] else [float(mp.sqrt(ar[2] / ar[1])), ar[3]]
         quality = 0.3 if name == NAMES[0] else ar[0]
-        lo, go, grad = external(g, flux, quality)
+        lo, go, grad = external(g, rounded_flux, quality)
         if name == NAMES[0]:
             xv = ((grad / lo - 1) / (go / lo - 1) - quality**1.75) / (
                 quality * (1 - quality))**0.875
@@ -101,7 +108,8 @@ def values(name, dt):
             xv = grad / lo * (ar[1] if name == NAMES[2] else 1)
         diff = abs(mp.mpf(float(xv)) - oracle) / abs(oracle)
         if diff > mp.mpf("1e-9"):
-            raise SystemExit(f"route X mismatch: {name} {ar}: oracle {oracle}, fluids {xv}")
+            msg = f"route X mismatch: {name} {ar}: oracle {oracle}, fluids {xv}"
+            raise SystemExit(msg)
         difference = max(difference, diff)
         rows.append([name, " ".join(map(repr, ar)), "-", repr(float(oracle)),
                      mp.nstr(oracle, 40), repr(float(abs(oracle))), "", repr(float(xv)), "-"])
@@ -113,7 +121,7 @@ def values(name, dt):
     return rows, worst, difference
 
 
-def make(dt, date):
+def make(dt: type, date: str) -> str:
     """Return the complete TSV including domain errors and provenance."""
     rows, errors, differences = [], {}, []
     for name in NAMES:
@@ -132,8 +140,9 @@ def make(dt, date):
                 rows.append([name, " ".join(repr(float(dt(z))) for z in a),
                              f"InvalidInput:{arg}", *["-"] * 6])
     head = [
-        f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; date {date}",
+        (f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
+         f"date {date}"),
         f"# type {dt.__name__}; mpmath 70 digits; args in signature order; Gamma = 28 middle band.",
         "# O: |y-o| <= k eps scale; scale = |o|; k power of two >= max(16, 4 mirror error).",
         f"# X: fluids; |y-x| <= k eps scale + |x-o|; max relative difference {max(differences)}.",
@@ -144,7 +153,7 @@ def make(dt, date):
     return "\n".join([*head, *("\t".join(row) for row in rows)]) + "\n"
 
 
-def main():
+def main() -> None:
     """Write both precision files after all route X comparisons pass."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
