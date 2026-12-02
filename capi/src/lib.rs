@@ -3,6 +3,9 @@
 //! Pointers are checked in argument order; output is written once only on success.
 //! With std, a caught panic returns the panic status.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Hosted C artifacts need a panic runtime even when core calculations use no_std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_fluid_twophase::{Error, Float, Phases};
 // Core functions return errors and do not panic; the last Rust artifact in firmware holds the handler.
@@ -35,6 +38,108 @@ pub const RM_FLUIDTWOPHASE_CHISHOLM_C_TV: f64 = ricemath_fluid_twophase::CHISHOL
 pub const RM_FLUIDTWOPHASE_CHISHOLM_C_VV: f64 = ricemath_fluid_twophase::CHISHOLM_C_VV;
 /// Core coefficient `SMITH_K`.
 pub const RM_FLUIDTWOPHASE_SMITH_K: f64 = ricemath_fluid_twophase::SMITH_K;
+/// Marks `expected` as valid.
+pub const RM_FLUIDTWOPHASE_DETAIL_EXPECTED: u32 = 1;
+/// Marks `found` as valid.
+pub const RM_FLUIDTWOPHASE_DETAIL_FOUND: u32 = 2;
+/// Marks `index` as valid.
+pub const RM_FLUIDTWOPHASE_DETAIL_INDEX: u32 = 4;
+/// Marks `expected_value` as valid.
+pub const RM_FLUIDTWOPHASE_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Marks `found_value` as valid.
+pub const RM_FLUIDTWOPHASE_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details shared by both floating point precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmFluidtwophaseErrorDetail {
+    /// Encoded status, or zero on success.
+    pub code: i32,
+    /// Validity bits for numeric fields; currently always zero.
+    pub set: u32,
+    /// Expected count, valid only with its bit set; otherwise zero.
+    pub expected: u64,
+    /// Found count, valid only with its bit set; otherwise zero.
+    pub found: u64,
+    /// Failing index, valid only with its bit set; otherwise zero.
+    pub index: u64,
+    /// Expected value, valid only with its bit set; otherwise zero.
+    pub expected_value: f64,
+    /// Found value, valid only with its bit set; otherwise zero.
+    pub found_value: f64,
+    /// Core field name as NUL-terminated UTF-8, zero padded.
+    pub field: [c_char; 32],
+    /// Reason as NUL-terminated UTF-8, zero padded.
+    pub reason: [c_char; 128],
+}
+const EMPTY_DETAIL: RmFluidtwophaseErrorDetail = RmFluidtwophaseErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+/// Compact error carried between computation and the C boundary.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Preserves the core field name while encoding the C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+fn text_of<const N: usize>(text: &str) -> [c_char; N] {
+    let mut bytes = [0; N];
+    let mut end = text.len().min(N.saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (slot, byte) in bytes
+        .iter_mut()
+        .zip(text.get(..end).unwrap_or_default().bytes())
+    {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    bytes
+}
+impl Fault {
+    /// Builds zero-padded details, truncating text only at UTF-8 boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmFluidtwophaseErrorDetail {
+        RmFluidtwophaseErrorDetail {
+            code: self.code,
+            field: text_of(self.field),
+            reason: text_of(self.reason),
+            ..EMPTY_DETAIL
+        }
+    }
+}
+// Called only at the C boundary with the export's caller-guaranteed detail pointer.
+fn finish(result: Result<(), Fault>, detail: *mut RmFluidtwophaseErrorDetail) -> i32 {
+    let value = result.err().map_or(EMPTY_DETAIL, |fault| fault.detail());
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees aligned writable storage disjoint from other arguments.
+        unsafe {
+            detail.write(value);
+        }
+    }
+    value.code
+}
 /// Plain phase properties in a consistent unit system (SI: kg/m³ and Pa s).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -86,28 +191,36 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     }
 }
 fn run<R>(
-    pointers: &[(bool, i32)],
+    pointers: &[(bool, i32, &'static str)],
     inputs: &[&str],
     compute: impl FnOnce() -> Result<R, Error>,
     write: impl FnOnce(R),
-) -> i32 {
-    for &(null, position) in pointers {
+) -> Result<(), Fault> {
+    for &(null, position, field) in pointers {
         if null {
-            return RM_FLUIDTWOPHASE_NULL_POINTER + 256 * (position + 1);
+            return Err(Fault {
+                code: RM_FLUIDTWOPHASE_NULL_POINTER + 256 * (position + 1),
+                field,
+                reason: "the pointer is null",
+            });
         }
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(compute)) else {
-        return RM_FLUIDTWOPHASE_PANIC;
+        return Err(Fault {
+            code: RM_FLUIDTWOPHASE_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = compute();
     match result {
         Ok(value) => {
             write(value);
-            RM_FLUIDTWOPHASE_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, inputs),
+        Err(e) => Err(fault_of(&e, inputs)),
     }
 }
 macro_rules! scalars {
@@ -121,13 +234,16 @@ macro_rules! scalars {
         /// # Safety
         /// Nonnull pointers must be aligned and valid for their types for this call.
         /// Output must be writable. Null pointers return a status without access.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does
+        /// not overlap another argument. Overlap is not checked. One struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($args)* out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $name($($args)* out: *mut $t, detail: *mut RmFluidtwophaseErrorDetail) -> i32 {
             let inputs = &[$(stringify!($input)),*];
-            run(&[$($pointer,)* (out.is_null(), scalars!(@count $($input),*))], inputs, $compute, |value| {
+            let result = run(&[$($pointer,)* (out.is_null(), scalars!(@count $($input),*), "out")], inputs, $compute, |value| {
                 // SAFETY: run checked out for null; the caller guarantees writable alignment.
                 unsafe { *out = value; }
-            })
+            });
+            finish(result, detail)
         }
     };
 }
@@ -138,7 +254,7 @@ macro_rules! with_phases {
     };
     (@one $doc:literal, $name:ident, $t:ty, $core:path, [$($before:ident),*], [$($after:ident),*]) => {
         scalars!(@emit $doc, $name, $t, ($($before: $t,)* phases: *const RmFluidtwophasePhases<$t>, $($after: $t,)*),
-            [$($before,)* phases $(,$after)*], [(phases.is_null(), scalars!(@count $($before),*))], || {
+            [$($before,)* phases $(,$after)*], [(phases.is_null(), scalars!(@count $($before),*), "phases")], || {
                 // SAFETY: run checked phases for null; caller guarantees readable alignment.
                 let p = unsafe { *phases };
                 $core($($before,)* build_phases(&p)? $(,$after)*)
@@ -148,6 +264,8 @@ macro_rules! with_phases {
 /// Validates phase properties (SI: kg/m³, Pa s).
 /// # Safety
 /// Nonnull out must be aligned and writable for one phase struct.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. Overlap is not checked. One struct per call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidtwophase_phases_new(
     rho_liquid: f64,
@@ -155,9 +273,10 @@ pub unsafe extern "C" fn rm_fluidtwophase_phases_new(
     mu_liquid: f64,
     mu_gas: f64,
     out: *mut RmFluidtwophasePhases<f64>,
+    detail: *mut RmFluidtwophaseErrorDetail,
 ) -> i32 {
-    run(
-        &[(out.is_null(), 4)],
+    let result = run(
+        &[(out.is_null(), 4, "out")],
         &["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"],
         || Phases::new(rho_liquid, rho_gas, mu_liquid, mu_gas).map(phases_of),
         |value| {
@@ -166,11 +285,14 @@ pub unsafe extern "C" fn rm_fluidtwophase_phases_new(
                 *out = value;
             }
         },
-    )
+    );
+    finish(result, detail)
 }
 /// Validates phase properties (SI: kg/m³, Pa s).
 /// # Safety
 /// Nonnull out must be aligned and writable for one phase struct.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does
+/// not overlap another argument. Overlap is not checked. One struct per call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluidtwophase_phases_new_f32(
     rho_liquid: f32,
@@ -178,9 +300,10 @@ pub unsafe extern "C" fn rm_fluidtwophase_phases_new_f32(
     mu_liquid: f32,
     mu_gas: f32,
     out: *mut RmFluidtwophasePhases<f32>,
+    detail: *mut RmFluidtwophaseErrorDetail,
 ) -> i32 {
-    run(
-        &[(out.is_null(), 4)],
+    let result = run(
+        &[(out.is_null(), 4, "out")],
         &["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"],
         || Phases::new(rho_liquid, rho_gas, mu_liquid, mu_gas).map(phases_of),
         |value| {
@@ -189,7 +312,8 @@ pub unsafe extern "C" fn rm_fluidtwophase_phases_new_f32(
                 *out = value;
             }
         },
-    )
+    );
+    finish(result, detail)
 }
 #[rustfmt::skip]
 with_phases!("Void fraction (dimensionless).", rm_fluidtwophase_homogeneous_void_fraction, rm_fluidtwophase_homogeneous_void_fraction_f32, ricemath_fluid_twophase::homogeneous_void_fraction, [x], []);
@@ -270,7 +394,7 @@ mod tests {
                 for x in [0.0, 0.01, 0.5, 1.0] {
                     $(
                         // SAFETY: p and out are live, aligned values of the required types.
-                        let code = unsafe { $c(x, &p, $($extra,)* &raw mut out) };
+                        let code = unsafe { $c(x, &p, $($extra,)* &raw mut out, ptr::null_mut()) };
                         match ricemath_fluid_twophase::$rust(x, phases, $($extra),*) {
                             Ok(value) => { assert_eq!(code, 0); assert_eq!(out.to_bits(), value.to_bits()); }
                             Err(e) => assert_eq!(code, error_code(&e, &["x", "phases", "slip"])),
@@ -279,31 +403,31 @@ mod tests {
                 }
                 let mut made = p;
                 // SAFETY: made is writable and aligned.
-                assert_eq!(unsafe { $new(p.rho_liquid, p.rho_gas, p.mu_liquid, p.mu_gas, &raw mut made) }, 0);
+                assert_eq!(unsafe { $new(p.rho_liquid, p.rho_gas, p.mu_liquid, p.mu_gas, &raw mut made, ptr::null_mut()) }, 0);
                 assert_eq!(made, p);
                 // SAFETY: made is writable and aligned.
-                assert_eq!(unsafe { $new(1.0, 2.0, 1e-3, 1e-5, &raw mut made) }, 513);
+                assert_eq!(unsafe { $new(1.0, 2.0, 1e-3, 1e-5, &raw mut made, ptr::null_mut()) }, 513);
                 assert_eq!(made, p);
                 // SAFETY: null output is explicitly supported by the boundary contract.
-                assert_eq!(unsafe { $new(1.0, 0.1, 1e-3, 1e-5, ptr::null_mut()) }, 1283);
+                assert_eq!(unsafe { $new(1.0, 0.1, 1e-3, 1e-5, ptr::null_mut(), ptr::null_mut()) }, 1283);
                 let bad = RmFluidtwophasePhases { rho_liquid: 1000.0, rho_gas: 1.0, mu_liquid: 1e-5, mu_gas: 1e-3 };
                 let bad_density = RmFluidtwophasePhases { rho_gas: p.rho_liquid, ..p };
                 out = -99.0;
                 for (x, input, expected) in [(1.5, &p, 257), (0.5, &bad, 513), (0.5, &bad_density, 513)] {
                     // SAFETY: input and out are live and aligned.
-                    assert_eq!(unsafe { $zivi(x, input, &raw mut out) }, expected);
+                    assert_eq!(unsafe { $zivi(x, input, &raw mut out, ptr::null_mut()) }, expected);
                     assert_eq!(out.to_bits(), marker.to_bits());
                 }
                 // SAFETY: p and out are live and aligned.
-                assert_eq!(unsafe { $xtt(0.0, &p, &raw mut out) }, 2);
+                assert_eq!(unsafe { $xtt(0.0, &p, &raw mut out, ptr::null_mut()) }, 2);
                 assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null inputs are explicitly supported by the boundary contract.
-                assert_eq!(unsafe { $zivi(0.5, ptr::null(), &raw mut out) }, 515);
+                assert_eq!(unsafe { $zivi(0.5, ptr::null(), &raw mut out, ptr::null_mut()) }, 515);
                 assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null output is explicitly supported by the boundary contract.
-                assert_eq!(unsafe { $zivi(0.5, &p, ptr::null_mut()) }, 771);
+                assert_eq!(unsafe { $zivi(0.5, &p, ptr::null_mut(), ptr::null_mut()) }, 771);
                 // SAFETY: both null pointers must return the first pointer's status.
-                assert_eq!(unsafe { $zivi(0.5, ptr::null(), ptr::null_mut()) }, 515);
+                assert_eq!(unsafe { $zivi(0.5, ptr::null(), ptr::null_mut(), ptr::null_mut()) }, 515);
                 assert_eq!(size_of::<RmFluidtwophasePhases<$t>>(), 4 * size_of::<$t>());
                 assert_eq!(offset_of!(RmFluidtwophasePhases<$t>, rho_liquid), 0);
                 assert_eq!(offset_of!(RmFluidtwophasePhases<$t>, rho_gas), size_of::<$t>());
@@ -356,5 +480,235 @@ mod tests {
             unsafe { CStr::from_ptr(rm_fluidtwophase_version()) }.to_bytes(),
             ricemath_fluid_twophase::VERSION.as_bytes()
         );
+    }
+    fn seeded_detail() -> RmFluidtwophaseErrorDetail {
+        RmFluidtwophaseErrorDetail {
+            code: -9,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [7; 32],
+            reason: [7; 128],
+        }
+    }
+    fn check_text(bytes: &[c_char], expected: &str) {
+        let mut rest = bytes.iter();
+        for byte in expected.bytes() {
+            assert_eq!(rest.next(), Some(&c_char::from_ne_bytes([byte])));
+        }
+        assert!(rest.all(|byte| *byte == 0));
+    }
+    fn check_detail(d: &RmFluidtwophaseErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmFluidtwophaseErrorDetail>(), 208);
+        assert_eq!(
+            [
+                offset_of!(RmFluidtwophaseErrorDetail, code),
+                offset_of!(RmFluidtwophaseErrorDetail, set),
+                offset_of!(RmFluidtwophaseErrorDetail, expected),
+                offset_of!(RmFluidtwophaseErrorDetail, found),
+                offset_of!(RmFluidtwophaseErrorDetail, index),
+                offset_of!(RmFluidtwophaseErrorDetail, expected_value),
+                offset_of!(RmFluidtwophaseErrorDetail, found_value),
+                offset_of!(RmFluidtwophaseErrorDetail, field),
+                offset_of!(RmFluidtwophaseErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_FLUIDTWOPHASE_DETAIL_EXPECTED,
+                RM_FLUIDTWOPHASE_DETAIL_FOUND,
+                RM_FLUIDTWOPHASE_DETAIL_INDEX,
+                RM_FLUIDTWOPHASE_DETAIL_EXPECTED_VALUE,
+                RM_FLUIDTWOPHASE_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+    macro_rules! details_precision {
+        ($test:ident, $t:ty, $new:ident, $zivi:ident, $xtt:ident) => {
+            #[test]
+            fn $test() {
+                let p: RmFluidtwophasePhases<$t> = RmFluidtwophasePhases {
+                    rho_liquid: 958.35,
+                    rho_gas: 0.5975,
+                    mu_liquid: 2.82e-4,
+                    mu_gas: 1.227e-5,
+                };
+                let bad = RmFluidtwophasePhases {
+                    rho_liquid: 1000.0,
+                    rho_gas: 1.0,
+                    mu_liquid: 1e-5,
+                    mu_gas: 1e-3,
+                };
+                let marker: $t = -99.0;
+                let mut out = marker;
+                let mut made = p;
+                let mut d = seeded_detail();
+                // Each failure is repeated without details and must preserve the output.
+                for with_detail in [true, false] {
+                    let detail = if with_detail {
+                        &raw mut d
+                    } else {
+                        ptr::null_mut()
+                    };
+                    for (x, phases, code, field, reason) in [
+                        (1.5, &raw const p, 257, "x", "outside its interval"),
+                        (
+                            0.5,
+                            &raw const bad,
+                            513,
+                            "mu_gas",
+                            "must be at most mu_liquid",
+                        ),
+                        (0.5, ptr::null(), 515, "phases", "the pointer is null"),
+                    ] {
+                        d = seeded_detail();
+                        // SAFETY: pointers are null or live aligned disjoint values.
+                        assert_eq!(unsafe { $zivi(x, phases, &raw mut out, detail) }, code);
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                        if with_detail {
+                            check_detail(&d, code, field, reason);
+                        }
+                    }
+                    d = seeded_detail();
+                    assert_eq!(
+                        // SAFETY: made and detail are live aligned disjoint values or null.
+                        unsafe { $new(1.0, 2.0, 1e-3, 1e-5, &raw mut made, detail) },
+                        513
+                    );
+                    assert_eq!(made, p);
+                    if with_detail {
+                        check_detail(&d, 513, "rho_gas", "must be less than rho_liquid");
+                    }
+                    d = seeded_detail();
+                    // SAFETY: p, out and detail are live aligned disjoint values or null.
+                    assert_eq!(unsafe { $xtt(0.0, &p, &raw mut out, detail) }, 2);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    if with_detail {
+                        check_detail(&d, 2, "", "the result is not a finite value of the type");
+                    }
+                    d = seeded_detail();
+                    // SAFETY: null output is supported; p and detail are valid and disjoint.
+                    assert_eq!(unsafe { $zivi(0.5, &p, ptr::null_mut(), detail) }, 771);
+                    if with_detail {
+                        check_detail(&d, 771, "out", "the pointer is null");
+                    }
+                }
+                // SAFETY: all values are live, aligned and disjoint.
+                assert_eq!(unsafe { $zivi(0.5, &p, &raw mut out, &raw mut d) }, 0);
+                check_detail(&d, 0, "", "");
+            }
+        };
+    }
+    #[rustfmt::skip]
+    details_precision!(details_f64, f64, rm_fluidtwophase_phases_new, rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_lockhart_martinelli_xtt);
+    #[rustfmt::skip]
+    details_precision!(details_f32, f32, rm_fluidtwophase_phases_new_f32, rm_fluidtwophase_zivi_void_fraction_f32, rm_fluidtwophase_lockhart_martinelli_xtt_f32);
+    #[test]
+    fn faults_and_utf8() {
+        const ASCII: &str = "1234567890123456789012345678901234567890";
+        let invalid = |name, reason| Error::InvalidInput { name, reason };
+        let fault = fault_of(
+            &invalid("slip", "must be greater than 0"),
+            &["x", "phases", "slip"],
+        );
+        check_detail(&fault.detail(), 769, "slip", "must be greater than 0");
+        let fault = fault_of(&invalid("rho_liquid", "r"), &["x", "phases"]);
+        check_detail(&fault.detail(), 513, "rho_liquid", "r");
+        let fault = fault_of(&Error::NoValue { reason: "r" }, &[]);
+        check_detail(&fault.detail(), 2, "", "r");
+        for length in [31, 32, 40] {
+            let text = ASCII.get(..length).unwrap();
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
+            check_text(&d.field, ASCII.get(..31).unwrap());
+            check_text(&d.reason, text);
+        }
+        let d = Fault {
+            code: 1,
+            field: "123456789012345678901234567890é",
+            reason: "",
+        }
+        .detail();
+        check_text(&d.field, ASCII.get(..30).unwrap());
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_details() {
+        let mut d = seeded_detail();
+        let result = run::<()>(
+            &[],
+            &[],
+            || panic!("test panic"),
+            |()| panic!("unexpected write"),
+        );
+        assert_eq!(finish(result, &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        std::thread::scope(|scope| {
+            for (x, field, code) in [
+                (1.5, "x", 257),
+                (0.5, "mu_gas", 513),
+                (0.2, "phases", 515),
+                (0.3, "out", 771),
+            ] {
+                scope.spawn(move || {
+                    let p = RmFluidtwophasePhases {
+                        rho_liquid: 1000.0,
+                        rho_gas: 1.0,
+                        mu_liquid: 1e-5,
+                        mu_gas: 1e-3,
+                    };
+                    let mut d = seeded_detail();
+                    let mut out = -99.0;
+                    let phases = if field == "phases" {
+                        ptr::null()
+                    } else {
+                        &raw const p
+                    };
+                    let output = if field == "out" {
+                        ptr::null_mut()
+                    } else {
+                        &raw mut out
+                    };
+                    let good = RmFluidtwophasePhases { mu_gas: 1e-6, ..p };
+                    let phases = if field == "x" {
+                        &raw const good
+                    } else {
+                        phases
+                    };
+                    assert_eq!(
+                        // SAFETY: pointers are null or live aligned disjoint values in this thread.
+                        unsafe {
+                            rm_fluidtwophase_zivi_void_fraction(x, phases, output, &raw mut d)
+                        },
+                        code
+                    );
+                    assert_eq!(d.code, code);
+                    check_text(&d.field, field);
+                });
+            }
+        });
     }
 }
