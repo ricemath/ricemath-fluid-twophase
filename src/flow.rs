@@ -72,7 +72,7 @@ use crate::phases::Phases;
 /// ```
 /// use ricemath_fluid_twophase::{flow::drift_flux_quality, Phases};
 /// let phases = Phases::new(1000.0_f64, 2.0, 1e-3, 1e-5)?;
-/// assert_eq!(drift_flux_quality(0.5, phases, 300.0, 1.0, 0.0)?, 0.5);
+/// assert_eq!(drift_flux_quality(0.5, phases, 300.0, 1.0, 0.0)?, 0.5 * 0.002 / (1.0 - 0.5 * 0.998));
 /// # Ok::<(), ricemath_fluid_twophase::Error>(())
 /// ```
 ///
