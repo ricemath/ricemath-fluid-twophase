@@ -6,3 +6,5 @@ Run the focused replay test and tools/gate.sh; record counts, timing, and outcom
 Read the core replay semantics and C exports; added the shared function table and both-precision replay checks, now compiling the focused tests.
 Initial compilation caught a missing Friedel gravity argument in the new table; corrected it and switched to direct precision-specific to_bits comparison before lint validation.
 Both files pass: 3578 rows each; f64 644 errors, f32 658 errors, 396 phase-position errors each, all 31 functions; focused runtime 0.08 seconds. Corrected Rouhani argument names in the table; addressing lint diagnostics without exemptions.
+Workspace clippy now passes with no lint exemptions; the test module is explicitly cfg(test). Next: run the requested Smith mutation and restore the export in a finally block.
+Smith-to-Zivi mutation detected: replay_values_f64 failed and named smith_void_fraction; export restored byte-for-byte; mutation command took 10.927 seconds.
