@@ -3,6 +3,8 @@ package fluidtwophase_test
 import (
 	"errors"
 	"fmt"
+
+	fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
 )
 
 func ExampleSlipVoidFraction() {
