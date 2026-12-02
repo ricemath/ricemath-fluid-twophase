@@ -8,3 +8,4 @@ Focused race tests and all four one-iteration benchmarks pass; lint reports zero
 Documented cgo setup, coverage, and measured 100ms benchmark run; pure Go remains default. No Rust property-test ports were requested or omitted from the defined cgo scope.
 First gate reached Go staticcheck after Rust and C checks passed; staticcheck could not write its default cache. Rerun with XDG_CACHE_HOME under /tmp.
 Full Go race suite, staticcheck, golangci-lint, and four gate benchmarks passed with writable caches; five cgo-disabled cross builds are running.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN, including race tests, benchmarks, and all five cross builds. Equal-bit counts: f64 2766/2934; f32 2869/2920. Package code and tests total 800 lines; launcher owns commits.
