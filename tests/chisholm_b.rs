@@ -1,11 +1,104 @@
-//! Route O, X and P checks for Chisholm's B-coefficient method.
+//! Replay routes O and X and check route P for Chisholm's B method.
+mod common;
+
 use ricemath_fluid_twophase::chisholm::{
     chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier,
 };
+use ricemath_fluid_twophase::{Error, Float};
+
+const F64_ROWS: &str = include_str!("data/chisholm_b.tsv");
+const F32_ROWS: &str = include_str!("data/chisholm_b_f32.tsv");
+
+fn number(s: &str) -> f64 {
+    s.parse().unwrap()
+}
+
+fn replay<T: Float>(text: &str) {
+    let mut counts = [0; 3];
+    let mut errors = [0; 3];
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 9);
+        let a: Vec<_> = c[1].split(' ').map(|s| T::from_f64(number(s))).collect();
+        let (index, got) = match c[0] {
+            "chisholm_b_coefficient" => (0, chisholm_b_coefficient(a[0], a[1])),
+            "chisholm_b_multiplier" => (1, chisholm_b_multiplier(a[0], a[1], a[2], a[3])),
+            "chisholm_b_gradient" => (2, chisholm_b_gradient(a[0], a[1], a[2], a[3])),
+            other => panic!("unknown function {other}"),
+        };
+        if c[2] != "-" {
+            errors[index] += 1;
+            assert!(common::is_error(c[2], &got), "{line}: {got:?}");
+            continue;
+        }
+        counts[index] += 1;
+        let y = got.unwrap().to_f64();
+        let bound = number(c[6]) * T::EPSILON.to_f64() * number(c[5]);
+        let oracle = number(c[3]);
+        assert!((y - oracle).abs() <= bound, "route O: {line}: {y}");
+        let external = number(c[7]);
+        assert!((external - oracle).abs() <= 1e-9 * number(c[5]));
+        assert!(
+            (y - external).abs() <= bound + (external - oracle).abs(),
+            "route X: {line}"
+        );
+        if index == 2 && a[0] == T::ONE {
+            assert!((y - a[2].to_f64()).abs() <= bound, "gas limit: {line}");
+        }
+    }
+    assert_eq!(counts, [15; 3]);
+    assert_eq!(errors, [8, 16, 16]);
+}
 
 #[test]
-fn liquid_limit() {
-    assert_eq!(chisholm_b_multiplier(0.0_f64, 100.0, 400.0, 500.0), Ok(1.0));
-    assert_eq!(chisholm_b_gradient(0.0_f64, 100.0, 400.0, 500.0), Ok(100.0));
-    assert!(chisholm_b_coefficient(2.0_f64, 500.0).is_ok());
+fn replay_f64() {
+    replay::<f64>(F64_ROWS);
+}
+#[test]
+fn replay_f32() {
+    replay::<f32>(F32_ROWS);
+}
+
+fn properties<T: Float>() {
+    for gamma in [2.0, 9.5, 10.0, 28.0, 60.0].map(T::from_f64) {
+        let mut previous = T::MAX;
+        for flux in [100.0, 500.0, 501.0, 600.0, 601.0, 1899.0, 1900.0, 5000.0].map(T::from_f64) {
+            let b = chisholm_b_coefficient(gamma, flux).unwrap();
+            assert!(b <= previous);
+            previous = b;
+            let gas = gamma * gamma;
+            assert_eq!(
+                chisholm_b_multiplier(T::ZERO, T::ONE, gas, flux),
+                Ok(T::ONE)
+            );
+            for x in [0.0, 0.3, 1.0].map(T::from_f64) {
+                assert_eq!(chisholm_b_multiplier(x, gas, gas, flux), Ok(T::ONE));
+                assert_eq!(chisholm_b_gradient(x, gas, gas, flux), Ok(gas));
+            }
+        }
+    }
+    assert!(common::is_error(
+        "InvalidInput:x",
+        &chisholm_b_gradient(T::NAN, T::ZERO, T::ZERO, T::ZERO)
+    ));
+    assert!(common::is_error(
+        "InvalidInput:dp_liquid_only",
+        &chisholm_b_multiplier(T::ZERO, T::ZERO, T::ZERO, T::ZERO)
+    ));
+    assert!(common::is_error(
+        "NoValue",
+        &chisholm_b_multiplier(T::ONE, T::MIN_POSITIVE, T::MAX, T::ONE)
+    ));
+}
+
+#[test]
+fn route_p_f64() {
+    properties::<f64>();
+}
+#[test]
+fn route_p_f32() {
+    properties::<f32>();
 }
