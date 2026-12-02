@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: acceleration
+module: separated
+status: implemented
+row: TWOPH-ACCELERATION-PRESSURE-CHANGE
+functions: [acceleration_pressure_change, homogeneous_acceleration_pressure_change]
+signatures: |
+  pub fn acceleration_pressure_change<T: Float>(mass_flux: T, x_in: T, alpha_in: T, phases_in: Phases<T>, x_out: T, alpha_out: T, phases_out: Phases<T>) -> Result<T, Error>
+  pub fn homogeneous_acceleration_pressure_change<T: Float>(mass_flux: T, x_in: T, phases_in: Phases<T>, x_out: T, phases_out: Phases<T>) -> Result<T, Error>
+summary: "accelerational pressure change for separated and homogeneous flow"
+fixture: ../data/acceleration.tsv acceleration_pressure_change
+formula: "G * (G / rho_out) - G * (G / rho_in); rho is momentum_density for separated states and homogeneous_density for homogeneous states"
+range_note: "mass_flux finite and positive; qualities finite in [0, 1]; separated void fractions finite in (0, 1); Phases rules"
+citations:
+  - source: "Collier and Thome, separated-flow model"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits; generated values in acceleration.tsv and its f32 twin"
+    test: tests/acceleration.rs
+  - route: X
+    what: "fluids two_phase_dP_acceleration for separated form; numpy float64 for homogeneous form"
+    test: tests/acceleration.rs
+  - route: P
+    what: "identical inlet and outlet gives zero; swapping states negates result; homogeneous void fraction matches homogeneous function"
+    test: tests/acceleration.rs
+types: [f32, f64]
