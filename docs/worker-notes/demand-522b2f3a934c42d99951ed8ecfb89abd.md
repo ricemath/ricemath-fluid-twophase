@@ -5,3 +5,4 @@ Run the focused replay test and tools/gate.sh; record counts, timing, and outcom
 - 2026-12-02T11:46:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-522b2f3a934c42d99951ed8ecfb89abd.md.
 Read the core replay semantics and C exports; added the shared function table and both-precision replay checks, now compiling the focused tests.
 Initial compilation caught a missing Friedel gravity argument in the new table; corrected it and switched to direct precision-specific to_bits comparison before lint validation.
+Both files pass: 3578 rows each; f64 644 errors, f32 658 errors, 396 phase-position errors each, all 31 functions; focused runtime 0.08 seconds. Corrected Rouhani argument names in the table; addressing lint diagnostics without exemptions.
