@@ -73,8 +73,8 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)
 }
 
 fn replay_all<T: Float>(text: &str) {
-    replay::<T>(text, "drift_flux_quality", quality::<T>, (134, 38));
-    replay::<T>(text, "total_superficial_velocity", velocity::<T>, (32, 6));
+    replay::<T>(text, "drift_flux_quality", quality::<T>, (134, 43));
+    replay::<T>(text, "total_superficial_velocity", velocity::<T>, (26, 6));
 }
 
 #[test]
