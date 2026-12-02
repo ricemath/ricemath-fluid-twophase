@@ -82,7 +82,10 @@ func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at st
 	unit := eps[T]() * num(row[table.Col("scale")])
 	bound := num(row[table.Col("k")]) * unit
 	if unit > 0 {
-		s.report.worst = float64(fmax(s.report.worst, math.Abs(y-o)/unit))
+		// Rust f64::max ignores a NaN candidate; it never hides its failure.
+		if ratio := math.Abs(y-o) / unit; ratio > s.report.worst {
+			s.report.worst = ratio
+		}
 	}
 	if !within(math.Abs(y-o), bound) {
 		s.failures = append(s.failures, fmt.Sprintf("%s: route O: got %e, oracle %e, error %e, bound %e", at, y, o, math.Abs(y-o), bound))
