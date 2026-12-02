@@ -5,7 +5,7 @@
 //! the accelerational pressure change `G^2 (1 / rho'_out - 1 / rho'_in)`.
 
 use crate::error::{
-    check_between, check_fraction, check_non_negative, check_positive, value, Error,
+    Error, check_between, check_fraction, check_non_negative, check_positive, value,
 };
 use crate::float::Float;
 use crate::phases::Phases;
