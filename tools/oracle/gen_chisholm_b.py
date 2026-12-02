@@ -145,12 +145,15 @@ if __name__ == "__main__":
                         rows.append([name, " ".join(repr(float(dt(z))) for z in a),
                                      f"InvalidInput:{arg}", *["-"] * 6])
             head = [
-                (f"# generator: tools/oracle/gen_chisholm_b.py 1.0; python {platform.python_version()}; "
-                f"mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__}; "
-                 f"date {args.date}"),
-                f"# type {dt.__name__}; mpmath 70 digits; args in signature order; Gamma = 28 middle band.",
-                "# O: |y-o| <= k eps scale; scale = |o|; k power of two >= max(16, 4 mirror error).",
-                f"# X: fluids; |y-x| <= k eps scale + |x-o|; max relative difference {max(differences)}.",
+                ("# generator: tools/oracle/gen_chisholm_b.py 1.0; "
+                 f"python {platform.python_version()}; mpmath {mp.__version__}; "
+                 f"numpy {np.__version__}; fluids {fluids.__version__}; date {args.date}"),
+                (f"# type {dt.__name__}; mpmath 70 digits; args in signature order; "
+                 "Gamma = 28 middle band."),
+                ("# O: |y-o| <= k eps scale; scale = |o|; "
+                 "k power of two >= max(16, 4 mirror error)."),
+                ("# X: fluids; |y-x| <= k eps scale + |x-o|; "
+                 f"max relative difference {max(differences)}."),
                 f"# Largest mirror errors in eps scale: {errors}",
                 "# error: InvalidInput:<name>; mono unused; B monotonicity checked in Rust.",
                 "function\targs\terror\to\to_dec\tscale\tk\tx\tmono",
