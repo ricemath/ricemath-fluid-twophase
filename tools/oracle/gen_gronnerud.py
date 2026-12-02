@@ -18,7 +18,7 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 NAMES = ["gronnerud_multiplier", "gronnerud_gradient"]
 
 
-def oracle(a: list[float]) -> mp.mpf:
+def oracle(a: list[float]) -> object:
     """Evaluate the quoted relation at 70 digits, independently of the float mirror."""
     x, rl, rg, ml, mg, gm, d, g, dp = map(mp.mpf, a)
     fr = (gm / rl) ** 2 / (g * d)
@@ -57,7 +57,7 @@ def generate(dt: type, date: str) -> str:
                 dp = 123.0 if name == NAMES[1] else 1.0
                 a = [float(dt(z)) for z in (x, *phase_set, (50, 300, 2000)[i % 3],
                                           0.05, 9.80665, dp)]
-                o, m = oracle(a), mirror(a, dt)
+                o, m = mp.mpf(oracle(a)), mirror(a, dt)
                 xq, rl, rg, ml, mg, gm, d, g, dp = a
                 # fluids fixes gravity: rescale G to preserve Fr for rounded f32 g.
                 mass = gm * np.sqrt(9.80665 / g) * np.pi * d * d / 4
