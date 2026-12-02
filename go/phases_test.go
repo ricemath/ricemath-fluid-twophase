@@ -122,7 +122,7 @@ func floatHelpers[T Float](t *testing.T, narrow bool) {
 	if narrow {
 		expectedEpsilon = math.Ldexp(1, -23)
 	}
-	if is32[T]() != narrow || float64(epsilon[T]()) != expectedEpsilon || fromF64[T](0.1) != T(0.1) {
+	if is32[T]() != narrow || float64(epsilon[T]()) != expectedEpsilon || fromF64[T](0.1) != T(0.1) || toF64(T(0.5)) != 0.5 {
 		t.Fatal("conversions")
 	}
 	nan, negzero := T(math.NaN()), T(math.Copysign(0, -1))
@@ -160,6 +160,7 @@ func inputChecks[T Float](t *testing.T) {
 		{checkPositive("v", T(0)), "must be greater than 0"},
 		{checkBetween("v", T(math.Inf(1)), 1, math.MaxFloat64), "must be finite"},
 		{checkBetween("v", T(1.5), -1, 1), "outside its interval"},
+		{checkBetween("v", T(0), math.NaN(), 1), "outside its interval"},
 		{checkFraction("v", T(math.NaN()), true), "must be finite"},
 		{checkFraction("v", T(-0.5), true), "outside its interval"},
 		{checkFraction("v", T(1.5), false), "outside its interval"},
