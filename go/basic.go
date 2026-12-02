@@ -66,7 +66,7 @@ func LockhartMartinelliXtt[T Float](x T, phases Phases[T]) (T, error) {
 	v := powf(phases.MuLiquid()/phases.MuGas(), T(0.1))
 	y := T(q*d) * v
 	if !isFinite(y) {
-		return 0, &NoValueError{Reason: "result is not finite"}
+		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
 	}
 	return y, nil
 }
