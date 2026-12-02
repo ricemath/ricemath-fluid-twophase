@@ -4,7 +4,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 static unsigned checks = 0;
 static int failed = 0;
 static void check(int passed, const char *name) {
@@ -34,18 +33,15 @@ static void S(void) { \
     CHECK(SAME(made, p)); \
     for (end = 0; end < 2; ++end) { \
         const T x = (T)end; \
-        SIMPLE_END(F, T, homogeneous_void_fraction); SIMPLE_END(F, T, zivi_void_fraction); \
-        SIMPLE_END(F, T, chisholm_void_fraction); SIMPLE_END(F, T, smith_void_fraction); \
-        SIMPLE_END(F, T, armand_void_fraction); SIMPLE_END(F, T, lockhart_martinelli_void_fraction); \
-        ENDPOINT(F, T, slip_void_fraction, (T)1.5); \
+        SIMPLE_END(F, T, homogeneous_void_fraction); SIMPLE_END(F, T, zivi_void_fraction); SIMPLE_END(F, T, chisholm_void_fraction); SIMPLE_END(F, T, smith_void_fraction); \
+        SIMPLE_END(F, T, armand_void_fraction); SIMPLE_END(F, T, lockhart_martinelli_void_fraction); ENDPOINT(F, T, slip_void_fraction, (T)1.5); \
         ENDPOINT(F, T, drift_flux_void_fraction, (T)300, (T)1, (T)0); \
         ENDPOINT(F, T, rouhani_axelsson_void_fraction, (T)0.0589, (T)300, (T)9.80665); \
     } \
     CALL(F, T, drift_flux_void_fraction, (T)1, &q, (T)300, (T)2, (T)0); CHECK(out == (T)0.5); \
     CALL(F, T, homogeneous_density, (T)0.3, &p); CALL(F, T, mcadams_viscosity, (T)0.3, &p); \
     CALL(F, T, lockhart_martinelli_xtt, (T)0.3, &p); CALL(F, T, martinelli_parameter, (T)100, (T)400); \
-    CALL(F, T, chisholm_liquid_multiplier, (T)0.5, (T)20); \
-    CALL(F, T, chisholm_gas_multiplier, (T)0.5, (T)20); \
+    CALL(F, T, chisholm_liquid_multiplier, (T)0.5, (T)20); CALL(F, T, chisholm_gas_multiplier, (T)0.5, (T)20); \
     CALL(F, T, lockhart_martinelli_gradient, (T)100, (T)400, (T)20); \
     CALL(F, T, equilibrium_quality, (T)900, (T)100, (T)2000); \
     CALL(F, T, two_phase_froude_number, (T)500, p.rho_liquid, (T)0.05, (T)9.80665); \
@@ -58,8 +54,7 @@ static void S(void) { \
     CALL(F, T, friedel_multiplier, (T)0.3, &p, (T)0.0589, (T)500, (T)0.05, (T)0.02, (T)0.025, (T)9.80665); \
     CALL(F, T, void_weighted_density, (T)0.6, &p); CALL(F, T, momentum_density, (T)0.3, (T)0.6, &p); \
     CALL(F, T, hydrostatic_gradient, (T)0.6, &p, (T)9.80665, (T)1); \
-    CALL(F, T, gas_velocity, (T)0.3, (T)0.6, &p, (T)500); \
-    CALL(F, T, liquid_velocity, (T)0.3, (T)0.6, &p, (T)500); \
+    CALL(F, T, gas_velocity, (T)0.3, (T)0.6, &p, (T)500); CALL(F, T, liquid_velocity, (T)0.3, (T)0.6, &p, (T)500); \
     out = (T)-99; CHECK(F(zivi_void_fraction)((T)1.5, &p, &out, NULL) == 257); \
     CHECK(out == (T)-99); CHECK(F(lockhart_martinelli_xtt)((T)0, &p, &out, NULL) == 2); CHECK(out == (T)-99); \
     CHECK(F(zivi_void_fraction)((T)0.5, &p, NULL, NULL) == 771); \
