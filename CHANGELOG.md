@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_fluidtwophase.h`, every function in f64 and f32, optional caller-owned error details, not published).
+
 ## 0.1.0 (not yet published)
 
 - Functions of release 0.1 (`f32` and `f64`):

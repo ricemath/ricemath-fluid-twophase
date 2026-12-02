@@ -120,6 +120,7 @@ files `formulas.py` and `mirror.py`, whose functions take the arguments of the R
 | FLOW-QUANTITIES | `flow`: superficial velocities, equilibrium quality, slip quality, slip ratio | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 31 functions in f64 and f32, error details, generated header, C test, no_std static library, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel with disjoint files.
@@ -132,5 +133,5 @@ seven rows without a dependency run in parallel with disjoint files.
 - The coefficients of design point C8 are not checked against a paper; Friedel disagrees with `fluids`.
 - No comparison with measured void fractions or pressure drops.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
-- No CI workflow file: adding one is an owner step. No C ABI, WebAssembly or other language binding.
+- No CI workflow file: adding one is an owner step. No WebAssembly or other language binding; the C library is `capi/` (docs/c-api.md).
 - Speed is not measured.
