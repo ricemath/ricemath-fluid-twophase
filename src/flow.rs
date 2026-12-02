@@ -45,10 +45,58 @@
 //! differences (`(|h| + |h_l| + |x_e| (|h_g| + |h_l|)) / (h_g - h_l)` added to `|x_e|`).
 
 use crate::error::{
-    Error, check_finite, check_fraction, check_non_negative, check_positive, value,
+    Error, check_between, check_finite, check_fraction, check_non_negative, check_positive, value,
 };
 use crate::float::Float;
 use crate::phases::Phases;
+
+/// Returns the quality from a drift-flux void fraction.
+///
+/// The fraction must lie in `[0, 1]`; `mass_flux` and `c0` must be positive,
+/// with `c0 >= 1`, and `drift_velocity` must be non-negative. If the inverse
+/// has no quality in `[0, 1]`, returns [`Error::NoValue`].
+pub fn drift_flux_quality<T: Float>(
+    alpha: T,
+    phases: Phases<T>,
+    mass_flux: T,
+    c0: T,
+    drift_velocity: T,
+) -> Result<T, Error> {
+    check_fraction("alpha", alpha, false)?;
+    check_positive("mass_flux", mass_flux)?;
+    check_between("c0", c0, 1.0, f64::MAX)?;
+    check_non_negative("drift_velocity", drift_velocity)?;
+    let rho_liquid = phases.rho_liquid();
+    let rho_gas = phases.rho_gas();
+    let q = rho_gas / rho_liquid;
+    let p = (rho_liquid - rho_gas) / rho_liquid;
+    let d = rho_gas * drift_velocity / mass_flux;
+    let denominator = T::ONE - alpha * c0 * p;
+    if denominator <= T::ZERO {
+        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+    }
+    let x = alpha * (c0 * q + d) / denominator;
+    if x > T::ONE {
+        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+    }
+    if !x.is_finite() {
+        return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
+    }
+    value(x)
+}
+
+/// Returns total superficial velocity `G * x / rho_gas + G * (1 - x) / rho_liquid`.
+pub fn total_superficial_velocity<T: Float>(
+    x: T,
+    phases: Phases<T>,
+    mass_flux: T,
+) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    check_non_negative("mass_flux", mass_flux)?;
+    let rho_liquid = phases.rho_liquid();
+    let rho_gas = phases.rho_gas();
+    value(mass_flux * x / rho_gas + mass_flux * (T::ONE - x) / rho_liquid)
+}
 
 /// Returns the superficial gas velocity `mass_flux * x / rho_gas`.
 ///
