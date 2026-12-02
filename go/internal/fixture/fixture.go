@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,7 +19,7 @@ type Table struct {
 
 // Read reads a table, skipping comment lines and rejecting mismatched row widths.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // The fixture reader intentionally accepts a caller-selected path.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
