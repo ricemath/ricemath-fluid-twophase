@@ -4,3 +4,5 @@ I will verify output-drift detection and run the declared gate, without changing
 The Go parity map contains all 47 functions. I am checking fixture placement and gate commands before adding the failing document tests.
 Added the document checks before the document; the initial focused test is running. DriftFluxQuality has no values.tsv row, so its example uses the first valid flow_2.tsv row, matching the existing Go replay.
 Both document tests failed as expected with the document absent. Added all five examples, the API and usage document, and exactly the requested README paragraph; focused race tests are running.
+Formatting is applied and lint is running. The document explicitly records the alternate drift-quality fixture and includes the shared tolerance bounds and FMA rounding rule.
+The first example build exposed goimports dropping the import whose path ends in /go; an explicit fluidtwophase alias fixes it. Redirected golangci-lint cache to writable /tmp and reran focused checks.

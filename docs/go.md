@@ -34,7 +34,7 @@ replace github.com/ricemath/ricemath-fluid-twophase-rust/go => ../ricemath-fluid
 Import the package as follows:
 
 ```go
-import "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
 ```
 
 Construct properties with `NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)`.
@@ -215,7 +215,8 @@ go test -race -run 'Example|Docs' -v ./...
 ## Example
 
 The marked bodies below come from [example_test.go](../go/example_test.go).
-Inside a function, import `fmt`, `errors` and `fluidtwophase` as above.
+Use these statements inside a function, importing `fmt`, `errors` and
+`fluidtwophase` at package level.
 The first example uses the first successful `slip_void_fraction` row of
 `values.tsv`: quality zero gives zero gas void fraction. The error example
 uses the first `homogeneous_void_fraction` error row, with quality -0.1.
