@@ -142,14 +142,15 @@ func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error
 		at := fmt.Sprintf("%s %s args=%v", file, function, a)
 		y, err := f(a)
 		want := row[table.Col("error")]
-		if want != "-" {
+		switch {
+		case want != "-":
 			s.report.errorRows++
 			if !isError(want, err) {
 				s.failures = append(s.failures, fmt.Sprintf("%s: expected %s, got %g, %v", at, want, y, err))
 			}
-		} else if err != nil {
+		case err != nil:
 			s.failures = append(s.failures, fmt.Sprintf("%s: expected a value, got error %v", at, err))
-		} else {
+		default:
 			valueRow[T](&s, table, row, at, float64(y))
 		}
 	}
@@ -198,8 +199,9 @@ func replaySlip[T Float](t *testing.T, name string, f func(T, Phases[T], T) (T, 
 	})
 }
 
-// close is the Rust property-test bound, relative to b in the type T.
-func close[T Float](a, b T, k float64) bool {
+// closeValue is the Rust close property-test bound, relative to b in the type T.
+// Its Go name avoids shadowing the built-in channel operation.
+func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
@@ -246,7 +248,7 @@ func TestReplayGuard(t *testing.T) {
 }
 
 func TestReplayHelperBounds(t *testing.T) {
-	if within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !close(1.0, 1+eps[float64](), 1) {
+	if within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !closeValue(1.0, 1+eps[float64](), 1) {
 		t.Fatal("inclusive or NaN bounds changed")
 	}
 	if _, ok := opt("-"); ok {
