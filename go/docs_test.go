@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -23,26 +24,15 @@ type docExample struct{ code, output string }
 
 func markedDocExamples(t *testing.T, source string) []docExample {
 	t.Helper()
-	parts := strings.Split(source, "\t// docs:start\n")
-	if len(parts) != 3 {
-		t.Fatalf("example_test.go: got %d marked examples, want 2", len(parts)-1)
+	pattern := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\n\t// Output:\n((?:\t// [^\n]*\n)+)}`)
+	matches := pattern.FindAllStringSubmatch(source, -1)
+	if len(matches) != 2 {
+		t.Fatalf("example_test.go: got %d complete marked examples, want 2", len(matches))
 	}
-	examples := make([]docExample, 0, len(parts)-1)
-	for _, part := range parts[1:] {
-		code, tail, found := strings.Cut(part, "\t// docs:end\n")
-		if !found {
-			t.Fatal("example_test.go: missing docs:end")
-		}
-		code = strings.TrimPrefix(strings.ReplaceAll(strings.TrimSuffix(code, "\n"), "\n\t", "\n"), "\t")
-		_, output, found := strings.Cut(tail, "\t// Output:\n")
-		if !found {
-			t.Fatal("example_test.go: missing Output block")
-		}
-		output, _, _ = strings.Cut(output, "\n}")
-		output = strings.TrimPrefix(strings.ReplaceAll(output, "\n\t// ", "\n"), "\t// ")
-		if output == "" {
-			t.Fatal("example_test.go: empty Output block")
-		}
+	examples := make([]docExample, 0, len(matches))
+	for _, match := range matches {
+		code := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSuffix(match[1], "\n"), "\n\t", "\n"), "\t")
+		output := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSuffix(match[2], "\n"), "\n\t// ", "\n"), "\t// ")
 		examples = append(examples, docExample{code, output})
 	}
 	return examples
