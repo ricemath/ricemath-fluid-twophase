@@ -49,10 +49,25 @@ def evaluate(name, a, cast, sqrt):
 def external(gamma, flux, x):
     """Return gradients and route X using fluids calls, never its source."""
     diameter, viscosity, density = 0.05, 0.001, 1000.0
-    mass = flux * np.pi * diameter**2 / 4
+    area = 0.25 * np.pi * diameter * diameter
+    mass = flux * area
+    if mass / area != flux:
+        mass = float(np.nextafter(mass, 0 if mass / area > flux else np.inf))
+    if mass / area != flux:
+        raise SystemExit(f"cannot construct exact external G = {flux}")
     gas_density = density / gamma**2
     liquid = one_phase_dP(mass, density, viscosity, diameter)
     gas = one_phase_dP(mass, gas_density, viscosity, diameter)
+    # A one-ulp density adjustment makes the externally computed boundary exact.
+    if gamma in (9.5, 28):
+        for _ in range(16):
+            actual = np.sqrt(gas / liquid)
+            if actual == gamma:
+                break
+            gas_density = float(np.nextafter(gas_density, np.inf if actual > gamma else 0))
+            gas = one_phase_dP(mass, gas_density, viscosity, diameter)
+        if np.sqrt(gas / liquid) != gamma:
+            raise SystemExit(f"cannot construct exact external Gamma = {gamma}")
     gradient = Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
     return liquid, gas, gradient
 
@@ -62,8 +77,7 @@ def values(name, dt):
     rows, worst, difference = [], 0.0, mp.mpf(0)
     for i, (gamma, flux) in enumerate(BANDS):
         x = [0, 1, 0.3, 0.01, 0.9][i % 5]
-        liquid, gas, _ = external(gamma, flux, x)
-        a = [gamma, flux] if name == NAMES[0] else [x, liquid, gas, flux]
+        a = [gamma, flux] if name == NAMES[0] else [x, 1, gamma**2, flux]
         ar = [float(dt(z)) for z in a]
         oracle = evaluate(name, [mp.mpf(z) for z in ar], mp.mpf, mp.sqrt)
         mirror = evaluate(name, [dt(z) for z in ar], dt, np.sqrt)
