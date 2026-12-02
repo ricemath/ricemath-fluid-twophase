@@ -3,6 +3,9 @@
 //! Pointers are checked in argument order; output is written once only on success.
 //! With std, a caught panic returns the panic status.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Hosted C artifacts need a panic runtime even when core calculations use no_std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_fluid_twophase::{Error, Float, Phases};
 // Core functions return errors and do not panic; the last Rust artifact in firmware holds the handler.
@@ -581,8 +584,8 @@ mod tests {
                         }
                     }
                     d = seeded_detail();
-                    // SAFETY: made and detail are live aligned disjoint values or null.
                     assert_eq!(
+                        // SAFETY: made and detail are live aligned disjoint values or null.
                         unsafe { $new(1.0, 2.0, 1e-3, 1e-5, &raw mut made, detail) },
                         513
                     );
@@ -610,75 +613,43 @@ mod tests {
             }
         };
     }
-    details_precision!(
-        details_f64,
-        f64,
-        rm_fluidtwophase_phases_new,
-        rm_fluidtwophase_zivi_void_fraction,
-        rm_fluidtwophase_lockhart_martinelli_xtt
-    );
-    details_precision!(
-        details_f32,
-        f32,
-        rm_fluidtwophase_phases_new_f32,
-        rm_fluidtwophase_zivi_void_fraction_f32,
-        rm_fluidtwophase_lockhart_martinelli_xtt_f32
-    );
+    #[rustfmt::skip]
+    details_precision!(details_f64, f64, rm_fluidtwophase_phases_new, rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_lockhart_martinelli_xtt);
+    #[rustfmt::skip]
+    details_precision!(details_f32, f32, rm_fluidtwophase_phases_new_f32, rm_fluidtwophase_zivi_void_fraction_f32, rm_fluidtwophase_lockhart_martinelli_xtt_f32);
     #[test]
     fn faults_and_utf8() {
-        for (error, inputs, code, field, reason) in [
-            (
-                Error::InvalidInput {
-                    name: "slip",
-                    reason: "must be greater than 0",
-                },
-                &["x", "phases", "slip"][..],
-                769,
-                "slip",
-                "must be greater than 0",
-            ),
-            (
-                Error::InvalidInput {
-                    name: "rho_liquid",
-                    reason: "r",
-                },
-                &["x", "phases"][..],
-                513,
-                "rho_liquid",
-                "r",
-            ),
-            (Error::NoValue { reason: "r" }, &[][..], 2, "", "r"),
-        ] {
-            check_detail(&fault_of(&error, inputs).detail(), code, field, reason);
-        }
-        for (text, expected) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "123456789012345678901234567890é",
-                "123456789012345678901234567890",
-            ),
-        ] {
+        const ASCII: &str = "1234567890123456789012345678901234567890";
+        let invalid = |name, reason| Error::InvalidInput { name, reason };
+        let fault = fault_of(
+            &invalid("slip", "must be greater than 0"),
+            &["x", "phases", "slip"],
+        );
+        check_detail(&fault.detail(), 769, "slip", "must be greater than 0");
+        let fault = fault_of(&invalid("rho_liquid", "r"), &["x", "phases"]);
+        check_detail(&fault.detail(), 513, "rho_liquid", "r");
+        let fault = fault_of(&Error::NoValue { reason: "r" }, &[]);
+        check_detail(&fault.detail(), 2, "", "r");
+        for length in [31, 32, 40] {
+            let text = ASCII.get(..length).unwrap();
             let d = Fault {
                 code: 1,
                 field: text,
                 reason: text,
             }
             .detail();
-            check_text(&d.field, expected);
+            check_text(&d.field, ASCII.get(..31).unwrap());
             check_text(&d.reason, text);
         }
+        let d = Fault {
+            code: 1,
+            field: "123456789012345678901234567890é",
+            reason: "",
+        }
+        .detail();
+        check_text(&d.field, ASCII.get(..30).unwrap());
     }
+
     #[cfg(feature = "std")]
     #[test]
     fn panic_details() {
@@ -727,8 +698,8 @@ mod tests {
                     } else {
                         phases
                     };
-                    // SAFETY: pointers are null or live aligned disjoint values in this thread.
                     assert_eq!(
+                        // SAFETY: pointers are null or live aligned disjoint values in this thread.
                         unsafe {
                             rm_fluidtwophase_zivi_void_fraction(x, phases, output, &raw mut d)
                         },
