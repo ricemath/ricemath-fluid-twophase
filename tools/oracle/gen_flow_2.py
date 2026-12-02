@@ -121,7 +121,8 @@ def build(dt: type, tname: str, date: str) -> None:
             o = oracle([mp.mpf(v) for v in arr])
             if name == "drift_flux_quality":
                 inverse = oracle([mp.mpf(v) for v in arr])
-                if inverse < 0 or inverse > 1:
+                rounded = quality_m(dt, arr)
+                if inverse < 0 or inverse > 1 or rounded > dt(1):
                     rows.append([name, " ".join(repr(v) for v in arr), "NoValue", *["-"] * 6])
                     continue
             m = mirror(dt, arr)
