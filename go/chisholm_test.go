@@ -101,9 +101,18 @@ func chisholmBProperties[T Float](t *testing.T) {
 	checkTest(t, isError("InvalidInput:x", err), "x: %v", err)
 	_, err = ChisholmBMultiplier[T](0, 0, 0, 0)
 	checkTest(t, isError("InvalidInput:dp_liquid_only", err), "dp_liquid_only: %v", err)
-	_, err = ChisholmBMultiplier(1, T(math.SmallestNonzeroFloat32*1e30), T(math.MaxFloat32), 1)
-	_, err2 := ChisholmBMultiplier(1, T(1e-30), T(math.MaxFloat32), 1)
-	checkTest(t, err != nil || err2 != nil || is32[T]() == false, "overflow must give NoValue in at least one case")
+	big := T(math.MaxFloat32)
+	if !is32[T]() {
+		big = math.MaxFloat64
+	}
+	small := T(1.1754944e-38)
+	if !is32[T]() {
+		small = 2.2250738585072014e-308
+	}
+	for _, liquid := range []T{small, small * epsilon[T]()} {
+		_, err = ChisholmBMultiplier(1, liquid, big, 1)
+		checkTest(t, isError("NoValue", err), "liquid %g: %v", liquid, err)
+	}
 }
 
 func TestChisholmBRoutesOXPPrecisions(t *testing.T) {
