@@ -3,6 +3,7 @@ package fluidtwophase
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
@@ -84,11 +85,11 @@ func replayPhases[T Float](t *testing.T, name string) {
 		p, err := NewPhases(T(args[1]), T(args[2]), T(args[3]), T(args[4]))
 		want := row[table.Col("error")]
 		switch want {
-		case "InvalidInput:rho_gas":
-			requirePhaseError(t, err, "rho_gas", "must be less than rho_liquid")
-			invalid++
-		case "InvalidInput:mu_gas":
-			requirePhaseError(t, err, "mu_gas", "must be at most mu_liquid")
+		case "InvalidInput:rho_liquid", "InvalidInput:rho_gas", "InvalidInput:mu_liquid", "InvalidInput:mu_gas":
+			var input *InvalidInputError
+			if !errors.Is(err, ErrInvalidInput) || !errors.As(err, &input) || input.Name != strings.TrimPrefix(want, "InvalidInput:") {
+				t.Fatalf("%s: got %v, want %s", function, err, want)
+			}
 			invalid++
 		default:
 			if err != nil {
