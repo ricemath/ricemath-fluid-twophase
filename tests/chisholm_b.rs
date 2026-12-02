@@ -18,7 +18,10 @@ fn replay<T: Float>(text: &str) {
     {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 9);
-        let a: Vec<_> = c[1].split(' ').map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let a: Vec<_> = c[1]
+            .split(' ')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let (index, got) = match c[0] {
             "chisholm_b_coefficient" => (0, chisholm_b_coefficient(a[0], a[1])),
             "chisholm_b_multiplier" => (1, chisholm_b_multiplier(a[0], a[1], a[2], a[3])),
@@ -32,7 +35,8 @@ fn replay<T: Float>(text: &str) {
         }
         counts[index] += 1;
         let y = got.unwrap().to_f64();
-        let bound = c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[5].parse::<f64>().unwrap();
+        let bound =
+            c[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * c[5].parse::<f64>().unwrap();
         let oracle = c[3].parse::<f64>().unwrap();
         assert!((y - oracle).abs() <= bound, "route O: {line}: {y}");
         let external = c[7].parse::<f64>().unwrap();
