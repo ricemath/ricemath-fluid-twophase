@@ -4,6 +4,7 @@ import argparse
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_fluidtwophase.h"
@@ -37,10 +38,18 @@ extern "C" {
  */"""
 
 
-def fail(line: str) -> None:
+def fail(line: str) -> NoReturn:
     """Reject an unsupported source line without silently dropping an export."""
     msg = f"cannot read line: {line}"
     raise ValueError(msg)
+
+
+def read(pattern: str, line: str) -> tuple[str, ...]:
+    """Extract required regex groups or reject the source text."""
+    match = re.search(pattern, line)
+    if match is None:
+        fail(line)
+    return match.groups()
 
 
 def ctype(rust: str) -> str:
@@ -71,17 +80,12 @@ def declaration(name: str, args: str, result: str) -> str:
 
 def structure(source: str, rust: str, name: str, scalar: str) -> str:
     """Read a repr(C) record, preserving every field in source order."""
-    match = re.search(rf"pub struct {rust}(?:<T>)? {{(.*?)\n}}", source, re.DOTALL)
-    if not match:
-        fail(rust)
+    body, = read(rf"(?s)pub struct {rust}(?:<T>)? {{(.*?)\n}}", source)
     fields = []
-    for line in match[1].splitlines():
+    for line in body.splitlines():
         if not line.strip() or line.strip().startswith("///"):
             continue
-        field = re.fullmatch(r"\s*pub (\w+): (.*),", line)
-        if not field:
-            fail(line)
-        key, value = field.groups()
+        key, value = read(r"^\s*pub (\w+): (.*),$", line)
         array = re.fullmatch(r"\[c_char; (32|128)\]", value)
         fields.append(f"char {key}[{array[1]}];" if array else
                       f"{ctype(value.replace('T', scalar))} {key};")
@@ -90,19 +94,12 @@ def structure(source: str, rust: str, name: str, scalar: str) -> str:
 
 def macros(line: str) -> list[str]:
     """Expand a single scalar or phase wrapper invocation for both precisions."""
-    match = re.fullmatch(
-        r'(scalars|with_phases)!\("([^"\n]*)", (\w+), (\w+), ([\w:]+), (.*)\);', line
-    )
-    if not match:
-        fail(line)
-    shape, doc, wide, small, _core, tail = match.groups()
-    output = [f"/* {doc} */"]
+    shape, _doc, wide, small, core, tail = read(
+        r'^(scalars|with_phases)!\("([^"\n]*)", (\w+), (\w+), ([\w:]+), (.*)\);$', line)
+    output = [f"/* {core.split('::')[-2]} */"]
     for name, scalar in ((wide, "f64"), (small, "f32")):
         if shape == "with_phases":
-            groups = re.fullmatch(r"\[([\w, ]*)\], \[([\w, ]*)\]", tail)
-            if not groups:
-                fail(line)
-            before, after = groups.groups()
+            before, after = read(r"^\[([\w, ]*)\], \[([\w, ]*)\]$", tail)
             args = [f"{a.strip()}: {scalar}" for a in before.split(",") if a.strip()]
             args += [f"phases: *const RmFluidtwophasePhases<{scalar}>"]
             args += [f"{a.strip()}: {scalar}" for a in after.split(",") if a.strip()]
@@ -123,16 +120,10 @@ def constants(source: str) -> list[str]:
     for line in source.splitlines():
         if not line.startswith("pub const RM_FLUIDTWOPHASE_"):
             continue
-        match = re.fullmatch(r"pub const (\w+): (i32|u32|f64) = ([\w:.]+);", line)
-        if not match:
-            fail(line)
-        name, scalar, value = match.groups()
+        name, scalar, value = read(r"^pub const (\w+): (i32|u32|f64) = ([\w:.]+);$", line)
         if scalar == "f64":
-            found = re.search(rf"^pub const {value.split('::')[-1]}: f64 = ([0-9.]+);",
-                              core, re.MULTILINE)
-            if not found:
-                fail(line)
-            value = str(float(found[1]))
+            value, = read(rf"(?m)^pub const {value.split('::')[-1]}: f64 = ([0-9.]+);$", core)
+            value = str(float(value))
         output.append(f"#define {name} {value}{'u' if scalar == 'u32' else ''}")
     return output
 
@@ -157,15 +148,20 @@ def generate(source: str) -> str:
                 signature = line.strip()
                 while "{" not in signature:
                     signature += " " + next(lines)[1].strip()
-                match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{',
-                                     signature)
-                if not match:
-                    fail(signature)
-                output += ["/* C boundary utility. */", declaration(*match.groups())]
+                name, args, result = read(
+                    r'^pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{$', signature)
+                output += ["/* C boundary utility. */", declaration(name, args, result)]
         except (ValueError, StopIteration) as error:
             msg = f"capi/src/lib.rs:{number}: {line}: {error}"
             raise ValueError(msg) from error
-    return "\n".join([*output, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+    group = ""
+    compact = []
+    for line in output:
+        if not line.startswith("/* ") or line != group:
+            compact.append(line)
+        if line.startswith("/* "):
+            group = line
+    return "\n".join([*compact, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:
