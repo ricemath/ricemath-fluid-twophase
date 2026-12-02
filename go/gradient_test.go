@@ -23,8 +23,10 @@ func replayGradient[T Float](t *testing.T) {
 	}
 }
 
-func TestFrictionGradientReplayF64(t *testing.T) { replayGradient[float64](t) }
-func TestFrictionGradientReplayF32(t *testing.T) { replayGradient[float32](t) }
+func TestFrictionGradientReplay(t *testing.T) {
+	replayGradient[float64](t)
+	replayGradient[float32](t)
+}
 
 func TestFrictionGradientDarcyFormAndZeroFlux(t *testing.T) {
 	y, err := FrictionGradient(0.02, 300.0, 0.05, 958.35)
