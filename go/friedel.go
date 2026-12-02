@@ -63,13 +63,7 @@ func TwoPhaseWeberNumber[T Float](massFlux T, density T, diameter T, sigma T) (T
 }
 
 func checkFlowInputs[T Float](massFlux, density, diameter T) error {
-	if err := checkNonNegative("mass_flux", massFlux); err != nil {
-		return err
-	}
-	if err := checkPositive("density", density); err != nil {
-		return err
-	}
-	return checkPositive("diameter", diameter)
+	return firstErr(checkNonNegative("mass_flux", massFlux), checkPositive("density", density), checkPositive("diameter", diameter))
 }
 
 func froudeUnchecked[T Float](massFlux, density, diameter, g T) T {

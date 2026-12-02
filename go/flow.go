@@ -10,16 +10,8 @@ var noDriftQuality = &NoValueError{Reason: "no quality gives this drift-flux voi
 // It returns InvalidInputError "alpha", "mass_flux", "c0", "drift_velocity" (first in
 // this order), and NoValueError when the denominator is not above 0 or x is not in [0,1].
 func DriftFluxQuality[T Float](alpha T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
-	if err := checkFraction("alpha", alpha, false); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mass_flux", massFlux); err != nil {
-		return 0, err
-	}
-	if err := checkBetween("c0", c0, 1.0, math.MaxFloat64); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("drift_velocity", driftVelocity); err != nil {
+	if err := firstErr(checkFraction("alpha", alpha, false), checkPositive("mass_flux", massFlux),
+		checkBetween("c0", c0, 1.0, math.MaxFloat64), checkNonNegative("drift_velocity", driftVelocity)); err != nil {
 		return 0, err
 	}
 	rhoLiquid, rhoGas := phases.RhoLiquid(), phases.RhoGas()
@@ -50,10 +42,16 @@ func TotalSuperficialVelocity[T Float](x T, phases Phases[T], massFlux T) (T, er
 }
 
 func checkFluxInputs[T Float](x, massFlux T) error {
-	if err := checkFraction("x", x, false); err != nil {
-		return err
+	return firstErr(checkFraction("x", x, false), checkNonNegative("mass_flux", massFlux))
+}
+
+func firstErr(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
 	}
-	return checkNonNegative("mass_flux", massFlux)
+	return nil
 }
 
 // SuperficialGasVelocity returns massFlux*x/rhoGas in m/s for massFlux in kg/(m^2 s).
@@ -99,10 +97,7 @@ func EquilibriumQuality[T Float](enthalpy T, hLiquid T, hGas T) (T, error) {
 // dimensionless inverse of SlipVoidFraction. It returns InvalidInputError "alpha"
 // (outside [0,1]), then "slip" (not above 0), and NoValueError for a nonfinite result.
 func SlipQuality[T Float](alpha T, phases Phases[T], slip T) (T, error) {
-	if err := checkFraction("alpha", alpha, false); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("slip", slip); err != nil {
+	if err := firstErr(checkFraction("alpha", alpha, false), checkPositive("slip", slip)); err != nil {
 		return 0, err
 	}
 	a := T(alpha*slip) * phases.RhoGas()
@@ -113,10 +108,7 @@ func SlipQuality[T Float](alpha T, phases Phases[T], slip T) (T, error) {
 // x and alpha must lie strictly between 0 and 1. It returns InvalidInputError "x",
 // then "alpha", and NoValueError for a nonfinite result.
 func SlipRatio[T Float](x T, alpha T, phases Phases[T]) (T, error) {
-	if err := checkFraction("x", x, true); err != nil {
-		return 0, err
-	}
-	if err := checkFraction("alpha", alpha, true); err != nil {
+	if err := firstErr(checkFraction("x", x, true), checkFraction("alpha", alpha, true)); err != nil {
 		return 0, err
 	}
 	ratio := T(x*(1-alpha)) / T((1-x)*alpha)
