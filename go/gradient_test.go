@@ -3,6 +3,7 @@ package fluidtwophase
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
@@ -35,31 +36,19 @@ func TestMullerSteinhagenHeckGradientProperties(t *testing.T) {
 func TestFrictionGradientAccelerationPressureChangeOrderedErrors(t *testing.T) {
 	p := waterSteam()
 	for _, tc := range []struct {
-		names []string
+		names string
 		valid []float64
 		f     func([]float64) (float64, error)
 	}{
-		{
-			[]string{"darcy_f", "mass_flux", "diameter", "density"},
-			[]float64{0.02, 300, 0.05, 958.35},
-			func(a []float64) (float64, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) },
-		},
-		{
-			[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"},
-			[]float64{100, 0.2, 0.4, 0.7, 0.8},
-			func(a []float64) (float64, error) {
-				return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
-			},
-		},
-		{
-			[]string{"mass_flux", "x_in", "x_out"},
-			[]float64{100, 0.2, 0.7},
-			func(a []float64) (float64, error) {
-				return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
-			},
-		},
+		{"darcy_f mass_flux diameter density", []float64{0.02, 300, 0.05, 958.35}, func(a []float64) (float64, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
+		{"mass_flux x_in alpha_in x_out alpha_out", []float64{100, 0.2, 0.4, 0.7, 0.8}, func(a []float64) (float64, error) {
+			return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
+		}},
+		{"mass_flux x_in x_out", []float64{100, 0.2, 0.7}, func(a []float64) (float64, error) {
+			return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
+		}},
 	} {
-		for i, name := range tc.names {
+		for i, name := range strings.Fields(tc.names) {
 			for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 				a := append([]float64(nil), tc.valid...)
 				for j := i; j < len(a); j++ {
