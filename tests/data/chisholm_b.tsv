@@ -1,0 +1,92 @@
+# generator: tools/oracle/gen_chisholm_b.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; date 2026-12-02
+# type float64; mpmath 70 digits; args in signature order; Gamma = 28 middle band.
+# O: |y-o| <= k eps scale; scale = |o|; k power of two >= max(16, 4 mirror error).
+# X: fluids; |y-x| <= k eps scale + |x-o|; max relative difference 1.069958945969117688379403928611975508420724503491842850728305250598323e-15.
+# Largest mirror errors in eps scale: {'chisholm_b_coefficient': 0.7632184610602799, 'chisholm_b_multiplier': 1.476953908447632, 'chisholm_b_gradient': 1.476953908447632}
+# error: InvalidInput:<name>; mono unused; B monotonicity checked in Rust.
+function	args	error	o	o_dec	scale	k	x	mono
+chisholm_b_coefficient	2.0 100.0	-	4.8	4.799999999999999822364316059974953532219	4.8	16	4.799999999999999	-
+chisholm_b_coefficient	9.5 500.0	-	4.8	4.799999999999999822364316059974953532219	4.8	16	4.799999999999998	-
+chisholm_b_coefficient	9.5 501.0	-	4.790419161676646	4.790419161676646706586826347305389221557	4.790419161676646	16	4.790419161676645	-
+chisholm_b_coefficient	2.0 1899.0	-	1.263823064770932	1.263823064770932069510268562401263823065	1.263823064770932	16	1.263823064770932	-
+chisholm_b_coefficient	2.0 1900.0	-	1.2617865362880898	1.261786536288089712489652679538309796066	1.2617865362880898	16	1.2617865362880896	-
+chisholm_b_coefficient	10.0 600.0	-	2.1228911104120876	2.122891110412087685104312864745105873037	2.1228911104120876	16	2.1228911104120867	-
+chisholm_b_coefficient	10.0 601.0	-	2.1	2.1	2.1	16	2.0999999999999996	-
+chisholm_b_coefficient	28.0 600.0	-	0.7581753965757456	0.7581753965757456018229688802661092403704	0.7581753965757456	16	0.7581753965757454	-
+chisholm_b_coefficient	28.0 601.0	-	0.75	0.75	0.75	16	0.75	-
+chisholm_b_coefficient	28.01 100.0	-	1.9118994198150019	1.911899419815001849539278524642888100166	1.9118994198150019	16	1.9118994198150012	-
+chisholm_b_coefficient	60.0 5000.0	-	0.05892556509887896	0.05892556509887896036673703017540408660707	0.05892556509887896	16	0.0589255650988789	-
+chisholm_b_coefficient	2.0 5000.0	-	0.7778174593052023	0.7778174593052022768409287983153339432133	0.7778174593052023	16	0.777817459305202	-
+chisholm_b_coefficient	9.49 600.0	-	4.0	4.0	4.0	16	4.0	-
+chisholm_b_coefficient	9.51 600.0	-	2.232272461001144	2.232272461001143777800275822077427327959	2.232272461001144	16	2.232272461001143	-
+chisholm_b_coefficient	27.99 600.0	-	0.7584462702436898	0.7584462702436898191011719105623954312688	0.7584462702436898	16	0.7584462702436899	-
+chisholm_b_coefficient	0.0 500.0	InvalidInput:gamma	-	-	-	-	-	-
+chisholm_b_coefficient	-1.0 500.0	InvalidInput:gamma	-	-	-	-	-	-
+chisholm_b_coefficient	nan 500.0	InvalidInput:gamma	-	-	-	-	-	-
+chisholm_b_coefficient	inf 500.0	InvalidInput:gamma	-	-	-	-	-	-
+chisholm_b_coefficient	2.0 0.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_coefficient	2.0 -1.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_coefficient	2.0 nan	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_coefficient	2.0 inf	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_multiplier	0.0 1.0 4.0 100.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_multiplier	1.0 1.0 90.25 500.0	-	90.25	90.25	90.25	16	90.25	-
+chisholm_b_multiplier	0.3 1.0 90.25 501.0	-	120.97835614148902	120.9783561414890114952323472578359861397	120.97835614148902	16	120.97835614148897	-
+chisholm_b_multiplier	0.01 1.0 4.0 1899.0	-	1.0677812786941445	1.067781278694144507713603064020648425973	1.0677812786941445	16	1.0677812786941445	-
+chisholm_b_multiplier	0.9 1.0 4.0 1900.0	-	3.955186997530021	3.955186997530021197086045447687965418401	3.955186997530021	16	3.955186997530021	-
+chisholm_b_multiplier	0.0 1.0 100.0 600.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_multiplier	1.0 1.0 100.0 601.0	-	100.0	100.0	100.0	16	100.00000000000004	-
+chisholm_b_multiplier	0.3 1.0 784.0 600.0	-	247.7402508019942	247.740250801994179547819677036203344081	247.7402508019942	16	247.74025080199416	-
+chisholm_b_multiplier	0.01 1.0 784.0 601.0	-	11.599119075017631	11.59911907501763130834485030088479076949	11.599119075017631	16	11.599119075017631	-
+chisholm_b_multiplier	0.9 1.0 784.5601 100.0	-	834.8029680341815	834.8029680341814923507129582085791268357	834.8029680341815	16	834.8029680341814	-
+chisholm_b_multiplier	0.0 1.0 3600.0 5000.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_multiplier	1.0 1.0 4.0 5000.0	-	4.0	4.0	4.0	16	4.0	-
+chisholm_b_multiplier	0.3 1.0 90.0601 600.0	-	102.75578678683148	102.755786786831472266778959014921387423	102.75578678683148	16	102.75578678683142	-
+chisholm_b_multiplier	0.01 1.0 90.4401 600.0	-	4.547615722447617	4.54761572244761708891518039734393318197	4.547615722447617	16	4.547615722447615	-
+chisholm_b_multiplier	0.9 1.0 783.4400999999999 600.0	-	723.8589470546658	723.8589470546658512408292845171400498267	723.8589470546658	16	723.8589470546656	-
+chisholm_b_multiplier	-0.1 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_multiplier	1.1 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_multiplier	nan 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_multiplier	inf 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 0.0 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 -1.0 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 nan 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 inf 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 0.0 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 -1.0 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 nan 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 inf 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 400.0 0.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 400.0 -1.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 400.0 nan	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_multiplier	0.3 100.0 400.0 inf	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_gradient	0.0 1.0 4.0 100.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_gradient	1.0 1.0 90.25 500.0	-	90.25	90.25	90.25	16	90.25	-
+chisholm_b_gradient	0.3 1.0 90.25 501.0	-	120.97835614148902	120.9783561414890114952323472578359861397	120.97835614148902	16	120.97835614148897	-
+chisholm_b_gradient	0.01 1.0 4.0 1899.0	-	1.0677812786941445	1.067781278694144507713603064020648425973	1.0677812786941445	16	1.0677812786941445	-
+chisholm_b_gradient	0.9 1.0 4.0 1900.0	-	3.955186997530021	3.955186997530021197086045447687965418401	3.955186997530021	16	3.955186997530021	-
+chisholm_b_gradient	0.0 1.0 100.0 600.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_gradient	1.0 1.0 100.0 601.0	-	100.0	100.0	100.0	16	100.00000000000004	-
+chisholm_b_gradient	0.3 1.0 784.0 600.0	-	247.7402508019942	247.740250801994179547819677036203344081	247.7402508019942	16	247.74025080199416	-
+chisholm_b_gradient	0.01 1.0 784.0 601.0	-	11.599119075017631	11.59911907501763130834485030088479076949	11.599119075017631	16	11.599119075017631	-
+chisholm_b_gradient	0.9 1.0 784.5601 100.0	-	834.8029680341815	834.8029680341814923507129582085791268357	834.8029680341815	16	834.8029680341814	-
+chisholm_b_gradient	0.0 1.0 3600.0 5000.0	-	1.0	1.0	1.0	16	1.0	-
+chisholm_b_gradient	1.0 1.0 4.0 5000.0	-	4.0	4.0	4.0	16	4.0	-
+chisholm_b_gradient	0.3 1.0 90.0601 600.0	-	102.75578678683148	102.755786786831472266778959014921387423	102.75578678683148	16	102.75578678683142	-
+chisholm_b_gradient	0.01 1.0 90.4401 600.0	-	4.547615722447617	4.54761572244761708891518039734393318197	4.547615722447617	16	4.547615722447615	-
+chisholm_b_gradient	0.9 1.0 783.4400999999999 600.0	-	723.8589470546658	723.8589470546658512408292845171400498267	723.8589470546658	16	723.8589470546656	-
+chisholm_b_gradient	-0.1 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_gradient	1.1 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_gradient	nan 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_gradient	inf 100.0 400.0 500.0	InvalidInput:x	-	-	-	-	-	-
+chisholm_b_gradient	0.3 0.0 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 -1.0 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 nan 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 inf 400.0 500.0	InvalidInput:dp_liquid_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 0.0 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 -1.0 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 nan 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 inf 500.0	InvalidInput:dp_gas_only	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 400.0 0.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 400.0 -1.0	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 400.0 nan	InvalidInput:mass_flux	-	-	-	-	-	-
+chisholm_b_gradient	0.3 100.0 400.0 inf	InvalidInput:mass_flux	-	-	-	-	-	-

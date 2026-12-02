@@ -58,15 +58,20 @@ def external(gamma, flux, x):
     gas_density = density / gamma**2
     liquid = one_phase_dP(mass, density, viscosity, diameter)
     gas = one_phase_dP(mass, gas_density, viscosity, diameter)
-    # A one-ulp density adjustment makes the externally computed boundary exact.
+    # Search neighboring densities: rounded gradients can skip the exact boundary.
     if gamma in (9.5, 28):
-        for _ in range(16):
-            actual = np.sqrt(gas / liquid)
-            if actual == gamma:
+        candidates = [gas_density]
+        for direction in (0, np.inf):
+            candidate = gas_density
+            for _ in range(16):
+                candidate = float(np.nextafter(candidate, direction))
+                candidates.append(candidate)
+        for candidate in candidates:
+            gas = one_phase_dP(mass, candidate, viscosity, diameter)
+            if np.sqrt(gas / liquid) == gamma:
+                gas_density = candidate
                 break
-            gas_density = float(np.nextafter(gas_density, np.inf if actual > gamma else 0))
-            gas = one_phase_dP(mass, gas_density, viscosity, diameter)
-        if np.sqrt(gas / liquid) != gamma:
+        else:
             raise SystemExit(f"cannot construct exact external Gamma = {gamma}, G = {flux}")
     gradient = Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
     return liquid, gas, gradient
