@@ -72,4 +72,3 @@ func TestFriedelMultiplierRisesToHalfQuality(t *testing.T) {
 		last = next
 	}
 }
-
