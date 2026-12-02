@@ -5,8 +5,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_fluid_twophase::{Error, Float, Phases};
-// Core functions return errors and do not panic. A static library is the last Rust
-// artifact of a firmware image, so it holds the panic handler.
+// Core functions return errors and do not panic; the last Rust artifact in firmware holds the handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
@@ -112,6 +111,7 @@ fn run<R>(
     }
 }
 macro_rules! scalars {
+    (@count $($a:ident),*) => { 0 $(+ { let _ = stringify!($a); 1 })* };
     ($doc:literal, $wide:ident, $small:ident, $core:path, $($a:ident),* ) => {
         scalars!(@emit $doc, $wide, f64, ($($a: f64,)*), [$($a),*], [], || $core($($a),*));
         scalars!(@emit $doc, $small, f32, ($($a: f32,)*), [$($a),*], [], || $core($($a),*));
@@ -124,9 +124,7 @@ macro_rules! scalars {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($args)* out: *mut $t) -> i32 {
             let inputs = &[$(stringify!($input)),*];
-            let count = inputs.len();
-            let output_position = i32::try_from(count).unwrap_or(i32::MAX / 256 - 1);
-            run(&[$($pointer,)* (out.is_null(), output_position)], inputs, $compute, |value| {
+            run(&[$($pointer,)* (out.is_null(), scalars!(@count $($input),*))], inputs, $compute, |value| {
                 // SAFETY: run checked out for null; the caller guarantees writable alignment.
                 unsafe { *out = value; }
             })
@@ -140,13 +138,12 @@ macro_rules! with_phases {
     };
     (@one $doc:literal, $name:ident, $t:ty, $core:path, [$($before:ident),*], [$($after:ident),*]) => {
         scalars!(@emit $doc, $name, $t, ($($before: $t,)* phases: *const RmFluidtwophasePhases<$t>, $($after: $t,)*),
-            [$($before,)* phases $(,$after)*], [(phases.is_null(), with_phases!(@count $($before),*))], || {
+            [$($before,)* phases $(,$after)*], [(phases.is_null(), scalars!(@count $($before),*))], || {
                 // SAFETY: run checked phases for null; caller guarantees readable alignment.
                 let p = unsafe { *phases };
                 $core($($before,)* build_phases(&p)? $(,$after)*)
             });
     };
-    (@count $($a:ident),*) => { 0 $(+ { let _ = stringify!($a); 1 })* };
 }
 /// Validates phase properties (SI: kg/m³, Pa s).
 /// # Safety
@@ -317,17 +314,17 @@ mod tests {
         };
     }
     #[rustfmt::skip]
-    precision!(bits_and_errors_f64, f64, rm_fluidtwophase_phases_new, rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_lockhart_martinelli_xtt, 
-        (rm_fluidtwophase_homogeneous_void_fraction, homogeneous_void_fraction, []), (rm_fluidtwophase_homogeneous_density, homogeneous_density, []), (rm_fluidtwophase_mcadams_viscosity, mcadams_viscosity, []), 
-        (rm_fluidtwophase_lockhart_martinelli_xtt, lockhart_martinelli_xtt, []), (rm_fluidtwophase_slip_void_fraction, slip_void_fraction, [1.5]), (rm_fluidtwophase_zivi_void_fraction, zivi_void_fraction, []), 
-        (rm_fluidtwophase_chisholm_void_fraction, chisholm_void_fraction, []), (rm_fluidtwophase_smith_void_fraction, smith_void_fraction, []), 
+    precision!(bits_and_errors_f64, f64, rm_fluidtwophase_phases_new, rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_lockhart_martinelli_xtt,
+        (rm_fluidtwophase_homogeneous_void_fraction, homogeneous_void_fraction, []), (rm_fluidtwophase_homogeneous_density, homogeneous_density, []), (rm_fluidtwophase_mcadams_viscosity, mcadams_viscosity, []),
+        (rm_fluidtwophase_lockhart_martinelli_xtt, lockhart_martinelli_xtt, []), (rm_fluidtwophase_slip_void_fraction, slip_void_fraction, [1.5]), (rm_fluidtwophase_zivi_void_fraction, zivi_void_fraction, []),
+        (rm_fluidtwophase_chisholm_void_fraction, chisholm_void_fraction, []), (rm_fluidtwophase_smith_void_fraction, smith_void_fraction, []),
         (rm_fluidtwophase_armand_void_fraction, armand_void_fraction, []), (rm_fluidtwophase_lockhart_martinelli_void_fraction, lockhart_martinelli_void_fraction, []), );
     #[rustfmt::skip]
-    precision!(bits_and_errors_f32, f32, rm_fluidtwophase_phases_new_f32, rm_fluidtwophase_zivi_void_fraction_f32, rm_fluidtwophase_lockhart_martinelli_xtt_f32, 
-        (rm_fluidtwophase_homogeneous_void_fraction_f32, homogeneous_void_fraction, []), (rm_fluidtwophase_homogeneous_density_f32, homogeneous_density, []), 
-        (rm_fluidtwophase_mcadams_viscosity_f32, mcadams_viscosity, []), (rm_fluidtwophase_lockhart_martinelli_xtt_f32, lockhart_martinelli_xtt, []), 
-        (rm_fluidtwophase_slip_void_fraction_f32, slip_void_fraction, [1.5]), (rm_fluidtwophase_zivi_void_fraction_f32, zivi_void_fraction, []), 
-        (rm_fluidtwophase_chisholm_void_fraction_f32, chisholm_void_fraction, []), (rm_fluidtwophase_smith_void_fraction_f32, smith_void_fraction, []), 
+    precision!(bits_and_errors_f32, f32, rm_fluidtwophase_phases_new_f32, rm_fluidtwophase_zivi_void_fraction_f32, rm_fluidtwophase_lockhart_martinelli_xtt_f32,
+        (rm_fluidtwophase_homogeneous_void_fraction_f32, homogeneous_void_fraction, []), (rm_fluidtwophase_homogeneous_density_f32, homogeneous_density, []),
+        (rm_fluidtwophase_mcadams_viscosity_f32, mcadams_viscosity, []), (rm_fluidtwophase_lockhart_martinelli_xtt_f32, lockhart_martinelli_xtt, []),
+        (rm_fluidtwophase_slip_void_fraction_f32, slip_void_fraction, [1.5]), (rm_fluidtwophase_zivi_void_fraction_f32, zivi_void_fraction, []),
+        (rm_fluidtwophase_chisholm_void_fraction_f32, chisholm_void_fraction, []), (rm_fluidtwophase_smith_void_fraction_f32, smith_void_fraction, []),
         (rm_fluidtwophase_armand_void_fraction_f32, armand_void_fraction, []), (rm_fluidtwophase_lockhart_martinelli_void_fraction_f32, lockhart_martinelli_void_fraction, []), );
     #[test]
     fn status_and_version() {
