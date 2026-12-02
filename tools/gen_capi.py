@@ -149,12 +149,12 @@ def generate(source: str) -> str:
         try:
             if line.startswith(("scalars!", "with_phases!")):
                 output += macros(line)
-            elif re.match(r'pub (unsafe )?extern "C" fn ', line):
+            elif re.match(r'pub (unsafe )?extern "C" fn ', line.strip()):
                 if "$name" in line:
                     if "detail: *mut RmFluidtwophaseErrorDetail)" not in line:
                         fail(line)
                     continue
-                signature = line
+                signature = line.strip()
                 while "{" not in signature:
                     signature += " " + next(lines)[1].strip()
                 match = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{',
