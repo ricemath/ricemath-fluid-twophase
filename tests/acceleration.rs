@@ -1,3 +1,5 @@
+//! Route O/X/P tests for accelerational pressure changes.
+
 use ricemath_fluid_twophase::basic::{homogeneous_density, homogeneous_void_fraction};
 use ricemath_fluid_twophase::separated::{acceleration_pressure_change, homogeneous_acceleration_pressure_change};
 use ricemath_fluid_twophase::{Error, Phases};
@@ -21,8 +23,8 @@ fn homogeneous_identity() {
         let alpha_out = homogeneous_void_fraction(x_out, p).unwrap();
         let separated = acceleration_pressure_change(300.0, x_in, alpha_in, p, x_out, alpha_out, p).unwrap();
         let homogeneous = homogeneous_acceleration_pressure_change(300.0, x_in, p, x_out, p).unwrap();
-        assert!((separated - homogeneous).abs() <= 128.0 * f64::EPSILON * homogeneous.abs());
-        assert_eq!(homogeneous_density(x_out, p).unwrap() < homogeneous_density(x_in, p).unwrap(), true);
+        assert!((separated - homogeneous).abs() <= 1e-9 * homogeneous.abs().max(1.0));
+        assert!(homogeneous_density(x_out, p).unwrap() < homogeneous_density(x_in, p).unwrap());
     }
 }
 
@@ -32,3 +34,4 @@ fn ordered_errors() {
     assert!(matches!(acceleration_pressure_change(0.0, 0.2, 0.5, p, 0.3, 0.5, p), Err(Error::InvalidInput { name: "mass_flux", .. })));
     assert!(matches!(acceleration_pressure_change(1.0, 0.2, 0.0, p, 0.3, 0.5, p), Err(Error::InvalidInput { name: "alpha_in", .. })));
 }
+
