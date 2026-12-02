@@ -30,7 +30,6 @@ func opt(field string) (float64, bool) {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-// finish reports every failed check together, with a stable leading phrase.
 func finish(t interface{ Errorf(string, ...any) }, file string, failures replayErrors) {
 	checkTest(t, len(failures) == 0, "failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
 }
@@ -70,7 +69,6 @@ type (
 	}
 )
 
-// valueRow preserves the Rust route O and X bounds without widening.
 // A zero scale requires exact equality. NaN never satisfies a bound.
 func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at string, y float64) {
 	o := num(row[table.Col("o")])
@@ -146,7 +144,6 @@ func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error
 
 // replay checks named errors, O: |y-o| <= k*eps*scale,
 // X: |y-x| <= k*eps*scale + |x-o|, and the route P monotonic steps.
-// Later rows can pass any argument shape through the signature-ordered slice.
 func replay[T Float](t *testing.T, function string, f func([]T) (T, error)) replayReport {
 	t.Helper()
 	report, failures := collectReplay(t, function, f)
@@ -188,8 +185,6 @@ func (r *replayErrors) Errorf(format string, a ...any) {
 	*r = append(*r, fmt.Sprintf(format, a...))
 }
 
-// Given perturbed values or wrong named errors, replay rejects them and emits
-// exactly one diagnostic beginning with "failed rows".
 func TestReplayGuard(t *testing.T) {
 	checkTest(t, !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1), "inclusive or NaN bounds changed")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
