@@ -39,16 +39,25 @@ func TestFrictionGradientAccelerationPressureChangeOrderedErrors(t *testing.T) {
 		valid []float64
 		f     func([]float64) (float64, error)
 	}{
-		{[]string{"darcy_f", "mass_flux", "diameter", "density"}, []float64{0.02, 300, 0.05, 958.35},
-			func(a []float64) (float64, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
-		{[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"}, []float64{100, 0.2, 0.4, 0.7, 0.8},
+		{
+			[]string{"darcy_f", "mass_flux", "diameter", "density"},
+			[]float64{0.02, 300, 0.05, 958.35},
+			func(a []float64) (float64, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) },
+		},
+		{
+			[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"},
+			[]float64{100, 0.2, 0.4, 0.7, 0.8},
 			func(a []float64) (float64, error) {
 				return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
-			}},
-		{[]string{"mass_flux", "x_in", "x_out"}, []float64{100, 0.2, 0.7},
+			},
+		},
+		{
+			[]string{"mass_flux", "x_in", "x_out"},
+			[]float64{100, 0.2, 0.7},
 			func(a []float64) (float64, error) {
 				return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
-			}},
+			},
+		},
 	} {
 		for i, name := range tc.names {
 			for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
@@ -113,31 +122,25 @@ func replayGronnerud[T Float](t *testing.T, file string) {
 		counts[offset]++
 		valueRow[T](&s, table, row, file, float64(y))
 		bound := num(row[table.Col("k")]) * eps[T]() * num(row[table.Col("scale")])
-		checkGronnerudProperties(t, a, p, y, offset, bound)
+		phi, e1 := GronnerudMultiplier(a[0], p, flux, diameter, g)
+		one, e2 := GronnerudMultiplier(0, p, flux, diameter, g)
+		zero, e3 := GronnerudGradient(a[0], p, 0, flux, diameter, g)
+		checkTest(t, e1 == nil && e2 == nil && e3 == nil && one == 1 && zero == 0, "limits: %v", a)
+		if offset == 1 {
+			checkTest(t, y == T(phi*a[5]), "product: %v", a)
+		}
+		fr := math.Pow(float64(flux/p.RhoLiquid()), 2) / float64(T(diameter*g))
+		if a[0] >= 1 && fr >= 1 {
+			expect := (p.RhoLiquid() / p.RhoGas()) / powf(p.MuLiquid()/p.MuGas(), T(0.25))
+			if offset == 1 {
+				expect *= a[5]
+			}
+			checkTest(t, within(math.Abs(float64(y-expect)), bound), "gas limit: %v", a)
+		}
 	}
 	finish(t, file, s.failures)
 	t.Logf("%s: %+v", file, s.report)
 	checkTest(t, counts == [2]int{18, 18} && s.report.rows == 45 && s.report.errorRows == 9, "counts: %v %+v", counts, s.report)
-}
-
-func checkGronnerudProperties[T Float](t *testing.T, a []T, p Phases[T], y T, offset int, bound float64) {
-	t.Helper()
-	flux, diameter, g := a[5+offset], a[6+offset], a[7+offset]
-	phi, e1 := GronnerudMultiplier(a[0], p, flux, diameter, g)
-	one, e2 := GronnerudMultiplier(0, p, flux, diameter, g)
-	zero, e3 := GronnerudGradient(a[0], p, 0, flux, diameter, g)
-	checkTest(t, e1 == nil && e2 == nil && e3 == nil && one == 1 && zero == 0, "limits: %v", a)
-	if offset == 1 {
-		checkTest(t, y == T(phi*a[5]), "product: %v", a)
-	}
-	fr := math.Pow(float64(flux/p.RhoLiquid()), 2) / float64(T(diameter*g))
-	if a[0] >= 1 && fr >= 1 {
-		expect := (p.RhoLiquid() / p.RhoGas()) / powf(p.MuLiquid()/p.MuGas(), T(0.25))
-		if offset == 1 {
-			expect *= a[5]
-		}
-		checkTest(t, within(math.Abs(float64(y-expect)), bound), "gas limit: %v", a)
-	}
 }
 
 func TestGronnerudMultiplierGronnerudGradientOracleAndFluidsRows(t *testing.T) {
