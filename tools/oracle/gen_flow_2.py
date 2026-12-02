@@ -119,10 +119,11 @@ def build(dt: type, tname: str, date: str) -> None:
         for args in values:
             arr = [float(dt(v)) for v in args]
             o = oracle([mp.mpf(v) for v in arr])
-            if name == "drift_flux_quality" and (1 - mp.mpf(arr[0]) * mp.mpf(arr[6]) *
-                    ((mp.mpf(arr[1]) - mp.mpf(arr[2])) / mp.mpf(arr[1]))) <= 0:
-                rows.append([name, " ".join(repr(v) for v in arr), "NoValue", *["-"] * 6])
-                continue
+            if name == "drift_flux_quality":
+                inverse = oracle([mp.mpf(v) for v in arr])
+                if inverse < 0 or inverse > 1:
+                    rows.append([name, " ".join(repr(v) for v in arr), "NoValue", *["-"] * 6])
+                    continue
             m = mirror(dt, arr)
             if not np.isfinite(m):
                 raise SystemExit(f"{name} mirror gives {m} for {arr}")
