@@ -48,7 +48,12 @@ func accelerationProperties[T Float](t *testing.T) {
 		out, e2 := HomogeneousVoidFraction(pair[1], p)
 		separated, e3 := AccelerationPressureChange(300, pair[0], in, p, pair[1], out, p)
 		homogeneous, e4 := HomogeneousAccelerationPressureChange(300, pair[0], p, pair[1], p)
-		checkTest(t, firstErr(e1, e2, e3, e4) == nil && closeValue(separated, homogeneous, 256), "homogeneous: %g %g", separated, homogeneous)
+		bound := 1e-9 * math.Max(1, math.Abs(float64(homogeneous)))
+		if is32[T]() {
+			// Rounding alpha near one amplifies the liquid term by 1/(1-alpha).
+			bound = 16 * eps[T]() * math.Abs(float64(homogeneous)) * (1/float64(1-in) + 1/float64(1-out))
+		}
+		checkTest(t, firstErr(e1, e2, e3, e4) == nil && within(math.Abs(float64(separated)-float64(homogeneous)), bound), "homogeneous: %g %g", separated, homogeneous)
 	}
 	// Pure-phase endpoints have an independent G^2*(1/rhoGas-1/rhoLiquid) result.
 	end, err := HomogeneousAccelerationPressureChange(100, T(0), p, T(1), p)
