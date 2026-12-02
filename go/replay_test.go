@@ -19,7 +19,6 @@ func num(field string) float64 {
 	return v
 }
 
-// opt uses dash for an absent number.
 func opt(field string) (float64, bool) {
 	if field == "-" {
 		return 0, false
@@ -38,7 +37,6 @@ func finish(t interface{ Errorf(string, ...any) }, file string, failures replayE
 	}
 }
 
-// args converts the signature-ordered fields exactly to the fixture type.
 func args[T Float](table *fixture.Table, row []string) []T {
 	fields := strings.Split(row[table.Col("args")], " ")
 	a := make([]T, len(fields))
@@ -48,7 +46,6 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return a
 }
 
-// phases propagates constructor errors before the function is called.
 func phases[T Float](a []T, i int) (Phases[T], error) {
 	return NewPhases(a[i], a[i+1], a[i+2], a[i+3])
 }
@@ -161,7 +158,6 @@ func replay[T Float](t *testing.T, function string, f func([]T) (T, error)) repl
 	return report
 }
 
-// replayQuality adapts a quality followed by phase properties.
 func replayQuality[T Float](t *testing.T, name string, f func(T, Phases[T]) (T, error)) replayReport {
 	t.Helper()
 	return replay(t, name, func(a []T) (T, error) {
@@ -173,7 +169,6 @@ func replayQuality[T Float](t *testing.T, name string, f func(T, Phases[T]) (T, 
 	})
 }
 
-// replaySlip adapts a quality, phase properties, and one trailing scalar.
 func replaySlip[T Float](t *testing.T, name string, f func(T, Phases[T], T) (T, error)) replayReport {
 	t.Helper()
 	return replay(t, name, func(a []T) (T, error) {
@@ -191,7 +186,6 @@ func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-// replayErrors captures the single aggregate report for rejection tests.
 type replayErrors []string
 
 func (r *replayErrors) Errorf(format string, a ...any) {
@@ -224,23 +218,23 @@ func TestReplayGuard(t *testing.T) {
 }
 
 func TestReplayHelperBounds(t *testing.T) {
-	checkTest(t, !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1), "inclusive or NaN bounds changed")
-	_, ok := opt("-")
-	checkTest(t, !ok, "dash is absent")
-	v, ok := opt("0.5")
-	checkTest(t, ok && v == 0.5, "optional number")
-	checkTest(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && math.IsInf(num("-inf"), -1), "special numbers")
-	checkTest(t, eps[float32]() == 0x1p-23 && eps[float64]() == 0x1p-52, "epsilon changed")
-	if isError("InvalidInput:x", &InvalidInputError{Name: "slip"}) || isError("NoValue", nil) ||
-		!isError("NoValue", &NoValueError{}) {
-		t.Fatal("error matching changed")
-	}
+	_, absent := opt("-")
+	v, present := opt("0.5")
 	captured := &replayErrors{}
 	finish(captured, "none", nil)
-	checkTest(t, len(*captured) == 0, "empty failures reported")
+	for name, ok := range map[string]bool{
+		"bounds":          !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1),
+		"optional":        !absent && present && v == 0.5,
+		"special numbers": math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && math.IsInf(num("-inf"), -1),
+		"epsilon":         eps[float32]() == 0x1p-23 && eps[float64]() == 0x1p-52,
+		"named error":     !isError("InvalidInput:x", &InvalidInputError{Name: "slip"}),
+		"no value":        !isError("NoValue", nil) && isError("NoValue", &NoValueError{}),
+		"empty failures":  len(*captured) == 0,
+	} {
+		checkTest(t, ok, "%s changed", name)
+	}
 }
 
-// checkTest keeps property and replay guard assertions consistent.
 func checkTest(t interface{ Errorf(string, ...any) }, ok bool, format string, a ...any) {
 	if !ok {
 		t.Errorf(format, a...)
