@@ -41,106 +41,81 @@ typedef struct rm_fluidtwophase_phases_f32 { float rho_liquid; float rho_gas; fl
 typedef struct rm_fluidtwophase_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_fluidtwophase_error_detail;
 /* C boundary utility. */
 int32_t rm_fluidtwophase_phases_new(double rho_liquid, double rho_gas, double mu_liquid, double mu_gas, rm_fluidtwophase_phases *out, rm_fluidtwophase_error_detail *detail);
-/* C boundary utility. */
 int32_t rm_fluidtwophase_phases_new_f32(float rho_liquid, float rho_gas, float mu_liquid, float mu_gas, rm_fluidtwophase_phases_f32 *out, rm_fluidtwophase_error_detail *detail);
-/* Void fraction (dimensionless). */
+/* ricemath_fluid_twophase */
 int32_t rm_fluidtwophase_homogeneous_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_homogeneous_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Mixture density (SI: kg/m³). */
 int32_t rm_fluidtwophase_homogeneous_density(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_homogeneous_density_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Mixture dynamic viscosity (SI: Pa s). */
 int32_t rm_fluidtwophase_mcadams_viscosity(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_mcadams_viscosity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Martinelli parameter (dimensionless). */
 int32_t rm_fluidtwophase_lockhart_martinelli_xtt(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_lockhart_martinelli_xtt_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Void fraction for a slip ratio (dimensionless). */
 int32_t rm_fluidtwophase_slip_void_fraction(double x, const rm_fluidtwophase_phases *phases, double slip, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_slip_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float slip, float *out, rm_fluidtwophase_error_detail *detail);
-/* Zivi void fraction (dimensionless). */
 int32_t rm_fluidtwophase_zivi_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_zivi_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Chisholm void fraction (dimensionless). */
 int32_t rm_fluidtwophase_chisholm_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_chisholm_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Smith void fraction (dimensionless). */
 int32_t rm_fluidtwophase_smith_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_smith_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Armand void fraction (dimensionless). */
 int32_t rm_fluidtwophase_armand_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_armand_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Lockhart-Martinelli void fraction (dimensionless). */
 int32_t rm_fluidtwophase_lockhart_martinelli_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_lockhart_martinelli_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Martinelli parameter (dimensionless). */
+/* chisholm */
 int32_t rm_fluidtwophase_martinelli_parameter(double dp_liquid, double dp_gas, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_martinelli_parameter_f32(float dp_liquid, float dp_gas, float *out, rm_fluidtwophase_error_detail *detail);
-/* Liquid two-phase multiplier (dimensionless). */
 int32_t rm_fluidtwophase_chisholm_liquid_multiplier(double martinelli, double c, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_chisholm_liquid_multiplier_f32(float martinelli, float c, float *out, rm_fluidtwophase_error_detail *detail);
-/* Gas two-phase multiplier (dimensionless). */
 int32_t rm_fluidtwophase_chisholm_gas_multiplier(double martinelli, double c, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_chisholm_gas_multiplier_f32(float martinelli, float c, float *out, rm_fluidtwophase_error_detail *detail);
-/* Lockhart-Martinelli frictional gradient (SI: Pa/m). */
 int32_t rm_fluidtwophase_lockhart_martinelli_gradient(double dp_liquid, double dp_gas, double c, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_lockhart_martinelli_gradient_f32(float dp_liquid, float dp_gas, float c, float *out, rm_fluidtwophase_error_detail *detail);
-/* Equilibrium quality (dimensionless). */
+/* flow */
 int32_t rm_fluidtwophase_equilibrium_quality(double enthalpy, double h_liquid, double h_gas, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_equilibrium_quality_f32(float enthalpy, float h_liquid, float h_gas, float *out, rm_fluidtwophase_error_detail *detail);
-/* Mixture Froude number (dimensionless). */
+/* friedel */
 int32_t rm_fluidtwophase_two_phase_froude_number(double mass_flux, double density, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_two_phase_froude_number_f32(float mass_flux, float density, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail);
-/* Mixture Weber number (dimensionless). */
 int32_t rm_fluidtwophase_two_phase_weber_number(double mass_flux, double density, double diameter, double sigma, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_two_phase_weber_number_f32(float mass_flux, float density, float diameter, float sigma, float *out, rm_fluidtwophase_error_detail *detail);
-/* Single-phase frictional gradient (SI: Pa/m). */
+/* gradient */
 int32_t rm_fluidtwophase_friction_gradient(double darcy_f, double mass_flux, double diameter, double density, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_friction_gradient_f32(float darcy_f, float mass_flux, float diameter, float density, float *out, rm_fluidtwophase_error_detail *detail);
-/* Muller-Steinhagen-Heck frictional gradient (SI: Pa/m). */
 int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient(double x, double dp_liquid_only, double dp_gas_only, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(float x, float dp_liquid_only, float dp_gas_only, float *out, rm_fluidtwophase_error_detail *detail);
-/* Superficial gas velocity (SI: m/s). */
+/* flow */
 int32_t rm_fluidtwophase_superficial_gas_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_superficial_gas_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
-/* Superficial liquid velocity (SI: m/s). */
 int32_t rm_fluidtwophase_superficial_liquid_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_superficial_liquid_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
-/* Quality from void fraction and slip (dimensionless). */
 int32_t rm_fluidtwophase_slip_quality(double alpha, const rm_fluidtwophase_phases *phases, double slip, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_slip_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float slip, float *out, rm_fluidtwophase_error_detail *detail);
-/* Slip ratio (dimensionless). */
 int32_t rm_fluidtwophase_slip_ratio(double x, double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_slip_ratio_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Friedel liquid-only multiplier (dimensionless). */
+/* friedel */
 int32_t rm_fluidtwophase_friedel_multiplier(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double diameter, double f_liquid_only, double f_gas_only, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_friedel_multiplier_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float diameter, float f_liquid_only, float f_gas_only, float g, float *out, rm_fluidtwophase_error_detail *detail);
-/* Void-weighted density (SI: kg/m³). */
+/* separated */
 int32_t rm_fluidtwophase_void_weighted_density(double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_void_weighted_density_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Momentum density (SI: kg/m³). */
 int32_t rm_fluidtwophase_momentum_density(double x, double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_momentum_density_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
-/* Hydrostatic pressure gradient (SI: Pa/m). */
 int32_t rm_fluidtwophase_hydrostatic_gradient(double alpha, const rm_fluidtwophase_phases *phases, double g, double sin_angle, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_hydrostatic_gradient_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float g, float sin_angle, float *out, rm_fluidtwophase_error_detail *detail);
-/* True gas velocity (SI: m/s). */
 int32_t rm_fluidtwophase_gas_velocity(double x, double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_gas_velocity_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
-/* True liquid velocity (SI: m/s). */
 int32_t rm_fluidtwophase_liquid_velocity(double x, double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_liquid_velocity_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
-/* Drift-flux void fraction (dimensionless). */
+/* void_drift */
 int32_t rm_fluidtwophase_drift_flux_void_fraction(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double c0, double drift_velocity, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_drift_flux_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail);
-/* Rouhani-Axelsson void fraction (dimensionless). */
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail);
 /* C boundary utility. */
 int32_t rm_fluidtwophase_error_kind(int32_t code);
-/* C boundary utility. */
 const char *rm_fluidtwophase_error_kind_name(int32_t code);
-/* C boundary utility. */
 const char *rm_fluidtwophase_version(void);
 #ifdef __cplusplus
 }
