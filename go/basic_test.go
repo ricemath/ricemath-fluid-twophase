@@ -104,8 +104,10 @@ func TestBasicEndsOfTheQuality(t *testing.T) {
 		f       func(float64, Phases[float64]) (float64, error)
 		x, want float64
 	}{
-		{HomogeneousVoidFraction[float64], 0, 0}, {HomogeneousVoidFraction[float64], 1, 1},
-		{HomogeneousDensity[float64], 0, 958.35}, {McadamsViscosity[float64], 1, 1.227e-5},
+		{HomogeneousVoidFraction[float64], 0, 0},
+		{HomogeneousVoidFraction[float64], 1, 1},
+		{HomogeneousDensity[float64], 0, 958.35},
+		{McadamsViscosity[float64], 1, 1.227e-5},
 		{LockhartMartinelliXtt[float64], 1, 0},
 	} {
 		got, err := tc.f(tc.x, p)

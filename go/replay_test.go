@@ -66,12 +66,14 @@ func isError(want string, err error) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-type replayPrevious struct{ y, bound float64 }
-type replayState struct {
-	report   replayReport
-	failures []string
-	last     map[string]replayPrevious
-}
+type (
+	replayPrevious struct{ y, bound float64 }
+	replayState    struct {
+		report   replayReport
+		failures []string
+		last     map[string]replayPrevious
+	}
+)
 
 // valueRow preserves the Rust route O and X bounds without widening.
 // A zero scale requires exact equality. NaN never satisfies a bound.
@@ -196,4 +198,73 @@ func replaySlip[T Float](t *testing.T, name string, f func(T, Phases[T], T) (T, 
 // close is the Rust property-test bound, relative to b in the type T.
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
+}
+
+// replayErrors captures the single aggregate report for rejection tests.
+type replayErrors struct {
+	messages []string
+}
+
+func (r *replayErrors) Errorf(format string, a ...any) {
+	r.messages = append(r.messages, fmt.Sprintf(format, a...))
+}
+
+// Given perturbed values or wrong named errors, replay rejects them and emits
+// exactly one diagnostic beginning with "failed rows".
+func TestReplayGuard(t *testing.T) {
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		report, failures := collectReplay(t, "slip_void_fraction", func(a []float64) (float64, error) {
+			p, err := phases(a, 1)
+			if err != nil {
+				return 0, err
+			}
+			y, err := SlipVoidFraction(a[0], p, a[5])
+			return y * factor, err
+		})
+		if report.rows != 205 || len(failures) == 0 {
+			t.Fatalf("perturbation %g accepted: %+v", factor, report)
+		}
+		captured := &replayErrors{}
+		finish(captured, "values.tsv", failures)
+		if len(captured.messages) != 1 || !strings.HasPrefix(captured.messages[0], "failed rows") {
+			t.Errorf("aggregate message: %v", captured.messages)
+		}
+	}
+	_, missing := collectReplay(t, "missing_function", func([]float64) (float64, error) { return 0, nil })
+	if len(missing) != 1 || !strings.Contains(missing[0], "no rows") {
+		t.Errorf("missing rows: %v", missing)
+	}
+	_, wrong := collectReplay(t, "homogeneous_density", func([]float64) (float64, error) {
+		return 0, &InvalidInputError{Name: "slip", Reason: "wrong input"}
+	})
+	if len(wrong) != 81 {
+		t.Errorf("wrong input name not rejected for every row: %d", len(wrong))
+	}
+}
+
+func TestReplayHelperBounds(t *testing.T) {
+	if within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !close(1.0, 1+eps[float64](), 1) {
+		t.Fatal("inclusive or NaN bounds changed")
+	}
+	if _, ok := opt("-"); ok {
+		t.Fatal("dash is absent")
+	}
+	if v, ok := opt("0.5"); !ok || v != 0.5 {
+		t.Fatal("optional number")
+	}
+	if !math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1) {
+		t.Fatal("special numbers")
+	}
+	if eps[float32]() != 0x1p-23 || eps[float64]() != 0x1p-52 {
+		t.Fatal("epsilon changed")
+	}
+	if isError("InvalidInput:x", &InvalidInputError{Name: "slip"}) || isError("NoValue", nil) ||
+		!isError("NoValue", &NoValueError{}) {
+		t.Fatal("error matching changed")
+	}
+	captured := &replayErrors{}
+	finish(captured, "none", nil)
+	if len(captured.messages) != 0 {
+		t.Fatal("empty failures reported")
+	}
 }
