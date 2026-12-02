@@ -63,10 +63,15 @@ fn replay<T: Float>(text: &str) {
                 chisholm_b_multiplier(T::ZERO, T::ONE, gas, flux),
                 Ok(T::ONE)
             );
-            for x in [0.0, 0.3, 1.0].map(T::from_f64) {
-                assert_eq!(chisholm_b_multiplier(x, gas, gas, flux), Ok(T::ONE));
-                assert_eq!(chisholm_b_gradient(x, gas, gas, flux), Ok(gas));
-            }
+            let qualities = [0.0, 0.3, 1.0].map(T::from_f64);
+            assert_eq!(
+                qualities.map(|x| chisholm_b_multiplier(x, gas, gas, flux)),
+                [Ok(T::ONE); 3]
+            );
+            assert_eq!(
+                qualities.map(|x| chisholm_b_gradient(x, gas, gas, flux)),
+                [Ok(gas); 3]
+            );
         }
     }
     assert!(common::is_error(
@@ -77,10 +82,12 @@ fn replay<T: Float>(text: &str) {
         "InvalidInput:dp_liquid_only",
         &chisholm_b_multiplier(T::ZERO, T::ZERO, T::ZERO, T::ZERO)
     ));
-    assert!(common::is_error(
-        "NoValue",
-        &chisholm_b_multiplier(T::ONE, T::MIN_POSITIVE, T::MAX, T::ONE)
-    ));
+    for liquid in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
+        assert!(common::is_error(
+            "NoValue",
+            &chisholm_b_multiplier(T::ONE, liquid, T::MAX, T::ONE)
+        ));
+    }
 }
 
 #[test]
