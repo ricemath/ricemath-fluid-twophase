@@ -71,12 +71,13 @@ func replayFlow2[T Float](t *testing.T, file string, driftErrors int) {
 		if want == "-" && fn == "drift_flux_quality" && num(row[table.Col("o")]) > 1 {
 			want = "NoValue" // The oracle value lies outside [0,1]: the Rust test expects NoValue.
 		}
-		if want != "-" {
+		switch {
+		case want != "-":
 			errs[fn]++
 			checkTest(&s.failures, isError(want, err), "%s: expected %s, got %g, %v", at, want, y, err)
-		} else if err != nil {
+		case err != nil:
 			s.failures = append(s.failures, at+": unexpected error "+err.Error())
-		} else {
+		default:
 			valueRow[T](&s, table, row, at, float64(y))
 		}
 	}
