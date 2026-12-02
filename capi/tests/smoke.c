@@ -28,8 +28,7 @@ static void S(void) { \
     CHECK(sizeof(p.rho_liquid) == sizeof(T)); CHECK(sizeof(p.rho_gas) == sizeof(T)); \
     CHECK(sizeof(p.mu_liquid) == sizeof(T)); CHECK(sizeof(p.mu_gas) == sizeof(T)); \
     CHECK(offsetof(L, rho_liquid) == 0); CHECK(offsetof(L, rho_gas) == sizeof(T)); \
-    CHECK(offsetof(L, mu_liquid) == 2 * sizeof(T)); \
-    CHECK(offsetof(L, mu_gas) == 3 * sizeof(T)); \
+    CHECK(offsetof(L, mu_liquid) == 2 * sizeof(T)); CHECK(offsetof(L, mu_gas) == 3 * sizeof(T)); \
     CHECK(F(phases_new)(p.rho_liquid, p.rho_gas, p.mu_liquid, p.mu_gas, &made, NULL) == 0); \
     CHECK(SAME(made, p)); CHECK(F(phases_new)((T)1, (T)2, (T)1e-3, (T)1e-5, &made, NULL) == 513); \
     CHECK(SAME(made, p)); \
