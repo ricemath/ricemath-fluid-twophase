@@ -246,31 +246,15 @@ func firstGood(b *testing.B, name string) []float64 {
 
 var benchmarkValue float64
 
-func benchDrift(b *testing.B, f func(float64, pure.Phases[float64], float64, float64, float64) (float64, error)) {
-	a := firstGood(b, "drift_flux_void_fraction")
+func bench(b *testing.B, name string, f func(float64, pure.Phases[float64], []float64) (float64, error)) {
+	a := firstGood(b, name)
 	p, err := pure.NewPhases(a[1], a[2], a[3], a[4])
 	if err != nil {
 		b.Fatal(err)
 	}
 	b.ResetTimer()
 	for range b.N {
-		y, err := f(a[0], p, a[5], a[6], a[7])
-		if err != nil {
-			b.Fatal(err)
-		}
-		benchmarkValue = y
-	}
-}
-
-func benchSlip(b *testing.B, f func(float64, pure.Phases[float64], float64) (float64, error)) {
-	a := firstGood(b, "slip_void_fraction")
-	p, err := pure.NewPhases(a[1], a[2], a[3], a[4])
-	if err != nil {
-		b.Fatal(err)
-	}
-	b.ResetTimer()
-	for range b.N {
-		y, err := f(a[0], p, a[5])
+		y, err := f(a[0], p, a[5:])
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -279,8 +263,25 @@ func benchSlip(b *testing.B, f func(float64, pure.Phases[float64], float64) (flo
 }
 
 func BenchmarkDriftFluxVoidFractionGo(b *testing.B) {
-	benchDrift(b, pure.DriftFluxVoidFraction[float64])
+	bench(b, "drift_flux_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
+		return pure.DriftFluxVoidFraction(x, p, a[0], a[1], a[2])
+	})
 }
-func BenchmarkDriftFluxVoidFractionCgo(b *testing.B) { benchDrift(b, DriftFluxVoidFraction) }
-func BenchmarkSlipVoidFractionGo(b *testing.B)       { benchSlip(b, pure.SlipVoidFraction[float64]) }
-func BenchmarkSlipVoidFractionCgo(b *testing.B)      { benchSlip(b, SlipVoidFraction) }
+
+func BenchmarkDriftFluxVoidFractionCgo(b *testing.B) {
+	bench(b, "drift_flux_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
+		return DriftFluxVoidFraction(x, p, a[0], a[1], a[2])
+	})
+}
+
+func BenchmarkSlipVoidFractionGo(b *testing.B) {
+	bench(b, "slip_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
+		return pure.SlipVoidFraction(x, p, a[0])
+	})
+}
+
+func BenchmarkSlipVoidFractionCgo(b *testing.B) {
+	bench(b, "slip_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
+		return SlipVoidFraction(x, p, a[0])
+	})
+}
