@@ -28,6 +28,8 @@ static void S(void) { \
     const L q = { (T)1000, (T)1, (T)1e-3, (T)1e-5 }; \
     L made = p; T out = (T)-99; unsigned end; \
     CHECK(sizeof(L) == 4 * sizeof(T)); \
+    CHECK(sizeof(p.rho_liquid) == sizeof(T)); CHECK(sizeof(p.rho_gas) == sizeof(T)); \
+    CHECK(sizeof(p.mu_liquid) == sizeof(T)); CHECK(sizeof(p.mu_gas) == sizeof(T)); \
     CHECK(offsetof(L, rho_liquid) == 0); \
     CHECK(offsetof(L, rho_gas) == sizeof(T)); \
     CHECK(offsetof(L, mu_liquid) == 2 * sizeof(T)); \
