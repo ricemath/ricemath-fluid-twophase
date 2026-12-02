@@ -76,10 +76,10 @@ pub fn drift_flux_quality<T: Float>(
         return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
     }
     let x = alpha * (c0 * q + d) / denominator;
-    if x > T::ONE {
+    if !x.is_finite() {
         return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
     }
-    if !x.is_finite() {
+    if x > T::ONE {
         return Err(Error::NoValue { reason: "no quality gives this drift-flux void fraction" });
     }
     value(x)

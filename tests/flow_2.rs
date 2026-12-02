@@ -49,6 +49,13 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)
             }
             continue;
         }
+        if name == "drift_flux_quality" && number(c[3]) > 1.0 {
+            errors += 1;
+            if !matches!(got, Err(Error::NoValue { .. })) {
+                failures.push(format!("{c:?}: expected NoValue for out-of-domain oracle value, got {got:?}"));
+            }
+            continue;
+        }
         let Ok(y) = got.map(Float::to_f64) else {
             failures.push(format!("{c:?}: expected a value"));
             continue;
