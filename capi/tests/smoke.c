@@ -65,9 +65,37 @@ static void S(void) { \
 #define SMALL(name) rm_fluidtwophase_##name##_f32
 PRECISION(double, wide, WIDE, rm_fluidtwophase_phases)
 PRECISION(float, small, SMALL, rm_fluidtwophase_phases_f32)
+static void error_details(void) {
+    const rm_fluidtwophase_phases p = { 1000, 1, 1e-3, 1e-5 };
+    rm_fluidtwophase_phases made;
+    rm_fluidtwophase_error_detail detail;
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    double out = -99;
+    size_t i;
+    CHECK(sizeof(detail) == 208);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, code) == 0);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, set) == 4);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, expected) == 8);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, found) == 16);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, index) == 24);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, field) == 48);
+    CHECK(offsetof(rm_fluidtwophase_error_detail, reason) == 80);
+    CHECK(rm_fluidtwophase_zivi_void_fraction(1.5, &p, &out, &detail) == 257);
+    CHECK(detail.code == 257); CHECK(detail.set == 0);
+    CHECK(strcmp(detail.field, "x") == 0);
+    CHECK(strcmp(detail.reason, "outside its interval") == 0);
+    CHECK(out == -99);
+    CHECK(rm_fluidtwophase_phases_new(1000, 1, 1e-5, 1e-3, &made, &detail) == 1025);
+    CHECK(detail.code == 1025); CHECK(strcmp(detail.field, "mu_gas") == 0);
+    CHECK(rm_fluidtwophase_zivi_void_fraction(0.1, &p, &out, &detail) == 0);
+    for (i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
+}
 int main(void) {
     const char *const names[] = { "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error" };
     int32_t kind; wide(); small();
+    error_details();
     CHECK(rm_fluidtwophase_error_kind(771) == 3);
     for (kind = 0; kind < 6; ++kind) { CHECK(strcmp(rm_fluidtwophase_error_kind_name(kind), names[kind]) == 0); }
     CHECK(strcmp(rm_fluidtwophase_error_kind_name(99), "unknown") == 0);
