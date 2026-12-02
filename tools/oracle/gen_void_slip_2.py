@@ -71,7 +71,8 @@ def m_huq_loth(dt: type, x: np.floating, rl: np.floating, rg: np.floating, *_: n
     r = rl / rg
     two = dt(2)
     s = np.sqrt(dt(1) + dt(4) * x * (dt(1) - x) * (r - dt(1)))
-    return (two * r - dt(1) + s) * (s - dt(1) + two * x) / (two * r * (s + dt(1)))
+    lift = dt(4) * (dt(1) - x) * (r - dt(1)) / (s + dt(1)) + two
+    return (two * r - dt(1) + s) * x * lift / (two * r * (s + dt(1)))
 
 
 def m_baroczy(dt: type, x: np.floating, rl: np.floating, rg: np.floating, ml: np.floating,

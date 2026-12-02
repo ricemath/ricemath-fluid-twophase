@@ -282,7 +282,7 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// Use this for a void fraction from quality and the density ratio only.
 /// The quoted form is `0 / 0` at `x = 1` and loses all digits for a small `x`, so the code
 /// evaluates the equal form with `s = (1 + 4 x (1 - x) (r - 1)).sqrt()`:
-/// `alpha = (2 r - 1 + s) (s - 1 + 2 x) / (2 r (s + 1))`. It is 0 at `x = 0` and 1 at `x = 1`.
+/// `alpha = (2 r - 1 + s) x (4 (1 - x) (r - 1) / (s + 1) + 2) / (2 r (s + 1))`. It is 0 at `x = 0` and 1 at `x = 1`.
 /// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
 /// `phases` holds finite positive densities and viscosities (the viscosities are not used),
 /// with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`. No correlation range is checked.
@@ -310,7 +310,8 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     let r = phases.rho_liquid() / phases.rho_gas();
     let two = T::from_f64(2.0);
     let s = Float::sqrt(T::ONE + T::from_f64(4.0) * x * (T::ONE - x) * (r - T::ONE));
-    let alpha = (two * r - T::ONE + s) * (s - T::ONE + two * x) / (two * r * (s + T::ONE));
+    let lift = T::from_f64(4.0) * (T::ONE - x) * (r - T::ONE) / (s + T::ONE) + two;
+    let alpha = (two * r - T::ONE + s) * x * lift / (two * r * (s + T::ONE));
     value(alpha)
 }
 
