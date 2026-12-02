@@ -8,27 +8,19 @@ import (
 func replaySeparated[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
-		name         string
-		rows, errors int
-		f            func([]T) (T, error)
+		name                 string
+		rows, errors, offset int
+		f                    func([]T, Phases[T]) (T, error)
 	}{
-		{"void_weighted_density", 49, 21, func(a []T) (T, error) {
-			return withPhases(a, 1, func(p Phases[T]) (T, error) { return VoidWeightedDensity(a[0], p) })
-		}},
-		{"momentum_density", 144, 24, func(a []T) (T, error) {
-			return withPhases(a, 2, func(p Phases[T]) (T, error) { return MomentumDensity(a[0], a[1], p) })
-		}},
-		{"hydrostatic_gradient", 168, 28, func(a []T) (T, error) {
-			return withPhases(a, 1, func(p Phases[T]) (T, error) { return HydrostaticGradient(a[0], p, a[5], a[6]) })
-		}},
-		{"gas_velocity", 147, 27, func(a []T) (T, error) {
-			return withPhases(a, 2, func(p Phases[T]) (T, error) { return GasVelocity(a[0], a[1], p, a[6]) })
-		}},
-		{"liquid_velocity", 147, 27, func(a []T) (T, error) {
-			return withPhases(a, 2, func(p Phases[T]) (T, error) { return LiquidVelocity(a[0], a[1], p, a[6]) })
-		}},
+		{"void_weighted_density", 49, 21, 1, func(a []T, p Phases[T]) (T, error) { return VoidWeightedDensity(a[0], p) }},
+		{"momentum_density", 144, 24, 2, func(a []T, p Phases[T]) (T, error) { return MomentumDensity(a[0], a[1], p) }},
+		{"hydrostatic_gradient", 168, 28, 1, func(a []T, p Phases[T]) (T, error) { return HydrostaticGradient(a[0], p, a[5], a[6]) }},
+		{"gas_velocity", 147, 27, 2, func(a []T, p Phases[T]) (T, error) { return GasVelocity(a[0], a[1], p, a[6]) }},
+		{"liquid_velocity", 147, 27, 2, func(a []T, p Phases[T]) (T, error) { return LiquidVelocity(a[0], a[1], p, a[6]) }},
 	} {
-		r := replay(t, tc.name, tc.f)
+		r := replay(t, tc.name, func(a []T) (T, error) {
+			return withPhases(a, tc.offset, func(p Phases[T]) (T, error) { return tc.f(a, p) })
+		})
 		checkTest(t, r.rows == tc.rows && r.errorRows == tc.errors, "%s: %+v", tc.name, r)
 	}
 }
@@ -67,24 +59,31 @@ func TestAccelerationPressureChangeHomogeneousAccelerationPressureChangeProperti
 
 func TestAccelerationPressureChangeOrderedErrors(t *testing.T) {
 	p := waterSteam()
-	names := []string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"}
-	for i, name := range names {
-		for _, bad := range []float64{-1, math.NaN(), math.Inf(1)} {
-			a := [5]float64{100, 0.2, 0.4, 0.7, 0.8}
-			for j := i; j < len(a); j++ {
-				a[j] = bad
+	for _, tc := range []struct {
+		names []string
+		valid []float64
+		bad   []float64
+		f     func([]float64) (float64, error)
+	}{
+		{[]string{"mass_flux", "x_in", "alpha_in", "x_out", "alpha_out"}, []float64{100, 0.2, 0.4, 0.7, 0.8}, []float64{-1, math.NaN(), math.Inf(1)},
+			func(a []float64) (float64, error) {
+				return AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
+			}},
+		{[]string{"mass_flux", "x_in", "x_out"}, []float64{100, 0.2, 0.7}, []float64{-1},
+			func(a []float64) (float64, error) {
+				return HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
+			}},
+	} {
+		for i, name := range tc.names {
+			for _, bad := range tc.bad {
+				a := append([]float64(nil), tc.valid...)
+				for j := i; j < len(a); j++ {
+					a[j] = bad
+				}
+				_, err := tc.f(a)
+				checkTest(t, isError("InvalidInput:"+name, err), "%s: %v", name, err)
 			}
-			_, err := AccelerationPressureChange(a[0], a[1], a[2], p, a[3], a[4], p)
-			checkTest(t, isError("InvalidInput:"+name, err), "%s: %v", name, err)
 		}
-	}
-	for i, name := range []string{"mass_flux", "x_in", "x_out"} {
-		a := [3]float64{100, 0.2, 0.7}
-		for j := i; j < len(a); j++ {
-			a[j] = -1
-		}
-		_, err := HomogeneousAccelerationPressureChange(a[0], a[1], p, a[2], p)
-		checkTest(t, isError("InvalidInput:"+name, err), "%s: %v", name, err)
 	}
 	_, err := AccelerationPressureChange(0, 0.2, 0.5, p, 0.3, 0.5, p)
 	checkTest(t, isError("InvalidInput:mass_flux", err), "zero flux: %v", err)
@@ -96,11 +95,8 @@ func TestAccelerationPressureChangeOrderedErrors(t *testing.T) {
 	checkTest(t, isError("NoValue", err), "homogeneous overflow: %v", err)
 }
 
-func TestGasVelocityLiquidVelocityHydrostaticGradientReplayF64(t *testing.T) {
+func TestGasVelocityLiquidVelocityHydrostaticGradientReplay(t *testing.T) {
 	replaySeparated[float64](t)
-}
-
-func TestGasVelocityLiquidVelocityHydrostaticGradientReplayF32(t *testing.T) {
 	replaySeparated[float32](t)
 }
 
