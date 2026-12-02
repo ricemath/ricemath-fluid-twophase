@@ -33,7 +33,9 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // finish reports every failed check together, with a stable leading phrase.
 func finish(t interface{ Errorf(string, ...any) }, file string, failures []string) {
-	checkTest(t, !(len(failures) != 0), "failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
+	if len(failures) != 0 {
+		t.Errorf("failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
+	}
 }
 
 // args converts the signature-ordered fields exactly to the fixture type.
@@ -73,6 +75,10 @@ type (
 	}
 )
 
+func (s *replayState) check(ok bool, format string, a ...any) {
+	s.check(ok, format, a...)
+}
+
 // valueRow preserves the Rust route O and X bounds without widening.
 // A zero scale requires exact equality. NaN never satisfies a bound.
 func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at string, y float64) {
@@ -85,14 +91,10 @@ func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at st
 			s.report.worst = ratio
 		}
 	}
-	if !within(math.Abs(y-o), bound) {
-		s.failures = append(s.failures, fmt.Sprintf("%s: route O: got %e, oracle %e, error %e, bound %e", at, y, o, math.Abs(y-o), bound))
-	}
+	s.check(within(math.Abs(y-o), bound), "%s: route O: got %e, oracle %e, error %e, bound %e", at, y, o, math.Abs(y-o), bound)
 	if x, ok := opt(row[table.Col("x")]); ok {
 		s.report.xRows++
-		if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
-			s.failures = append(s.failures, fmt.Sprintf("%s: route X: got %e, route X %e", at, y, x))
-		}
+		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X: got %e, route X %e", at, y, x)
 	}
 	s.monotonic(table, row, at, y, bound)
 }
@@ -111,9 +113,7 @@ func (s *replayState) monotonic(table *fixture.Table, row []string, at string, y
 		if mono == "up" {
 			step = previous.y - y
 		}
-		if !within(step, 2*math.Max(bound, previous.bound)) {
-			s.failures = append(s.failures, fmt.Sprintf("%s: route P: not %s: %e then %e", at, mono, previous.y, y))
-		}
+		s.check(within(step, 2*math.Max(bound, previous.bound)), "%s: route P: not %s: %e then %e", at, mono, previous.y, y)
 	}
 	s.last[key] = replayPrevious{y, bound}
 }
@@ -143,18 +143,14 @@ func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error
 		switch {
 		case want != "-":
 			s.report.errorRows++
-			if !isError(want, err) {
-				s.failures = append(s.failures, fmt.Sprintf("%s: expected %s, got %g, %v", at, want, y, err))
-			}
+			s.check(isError(want, err), "%s: expected %s, got %g, %v", at, want, y, err)
 		case err != nil:
 			s.failures = append(s.failures, fmt.Sprintf("%s: expected a value, got error %v", at, err))
 		default:
 			valueRow[T](&s, table, row, at, float64(y))
 		}
 	}
-	if s.report.rows == 0 {
-		s.failures = append(s.failures, file+": no rows of "+function)
-	}
+	s.check(s.report.rows > 0, "%s: no rows of %s", file, function)
 	return s.report, s.failures
 }
 
@@ -224,38 +220,40 @@ func TestReplayGuard(t *testing.T) {
 			y, err := SlipVoidFraction(a[0], p, a[5])
 			return y * factor, err
 		})
-		checkTest(t, !(report.rows != 205 || len(failures) == 0), "perturbation %g accepted: %+v", factor, report)
+		checkTest(t, report.rows == 205 && len(failures) > 0, "perturbation %g accepted: %+v", factor, report)
 		captured := &replayErrors{}
 		finish(captured, "values.tsv", failures)
-		checkTest(t, !(len(captured.messages) != 1 || !strings.HasPrefix(captured.messages[0], "failed rows")), "aggregate message: %v", captured.messages)
+		checkTest(t, len(captured.messages) == 1 && strings.HasPrefix(captured.messages[0], "failed rows"), "aggregate message: %v", captured.messages)
 	}
 	_, missing := collectReplay(t, "missing_function", func([]float64) (float64, error) { return 0, nil })
-	checkTest(t, !(len(missing) != 1 || !strings.Contains(missing[0], "no rows")), "missing rows: %v", missing)
+	checkTest(t, len(missing) == 1 && strings.Contains(missing[0], "no rows"), "missing rows: %v", missing)
 	_, wrong := collectReplay(t, "homogeneous_density", func([]float64) (float64, error) {
 		return 0, &InvalidInputError{Name: "slip", Reason: "wrong input"}
 	})
-	checkTest(t, !(len(wrong) != 81), "wrong input name not rejected for every row: %d", len(wrong))
+	checkTest(t, len(wrong) == 81, "wrong input name not rejected for every row: %d", len(wrong))
 }
 
 func TestReplayHelperBounds(t *testing.T) {
-	checkTest(t, !(within(math.NaN(), 1) || within(0, math.NaN()) || !within(1, 1) || !closeValue(1.0, 1+eps[float64](), 1)), "inclusive or NaN bounds changed")
-	checkTest(t, !(_, ok := opt("-"); ok), "dash is absent")
-	checkTest(t, !(v, ok := opt("0.5"); !ok || v != 0.5), "optional number")
-	checkTest(t, !(!math.IsNaN(num("nan")) || !math.IsInf(num("inf"), 1) || !math.IsInf(num("-inf"), -1)), "special numbers")
-	checkTest(t, !(eps[float32]() != 0x1p-23 || eps[float64]() != 0x1p-52), "epsilon changed")
+	checkTest(t, !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1), "inclusive or NaN bounds changed")
+	_, ok := opt("-")
+	checkTest(t, !ok, "dash is absent")
+	v, ok := opt("0.5")
+	checkTest(t, ok && v == 0.5, "optional number")
+	checkTest(t, math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && math.IsInf(num("-inf"), -1), "special numbers")
+	checkTest(t, eps[float32]() == 0x1p-23 && eps[float64]() == 0x1p-52, "epsilon changed")
 	if isError("InvalidInput:x", &InvalidInputError{Name: "slip"}) || isError("NoValue", nil) ||
 		!isError("NoValue", &NoValueError{}) {
 		t.Fatal("error matching changed")
 	}
 	captured := &replayErrors{}
 	finish(captured, "none", nil)
-	checkTest(t, !(len(captured.messages) != 0), "empty failures reported")
+	checkTest(t, len(captured.messages) == 0, "empty failures reported")
 }
 
 // checkTest keeps property and replay guard assertions consistent.
 func checkTest(t *testing.T, ok bool, format string, a ...any) {
- t.Helper()
- if !ok {
-  t.Errorf(format, a...)
- }
+	t.Helper()
+	if !ok {
+		t.Errorf(format, a...)
+	}
 }
