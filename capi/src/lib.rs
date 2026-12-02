@@ -3,10 +3,8 @@
 //! Pointers are checked in argument order; output is written once only on success.
 //! With std, a caught panic returns the panic status.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_fluid_twophase::{Error, Float, Phases};
-
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -244,7 +242,7 @@ pub extern "C" fn rm_fluidtwophase_version() -> *const c_char {
     static VERSION: [u8; ricemath_fluid_twophase::VERSION.len() + 1] = const {
         let mut result = [0; ricemath_fluid_twophase::VERSION.len() + 1];
         let mut source = ricemath_fluid_twophase::VERSION.as_bytes();
-        let mut target = result.as_mut_slice();
+        let mut target: &mut [u8] = &mut result;
         while let (Some((byte, rest)), Some((slot, remaining))) =
             (source.split_first(), target.split_first_mut())
         {
@@ -355,14 +353,14 @@ mod tests {
             (99, c"unknown"),
             (513, c"invalid_input"),
         ] {
-            // SAFETY: kind names are static NUL-terminated strings.
             assert_eq!(
+                // SAFETY: kind names are static NUL-terminated strings.
                 unsafe { CStr::from_ptr(rm_fluidtwophase_error_kind_name(code)) },
                 expected
             );
         }
-        // SAFETY: the version is a static NUL-terminated string.
         assert_eq!(
+            // SAFETY: the version is a static NUL-terminated string.
             unsafe { CStr::from_ptr(rm_fluidtwophase_version()) }.to_bytes(),
             ricemath_fluid_twophase::VERSION.as_bytes()
         );
