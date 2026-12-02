@@ -116,7 +116,11 @@ mod tests {
         for (slot, byte) in expected.field.iter_mut().zip(field.bytes()) {
             *slot = core::ffi::c_char::from_ne_bytes([byte]);
         }
-        for (slot, byte) in expected.reason.iter_mut().zip("the pointer is null".bytes()) {
+        for (slot, byte) in expected
+            .reason
+            .iter_mut()
+            .zip("the pointer is null".bytes())
+        {
             *slot = core::ffi::c_char::from_ne_bytes([byte]);
         }
         expected
@@ -130,12 +134,27 @@ mod tests {
         let marker = T::from_f64(-123.0);
         let mut out = marker;
         let mut actual = detail(85);
-        assert_eq!(call(&raw mut out, &raw mut actual), expected.code, "{function}");
+        assert_eq!(
+            call(&raw mut out, &raw mut actual),
+            expected.code,
+            "{function}"
+        );
         assert_eq!(actual, expected, "{function}");
         assert!(out.same_bits(marker), "{function}: output changed");
-        assert_eq!(capi::rm_fluidtwophase_error_kind(actual.code), actual.code % 256, "{function}");
-        assert_eq!(call(&raw mut out, ptr::null_mut()), expected.code, "{function}: null detail");
-        assert!(out.same_bits(marker), "{function}: null detail output changed");
+        assert_eq!(
+            capi::rm_fluidtwophase_error_kind(actual.code),
+            actual.code % 256,
+            "{function}"
+        );
+        assert_eq!(
+            call(&raw mut out, ptr::null_mut()),
+            expected.code,
+            "{function}: null detail"
+        );
+        assert!(
+            out.same_bits(marker),
+            "{function}: null detail output changed"
+        );
     }
 
     fn valid(name: &str) -> f64 {
@@ -176,11 +195,14 @@ mod tests {
                 cases
             } else {
                 [f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
-                    .map(|bad| (0, *name, bad)).to_vec()
+                    .map(|bad| (0, *name, bad))
+                    .to_vec()
             };
             for (index, field, bad) in cases {
                 let mut args = baseline.clone();
-                *args.get_mut(offset + index).unwrap_or_else(|| panic!("argument offset")) = T::from_f64(bad);
+                *args
+                    .get_mut(offset + index)
+                    .unwrap_or_else(|| panic!("argument offset")) = T::from_f64(bad);
                 run(&args, None, field, position);
                 calls += 2;
             }
@@ -391,8 +413,12 @@ mod tests {
     fn input_checks() {
         let start = Instant::now();
         let calls = input_f64() + input_f32() + constructor_inputs();
-        writeln!(std::io::stdout(), "input checks: {calls} calls, {:.6} seconds", start.elapsed().as_secs_f64())
-            .unwrap_or_else(|e| panic!("writing input counts: {e}"));
+        writeln!(
+            std::io::stdout(),
+            "input checks: {calls} calls, {:.6} seconds",
+            start.elapsed().as_secs_f64()
+        )
+        .unwrap_or_else(|e| panic!("writing input counts: {e}"));
     }
 
     fn constructor_inputs() -> usize {
@@ -401,18 +427,40 @@ mod tests {
                 let names = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
                 for position in 0..4 {
                     let mut args: [$t; 4] = [958.35, 0.5975, 2.82e-4, 1.227e-5];
-                    *args.get_mut(position).unwrap_or_else(|| panic!("constructor position")) = <$t>::NAN;
+                    *args
+                        .get_mut(position)
+                        .unwrap_or_else(|| panic!("constructor position")) = <$t>::NAN;
                     let [rho_liquid, rho_gas, mu_liquid, mu_gas] = args;
-                    let error = Phases::new(rho_liquid, rho_gas, mu_liquid, mu_gas).err().unwrap_or_else(|| panic!("constructor core error"));
+                    let error = Phases::new(rho_liquid, rho_gas, mu_liquid, mu_gas)
+                        .err()
+                        .unwrap_or_else(|| panic!("constructor core error"));
                     let expected = capi::fault_of(&error, &names).detail();
                     assert_eq!(expected.code, input_code(1, position));
-                    let marker = capi::RmFluidtwophasePhases { rho_liquid: -123.0, rho_gas: -123.0, mu_liquid: -123.0, mu_gas: -123.0 };
+                    let marker = capi::RmFluidtwophasePhases {
+                        rho_liquid: -123.0,
+                        rho_gas: -123.0,
+                        mu_liquid: -123.0,
+                        mu_gas: -123.0,
+                    };
                     let mut out = marker;
                     let mut actual = detail(85);
                     for with_detail in [true, false] {
-                        let detail = if with_detail { &raw mut actual } else { ptr::null_mut() };
+                        let detail = if with_detail {
+                            &raw mut actual
+                        } else {
+                            ptr::null_mut()
+                        };
                         // SAFETY: out and detail are aligned, live, disjoint; detail may be null.
-                        let code = unsafe { capi::$export(rho_liquid, rho_gas, mu_liquid, mu_gas, &raw mut out, detail) };
+                        let code = unsafe {
+                            capi::$export(
+                                rho_liquid,
+                                rho_gas,
+                                mu_liquid,
+                                mu_gas,
+                                &raw mut out,
+                                detail,
+                            )
+                        };
                         assert_eq!(code, expected.code);
                         assert_eq!(actual, expected);
                         assert_eq!(out, marker);
