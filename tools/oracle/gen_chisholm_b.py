@@ -67,7 +67,7 @@ def external(gamma, flux, x):
             gas_density = float(np.nextafter(gas_density, np.inf if actual > gamma else 0))
             gas = one_phase_dP(mass, gas_density, viscosity, diameter)
         if np.sqrt(gas / liquid) != gamma:
-            raise SystemExit(f"cannot construct exact external Gamma = {gamma}")
+            raise SystemExit(f"cannot construct exact external Gamma = {gamma}, G = {flux}")
     gradient = Chisholm(mass, x, density, gas_density, viscosity, viscosity, diameter)
     return liquid, gas, gradient
 
