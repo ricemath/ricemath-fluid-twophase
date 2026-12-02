@@ -25,14 +25,10 @@ func replayBasic[T Float](t *testing.T) {
 		{"lockhart_martinelli_xtt", LockhartMartinelliXtt[T], 81, 25},
 	} {
 		r := replayQuality(t, tc.name, tc.f)
-		if r.rows != tc.rows || r.errorRows != tc.errors {
-			t.Errorf("%s: %+v", tc.name, r)
-		}
+		checkTest(t, !(r.rows != tc.rows || r.errorRows != tc.errors), "%s: %+v", tc.name, r)
 	}
 	r := replaySlip(t, "slip_void_fraction", SlipVoidFraction[T])
-	if r.rows != 205 || r.errorRows != 25 {
-		t.Errorf("slip: %+v", r)
-	}
+	checkTest(t, !(r.rows != 205 || r.errorRows != 25), "slip: %+v", r)
 }
 
 func basicPhases[T Float](t *testing.T) Phases[T] {
@@ -52,10 +48,8 @@ func TestHomogeneousRelations(t *testing.T) {
 		weighted := float64(a*p.RhoGas()) + float64((1-a)*p.RhoLiquid())
 		s1, e1 := SlipVoidFraction(x, p, 1.5)
 		s2, e2 := SlipVoidFraction(x, p, 3)
-		if ea != nil || er != nil || e1 != nil || e2 != nil ||
-			!within(math.Abs(weighted-rho), 64*eps[float64]()*p.RhoLiquid()) || !(s2 < s1 && s1 < a) {
-			t.Errorf("x=%g: alpha=%g rho=%g weighted=%g slips=%g,%g errors=%v,%v,%v,%v", x, a, rho, weighted, s1, s2, ea, er, e1, e2)
-		}
+		checkTest(t, !(ea != nil || er != nil || e1 != nil || e2 != nil ||
+			!within(math.Abs(weighted-rho), 64*eps[float64]()*p.RhoLiquid()) || !(s2 < s1 && s1 < a)), "x=%g: alpha=%g rho=%g weighted=%g slips=%g,%g errors=%v,%v,%v,%v", x, a, rho, weighted, s1, s2, ea, er, e1, e2)
 	}
 }
 
@@ -65,19 +59,13 @@ func TestMcadamsViscosityBoundsAndLockhartMartinelliXtt(t *testing.T) {
 	for _, x := range []float64{1e-9, 1e-3, 0.1, 0.5, 0.9, 1} {
 		mu, em := McadamsViscosity(x, p)
 		xtt, ex := LockhartMartinelliXtt(x, p)
-		if em != nil || ex != nil || !(mu >= p.MuGas() && mu <= p.MuLiquid() && xtt < last) {
-			t.Errorf("x=%g mu=%g xtt=%g errors=%v,%v", x, mu, xtt, em, ex)
-		}
+		checkTest(t, !(em != nil || ex != nil || !(mu >= p.MuGas() && mu <= p.MuLiquid() && xtt < last)), "x=%g mu=%g xtt=%g errors=%v,%v", x, mu, xtt, em, ex)
 		last = xtt
 	}
 	_, err := LockhartMartinelliXtt(0, p)
-	if !errors.Is(err, ErrNoValue) {
-		t.Errorf("x=0: %v", err)
-	}
+	checkTest(t, !(!errors.Is(err, ErrNoValue)), "x=0: %v", err)
 	_, err = HomogeneousDensity(1.5, p)
-	if !isError("InvalidInput:x", err) {
-		t.Errorf("x=1.5: %v", err)
-	}
+	checkTest(t, !(!isError("InvalidInput:x", err)), "x=1.5: %v", err)
 }
 
 func TestLockhartMartinelliXttF32AgreesWithF64(t *testing.T) {
@@ -92,9 +80,7 @@ func TestLockhartMartinelliXttF32AgreesWithF64(t *testing.T) {
 	for _, x := range []float32{1e-6, 0.05, 0.5, 0.95} {
 		a, ea := LockhartMartinelliXtt(x, p32)
 		b, eb := LockhartMartinelliXtt(float64(x), p64)
-		if ea != nil || eb != nil || !within(math.Abs(float64(a)-b), 64*eps[float32]()*b) {
-			t.Errorf("x=%g: %g vs %g, errors=%v,%v", x, a, b, ea, eb)
-		}
+		checkTest(t, !(ea != nil || eb != nil || !within(math.Abs(float64(a)-b), 64*eps[float32]()*b)), "x=%g: %g vs %g, errors=%v,%v", x, a, b, ea, eb)
 	}
 }
 
@@ -111,18 +97,12 @@ func TestBasicEndsOfTheQuality(t *testing.T) {
 		{LockhartMartinelliXtt[float64], 1, 0},
 	} {
 		got, err := tc.f(tc.x, p)
-		if err != nil || math.Float64bits(got) != math.Float64bits(tc.want) {
-			t.Errorf("x=%g got=%g want=%g error=%v", tc.x, got, tc.want, err)
-		}
+		checkTest(t, !(err != nil || math.Float64bits(got) != math.Float64bits(tc.want)), "x=%g got=%g want=%g error=%v", tc.x, got, tc.want, err)
 	}
 	_, err := SlipVoidFraction(0.5, p, 0)
-	if !isError("InvalidInput:slip", err) {
-		t.Errorf("slip=0: %v", err)
-	}
+	checkTest(t, !(!isError("InvalidInput:slip", err)), "slip=0: %v", err)
 	_, err = SlipVoidFraction(math.NaN(), p, 0)
-	if !isError("InvalidInput:x", err) {
-		t.Errorf("quality checked first: %v", err)
-	}
+	checkTest(t, !(!isError("InvalidInput:x", err)), "quality checked first: %v", err)
 }
 
 func TestSlipVoidFractionOneIsHomogeneous(t *testing.T) {
@@ -133,8 +113,6 @@ func TestSlipVoidFractionOneIsHomogeneous(t *testing.T) {
 	for _, x := range []float32{0, 1e-6, 0.1, 0.5, 0.9, 1} {
 		a, ea := SlipVoidFraction(x, p, 1)
 		b, eb := HomogeneousVoidFraction(x, p)
-		if ea != nil || eb != nil || math.Float32bits(a) != math.Float32bits(b) {
-			t.Errorf("x=%g: %g vs %g, errors=%v,%v", x, a, b, ea, eb)
-		}
+		checkTest(t, !(ea != nil || eb != nil || math.Float32bits(a) != math.Float32bits(b)), "x=%g: %g vs %g, errors=%v,%v", x, a, b, ea, eb)
 	}
 }
