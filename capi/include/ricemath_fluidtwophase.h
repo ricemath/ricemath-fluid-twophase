@@ -6,16 +6,15 @@
 extern "C" {
 #endif
 /* Status: 0 success; else kind + 256 * (k + 1), k the zero-based named input
- * position (phases fields use phases). Without a named input: just kind.
- * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error;
+ * position (phases fields use phases); no named input: just kind. Kinds: 1 invalid_input,
+ * 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error;
  * rm_fluidtwophase_error_kind extracts kind. Use consistent units per call (e.g. SI).
  * Quality, void fraction, slip ratio, Martinelli parameters and multipliers are unitless.
  * Code 0 writes *out; other codes leave it unchanged. Required null pointers give kind 3.
  * Null detail is allowed, never a null pointer error. Nonnull pointers must be aligned,
  * valid for their types, outputs writable; detail must not overlap other arguments.
  * Each call builds and checks Phases as Phases::new does. No state: separate outputs
- * and details permit concurrent calls. Returned strings are static; do not free them.
- */
+ * and details permit concurrent calls. Returned strings are static; do not free them. */
 #define RM_FLUIDTWOPHASE_OK 0
 #define RM_FLUIDTWOPHASE_INVALID_INPUT 1
 #define RM_FLUIDTWOPHASE_NO_VALUE 2
