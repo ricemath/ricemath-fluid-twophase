@@ -19,9 +19,7 @@ only the standard library, and requires Go 1.24 or newer. It is not published.
 
 ## Use
 
-Clone the repository and use the module path `github.com/ricemath/ricemath-fluid-twophase-rust/go`. In your
-application's `go.mod`, require a local placeholder version and replace it with the cloned module directory (adjust the
-relative path):
+Use a clone: add the module to your application's `go.mod` with a local `replace` (adjust the path):
 
 ```go
 require github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0
@@ -32,14 +30,9 @@ replace github.com/ricemath/ricemath-fluid-twophase-rust/go => ../ricemath-fluid
 import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
 ```
 
-`NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)` checks positive finite properties in argument order,
-then `rhoGas < rhoLiquid` and `muGas <= muLiquid`. Access unchanged properties with `RhoLiquid`, `RhoGas`,
-`MuLiquid` and `MuGas`. The zero value of `Phases` is invalid.
-
 ## API
 
 Functions accept the type set `Float` (`~float32 | ~float64`), including user-defined types.
-Select precision with typed arguments or `NewPhases[float32](958.35, 0.5975, 0.000282, 1.227e-05)`.
 Functions return `(T, error)`; `NewPhases` returns `(Phases[T], error)`. Check errors before using results.
 Arguments follow Rust order; pass `Phases[T]` where Rust takes `Phases<T>`.
 
@@ -114,9 +107,7 @@ are dimensionless (result unit 1). Correlation validity ranges are unchecked; se
 | `CHISHOLM_C_VT` | `ChisholmCVT` (12) |
 | `CHISHOLM_C_TV` | `ChisholmCTV` (10) |
 | `CHISHOLM_C_VV` | `ChisholmCVV` (5) |
-
-`Version` is the Go library version. Smith's K = 0.4 is internal to the Go implementation. In Chisholm's suffixes, the
-first letter describes liquid flow and the second gas flow: T is turbulent and V is viscous (laminar).
+| `VERSION` | `Version` |
 
 ## Errors
 
@@ -148,8 +139,7 @@ fuses the product and sum into an FMA (fused multiply-add). NaN payloads are not
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the additional tables in `tests/data/`:
 `chisholm_b.tsv`, `flow_2.tsv`, `gronnerud.tsv`, `drift_2.tsv`, `void_slip_2.tsv` and each matching `_f32.tsv` table.
-They check successful results against the row tolerances, error kinds and argument names, endpoints, monotonicity and
-inverse relations. The tables are shared with Rust; do not edit them by hand.
+Tests check row tolerances, error kinds, argument names, endpoints, monotonicity and inverses. Never hand-edit the tables.
 
 Run the full gate from the repository root with `nice -n 10 tools/gate.sh`.
 
