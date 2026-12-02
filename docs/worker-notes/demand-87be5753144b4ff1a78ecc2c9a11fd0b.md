@@ -7,3 +7,4 @@ Agreement passes with equal bits on 2766/2934 f64 rows and 2869/2920 f32 rows. C
 Focused race tests and all four one-iteration benchmarks pass; lint reports zero issues. Full gate is running.
 Documented cgo setup, coverage, and measured 100ms benchmark run; pure Go remains default. No Rust property-test ports were requested or omitted from the defined cgo scope.
 First gate reached Go staticcheck after Rust and C checks passed; staticcheck could not write its default cache. Rerun with XDG_CACHE_HOME under /tmp.
+Full Go race suite, staticcheck, golangci-lint, and four gate benchmarks passed with writable caches; five cgo-disabled cross builds are running.
