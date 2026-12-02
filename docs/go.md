@@ -25,11 +25,8 @@ relative path):
 
 ```go
 require github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-fluid-twophase-rust/go => ../ricemath-fluid-twophase-rust/go
 ```
-
-Import the package as follows:
 
 ```go
 import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
@@ -154,11 +151,7 @@ The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the add
 They check successful results against the row tolerances, error kinds and argument names, endpoints, monotonicity and
 inverse relations. The tables are shared with Rust; do not edit them by hand.
 
-From the repository root, run the full gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+Run the full gate from the repository root with `nice -n 10 tools/gate.sh`.
 
 The Go steps of the gate run the following commands (from `go/`, except where noted). Optional lint tools run when
 installed. The gate sets `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`, and checks that there is no `require` in
