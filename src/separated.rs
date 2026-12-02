@@ -94,6 +94,96 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
     )
 }
 
+/// Accelerational pressure change between two separated-flow states.
+/// Checks mass flux, then inlet quality and void fraction, then outlet values.
+///
+/// # Usage
+///
+/// Use for the acceleration contribution between two known separated-flow states.
+/// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
+/// A positive result means momentum density falls from inlet to outlet. Void fractions
+/// must be in `(0, 1)` and qualities in `[0, 1]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid input in the stated order and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::acceleration_pressure_change;
+/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// let dp = acceleration_pressure_change(100.0, 0.2, 0.4, p, 0.7, 0.8, p).unwrap();
+/// assert!(dp > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
+/// - [`momentum_density`]: separated-flow state density.
+pub fn acceleration_pressure_change<T: Float>(
+    mass_flux: T,
+    x_in: T,
+    alpha_in: T,
+    phases_in: Phases<T>,
+    x_out: T,
+    alpha_out: T,
+    phases_out: Phases<T>,
+) -> Result<T, Error> {
+    check_positive("mass_flux", mass_flux)?;
+    check_fraction("x_in", x_in, false)?;
+    check_fraction("alpha_in", alpha_in, true)?;
+    check_fraction("x_out", x_out, false)?;
+    check_fraction("alpha_out", alpha_out, true)?;
+    let rho_in = momentum_density(x_in, alpha_in, phases_in)?;
+    let rho_out = momentum_density(x_out, alpha_out, phases_out)?;
+    value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
+}
+
+/// Accelerational pressure change for homogeneous states.
+///
+/// # Usage
+///
+/// Use for acceleration between homogeneous states with equal phase velocities.
+/// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
+/// Qualities must be finite in `[0, 1]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid input in argument order and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change;
+/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// let dp = homogeneous_acceleration_pressure_change(100.0, 0.2, p, 0.7, p).unwrap();
+/// assert!(dp > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`acceleration_pressure_change`]: separated-flow form.
+/// - [`crate::basic::homogeneous_density`]: density used for each state.
+pub fn homogeneous_acceleration_pressure_change<T: Float>(
+    mass_flux: T,
+    x_in: T,
+    phases_in: Phases<T>,
+    x_out: T,
+    phases_out: Phases<T>,
+) -> Result<T, Error> {
+    check_positive("mass_flux", mass_flux)?;
+    check_fraction("x_in", x_in, false)?;
+    check_fraction("x_out", x_out, false)?;
+    let rho_in = crate::basic::homogeneous_density(x_in, phases_in)?;
+    let rho_out = crate::basic::homogeneous_density(x_out, phases_out)?;
+    value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
+}
+
 /// The hydrostatic pressure gradient: `(alpha * rho_g + (1 - alpha) * rho_l) * g * sin_angle`.
 ///
 /// # Usage
