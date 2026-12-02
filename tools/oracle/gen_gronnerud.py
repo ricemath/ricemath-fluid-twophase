@@ -38,9 +38,9 @@ def mirror(a: list[float], dt: type) -> np.floating:
 def generate(dt: type, date: str) -> str:
     """Build both function groups; derive k before emitting rows, and reject X mismatches."""
     lines = [
-        f"# generator: tools/oracle/gen_gronnerud.py 1.0; date {date}; "
+        (f"# generator: tools/oracle/gen_gronnerud.py 1.0; date {date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; fluids {fluids.__version__}",
+        f"numpy {np.__version__}; fluids {fluids.__version__}"),
         f"# type: {dt.__name__}; mpmath at 70 digits; scale = |o|; k >= 4 mirror errors.",
         "# args: x rho_liquid rho_gas mu_liquid mu_gas [dp_liquid_only] mass_flux diameter g",
         "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o| (fluids float64).",
@@ -49,10 +49,10 @@ def generate(dt: type, date: str) -> str:
     for name in NAMES:
         rows, worst = [], 0.0
         for i, x in enumerate([0.0, 1e-6, 0.01, 0.1, 0.3, 0.5, 0.9, 0.99, 1.0]):
-            for rl, rg, ml, mg in [(958.35, 0.5975, 2.82e-4, 1.227e-5),
+            for phase_set in [(958.35, 0.5975, 2.82e-4, 1.227e-5),
                                    (1260.0, 20.2, 2.4e-4, 1.1e-5)]:
                 dp = 123.0 if name == NAMES[1] else 1.0
-                a = [float(dt(z)) for z in [x, rl, rg, ml, mg, [50, 300, 2000][i % 3],
+                a = [float(dt(z)) for z in [x, *phase_set, [50, 300, 2000][i % 3],
                                           0.05, 9.80665, dp]]
                 o, m = oracle(a), mirror(a, dt)
                 xq, rl, rg, ml, mg, gm, d, g, dp = a
@@ -61,7 +61,8 @@ def generate(dt: type, date: str) -> str:
                 xv = fluids.Gronnerud(mass, xq, rl, rg, ml, mg, d) / fluids.one_phase_dP(
                     mass, rl, ml, d) * dp
                 if abs(mp.mpf(float(xv)) - o) > mp.mpf("1e-9") * abs(o):
-                    raise SystemExit(f"fluids mismatch: {name} {a}: {xv} vs {o}")
+                    message = f"fluids mismatch: {name} {a}: {xv} vs {o}"
+                    raise SystemExit(message)
                 worst = max(worst, float(abs(mp.mpf(float(m)) - o) / (mp.mpf(float(
                     np.finfo(dt).eps)) * abs(o))))
                 args = a[:5] + ([dp] if name == NAMES[1] else []) + a[5:8]
