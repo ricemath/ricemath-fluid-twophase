@@ -7,16 +7,10 @@ import "math"
 // InvalidInputError checks x in [0,1], positive massFlux, c0 >= 1, then nonnegative
 // driftVelocity, all finite. NoValueError reports a nonfinite result.
 func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
-	if err := checkFraction("x", x, false); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mass_flux", massFlux); err != nil {
-		return 0, err
-	}
-	if err := checkBetween("c0", c0, 1, math.MaxFloat64); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("drift_velocity", driftVelocity); err != nil {
+	if err := firstErr(checkFraction("x", x, false),
+		checkPositive("mass_flux", massFlux),
+		checkBetween("c0", c0, 1, math.MaxFloat64),
+		checkNonNegative("drift_velocity", driftVelocity)); err != nil {
 		return 0, err
 	}
 	return driftFraction(x, phases, massFlux, c0, driftVelocity)
@@ -27,7 +21,8 @@ func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, dri
 // SI units: sigma N/m, massFlux kg/(m^2 s), g m/s^2. InvalidInputError checks finite
 // x in [0,1], then positive sigma, massFlux, g; NoValueError reports a nonfinite result.
 func RouhaniAxelssonVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (T, error) {
-	if err := checkDriftInputs(x, sigma, massFlux, g); err != nil {
+	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
+		checkPositive("mass_flux", massFlux), checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	w := 1 - x
@@ -51,16 +46,10 @@ func GregoryScottVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 // diameter m, g m/s^2. InvalidInputError checks finite x in [0,1], then positive
 // massFlux, diameter, g; NoValueError reports a nonfinite result.
 func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
-	if err := checkFraction("x", x, false); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mass_flux", massFlux); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := firstErr(checkFraction("x", x, false),
+		checkPositive("mass_flux", massFlux),
+		checkPositive("diameter", diameter),
+		checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	vgj := T(0.35) * sqrt(g*diameter)
@@ -73,7 +62,8 @@ func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux 
 // massFlux kg/(m^2 s), g m/s^2. InvalidInputError checks finite x in [0,1], then
 // positive sigma, massFlux, g; NoValueError reports a nonfinite result.
 func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (T, error) {
-	if err := checkDriftInputs(x, sigma, massFlux, g); err != nil {
+	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
+		checkPositive("mass_flux", massFlux), checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	w := 1 - x
@@ -93,38 +83,17 @@ func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (
 // InvalidInputError checks finite x in [0,1], then positive sigma, massFlux,
 // diameter, g; NoValueError reports a nonfinite result.
 func RouhaniAxelsson2VoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, diameter T, g T) (T, error) {
-	if err := checkFraction("x", x, false); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("sigma", sigma); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mass_flux", massFlux); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := firstErr(checkFraction("x", x, false),
+		checkPositive("sigma", sigma),
+		checkPositive("mass_flux", massFlux),
+		checkPositive("diameter", diameter),
+		checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	w := 1 - x
 	c0 := 1 + T(T(T(T(0.2)*w)*sqrt(sqrt(g*diameter)))*sqrt(phases.RhoLiquid()/massFlux))
 	vgj := T(T(1.18)*w) * driftScale(phases, sigma, g)
 	return driftFraction(x, phases, massFlux, c0, vgj)
-}
-
-func checkDriftInputs[T Float](x, sigma, massFlux, g T) error {
-	if err := checkFraction("x", x, false); err != nil {
-		return err
-	}
-	if err := checkPositive("sigma", sigma); err != nil {
-		return err
-	}
-	if err := checkPositive("mass_flux", massFlux); err != nil {
-		return err
-	}
-	return checkPositive("g", g)
 }
 
 func driftScale[T Float](phases Phases[T], sigma, g T) T {
