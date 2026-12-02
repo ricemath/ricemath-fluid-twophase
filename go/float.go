@@ -12,6 +12,7 @@ func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func cbrt[T Float](x T) T          { return T(math.Cbrt(float64(x))) }
 func powf[T Float](x, p T) T       { return T(math.Pow(float64(x), float64(p))) }
 func fromF64[T Float](v float64) T { return T(v) }
+func toF64[T Float](v T) float64   { return float64(v) }
 func isNaN[T Float](x T) bool      { return x != x }
 func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 
@@ -73,7 +74,7 @@ func checkBetween[T Float](name string, v T, lo, hi float64) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
-	if v < fromF64[T](lo) || v > fromF64[T](hi) {
+	if !(v >= fromF64[T](lo) && v <= fromF64[T](hi)) {
 		return &InvalidInputError{Name: name, Reason: "outside its interval"}
 	}
 	return nil
