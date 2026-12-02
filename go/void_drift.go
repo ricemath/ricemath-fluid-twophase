@@ -7,8 +7,7 @@ import "math"
 // InvalidInputError checks x in [0,1], positive massFlux, c0 >= 1, then nonnegative
 // driftVelocity, all finite. NoValueError reports a nonfinite result.
 func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
-	if err := firstErr(checkFraction("x", x, false),
-		checkPositive("mass_flux", massFlux),
+	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkBetween("c0", c0, 1, math.MaxFloat64),
 		checkNonNegative("drift_velocity", driftVelocity)); err != nil {
 		return 0, err
@@ -46,10 +45,8 @@ func GregoryScottVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 // diameter m, g m/s^2. InvalidInputError checks finite x in [0,1], then positive
 // massFlux, diameter, g; NoValueError reports a nonfinite result.
 func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
-	if err := firstErr(checkFraction("x", x, false),
-		checkPositive("mass_flux", massFlux),
-		checkPositive("diameter", diameter),
-		checkPositive("g", g)); err != nil {
+	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
+		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	vgj := T(0.35) * sqrt(g*diameter)
@@ -83,11 +80,9 @@ func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (
 // InvalidInputError checks finite x in [0,1], then positive sigma, massFlux,
 // diameter, g; NoValueError reports a nonfinite result.
 func RouhaniAxelsson2VoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, diameter T, g T) (T, error) {
-	if err := firstErr(checkFraction("x", x, false),
-		checkPositive("sigma", sigma),
+	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
 		checkPositive("mass_flux", massFlux),
-		checkPositive("diameter", diameter),
-		checkPositive("g", g)); err != nil {
+		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
 		return 0, err
 	}
 	w := 1 - x

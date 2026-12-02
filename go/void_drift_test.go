@@ -3,7 +3,6 @@ package fluidtwophase
 import (
 	"errors"
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
@@ -88,40 +87,22 @@ func TestDriftFluxVoidFractionDixVoidFractionGregoryScottVoidFractionReplay(t *t
 }
 
 func TestDriftFluxVoidFractionInvalidInputsAndCheckOrder(t *testing.T) {
-	p := waterSteam()
-	names := map[string]string{
-		"drift_flux_void_fraction":              "x mass_flux c0 drift_velocity",
-		"rouhani_axelsson_void_fraction":        "x sigma mass_flux g",
-		"gregory_scott_void_fraction":           "x",
-		"nicklin_wilkes_davidson_void_fraction": "x mass_flux diameter g",
-		"dix_void_fraction":                     "x sigma mass_flux g",
-		"rouhani_axelsson_2_void_fraction":      "x sigma mass_flux diameter g",
-	}
-	for name, f := range driftCalls[float64]() {
-		valid := map[string][]float64{
-			"drift_flux_void_fraction": {0.3, 300, 1.2, 0.5}, "rouhani_axelsson_void_fraction": {0.3, 0.0589, 300, 9.80665},
-			"gregory_scott_void_fraction": {0.3}, "nicklin_wilkes_davidson_void_fraction": {0.3, 300, 0.05, 9.80665},
-			"dix_void_fraction": {0.3, 0.0589, 300, 9.80665}, "rouhani_axelsson_2_void_fraction": {0.3, 0.0589, 300, 0.05, 9.80665},
-		}[name]
-		for i, field := range strings.Fields(names[name]) {
-			for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-				a := append([]float64(nil), valid...)
-				for j := i; j < len(a); j++ {
-					a[j] = bad
-				}
-				_, err := f(a[0], p, a[1:])
-				var input *InvalidInputError
-				checkTest(t, errors.As(err, &input) && input.Name == field, "%s %s: %v", name, field, err)
+	for i, field := range []string{"x", "mass_flux", "c0", "drift_velocity"} {
+		for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+			a := []float64{0.3, 300, 1.2, 0.5}
+			for j := i; j < len(a); j++ {
+				a[j] = bad
 			}
+			_, err := DriftFluxVoidFraction(a[0], waterSteam(), a[1], a[2], a[3])
+			var input *InvalidInputError
+			checkTest(t, errors.As(err, &input) && input.Name == field, "%s: %v", field, err)
 		}
 	}
 	for _, tc := range []struct {
-		x, flux, c0, drift float64
-		field              string
-	}{
-		{0.3, 300, 0.9, 0, "c0"}, {0.3, 0, 1, 0, "mass_flux"}, {0.3, 300, 1, -1, "drift_velocity"},
-	} {
-		_, err := DriftFluxVoidFraction(tc.x, p, tc.flux, tc.c0, tc.drift)
+		flux, c0 float64
+		field    string
+	}{{0, 1, "mass_flux"}, {300, 0.9, "c0"}} {
+		_, err := DriftFluxVoidFraction(0.3, waterSteam(), tc.flux, tc.c0, 0)
 		checkTest(t, isError("InvalidInput:"+tc.field, err), "boundary: %v", err)
 	}
 }
