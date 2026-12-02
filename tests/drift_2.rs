@@ -37,7 +37,9 @@ fn rouhani_2<T: Float>(a: &[T]) -> Result<T, Error> {
 }
 
 fn number(field: &str) -> f64 {
-    field.parse().unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    field
+        .parse()
+        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// Replays the rows of `name`; returns the numbers of rows and of error rows.
@@ -45,7 +47,10 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>) -> (usize, usize) {
     let eps = T::EPSILON.to_f64();
     let (mut rows, mut errors) = (0, 0);
     let mut failures = Vec::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 9, "bad row {line:?}");
         if c[0] != name {
@@ -74,7 +79,12 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>) -> (usize, usize) {
             failures.push(format!("{c:?}: route X: got {y:e}"));
         }
     }
-    assert!(failures.is_empty(), "{name}: {} failed rows:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{name}: {} failed rows:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
     (rows, errors)
 }
 
@@ -128,9 +138,22 @@ fn p_checks<T: Float>() {
         }
         let zero = T::ZERO;
         assert_eq!(gregory_scott_void_fraction(zero, p).unwrap().to_f64(), 0.0);
-        assert_eq!(nicklin_wilkes_davidson_void_fraction(zero, p, gm, d, g).unwrap().to_f64(), 0.0);
-        assert_eq!(dix_void_fraction(zero, p, sigma, gm, g).unwrap().to_f64(), 0.0);
-        assert_eq!(rouhani_axelsson_2_void_fraction(zero, p, sigma, gm, d, g).unwrap().to_f64(), 0.0);
+        assert_eq!(
+            nicklin_wilkes_davidson_void_fraction(zero, p, gm, d, g)
+                .unwrap()
+                .to_f64(),
+            0.0
+        );
+        assert_eq!(
+            dix_void_fraction(zero, p, sigma, gm, g).unwrap().to_f64(),
+            0.0
+        );
+        assert_eq!(
+            rouhani_axelsson_2_void_fraction(zero, p, sigma, gm, d, g)
+                .unwrap()
+                .to_f64(),
+            0.0
+        );
     }
 }
 
