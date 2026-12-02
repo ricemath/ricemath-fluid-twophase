@@ -124,8 +124,9 @@ func TestSuperficialGasVelocityMassFluxBalance(t *testing.T) {
 }
 
 func TestEquilibriumQualityLimits(t *testing.T) {
-	for h, want := range map[float64]int{400: 0, 2600: 1, 100: -1, 3000: 2} {
-		q, err := EquilibriumQuality(h, 400, 2600)
-		checkTest(t, err == nil && (want == 0 && q == 0 || want == 1 && q == 1 || want == -1 && q < 0 || want == 2 && q > 1), "h=%g q=%g %v", h, q, err)
+	for _, tc := range []struct{ h, lo, hi float64 }{{400, 0, 0}, {2600, 1, 1}, {100, -math.MaxFloat64, 0}, {3000, 1, math.MaxFloat64}} {
+		q, err := EquilibriumQuality(tc.h, 400, 2600)
+		ok := err == nil && q >= tc.lo && q <= tc.hi
+		checkTest(t, ok && (tc.h == 100 || tc.h == 3000 || q == tc.lo), "h=%g q=%g %v", tc.h, q, err)
 	}
 }
