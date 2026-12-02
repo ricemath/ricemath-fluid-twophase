@@ -216,7 +216,6 @@ func TestConcurrentCalls(t *testing.T) {
 				if got != want || !sameError(gotErr, wantErr) {
 					t.Errorf("caller %d: %g %v; want %g %v", i, got, gotErr, want, wantErr)
 				}
-
 			}
 		}()
 	}
@@ -246,15 +245,23 @@ func firstGood(b *testing.B, name string) []float64 {
 
 var benchmarkValue float64
 
-func bench(b *testing.B, name string, f func(float64, pure.Phases[float64], []float64) (float64, error)) {
+func bench(b *testing.B, name string, cgo bool) {
 	a := firstGood(b, name)
 	p, err := pure.NewPhases(a[1], a[2], a[3], a[4])
 	if err != nil {
 		b.Fatal(err)
 	}
+	drift, slip := pure.DriftFluxVoidFraction[float64], pure.SlipVoidFraction[float64]
+	if cgo {
+		drift, slip = DriftFluxVoidFraction, SlipVoidFraction
+	}
+	f := func() (float64, error) { return slip(a[0], p, a[5]) }
+	if name == "drift_flux_void_fraction" {
+		f = func() (float64, error) { return drift(a[0], p, a[5], a[6], a[7]) }
+	}
 	b.ResetTimer()
 	for range b.N {
-		y, err := f(a[0], p, a[5:])
+		y, err := f()
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -262,26 +269,7 @@ func bench(b *testing.B, name string, f func(float64, pure.Phases[float64], []fl
 	}
 }
 
-func BenchmarkDriftFluxVoidFractionGo(b *testing.B) {
-	bench(b, "drift_flux_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
-		return pure.DriftFluxVoidFraction(x, p, a[0], a[1], a[2])
-	})
-}
-
-func BenchmarkDriftFluxVoidFractionCgo(b *testing.B) {
-	bench(b, "drift_flux_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
-		return DriftFluxVoidFraction(x, p, a[0], a[1], a[2])
-	})
-}
-
-func BenchmarkSlipVoidFractionGo(b *testing.B) {
-	bench(b, "slip_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
-		return pure.SlipVoidFraction(x, p, a[0])
-	})
-}
-
-func BenchmarkSlipVoidFractionCgo(b *testing.B) {
-	bench(b, "slip_void_fraction", func(x float64, p pure.Phases[float64], a []float64) (float64, error) {
-		return SlipVoidFraction(x, p, a[0])
-	})
-}
+func BenchmarkDriftFluxVoidFractionGo(b *testing.B)  { bench(b, "drift_flux_void_fraction", false) }
+func BenchmarkDriftFluxVoidFractionCgo(b *testing.B) { bench(b, "drift_flux_void_fraction", true) }
+func BenchmarkSlipVoidFractionGo(b *testing.B)       { bench(b, "slip_void_fraction", false) }
+func BenchmarkSlipVoidFractionCgo(b *testing.B)      { bench(b, "slip_void_fraction", true) }
