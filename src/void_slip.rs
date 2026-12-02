@@ -237,3 +237,116 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
         * Float::powf(mu_liquid / mu_gas, T::from_f64(0.1));
     Ok(T::ONE / (T::ONE + T::from_f64(0.28) * Float::powf(t, T::from_f64(0.71))))
 }
+
+/// The void fraction by Fauske's slip ratio `S = (rho_liquid / rho_gas).sqrt()`.
+///
+/// # Usage
+///
+/// Use Fauske for a slip ratio set by the square root of the density ratio; use
+/// [`zivi_void_fraction`] for the cube root.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities (e.g. kg/m^3) and dynamic viscosities
+/// (e.g. Pa s), with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`.
+/// The returned gas area fraction is dimensionless. No correlation range is checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
+/// if the computed slip is nonfinite (e.g. the density ratio overflows).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::{Phases, void_slip::fauske_void_fraction};
+/// let phases = Phases::new(4.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// // Density ratio 4 gives slip 2: alpha = 0.5 / (0.5 + 2 * 0.5 / 4) = 2 / 3.
+/// assert_eq!(fauske_void_fraction(0.5, phases), Ok(0.5 * 4.0 / (0.5 * 4.0 + 2.0 * 0.5)));
+/// ```
+///
+/// # See also
+///
+/// - [`zivi_void_fraction`]: cube-root slip.
+/// - [`slip_void_fraction`]: supply a known slip ratio.
+pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    let slip = Float::sqrt(phases.rho_liquid() / phases.rho_gas());
+    slip_void_fraction(x, phases, slip)
+}
+
+/// The void fraction of Huq and Loth:
+/// `alpha = 1 - 2 (1 - x)^2 / (1 - 2 x + (1 + 4 x (1 - x) (r - 1)).sqrt())`, `r = rho_liquid / rho_gas`.
+///
+/// # Usage
+///
+/// Use this for a void fraction from quality and the density ratio only.
+/// The quoted form is `0 / 0` at `x = 1` and loses all digits for a small `x`, so the code
+/// evaluates the equal form with `s = (1 + 4 x (1 - x) (r - 1)).sqrt()`:
+/// `alpha = (2 r - 1 + s) (s - 1 + 2 x) / (2 r (s + 1))`. It is 0 at `x = 0` and 1 at `x = 1`.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities and viscosities (the viscosities are not used),
+/// with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`. No correlation range is checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// [`Error::NoValue`] (from `value`) if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::{Phases, void_slip::huq_loth_void_fraction};
+/// let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// assert_eq!(huq_loth_void_fraction(0.0, phases), Ok(0.0));
+/// assert_eq!(huq_loth_void_fraction(1.0, phases), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// - [`fauske_void_fraction`]: slip form from the density ratio.
+/// - [`baroczy_void_fraction`]: a form that uses the viscosities.
+pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    let r = phases.rho_liquid() / phases.rho_gas();
+    let two = T::from_f64(2.0);
+    let s = Float::sqrt(T::ONE + T::from_f64(4.0) * x * (T::ONE - x) * (r - T::ONE));
+    let alpha = (two * r - T::ONE + s) * (s - T::ONE + two * x) / (two * r * (s + T::ONE));
+    value(alpha)
+}
+
+/// The void fraction of Baroczy:
+/// `alpha = 1 / (1 + ((1 - x) / x)^0.74 (rho_gas / rho_liquid)^0.65 (mu_liquid / mu_gas)^0.13)`.
+///
+/// # Usage
+///
+/// Use this for a void fraction from quality, densities and viscosities.
+/// At `x = 0` the base is infinite and the void fraction is 0; at `x = 1` it is 1.
+/// `x` is the dimensionless gas mass fraction, finite and in `[0, 1]`, not a percentage.
+/// `phases` holds finite positive densities and dynamic viscosities, with
+/// `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`. No correlation range is checked.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
+/// [`Error::NoValue`] (from `value`) if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::{Phases, void_slip::baroczy_void_fraction};
+/// let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// assert_eq!(baroczy_void_fraction(0.0, phases), Ok(0.0));
+/// assert_eq!(baroczy_void_fraction(1.0, phases), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// - [`lockhart_martinelli_void_fraction`]: the same layout with other exponents.
+/// - [`huq_loth_void_fraction`]: density ratio only.
+pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    let t = Float::powf((T::ONE - x) / x, T::from_f64(0.74))
+        * Float::powf(phases.rho_gas() / phases.rho_liquid(), T::from_f64(0.65))
+        * Float::powf(phases.mu_liquid() / phases.mu_gas(), T::from_f64(0.13));
+    value(T::ONE / (T::ONE + t))
+}
