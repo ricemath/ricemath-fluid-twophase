@@ -33,26 +33,17 @@ func markedDocExamples(t *testing.T, source string) []docExample {
 		if !found {
 			t.Fatal("example_test.go: missing docs:end")
 		}
-		var lines []string
-		for line := range strings.SplitSeq(strings.TrimSuffix(code, "\n"), "\n") {
-			lines = append(lines, strings.TrimPrefix(line, "\t"))
-		}
+		code = strings.TrimPrefix(strings.ReplaceAll(strings.TrimSuffix(code, "\n"), "\n\t", "\n"), "\t")
 		_, output, found := strings.Cut(tail, "\t// Output:\n")
 		if !found {
 			t.Fatal("example_test.go: missing Output block")
 		}
-		var want []string
-		for line := range strings.SplitSeq(output, "\n") {
-			text, ok := strings.CutPrefix(line, "\t// ")
-			if !ok {
-				break
-			}
-			want = append(want, text)
-		}
-		if len(want) == 0 {
+		output, _, _ = strings.Cut(output, "\n}")
+		output = strings.TrimPrefix(strings.ReplaceAll(output, "\n\t// ", "\n"), "\t// ")
+		if output == "" {
 			t.Fatal("example_test.go: empty Output block")
 		}
-		examples = append(examples, docExample{strings.Join(lines, "\n"), strings.Join(want, "\n")})
+		examples = append(examples, docExample{code, output})
 	}
 	return examples
 }
