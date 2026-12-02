@@ -312,9 +312,12 @@ pub fn dix_void_fraction<T: Float>(
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
     let ratio = rho_gas / rho_liquid;
-    let beta = x / (x + w * ratio);
+    let denominator = x + w * ratio;
+    let beta = x / denominator;
+    // 1 - beta without the cancellation near beta = 1.
+    let one_minus_beta = w * ratio / denominator;
     let b = ratio.powf(T::from_f64(0.1));
-    let c0 = beta + beta.powf(T::ONE - b) * (T::ONE - beta).powf(b);
+    let c0 = beta + beta.powf(T::ONE - b) * one_minus_beta.powf(b);
     let vgj = T::from_f64(2.9) * drift_scale(phases, sigma, g);
     drift_fraction(x, phases, mass_flux, c0, vgj)
 }
