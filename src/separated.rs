@@ -5,7 +5,7 @@
 //! the accelerational pressure change `G^2 (1 / rho'_out - 1 / rho'_in)`.
 
 use crate::error::{
-    Error, check_between, check_fraction, check_non_negative, check_positive, value,
+    check_between, check_fraction, check_non_negative, check_positive, value, Error,
 };
 use crate::float::Float;
 use crate::phases::Phases;
@@ -96,6 +96,33 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 
 /// Accelerational pressure change between two separated-flow states.
 /// Checks mass flux, then inlet quality and void fraction, then outlet values.
+///
+/// # Usage
+///
+/// Use for the acceleration contribution between two known separated-flow states.
+/// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
+/// A positive result means momentum density falls from inlet to outlet. Void fractions
+/// must be in `(0, 1)` and qualities in `[0, 1]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid input in the stated order and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::acceleration_pressure_change;
+/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// let dp = acceleration_pressure_change(100.0, 0.2, 0.4, p, 0.7, 0.8, p).unwrap();
+/// assert!(dp > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
+/// - [`momentum_density`]: separated-flow state density.
 pub fn acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
@@ -116,6 +143,32 @@ pub fn acceleration_pressure_change<T: Float>(
 }
 
 /// Accelerational pressure change for homogeneous states.
+///
+/// # Usage
+///
+/// Use for acceleration between homogeneous states with equal phase velocities.
+/// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
+/// Qualities must be finite in `[0, 1]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid input in argument order and
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change;
+/// let p = Phases::new(1000.0_f64, 1.0, 1e-3, 1e-5).unwrap();
+/// let dp = homogeneous_acceleration_pressure_change(100.0, 0.2, p, 0.7, p).unwrap();
+/// assert!(dp > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`acceleration_pressure_change`]: separated-flow form.
+/// - [`crate::basic::homogeneous_density`]: density used for each state.
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
