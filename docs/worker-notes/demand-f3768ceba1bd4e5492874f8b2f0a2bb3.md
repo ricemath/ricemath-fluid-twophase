@@ -4,3 +4,4 @@ Write unit tests first, verify the missing-crate failure, then implement thin wr
 Run focused Rust tests and the declared gate; leave git writes to the launcher.
 Tests written first: focused command failed because capi did not exist. Added workspace metadata and the thin C boundary; next compile and lint.
 Focused f64/f32 tests pass. Clippy identified const MSRV and test safety-comment issues; replaced newer const API and clarified the comments before the full gate.
+Workspace clippy passes without lint exceptions. Gate fixture/spec/lint checks and workspace tests pass; gate is now checking core no_std, docs, and firmware. Also checking capi no_std on the installed firmware target.
