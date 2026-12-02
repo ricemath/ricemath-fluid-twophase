@@ -485,9 +485,9 @@ mod tests {
                 assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null output is supported; p is aligned and readable.
                 assert_eq!(unsafe { $slip(0.3, 0.6, &raw const $p, ptr::null_mut(), ptr::null_mut()) }, 1027);
-                // SAFETY: both null pointers are supported; $phases must be checked first.
+                // SAFETY: both null pointers are supported; phases must be checked first.
                 assert_eq!(unsafe { $slip(0.3, 0.6, ptr::null(), ptr::null_mut(), ptr::null_mut()) }, 771);
-                // SAFETY: null $phases is supported; out is aligned and writable.
+                // SAFETY: null phases is supported; out is aligned and writable.
                 assert_eq!(unsafe { $friedel(0.3, ptr::null(), 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665, &raw mut out, ptr::null_mut()) }, 515);
                 assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null pointers are supported and checked in argument order.
