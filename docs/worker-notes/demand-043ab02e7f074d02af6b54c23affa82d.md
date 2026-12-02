@@ -3,3 +3,4 @@ I will add checked examples and documentation checks first, then write the user 
 I will verify output-drift detection and run the declared gate, without changing the plan or generated fixtures.
 The Go parity map contains all 47 functions. I am checking fixture placement and gate commands before adding the failing document tests.
 Added the document checks before the document; the initial focused test is running. DriftFluxQuality has no values.tsv row, so its example uses the first valid flow_2.tsv row, matching the existing Go replay.
+Both document tests failed as expected with the document absent. Added all five examples, the API and usage document, and exactly the requested README paragraph; focused race tests are running.
