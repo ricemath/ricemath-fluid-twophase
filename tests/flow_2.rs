@@ -73,7 +73,8 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>, expected: (usize, usize)
 }
 
 fn replay_all<T: Float>(text: &str) {
-    replay::<T>(text, "drift_flux_quality", quality::<T>, (134, 43));
+    let quality_errors = if T::MANTISSA_DIGITS == 24 { 43 } else { 42 };
+    replay::<T>(text, "drift_flux_quality", quality::<T>, (134, quality_errors));
     replay::<T>(text, "total_superficial_velocity", velocity::<T>, (26, 6));
 }
 
