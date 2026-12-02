@@ -35,24 +35,21 @@ Import the package as follows:
 import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
 ```
 
-Construct properties with `NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)`. Each property must be finite and positive,
-checked in argument order, then `rhoGas < rhoLiquid` and `muGas <= muLiquid` are checked. Equal viscosities are allowed.
-Properties are stored unchanged and exposed through `RhoLiquid`, `RhoGas`, `MuLiquid` and `MuGas`. The zero value of
-`Phases` is invalid.
+`NewPhases(rhoLiquid, rhoGas, muLiquid, muGas)` checks positive finite properties in argument order,
+then `rhoGas < rhoLiquid` and `muGas <= muLiquid`. Access unchanged properties with `RhoLiquid`, `RhoGas`,
+`MuLiquid` and `MuGas`. The zero value of `Phases` is invalid.
 
 ## API
 
-Functions are generic over the type set `Float` (`~float32 | ~float64`), which also accepts user-defined types with
-those underlying types. Choose precision with typed arguments or an explicit type argument, such as
-`NewPhases[float32](958.35, 0.5975, 0.000282, 1.227e-05)`. Functions return `(T, error)`; the constructor returns
-`(Phases[T], error)`. Check the error before using the result. Arguments follow the Rust order; pass the constructed
-`Phases[T]` value where Rust takes `Phases<T>`.
+Functions accept the type set `Float` (`~float32 | ~float64`), including user-defined types.
+Select precision with typed arguments or `NewPhases[float32](958.35, 0.5975, 0.000282, 1.227e-05)`.
+Functions return `(T, error)`; `NewPhases` returns `(Phases[T], error)`. Check errors before using results.
+Arguments follow Rust order; pass `Phases[T]` where Rust takes `Phases<T>`.
 
-Use one consistent unit set per call. The table uses SI: densities kg/m³, dynamic viscosities Pa s, mass flux kg/(m² s),
-diameter m, surface tension N/m, gravity m/s², drift velocity m/s, pressure gradients Pa/m and enthalpies J/kg. Quality
-`x`, gas void fraction `alpha`, slip ratio, friction factors, multipliers, `c`, `c0` and `sinAngle` are dimensionless.
-The dimensionless result is marked 1. Correlation validity ranges are not checked; see the repository specs for the
-range notes and validation limits.
+Use consistent units per call. SI units below: density kg/m³, viscosity Pa s, mass flux kg/(m² s),
+diameter m, surface tension N/m, gravity m/s², drift velocity m/s, pressure gradient Pa/m and enthalpy J/kg.
+Quality `x`, void fraction `alpha`, slip ratio, friction factors, multipliers, `c`, `c0` and `sinAngle`
+are dimensionless (result unit 1). Correlation validity ranges are unchecked; see the repository specs.
 
 | Rust function | Go function | Result (SI) |
 |---|---|---|
@@ -126,10 +123,9 @@ first letter describes liquid flow and the second gas flow: T is turbulent and V
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, fluidtwophase.ErrInvalidInput)` or
-`errors.Is(err, fluidtwophase.ErrNoValue)` to classify an error, including one wrapped by a caller. Use `errors.As` with
-a `*InvalidInputError` or `*NoValueError` target to read its exported fields. The example below shows both operations.
-These types implement `error` and `Is`.
+Use `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`
+to classify errors, including wrapped errors. Use `errors.As` with `*InvalidInputError` or `*NoValueError`
+to read exported fields. Both types implement `error` and `Is`; the example shows both operations.
 
 The error texts match Rust's `Display`:
 
@@ -138,9 +134,8 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-`InvalidInputError.Name` identifies the Rust argument, such as `x` or `mu_gas`. Checks report the first invalid argument
-in the function's documented order. `NoValueError` describes a quantity with no finite value, including overflow or a
-drift-flux void fraction for which no quality in [0, 1] exists.
+`InvalidInputError.Name` identifies the first invalid Rust argument, such as `x` or `mu_gas`.
+`NoValueError` describes a nonfinite result, overflow or a drift-flux void fraction with no quality in [0, 1].
 
 ## Results and bits
 
@@ -196,11 +191,11 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-The marked bodies below come from [example_test.go](../go/example_test.go). Use these statements inside a function,
-importing `fmt`, `errors` and `fluidtwophase` at package level. The first example uses the first successful
-`slip_void_fraction` row of `values.tsv`: quality zero gives zero gas void fraction. The error example uses the first
-`homogeneous_void_fraction` error row, with quality -0.1. The other checked examples use the first successful row of
-their function in `values.tsv`, except `DriftFluxQuality`, whose rows are in `tests/data/flow_2.tsv`.
+The marked bodies from [example_test.go](../go/example_test.go) go inside a function;
+import `fmt`, `errors` and `fluidtwophase` at package level. They use the first successful
+`slip_void_fraction` row and the first `homogeneous_void_fraction` error row (quality -0.1) of `values.tsv`.
+The other examples use their function's first successful row in `values.tsv`, except
+`DriftFluxQuality`, whose rows are in `tests/data/flow_2.tsv`.
 
 ```go
 phases, err := fluidtwophase.NewPhases(958.35, 0.5975, 0.000282, 1.227e-05)
