@@ -3,9 +3,9 @@
 import argparse
 import datetime as dt
 import pathlib
+
 import mpmath as mp
 import numpy as np
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = "function\targs\terror\to\to_dec\tscale\tk\tx\tmono\n"
