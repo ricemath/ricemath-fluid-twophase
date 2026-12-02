@@ -92,10 +92,10 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
 if command -v cc >/dev/null 2>&1; then
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/example
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_fluid_twophase_capi -lm -o target/capi/example-shared
-  awk '''$0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  awk '$0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
     marker && $0 == "```text" { block = 1; marker = 0; next }
     block && $0 == "```" { exit }
-    block { print }''' docs/c-api.md > target/capi/example.expected
+    block { print }' docs/c-api.md > target/capi/example.expected
   test -s target/capi/example.expected
   target/capi/example > target/capi/example.out
   diff -u target/capi/example.expected target/capi/example.out
