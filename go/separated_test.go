@@ -5,13 +5,15 @@ import (
 	"testing"
 )
 
-func replaySeparated[T Float](t *testing.T) {
+func replayGradientSeparated[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
 		name                 string
 		rows, errors, offset int
 		f                    func([]T, Phases[T]) (T, error)
 	}{
+		{"friction_gradient", 45, 15, -1, func(a []T, _ Phases[T]) (T, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
+		{"muller_steinhagen_heck_gradient", 104, 9, -1, func(a []T, _ Phases[T]) (T, error) { return MullerSteinhagenHeckGradient(a[0], a[1], a[2]) }},
 		{"void_weighted_density", 49, 21, 1, func(a []T, p Phases[T]) (T, error) { return VoidWeightedDensity(a[0], p) }},
 		{"momentum_density", 144, 24, 2, func(a []T, p Phases[T]) (T, error) { return MomentumDensity(a[0], a[1], p) }},
 		{"hydrostatic_gradient", 168, 28, 1, func(a []T, p Phases[T]) (T, error) { return HydrostaticGradient(a[0], p, a[5], a[6]) }},
@@ -19,6 +21,9 @@ func replaySeparated[T Float](t *testing.T) {
 		{"liquid_velocity", 147, 27, 2, func(a []T, p Phases[T]) (T, error) { return LiquidVelocity(a[0], a[1], p, a[6]) }},
 	} {
 		r := replay(t, tc.name, func(a []T) (T, error) {
+			if tc.offset < 0 {
+				return tc.f(a, Phases[T]{})
+			}
 			return withPhases(a, tc.offset, func(p Phases[T]) (T, error) { return tc.f(a, p) })
 		})
 		checkTest(t, r.rows == tc.rows && r.errorRows == tc.errors, "%s: %+v", tc.name, r)
@@ -66,12 +71,12 @@ func TestAccelerationPressureChangeBoundaryErrors(t *testing.T) {
 	checkTest(t, isError("NoValue", err), "homogeneous overflow: %v", err)
 }
 
-func TestGasVelocityLiquidVelocityHydrostaticGradientReplay(t *testing.T) {
-	replaySeparated[float64](t)
-	replaySeparated[float32](t)
+func TestFrictionGradientGasVelocityLiquidVelocityHydrostaticGradientReplay(t *testing.T) {
+	replayGradientSeparated[float64](t)
+	replayGradientSeparated[float32](t)
 }
 
-func TestGasVelocityHomogeneousRelations(t *testing.T) {
+func TestGasVelocityHydrostaticGradientDensityProperties(t *testing.T) {
 	p, _ := NewPhases(1260.0, 20.2, 2.4e-4, 1.1e-5)
 	for _, x := range []float64{0.01, 0.3, 0.8} {
 		alpha, e1 := HomogeneousVoidFraction(x, p)
@@ -81,10 +86,6 @@ func TestGasVelocityHomogeneousRelations(t *testing.T) {
 		liquid, e5 := LiquidVelocity(x, alpha, p, 300)
 		checkTest(t, firstErr(e1, e2, e3, e4, e5) == nil && closeValue(momentum, rho, 64) && closeValue(liquid, gas, 64), "x=%g rho=%g momentum=%g velocities=%g,%g", x, rho, momentum, gas, liquid)
 	}
-}
-
-func TestHydrostaticGradientDensityLimitsAndSymmetry(t *testing.T) {
-	p, _ := NewPhases(1260.0, 20.2, 2.4e-4, 1.1e-5)
 	for _, tc := range []struct{ alpha, want float64 }{{0, p.RhoLiquid()}, {1, p.RhoGas()}} {
 		y, err := VoidWeightedDensity(tc.alpha, p)
 		checkTest(t, err == nil && math.Float64bits(y) == math.Float64bits(tc.want), "density limit: %g %v", y, err)
