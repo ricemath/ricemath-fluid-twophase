@@ -112,8 +112,7 @@ def macros(line: str, groups: set[str]) -> list[str]:
 def constants(source: str) -> list[str]:
     """Read boundary constants and resolve the five core coefficient values."""
     output = []
-    core = "\n".join((ROOT / f"src/{module}.rs").read_text() for module in
-                     ("chisholm", "void_slip"))
+    core = "\n".join((ROOT / f"src/{m}.rs").read_text() for m in ("chisholm", "void_slip"))
     for line in source.splitlines():
         if not line.startswith("pub const RM_FLUIDTWOPHASE_"):
             continue
