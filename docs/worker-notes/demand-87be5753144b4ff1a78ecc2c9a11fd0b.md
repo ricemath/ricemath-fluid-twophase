@@ -4,3 +4,4 @@ Update Go documentation with measured results, then run the declared gate.
 Confirmed the header exposes 31 flow functions per precision, plus the phase constructor; wrappers will cover the actual header.
 Wrote tests first, then both-precision wrappers for every header flow function and constructor; typed errors copy per-call details.
 Agreement passes with equal bits on 2766/2934 f64 rows and 2869/2920 f32 rows. Corrected concurrency test to use valid phases because C validates phase structs before core inputs.
+Focused race tests and all four one-iteration benchmarks pass; lint reports zero issues. Full gate is running.
