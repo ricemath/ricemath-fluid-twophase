@@ -8,6 +8,8 @@ import (
 	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
 )
 
+var maxF64, minF64 = math.MaxFloat64, 2.2250738585072014e-308
+
 type chisholmCase struct {
 	name         string
 	rows, errors int
@@ -103,11 +105,11 @@ func chisholmBProperties[T Float](t *testing.T) {
 	checkTest(t, isError("InvalidInput:dp_liquid_only", err), "dp_liquid_only: %v", err)
 	big := T(math.MaxFloat32)
 	if !is32[T]() {
-		big = math.MaxFloat64
+		big = T(maxF64)
 	}
 	small := T(1.1754944e-38)
 	if !is32[T]() {
-		small = 2.2250738585072014e-308
+		small = T(minF64)
 	}
 	for _, liquid := range []T{small, small * epsilon[T]()} {
 		_, err = ChisholmBMultiplier(1, liquid, big, 1)
