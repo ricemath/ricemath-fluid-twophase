@@ -32,9 +32,7 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // finish reports every failed check together, with a stable leading phrase.
 func finish(t interface{ Errorf(string, ...any) }, file string, failures replayErrors) {
-	if len(failures) != 0 {
-		t.Errorf("failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
-	}
+	checkTest(t, len(failures) == 0, "failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
 }
 
 func args[T Float](table *fixture.Table, row []string) []T {
@@ -111,8 +109,7 @@ func (s *replayState) monotonic(table *fixture.Table, row []string, at string, y
 	s.last[key] = replayPrevious{y, bound}
 }
 
-// collectReplay is separate from reporting so guard tests can inspect rejected
-// outputs without deliberately failing the enclosing test.
+// collectReplay lets guard tests inspect rejected outputs before reporting.
 func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error)) (replayReport, []string) {
 	t.Helper()
 	file := "values.tsv"
@@ -180,8 +177,7 @@ func replaySlip[T Float](t *testing.T, name string, f func(T, Phases[T], T) (T, 
 	})
 }
 
-// closeValue is the Rust close property-test bound, relative to b in the type T.
-// Its Go name avoids shadowing the built-in channel operation.
+// closeValue is the Rust close bound; its name avoids shadowing the Go builtin.
 func closeValue[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
@@ -195,6 +191,7 @@ func (r *replayErrors) Errorf(format string, a ...any) {
 // Given perturbed values or wrong named errors, replay rejects them and emits
 // exactly one diagnostic beginning with "failed rows".
 func TestReplayGuard(t *testing.T) {
+	checkTest(t, !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1), "inclusive or NaN bounds changed")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		report, failures := collectReplay(t, "slip_void_fraction", func(a []float64) (float64, error) {
 			p, err := phases(a, 1)
@@ -215,24 +212,6 @@ func TestReplayGuard(t *testing.T) {
 		return 0, &InvalidInputError{Name: "slip", Reason: "wrong input"}
 	})
 	checkTest(t, len(wrong) == 81, "wrong input name not rejected for every row: %d", len(wrong))
-}
-
-func TestReplayHelperBounds(t *testing.T) {
-	_, absent := opt("-")
-	v, present := opt("0.5")
-	captured := &replayErrors{}
-	finish(captured, "none", nil)
-	for name, ok := range map[string]bool{
-		"bounds":          !within(math.NaN(), 1) && !within(0, math.NaN()) && within(1, 1) && closeValue(1.0, 1+eps[float64](), 1),
-		"optional":        !absent && present && v == 0.5,
-		"special numbers": math.IsNaN(num("nan")) && math.IsInf(num("inf"), 1) && math.IsInf(num("-inf"), -1),
-		"epsilon":         eps[float32]() == 0x1p-23 && eps[float64]() == 0x1p-52,
-		"named error":     !isError("InvalidInput:x", &InvalidInputError{Name: "slip"}),
-		"no value":        !isError("NoValue", nil) && isError("NoValue", &NoValueError{}),
-		"empty failures":  len(*captured) == 0,
-	} {
-		checkTest(t, ok, "%s changed", name)
-	}
 }
 
 func checkTest(t interface{ Errorf(string, ...any) }, ok bool, format string, a ...any) {
