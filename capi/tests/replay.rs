@@ -106,11 +106,135 @@ mod tests {
         result
     }
 
+    fn input_code(kind: i32, position: usize) -> i32 {
+        kind + 256 * i32::try_from(position + 1).unwrap_or_default()
+    }
+
+    fn null_detail(position: usize, field: &str) -> Detail {
+        let mut expected = detail(0);
+        expected.code = input_code(3, position);
+        for (slot, byte) in expected.field.iter_mut().zip(field.bytes()) {
+            *slot = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (slot, byte) in expected.reason.iter_mut().zip("the pointer is null".bytes()) {
+            *slot = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        expected
+    }
+
+    fn assert_input<T: ReplayValue>(
+        function: &str,
+        expected: Detail,
+        mut call: impl FnMut(*mut T, *mut Detail) -> i32,
+    ) {
+        let marker = T::from_f64(-123.0);
+        let mut out = marker;
+        let mut actual = detail(85);
+        assert_eq!(call(&raw mut out, &raw mut actual), expected.code, "{function}");
+        assert_eq!(actual, expected, "{function}");
+        assert!(out.same_bits(marker), "{function}: output changed");
+        assert_eq!(capi::rm_fluidtwophase_error_kind(actual.code), actual.code % 256, "{function}");
+        assert_eq!(call(&raw mut out, ptr::null_mut()), expected.code, "{function}: null detail");
+        assert!(out.same_bits(marker), "{function}: null detail output changed");
+    }
+
+    fn valid(name: &str) -> f64 {
+        match name {
+            "x" | "alpha" | "sin_angle" => 0.5,
+            "h_gas" => 2.0,
+            "h_liquid" => 0.0,
+            _ => 1.0,
+        }
+    }
+
+    fn input_cases<T: ReplayValue>(
+        inputs: &[&str],
+        mut run: impl FnMut(&[T], Option<&str>, &str, usize),
+    ) -> usize {
+        let fields = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
+        let mut baseline = Vec::new();
+        for name in inputs {
+            if *name == "phases" {
+                baseline.extend([958.35, 0.5975, 2.82e-4, 1.227e-5].map(T::from_f64));
+            } else {
+                baseline.push(T::from_f64(valid(name)));
+            }
+        }
+        let mut offset = 0;
+        let mut calls = 0;
+        for (position, name) in inputs.iter().enumerate() {
+            let cases: Vec<_> = if *name == "phases" {
+                let mut cases = Vec::new();
+                for (index, field) in fields.iter().enumerate() {
+                    for bad in [f64::NAN, 0.0, -1.0] {
+                        cases.push((index, *field, bad));
+                    }
+                }
+                cases.extend([(1, "rho_gas", 958.35), (3, "mu_gas", 2.82e-3)]);
+                run(&baseline, Some("phases"), "phases", position);
+                calls += 2;
+                cases
+            } else {
+                [f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+                    .map(|bad| (0, *name, bad)).to_vec()
+            };
+            for (index, field, bad) in cases {
+                let mut args = baseline.clone();
+                *args.get_mut(offset + index).unwrap_or_else(|| panic!("argument offset")) = T::from_f64(bad);
+                run(&args, None, field, position);
+                calls += 2;
+            }
+            offset += if *name == "phases" { 4 } else { 1 };
+        }
+        run(&baseline, Some("out"), "out", inputs.len());
+        calls + 2
+    }
+
     macro_rules! functions {
     ($($core:path, $wide:ident, $small:ident, [$($before:ident),*], [$($phase:ident)?], [$($after:ident),*];)+) => {
+        functions!(@inputs input_f64, f64; $($core, $wide, [$($before),*], [$($phase)?], [$($after),*];)+);
+        functions!(@inputs input_f32, f32; $($core, $small, [$($before),*], [$($phase)?], [$($after),*];)+);
         functions!(@emit dispatch_f64, f64; $($core, $wide, [$($before),*], [$($phase)?], [$($after),*];)+);
         functions!(@emit dispatch_f32, f32; $($core, $small, [$($before),*], [$($phase)?], [$($after),*];)+);
         const FUNCTIONS: &[&str] = &[$(stringify!($wide)),+];
+    };
+    (@inputs $test:ident, $t:ty; $($core:path, $export:ident, [$($before:ident),*], [$($phase:ident)?], [$($after:ident),*];)+) => {
+        fn $test() -> usize {
+            let mut calls = 0;
+            $(calls += input_cases::<$t>(
+                &[$(stringify!($before),)* $(stringify!($phase),)? $(stringify!($after)),*],
+                |args, null, field, position| {
+                    let mut values = args.iter().copied();
+                    $(let $before = values.next().unwrap_or_default();)*
+                    $(let $phase = capi::RmFluidtwophasePhases {
+                        rho_liquid: values.next().unwrap_or_default(),
+                        rho_gas: values.next().unwrap_or_default(),
+                        mu_liquid: values.next().unwrap_or_default(),
+                        mu_gas: values.next().unwrap_or_default(),
+                    };)?
+                    $(let $after = values.next().unwrap_or_default();)*
+                    let inputs = &[$(stringify!($before),)* $(stringify!($phase),)? $(stringify!($after)),*];
+                    let expected = if null.is_some() {
+                        null_detail(position, field)
+                    } else {
+                        let compute = || -> Result<$t, Error> {
+                            $core($($before,)* $(capi::build_phases(&$phase)?,)? $($after),*)
+                        };
+                        let error = compute().err().unwrap_or_else(|| panic!("expected core error"));
+                        assert!(matches!(error, Error::InvalidInput { name, .. } if name == field), "{}: {error:?}", stringify!($export));
+                        let expected = capi::fault_of(&error, inputs).detail();
+                        assert_eq!(expected.code, input_code(1, position), "{}: {field}", stringify!($export));
+                        expected
+                    };
+                    assert_input(stringify!($export), expected, |out, detail| {
+                        let out = if null == Some("out") { ptr::null_mut() } else { out };
+                        $(let $phase = if null == Some("phases") { ptr::null() } else { &$phase };)?
+                        // SAFETY: pointers are null or aligned live disjoint storage for this call.
+                        unsafe { capi::$export($($before,)* $($phase,)? $($after,)* out, detail) }
+                    });
+                });)+
+            calls
+        }
     };
     (@emit $dispatch:ident, $t:ty; $($core:path, $export:ident, [$($before:ident),*], [$($phase:ident)?], [$($after:ident),*];)+) => {
         impl ReplayValue for $t {
@@ -261,6 +385,44 @@ mod tests {
             .map(|name| name.trim_start_matches("rm_fluidtwophase_"))
             .collect();
         assert_eq!(functions, expected, "{file}: function coverage");
+    }
+
+    #[test]
+    fn input_checks() {
+        let start = Instant::now();
+        let calls = input_f64() + input_f32() + constructor_inputs();
+        writeln!(std::io::stdout(), "input checks: {calls} calls, {:.6} seconds", start.elapsed().as_secs_f64())
+            .unwrap_or_else(|e| panic!("writing input counts: {e}"));
+    }
+
+    fn constructor_inputs() -> usize {
+        macro_rules! constructor {
+            ($t:ty, $export:ident) => {{
+                let names = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
+                for position in 0..4 {
+                    let mut args: [$t; 4] = [958.35, 0.5975, 2.82e-4, 1.227e-5];
+                    *args.get_mut(position).unwrap_or_else(|| panic!("constructor position")) = <$t>::NAN;
+                    let [rho_liquid, rho_gas, mu_liquid, mu_gas] = args;
+                    let error = Phases::new(rho_liquid, rho_gas, mu_liquid, mu_gas).err().unwrap_or_else(|| panic!("constructor core error"));
+                    let expected = capi::fault_of(&error, &names).detail();
+                    assert_eq!(expected.code, input_code(1, position));
+                    let marker = capi::RmFluidtwophasePhases { rho_liquid: -123.0, rho_gas: -123.0, mu_liquid: -123.0, mu_gas: -123.0 };
+                    let mut out = marker;
+                    let mut actual = detail(85);
+                    for with_detail in [true, false] {
+                        let detail = if with_detail { &raw mut actual } else { ptr::null_mut() };
+                        // SAFETY: out and detail are aligned, live, disjoint; detail may be null.
+                        let code = unsafe { capi::$export(rho_liquid, rho_gas, mu_liquid, mu_gas, &raw mut out, detail) };
+                        assert_eq!(code, expected.code);
+                        assert_eq!(actual, expected);
+                        assert_eq!(out, marker);
+                    }
+                }
+            }};
+        }
+        constructor!(f64, rm_fluidtwophase_phases_new);
+        constructor!(f32, rm_fluidtwophase_phases_new_f32);
+        16
     }
 
     #[test]
