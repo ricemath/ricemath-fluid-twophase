@@ -335,6 +335,48 @@ with_phases!("Smith void fraction (dimensionless).", rm_fluidtwophase_smith_void
 with_phases!("Armand void fraction (dimensionless).", rm_fluidtwophase_armand_void_fraction, rm_fluidtwophase_armand_void_fraction_f32, ricemath_fluid_twophase::armand_void_fraction, [x], []);
 #[rustfmt::skip]
 with_phases!("Lockhart-Martinelli void fraction (dimensionless).", rm_fluidtwophase_lockhart_martinelli_void_fraction, rm_fluidtwophase_lockhart_martinelli_void_fraction_f32, ricemath_fluid_twophase::lockhart_martinelli_void_fraction, [x], []);
+#[rustfmt::skip]
+scalars!("Martinelli parameter (dimensionless).", rm_fluidtwophase_martinelli_parameter, rm_fluidtwophase_martinelli_parameter_f32, ricemath_fluid_twophase::chisholm::martinelli_parameter, dp_liquid, dp_gas);
+#[rustfmt::skip]
+scalars!("Liquid two-phase multiplier (dimensionless).", rm_fluidtwophase_chisholm_liquid_multiplier, rm_fluidtwophase_chisholm_liquid_multiplier_f32, ricemath_fluid_twophase::chisholm::chisholm_liquid_multiplier, martinelli, c);
+#[rustfmt::skip]
+scalars!("Gas two-phase multiplier (dimensionless).", rm_fluidtwophase_chisholm_gas_multiplier, rm_fluidtwophase_chisholm_gas_multiplier_f32, ricemath_fluid_twophase::chisholm::chisholm_gas_multiplier, martinelli, c);
+#[rustfmt::skip]
+scalars!("Lockhart-Martinelli frictional gradient (SI: Pa/m).", rm_fluidtwophase_lockhart_martinelli_gradient, rm_fluidtwophase_lockhart_martinelli_gradient_f32, ricemath_fluid_twophase::chisholm::lockhart_martinelli_gradient, dp_liquid, dp_gas, c);
+#[rustfmt::skip]
+scalars!("Equilibrium quality (dimensionless).", rm_fluidtwophase_equilibrium_quality, rm_fluidtwophase_equilibrium_quality_f32, ricemath_fluid_twophase::flow::equilibrium_quality, enthalpy, h_liquid, h_gas);
+#[rustfmt::skip]
+scalars!("Mixture Froude number (dimensionless).", rm_fluidtwophase_two_phase_froude_number, rm_fluidtwophase_two_phase_froude_number_f32, ricemath_fluid_twophase::friedel::two_phase_froude_number, mass_flux, density, diameter, g);
+#[rustfmt::skip]
+scalars!("Mixture Weber number (dimensionless).", rm_fluidtwophase_two_phase_weber_number, rm_fluidtwophase_two_phase_weber_number_f32, ricemath_fluid_twophase::friedel::two_phase_weber_number, mass_flux, density, diameter, sigma);
+#[rustfmt::skip]
+scalars!("Single-phase frictional gradient (SI: Pa/m).", rm_fluidtwophase_friction_gradient, rm_fluidtwophase_friction_gradient_f32, ricemath_fluid_twophase::gradient::friction_gradient, darcy_f, mass_flux, diameter, density);
+#[rustfmt::skip]
+scalars!("Muller-Steinhagen-Heck frictional gradient (SI: Pa/m).", rm_fluidtwophase_muller_steinhagen_heck_gradient, rm_fluidtwophase_muller_steinhagen_heck_gradient_f32, ricemath_fluid_twophase::gradient::muller_steinhagen_heck_gradient, x, dp_liquid_only, dp_gas_only);
+#[rustfmt::skip]
+with_phases!("Superficial gas velocity (SI: m/s).", rm_fluidtwophase_superficial_gas_velocity, rm_fluidtwophase_superficial_gas_velocity_f32, ricemath_fluid_twophase::flow::superficial_gas_velocity, [x], [mass_flux]);
+#[rustfmt::skip]
+with_phases!("Superficial liquid velocity (SI: m/s).", rm_fluidtwophase_superficial_liquid_velocity, rm_fluidtwophase_superficial_liquid_velocity_f32, ricemath_fluid_twophase::flow::superficial_liquid_velocity, [x], [mass_flux]);
+#[rustfmt::skip]
+with_phases!("Quality from void fraction and slip (dimensionless).", rm_fluidtwophase_slip_quality, rm_fluidtwophase_slip_quality_f32, ricemath_fluid_twophase::flow::slip_quality, [alpha], [slip]);
+#[rustfmt::skip]
+with_phases!("Slip ratio (dimensionless).", rm_fluidtwophase_slip_ratio, rm_fluidtwophase_slip_ratio_f32, ricemath_fluid_twophase::flow::slip_ratio, [x, alpha], []);
+#[rustfmt::skip]
+with_phases!("Friedel liquid-only multiplier (dimensionless).", rm_fluidtwophase_friedel_multiplier, rm_fluidtwophase_friedel_multiplier_f32, ricemath_fluid_twophase::friedel::friedel_multiplier, [x], [sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g]);
+#[rustfmt::skip]
+with_phases!("Void-weighted density (SI: kg/m³).", rm_fluidtwophase_void_weighted_density, rm_fluidtwophase_void_weighted_density_f32, ricemath_fluid_twophase::separated::void_weighted_density, [alpha], []);
+#[rustfmt::skip]
+with_phases!("Momentum density (SI: kg/m³).", rm_fluidtwophase_momentum_density, rm_fluidtwophase_momentum_density_f32, ricemath_fluid_twophase::separated::momentum_density, [x, alpha], []);
+#[rustfmt::skip]
+with_phases!("Hydrostatic pressure gradient (SI: Pa/m).", rm_fluidtwophase_hydrostatic_gradient, rm_fluidtwophase_hydrostatic_gradient_f32, ricemath_fluid_twophase::separated::hydrostatic_gradient, [alpha], [g, sin_angle]);
+#[rustfmt::skip]
+with_phases!("True gas velocity (SI: m/s).", rm_fluidtwophase_gas_velocity, rm_fluidtwophase_gas_velocity_f32, ricemath_fluid_twophase::separated::gas_velocity, [x, alpha], [mass_flux]);
+#[rustfmt::skip]
+with_phases!("True liquid velocity (SI: m/s).", rm_fluidtwophase_liquid_velocity, rm_fluidtwophase_liquid_velocity_f32, ricemath_fluid_twophase::separated::liquid_velocity, [x, alpha], [mass_flux]);
+#[rustfmt::skip]
+with_phases!("Drift-flux void fraction (dimensionless).", rm_fluidtwophase_drift_flux_void_fraction, rm_fluidtwophase_drift_flux_void_fraction_f32, ricemath_fluid_twophase::void_drift::drift_flux_void_fraction, [x], [mass_flux, c0, drift_velocity]);
+#[rustfmt::skip]
+with_phases!("Rouhani-Axelsson void fraction (dimensionless).", rm_fluidtwophase_rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction_f32, ricemath_fluid_twophase::void_drift::rouhani_axelsson_void_fraction, [x], [sigma, mass_flux, g]);
 /// Extracts the error kind from an encoded status.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -383,6 +425,136 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
+    macro_rules! remaining_precision {
+        ($bits:ident, $errors:ident, $t:ty, $martin:ident, $slip:ident, $hydro:ident, $friedel:ident, $drift:ident, [$p:ident, $phases:ident, $x:ident, $alpha:ident, $mass_flux:ident, $diameter:ident, $sigma:ident, $g:ident, $sin_angle:ident, $dp_liquid:ident, $dp_gas:ident, $martinelli:ident, $c:ident, $enthalpy:ident],
+            $(($export:ident, $rust:ident, [$($arg:expr),*], [$($core_arg:expr),*])),+ $(,)?) => {
+            #[test]
+            fn $bits() -> Result<(), Error> {
+                for $p in [
+                    RmFluidtwophasePhases::<$t> { rho_liquid: 958.35, rho_gas: 0.5975, mu_liquid: 2.82e-4, mu_gas: 1.227e-5 },
+                    RmFluidtwophasePhases::<$t> { rho_liquid: 1000.0, rho_gas: 1.0, mu_liquid: 1e-3, mu_gas: 1e-5 },
+                ] {
+                    let $phases = build_phases(&$p)?;
+                    for ($x, $alpha, $mass_flux, $diameter, $sigma, $g, $sin_angle, $dp_liquid, $dp_gas, $martinelli, $c, $enthalpy) in [
+                        (0.3, 0.6, 500.0, 0.05, 0.0589, 9.80665, 1.0, 100.0, 400.0, 0.5, 20.0, 900.0),
+                        (0.7, 0.8, 300.0, 0.02, 0.04, 9.8, -0.5, 200.0, 300.0, 2.0, 12.0, 1500.0),
+                    ] {
+                        let mut out: $t = -99.0;
+                        $(
+                            let expected: $t = ricemath_fluid_twophase::$rust($($core_arg),*)?;
+                            // SAFETY: pointers refer to aligned live disjoint values; null detail is allowed.
+                            assert_eq!(unsafe { $export($($arg,)* &raw mut out, ptr::null_mut()) }, 0);
+                            assert_eq!(out.to_bits(), expected.to_bits(), stringify!($rust));
+                        )+
+                    }
+                }
+                Ok(())
+            }
+            #[test]
+            fn $errors() {
+                let $p: RmFluidtwophasePhases<$t> = RmFluidtwophasePhases { rho_liquid: 958.35, rho_gas: 0.5975, mu_liquid: 2.82e-4, mu_gas: 1.227e-5 };
+                let q = RmFluidtwophasePhases { rho_liquid: 1000.0, rho_gas: 1.0, mu_liquid: 1e-3, mu_gas: 1e-5 };
+                let bad = RmFluidtwophasePhases { rho_liquid: 1.0, rho_gas: 2.0, ..q };
+                let marker: $t = -99.0;
+                let mut out = marker;
+                let mut d = seeded_detail();
+                for with_detail in [true, false] {
+                    let detail = if with_detail { &raw mut d } else { ptr::null_mut() };
+                    d = seeded_detail();
+                    // SAFETY: out and detail are valid disjoint values or null.
+                    assert_eq!(unsafe { $martin(100.0, -1.0, &raw mut out, detail) }, 513);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    if with_detail { check_detail(&d, 513, "dp_gas", "must be at least 0"); }
+                    d = seeded_detail();
+                    // SAFETY: p, out and detail are valid disjoint values or null.
+                    assert_eq!(unsafe { $hydro(0.6, &raw const $p, 9.80665, 2.0, &raw mut out, detail) }, 1025);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    if with_detail { check_detail(&d, 1025, "sin_angle", "outside its interval"); }
+                    d = seeded_detail();
+                    // SAFETY: bad, out and detail are valid disjoint values or null.
+                    assert_eq!(unsafe { $slip(0.3, 0.6, &raw const bad, &raw mut out, detail) }, 769);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    if with_detail { check_detail(&d, 769, "rho_gas", "must be less than rho_liquid"); }
+                    d = seeded_detail();
+                    // SAFETY: null output is supported; p and detail are valid and disjoint.
+                    assert_eq!(unsafe { $friedel(0.3, &raw const $p, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665, ptr::null_mut(), detail) }, 2307);
+                    if with_detail { check_detail(&d, 2307, "out", "the pointer is null"); }
+                }
+                // SAFETY: null pointers are supported and checked before access.
+                assert_eq!(unsafe { $slip(0.3, 0.6, ptr::null(), &raw mut out, ptr::null_mut()) }, 771);
+                assert_eq!(out.to_bits(), marker.to_bits());
+                // SAFETY: null output is supported; p is aligned and readable.
+                assert_eq!(unsafe { $slip(0.3, 0.6, &raw const $p, ptr::null_mut(), ptr::null_mut()) }, 1027);
+                // SAFETY: both null pointers are supported; phases must be checked first.
+                assert_eq!(unsafe { $slip(0.3, 0.6, ptr::null(), ptr::null_mut(), ptr::null_mut()) }, 771);
+                // SAFETY: null phases is supported; out is aligned and writable.
+                assert_eq!(unsafe { $friedel(0.3, ptr::null(), 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665, &raw mut out, ptr::null_mut()) }, 515);
+                assert_eq!(out.to_bits(), marker.to_bits());
+                // SAFETY: null pointers are supported and checked in argument order.
+                assert_eq!(unsafe { $friedel(0.3, ptr::null(), 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665, ptr::null_mut(), ptr::null_mut()) }, 515);
+                // SAFETY: null output is supported by the scalar shape.
+                assert_eq!(unsafe { $martin(100.0, 400.0, ptr::null_mut(), ptr::null_mut()) }, 771);
+                d = seeded_detail();
+                // SAFETY: q, out and d are aligned live disjoint values.
+                assert_eq!(unsafe { $drift(1.0, &raw const q, 300.0, 2.0, 0.0, &raw mut out, &raw mut d) }, 0);
+                let half: $t = 0.5;
+                assert_eq!(out.to_bits(), half.to_bits());
+                assert_eq!(d, EMPTY_DETAIL);
+                // SAFETY: p and out are aligned live disjoint values; null detail is allowed.
+                assert_eq!(unsafe { $friedel(0.0, &raw const $p, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665, &raw mut out, ptr::null_mut()) }, 0);
+                let one: $t = 1.0;
+                assert_eq!(out.to_bits(), one.to_bits());
+            }
+        };
+    }
+    #[rustfmt::skip]
+    remaining_precision!(remaining_bits_f64, remaining_errors_f64, f64, rm_fluidtwophase_martinelli_parameter, rm_fluidtwophase_slip_ratio, rm_fluidtwophase_hydrostatic_gradient, rm_fluidtwophase_friedel_multiplier, rm_fluidtwophase_drift_flux_void_fraction, [p, phases, x, alpha, mass_flux, diameter, sigma, g, sin_angle, dp_liquid, dp_gas, martinelli, c, enthalpy],
+        (rm_fluidtwophase_martinelli_parameter, martinelli_parameter, [dp_liquid, dp_gas], [dp_liquid, dp_gas]),
+        (rm_fluidtwophase_chisholm_liquid_multiplier, chisholm_liquid_multiplier, [martinelli, c], [martinelli, c]),
+        (rm_fluidtwophase_chisholm_gas_multiplier, chisholm_gas_multiplier, [martinelli, c], [martinelli, c]),
+        (rm_fluidtwophase_lockhart_martinelli_gradient, lockhart_martinelli_gradient, [dp_liquid, dp_gas, c], [dp_liquid, dp_gas, c]),
+        (rm_fluidtwophase_equilibrium_quality, equilibrium_quality, [enthalpy, 100.0, 2000.0], [enthalpy, 100.0, 2000.0]),
+        (rm_fluidtwophase_two_phase_froude_number, two_phase_froude_number, [mass_flux, p.rho_liquid, diameter, g], [mass_flux, p.rho_liquid, diameter, g]),
+        (rm_fluidtwophase_two_phase_weber_number, two_phase_weber_number, [mass_flux, p.rho_liquid, diameter, sigma], [mass_flux, p.rho_liquid, diameter, sigma]),
+        (rm_fluidtwophase_friction_gradient, friction_gradient, [0.02, mass_flux, diameter, p.rho_liquid], [0.02, mass_flux, diameter, p.rho_liquid]),
+        (rm_fluidtwophase_muller_steinhagen_heck_gradient, muller_steinhagen_heck_gradient, [x, dp_liquid, dp_gas], [x, dp_liquid, dp_gas]),
+        (rm_fluidtwophase_superficial_gas_velocity, superficial_gas_velocity, [x, &raw const p, mass_flux], [x, phases, mass_flux]),
+        (rm_fluidtwophase_superficial_liquid_velocity, superficial_liquid_velocity, [x, &raw const p, mass_flux], [x, phases, mass_flux]),
+        (rm_fluidtwophase_slip_quality, slip_quality, [alpha, &raw const p, 1.5], [alpha, phases, 1.5]),
+        (rm_fluidtwophase_slip_ratio, slip_ratio, [x, alpha, &raw const p], [x, alpha, phases]),
+        (rm_fluidtwophase_friedel_multiplier, friedel_multiplier, [x, &raw const p, sigma, mass_flux, diameter, 0.02, 0.025, g], [x, phases, sigma, mass_flux, diameter, 0.02, 0.025, g]),
+        (rm_fluidtwophase_void_weighted_density, void_weighted_density, [alpha, &raw const p], [alpha, phases]),
+        (rm_fluidtwophase_momentum_density, momentum_density, [x, alpha, &raw const p], [x, alpha, phases]),
+        (rm_fluidtwophase_hydrostatic_gradient, hydrostatic_gradient, [alpha, &raw const p, g, sin_angle], [alpha, phases, g, sin_angle]),
+        (rm_fluidtwophase_gas_velocity, gas_velocity, [x, alpha, &raw const p, mass_flux], [x, alpha, phases, mass_flux]),
+        (rm_fluidtwophase_liquid_velocity, liquid_velocity, [x, alpha, &raw const p, mass_flux], [x, alpha, phases, mass_flux]),
+        (rm_fluidtwophase_drift_flux_void_fraction, drift_flux_void_fraction, [x, &raw const p, mass_flux, 1.2, 0.1], [x, phases, mass_flux, 1.2, 0.1]),
+        (rm_fluidtwophase_rouhani_axelsson_void_fraction, rouhani_axelsson_void_fraction, [x, &raw const p, sigma, mass_flux, g], [x, phases, sigma, mass_flux, g]),
+    );
+    #[rustfmt::skip]
+    remaining_precision!(remaining_bits_f32, remaining_errors_f32, f32, rm_fluidtwophase_martinelli_parameter_f32, rm_fluidtwophase_slip_ratio_f32, rm_fluidtwophase_hydrostatic_gradient_f32, rm_fluidtwophase_friedel_multiplier_f32, rm_fluidtwophase_drift_flux_void_fraction_f32, [p, phases, x, alpha, mass_flux, diameter, sigma, g, sin_angle, dp_liquid, dp_gas, martinelli, c, enthalpy],
+        (rm_fluidtwophase_martinelli_parameter_f32, martinelli_parameter, [dp_liquid, dp_gas], [dp_liquid, dp_gas]),
+        (rm_fluidtwophase_chisholm_liquid_multiplier_f32, chisholm_liquid_multiplier, [martinelli, c], [martinelli, c]),
+        (rm_fluidtwophase_chisholm_gas_multiplier_f32, chisholm_gas_multiplier, [martinelli, c], [martinelli, c]),
+        (rm_fluidtwophase_lockhart_martinelli_gradient_f32, lockhart_martinelli_gradient, [dp_liquid, dp_gas, c], [dp_liquid, dp_gas, c]),
+        (rm_fluidtwophase_equilibrium_quality_f32, equilibrium_quality, [enthalpy, 100.0, 2000.0], [enthalpy, 100.0, 2000.0]),
+        (rm_fluidtwophase_two_phase_froude_number_f32, two_phase_froude_number, [mass_flux, p.rho_liquid, diameter, g], [mass_flux, p.rho_liquid, diameter, g]),
+        (rm_fluidtwophase_two_phase_weber_number_f32, two_phase_weber_number, [mass_flux, p.rho_liquid, diameter, sigma], [mass_flux, p.rho_liquid, diameter, sigma]),
+        (rm_fluidtwophase_friction_gradient_f32, friction_gradient, [0.02, mass_flux, diameter, p.rho_liquid], [0.02, mass_flux, diameter, p.rho_liquid]),
+        (rm_fluidtwophase_muller_steinhagen_heck_gradient_f32, muller_steinhagen_heck_gradient, [x, dp_liquid, dp_gas], [x, dp_liquid, dp_gas]),
+        (rm_fluidtwophase_superficial_gas_velocity_f32, superficial_gas_velocity, [x, &raw const p, mass_flux], [x, phases, mass_flux]),
+        (rm_fluidtwophase_superficial_liquid_velocity_f32, superficial_liquid_velocity, [x, &raw const p, mass_flux], [x, phases, mass_flux]),
+        (rm_fluidtwophase_slip_quality_f32, slip_quality, [alpha, &raw const p, 1.5], [alpha, phases, 1.5]),
+        (rm_fluidtwophase_slip_ratio_f32, slip_ratio, [x, alpha, &raw const p], [x, alpha, phases]),
+        (rm_fluidtwophase_friedel_multiplier_f32, friedel_multiplier, [x, &raw const p, sigma, mass_flux, diameter, 0.02, 0.025, g], [x, phases, sigma, mass_flux, diameter, 0.02, 0.025, g]),
+        (rm_fluidtwophase_void_weighted_density_f32, void_weighted_density, [alpha, &raw const p], [alpha, phases]),
+        (rm_fluidtwophase_momentum_density_f32, momentum_density, [x, alpha, &raw const p], [x, alpha, phases]),
+        (rm_fluidtwophase_hydrostatic_gradient_f32, hydrostatic_gradient, [alpha, &raw const p, g, sin_angle], [alpha, phases, g, sin_angle]),
+        (rm_fluidtwophase_gas_velocity_f32, gas_velocity, [x, alpha, &raw const p, mass_flux], [x, alpha, phases, mass_flux]),
+        (rm_fluidtwophase_liquid_velocity_f32, liquid_velocity, [x, alpha, &raw const p, mass_flux], [x, alpha, phases, mass_flux]),
+        (rm_fluidtwophase_drift_flux_void_fraction_f32, drift_flux_void_fraction, [x, &raw const p, mass_flux, 1.2, 0.1], [x, phases, mass_flux, 1.2, 0.1]),
+        (rm_fluidtwophase_rouhani_axelsson_void_fraction_f32, rouhani_axelsson_void_fraction, [x, &raw const p, sigma, mass_flux, g], [x, phases, sigma, mass_flux, g]),
+    );
     macro_rules! precision {
         ($test:ident, $t:ty, $new:ident, $zivi:ident, $xtt:ident, $(($c:ident, $rust:ident, [$($extra:expr),*])),+ $(,)?) => {
             #[test]
