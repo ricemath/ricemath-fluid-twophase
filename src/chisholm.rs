@@ -288,7 +288,10 @@ fn b_coefficient<T: Float>(gamma: T, mass_flux: T) -> T {
 /// # See also
 /// [`chisholm_b_coefficient`], [`chisholm_b_gradient`].
 pub fn chisholm_b_multiplier<T: Float>(
-    x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T,
+    x: T,
+    dp_liquid_only: T,
+    dp_gas_only: T,
+    mass_flux: T,
 ) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("dp_liquid_only", dp_liquid_only)?;
@@ -299,9 +302,11 @@ pub fn chisholm_b_multiplier<T: Float>(
     }
     let gamma = dp_gas_only.sqrt() / dp_liquid_only.sqrt();
     let b = b_coefficient(gamma, mass_flux);
-    value(T::ONE + (gamma * gamma - T::ONE)
-        * (b * (x * (T::ONE - x)).powf(T::from_f64(0.875))
-            + x.powf(T::from_f64(1.75))))
+    value(
+        T::ONE
+            + (gamma * gamma - T::ONE)
+                * (b * (x * (T::ONE - x)).powf(T::from_f64(0.875)) + x.powf(T::from_f64(1.75))),
+    )
 }
 
 /// Chisholm's B-method frictional gradient, `phi_lo^2 dp_liquid_only`.
@@ -323,7 +328,10 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_coefficient`].
 pub fn chisholm_b_gradient<T: Float>(
-    x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T,
+    x: T,
+    dp_liquid_only: T,
+    dp_gas_only: T,
+    mass_flux: T,
 ) -> Result<T, Error> {
     value(chisholm_b_multiplier(x, dp_liquid_only, dp_gas_only, mass_flux)? * dp_liquid_only)
 }
