@@ -244,11 +244,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
     check_positive("gamma", gamma)?;
     check_positive("mass_flux", mass_flux)?;
-    value(b_coefficient(gamma, mass_flux))
-}
-
-fn b_coefficient<T: Float>(gamma: T, mass_flux: T) -> T {
-    if gamma <= T::from_f64(9.5) {
+    let coefficient = if gamma <= T::from_f64(9.5) {
         if mass_flux <= T::from_f64(500.0) {
             T::from_f64(4.8)
         } else if mass_flux < T::from_f64(1900.0) {
@@ -264,7 +260,8 @@ fn b_coefficient<T: Float>(gamma: T, mass_flux: T) -> T {
         }
     } else {
         T::from_f64(15000.0) / gamma / gamma / mass_flux.sqrt()
-    }
+    };
+    value(coefficient)
 }
 
 /// Chisholm's liquid-only multiplier with the B coefficient and n = 0.25.
@@ -301,7 +298,7 @@ pub fn chisholm_b_multiplier<T: Float>(
         return Ok(T::ONE);
     }
     let gamma = dp_gas_only.sqrt() / dp_liquid_only.sqrt();
-    let b = b_coefficient(gamma, mass_flux);
+    let b = chisholm_b_coefficient(value(gamma)?, mass_flux)?;
     value(
         T::ONE
             + (gamma * gamma - T::ONE)

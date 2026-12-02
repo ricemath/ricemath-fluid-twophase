@@ -30,24 +30,21 @@ BANDS = [(2, 100), (9.5, 500), (9.5, 501), (2, 1899), (2, 1900),
          (60, 5000), (2, 5000), (9.49, 600), (9.51, 600), (27.99, 600)]
 
 
-def coefficient(gamma: N, flux: N, cast: Cast, sqrt: Root) -> N:
-    """Piecewise B, with Gamma = 28 in the middle band (mpmath or numpy)."""
+def evaluate(name: str, a: list[N], cast: Cast, sqrt: Root) -> N:
+    """Evaluate the quoted form independently of the Rust crate (Gamma = 28 middle band)."""
+    gamma, flux = a if name == NAMES[0] else (sqrt(a[2]) / sqrt(a[1]), a[3])
     if gamma <= cast(9.5):
         if flux <= cast(500):
-            return cast("4.8")
-        return cast(2400) / flux if flux < cast(1900) else cast(55) / sqrt(flux)
-    if gamma <= cast(28):
-        return cast(520) / gamma / sqrt(flux) if flux <= cast(600) else cast(21) / gamma
-    return cast(15000) / gamma / gamma / sqrt(flux)
-
-
-def evaluate(name: str, a: list[N], cast: Cast, sqrt: Root) -> N:
-    """Evaluate the quoted form independently of the Rust crate."""
+            b = cast("4.8")
+        else:
+            b = cast(2400) / flux if flux < cast(1900) else cast(55) / sqrt(flux)
+    elif gamma <= cast(28):
+        b = cast(520) / gamma / sqrt(flux) if flux <= cast(600) else cast(21) / gamma
+    else:
+        b = cast(15000) / gamma / gamma / sqrt(flux)
     if name == NAMES[0]:
-        return coefficient(a[0], a[1], cast, sqrt)
-    x, liquid, gas, flux = a
-    gamma = sqrt(gas) / sqrt(liquid)
-    b = coefficient(gamma, flux, cast, sqrt)
+        return b
+    x, liquid, _gas, _flux = a
     result = cast(1) + (gamma * gamma - cast(1)) * (
         b * (x * (cast(1) - x)) ** cast(0.875) + x ** cast(1.75))
     return result * liquid if name == NAMES[2] else result
