@@ -9,3 +9,4 @@ Both files pass: 3578 rows each; f64 644 errors, f32 658 errors, 396 phase-posit
 Workspace clippy now passes with no lint exemptions; the test module is explicitly cfg(test). Next: run the requested Smith mutation and restore the export in a finally block.
 Smith-to-Zivi mutation detected: replay_values_f64 failed and named smith_void_fraction; export restored byte-for-byte; mutation command took 10.927 seconds.
 Mutation check caught 52 differing Smith rows and printed at most 20 row diagnostics; full gate is running after restoration, with no source changes remaining.
+Restored replay passes in 0.10 seconds (f64 0.071927 s; f32 0.096647 s). Gate passed fixtures, specs, rustdoc sections, formatting, clippy, lint self-tests and C lint; workspace tests are compiling.
