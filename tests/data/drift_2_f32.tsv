@@ -1,10 +1,10 @@
 # generator: tools/oracle/gen_drift_2.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, fluids 1.3.1; date 2026-12-01
 # type: f32; eps = 1.1920928955078125e-07; mpmath at 70 digits
 # Column args: the arguments in the order of the signature, separated by one space; the four phase numbers are rho_liquid rho_gas mu_liquid mu_gas.
-# Route O: |y - o| <= k * eps * scale (scale = |o|; a row with scale 0 must give exactly o).
+# Route O: |y - o| <= k * eps * scale (scale = |o|; scale 0 must give exactly o).
 # Route X: |y - x| <= k * eps * scale + |x - o| where x is given (fluids, float64).
 # Route X agrees with route O to 3.04e-16 relative (limit 1.0e-9).
-# Column error: InvalidInput:<argument>; o, scale and k are - there. Column mono is - .
+# Column error: InvalidInput:<argument>; o, scale and k are - there. Column mono is -.
 # Largest mirror error in units of eps * scale: dix_void_fraction 1.33, gregory_scott_void_fraction 0.829, nicklin_wilkes_davidson_void_fraction 1.2, rouhani_axelsson_2_void_fraction 1.07
 function	args	error	o	o_dec	scale	k	x	mono
 gregory_scott_void_fraction	0.0 958.3499755859375 0.5975000262260437 0.00028199999360367656 1.2270000297576189e-05	-	0.0	0.0	0.0	16	0.0	-
