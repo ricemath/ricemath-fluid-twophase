@@ -2,12 +2,9 @@
 // The pure Go package fluidtwophase is the default; this optional package needs
 // cgo, a C compiler, the capi header, and target/release/libricemath_fluid_twophase_capi.a.
 // Build the library first with cargo build --release -p ricemath-fluid-twophase-capi.
-// Functions use float64, or float32 with the F32 suffix, and reuse
-// fluidtwophase.Phases, InvalidInputError, and NoValueError. Results have Rust's bits.
-// Only functions declared by the C header are covered (31 flow functions and
-// the phase constructor, each in both precisions). The following remain pure Go only:
-// AccelerationPressureChange, HomogeneousAccelerationPressureChange,
-// ChisholmBCoefficient, ChisholmBGradient, ChisholmBMultiplier, DriftFluxQuality,
+// Functions use float64, or float32 with the F32 suffix, and reuse fluidtwophase.Phases, InvalidInputError, and NoValueError. Results have Rust's bits.
+// Coverage: 31 flow functions and the phase constructor in both precisions. These remain pure Go only:
+// AccelerationPressureChange, HomogeneousAccelerationPressureChange, ChisholmBCoefficient, ChisholmBGradient, ChisholmBMultiplier, DriftFluxQuality,
 // TotalSuperficialVelocity, GronnerudGradient, GronnerudMultiplier, DixVoidFraction,
 // GregoryScottVoidFraction, NicklinWilkesDavidsonVoidFraction, RouhaniAxelsson2VoidFraction,
 // BaroczyVoidFraction, FauskeVoidFraction, and HuqLothVoidFraction.
