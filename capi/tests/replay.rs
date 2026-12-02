@@ -4,6 +4,7 @@ use core::ptr;
 use ricemath_fluid_twophase::{Error, Float, Phases};
 use ricemath_fluid_twophase_capi::{self as capi, RmFluidtwophaseErrorDetail as Detail};
 use std::collections::BTreeSet;
+use std::io::Write;
 use std::time::Instant;
 
 fn detail(fill: u8) -> Detail {
@@ -27,7 +28,11 @@ struct Check {
     phase_error: bool,
 }
 
-fn check<T: Float>(
+trait ReplayValue: Float {
+    fn same_bits(self, other: Self) -> bool;
+}
+
+fn check<T: ReplayValue>(
     expected: Result<T, Error>,
     inputs: &[&str],
     fixture_error: &str,
@@ -53,8 +58,7 @@ fn check<T: Float>(
     if code != expected_code {
         result.differences.push("core error code");
     }
-    // Widening f32 to f64 is exact and preserves its sign, including signed zero.
-    if out.to_f64().to_bits() != expected_out.to_f64().to_bits() {
+    if !out.same_bits(expected_out) {
         result.differences.push("output bits or error marker");
     }
     if actual_detail != expected_detail {
@@ -67,8 +71,12 @@ fn check<T: Float>(
             "rho_liquid" | "rho_gas" | "mu_liquid" | "mu_gas" => "phases",
             other => other,
         };
-        let position = inputs.iter().position(|name| *name == argument).unwrap();
-        let expected = 1 + 256 * i32::try_from(position + 1).unwrap();
+        let position = inputs
+            .iter()
+            .position(|name| *name == argument)
+            .unwrap_or_else(|| panic!("missing fixture argument or column"));
+        let expected = 1 + 256
+            * i32::try_from(position + 1).unwrap_or_else(|e| panic!("argument position: {e}"));
         result.phase_error = argument == "phases" && code == expected;
         (expected, field)
     } else {
@@ -87,7 +95,7 @@ fn check<T: Float>(
     if result.error {
         out = marker;
         let null_code = call(&mut out, ptr::null_mut());
-        if null_code != expected_code || out.to_f64().to_bits() != marker.to_f64().to_bits() {
+        if null_code != expected_code || !out.same_bits(marker) {
             result.differences.push("null detail code or marker");
         }
     }
@@ -101,22 +109,25 @@ macro_rules! functions {
         const FUNCTIONS: &[&str] = &[$(stringify!($wide)),+];
     };
     (@emit $dispatch:ident, $t:ty; $($core:path, $export:ident, [$($before:ident),*], [$($phase:ident)?], [$($after:ident),*];)+) => {
+        impl ReplayValue for $t {
+            fn same_bits(self, other: Self) -> bool { self.to_bits() == other.to_bits() }
+        }
         fn $dispatch(function: &str, args: &[$t], error: &str) -> Check {
             $(if function == stringify!($export).trim_start_matches("rm_fluidtwophase_").trim_end_matches("_f32") {
                 let mut values = args.iter().copied();
-                $(let $before = values.next().unwrap();)*
+                $(let $before = values.next().unwrap_or_else(|| panic!("missing fixture argument or column"));)*
                 $(let $phase = capi::RmFluidtwophasePhases {
-                    rho_liquid: values.next().unwrap(),
-                    rho_gas: values.next().unwrap(),
-                    mu_liquid: values.next().unwrap(),
-                    mu_gas: values.next().unwrap(),
+                    rho_liquid: values.next().unwrap_or_else(|| panic!("missing fixture argument or column")),
+                    rho_gas: values.next().unwrap_or_else(|| panic!("missing fixture argument or column")),
+                    mu_liquid: values.next().unwrap_or_else(|| panic!("missing fixture argument or column")),
+                    mu_gas: values.next().unwrap_or_else(|| panic!("missing fixture argument or column")),
                 };)?
-                $(let $after = values.next().unwrap();)*
+                $(let $after = values.next().unwrap_or_else(|| panic!("missing fixture argument or column"));)*
                 assert!(values.next().is_none(), "extra arguments for {function}");
-                let core = (|| -> Result<$t, Error> {
+                let compute = || -> Result<$t, Error> {
                     $core($($before,)* $(Phases::new($phase.rho_liquid, $phase.rho_gas, $phase.mu_liquid, $phase.mu_gas)?,)? $($after),*)
-                })();
-                return check(core, &[$(stringify!($before),)* $(stringify!($phase),)? $(stringify!($after)),*], error, |out, detail| {
+                };
+                return check(compute(), &[$(stringify!($before),)* $(stringify!($phase),)? $(stringify!($after)),*], error, |out, detail| {
                     // SAFETY: references are aligned, live and disjoint; detail is live or null.
                     unsafe { capi::$export($($before,)* $(&$phase,)? $($after,)* out, detail) }
                 });
@@ -157,10 +168,10 @@ functions! {
     ricemath_fluid_twophase::gas_velocity, rm_fluidtwophase_gas_velocity, rm_fluidtwophase_gas_velocity_f32, [x, alpha], [phases], [mass_flux];
     ricemath_fluid_twophase::liquid_velocity, rm_fluidtwophase_liquid_velocity, rm_fluidtwophase_liquid_velocity_f32, [x, alpha], [phases], [mass_flux];
     ricemath_fluid_twophase::drift_flux_void_fraction, rm_fluidtwophase_drift_flux_void_fraction, rm_fluidtwophase_drift_flux_void_fraction_f32, [x], [phases], [mass_flux, c0, drift_velocity];
-    ricemath_fluid_twophase::rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction_f32, [x], [phases], [mass_flux, sigma, g];
+    ricemath_fluid_twophase::rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction_f32, [x], [phases], [sigma, mass_flux, g];
 }
 
-fn replay<T: Float>(
+fn replay<T: ReplayValue>(
     file: &str,
     text: &str,
     dispatch: fn(&str, &[T], &str) -> Check,
@@ -168,8 +179,17 @@ fn replay<T: Float>(
 ) {
     let start = Instant::now();
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    let column = |name| columns.iter().position(|column| *column == name).unwrap();
+    let columns: Vec<_> = lines
+        .next()
+        .unwrap_or_else(|| panic!("missing fixture argument or column"))
+        .split('\t')
+        .collect();
+    let column = |name| {
+        columns
+            .iter()
+            .position(|column| *column == name)
+            .unwrap_or_else(|| panic!("missing fixture argument or column"))
+    };
     let (function_column, args_column, error_column) =
         (column("function"), column("args"), column("error"));
     let mut failures = Vec::new();
@@ -179,13 +199,24 @@ fn replay<T: Float>(
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), columns.len(), "{file}: malformed row");
         let (function, args, error) = (
-            fields[function_column],
-            fields[args_column],
-            fields[error_column],
+            *fields
+                .get(function_column)
+                .unwrap_or_else(|| panic!("missing function")),
+            *fields
+                .get(args_column)
+                .unwrap_or_else(|| panic!("missing args")),
+            *fields
+                .get(error_column)
+                .unwrap_or_else(|| panic!("missing error")),
         );
         let values: Vec<T> = args
             .split(' ')
-            .map(|v| T::from_f64(v.parse::<f64>().unwrap()))
+            .map(|v| {
+                T::from_f64(
+                    v.parse::<f64>()
+                        .unwrap_or_else(|e| panic!("bad fixture number: {e}")),
+                )
+            })
             .collect();
         let checked = dispatch(function, &values, error);
         rows += 1;
@@ -199,11 +230,11 @@ fn replay<T: Float>(
             ));
         }
     }
-    println!(
+    writeln!(std::io::stdout(),
         "{file}: {rows} rows, {errors} errors, {phase_errors} phase errors, {} functions, {:.6} seconds",
         functions.len(),
         start.elapsed().as_secs_f64()
-    );
+    ).unwrap_or_else(|e| panic!("writing replay counts: {e}"));
     assert!(
         failures.is_empty(),
         "{} differing rows:\n{}",
