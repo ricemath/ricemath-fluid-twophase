@@ -34,7 +34,9 @@ static void S(void) { \
     for (end = 0; end < 2; ++end) { \
         const T x = (T)end; \
         SIMPLE_END(F, T, homogeneous_void_fraction); SIMPLE_END(F, T, zivi_void_fraction); SIMPLE_END(F, T, chisholm_void_fraction); SIMPLE_END(F, T, smith_void_fraction); \
-        SIMPLE_END(F, T, armand_void_fraction); SIMPLE_END(F, T, lockhart_martinelli_void_fraction); ENDPOINT(F, T, slip_void_fraction, (T)1.5); \
+        /* Armand is 0.833 times homogeneous (src/void_slip.rs) */ \
+        CALL(F, T, armand_void_fraction, x, &p); check(out == (end == 0 ? (T)0 : (T)0.833), "armand_void_fraction endpoint"); \
+        SIMPLE_END(F, T, lockhart_martinelli_void_fraction); ENDPOINT(F, T, slip_void_fraction, (T)1.5); \
         ENDPOINT(F, T, drift_flux_void_fraction, (T)300, (T)1, (T)0); \
         ENDPOINT(F, T, rouhani_axelsson_void_fraction, (T)0.0589, (T)300, (T)9.80665); \
     } \
