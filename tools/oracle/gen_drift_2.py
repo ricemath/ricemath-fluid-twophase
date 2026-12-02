@@ -90,9 +90,10 @@ def mirror(name: str, dt: type, a: list[float]) -> np.floating:
     if name == "dix_void_fraction":
         sigma, gm, g = v[5:8]
         ratio = rg / rl
-        beta = x / (x + w * ratio)
+        den = x + w * ratio
+        beta = x / den
         b = np.power(ratio, dt(0.1))
-        c0 = beta + np.power(beta, one - b) * np.power(one - beta, b)
+        c0 = beta + np.power(beta, one - b) * np.power(w * ratio / den, b)
         vgj = dt(2.9) * np.sqrt(np.sqrt(g * sigma * ((rl - rg) / rl) / rl))
         return fraction(x, c0, vgj, rl, rg, gm, one)
     sigma, gm, d, g = v[5:9]
