@@ -41,19 +41,19 @@ def generate(dt: type, date: str) -> str:
         (f"# generator: tools/oracle/gen_gronnerud.py 1.0; date {date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
         f"numpy {np.__version__}; fluids {fluids.__version__}"),
-        f"# type: {dt.__name__}; mpmath at 70 digits; scale = |o|; k >= 4 mirror errors.",
+        f"# type: {dt.__name__}; mpmath at {mp.mp.dps} digits; scale = |o|; k >= 4 mirror errors.",
         "# args: x rho_liquid rho_gas mu_liquid mu_gas [dp_liquid_only] mass_flux diameter g",
         "# O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o| (fluids float64).",
         "function\targs\terror\to\to_dec\tscale\tk\tx\tmono",
     ]
     for name in NAMES:
         rows, worst = [], 0.0
-        for i, x in enumerate([0.0, 1e-6, 0.01, 0.1, 0.3, 0.5, 0.9, 0.99, 1.0]):
-            for phase_set in [(958.35, 0.5975, 2.82e-4, 1.227e-5),
-                                   (1260.0, 20.2, 2.4e-4, 1.1e-5)]:
+        for i, x in enumerate((0.0, 1e-6, 0.01, 0.1, 0.3, 0.5, 0.9, 0.99, 1.0)):
+            for phase_set in ((958.35, 0.5975, 2.82e-4, 1.227e-5),
+                                   (1260.0, 20.2, 2.4e-4, 1.1e-5)):
                 dp = 123.0 if name == NAMES[1] else 1.0
-                a = [float(dt(z)) for z in [x, *phase_set, [50, 300, 2000][i % 3],
-                                          0.05, 9.80665, dp]]
+                a = [float(dt(z)) for z in (x, *phase_set, (50, 300, 2000)[i % 3],
+                                          0.05, 9.80665, dp)]
                 o, m = oracle(a), mirror(a, dt)
                 xq, rl, rg, ml, mg, gm, d, g, dp = a
                 # fluids fixes gravity: rescale G to preserve Fr for rounded f32 g.
@@ -81,7 +81,7 @@ def generate(dt: type, date: str) -> str:
         if name == NAMES[1]:
             checks.append((5, "dp_liquid_only", -1.0))
         for index, arg, bad in checks:
-            invalid = list(args)
+            invalid = args.copy()
             invalid[index] = bad
             lines.append("\t".join([name, " ".join(map(repr, invalid)),
                                     f"InvalidInput:{arg}", *["-"] * 6]))
@@ -93,7 +93,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
         (OUT / f"gronnerud{suffix}.tsv").write_text(generate(dt, args.date), encoding="utf-8")
 
 
