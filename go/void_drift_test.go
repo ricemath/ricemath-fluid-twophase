@@ -62,7 +62,7 @@ func replayDrift[T Float](t *testing.T, file string) {
   })
   checkTest(t,r.rows == count[0] && r.errorRows == count[1],"%s: %+v",name,r)
  }
- replayVoidData(t,file,calls,map[string][2]int{"gregory_scott_void_fraction":{0,0},"nicklin_wilkes_davidson_void_fraction":{0,0},"dix_void_fraction":{0,0},"rouhani_axelsson_2_void_fraction":{0,0}})
+ replayVoidData(t,file,calls,map[string][2]int{"gregory_scott_void_fraction":{47,21},"nicklin_wilkes_davidson_void_fraction":{59,33},"dix_void_fraction":{59,33},"rouhani_axelsson_2_void_fraction":{63,37}})
 }
 
 func TestDriftFluxVoidFractionDixVoidFractionGregoryScottVoidFractionReplay(t *testing.T) {
