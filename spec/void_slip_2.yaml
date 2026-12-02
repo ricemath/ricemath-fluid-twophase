@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: void_slip_2
+module: void_slip
+status: implemented
+row: TWOPH-SLIP-VOID-FAUSKE-HUQ-LOTH-BAROCZY
+functions: [fauske_void_fraction, huq_loth_void_fraction, baroczy_void_fraction]
+signatures: |
+  pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+summary: "the void fraction by Fauske's slip ratio, by the form of Huq and Loth and by the form of Baroczy"
+fixture: ../data/void_slip_2.tsv fauske_void_fraction
+formula: "slip form with S = sqrt(rho_l / rho_g) (Fauske); alpha = 1 - 2 (1 - x)^2 / (1 - 2 x + sqrt(1 + 4 x (1 - x) (rho_l / rho_g - 1))) (Huq-Loth); alpha = 1 / (1 + ((1 - x) / x)^0.74 (rho_g / rho_l)^0.65 (mu_l / mu_g)^0.13) (Baroczy)"
+range_note: "x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked"
+citations:
+  - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly cited)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits, the quoted forms, void_slip_2.tsv and its _f32 twin; the error rows"
+    test: tests/void_slip_2.rs
+  - route: X
+    what: "fluids Fauske, Huq_Loth, Baroczy where within 1e-6 scale of the oracle"
+    test: tests/void_slip_2.rs
+  - route: P
+    what: "alpha is 0 at x = 0 and 1 at x = 1, in [0, 1], rises with x; Fauske equals the slip void fraction bit for bit"
+    test: tests/void_slip_2.rs
+types: [f32, f64]
+tests:
