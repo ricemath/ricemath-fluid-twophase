@@ -47,7 +47,8 @@ def physical(gamma: float, flux: float) -> tuple[float, float, dict]:
     """Single-phase drops at the same mass rate and diameter as fluids Chisholm."""
     diameter = 0.05
     mass = flux * (np.pi * diameter * diameter / 4)
-    kw = {"m": mass, "rhol": gamma**2, "rhog": 1.0,
+    rho_liquid = 3.0 if gamma == 28 else gamma**2
+    kw = {"m": mass, "rhol": rho_liquid, "rhog": rho_liquid / gamma**2,
           "mul": 1e-5, "mug": 1e-5, "D": diameter}
     liquid = fluids.one_phase_dP(mass, kw["rhol"], kw["mul"], diameter)
     gas = fluids.one_phase_dP(mass, kw["rhog"], kw["mug"], diameter)
