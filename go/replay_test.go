@@ -32,7 +32,7 @@ func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // finish reports every failed check together, with a stable leading phrase.
-func finish(t interface{ Errorf(string, ...any) }, file string, failures []string) {
+func finish(t interface{ Errorf(string, ...any) }, file string, failures replayErrors) {
 	if len(failures) != 0 {
 		t.Errorf("failed rows: %s: %d checks\n%s", file, len(failures), strings.Join(failures, "\n"))
 	}
@@ -70,14 +70,10 @@ type (
 	replayPrevious struct{ y, bound float64 }
 	replayState    struct {
 		report   replayReport
-		failures []string
+		failures replayErrors
 		last     map[string]replayPrevious
 	}
 )
-
-func (s *replayState) check(ok bool, format string, a ...any) {
-	s.check(ok, format, a...)
-}
 
 // valueRow preserves the Rust route O and X bounds without widening.
 // A zero scale requires exact equality. NaN never satisfies a bound.
@@ -91,10 +87,10 @@ func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at st
 			s.report.worst = ratio
 		}
 	}
-	s.check(within(math.Abs(y-o), bound), "%s: route O: got %e, oracle %e, error %e, bound %e", at, y, o, math.Abs(y-o), bound)
+	checkTest(&s.failures, within(math.Abs(y-o), bound), "%s: route O: got %e, oracle %e, error %e, bound %e", at, y, o, math.Abs(y-o), bound)
 	if x, ok := opt(row[table.Col("x")]); ok {
 		s.report.xRows++
-		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X: got %e, route X %e", at, y, x)
+		checkTest(&s.failures, within(math.Abs(y-x), bound+math.Abs(x-o)), "%s: route X: got %e, route X %e", at, y, x)
 	}
 	s.monotonic(table, row, at, y, bound)
 }
@@ -113,7 +109,7 @@ func (s *replayState) monotonic(table *fixture.Table, row []string, at string, y
 		if mono == "up" {
 			step = previous.y - y
 		}
-		s.check(within(step, 2*math.Max(bound, previous.bound)), "%s: route P: not %s: %e then %e", at, mono, previous.y, y)
+		checkTest(&s.failures, within(step, 2*math.Max(bound, previous.bound)), "%s: route P: not %s: %e then %e", at, mono, previous.y, y)
 	}
 	s.last[key] = replayPrevious{y, bound}
 }
@@ -143,14 +139,14 @@ func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error
 		switch {
 		case want != "-":
 			s.report.errorRows++
-			s.check(isError(want, err), "%s: expected %s, got %g, %v", at, want, y, err)
+			checkTest(&s.failures, isError(want, err), "%s: expected %s, got %g, %v", at, want, y, err)
 		case err != nil:
 			s.failures = append(s.failures, fmt.Sprintf("%s: expected a value, got error %v", at, err))
 		default:
 			valueRow[T](&s, table, row, at, float64(y))
 		}
 	}
-	s.check(s.report.rows > 0, "%s: no rows of %s", file, function)
+	checkTest(&s.failures, s.report.rows > 0, "%s: no rows of %s", file, function)
 	return s.report, s.failures
 }
 
@@ -165,20 +161,16 @@ func replay[T Float](t *testing.T, function string, f func([]T) (T, error)) repl
 	return report
 }
 
-func qualityCall[T Float](f func(T, Phases[T]) (T, error)) func([]T) (T, error) {
-	return func(a []T) (T, error) {
+// replayQuality adapts a quality followed by phase properties.
+func replayQuality[T Float](t *testing.T, name string, f func(T, Phases[T]) (T, error)) replayReport {
+	t.Helper()
+	return replay(t, name, func(a []T) (T, error) {
 		p, err := phases(a, 1)
 		if err != nil {
 			return 0, err
 		}
 		return f(a[0], p)
-	}
-}
-
-// replayQuality adapts a quality followed by phase properties.
-func replayQuality[T Float](t *testing.T, name string, f func(T, Phases[T]) (T, error)) replayReport {
-	t.Helper()
-	return replay(t, name, qualityCall(f))
+	})
 }
 
 // replaySlip adapts a quality, phase properties, and one trailing scalar.
@@ -200,12 +192,10 @@ func closeValue[T Float](a, b T, k float64) bool {
 }
 
 // replayErrors captures the single aggregate report for rejection tests.
-type replayErrors struct {
-	messages []string
-}
+type replayErrors []string
 
 func (r *replayErrors) Errorf(format string, a ...any) {
-	r.messages = append(r.messages, fmt.Sprintf(format, a...))
+	*r = append(*r, fmt.Sprintf(format, a...))
 }
 
 // Given perturbed values or wrong named errors, replay rejects them and emits
@@ -223,7 +213,7 @@ func TestReplayGuard(t *testing.T) {
 		checkTest(t, report.rows == 205 && len(failures) > 0, "perturbation %g accepted: %+v", factor, report)
 		captured := &replayErrors{}
 		finish(captured, "values.tsv", failures)
-		checkTest(t, len(captured.messages) == 1 && strings.HasPrefix(captured.messages[0], "failed rows"), "aggregate message: %v", captured.messages)
+		checkTest(t, len(*captured) == 1 && strings.HasPrefix((*captured)[0], "failed rows"), "aggregate message: %v", *captured)
 	}
 	_, missing := collectReplay(t, "missing_function", func([]float64) (float64, error) { return 0, nil })
 	checkTest(t, len(missing) == 1 && strings.Contains(missing[0], "no rows"), "missing rows: %v", missing)
@@ -247,12 +237,11 @@ func TestReplayHelperBounds(t *testing.T) {
 	}
 	captured := &replayErrors{}
 	finish(captured, "none", nil)
-	checkTest(t, len(captured.messages) == 0, "empty failures reported")
+	checkTest(t, len(*captured) == 0, "empty failures reported")
 }
 
 // checkTest keeps property and replay guard assertions consistent.
-func checkTest(t *testing.T, ok bool, format string, a ...any) {
-	t.Helper()
+func checkTest(t interface{ Errorf(string, ...any) }, ok bool, format string, a ...any) {
 	if !ok {
 		t.Errorf(format, a...)
 	}
