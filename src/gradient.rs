@@ -112,3 +112,78 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
     let b = dp_gas_only;
     value((a + T::TWO * (b - a) * x) * Float::cbrt(T::ONE - x) + b * (x * x * x))
 }
+
+/// Gronnerud's two-phase friction multiplier, `phi_gd`.
+/// # Usage
+/// Quality `x` is in `[0, 1]`; `mass_flux`, `diameter` and `g` are finite and
+/// positive. Supply checked phase properties and one consistent unit set (SI:
+/// kg/(m² s), m, m/s²). No published correlation validity range is checked.
+/// No source text was read; see `spec/gronnerud.yaml`.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument, checked as `x`,
+/// `mass_flux`, `diameter`, then `g`. [`Error::NoValue`] means a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_fluid_twophase::{Phases, gradient::gronnerud_multiplier};
+/// let p = Phases::new(1000.0, 1.0, 0.001, 0.00001)?;
+/// assert_eq!(gronnerud_multiplier(0.0, p, 300.0, 0.05, 9.81)?, 1.0);
+/// # Ok::<(), ricemath_fluid_twophase::Error>(())
+/// ```
+/// # See also
+/// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
+pub fn gronnerud_multiplier<T: Float>(
+    x: T,
+    phases: crate::Phases<T>,
+    mass_flux: T,
+    diameter: T,
+    g: T,
+) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    check_positive("mass_flux", mass_flux)?;
+    check_positive("diameter", diameter)?;
+    check_positive("g", g)?;
+    let velocity = mass_flux / phases.rho_liquid();
+    let froude = velocity * velocity / (g * diameter);
+    let factor = if froude >= T::ONE {
+        T::ONE
+    } else {
+        let logarithm = T::from_f64(libm::log((T::ONE / froude).to_f64()));
+        froude.powf(T::from_f64(0.3)) + T::from_f64(0.0055) * logarithm * logarithm
+    };
+    let dp_fr = factor
+        * (x + T::from_f64(4.0)
+            * (x.powf(T::from_f64(1.8)) - x.powf(T::from_f64(10.0)) * factor.sqrt()));
+    let ratio = (phases.rho_liquid() / phases.rho_gas())
+        / (phases.mu_liquid() / phases.mu_gas()).powf(T::from_f64(0.25));
+    value(T::ONE + dp_fr * (ratio - T::ONE))
+}
+
+/// Gronnerud's frictional gradient from the whole-flow liquid-only gradient.
+/// # Usage
+/// Supply finite `dp_liquid_only >= 0` and the inputs of [`gronnerud_multiplier`]
+/// in a consistent unit set. The result has the units of `dp_liquid_only`.
+/// No published correlation validity range is checked.
+/// # Errors
+/// [`Error::InvalidInput`] checks `x`, `dp_liquid_only`, `mass_flux`, `diameter`,
+/// then `g`. [`Error::NoValue`] means the multiplier or product is not finite.
+/// # Examples
+/// ```
+/// use ricemath_fluid_twophase::{Phases, gradient::gronnerud_gradient};
+/// let p = Phases::new(1000.0, 1.0, 0.001, 0.00001)?;
+/// assert_eq!(gronnerud_gradient(0.0, p, 100.0, 300.0, 0.05, 9.81)?, 100.0);
+/// # Ok::<(), ricemath_fluid_twophase::Error>(())
+/// ```
+/// # See also
+/// [`friction_gradient`] can supply the liquid-only gradient.
+pub fn gronnerud_gradient<T: Float>(
+    x: T,
+    phases: crate::Phases<T>,
+    dp_liquid_only: T,
+    mass_flux: T,
+    diameter: T,
+    g: T,
+) -> Result<T, Error> {
+    check_fraction("x", x, false)?;
+    check_non_negative("dp_liquid_only", dp_liquid_only)?;
+    value(gronnerud_multiplier(x, phases, mass_flux, diameter, g)? * dp_liquid_only)
+}
