@@ -12,16 +12,13 @@ static void check(int passed, const char *name) {
     if (!passed) { (void)printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(condition) check((condition), #condition)
-#define CALL(F, T, name, ...) do { \
-    out = (T)-99; \
-    CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0); \
-    CHECK(isfinite(out)); \
-} while (0)
-#define ENDPOINT(F, T, name, ...) do { \
-    CALL(F, T, name, x, &p, __VA_ARGS__); \
-    check(out == x, #name " endpoint"); \
-} while (0)
-#define SIMPLE_END(F, T, name) do { CALL(F, T, name, x, &p); check(out == x, #name " endpoint"); } while (0)
+#define CALL(F, T, name, ...) (out = (T)-99, \
+    CHECK(F(name)(__VA_ARGS__, &out, NULL) == 0), CHECK(isfinite(out)))
+#define ENDPOINT(F, T, name, ...) (CALL(F, T, name, x, &p, __VA_ARGS__), \
+    check(out == x, #name " endpoint"))
+#define SIMPLE_END(F, T, name) (CALL(F, T, name, x, &p), check(out == x, #name " endpoint"))
+#define SAME(a, b) ((a).rho_liquid == (b).rho_liquid && (a).rho_gas == (b).rho_gas && \
+    (a).mu_liquid == (b).mu_liquid && (a).mu_gas == (b).mu_gas)
 #define PRECISION(T, S, F, L) \
 static void S(void) { \
     const L p = { (T)958.35, (T)0.5975, (T)2.82e-4, (T)1.227e-5 }; \
@@ -35,9 +32,9 @@ static void S(void) { \
     CHECK(offsetof(L, mu_liquid) == 2 * sizeof(T)); \
     CHECK(offsetof(L, mu_gas) == 3 * sizeof(T)); \
     CHECK(F(phases_new)(p.rho_liquid, p.rho_gas, p.mu_liquid, p.mu_gas, &made, NULL) == 0); \
-    CHECK(memcmp(&made, &p, sizeof(p)) == 0); \
+    CHECK(SAME(made, p)); \
     CHECK(F(phases_new)((T)1, (T)2, (T)1e-3, (T)1e-5, &made, NULL) == 513); \
-    CHECK(memcmp(&made, &p, sizeof(p)) == 0); \
+    CHECK(SAME(made, p)); \
     for (end = 0; end < 2; ++end) { \
         const T x = (T)end; \
         SIMPLE_END(F, T, homogeneous_void_fraction); SIMPLE_END(F, T, zivi_void_fraction); \
