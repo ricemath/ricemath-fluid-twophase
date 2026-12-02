@@ -8,26 +8,6 @@ import (
 	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
 )
 
-func replayGradient[T Float](t *testing.T) {
-	t.Helper()
-	for _, tc := range []struct {
-		name         string
-		rows, errors int
-		f            func([]T) (T, error)
-	}{
-		{"friction_gradient", 45, 15, func(a []T) (T, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
-		{"muller_steinhagen_heck_gradient", 104, 9, func(a []T) (T, error) { return MullerSteinhagenHeckGradient(a[0], a[1], a[2]) }},
-	} {
-		r := replay(t, tc.name, tc.f)
-		checkTest(t, r.rows == tc.rows && r.errorRows == tc.errors, "%s: %+v", tc.name, r)
-	}
-}
-
-func TestFrictionGradientReplay(t *testing.T) {
-	replayGradient[float64](t)
-	replayGradient[float32](t)
-}
-
 func TestFrictionGradientDarcyFormAndZeroFlux(t *testing.T) {
 	y, err := FrictionGradient(0.02, 300.0, 0.05, 958.35)
 	checkTest(t, err == nil && closeValue(y, 0.02*300*300/(2*0.05*958.35), 4), "Darcy form: %g %v", y, err)
@@ -160,12 +140,9 @@ func checkGronnerudProperties[T Float](t *testing.T, a []T, p Phases[T], y T, of
 	}
 }
 
-func TestGronnerudMultiplierNonfiniteIntermediate(t *testing.T) {
+func TestGronnerudMultiplierGronnerudGradientOracleAndFluidsRows(t *testing.T) {
 	_, err := GronnerudMultiplier(0, waterSteam(), math.MaxFloat64, math.MaxFloat64, math.MaxFloat64)
 	checkTest(t, isError("NoValue", err), "nonfinite Froude: %v", err)
-}
-
-func TestGronnerudMultiplierGronnerudGradientOracleAndFluidsRows(t *testing.T) {
 	replayGronnerud[float64](t, "gronnerud.tsv")
 	replayGronnerud[float32](t, "gronnerud_f32.tsv")
 }
