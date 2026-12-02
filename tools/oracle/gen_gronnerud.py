@@ -3,12 +3,15 @@
 Run from the root: <oracle-python> -I tools/oracle/gen_gronnerud.py --date YYYY-MM-DD.
 """
 import argparse
+import importlib
 import pathlib
 import platform
 
-import fluids
-import mpmath as mp
 import numpy as np
+
+# These oracle-only packages are provided by the dedicated oracle interpreter.
+fluids = importlib.import_module("fluids")
+mp = importlib.import_module("mpmath")
 
 mp.mp.dps = 70
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
