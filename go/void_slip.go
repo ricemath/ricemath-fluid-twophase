@@ -2,7 +2,7 @@ package fluidtwophase
 
 // ZiviVoidFraction returns the dimensionless slip fraction with S=cbrt(rhoLiquid/rhoGas).
 // Densities use kg/m^3. InvalidInputError checks finite x in [0,1], then positive
-// finite computed slip, including overflow of the density ratio.
+// computed slip, including overflow of the density ratio.
 func ZiviVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
@@ -60,8 +60,7 @@ func LockhartMartinelliVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 }
 
 // FauskeVoidFraction returns the dimensionless slip fraction with S=sqrt(rhoLiquid/rhoGas).
-// Densities use kg/m^3. InvalidInputError checks finite x in [0,1], then positive
-// finite computed slip.
+// Densities use kg/m^3. InvalidInputError checks finite x in [0,1], then positive finite computed slip.
 func FauskeVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
@@ -71,8 +70,7 @@ func FauskeVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 
 // HuqLothVoidFraction returns dimensionless (2*r-1+s)*x*lift/(2*r*(s+1)), with
 // r=rhoLiquid/rhoGas, s=sqrt(1+4*x*(1-x)*(r-1)), lift=4*(1-x)*(r-1)/(s+1)+2.
-// Densities use kg/m^3. InvalidInputError checks finite x in [0,1]; NoValueError
-// reports a nonfinite result.
+// Densities use kg/m^3. InvalidInputError checks finite x in [0,1]; NoValueError reports a nonfinite result.
 func HuqLothVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
@@ -86,8 +84,7 @@ func HuqLothVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 
 // BaroczyVoidFraction returns dimensionless 1/(1+((1-x)/x)^0.74*
 // (rhoGas/rhoLiquid)^0.65*(muLiquid/muGas)^0.13). SI units: density kg/m^3,
-// viscosity Pa s. InvalidInputError checks finite x in [0,1]; NoValueError
-// reports a nonfinite result.
+// viscosity Pa s. InvalidInputError checks finite x in [0,1]; NoValueError reports a nonfinite result.
 func BaroczyVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
