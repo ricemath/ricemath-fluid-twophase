@@ -6,3 +6,4 @@ Tests written first: focused command failed because capi did not exist. Added wo
 Focused f64/f32 tests pass. Clippy identified const MSRV and test safety-comment issues; replaced newer const API and clarified the comments before the full gate.
 Workspace clippy passes without lint exceptions. Gate fixture/spec/lint checks and workspace tests pass; gate is now checking core no_std, docs, and firmware. Also checking capi no_std on the installed firmware target.
 Gate finished GATE GREEN; capi no_std firmware build passed (unsupported cdylib output omitted by Cargo). Final diff stays within named metadata edits; reducing assertion repetition to keep the row within 400 added lines.
+Implementation and required tests are complete; final checks cover unchanged metadata scope, 400-line limit, focused tests, clippy, and the full gate. No manual git writes or publishing.
