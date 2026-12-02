@@ -49,12 +49,13 @@ func replayVoidData[T Float](t *testing.T, file string, calls map[string]func(T,
 			}
 			s.report.rows++
 			want := row[table.Col("error")]
-			if want != "-" {
+			switch {
+			case want != "-":
 				s.report.errorRows++
 				checkTest(t, isError(want, err), "%s %s: want %s got %v", file, name, want, err)
-			} else if err != nil {
+			case err != nil:
 				t.Errorf("%s %s: %v", file, name, err)
-			} else {
+			default:
 				valueRow[T](&s, table, row, file+" "+name, float64(y))
 			}
 		}
@@ -125,10 +126,9 @@ func TestDriftFluxVoidFractionInvalidInputsAndCheckOrder(t *testing.T) {
 	}
 }
 
-func driftProperties[T Float](t *testing.T) {
+func driftProperties[T Float](t *testing.T, p Phases[T], sigma T) {
 	t.Helper()
-	p := basicPhases[T](t, 958.35, 0.5975, 2.82e-4, 1.227e-5)
-	sigma, flux, d, g := T(0.0589), T(300), T(0.05), T(9.80665)
+	flux, d, g := T(300), T(0.05), T(9.80665)
 	for _, q := range []float64{0, 1e-6, 0.01, 0.1, 0.3, 0.5, 0.9, 0.99, 1} {
 		x := T(q)
 		h, err := HomogeneousVoidFraction(x, p)
@@ -138,14 +138,11 @@ func driftProperties[T Float](t *testing.T) {
 		gs, err := GregoryScottVoidFraction(x, p)
 		expected, e := DriftFluxVoidFraction(x, p, flux, T(1.19), 0)
 		checkTest(t, err == nil && e == nil && gs == expected, "Gregory identity: %g %g", gs, expected)
-		values := []T{gs}
 		nwd, err := NicklinWilkesDavidsonVoidFraction(x, p, flux, d, g)
 		checkTest(t, err == nil, "Nicklin: %v", err)
-		values = append(values, nwd)
 		ra2, err := RouhaniAxelsson2VoidFraction(x, p, sigma, flux, d, g)
 		checkTest(t, err == nil, "Rouhani II: %v", err)
-		values = append(values, ra2)
-		for _, v := range values {
+		for _, v := range [3]T{gs, nwd, ra2} {
 			checkTest(t, v >= 0 && v <= h*(1+4*epsilon[T]()), "homogeneous bound x=%g: %g > %g", x, v, h)
 			checkTest(t, x != 0 || v == 0, "zero endpoint: %g", v)
 		}
@@ -154,6 +151,11 @@ func driftProperties[T Float](t *testing.T) {
 		ra, err := RouhaniAxelssonVoidFraction(x, p, sigma, flux, g)
 		checkTest(t, err == nil && ra >= 0 && ra <= 1 && (x != 0 || ra == 0) && (x != 1 || closeValue(ra, T(1), 4)), "Rouhani endpoints: %g %v", ra, err)
 	}
+}
+
+func driftTrends[T Float](t *testing.T, p Phases[T], sigma T) {
+	t.Helper()
+	flux, g := T(300), T(9.80665)
 	previous := T(1)
 	for _, v := range []float64{0, 0.1, 0.5, 2} {
 		y, err := DriftFluxVoidFraction(T(0.3), p, flux, 1, T(v))
@@ -169,8 +171,14 @@ func driftProperties[T Float](t *testing.T) {
 }
 
 func TestDriftFluxVoidFractionRouhaniAxelssonVoidFractionProperties(t *testing.T) {
-	driftProperties[float64](t)
-	driftProperties[float32](t)
+	for _, set := range [][5]float64{{958.35, 0.5975, 2.82e-4, 1.227e-5, 0.0589}, {1260, 20.2, 2.4e-4, 1.1e-5, 0.0087}} {
+		p64 := basicPhases[float64](t, set[:4]...)
+		p32 := basicPhases[float32](t, float32(set[0]), float32(set[1]), float32(set[2]), float32(set[3]))
+		driftProperties(t, p64, set[4])
+		driftProperties(t, p32, float32(set[4]))
+		driftTrends(t, p64, set[4])
+		driftTrends(t, p32, float32(set[4]))
+	}
 	p32 := basicPhases[float32](t, 1260, 20.2, 2.4e-4, 1.1e-5)
 	p64 := basicPhases[float64](t, float64(p32.RhoLiquid()), float64(p32.RhoGas()), float64(p32.MuLiquid()), float64(p32.MuGas()))
 	for _, x := range []float32{1e-6, 0.1, 0.5, 0.99} {
