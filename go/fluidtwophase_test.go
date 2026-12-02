@@ -69,7 +69,7 @@ func TestFixtureTables(t *testing.T) {
 			if len(table.Rows) != 3578 {
 				t.Fatalf("rows: %d", len(table.Rows))
 			}
-			data, err := os.ReadFile(path)
+			data, err := os.ReadFile(path) //nolint:gosec // The path comes only from the two fixed fixture names above.
 			if err != nil {
 				t.Fatal(err)
 			}
