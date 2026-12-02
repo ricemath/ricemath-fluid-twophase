@@ -8,18 +8,22 @@ densities set Gamma while one_phase_dP and Chisholm use the same mass flow and d
 import argparse
 import pathlib
 import platform
+from importlib import import_module
 from collections.abc import Callable
+from typing import Any
 
-import fluids
-import mpmath as mp
 import numpy as np
-from fluids import one_phase_dP
-from fluids.two_phase import Chisholm
 
-N = mp.mpf | np.floating
+# Oracle-only packages are loaded at runtime in the dedicated oracle environment.
+fluids = import_module("fluids")
+mp = import_module("mpmath")
+one_phase_dP = fluids.one_phase_dP
+Chisholm = import_module("fluids.two_phase").Chisholm
+
+# Both mpmath arbitrary-precision and numpy fixed-precision scalars use this interface.
+N = Any
 Cast = Callable[[float], N]
 Root = Callable[[N], N]
-mp.mp.dps = 70
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAMES = ["chisholm_b_coefficient", "chisholm_b_multiplier", "chisholm_b_gradient"]
 BANDS = [(2, 100), (9.5, 500), (9.5, 501), (2, 1899), (2, 1900),
@@ -41,7 +45,7 @@ def coefficient(gamma: N, flux: N, cast: Cast, sqrt: Root) -> N:
 def evaluate(name: str, a: list[N], cast: Cast, sqrt: Root) -> N:
     """Evaluate the quoted form independently of the Rust crate."""
     if name == NAMES[0]:
-        return coefficient(*a, cast, sqrt)
+        return coefficient(a[0], a[1], cast, sqrt)
     x, liquid, gas, flux = a
     gamma = sqrt(gas) / sqrt(liquid)
     b = coefficient(gamma, flux, cast, sqrt)
@@ -83,7 +87,7 @@ def external(gamma: float, flux: float, x: float) -> tuple[float, float, float]:
     return liquid, gas, gradient
 
 
-def values(name: str, dt: type) -> tuple[list[list[str]], float, mp.mpf]:
+def values(name: str, dt: type) -> tuple[list[list[str]], float, N]:
     """Make value rows and derive k from the mirror's largest error."""
     rows, worst, difference = [], 0.0, mp.mpf(0)
     for i, (gamma, flux) in enumerate(BANDS):
@@ -130,7 +134,7 @@ def make(dt: type, date: str) -> str:
         differences.append(diff)
         names = ["gamma", "mass_flux"] if name == NAMES[0] else [
             "x", "dp_liquid_only", "dp_gas_only", "mass_flux"]
-        base = [2, 500] if name == NAMES[0] else [0.3, 100, 400, 500]
+        base = [2.0, 500.0] if name == NAMES[0] else [0.3, 100, 400, 500]
         for i, arg in enumerate(names):
             bad = [-0.1, 1.1, float("nan"), float("inf")] if arg == "x" else [
                 0, -1, float("nan"), float("inf")]
@@ -153,17 +157,14 @@ def make(dt: type, date: str) -> str:
     return "\n".join([*head, *("\t".join(row) for row in rows)]) + "\n"
 
 
-def main() -> None:
-    """Write both precision files after all route X comparisons pass."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    results = [(suffix, make(dt, args.date)) for suffix, dt in [
-        ("", np.float64), ("_f32", np.float32)]]
+    with mp.workdps(70):
+        results = [(suffix, make(dt, args.date)) for suffix, dt in (
+            ("", np.float64), ("_f32", np.float32))]
     for suffix, content in results:
         (ROOT / "tests" / "data" / f"chisholm_b{suffix}.tsv").write_text(content, encoding="utf-8")
         print(f"chisholm_b{suffix}.tsv generated")
 
-
-if __name__ == "__main__":
-    main()
