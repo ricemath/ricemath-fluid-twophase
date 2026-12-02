@@ -84,7 +84,7 @@ def values(name, dt):
         x = [0, 1, 0.3, 0.01, 0.9][i % 5]
         a = [gamma, flux] if name == NAMES[0] else [x, 1, gamma**2, flux]
         ar = [float(dt(z)) for z in a]
-        oracle = evaluate(name, [mp.mpf(z) for z in ar], mp.mpf, mp.sqrt)
+        oracle = evaluate(name, [mp.mpf(z) for z in ar], lambda z: mp.mpf(str(z)), mp.sqrt)
         mirror = evaluate(name, [dt(z) for z in ar], dt, np.sqrt)
         if not np.isfinite(mirror):
             raise SystemExit(f"nonfinite mirror: {name} {ar}")
