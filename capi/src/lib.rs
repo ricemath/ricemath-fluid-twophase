@@ -18,9 +18,9 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 }
 /// Success.
 pub const RM_FLUIDTWOPHASE_OK: i32 = 0;
-/// Core Error::InvalidInput.
+/// Core `Error::InvalidInput`.
 pub const RM_FLUIDTWOPHASE_INVALID_INPUT: i32 = 1;
-/// Core Error::NoValue.
+/// Core `Error::NoValue`.
 pub const RM_FLUIDTWOPHASE_NO_VALUE: i32 = 2;
 /// A required pointer is null.
 pub const RM_FLUIDTWOPHASE_NULL_POINTER: i32 = 3;
@@ -100,9 +100,8 @@ fn run<R>(
         }
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(compute)) {
-        Ok(result) => result,
-        Err(_) => return RM_FLUIDTWOPHASE_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(compute)) else {
+        return RM_FLUIDTWOPHASE_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = compute();
@@ -197,86 +196,26 @@ pub unsafe extern "C" fn rm_fluidtwophase_phases_new_f32(
         },
     )
 }
-with_phases!(
-    "Void fraction (dimensionless).",
-    rm_fluidtwophase_homogeneous_void_fraction,
-    rm_fluidtwophase_homogeneous_void_fraction_f32,
-    ricemath_fluid_twophase::homogeneous_void_fraction,
-    [x],
-    []
-);
-with_phases!(
-    "Mixture density (SI: kg/m³).",
-    rm_fluidtwophase_homogeneous_density,
-    rm_fluidtwophase_homogeneous_density_f32,
-    ricemath_fluid_twophase::homogeneous_density,
-    [x],
-    []
-);
-with_phases!(
-    "Mixture dynamic viscosity (SI: Pa s).",
-    rm_fluidtwophase_mcadams_viscosity,
-    rm_fluidtwophase_mcadams_viscosity_f32,
-    ricemath_fluid_twophase::mcadams_viscosity,
-    [x],
-    []
-);
-with_phases!(
-    "Martinelli parameter (dimensionless).",
-    rm_fluidtwophase_lockhart_martinelli_xtt,
-    rm_fluidtwophase_lockhart_martinelli_xtt_f32,
-    ricemath_fluid_twophase::lockhart_martinelli_xtt,
-    [x],
-    []
-);
-with_phases!(
-    "Void fraction for a slip ratio (dimensionless).",
-    rm_fluidtwophase_slip_void_fraction,
-    rm_fluidtwophase_slip_void_fraction_f32,
-    ricemath_fluid_twophase::slip_void_fraction,
-    [x],
-    [slip]
-);
-with_phases!(
-    "Zivi void fraction (dimensionless).",
-    rm_fluidtwophase_zivi_void_fraction,
-    rm_fluidtwophase_zivi_void_fraction_f32,
-    ricemath_fluid_twophase::zivi_void_fraction,
-    [x],
-    []
-);
-with_phases!(
-    "Chisholm void fraction (dimensionless).",
-    rm_fluidtwophase_chisholm_void_fraction,
-    rm_fluidtwophase_chisholm_void_fraction_f32,
-    ricemath_fluid_twophase::chisholm_void_fraction,
-    [x],
-    []
-);
-with_phases!(
-    "Smith void fraction (dimensionless).",
-    rm_fluidtwophase_smith_void_fraction,
-    rm_fluidtwophase_smith_void_fraction_f32,
-    ricemath_fluid_twophase::smith_void_fraction,
-    [x],
-    []
-);
-with_phases!(
-    "Armand void fraction (dimensionless).",
-    rm_fluidtwophase_armand_void_fraction,
-    rm_fluidtwophase_armand_void_fraction_f32,
-    ricemath_fluid_twophase::armand_void_fraction,
-    [x],
-    []
-);
-with_phases!(
-    "Lockhart-Martinelli void fraction (dimensionless).",
-    rm_fluidtwophase_lockhart_martinelli_void_fraction,
-    rm_fluidtwophase_lockhart_martinelli_void_fraction_f32,
-    ricemath_fluid_twophase::lockhart_martinelli_void_fraction,
-    [x],
-    []
-);
+#[rustfmt::skip]
+with_phases!( "Void fraction (dimensionless).", rm_fluidtwophase_homogeneous_void_fraction, rm_fluidtwophase_homogeneous_void_fraction_f32, ricemath_fluid_twophase::homogeneous_void_fraction, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Mixture density (SI: kg/m³).", rm_fluidtwophase_homogeneous_density, rm_fluidtwophase_homogeneous_density_f32, ricemath_fluid_twophase::homogeneous_density, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Mixture dynamic viscosity (SI: Pa s).", rm_fluidtwophase_mcadams_viscosity, rm_fluidtwophase_mcadams_viscosity_f32, ricemath_fluid_twophase::mcadams_viscosity, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Martinelli parameter (dimensionless).", rm_fluidtwophase_lockhart_martinelli_xtt, rm_fluidtwophase_lockhart_martinelli_xtt_f32, ricemath_fluid_twophase::lockhart_martinelli_xtt, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Void fraction for a slip ratio (dimensionless).", rm_fluidtwophase_slip_void_fraction, rm_fluidtwophase_slip_void_fraction_f32, ricemath_fluid_twophase::slip_void_fraction, [x], [slip] );
+#[rustfmt::skip]
+with_phases!( "Zivi void fraction (dimensionless).", rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_zivi_void_fraction_f32, ricemath_fluid_twophase::zivi_void_fraction, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Chisholm void fraction (dimensionless).", rm_fluidtwophase_chisholm_void_fraction, rm_fluidtwophase_chisholm_void_fraction_f32, ricemath_fluid_twophase::chisholm_void_fraction, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Smith void fraction (dimensionless).", rm_fluidtwophase_smith_void_fraction, rm_fluidtwophase_smith_void_fraction_f32, ricemath_fluid_twophase::smith_void_fraction, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Armand void fraction (dimensionless).", rm_fluidtwophase_armand_void_fraction, rm_fluidtwophase_armand_void_fraction_f32, ricemath_fluid_twophase::armand_void_fraction, [x], [] );
+#[rustfmt::skip]
+with_phases!( "Lockhart-Martinelli void fraction (dimensionless).", rm_fluidtwophase_lockhart_martinelli_void_fraction, rm_fluidtwophase_lockhart_martinelli_void_fraction_f32, ricemath_fluid_twophase::lockhart_martinelli_void_fraction, [x], [] );
 /// Extracts the error kind from an encoded status.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -304,11 +243,14 @@ pub extern "C" fn rm_fluidtwophase_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_fluidtwophase_version() -> *const c_char {
     static VERSION: [u8; ricemath_fluid_twophase::VERSION.len() + 1] = const {
         let mut result = [0; ricemath_fluid_twophase::VERSION.len() + 1];
-        let bytes = ricemath_fluid_twophase::VERSION.as_bytes();
-        let mut i = 0;
-        while i < bytes.len() {
-            result[i] = bytes[i];
-            i += 1;
+        let mut source = ricemath_fluid_twophase::VERSION.as_bytes();
+        let mut target = result.as_mut_slice();
+        while let (Some((byte, rest)), Some((slot, remaining))) =
+            (source.split_first(), target.split_first_mut())
+        {
+            *slot = *byte;
+            source = rest;
+            target = remaining;
         }
         result
     };
@@ -326,9 +268,10 @@ mod tests {
         ($test:ident, $t:ty, $new:ident, $zivi:ident, $xtt:ident, $(($c:ident, $rust:ident, [$($extra:expr),*])),+ $(,)?) => {
             #[test]
             fn $test() -> Result<(), Error> {
-                let p = RmFluidtwophasePhases { rho_liquid: 958.35 as $t, rho_gas: 0.5975, mu_liquid: 2.82e-4, mu_gas: 1.227e-5 };
+                let p: RmFluidtwophasePhases<$t> = RmFluidtwophasePhases { rho_liquid: 958.35, rho_gas: 0.5975, mu_liquid: 2.82e-4, mu_gas: 1.227e-5 };
                 let phases = build_phases(&p)?;
-                let mut out: $t = -99.0;
+                let marker: $t = -99.0;
+                let mut out = marker;
                 for x in [0.0, 0.01, 0.5, 1.0] {
                     $(
                         // SAFETY: p and out are live, aligned values of the required types.
@@ -354,14 +297,14 @@ mod tests {
                 for (x, input, expected) in [(1.5, &p, 257), (0.5, &bad, 513), (0.5, &bad_density, 513)] {
                     // SAFETY: input and out are live and aligned.
                     assert_eq!(unsafe { $zivi(x, input, &raw mut out) }, expected);
-                    assert_eq!(out.to_bits(), (-99.0 as $t).to_bits());
+                    assert_eq!(out.to_bits(), marker.to_bits());
                 }
                 // SAFETY: p and out are live and aligned.
                 assert_eq!(unsafe { $xtt(0.0, &p, &raw mut out) }, 2);
-                assert_eq!(out.to_bits(), (-99.0 as $t).to_bits());
+                assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null inputs are explicitly supported by the boundary contract.
                 assert_eq!(unsafe { $zivi(0.5, ptr::null(), &raw mut out) }, 515);
-                assert_eq!(out.to_bits(), (-99.0 as $t).to_bits());
+                assert_eq!(out.to_bits(), marker.to_bits());
                 // SAFETY: null output is explicitly supported by the boundary contract.
                 assert_eq!(unsafe { $zivi(0.5, &p, ptr::null_mut()) }, 771);
                 // SAFETY: both null pointers must return the first pointer's status.
@@ -375,112 +318,10 @@ mod tests {
             }
         };
     }
-    precision!(
-        bits_and_errors_f64,
-        f64,
-        rm_fluidtwophase_phases_new,
-        rm_fluidtwophase_zivi_void_fraction,
-        rm_fluidtwophase_lockhart_martinelli_xtt,
-        (
-            rm_fluidtwophase_homogeneous_void_fraction,
-            homogeneous_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_homogeneous_density,
-            homogeneous_density,
-            []
-        ),
-        (rm_fluidtwophase_mcadams_viscosity, mcadams_viscosity, []),
-        (
-            rm_fluidtwophase_lockhart_martinelli_xtt,
-            lockhart_martinelli_xtt,
-            []
-        ),
-        (
-            rm_fluidtwophase_slip_void_fraction,
-            slip_void_fraction,
-            [1.5]
-        ),
-        (rm_fluidtwophase_zivi_void_fraction, zivi_void_fraction, []),
-        (
-            rm_fluidtwophase_chisholm_void_fraction,
-            chisholm_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_smith_void_fraction,
-            smith_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_armand_void_fraction,
-            armand_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_lockhart_martinelli_void_fraction,
-            lockhart_martinelli_void_fraction,
-            []
-        ),
-    );
-    precision!(
-        bits_and_errors_f32,
-        f32,
-        rm_fluidtwophase_phases_new_f32,
-        rm_fluidtwophase_zivi_void_fraction_f32,
-        rm_fluidtwophase_lockhart_martinelli_xtt_f32,
-        (
-            rm_fluidtwophase_homogeneous_void_fraction_f32,
-            homogeneous_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_homogeneous_density_f32,
-            homogeneous_density,
-            []
-        ),
-        (
-            rm_fluidtwophase_mcadams_viscosity_f32,
-            mcadams_viscosity,
-            []
-        ),
-        (
-            rm_fluidtwophase_lockhart_martinelli_xtt_f32,
-            lockhart_martinelli_xtt,
-            []
-        ),
-        (
-            rm_fluidtwophase_slip_void_fraction_f32,
-            slip_void_fraction,
-            [1.5]
-        ),
-        (
-            rm_fluidtwophase_zivi_void_fraction_f32,
-            zivi_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_chisholm_void_fraction_f32,
-            chisholm_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_smith_void_fraction_f32,
-            smith_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_armand_void_fraction_f32,
-            armand_void_fraction,
-            []
-        ),
-        (
-            rm_fluidtwophase_lockhart_martinelli_void_fraction_f32,
-            lockhart_martinelli_void_fraction,
-            []
-        ),
-    );
+    #[rustfmt::skip]
+    precision!( bits_and_errors_f64, f64, rm_fluidtwophase_phases_new, rm_fluidtwophase_zivi_void_fraction, rm_fluidtwophase_lockhart_martinelli_xtt, ( rm_fluidtwophase_homogeneous_void_fraction, homogeneous_void_fraction, [] ), ( rm_fluidtwophase_homogeneous_density, homogeneous_density, [] ), (rm_fluidtwophase_mcadams_viscosity, mcadams_viscosity, []), ( rm_fluidtwophase_lockhart_martinelli_xtt, lockhart_martinelli_xtt, [] ), ( rm_fluidtwophase_slip_void_fraction, slip_void_fraction, [1.5] ), (rm_fluidtwophase_zivi_void_fraction, zivi_void_fraction, []), ( rm_fluidtwophase_chisholm_void_fraction, chisholm_void_fraction, [] ), ( rm_fluidtwophase_smith_void_fraction, smith_void_fraction, [] ), ( rm_fluidtwophase_armand_void_fraction, armand_void_fraction, [] ), ( rm_fluidtwophase_lockhart_martinelli_void_fraction, lockhart_martinelli_void_fraction, [] ), );
+    #[rustfmt::skip]
+    precision!( bits_and_errors_f32, f32, rm_fluidtwophase_phases_new_f32, rm_fluidtwophase_zivi_void_fraction_f32, rm_fluidtwophase_lockhart_martinelli_xtt_f32, ( rm_fluidtwophase_homogeneous_void_fraction_f32, homogeneous_void_fraction, [] ), ( rm_fluidtwophase_homogeneous_density_f32, homogeneous_density, [] ), ( rm_fluidtwophase_mcadams_viscosity_f32, mcadams_viscosity, [] ), ( rm_fluidtwophase_lockhart_martinelli_xtt_f32, lockhart_martinelli_xtt, [] ), ( rm_fluidtwophase_slip_void_fraction_f32, slip_void_fraction, [1.5] ), ( rm_fluidtwophase_zivi_void_fraction_f32, zivi_void_fraction, [] ), ( rm_fluidtwophase_chisholm_void_fraction_f32, chisholm_void_fraction, [] ), ( rm_fluidtwophase_smith_void_fraction_f32, smith_void_fraction, [] ), ( rm_fluidtwophase_armand_void_fraction_f32, armand_void_fraction, [] ), ( rm_fluidtwophase_lockhart_martinelli_void_fraction_f32, lockhart_martinelli_void_fraction, [] ), );
     #[test]
     fn status_and_version() {
         assert_eq!(
