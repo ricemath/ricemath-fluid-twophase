@@ -11,9 +11,9 @@ import (
 func replayGradient[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
-		name string
+		name         string
 		rows, errors int
-		f func([]T) (T, error)
+		f            func([]T) (T, error)
 	}{
 		{"friction_gradient", 45, 15, func(a []T) (T, error) { return FrictionGradient(a[0], a[1], a[2], a[3]) }},
 		{"muller_steinhagen_heck_gradient", 104, 9, func(a []T) (T, error) { return MullerSteinhagenHeckGradient(a[0], a[1], a[2]) }},
@@ -54,14 +54,17 @@ func TestFrictionGradientOrderedErrors(t *testing.T) {
 	for i, name := range []string{"darcy_f", "mass_flux", "diameter", "density"} {
 		for _, bad := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			a := [4]float64{0.02, 300, 0.05, 958.35}
-			for j := i; j < len(a); j++ { a[j] = bad }
+			for j := i; j < len(a); j++ {
+				a[j] = bad
+			}
 			_, err := FrictionGradient(a[0], a[1], a[2], a[3])
 			var input *InvalidInputError
 			checkTest(t, errors.As(err, &input) && input.Name == name, "%s: %v", name, err)
 		}
 	}
 	for _, i := range []int{0, 2, 3} {
-		a := [4]float64{0.02, 300, 0.05, 958.35}; a[i] = 0
+		a := [4]float64{0.02, 300, 0.05, 958.35}
+		a[i] = 0
 		_, err := FrictionGradient(a[0], a[1], a[2], a[3])
 		checkTest(t, errors.Is(err, ErrInvalidInput), "zero argument %d: %v", i, err)
 	}
@@ -73,19 +76,27 @@ func TestFrictionGradientOrderedErrors(t *testing.T) {
 func replayGronnerud[T Float](t *testing.T, file string) {
 	t.Helper()
 	table, err := fixture.Read("../tests/data/" + file)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	s := replayState{last: make(map[string]replayPrevious)}
 	counts := [2]int{}
 	for _, row := range table.Rows {
 		a := args[T](table, row)
 		p, err := phases(a, 1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		gradient := row[table.Col("function")] == "gronnerud_gradient"
 		offset := 0
-		if gradient { offset = 1 }
+		if gradient {
+			offset = 1
+		}
 		flux, diameter, g := a[5+offset], a[6+offset], a[7+offset]
 		y, err := GronnerudMultiplier(a[0], p, flux, diameter, g)
-		if gradient { y, err = GronnerudGradient(a[0], p, a[5], flux, diameter, g) }
+		if gradient {
+			y, err = GronnerudGradient(a[0], p, a[5], flux, diameter, g)
+		}
 		s.report.rows++
 		want := row[table.Col("error")]
 		if want != "-" {
@@ -93,19 +104,25 @@ func replayGronnerud[T Float](t *testing.T, file string) {
 			checkTest(t, isError(want, err), "%s: %v", row, err)
 			continue
 		}
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		counts[offset]++
 		valueRow[T](&s, table, row, file, float64(y))
 		phi, e1 := GronnerudMultiplier(a[0], p, flux, diameter, g)
 		one, e2 := GronnerudMultiplier(0, p, flux, diameter, g)
 		zero, e3 := GronnerudGradient(a[0], p, 0, flux, diameter, g)
 		checkTest(t, e1 == nil && e2 == nil && e3 == nil && one == 1 && zero == 0, "limits: %v", row)
-		if gradient { checkTest(t, y == T(phi*a[5]), "product: %v", row) }
-		fr := math.Pow(float64(flux/p.RhoLiquid()), 2)/float64(T(diameter*g))
+		if gradient {
+			checkTest(t, y == T(phi*a[5]), "product: %v", row)
+		}
+		fr := math.Pow(float64(flux/p.RhoLiquid()), 2) / float64(T(diameter*g))
 		if a[0] >= 1 && fr >= 1 {
-			expect := (p.RhoLiquid()/p.RhoGas())/powf(p.MuLiquid()/p.MuGas(), T(0.25))
-			if gradient { expect *= a[5] }
-			bound := num(row[table.Col("k")])*eps[T]()*num(row[table.Col("scale")])
+			expect := (p.RhoLiquid() / p.RhoGas()) / powf(p.MuLiquid()/p.MuGas(), T(0.25))
+			if gradient {
+				expect *= a[5]
+			}
+			bound := num(row[table.Col("k")]) * eps[T]() * num(row[table.Col("scale")])
 			checkTest(t, within(math.Abs(float64(y-expect)), bound), "gas limit: %v", row)
 		}
 	}
