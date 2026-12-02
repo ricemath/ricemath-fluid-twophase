@@ -16,8 +16,8 @@ func finiteValue[T Float](y T) (T, error) {
 }
 
 // MartinelliParameter returns X = sqrt(dpLiquid)/sqrt(dpGas), dimensionless; both
-// gradients share one unit. It returns InvalidInputError "dpLiquid" when it is
-// not finite or is negative, then "dpGas" when it is not finite or not above 0.
+// gradients share one unit. It returns InvalidInputError "dp_liquid" when it is
+// not finite or is negative, then "dp_gas" when it is not finite or not above 0.
 // The result is not checked for overflow.
 func MartinelliParameter[T Float](dpLiquid T, dpGas T) (T, error) {
 	if err := checkNonNegative("dp_liquid", dpLiquid); err != nil {
