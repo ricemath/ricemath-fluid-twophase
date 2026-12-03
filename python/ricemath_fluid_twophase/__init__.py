@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes binding of the ricemath fluid two-phase C library."""
 
 from ._errors import (
@@ -25,5 +26,5 @@ __all__ = [
     "Phases",
     "UnknownError",
     "__version__",
-    *FUNCTIONS,
 ]
+__all__.extend(FUNCTIONS)

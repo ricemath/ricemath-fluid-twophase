@@ -1,5 +1,4 @@
-"""Type stubs of the package."""
-
+# Copyright (c) 2026 Kevin J. Rice
 import enum
 
 __version__: str
