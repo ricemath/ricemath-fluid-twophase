@@ -421,8 +421,8 @@ def hydrostatic_gradient(*a: N) -> N:
 @s_route
 def hydrostatic_gradient_s(*a: N) -> N:
     """Route S: the route S density times g sin(theta)."""
-    al, rl, rg, ml, mg, g, s = a
-    return void_weighted_density_s(al, rl, rg, ml, mg) * g * s
+    density = void_weighted_density_s(*a[:5])
+    return density * a[5] * a[6]
 
 
 def gas_velocity(x: N, al: N, _rl: N, rg: N, _ml: N, _mg: N, gm: N) -> N:
