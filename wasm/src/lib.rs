@@ -304,3 +304,200 @@ pub extern "C" fn rm_fluidtwophase_wasm_version() -> u32 {
     address(ricemath_fluid_twophase_capi::rm_fluidtwophase_version())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const P: [f64; 4] = [1000.0, 1.2, 1e-3, 1e-5];
+    type Row<T> = (u32, Vec<f64>, T);
+
+    fn j(before: &[f64], after: &[f64]) -> Vec<f64> {
+        [before, &P, after].concat()
+    }
+
+    fn rows_a<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
+        let (x, q, s) = (f(0.3), f(300.0), f(2.0));
+        Ok(vec![
+            (0, j(&[0.3], &[]), basic::homogeneous_void_fraction(x, p)?),
+            (1, j(&[0.3], &[]), basic::homogeneous_density(x, p)?),
+            (2, j(&[0.3], &[]), basic::mcadams_viscosity(x, p)?),
+            (3, j(&[0.3], &[]), basic::lockhart_martinelli_xtt(x, p)?),
+            (4, j(&[0.3], &[2.0]), basic::slip_void_fraction(x, p, s)?),
+            (
+                10,
+                vec![300.0, 150.0],
+                chisholm::martinelli_parameter(q, f(150.0))?,
+            ),
+            (
+                11,
+                vec![0.5, 20.0],
+                chisholm::chisholm_liquid_multiplier(f(0.5), f(20.0))?,
+            ),
+            (
+                12,
+                vec![0.5, 20.0],
+                chisholm::chisholm_gas_multiplier(f(0.5), f(20.0))?,
+            ),
+            (
+                13,
+                vec![300.0, 150.0, 20.0],
+                chisholm::lockhart_martinelli_gradient(q, f(150.0), f(20.0))?,
+            ),
+            (
+                14,
+                vec![2e5, 1e5, 2.7e6],
+                flow::equilibrium_quality(f(2e5), f(1e5), f(2.7e6))?,
+            ),
+            (
+                15,
+                vec![300.0, 50.0, 0.05, 9.81],
+                friedel::two_phase_froude_number(q, f(50.0), f(0.05), f(9.81))?,
+            ),
+            (
+                16,
+                vec![300.0, 50.0, 0.05, 0.07],
+                friedel::two_phase_weber_number(q, f(50.0), f(0.05), f(0.07))?,
+            ),
+        ])
+    }
+
+    fn rows_b<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
+        let (x, q) = (f(0.3), f(300.0));
+        let b = vec![0.3, 2000.0, 500.0, 800.0];
+        let (l, g, m) = (f(2000.0), f(500.0), f(800.0));
+        Ok(vec![
+            (
+                19,
+                j(&[0.3], &[300.0]),
+                flow::superficial_gas_velocity(x, p, q)?,
+            ),
+            (
+                20,
+                j(&[0.3], &[300.0]),
+                flow::superficial_liquid_velocity(x, p, q)?,
+            ),
+            (
+                21,
+                j(&[0.4], &[2.0]),
+                flow::slip_quality(f(0.4), p, f(2.0))?,
+            ),
+            (22, j(&[0.3, 0.4], &[]), flow::slip_ratio(x, f(0.4), p)?),
+            (
+                23,
+                j(&[0.3], &[0.07, 300.0, 0.05, 0.02, 0.019, 9.81]),
+                friedel::friedel_multiplier(x, p, f(0.07), q, f(0.05), f(0.02), f(0.019), f(9.81))?,
+            ),
+            (
+                31,
+                vec![5.0, 800.0],
+                chisholm::chisholm_b_coefficient(f(5.0), m)?,
+            ),
+            (32, b.clone(), chisholm::chisholm_b_multiplier(x, l, g, m)?),
+            (33, b, chisholm::chisholm_b_gradient(x, l, g, m)?),
+            (
+                34,
+                j(&[0.4], &[300.0, 1.2, 0.2]),
+                flow::drift_flux_quality(f(0.4), p, q, f(1.2), f(0.2))?,
+            ),
+            (
+                35,
+                j(&[0.3], &[300.0]),
+                flow::total_superficial_velocity(x, p, q)?,
+            ),
+        ])
+    }
+
+    fn set_args(args: &[f64]) {
+        with_state((), |s| s.args = args.to_vec());
+    }
+
+    fn result() -> Vec<f64> {
+        with_state(Vec::new(), |s| s.result.clone())
+    }
+
+    fn detail() -> RmFluidtwophaseErrorDetail {
+        with_state(EMPTY_DETAIL, |s| s.detail)
+    }
+
+    fn field(d: &RmFluidtwophaseErrorDetail) -> String {
+        let bytes: Vec<u8> = d
+            .field
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .take_while(|b| *b != 0)
+            .collect();
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+
+    #[test]
+    fn each_function_gives_the_core_bits_f64() -> Result<(), Error> {
+        for (n, args, core) in [rows_a::<f64>()?, rows_b::<f64>()?].concat() {
+            set_args(&args);
+            assert_eq!(rm_fluidtwophase_wasm_call(n), 0, "function {n}");
+            assert_eq!(
+                result().iter().map(|y| y.to_bits()).collect::<Vec<_>>(),
+                [core.to_bits()],
+                "function {n}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn each_function_gives_the_core_bits_f32() -> Result<(), Error> {
+        for (n, args, core) in [rows_a::<f32>()?, rows_b::<f32>()?].concat() {
+            set_args(&args);
+            assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 0, "function {n}");
+            assert_eq!(
+                result().iter().map(|y| y.to_bits()).collect::<Vec<_>>(),
+                [f64::from(core).to_bits()],
+                "function {n}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn core_errors_give_the_c_code_and_field() {
+        // One per module: basic, chisholm, flow, friedel.
+        let cases: [(u32, Vec<f64>, i32, &str); 4] = [
+            (0, j(&[2.0], &[]), 1 + 256, "x"),
+            (10, vec![-1.0, 150.0], 1 + 256, "dp_liquid"),
+            (14, vec![2e5, 2.7e6, 1e5], 1 + 3 * 256, "h_gas"),
+            (15, vec![-300.0, 50.0, 0.05, 9.81], 1 + 256, "mass_flux"),
+        ];
+        for (n, args, code, name) in cases {
+            set_args(&args);
+            assert_eq!(rm_fluidtwophase_wasm_call(n), code, "function {n}");
+            assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
+            let d = detail();
+            assert_eq!((d.code, field(&d).as_str()), (code, name));
+        }
+    }
+
+    #[test]
+    fn a_bad_call_gives_100_and_an_empty_result() {
+        set_args(&[0.3]);
+        assert_eq!(rm_fluidtwophase_wasm_call(0), 100);
+        assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
+        set_args(&j(&[0.3], &[]));
+        assert_eq!(rm_fluidtwophase_wasm_call(0), 0);
+        for n in [47, 9999, 5, 36] {
+            assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 100, "function {n}");
+            assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
+        }
+        assert_eq!(detail().code, 100);
+        assert_eq!(rm_fluidtwophase_wasm_args(16_777_217), 0);
+    }
+
+    #[test]
+    fn function_names_count() {
+        assert_eq!(FUNCTION_NAMES.len(), 47);
+        assert_eq!(rm_fluidtwophase_wasm_function_count(), 47);
+        assert_eq!(rm_fluidtwophase_wasm_function_name(47), 0);
+    }
+}
