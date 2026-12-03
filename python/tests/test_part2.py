@@ -92,18 +92,58 @@ ERRORS = [
     ("friction_gradient", "-0.02 500 0.05 1000", 257, "darcy_f", 0, "must be at least 0"),
     ("momentum_density", "0.3 2 P", 513, "alpha", 1, "outside its interval"),
     ("drift_flux_void_fraction", "0.3 P 0 1.2 0.1", 769, "mass_flux", 2, "must be greater than 0"),
-    ("acceleration_pressure_change", "500 0.3 0.6 P 1.5 0.9 Q", 1281, "x_out", 4, "outside its interval"),
-    ("acceleration_pressure_change", "500 0.3 0.6 B 0.6 0.9 Q", 1025, "rho_gas", 3, "must be greater than 0"),
-    ("acceleration_pressure_change", "500 0.3 0.6 P 0.6 0.9 B", 1793, "rho_gas", 6, "must be greater than 0"),
-    ("homogeneous_acceleration_pressure_change", "500 0.3 B 0.6 Q", 769, "rho_gas", 2, "must be greater than 0"),
-    ("homogeneous_acceleration_pressure_change", "500 0.3 P 0.6 B", 1281, "rho_gas", 4, "must be greater than 0"),
+    (
+        "acceleration_pressure_change",
+        "500 0.3 0.6 P 1.5 0.9 Q",
+        1281,
+        "x_out",
+        4,
+        "outside its interval",
+    ),
+    (
+        "acceleration_pressure_change",
+        "500 0.3 0.6 B 0.6 0.9 Q",
+        1025,
+        "rho_gas",
+        3,
+        "must be greater than 0",
+    ),
+    (
+        "acceleration_pressure_change",
+        "500 0.3 0.6 P 0.6 0.9 B",
+        1793,
+        "rho_gas",
+        6,
+        "must be greater than 0",
+    ),
+    (
+        "homogeneous_acceleration_pressure_change",
+        "500 0.3 B 0.6 Q",
+        769,
+        "rho_gas",
+        2,
+        "must be greater than 0",
+    ),
+    (
+        "homogeneous_acceleration_pressure_change",
+        "500 0.3 P 0.6 B",
+        1281,
+        "rho_gas",
+        4,
+        "must be greater than 0",
+    ),
     ("zivi_void_fraction", "1.5 P", 257, "x", 0, "outside its interval"),
 ]
 
 
 @pytest.mark.parametrize(("name", "text", "status", "field", "position", "reason"), ERRORS)
 def test_error_detail(
-    name: str, text: str, status: int, field: str, position: int, reason: str,
+    name: str,
+    text: str,
+    status: int,
+    field: str,
+    position: int,
+    reason: str,
 ) -> None:
     """Given invalid input, the exception preserves this call's C details."""
     args = [PHASES[word] if word in PHASES else float(word) for word in text.split()]
@@ -111,5 +151,9 @@ def test_error_detail(
         with pytest.raises(InvalidInputError) as caught:
             getattr(package, name + suffix)(*args)
         error = caught.value
-        expect(ok=(error.status, error.name, error.position, error.reason) == (status, field, position, reason), what=error)
+        expect(
+            ok=(error.status, error.name, error.position, error.reason)
+            == (status, field, position, reason),
+            what=error,
+        )
         expect(ok=(error.kind, error.kind_name) == (1, "invalid_input"), what=error)
