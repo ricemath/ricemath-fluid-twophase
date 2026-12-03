@@ -166,10 +166,20 @@ def muller_steinhagen_heck_gradient_f32(x: _r, dp_liquid_only: _r, dp_gas_only: 
 def gronnerud_multiplier(x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r) -> _r: ...
 def gronnerud_multiplier_f32(x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r) -> _r: ...
 def gronnerud_gradient(
-    x: _r, phases: Phases, dp_liquid_only: _r, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    dp_liquid_only: _r,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def gronnerud_gradient_f32(
-    x: _r, phases: Phases, dp_liquid_only: _r, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    dp_liquid_only: _r,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def void_weighted_density(alpha: _r, phases: Phases) -> _r: ...
 def void_weighted_density_f32(alpha: _r, phases: Phases) -> _r: ...
@@ -194,10 +204,18 @@ def acceleration_pressure_change_f32(
     phases_out: Phases,
 ) -> _r: ...
 def homogeneous_acceleration_pressure_change(
-    mass_flux: _r, x_in: _r, phases_in: Phases, x_out: _r, phases_out: Phases
+    mass_flux: _r,
+    x_in: _r,
+    phases_in: Phases,
+    x_out: _r,
+    phases_out: Phases,
 ) -> _r: ...
 def homogeneous_acceleration_pressure_change_f32(
-    mass_flux: _r, x_in: _r, phases_in: Phases, x_out: _r, phases_out: Phases
+    mass_flux: _r,
+    x_in: _r,
+    phases_in: Phases,
+    x_out: _r,
+    phases_out: Phases,
 ) -> _r: ...
 def hydrostatic_gradient(alpha: _r, phases: Phases, g: _r, sin_angle: _r) -> _r: ...
 def hydrostatic_gradient_f32(alpha: _r, phases: Phases, g: _r, sin_angle: _r) -> _r: ...
@@ -206,32 +224,66 @@ def gas_velocity_f32(x: _r, alpha: _r, phases: Phases, mass_flux: _r) -> _r: ...
 def liquid_velocity(x: _r, alpha: _r, phases: Phases, mass_flux: _r) -> _r: ...
 def liquid_velocity_f32(x: _r, alpha: _r, phases: Phases, mass_flux: _r) -> _r: ...
 def drift_flux_void_fraction(
-    x: _r, phases: Phases, mass_flux: _r, c0: _r, drift_velocity: _r
+    x: _r,
+    phases: Phases,
+    mass_flux: _r,
+    c0: _r,
+    drift_velocity: _r,
 ) -> _r: ...
 def drift_flux_void_fraction_f32(
-    x: _r, phases: Phases, mass_flux: _r, c0: _r, drift_velocity: _r
+    x: _r,
+    phases: Phases,
+    mass_flux: _r,
+    c0: _r,
+    drift_velocity: _r,
 ) -> _r: ...
 def rouhani_axelsson_void_fraction(
-    x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r
+    x: _r,
+    phases: Phases,
+    sigma: _r,
+    mass_flux: _r,
+    g: _r,
 ) -> _r: ...
 def rouhani_axelsson_void_fraction_f32(
-    x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r
+    x: _r,
+    phases: Phases,
+    sigma: _r,
+    mass_flux: _r,
+    g: _r,
 ) -> _r: ...
 def gregory_scott_void_fraction(x: _r, phases: Phases) -> _r: ...
 def gregory_scott_void_fraction_f32(x: _r, phases: Phases) -> _r: ...
 def nicklin_wilkes_davidson_void_fraction(
-    x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def nicklin_wilkes_davidson_void_fraction_f32(
-    x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def dix_void_fraction(x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r) -> _r: ...
 def dix_void_fraction_f32(x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r) -> _r: ...
 def rouhani_axelsson_2_void_fraction(
-    x: _r, phases: Phases, sigma: _r, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    sigma: _r,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def rouhani_axelsson_2_void_fraction_f32(
-    x: _r, phases: Phases, sigma: _r, mass_flux: _r, diameter: _r, g: _r
+    x: _r,
+    phases: Phases,
+    sigma: _r,
+    mass_flux: _r,
+    diameter: _r,
+    g: _r,
 ) -> _r: ...
 def zivi_void_fraction(x: _r, phases: Phases) -> _r: ...
 def zivi_void_fraction_f32(x: _r, phases: Phases) -> _r: ...

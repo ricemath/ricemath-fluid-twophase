@@ -132,7 +132,6 @@ ratio. Those, `martinelli`, `c`, `c0`, friction factors and `sin_angle` are unit
 | chisholm | `chisholm_b_gradient` | x, dp_liquid_only, dp_gas_only, mass_flux | Pa/m |
 | flow | `drift_flux_quality` | alpha, phases, mass_flux, c0, drift_velocity | unitless |
 | flow | `total_superficial_velocity` | x, phases, mass_flux | m/s |
-
 | gradient | `gronnerud_multiplier` | x, phases, mass_flux, diameter, g | unitless |
 | gradient | `gronnerud_gradient` | x, phases, dp_liquid_only, mass_flux, diameter, g | Pa/m |
 | separated | `acceleration_pressure_change` | mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Pa |
