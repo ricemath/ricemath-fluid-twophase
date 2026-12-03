@@ -90,16 +90,19 @@ def structure(source: str, rust: str, name: str, scalar: str) -> str:
 def macros(line: str, groups: set[str]) -> list[str]:
     """Expand a single scalar or phase wrapper invocation for both precisions."""
     shape, _doc, wide, small, core, tail = read(
-        r'^(scalars|with_phases)!\("([^"\n]*)", (\w+), (\w+), ([\w:]+), (.*)\);$', line)
+        r'^(scalars|with_phases|two_states)!\("([^"\n]*)", (\w+), (\w+), ([\w:]+), (.*)\);$', line)
     group = core.split("::")[-2]
     output = [] if group in groups else [f"/* {group} */"]
     groups.add(group)
     for name, scalar in ((wide, "f64"), (small, "f32")):
-        if shape == "with_phases":
+        if shape in {"with_phases", "two_states"}:
             before, after = read(r"^\[([\w, ]*)\], \[([\w, ]*)\]$", tail)
             args = [f"{a.strip()}: {scalar}" for a in before.split(",") if a.strip()]
             args += [f"phases: *const RmFluidtwophasePhases<{scalar}>"]
             args += [f"{a.strip()}: {scalar}" for a in after.split(",") if a.strip()]
+            if shape == "two_states":
+                args = [a.replace("phases:", "phases_in:") for a in args]
+                args += [f"phases_out: *const RmFluidtwophasePhases<{scalar}>"]
         else:
             if not re.fullmatch(r"\w+(?:, \w+)*", tail):
                 fail(line)
@@ -135,7 +138,7 @@ def generate(source: str) -> str:
     lines = iter(enumerate(source.splitlines(), 1))
     for number, line in lines:
         try:
-            if line.startswith(("scalars!", "with_phases!")):
+            if line.startswith(("scalars!", "with_phases!", "two_states!")):
                 output += macros(line, groups)
             elif re.match(r'pub (unsafe )?extern "C" fn ', line.strip()):
                 if "$name" in line:

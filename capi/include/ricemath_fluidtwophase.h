@@ -118,6 +118,29 @@ int32_t rm_fluidtwophase_total_superficial_velocity_f32(float x, const rm_fluidt
 int32_t rm_fluidtwophase_error_kind(int32_t code);
 const char *rm_fluidtwophase_error_kind_name(int32_t code);
 const char *rm_fluidtwophase_version(void);
+int32_t rm_fluidtwophase_gronnerud_multiplier(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_gronnerud_multiplier_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_gronnerud_gradient(double x, const rm_fluidtwophase_phases *phases, double dp_liquid_only, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_gronnerud_gradient_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float dp_liquid_only, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_acceleration_pressure_change(double mass_flux, double x_in, double alpha_in, const rm_fluidtwophase_phases *phases_in, double x_out, double alpha_out, const rm_fluidtwophase_phases *phases_out, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_acceleration_pressure_change_f32(float mass_flux, float x_in, float alpha_in, const rm_fluidtwophase_phases_f32 *phases_in, float x_out, float alpha_out, const rm_fluidtwophase_phases_f32 *phases_out, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_homogeneous_acceleration_pressure_change(double mass_flux, double x_in, const rm_fluidtwophase_phases *phases_in, double x_out, const rm_fluidtwophase_phases *phases_out, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32(float mass_flux, float x_in, const rm_fluidtwophase_phases_f32 *phases_in, float x_out, const rm_fluidtwophase_phases_f32 *phases_out, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_gregory_scott_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_gregory_scott_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_dix_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_dix_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_rouhani_axelsson_2_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail);
+/* void_slip */
+int32_t rm_fluidtwophase_fauske_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_fauske_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_huq_loth_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_huq_loth_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_baroczy_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_baroczy_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

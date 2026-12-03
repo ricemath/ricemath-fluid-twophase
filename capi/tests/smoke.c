@@ -60,6 +60,12 @@ static void S(void) { \
     CALL(F, T, void_weighted_density, (T)0.6, &p); CALL(F, T, momentum_density, (T)0.3, (T)0.6, &p); \
     CALL(F, T, hydrostatic_gradient, (T)0.6, &p, (T)9.80665, (T)1); \
     CALL(F, T, gas_velocity, (T)0.3, (T)0.6, &p, (T)500); CALL(F, T, liquid_velocity, (T)0.3, (T)0.6, &p, (T)500); \
+    CALL(F, T, gronnerud_multiplier, (T)0.3, &p, (T)500, (T)0.05, (T)9.80665); CALL(F, T, gronnerud_gradient, (T)0.3, &p, (T)100, (T)500, (T)0.05, (T)9.80665); \
+    CALL(F, T, acceleration_pressure_change, (T)500, (T)0.3, (T)0.6, &p, (T)0.6, (T)0.9, &q); CALL(F, T, homogeneous_acceleration_pressure_change, (T)500, (T)0.3, &p, (T)0.6, &q); CALL(F, T, gregory_scott_void_fraction, (T)0.3, &p); CALL(F, T, nicklin_wilkes_davidson_void_fraction, (T)0.3, &p, (T)500, (T)0.05, (T)9.80665); \
+    CALL(F, T, dix_void_fraction, (T)0.3, &p, (T)0.0589, (T)500, (T)9.80665); CALL(F, T, rouhani_axelsson_2_void_fraction, (T)0.3, &p, (T)0.0589, (T)500, (T)0.05, (T)9.80665); CALL(F, T, fauske_void_fraction, (T)0.3, &p); CALL(F, T, huq_loth_void_fraction, (T)0.3, &p); CALL(F, T, baroczy_void_fraction, (T)0.3, &p); \
+    out = (T)-99; CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, NULL, (T)0.6, (T)0.9, &q, &out, NULL) == 1027); CHECK(out == (T)-99); \
+    CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, &p, (T)0.6, (T)0.9, NULL, &out, NULL) == 1795); CHECK(out == (T)-99); \
+    CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, &p, (T)0.6, (T)0.9, &q, NULL, NULL) == 2051); CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, NULL, (T)0.6, &q, &out, NULL) == 771); CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, &p, (T)0.6, NULL, &out, NULL) == 1283); CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, &p, (T)0.6, &q, NULL, NULL) == 1539); \
     out = (T)-99; CHECK(F(zivi_void_fraction)((T)1.5, &p, &out, NULL) == 257); \
     CHECK(out == (T)-99); CHECK(F(lockhart_martinelli_xtt)((T)0, &p, &out, NULL) == 2); CHECK(out == (T)-99); \
     CHECK(F(zivi_void_fraction)((T)0.5, &p, NULL, NULL) == 771); \
