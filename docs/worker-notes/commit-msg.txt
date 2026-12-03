@@ -1,5 +1,0 @@
-TWOPH-PERL-1: Perl dist perl/, lint configs and Perl gate steps
-
-No signature, error or behaviour change of the 47 base functions is known; no function is added here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
