@@ -12,3 +12,4 @@ Gate rerun with writable caches has repeated Rust and no_std tests successfully;
 Writable-cache rerun passed Go build, vet and formatting; staticcheck/golangci-lint are populating the fresh caches. No source or fixture changes have been needed beyond the replay tests and authorized gate lint invocation.
 Gate rerun passed Go staticcheck/golangci-lint with zero issues, then Go race compilation failed from no space left on device. Investigating writable temporary/cache placement; implementation and focused tests are complete.
 The full /tmp filesystem caused the race build failure; the checkout filesystem has 11 TB free. Re-running gate with TMPDIR and GOTMPDIR under target/tmp as well as writable cache paths. No cleanup or source workaround is required.
+- 2026-12-03T13:35:43Z launcher: no commit for 60 s; 928 s elapsed. Files changed so far: docs/worker-notes/demand-0c526ce65d694f1a9d4ec9f404eeb3e4.md, python/tests/test_replay.py, tools/gate.sh.
