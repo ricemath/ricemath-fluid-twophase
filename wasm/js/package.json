@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/fluid-twophase",
+  "version": "0.1.0",
+  "description": "JavaScript wrapper of the fluid-twophase WebAssembly module",
+  "private": true,
+  "type": "module",
+  "main": "./fluid-twophase.js",
+  "types": "./fluid-twophase.d.ts",
+  "exports": {
+    ".": {
+      "types": "./fluid-twophase.d.ts",
+      "default": "./fluid-twophase.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
