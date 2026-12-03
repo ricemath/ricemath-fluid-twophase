@@ -87,7 +87,7 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         16 => &["mass_flux", "density", "diameter", "sigma"],
         19 | 20 | 35 => &["x", "phases", "mass_flux"],
         21 => &["alpha", "phases", "slip"],
-        22 => &["x", "alpha", "phases"],
+        22 | 25 => &["x", "alpha", "phases"],
         23 => &[
             "x",
             "phases",
@@ -104,7 +104,6 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         17 => &["darcy_f", "mass_flux", "diameter", "density"],
         18 => &["x", "dp_liquid_only", "dp_gas_only"],
         24 => &["alpha", "phases"],
-        25 => &["x", "alpha", "phases"],
         26 => &["alpha", "phases", "g", "sin_angle"],
         27 | 28 => &["x", "alpha", "phases", "mass_flux"],
         29 => &["x", "phases", "mass_flux", "c0", "drift_velocity"],
@@ -133,6 +132,10 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
     })
 }
 
+fn is_phases(n: &&str) -> bool {
+    n.starts_with("phases")
+}
+
 /// Runs one function. The argument list is f64; each value is converted to `T` first.
 /// A list of `phases` is four values: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
 ///
@@ -144,9 +147,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("too many values"));
     }
     let names = inputs(function).ok_or(Fault::BadCall("unknown function number"))?;
-    fn is_phases(n: &&str) -> bool {
-        n.starts_with("phases")
-    }
     let at = names.iter().position(is_phases);
     if args.len() != names.len() + 3 * names.iter().filter(|n| is_phases(n)).count() {
         return Err(Fault::BadCall("wrong argument count"));
@@ -207,6 +207,30 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             33 => chisholm::chisholm_b_gradient(a(0), a(1), a(2), a(3)),
             34 => flow::drift_flux_quality(a(0), phases?, a(2), a(3), a(4)),
             35 => flow::total_superficial_velocity(a(0), phases?, a(2)),
+            _ => run_second(function, a, ph, phases),
+        }
+    };
+    match run() {
+        Ok(y) => {
+            out.push(y.to_f64());
+            Ok(())
+        }
+        Err(e) => Err(Fault::Core(fault_of(&e, names))),
+    }
+}
+
+type Arg<'a, T> = &'a dyn Fn(usize) -> T;
+type Ph<'a, T> = &'a dyn Fn(usize) -> Result<Phases<T>, Error>;
+
+/// Functions 36 to 46: the rest of the numbered calls.
+fn run_second<T: Float>(
+    function: u32,
+    a: Arg<T>,
+    ph: Ph<T>,
+    phases: Result<Phases<T>, Error>,
+) -> Result<T, Error> {
+    {
+        match function {
             36 => void_slip::fauske_void_fraction(a(0), phases?),
             37 => void_slip::huq_loth_void_fraction(a(0), phases?),
             38 => void_slip::baroczy_void_fraction(a(0), phases?),
@@ -240,13 +264,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 reason: "unknown function number",
             }),
         }
-    };
-    match run() {
-        Ok(y) => {
-            out.push(y.to_f64());
-            Ok(())
-        }
-        Err(e) => Err(Fault::Core(fault_of(&e, names))),
     }
 }
 
