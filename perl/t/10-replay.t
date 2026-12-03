@@ -11,8 +11,11 @@ use Replay;
 {
     local $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS};
     delete $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS};
-    like( dies { Replay::read_results() }, qr/RICEMATH_FLUID_TWOPHASE_RESULTS/x,
-        q{missing results variable fails explicitly} );
+    like(
+        dies { Replay::read_results() },
+        qr/RICEMATH_FLUID_TWOPHASE_RESULTS/x,
+        q{missing results variable fails explicitly}
+    );
 }
 
 # Given the native stream, every R line must match through the public Perl subs.
@@ -28,7 +31,9 @@ for my $row ( @{$rows} ) {
     note("$row->{label} $row->{precision} function $row->{function}: $problem")
         if ++$differences <= 10;
 }
-note( scalar( @{$rows} ) . " replayed lines; f64=$counts{f64}, f32=$counts{f32}; $differences differences" );
+note(
+    scalar( @{$rows} )
+        . " replayed lines; f64=$counts{f64}, f32=$counts{f32}; $differences differences" );
 is( $differences, 0, q{all result bits, status codes and detail fields equal Rust} );
 
 # Given a complete stream, its count equals END and each precision covers every function.

@@ -1,8 +1,8 @@
 package Replay;
 use strict;
 use warnings;
-use Carp qw(croak);
-use English qw(-no_match_vars);
+use Carp         qw(croak);
+use English      qw(-no_match_vars);
 use Scalar::Util qw(blessed);
 
 # Native function-number order. d is a real; p groups four phase properties.
@@ -50,7 +50,7 @@ sub bits_f32 {
 }
 
 sub decode_line {
-    my ($line) = @_;
+    my ($line)  = @_;
     my @columns = split /\t/x, $line, -1;
     croak q{R line must have eight columns} if @columns != 8 || $columns[0] ne q{R};
     my ( undef, $precision, $id, $label, $input, $expected, $status, $field ) = @columns;
@@ -59,12 +59,16 @@ sub decode_line {
         if $id !~ /\A[0-9]+\z/x || $id >= @table;
     croak q{bad status} if $status !~ /\A[0-9]+\z/x;
     if ( $expected ne q{-} ) {
-        real($_) for split / /x, $expected;
+        real($_) for split /[ ]/x, $expected;
     }
     return {
-        precision => $precision, function => $id, label => $label,
-        arguments => [ map { real($_) } split / /x, $input ],
-        expected => $expected, status => $status, field => $field,
+        precision => $precision,
+        function  => $id,
+        label     => $label,
+        arguments => [ map { real($_) } split /[ ]/x, $input ],
+        expected  => $expected,
+        status    => $status,
+        field     => $field,
     };
 }
 
@@ -76,7 +80,7 @@ sub read_results {
     while ( my $line = <$handle> ) {
         chomp $line;
         croak q{END must be the final line} if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\z/x ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/x ) {
             $end = $1;
         }
         else {
