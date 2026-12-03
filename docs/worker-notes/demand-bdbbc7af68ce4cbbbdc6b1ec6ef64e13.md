@@ -4,3 +4,4 @@ Wrote the file, ruff check and format pass. Running tools/gate.sh next.
 - 2026-12-03T12:53:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-bdbbc7af68ce4cbbbdc6b1ec6ef64e13.md, python/tests/test_replay.py.
 - 2026-12-03T12:54:28Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-bdbbc7af68ce4cbbbdc6b1ec6ef64e13.md, python/tests/test_replay.py.
 - 2026-12-03T12:55:28Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-bdbbc7af68ce4cbbbdc6b1ec6ef64e13.md, python/tests/test_replay.py.
+- 2026-12-03T12:56:29Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-bdbbc7af68ce4cbbbdc6b1ec6ef64e13.md, python/tests/test_replay.py.
