@@ -70,7 +70,7 @@ fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
 fn given_ruff_process_failure_when_checked_then_not_accepted_as_clean() {
     check_python(
         r#"
-import pathlib, tempfile, types
+import pathlib, tempfile
 rule = checker['rule5']
 rule.__globals__['shutil'].which = lambda _: '/unavailable/ruff'
 with tempfile.TemporaryDirectory() as temporary:
@@ -80,8 +80,7 @@ with tempfile.TemporaryDirectory() as temporary:
         'extend = "ruff.toml"\n[lint.extend-per-file-ignores]\n', encoding='utf-8')
     (root / 'tools/example.py').write_text('', encoding='utf-8')
     for status, stdout in [(2, ''), (2, '[]'), (0, '')]:
-        rule.__globals__['subprocess'].run = lambda *a, **kw: types.SimpleNamespace(
-            returncode=status, stdout=stdout, stderr='ruff failed')
+        rule.__globals__['run_captured'] = lambda argv: (status, stdout, 'ruff failed')
         assert rule(root, run_ruff=True), (status, stdout)
 "#,
     );
