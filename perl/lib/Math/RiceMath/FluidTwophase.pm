@@ -139,6 +139,56 @@ Each pair returns the named correlation in double or single precision.
 
 =item two_phase_weber_number (mass_flux, density, diameter, sigma), two_phase_weber_number_f32 (mass_flux, density, diameter, sigma)
 
+=item friction_gradient (darcy_f, mass_flux, diameter, density), friction_gradient_f32 (darcy_f, mass_flux, diameter, density)
+
+=item muller_steinhagen_heck_gradient (x, dp_liquid_only, dp_gas_only), muller_steinhagen_heck_gradient_f32 (x, dp_liquid_only, dp_gas_only)
+
+=item gronnerud_multiplier (x, phases, mass_flux, diameter, g), gronnerud_multiplier_f32 (x, phases, mass_flux, diameter, g)
+
+=item gronnerud_gradient (x, phases, dp_liquid_only, mass_flux, diameter, g), gronnerud_gradient_f32 (x, phases, dp_liquid_only, mass_flux, diameter, g)
+
+=item void_weighted_density (alpha, phases), void_weighted_density_f32 (alpha, phases)
+
+=item momentum_density (x, alpha, phases), momentum_density_f32 (x, alpha, phases)
+
+=item acceleration_pressure_change (mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out), acceleration_pressure_change_f32 (mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out)
+
+=item homogeneous_acceleration_pressure_change (mass_flux, x_in, phases_in, x_out, phases_out), homogeneous_acceleration_pressure_change_f32 (mass_flux, x_in, phases_in, x_out, phases_out)
+
+=item hydrostatic_gradient (alpha, phases, g, sin_angle), hydrostatic_gradient_f32 (alpha, phases, g, sin_angle)
+
+=item gas_velocity (x, alpha, phases, mass_flux), gas_velocity_f32 (x, alpha, phases, mass_flux)
+
+=item liquid_velocity (x, alpha, phases, mass_flux), liquid_velocity_f32 (x, alpha, phases, mass_flux)
+
+=item drift_flux_void_fraction (x, phases, mass_flux, c0, drift_velocity), drift_flux_void_fraction_f32 (x, phases, mass_flux, c0, drift_velocity)
+
+=item rouhani_axelsson_void_fraction (x, phases, sigma, mass_flux, g), rouhani_axelsson_void_fraction_f32 (x, phases, sigma, mass_flux, g)
+
+=item gregory_scott_void_fraction (x, phases), gregory_scott_void_fraction_f32 (x, phases)
+
+=item nicklin_wilkes_davidson_void_fraction (x, phases, mass_flux, diameter, g), nicklin_wilkes_davidson_void_fraction_f32 (x, phases, mass_flux, diameter, g)
+
+=item dix_void_fraction (x, phases, sigma, mass_flux, g), dix_void_fraction_f32 (x, phases, sigma, mass_flux, g)
+
+=item rouhani_axelsson_2_void_fraction (x, phases, sigma, mass_flux, diameter, g), rouhani_axelsson_2_void_fraction_f32 (x, phases, sigma, mass_flux, diameter, g)
+
+=item zivi_void_fraction (x, phases), zivi_void_fraction_f32 (x, phases)
+
+=item chisholm_void_fraction (x, phases), chisholm_void_fraction_f32 (x, phases)
+
+=item smith_void_fraction (x, phases), smith_void_fraction_f32 (x, phases)
+
+=item armand_void_fraction (x, phases), armand_void_fraction_f32 (x, phases)
+
+=item lockhart_martinelli_void_fraction (x, phases), lockhart_martinelli_void_fraction_f32 (x, phases)
+
+=item fauske_void_fraction (x, phases), fauske_void_fraction_f32 (x, phases)
+
+=item huq_loth_void_fraction (x, phases), huq_loth_void_fraction_f32 (x, phases)
+
+=item baroczy_void_fraction (x, phases), baroczy_void_fraction_f32 (x, phases)
+
 =back
 
 =head1 ERRORS
