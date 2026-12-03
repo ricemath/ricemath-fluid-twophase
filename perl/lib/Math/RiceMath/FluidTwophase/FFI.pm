@@ -3,8 +3,6 @@ use strict;
 use warnings;
 
 package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
-use strict;
-use warnings;
 use FFI::Platypus::Record;
 record_layout_1( map { ( 'double', $_ ) } qw(rho_liquid rho_gas mu_liquid mu_gas) );
 
