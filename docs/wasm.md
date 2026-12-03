@@ -2,6 +2,8 @@
 
 The crate `wasm/` builds a module with a plain C ABI and no import.
 
+Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper).
+
 ## Module ABI
 
 The host writes the argument list (f64), calls `rm_fluidtwophase_wasm_call` (or `_call_f32`) with a
@@ -58,3 +60,40 @@ count or unknown number), other values are C library codes.
 | 44 | rouhani_axelsson_2_void_fraction | x, phases, sigma, mass_flux, diameter, g |
 | 45 | acceleration_pressure_change | mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out |
 | 46 | homogeneous_acceleration_pressure_change | mass_flux, x_in, phases_in, x_out, phases_out |
+
+## JavaScript wrapper
+
+`wasm/js/fluid-twophase.js` is an ES module for Node 22 and browsers (no import, no network).
+`wasm/js/fluid-twophase.d.ts` holds the hand-written declarations; `wasm/js/package.json` names the
+package `@ricemath/fluid-twophase` (private).
+
+Exports:
+
+- `STATUS`: frozen object of the C kinds (`OK` 0 to `UNKNOWN_ERROR` 5) and `BAD_CALL: 100`.
+- `FluidTwophaseError`: extends `Error`; members `status`, `code` (status name), `input` (the field of
+  the detail record) and `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns
+  `version`, `exports`, `functionNames`, `f64` and `f32`.
+
+Each of `f64` and `f32` has `call(name, args)` and one camelCase member per function. A function
+number is found by its name in `functionNames`. An unknown name throws status 100 and calls nothing.
+A `phases` argument is a list of four values or an object with `rho_liquid`, `rho_gas`, `mu_liquid`,
+`mu_gas`. Each function returns one number.
+
+Member table: the member name is the function name of the table above in camelCase (for example
+`homogeneous_void_fraction` is `homogeneousVoidFraction`); the arguments are in the same order, with
+camelCase names in the declarations.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, FluidTwophaseError } from './fluid-twophase.js';
+
+const m = await load(await readFile('ricemath_fluid_twophase_wasm.wasm'));
+const phases = [1000, 1.2, 1e-3, 1e-5];
+console.log(m.f64.homogeneousVoidFraction(0.3, phases));
+try {
+  m.f64.homogeneousVoidFraction(2, phases);
+} catch (e) {
+  if (e instanceof FluidTwophaseError) console.log(e.status, e.code, e.input);
+}
+```
