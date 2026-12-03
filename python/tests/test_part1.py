@@ -1,10 +1,7 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Tests of the package over the C library: bits of the Rust core, errors, stubs, version."""
 
 import ast
-import concurrent.futures
-import importlib
 import inspect
 import multiprocessing
 import re
@@ -13,9 +10,10 @@ from pathlib import Path
 
 import pytest
 import ricemath_fluid_twophase as package
-from ricemath_fluid_twophase import InvalidInputError, LibraryNotFoundError, Phases
+from ricemath_fluid_twophase import InvalidInputError, Phases
 
 ROOT = Path(__file__).resolve().parents[2]
+MISSING_EXIT = 7
 PHASES = Phases(1000.0, 1.2, 1e-3, 1e-5)
 # Inputs of two valid calls per function: numbers, and P for PHASES.
 INPUTS = {
@@ -135,7 +133,8 @@ def test_error_class(name: str, args: tuple, status: int, field: str, position: 
         error = caught.value
         expect(ok=isinstance(error, ValueError), what="not a ValueError")
         expect(
-            ok=(error.status, error.name, error.position) == (status, field, position), what=error,
+            ok=(error.status, error.name, error.position) == (status, field, position),
+            what=error,
         )
         expect(ok=(error.kind, error.kind_name) == (1, "invalid_input"), what=error)
         expect(ok=bool(error.reason), what="empty reason")
@@ -166,10 +165,13 @@ def test_version_is_cargo_version() -> None:
 
 
 def test_missing_library_fails_import(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A missing library file makes the import in a new process fail."""
+    """A missing library file makes the import in a new process fail with the error class."""
     monkeypatch.setenv("RICEMATH_FLUID_TWOPHASE_LIB", str(tmp_path / "missing.so"))
-    context = multiprocessing.get_context("spawn")
-    with concurrent.futures.ProcessPoolExecutor(1, mp_context=context) as pool:
-        job = pool.submit(importlib.import_module, "ricemath_fluid_twophase")
-        with pytest.raises(LibraryNotFoundError):
-            job.result()
+    code = (
+        "try:\n    import ricemath_fluid_twophase\nexcept OSError as error:\n"
+        "    raise SystemExit(7 if type(error).__name__ == 'LibraryNotFoundError' else 1)\n"
+    )
+    child = multiprocessing.get_context("spawn").Process(target=exec, args=(code,))
+    child.start()
+    child.join()
+    expect(ok=child.exitcode == MISSING_EXIT, what=child.exitcode)
