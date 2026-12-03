@@ -5,3 +5,5 @@ The launcher owns commits; all work will remain as files in this checkout.
 Added ReplayRow field types; dictionary unions lost TypedDict information, so mutation checks now use typed copies. Ruff, format, Pyright and Refurb pass; running the Python suite against regenerated native results next.
 Focused Python suite passed: 118 tests in 0.85 seconds, including native replay and missing-variable failure. Starting tools/gate.sh; no replay behavior changes were needed.
 Reference stream contains 8,406 rows (END 8406); replay test remains below 400 lines. Gate has passed fixture checks, formatting, Clippy and lint-standard self-tests and is running C checks.
+Gate Rust workspace tests and no_std tests passed; documentation checks are running. The only source edit remains python/tests/test_replay.py, with the required worker record in docs/worker-notes/.
+Gate stopped on Staticcheck's read-only default cache, after Rust/C checks passed. Rerunning unchanged tools/gate.sh with XDG_CACHE_HOME directed into target/cache; no repository configuration changes.
