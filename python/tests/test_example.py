@@ -29,7 +29,8 @@ def test_example_matches_documents() -> None:
     expected = expected_output(ROOT / "docs/python.md", "python/examples/example.py")
     assert expected == expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c")
     result = subprocess.run(
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        args=[sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
