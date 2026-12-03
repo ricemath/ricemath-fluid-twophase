@@ -7,3 +7,4 @@ Focused Python suite passed: 118 tests in 0.85 seconds, including native replay 
 Reference stream contains 8,406 rows (END 8406); replay test remains below 400 lines. Gate has passed fixture checks, formatting, Clippy and lint-standard self-tests and is running C checks.
 Gate Rust workspace tests and no_std tests passed; documentation checks are running. The only source edit remains python/tests/test_replay.py, with the required worker record in docs/worker-notes/.
 Gate stopped on Staticcheck's read-only default cache, after Rust/C checks passed. Rerunning unchanged tools/gate.sh with XDG_CACHE_HOME directed into target/cache; no repository configuration changes.
+Rerun passed Rust, C and documentation checks again and reached Go lint with the writable cache. Waiting for the remaining binding checks; Python findings are all resolved.
