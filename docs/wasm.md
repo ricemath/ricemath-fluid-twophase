@@ -1,0 +1,60 @@
+# WebAssembly module
+
+The crate `wasm/` builds a module with a plain C ABI and no import.
+
+## Module ABI
+
+The host writes the argument list (f64), calls `rm_fluidtwophase_wasm_call` (or `_call_f32`) with a
+function number, then reads the result list or the error record. A `phases` argument is four values:
+`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`. Status 0 is success, 100 is a refused call (wrong
+count or unknown number), other values are C library codes.
+
+| No. | Function | Arguments |
+|----:|----------|-----------|
+| 0 | homogeneous_void_fraction | x, phases |
+| 1 | homogeneous_density | x, phases |
+| 2 | mcadams_viscosity | x, phases |
+| 3 | lockhart_martinelli_xtt | x, phases |
+| 4 | slip_void_fraction | x, phases, slip |
+| 5 | zivi_void_fraction | x, phases |
+| 6 | chisholm_void_fraction | x, phases |
+| 7 | smith_void_fraction | x, phases |
+| 8 | armand_void_fraction | x, phases |
+| 9 | lockhart_martinelli_void_fraction | x, phases |
+| 10 | martinelli_parameter | dp_liquid, dp_gas |
+| 11 | chisholm_liquid_multiplier | martinelli, c |
+| 12 | chisholm_gas_multiplier | martinelli, c |
+| 13 | lockhart_martinelli_gradient | dp_liquid, dp_gas, c |
+| 14 | equilibrium_quality | enthalpy, h_liquid, h_gas |
+| 15 | two_phase_froude_number | mass_flux, density, diameter, g |
+| 16 | two_phase_weber_number | mass_flux, density, diameter, sigma |
+| 17 | friction_gradient | darcy_f, mass_flux, diameter, density |
+| 18 | muller_steinhagen_heck_gradient | x, dp_liquid_only, dp_gas_only |
+| 19 | superficial_gas_velocity | x, phases, mass_flux |
+| 20 | superficial_liquid_velocity | x, phases, mass_flux |
+| 21 | slip_quality | alpha, phases, slip |
+| 22 | slip_ratio | x, alpha, phases |
+| 23 | friedel_multiplier | x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g |
+| 24 | void_weighted_density | alpha, phases |
+| 25 | momentum_density | x, alpha, phases |
+| 26 | hydrostatic_gradient | alpha, phases, g, sin_angle |
+| 27 | gas_velocity | x, alpha, phases, mass_flux |
+| 28 | liquid_velocity | x, alpha, phases, mass_flux |
+| 29 | drift_flux_void_fraction | x, phases, mass_flux, c0, drift_velocity |
+| 30 | rouhani_axelsson_void_fraction | x, phases, sigma, mass_flux, g |
+| 31 | chisholm_b_coefficient | gamma, mass_flux |
+| 32 | chisholm_b_multiplier | x, dp_liquid_only, dp_gas_only, mass_flux |
+| 33 | chisholm_b_gradient | x, dp_liquid_only, dp_gas_only, mass_flux |
+| 34 | drift_flux_quality | alpha, phases, mass_flux, c0, drift_velocity |
+| 35 | total_superficial_velocity | x, phases, mass_flux |
+| 36 | fauske_void_fraction | x, phases |
+| 37 | huq_loth_void_fraction | x, phases |
+| 38 | baroczy_void_fraction | x, phases |
+| 39 | gronnerud_multiplier | x, phases, mass_flux, diameter, g |
+| 40 | gronnerud_gradient | x, phases, dp_liquid_only, mass_flux, diameter, g |
+| 41 | gregory_scott_void_fraction | x, phases |
+| 42 | nicklin_wilkes_davidson_void_fraction | x, phases, mass_flux, diameter, g |
+| 43 | dix_void_fraction | x, phases, sigma, mass_flux, g |
+| 44 | rouhani_axelsson_2_void_fraction | x, phases, sigma, mass_flux, diameter, g |
+| 45 | acceleration_pressure_change | mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out |
+| 46 | homogeneous_acceleration_pressure_change | mass_flux, x_in, phases_in, x_out, phases_out |
