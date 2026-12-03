@@ -146,6 +146,11 @@ The C library `capi/` exposes every function to C with the bits of the Rust resu
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for builds, linking and calls.
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` exposes every function through JavaScript members in f64 and f32.
+The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for builds, Node calls and a checked example.
+
 A pure Go port of every function is in `go/` (package `fluidtwophase`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Licence
