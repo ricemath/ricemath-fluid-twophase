@@ -76,6 +76,9 @@ def bits(value: float) -> str:
 
 def real(pattern: str) -> float:
     """Return the real of a 16-digit hex bit pattern."""
+    if len(pattern) != 16 or any(c not in "0123456789abcdef" for c in pattern):
+        message = f"bad f64 bit pattern: {pattern!r}"
+        raise ValueError(message)
     return struct.unpack(">d", bytes.fromhex(pattern))[0]
 
 
@@ -86,6 +89,12 @@ def decode_line(line: str) -> dict[str, object]:
         message = f"bad result line: {line!r}"
         raise ValueError(message)
     _, precision, function, case, arguments, results, status, detail = columns
+    if precision not in {"f64", "f32"} or not function.isdecimal():
+        message = f"bad precision or function number: {line!r}"
+        raise ValueError(message)
+    if results != "-":
+        for pattern in results.split():
+            real(pattern)
     return {
         "precision": precision,
         "function": int(function),
@@ -103,9 +112,12 @@ def read_results() -> tuple[list[dict[str, object]], int | None]:
     if not name:
         pytest.fail(f"{VARIABLE} is not set: the pytest step writes the result file and names it")
     lines = Path(name).read_text(encoding="utf-8").splitlines()
-    rows = [decode_line(line) for line in lines if line.startswith("R\t")]
-    ends = [int(line.split()[1]) for line in lines if line.startswith("END ")]
-    return rows, ends[0] if len(ends) == 1 else None
+    if not lines or not lines[-1].startswith("END "):
+        pytest.fail("the result stream must end with END <count>")
+    trailer = lines[-1].split()
+    if len(trailer) != 2 or not trailer[1].isdecimal():
+        pytest.fail("bad END count in the result stream")
+    return [decode_line(line) for line in lines[:-1]], int(trailer[1])
 
 
 @functools.cache
@@ -181,7 +193,42 @@ def test_every_function_covered() -> None:
     missing = sorted(n for n in numbers if not 0 <= n < len(TABLE))
     assert not missing, f"function numbers without a table entry: {missing}"
     assert numbers == set(range(len(TABLE))), "some table function has no line in the file"
-    absent = [name for name, _ in TABLE if not hasattr(package, name + "_f32")]
+    covered = {(row["precision"], row["function"]) for row in rows}
+    expected = {(precision, number) for precision in ("f64", "f32") for number in range(len(TABLE))}
+    assert covered == expected, f"missing precision/function pairs: {sorted(expected - covered)}"
+    absent = [
+        name + suffix
+        for name, _ in TABLE
+        for suffix in ("", "_f32")
+        if not callable(getattr(package, name + suffix, None))
+    ]
     assert not absent, f"table names without a package function: {absent}"
     assert end is not None, "the file has no single END line"
     assert len(rows) == end, f"{len(rows)} R lines, END {end}"
+
+
+
+def test_missing_results_variable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An unset results variable fails explicitly, even if rows were previously cached."""
+    monkeypatch.delenv(VARIABLE, raising=False)
+    with pytest.raises(pytest.fail.Exception, match=VARIABLE):
+        read_results()
+
+
+@pytest.mark.parametrize("pattern", ["", "0", "g" * 16, "0" * 18])
+def test_invalid_bit_pattern(pattern: str) -> None:
+    """Reject damaged patterns instead of silently accepting a malformed stream."""
+    with pytest.raises(ValueError, match="bad f64 bit pattern"):
+        real(pattern)
+
+
+def test_compare_detects_changed_results() -> None:
+    """A changed expected result, status or error field cannot pass the replay helper."""
+    rows, _ = load_rows()
+    success = next(row for row in rows if row["status"] == 0)
+    error = next(row for row in rows if row["status"] != 0)
+    changed_bits = f"{int(success['results'][0], 16) ^ 1:016x}"
+    assert compare_call({**success, "results": [changed_bits]}) is not None
+    assert compare_call({**success, "status": error["status"]}) is not None
+    assert compare_call({**error, "status": 0}) is not None
+    assert compare_call({**error, "detail": error["detail"] + "_changed"}) is not None
