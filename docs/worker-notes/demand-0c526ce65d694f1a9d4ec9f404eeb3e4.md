@@ -8,3 +8,4 @@ Gate has passed fixture integrity, specs, Rust/C/JavaScript/Python lint and reac
 Final replay checks pass: 8 tests in 0.62 s; ruff check and format both pass. Full gate is still compiling workspace tests, with no reported failure.
 Full gate passed workspace tests, validation report comparison, no_std host tests and warning-free documentation. It is now checking the microcontroller target and then the binding gates.
 Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Re-running the unchanged gate with XDG_CACHE_HOME and Go lint/build cache locations under target/cache; no repository behavior change is needed.
+Gate rerun with writable caches has repeated Rust and no_std tests successfully; waiting for the Go and remaining binding checks. Replay implementation remains 236 lines and git diff --check is clean.
