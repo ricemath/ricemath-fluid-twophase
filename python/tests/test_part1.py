@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_fluid_twophase as package
 from ricemath_fluid_twophase import InvalidInputError, Phases
 
@@ -490,7 +489,7 @@ ERRORS = [
 @pytest.mark.parametrize(("name", "args", "status", "field", "position"), ERRORS)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_error_class(
-    name: str, args: tuple, status: int, field: str, position: int, suffix: str
+    name: str, args: tuple, status: int, field: str, position: int, suffix: str,
 ) -> None:
     """An invalid input raises the class with status, name, reason and position."""
     with pytest.raises(InvalidInputError) as caught:
@@ -533,7 +532,7 @@ def test_missing_library_fails_import(tmp_path: Path) -> None:
     environment = {**os.environ, "RICEMATH_FLUID_TWOPHASE_LIB": str(tmp_path / "missing.so")}
     code = "import ricemath_fluid_twophase"
     done = subprocess.run(
-        [sys.executable, "-c", code], env=environment, capture_output=True, text=True, check=False
+        [sys.executable, "-c", code], env=environment, capture_output=True, text=True, check=False,
     )
     assert done.returncode != 0
     assert "LibraryNotFoundError" in done.stderr
