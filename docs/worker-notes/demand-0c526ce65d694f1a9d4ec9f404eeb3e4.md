@@ -8,3 +8,4 @@ Reference stream contains 8,406 rows (END 8406); replay test remains below 400 l
 Gate Rust workspace tests and no_std tests passed; documentation checks are running. The only source edit remains python/tests/test_replay.py, with the required worker record in docs/worker-notes/.
 Gate stopped on Staticcheck's read-only default cache, after Rust/C checks passed. Rerunning unchanged tools/gate.sh with XDG_CACHE_HOME directed into target/cache; no repository configuration changes.
 Rerun passed Rust, C and documentation checks again and reached Go lint with the writable cache. Waiting for the remaining binding checks; Python findings are all resolved.
+Writable cache resolved the gate failure: Go lint reports zero issues and Go race tests passed. Gate is now performing Go cross-builds before the remaining Python/Perl checks.
