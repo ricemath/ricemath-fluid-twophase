@@ -5,6 +5,7 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_twophase::{Error, Float, Phases};
 use ricemath_fluid_twophase::{basic, chisholm, flow, friedel};
+use ricemath_fluid_twophase::{gradient, separated, void_drift, void_slip};
 use ricemath_fluid_twophase_capi::{RmFluidtwophaseErrorDetail, fault_of};
 
 /// Status of a call that the module refuses before it runs a core function.
@@ -76,7 +77,7 @@ pub enum Fault {
 /// Argument names of a function of this part. `phases` stands for four values.
 fn inputs(function: u32) -> Option<&'static [&'static str]> {
     Some(match function {
-        0..=3 => &["x", "phases"],
+        0..=3 | 5..=9 | 36..=38 | 41 => &["x", "phases"],
         4 => &["x", "phases", "slip"],
         10 => &["dp_liquid", "dp_gas"],
         11 | 12 => &["martinelli", "c"],
@@ -86,7 +87,7 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         16 => &["mass_flux", "density", "diameter", "sigma"],
         19 | 20 | 35 => &["x", "phases", "mass_flux"],
         21 => &["alpha", "phases", "slip"],
-        22 => &["x", "alpha", "phases"],
+        22 | 25 => &["x", "alpha", "phases"],
         23 => &[
             "x",
             "phases",
@@ -100,8 +101,39 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         31 => &["gamma", "mass_flux"],
         32 | 33 => &["x", "dp_liquid_only", "dp_gas_only", "mass_flux"],
         34 => &["alpha", "phases", "mass_flux", "c0", "drift_velocity"],
+        17 => &["darcy_f", "mass_flux", "diameter", "density"],
+        18 => &["x", "dp_liquid_only", "dp_gas_only"],
+        24 => &["alpha", "phases"],
+        26 => &["alpha", "phases", "g", "sin_angle"],
+        27 | 28 => &["x", "alpha", "phases", "mass_flux"],
+        29 => &["x", "phases", "mass_flux", "c0", "drift_velocity"],
+        30 | 43 => &["x", "phases", "sigma", "mass_flux", "g"],
+        39 | 42 => &["x", "phases", "mass_flux", "diameter", "g"],
+        40 => &[
+            "x",
+            "phases",
+            "dp_liquid_only",
+            "mass_flux",
+            "diameter",
+            "g",
+        ],
+        44 => &["x", "phases", "sigma", "mass_flux", "diameter", "g"],
+        45 => &[
+            "mass_flux",
+            "x_in",
+            "alpha_in",
+            "phases_in",
+            "x_out",
+            "alpha_out",
+            "phases_out",
+        ],
+        46 => &["mass_flux", "x_in", "phases_in", "x_out", "phases_out"],
         _ => return None,
     })
+}
+
+fn is_phases(n: &&str) -> bool {
+    n.starts_with("phases")
 }
 
 /// Runs one function. The argument list is f64; each value is converted to `T` first.
@@ -115,15 +147,24 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("too many values"));
     }
     let names = inputs(function).ok_or(Fault::BadCall("unknown function number"))?;
-    let at = names.iter().position(|n| *n == "phases");
-    if args.len() != names.len() + 3 * usize::from(at.is_some()) {
+    let at = names.iter().position(is_phases);
+    if args.len() != names.len() + 3 * names.iter().filter(|n| is_phases(n)).count() {
         return Err(Fault::BadCall("wrong argument count"));
     }
     let value = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
-    // Argument of name index `i`: values after `phases` are shifted by three.
-    let a = |i: usize| value(i + 3 * usize::from(at.is_some_and(|p| i > p)));
+    // Position in the argument list of name index `i`: each `phases` before it takes three more.
+    let s = |i: usize| i + 3 * names.iter().take(i).filter(|n| is_phases(n)).count();
+    let a = |i: usize| value(s(i));
+    let ph = |i: usize| {
+        Phases::new(
+            value(s(i)),
+            value(s(i) + 1),
+            value(s(i) + 2),
+            value(s(i) + 3),
+        )
+    };
     let phases = match at {
-        Some(p) => Phases::new(value(p), value(p + 1), value(p + 2), value(p + 3)),
+        Some(p) => ph(p),
         None => Err(Error::NoValue {
             reason: "no phases",
         }),
@@ -135,6 +176,11 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             2 => basic::mcadams_viscosity(a(0), phases?),
             3 => basic::lockhart_martinelli_xtt(a(0), phases?),
             4 => basic::slip_void_fraction(a(0), phases?, a(2)),
+            5 => void_slip::zivi_void_fraction(a(0), phases?),
+            6 => void_slip::chisholm_void_fraction(a(0), phases?),
+            7 => void_slip::smith_void_fraction(a(0), phases?),
+            8 => void_slip::armand_void_fraction(a(0), phases?),
+            9 => void_slip::lockhart_martinelli_void_fraction(a(0), phases?),
             10 => chisholm::martinelli_parameter(a(0), a(1)),
             11 => chisholm::chisholm_liquid_multiplier(a(0), a(1)),
             12 => chisholm::chisholm_gas_multiplier(a(0), a(1)),
@@ -142,19 +188,26 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             14 => flow::equilibrium_quality(a(0), a(1), a(2)),
             15 => friedel::two_phase_froude_number(a(0), a(1), a(2), a(3)),
             16 => friedel::two_phase_weber_number(a(0), a(1), a(2), a(3)),
+            17 => gradient::friction_gradient(a(0), a(1), a(2), a(3)),
+            18 => gradient::muller_steinhagen_heck_gradient(a(0), a(1), a(2)),
             19 => flow::superficial_gas_velocity(a(0), phases?, a(2)),
             20 => flow::superficial_liquid_velocity(a(0), phases?, a(2)),
             21 => flow::slip_quality(a(0), phases?, a(2)),
             22 => flow::slip_ratio(a(0), a(1), phases?),
             23 => friedel::friedel_multiplier(a(0), phases?, a(2), a(3), a(4), a(5), a(6), a(7)),
+            24 => separated::void_weighted_density(a(0), phases?),
+            25 => separated::momentum_density(a(0), a(1), phases?),
+            26 => separated::hydrostatic_gradient(a(0), phases?, a(2), a(3)),
+            27 => separated::gas_velocity(a(0), a(1), phases?, a(3)),
+            28 => separated::liquid_velocity(a(0), a(1), phases?, a(3)),
+            29 => void_drift::drift_flux_void_fraction(a(0), phases?, a(2), a(3), a(4)),
+            30 => void_drift::rouhani_axelsson_void_fraction(a(0), phases?, a(2), a(3), a(4)),
             31 => chisholm::chisholm_b_coefficient(a(0), a(1)),
             32 => chisholm::chisholm_b_multiplier(a(0), a(1), a(2), a(3)),
             33 => chisholm::chisholm_b_gradient(a(0), a(1), a(2), a(3)),
             34 => flow::drift_flux_quality(a(0), phases?, a(2), a(3), a(4)),
             35 => flow::total_superficial_velocity(a(0), phases?, a(2)),
-            _ => Err(Error::NoValue {
-                reason: "unknown function number",
-            }),
+            _ => run_second(function, &a, &ph, phases),
         }
     };
     match run() {
@@ -163,6 +216,54 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             Ok(())
         }
         Err(e) => Err(Fault::Core(fault_of(&e, names))),
+    }
+}
+
+type Arg<'a, T> = &'a dyn Fn(usize) -> T;
+type Ph<'a, T> = &'a dyn Fn(usize) -> Result<Phases<T>, Error>;
+
+/// Functions 36 to 46: the rest of the numbered calls.
+fn run_second<T: Float>(
+    function: u32,
+    a: Arg<'_, T>,
+    ph: Ph<'_, T>,
+    phases: Result<Phases<T>, Error>,
+) -> Result<T, Error> {
+    {
+        match function {
+            36 => void_slip::fauske_void_fraction(a(0), phases?),
+            37 => void_slip::huq_loth_void_fraction(a(0), phases?),
+            38 => void_slip::baroczy_void_fraction(a(0), phases?),
+            39 => gradient::gronnerud_multiplier(a(0), phases?, a(2), a(3), a(4)),
+            40 => gradient::gronnerud_gradient(a(0), phases?, a(2), a(3), a(4), a(5)),
+            41 => void_drift::gregory_scott_void_fraction(a(0), phases?),
+            42 => {
+                void_drift::nicklin_wilkes_davidson_void_fraction(a(0), phases?, a(2), a(3), a(4))
+            }
+            43 => void_drift::dix_void_fraction(a(0), phases?, a(2), a(3), a(4)),
+            44 => {
+                void_drift::rouhani_axelsson_2_void_fraction(a(0), phases?, a(2), a(3), a(4), a(5))
+            }
+            45 => separated::acceleration_pressure_change(
+                a(0),
+                a(1),
+                a(2),
+                phases?,
+                a(4),
+                a(5),
+                ph(6)?,
+            ),
+            46 => separated::homogeneous_acceleration_pressure_change(
+                a(0),
+                a(1),
+                phases?,
+                a(3),
+                ph(4)?,
+            ),
+            _ => Err(Error::NoValue {
+                reason: "unknown function number",
+            }),
+        }
     }
 }
 
@@ -411,6 +512,115 @@ mod tests {
         ])
     }
 
+    fn rows_c<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
+        let (x, q, d, g) = (f(0.3), f(300.0), f(0.05), f(9.81));
+        let slip = [
+            (5, void_slip::zivi_void_fraction(x, p)?),
+            (6, void_slip::chisholm_void_fraction(x, p)?),
+            (7, void_slip::smith_void_fraction(x, p)?),
+            (8, void_slip::armand_void_fraction(x, p)?),
+            (9, void_slip::lockhart_martinelli_void_fraction(x, p)?),
+            (36, void_slip::fauske_void_fraction(x, p)?),
+            (37, void_slip::huq_loth_void_fraction(x, p)?),
+            (38, void_slip::baroczy_void_fraction(x, p)?),
+            (41, void_drift::gregory_scott_void_fraction(x, p)?),
+        ];
+        let mut rows: Vec<Row<T>> = slip
+            .into_iter()
+            .map(|(n, y)| (n, j(&[0.3], &[]), y))
+            .collect();
+        rows.extend([
+            (
+                17,
+                vec![0.02, 300.0, 0.05, 50.0],
+                gradient::friction_gradient(f(0.02), q, d, f(50.0))?,
+            ),
+            (
+                18,
+                vec![0.3, 2000.0, 500.0],
+                gradient::muller_steinhagen_heck_gradient(x, f(2000.0), f(500.0))?,
+            ),
+            (
+                39,
+                j(&[0.3], &[300.0, 0.05, 9.81]),
+                gradient::gronnerud_multiplier(x, p, q, d, g)?,
+            ),
+            (
+                40,
+                j(&[0.3], &[2000.0, 300.0, 0.05, 9.81]),
+                gradient::gronnerud_gradient(x, p, f(2000.0), q, d, g)?,
+            ),
+        ]);
+        Ok(rows)
+    }
+
+    fn rows_d<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
+        let (x, q, d, g) = (f(0.3), f(300.0), f(0.05), f(9.81));
+        let (al, sg) = (f(0.4), f(0.07));
+        Ok(vec![
+            (24, j(&[0.4], &[]), separated::void_weighted_density(al, p)?),
+            (
+                25,
+                j(&[0.3, 0.4], &[]),
+                separated::momentum_density(x, al, p)?,
+            ),
+            (
+                26,
+                j(&[0.4], &[9.81, 0.5]),
+                separated::hydrostatic_gradient(al, p, g, f(0.5))?,
+            ),
+            (
+                27,
+                j(&[0.3, 0.4], &[300.0]),
+                separated::gas_velocity(x, al, p, q)?,
+            ),
+            (
+                28,
+                j(&[0.3, 0.4], &[300.0]),
+                separated::liquid_velocity(x, al, p, q)?,
+            ),
+            (
+                29,
+                j(&[0.3], &[300.0, 1.2, 0.2]),
+                void_drift::drift_flux_void_fraction(x, p, q, f(1.2), f(0.2))?,
+            ),
+            (
+                30,
+                j(&[0.3], &[0.07, 300.0, 9.81]),
+                void_drift::rouhani_axelsson_void_fraction(x, p, sg, q, g)?,
+            ),
+            (
+                42,
+                j(&[0.3], &[300.0, 0.05, 9.81]),
+                void_drift::nicklin_wilkes_davidson_void_fraction(x, p, q, d, g)?,
+            ),
+            (
+                43,
+                j(&[0.3], &[0.07, 300.0, 9.81]),
+                void_drift::dix_void_fraction(x, p, sg, q, g)?,
+            ),
+            (
+                44,
+                j(&[0.3], &[0.07, 300.0, 0.05, 9.81]),
+                void_drift::rouhani_axelsson_2_void_fraction(x, p, sg, q, d, g)?,
+            ),
+            (
+                45,
+                [&[300.0, 0.1, 0.2][..], &P, &[0.5, 0.6], &P].concat(),
+                separated::acceleration_pressure_change(q, f(0.1), f(0.2), p, f(0.5), f(0.6), p)?,
+            ),
+            (
+                46,
+                [&[300.0, 0.1][..], &P, &[0.5], &P].concat(),
+                separated::homogeneous_acceleration_pressure_change(q, f(0.1), p, f(0.5), p)?,
+            ),
+        ])
+    }
+
     fn set_args(args: &[f64]) {
         with_state((), |s| s.args = args.to_vec());
     }
@@ -435,7 +645,14 @@ mod tests {
 
     #[test]
     fn each_function_gives_the_core_bits_f64() -> Result<(), Error> {
-        for (n, args, core) in [rows_a::<f64>()?, rows_b::<f64>()?].concat() {
+        for (n, args, core) in [
+            rows_a::<f64>()?,
+            rows_b::<f64>()?,
+            rows_c::<f64>()?,
+            rows_d::<f64>()?,
+        ]
+        .concat()
+        {
             set_args(&args);
             assert_eq!(rm_fluidtwophase_wasm_call(n), 0, "function {n}");
             assert_eq!(
@@ -449,7 +666,14 @@ mod tests {
 
     #[test]
     fn each_function_gives_the_core_bits_f32() -> Result<(), Error> {
-        for (n, args, core) in [rows_a::<f32>()?, rows_b::<f32>()?].concat() {
+        for (n, args, core) in [
+            rows_a::<f32>()?,
+            rows_b::<f32>()?,
+            rows_c::<f32>()?,
+            rows_d::<f32>()?,
+        ]
+        .concat()
+        {
             set_args(&args);
             assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 0, "function {n}");
             assert_eq!(
@@ -464,11 +688,16 @@ mod tests {
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         // One per module: basic, chisholm, flow, friedel.
-        let cases: [(u32, Vec<f64>, i32, &str); 4] = [
+        let cases: [(u32, Vec<f64>, i32, &str); 8] = [
             (0, j(&[2.0], &[]), 1 + 256, "x"),
             (10, vec![-1.0, 150.0], 1 + 256, "dp_liquid"),
             (14, vec![2e5, 2.7e6, 1e5], 1 + 3 * 256, "h_gas"),
             (15, vec![-300.0, 50.0, 0.05, 9.81], 1 + 256, "mass_flux"),
+            // gradient, separated, void_drift, void_slip.
+            (17, vec![0.02, -300.0, 0.05, 50.0], 1 + 512, "mass_flux"),
+            (24, j(&[2.0], &[]), 1 + 256, "alpha"),
+            (41, j(&[2.0], &[]), 1 + 256, "x"),
+            (5, j(&[2.0], &[]), 1 + 256, "x"),
         ];
         for (n, args, code, name) in cases {
             set_args(&args);
@@ -486,7 +715,13 @@ mod tests {
         assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         set_args(&j(&[0.3], &[]));
         assert_eq!(rm_fluidtwophase_wasm_call(0), 0);
-        for n in [47, 9999, 5, 36] {
+        // Wrong count for functions of this part (set_args holds 3 values).
+        set_args(&[0.3; 3]);
+        for n in [5, 17, 24, 36, 45, 46] {
+            assert_eq!(rm_fluidtwophase_wasm_call(n), 100, "function {n}");
+            assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
+        }
+        for n in [47, 9999] {
             assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 100, "function {n}");
             assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         }
