@@ -276,19 +276,6 @@ def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     return pairs, faults
 
 
-def run_captured(argv: list[str]) -> tuple[int, str, str]:
-    """Run a program with the argument list argv (no shell); return exit code, stdout, stderr."""
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        pid = os.posix_spawn(argv[0], argv, os.environ,
-                             file_actions=[(os.POSIX_SPAWN_DUP2, out.fileno(), 1),
-                                           (os.POSIX_SPAWN_DUP2, err.fileno(), 2)])
-        _, status = os.waitpid(pid, 0)
-        out.seek(0)
-        err.seek(0)
-        return (os.waitstatus_to_exitcode(status), out.read().decode("utf-8", "replace"),
-                err.read().decode("utf-8", "replace"))
-
-
 def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     """R5: the ruff baseline holds only its table, and it equals the findings of ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -302,8 +289,15 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     if not py:
         return faults
     config = str((root / "tools" / "lint" / "ruff.toml").resolve())
-    code, out, err = run_captured([ruff, "check", "--config", config, "--output-format",
-                                   "json", "--exit-zero", *py])
+    argv = [ruff, "check", "--config", config, "--output-format", "json", "--exit-zero", *py]
+    with tempfile.TemporaryFile() as fout, tempfile.TemporaryFile() as ferr:
+        pid = os.posix_spawn(argv[0], argv, os.environ,
+                             file_actions=[(os.POSIX_SPAWN_DUP2, fout.fileno(), 1),
+                                           (os.POSIX_SPAWN_DUP2, ferr.fileno(), 2)])
+        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        fout.seek(0)
+        ferr.seek(0)
+        out, err = fout.read().decode("utf-8", "replace"), ferr.read().decode("utf-8", "replace")
     if code != 0:
         return [*faults, f"ruff: check failed ({code}): {err.strip()[:200]}"]
     try:
