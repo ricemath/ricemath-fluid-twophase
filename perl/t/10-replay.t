@@ -9,7 +9,7 @@ use Replay;
 
 # Given no input variable, loading must fail with the variable named.
 {
-    local $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS};
+    local $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} = undef;
     delete $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS};
     like(
         dies { Replay::read_results() },
@@ -50,5 +50,28 @@ for my $precision (qw(f64 f32)) {
 my @public = sort @Math::RiceMath::FluidTwophase::EXPORT_OK;
 my @mapped = sort map { ( $_, $_ . q{_f32} ) } @names;
 is( \@mapped, \@public, q{table covers precisely the public numeric API} );
+
+# Given a single changed expectation, comparison must reject each observable difference.
+for my $precision (qw(f64 f32)) {
+    my ($sample) = grep { $_->{precision} eq $precision && $_->{status} == 0 } @{$rows};
+    my %changed = %{$sample};
+    substr $changed{expected}, -1, 1, substr( $changed{expected}, -1 ) eq q{0} ? q{1} : q{0};
+    ok( defined Replay::compare_call( \%changed ), "$precision rejects different result bits" );
+    for my $change ( [ status => 1 ], [ field => q{unexpected_field} ] ) {
+        my %wrong = ( %{$sample}, @{$change} );
+        ok( defined Replay::compare_call( \%wrong ), "$precision rejects different $change->[0]" );
+    }
+}
+my ($failure) = grep { $_->{status} != 0 } @{$rows};
+for my $change ( [ status => $failure->{status} + 256 ], [ field => q{unexpected_field} ] ) {
+    my %wrong = ( %{$failure}, @{$change} );
+    ok( defined Replay::compare_call( \%wrong ), "error rejects different $change->[0]" );
+}
+like(
+    dies { Replay::real(q{bad}) },
+    qr/bad[ ]f64[ ]bit[ ]pattern/x,
+    q{malformed bit patterns fail}
+);
+like( dies { Replay::decode_line(q{R}) }, qr/eight[ ]columns/x, q{malformed records fail} );
 done_testing;
 1;

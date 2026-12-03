@@ -76,8 +76,10 @@ sub read_results {
     my $path = $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS};
     croak q{RICEMATH_FLUID_TWOPHASE_RESULTS is not set} if !defined $path || !length $path;
     open my $handle, q{<}, $path or croak "cannot open results $path: $OS_ERROR";
+    my @lines = <$handle>;
+    close $handle or croak "cannot close results: $OS_ERROR";
     my ( @rows, $end );
-    while ( my $line = <$handle> ) {
+    for my $line (@lines) {
         chomp $line;
         croak q{END must be the final line} if defined $end;
         if ( $line =~ /\AEND[ ]([0-9]+)\z/x ) {
@@ -87,7 +89,6 @@ sub read_results {
             push @rows, decode_line($line);
         }
     }
-    close $handle or croak "cannot close results: $OS_ERROR";
     croak q{missing END count} if !defined $end;
     return ( \@rows, $end );
 }
@@ -121,7 +122,7 @@ sub compare_call {
     my ($row) = @_;
     my ( $value, $error );
     {
-        local $EVAL_ERROR;
+        local $EVAL_ERROR = undef;
         my $success = eval { $value = public_call($row); 1 };
         $error = $EVAL_ERROR if !$success;
     }
