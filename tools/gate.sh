@@ -197,6 +197,7 @@ if have perl; then
     perl -Iperl/lib -c "$f"
   done
   if have podchecker; then
+    mkdir -p target
     for f in $(find perl -type f -name '*.pm' | sort); do
       rc=0
       podchecker -warnings -warnings "$f" > target/podchecker.out 2>&1 || rc=$?
