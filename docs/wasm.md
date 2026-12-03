@@ -174,3 +174,20 @@ named members against `call`. It reports at most twenty differences and exits wi
 on any mismatch. Success prints `wasm replay: <n> fixture rows with equal bits`.
 Both Node scripts accept a module path as their first argument; replay accepts the native
 stream path as its second argument. Their defaults are the paths written by the gate.
+
+## Example
+
+[The Node example](../wasm/js/example.mjs) uses illustrative SI phase properties.
+It calls five members from different modules, including one f32 call, and reports an invalid quality.
+Every printed number comes from the module. The gate runs this program and compares its output
+with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+homogeneousVoidFraction: 0.997207818109294
+ziviVoidFraction: 0.9743274450302124
+lockhartMartinelliGradient: 742.4555320336759
+hydrostaticGradient: 1971.4175999999995
+superficialGasVelocity: 25
+error: status=257 code=invalid_input input=x reason=outside its interval
+```
