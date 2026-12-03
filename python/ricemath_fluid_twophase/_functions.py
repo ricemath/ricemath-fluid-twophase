@@ -1,0 +1,90 @@
+"""The public functions of the first part, made from one table."""
+
+import ctypes
+import dataclasses
+import inspect
+from collections.abc import Callable
+from typing import Any
+
+from ._errors import check
+from ._native import PHASES, PREFIX, PROTOTYPES, REAL, Detail, load
+
+# name -> parameter names in C order (the names of the Rust functions).
+TABLE: dict[str, str] = {
+    "slip_void_fraction": "x phases slip",
+    "homogeneous_void_fraction": "x phases",
+    "homogeneous_density": "x phases",
+    "mcadams_viscosity": "x phases",
+    "lockhart_martinelli_xtt": "x phases",
+    "martinelli_parameter": "dp_liquid dp_gas",
+    "chisholm_liquid_multiplier": "martinelli c",
+    "chisholm_gas_multiplier": "martinelli c",
+    "lockhart_martinelli_gradient": "dp_liquid dp_gas c",
+    "chisholm_b_coefficient": "gamma mass_flux",
+    "chisholm_b_multiplier": "x dp_liquid_only dp_gas_only mass_flux",
+    "chisholm_b_gradient": "x dp_liquid_only dp_gas_only mass_flux",
+    "drift_flux_quality": "alpha phases mass_flux c0 drift_velocity",
+    "total_superficial_velocity": "x phases mass_flux",
+    "superficial_gas_velocity": "x phases mass_flux",
+    "superficial_liquid_velocity": "x phases mass_flux",
+    "equilibrium_quality": "enthalpy h_liquid h_gas",
+    "slip_quality": "alpha phases slip",
+    "slip_ratio": "x alpha phases",
+    "friedel_multiplier": "x phases sigma mass_flux diameter f_liquid_only f_gas_only g",
+    "two_phase_froude_number": "mass_flux density diameter g",
+    "two_phase_weber_number": "mass_flux density diameter sigma",
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Phases:
+    """Liquid and gas properties (SI: kg/m³ and Pa s); each call checks them."""
+
+    rho_liquid: float
+    rho_gas: float
+    mu_liquid: float
+    mu_gas: float
+
+
+def _argument(kind: str, value: Any, suffix: str) -> Any:  # noqa: ANN401
+    """Convert one Python argument to the C value of its kind."""
+    if kind == "d":
+        return REAL[suffix](value)
+    fields = dataclasses.astuple(value)
+    return ctypes.byref(PHASES[suffix](*fields))
+
+
+def _make(name: str, suffix: str) -> Callable[..., float]:
+    """Make the function `name` (or its `_f32` twin) over the C function."""
+    names = TABLE[name].split()
+    kinds = PROTOTYPES[name]
+    function = getattr(load(), PREFIX + name + suffix)
+    real = REAL[suffix]
+    parameters = [
+        inspect.Parameter(
+            n,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            annotation=Phases if k == "p" else float,
+        )
+        for n, k in zip(names, kinds, strict=True)
+    ]
+    signature = inspect.Signature(parameters, return_annotation=float)
+
+    def call(*args: Any, **kwargs: Any) -> float:  # noqa: ANN401
+        bound = signature.bind(*args, **kwargs).arguments
+        values = [_argument(k, bound[n], suffix) for n, k in zip(names, kinds, strict=True)]
+        out = real()
+        detail = Detail()
+        check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
+        return out.value
+
+    call.__name__ = call.__qualname__ = name + suffix
+    precision = "32-bit" if suffix else "64-bit"
+    call.__doc__ = f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`."
+    call.__signature__ = signature  # type: ignore[attr-defined]
+    return call
+
+
+FUNCTIONS: dict[str, Callable[..., float]] = {
+    name + suffix: _make(name, suffix) for name in TABLE for suffix in ("", "_f32")
+}
