@@ -127,6 +127,11 @@ ratio. Those, `martinelli`, `c`, `c0`, friction factors and `sin_angle` are unit
 | flow | `equilibrium_quality` | enthalpy, h_liquid, h_gas | unitless |
 | flow | `slip_quality` | alpha, phases, slip | unitless |
 | flow | `slip_ratio` | x, alpha, phases | unitless |
+| chisholm | `chisholm_b_coefficient` | gamma, mass_flux | unitless |
+| chisholm | `chisholm_b_multiplier` | x, dp_liquid_only, dp_gas_only, mass_flux | unitless |
+| chisholm | `chisholm_b_gradient` | x, dp_liquid_only, dp_gas_only, mass_flux | Pa/m |
+| flow | `drift_flux_quality` | alpha, phases, mass_flux, c0, drift_velocity | unitless |
+| flow | `total_superficial_velocity` | x, phases, mass_flux | m/s |
 
 ## Status and error details
 
