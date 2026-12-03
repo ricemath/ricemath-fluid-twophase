@@ -64,7 +64,7 @@ PROTOTYPES.update(
     {
         name: "".join("p" if n.startswith("phases") else "d" for n in args.split())
         for name, args in TABLE.items()
-    }
+    },
 )
 
 
