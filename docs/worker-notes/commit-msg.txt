@@ -1,3 +1,0 @@
-Perl part 2: load FFI::Platypus at first use so the gate perl -c step passes
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
