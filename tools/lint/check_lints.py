@@ -276,6 +276,19 @@ def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     return pairs, faults
 
 
+def run_captured(argv: list[str]) -> tuple[int, str, str]:
+    """Run an executable directly and return its status, stdout and stderr."""
+    with tempfile.TemporaryFile() as fout, tempfile.TemporaryFile() as ferr:
+        pid = os.posix_spawn(argv[0], argv, os.environ,
+                             file_actions=[(os.POSIX_SPAWN_DUP2, fout.fileno(), 1),
+                                           (os.POSIX_SPAWN_DUP2, ferr.fileno(), 2)])
+        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        fout.seek(0)
+        ferr.seek(0)
+        out, err = fout.read().decode("utf-8", "replace"), ferr.read().decode("utf-8", "replace")
+    return code, out, err
+
+
 def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     """R5: the ruff baseline holds only its table, and it equals the findings of ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -290,14 +303,7 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
         return faults
     config = str((root / "tools" / "lint" / "ruff.toml").resolve())
     argv = [ruff, "check", "--config", config, "--output-format", "json", "--exit-zero", *py]
-    with tempfile.TemporaryFile() as fout, tempfile.TemporaryFile() as ferr:
-        pid = os.posix_spawn(argv[0], argv, os.environ,
-                             file_actions=[(os.POSIX_SPAWN_DUP2, fout.fileno(), 1),
-                                           (os.POSIX_SPAWN_DUP2, ferr.fileno(), 2)])
-        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
-        fout.seek(0)
-        ferr.seek(0)
-        out, err = fout.read().decode("utf-8", "replace"), ferr.read().decode("utf-8", "replace")
+    code, out, err = run_captured(argv)
     if code != 0:
         return [*faults, f"ruff: check failed ({code}): {err.strip()[:200]}"]
     try:
