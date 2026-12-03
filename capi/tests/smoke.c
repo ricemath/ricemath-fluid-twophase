@@ -52,6 +52,9 @@ static void S(void) { \
     CALL(F, T, muller_steinhagen_heck_gradient, (T)0.3, (T)100, (T)400); \
     CALL(F, T, superficial_gas_velocity, (T)0.3, &p, (T)500); \
     CALL(F, T, superficial_liquid_velocity, (T)0.3, &p, (T)500); \
+    CALL(F, T, chisholm_b_coefficient, (T)5, (T)500); CALL(F, T, chisholm_b_multiplier, (T)0.3, (T)100, (T)400, (T)500); \
+    CALL(F, T, chisholm_b_gradient, (T)0.3, (T)100, (T)400, (T)500); \
+    CALL(F, T, drift_flux_quality, (T)0.6, &p, (T)500, (T)1.2, (T)0.1); CALL(F, T, total_superficial_velocity, (T)0.3, &p, (T)500); \
     CALL(F, T, slip_quality, (T)0.6, &p, (T)1.5); CALL(F, T, slip_ratio, (T)0.3, (T)0.6, &p); \
     CALL(F, T, friedel_multiplier, (T)0.3, &p, (T)0.0589, (T)500, (T)0.05, (T)0.02, (T)0.025, (T)9.80665); \
     CALL(F, T, void_weighted_density, (T)0.6, &p); CALL(F, T, momentum_density, (T)0.3, (T)0.6, &p); \
