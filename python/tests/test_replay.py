@@ -6,6 +6,7 @@ import os
 import struct
 from collections.abc import Callable
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 import ricemath_fluid_twophase as package
@@ -69,6 +70,18 @@ TABLE: tuple[tuple[str, str], ...] = (
 )
 
 
+class ReplayRow(TypedDict):
+    """Decoded fields of one native reference result."""
+
+    precision: str
+    function: int
+    case: str
+    arguments: list[float]
+    results: list[str]
+    status: int
+    detail: str
+
+
 def bits(value: float) -> str:
     """Return the 64-bit pattern of a real as 16 hex digits."""
     return struct.pack(">d", value).hex()
@@ -82,7 +95,7 @@ def real(pattern: str) -> float:
     return struct.unpack(">d", bytes.fromhex(pattern))[0]
 
 
-def decode_line(line: str) -> dict[str, object]:
+def decode_line(line: str) -> ReplayRow:
     """Split one `R` line into its fields; the arguments are decoded to reals."""
     columns = line.split("\t")
     if len(columns) != COLUMNS or columns[0] != "R":
@@ -106,7 +119,7 @@ def decode_line(line: str) -> dict[str, object]:
     }
 
 
-def read_results() -> tuple[list[dict[str, object]], int | None]:
+def read_results() -> tuple[list[ReplayRow], int | None]:
     """Read the file named by the variable: the decoded `R` lines and the `END` count."""
     name = os.environ.get(VARIABLE)
     if not name:
@@ -121,7 +134,7 @@ def read_results() -> tuple[list[dict[str, object]], int | None]:
 
 
 @functools.cache
-def load_rows() -> tuple[list[dict[str, object]], int | None]:
+def load_rows() -> tuple[list[ReplayRow], int | None]:
     """Return the rows of the result file, read once."""
     return read_results()
 
@@ -143,7 +156,7 @@ def package_arguments(kinds: str, values: list[float]) -> list[object]:
     return out
 
 
-def call_function(row: dict[str, object]) -> Callable[[], float]:
+def call_function(row: ReplayRow) -> Callable[[], float]:
     """Return the package call (the `_f32` twin for an f32 line) of a decoded line."""
     name, kinds = TABLE[row["function"]]
     function = getattr(package, name + ("_f32" if row["precision"] == "f32" else ""))
@@ -151,7 +164,7 @@ def call_function(row: dict[str, object]) -> Callable[[], float]:
     return lambda: function(*arguments)
 
 
-def compare_call(row: dict[str, object]) -> str | None:
+def compare_call(row: ReplayRow) -> str | None:
     """Make the call of one line; return None when it equals the line, else the difference."""
     try:
         value = call_function(row)()
@@ -168,7 +181,7 @@ def compare_call(row: dict[str, object]) -> str | None:
     return None
 
 
-def differences(rows: list[dict[str, object]]) -> list[str]:
+def differences(rows: list[ReplayRow]) -> list[str]:
     """Return the differences of the lines, each with its case, in file order."""
     found = []
     for row in rows:
@@ -229,8 +242,8 @@ def test_compare_detects_changed_results() -> None:
     success = next(row for row in rows if row["status"] == 0)
     error = next(row for row in rows if row["status"] != 0)
     changed_bits = f"{int(success['results'][0], 16) ^ 1:016x}"
-    assert compare_call({**success, "results": [changed_bits]}) is not None
-    assert compare_call({**success, "status": error["status"]}) is not None
-    assert compare_call({**success, "detail": "_changed"}) is not None
-    assert compare_call({**error, "status": 0}) is not None
-    assert compare_call({**error, "detail": error["detail"] + "_changed"}) is not None
+    assert compare_call(success | {"results": [changed_bits]}) is not None
+    assert compare_call(success | {"status": error["status"]}) is not None
+    assert compare_call(success | {"detail": "_changed"}) is not None
+    assert compare_call(error | {"status": 0}) is not None
+    assert compare_call(error | {"detail": error["detail"] + "_changed"}) is not None
