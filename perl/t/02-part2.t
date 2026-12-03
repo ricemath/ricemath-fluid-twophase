@@ -31,7 +31,7 @@ while (my $line = <$fh>) {
     next if $tag ne 'R' || !exists $by_id{$id};
     my (undef, $name, $phase) = @{$by_id{$id}};
     $name .= '_f32' if $precision eq 'f32';
-    my @args = map { unpack 'd>', pack 'H*', $_ } split / /x, $input;
+    my @args = map { unpack 'd>', pack 'H*', $_ } split /\s+/x, $input;
     if (defined $phase) {
         my @properties = splice @args, $phase, 4;
         my %phases;
