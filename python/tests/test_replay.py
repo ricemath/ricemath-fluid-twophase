@@ -207,7 +207,6 @@ def test_every_function_covered() -> None:
     assert len(rows) == end, f"{len(rows)} R lines, END {end}"
 
 
-
 def test_missing_results_variable(monkeypatch: pytest.MonkeyPatch) -> None:
     """An unset results variable fails explicitly, even if rows were previously cached."""
     monkeypatch.delenv(VARIABLE, raising=False)

@@ -3,3 +3,4 @@ Read repository rules and existing replay/binding interfaces before adding tests
 Verify missing-environment failure, all function coverage, equal result bits and error details.
 Run focused Python checks and the declared gate; record results and timings here.
 Found an existing replay implementation and all 47 C exports; strengthened stream validation, both-precision coverage and regression checks. Corrected Python gate lint invocation to honor configured ignores as explicitly authorized. Building C library and native result stream for focused verification.
+Focused Python suite: 118 passed in 1.00 s; END reports 8406 replayed rows. Unset-variable subprocess failed as required with RICEMATH_FLUID_TWOPHASE_RESULTS in its message. Ruff check passed; applied the single blank-line formatting correction. Full gate is running.
