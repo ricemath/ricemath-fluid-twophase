@@ -1,5 +1,4 @@
-# Worker notes: demand-ee894792adff45f593100dea9d18e9df
-
-- 2026-12-03T08:13:39Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/wasm.md, wasm/src/lib.rs.
-- 2026-12-03T08:14:40Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-ee894792adff45f593100dea9d18e9df.md, wasm/src/lib.rs.
-- 2026-12-03T08:15:40Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-ee894792adff45f593100dea9d18e9df.md, wasm/src/lib.rs.
+Plan: add function numbers 5-9, 17, 18, 24-30, 36-46 to wasm/src/lib.rs and a table in docs/wasm.md.
+Done: calls, native tests (f64, f32, errors, bad count), gate GREEN, wasm release build (200.1K, 204,9xx bytes not recorded exactly).
+docs/wasm.md did not exist on this base, so it was created with the full table.
+The imports check with node was refused by the permission layer; not run here.
