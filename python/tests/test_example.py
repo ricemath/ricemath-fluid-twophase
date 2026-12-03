@@ -50,4 +50,4 @@ def test_document_covers_public_api() -> None:
     for line in api.splitlines():
         if line.startswith("| "):
             names.update(re.findall(r"`([^`]+)`", line.split("|", 2)[1]))
-    assert names == set(package.__all__)
+    assert names == set(vars(package)["__all__"])
