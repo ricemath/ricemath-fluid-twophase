@@ -123,42 +123,23 @@ def test_bits_of_rust_core(name: str, index: int, hex64: str, hex32: str) -> Non
 
 
 ERRORS = [
-    ("friction_gradient", (-0.02, 500.0, 0.05, 1000.0), 257, "darcy_f", 0, "must be positive"),
-    ("momentum_density", (0.3, 2.0, PHASES["P"]), 513, "alpha", 1, "outside its interval"),
+    ("friction_gradient", (-0.02, 500.0, 0.05, 1000.0), (257, "darcy_f", 0, "must be at least 0")),
+    ("momentum_density", (0.3, 2.0, PHASES["P"]), (513, "alpha", 1, "outside its interval")),
     (
         "drift_flux_void_fraction",
         (0.3, PHASES["P"], 0.0, 1.2, 0.1),
-        769,
-        "mass_flux",
-        2,
-        "must be positive",
+        (769, "mass_flux", 2, "must be greater than 0"),
     ),
-    ("zivi_void_fraction", (1.5, PHASES["P"]), 257, "x", 0, "outside its interval"),
+    ("zivi_void_fraction", (1.5, PHASES["P"]), (257, "x", 0, "outside its interval")),
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "status", "field", "position", "reason"), ERRORS)
-def test_error_detail(
-    name: str,
-    args: tuple,
-    status: int,
-    field: str,
-    position: int,
-    reason: str,
-) -> None:
+@pytest.mark.parametrize(("name", "args", "expected"), ERRORS)
+def test_error_detail(name: str, args: tuple, expected: tuple) -> None:
     """Given invalid input, the exception preserves this call's C details."""
     for suffix in ("", "_f32"):
         with pytest.raises(InvalidInputError) as caught:
             getattr(package, name + suffix)(*args)
         error = caught.value
-        expect(
-            ok=(error.status, error.name, error.position, error.reason)
-            == (
-                status,
-                field,
-                position,
-                reason,
-            ),
-            what=error,
-        )
+        expect(ok=(error.status, error.name, error.position, error.reason) == expected, what=error)
         expect(ok=(error.kind, error.kind_name) == (1, "invalid_input"), what=error)
