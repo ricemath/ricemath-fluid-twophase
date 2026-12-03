@@ -71,7 +71,15 @@ static void S(void) { \
     CALL(F, T, fauske_void_fraction, (T)0.3, &p); \
     CALL(F, T, huq_loth_void_fraction, (T)0.3, &p); \
     CALL(F, T, baroczy_void_fraction, (T)0.3, &p); \
-    out = (T)-99; CHECK(F(zivi_void_fraction)((T)1.5, &p, &out, NULL) == 257); \
+    out = (T)-99; \
+    CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, NULL, (T)0.6, (T)0.9, &q, &out, NULL) == 1027); \
+    CHECK(out == (T)-99); \
+    CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, &p, (T)0.6, (T)0.9, NULL, &out, NULL) == 1795); \
+    CHECK(out == (T)-99); \
+    CHECK(F(acceleration_pressure_change)((T)500, (T)0.3, (T)0.6, &p, (T)0.6, (T)0.9, &q, NULL, NULL) == 2051); \
+    CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, NULL, (T)0.6, &q, &out, NULL) == 771); \
+    CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, &p, (T)0.6, NULL, &out, NULL) == 1283); \
+    CHECK(F(homogeneous_acceleration_pressure_change)((T)500, (T)0.3, &p, (T)0.6, &q, NULL, NULL) == 1539);     out = (T)-99; CHECK(F(zivi_void_fraction)((T)1.5, &p, &out, NULL) == 257); \
     CHECK(out == (T)-99); CHECK(F(lockhart_martinelli_xtt)((T)0, &p, &out, NULL) == 2); CHECK(out == (T)-99); \
     CHECK(F(zivi_void_fraction)((T)0.5, &p, NULL, NULL) == 771); \
 }
