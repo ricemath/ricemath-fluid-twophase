@@ -36,7 +36,10 @@ my $stream = $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // 'target/perl/fixture_resul
 my %valid;
 my %errors;
 open my $fh, '<', $stream or croak "cannot open Rust results: $!";
-while ( my $line = <$fh> ) {
+my @lines = <$fh>;
+close $fh;
+
+for my $line (@lines) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $input, $bits, $status, $field ) = split /\t/x, $line;
     next if $tag ne 'R' || !exists $by_id{$id};
@@ -73,7 +76,6 @@ while ( my $line = <$fh> ) {
         $errors{$id}++;
     }
 }
-close $fh;
 my $module = 'perl/lib/Math/RiceMath/FluidTwophase.pm';
 open my $pod, '<', $module or croak "cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
@@ -81,10 +83,41 @@ close $pod;
 is( scalar @Math::RiceMath::FluidTwophase::EXPORT_OK, 44, 'all 22 pairs exported' );
 for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
     cmp_ok( $valid{$name} // 0, '>=', 2, "$name has two valid inputs" );
-    like( $text, qr/=head2 \s+ \Q$name\E \s+ \(/x, "$name has POD" );
+    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name has POD" );
 }
 for my $id ( 0, 10, 14, 15 ) {
     ok( $errors{$id}, "module error exercised for $id" );
+}
+{
+    local $ENV{RICEMATH_FLUID_TWOPHASE_LIB} = 'missing-part2-library';
+    my $error = dies { Math::RiceMath::FluidTwophase::FFI::load() };
+    isa_ok( $error, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
+    like( "$error", qr/missing-part2-library.*target.release/x, 'both locations in message' );
+    delete $ENV{RICEMATH_FLUID_TWOPHASE_LIB};
+    ok( Math::RiceMath::FluidTwophase::FFI::load(), 'repository default library loads' );
+}
+for my $kind ( 1 .. 5 ) {
+    my @classes = qw(InvalidInput NoValue NullPointer Panic UnknownError);
+    my $detail  = Math::RiceMath::FluidTwophase::FFI::Detail->new(
+        code           => $kind,
+        set            => 31,
+        expected       => 42,
+        found          => 43,
+        index          => 44,
+        expected_value => 1.5,
+        found_value    => 2.5,
+        field          => 'x',
+        reason         => 'test'
+    );
+    my $error = dies { Math::RiceMath::FluidTwophase::Error->from_detail($detail) };
+    isa_ok( $error, [ 'Math::RiceMath::FluidTwophase::Error::' . $classes[ $kind - 1 ] ] );
+    is( [   $error->expected,       $error->found, $error->index,
+            $error->expected_value, $error->found_value
+        ],
+        [ 42, 43, 44, 1.5, 2.5 ],
+        'set numeric fields'
+    );
+    like( "$error", qr/: \s x: \s test\z/x, 'readable string' );
 }
 done_testing;
 1;
