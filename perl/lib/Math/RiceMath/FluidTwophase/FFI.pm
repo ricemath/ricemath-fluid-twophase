@@ -63,7 +63,7 @@ sub attach {
     my ( $ffi, $name, $c_name, $arguments, $small ) = @_;
     my $scalar      = $small ? 'float' : 'double';
     my $phase_class = __PACKAGE__ . ( $small ? '::PhasesF32' : '::Phases' );
-    my @types       = map { $_ eq 'phases' ? "record($phase_class)*" : $scalar } @{$arguments};
+    my @types       = map { /\Aphases/x ? "record($phase_class)*" : $scalar } @{$arguments};
     $ffi->attach(
         [ $c_name => "Math::RiceMath::FluidTwophase::$name" ],
         [ @types, "$scalar*", 'record(Math::RiceMath::FluidTwophase::FFI::Detail)*' ],
@@ -71,7 +71,7 @@ sub attach {
         sub {
             my ( $native, @values ) = @_;
             for my $i ( 0 .. $#{$arguments} ) {
-                next if $arguments->[$i] ne 'phases';
+                next if $arguments->[$i] !~ /\Aphases/x;
                 $values[$i] = $phase_class->new( %{ $values[$i] } );
             }
             my $out    = 0;
