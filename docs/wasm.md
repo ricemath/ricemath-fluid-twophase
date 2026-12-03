@@ -2,7 +2,7 @@
 
 The crate `wasm/` builds a module with a plain C ABI and no import.
 
-Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper).
+Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper; part 4: gate replay).
 
 ## Module ABI
 
@@ -97,3 +97,32 @@ try {
   if (e instanceof FluidTwophaseError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. With Node and the Rust target `wasm32-unknown-unknown`
+installed, the WebAssembly step builds the release module and copies it to `target/wasm/`.
+Otherwise it prints `SKIPPED:` with the missing prerequisite and continues.
+
+`wasm/tests/check-types.mjs` compares the wrapper's value exports with its runtime exports
+and declarations in both directions. It compares every `Functions` member with both precision
+objects and checks that the package is private and has no dependencies. It prints `types check:`.
+
+The native example `wasm/examples/fixture_results.rs` includes all fourteen fixture files:
+`tests/fixtures/values{,_f32}.tsv` and the six pairs in `tests/data/`. Each row must succeed
+or return the error named by the fixture. A refused call fails the example.
+The gate writes its output to `target/wasm/fixture_results.tsv`.
+
+Each tab-separated `R` line contains the precision, function number, file and line identifier,
+space-separated argument bits, result bits (or `-`), numeric status and detail field (or `-`).
+All numbers use sixteen hexadecimal digits of the f64 transport representation, including
+results computed as f32 and widened to f64. The final line is `END <count>`.
+This stream can also serve Python and Perl binding replays.
+
+`wasm/tests/replay.mjs` requires an empty module import list and runs every row through
+the wrapper's `call`. It compares status, result bits (including NaN bits) and detail field,
+checks the final count and coverage of every function in both precisions, and checks three
+named members against `call`. It reports at most twenty differences and exits with failure
+on any mismatch. Success prints `wasm replay: <n> fixture rows with equal bits`.
+Both Node scripts accept a module path as their first argument; replay accepts the native
+stream path as its second argument. Their defaults are the paths written by the gate.
