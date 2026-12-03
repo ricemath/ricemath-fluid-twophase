@@ -8,28 +8,13 @@ use Math::RiceMath::FluidTwophase ();
 # Given generated inputs, replay one run of the Rust core, emitted by fixture_results.
 # Expected values are never copied or typed; f32 results are narrowed with pack 'f'.
 my @rows = map { [ split /:/x ] } qw(
-    0:homogeneous_void_fraction:1
-    1:homogeneous_density:1
-    2:mcadams_viscosity:1
-    3:lockhart_martinelli_xtt:1
-    4:slip_void_fraction:1
-    10:martinelli_parameter
-    11:chisholm_liquid_multiplier
-    12:chisholm_gas_multiplier
-    13:lockhart_martinelli_gradient
-    14:equilibrium_quality
-    15:two_phase_froude_number
-    16:two_phase_weber_number
-    19:superficial_gas_velocity:1
-    20:superficial_liquid_velocity:1
-    21:slip_quality:1
-    22:slip_ratio:2
-    23:friedel_multiplier:1
-    31:chisholm_b_coefficient
-    32:chisholm_b_multiplier
-    33:chisholm_b_gradient
-    34:drift_flux_quality:1
-    35:total_superficial_velocity:1
+    0:homogeneous_void_fraction:1 1:homogeneous_density:1 2:mcadams_viscosity:1
+    3:lockhart_martinelli_xtt:1 4:slip_void_fraction:1 10:martinelli_parameter
+    11:chisholm_liquid_multiplier 12:chisholm_gas_multiplier 13:lockhart_martinelli_gradient
+    14:equilibrium_quality 15:two_phase_froude_number 16:two_phase_weber_number
+    19:superficial_gas_velocity:1 20:superficial_liquid_velocity:1 21:slip_quality:1
+    22:slip_ratio:2 23:friedel_multiplier:1 31:chisholm_b_coefficient 32:chisholm_b_multiplier
+    33:chisholm_b_gradient 34:drift_flux_quality:1 35:total_superficial_velocity:1
 );
 my %by_id  = map { $_->[0] => $_ } @rows;
 my $stream = $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // 'target/perl/fixture_results.tsv';
@@ -110,6 +95,8 @@ for my $kind ( 1 .. 5 ) {
     );
     my $error = dies { Math::RiceMath::FluidTwophase::Error->from_detail($detail) };
     isa_ok( $error, [ 'Math::RiceMath::FluidTwophase::Error::' . $classes[ $kind - 1 ] ] );
+    my @names = qw(invalid_input no_value null_pointer panic unknown_error);
+    is( $error->kind_name, $names[ $kind - 1 ], 'stable C kind name' );
     is( [   $error->expected,       $error->found, $error->index,
             $error->expected_value, $error->found_value
         ],
