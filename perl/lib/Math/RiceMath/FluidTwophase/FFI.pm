@@ -20,7 +20,7 @@ sub _define_records {
     push @detail, 'uint64', 'expected', 'uint64', 'found', 'uint64', 'index';
     push @detail, 'double', 'expected_value', 'double', 'found_value';
     push @detail, 'string(32)', 'field', 'string(128)', 'reason';
-    ## no critic (Modules::ProhibitMultiplePackages)
+    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
     {
         package Math::RiceMath::FluidTwophase::FFI::Phases;
         FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } @phase );
