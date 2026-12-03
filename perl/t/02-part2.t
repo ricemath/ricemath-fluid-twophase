@@ -3,6 +3,11 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+
+BEGIN {
+    my $have = eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
+    skip_all('FFI::Platypus 2.00 is not installed') if !$have;
+}
 use Math::RiceMath::FluidTwophase ();
 
 # Given generated inputs, replay one run of the Rust core, emitted by fixture_results.
