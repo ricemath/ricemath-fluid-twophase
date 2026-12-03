@@ -1,0 +1,3 @@
+Inline run_captured into rule5 so check_lints.py adds no new function
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
