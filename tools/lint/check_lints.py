@@ -256,15 +256,22 @@ def rule4(root: pathlib.Path, counts: dict[str, int]) -> list[str]:
 def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     """Return the (file, code) pairs of ruff-baseline.toml and its structure faults."""
     pairs: set[tuple[str, str]] = set()
+    paths: set[str] = set()
     faults = []
     lines = meaningful(text)
     if lines[:2] != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:
         faults.append("tools/lint/ruff-baseline.toml: must start with extend and the table")
     for line in lines[2:]:
-        m = re.fullmatch(r'"([^"]+)"\s*=\s*\[(.*)\]', line)
+        m = re.fullmatch(
+            r'"([^"]+)"\s*=\s*\[\s*((?:"[A-Z]+[0-9]+"\s*,\s*)*'
+            r'(?:"[A-Z]+[0-9]+"\s*)?)\]', line,
+        )
         if not m:
             faults.append(f"tools/lint/ruff-baseline.toml: not a per-file line: {line}")
             continue
+        if m.group(1) in paths:
+            faults.append(f"tools/lint/ruff-baseline.toml: duplicate file: {m.group(1)}")
+        paths.add(m.group(1))
         pairs |= {(m.group(1), c) for c in re.findall(r'"([A-Z]+[0-9]+)"', m.group(2))}
     return pairs, faults
 

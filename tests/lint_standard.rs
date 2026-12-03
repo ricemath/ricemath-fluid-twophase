@@ -5,9 +5,7 @@ use std::process::Command;
 
 fn check_python(assertions: &str) {
     let checker = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_lints.py");
-    let script = format!(
-        "import runpy, sys\nchecker = runpy.run_path(sys.argv[1])\n{assertions}"
-    );
+    let script = format!("import runpy, sys\nchecker = runpy.run_path(sys.argv[1])\n{assertions}");
     let output = Command::new("python3")
         .args(["-I", "-c", &script])
         .arg(checker)
@@ -47,11 +45,11 @@ fn given_conditional_attributes_when_checked_then_allow_and_missing_reason_detec
         r##"
 allow = checker['ALLOW_ATTR']
 counts = checker['expect_names']
-assert allow.search('#[cfg_attr(feature = "std", allow(dead_code))]')
-assert allow.search('#![cfg_attr(test, inline, allow(dead_code))]')
-assert counts('#[expect(dead_code, unused_imports, reason = "documented")]') == (2, 0)
-assert counts('#[cfg_attr(test, expect(dead_code))]') == (1, 1)
-assert counts('#[expect(dead_code)]') == (1, 1)
+assert allow.search('#' + '[cfg_attr(feature = "std", allow(dead_code))]')
+assert allow.search('#!' + '[cfg_attr(test, inline, allow(dead_code))]')
+assert counts('#' + '[expect(dead_code, unused_imports, reason = "documented")]') == (2, 0)
+assert counts('#' + '[cfg_attr(test, expect(dead_code))]') == (1, 1)
+assert counts('#' + '[expect(dead_code)]') == (1, 1)
 "##,
     );
 }
