@@ -22,3 +22,14 @@ holds. No production-code defect was found.
 
 Validation uses cargo-mutants 27.1.0 with offline operation, no shuffle, and
 two workers (`-j 2`) to respect the repository's CPU limit.
+
+The baseline sweep reproduced all eight listed misses: 44 mutations tested,
+36 caught, eight missed. The final sweep caught all 44, with zero missed,
+timed-out, or unviable mutations. An intermediate sweep had build failures;
+the final sweep used `TMPDIR="$PWD/target/mutant-tmp"` because the shared
+temporary filesystem was nearly full.
+
+All six new tests pass in both default and `no_std` configurations, with a
+reported combined runtime of 0.00 seconds. The full `tools/gate.sh` run exits
+zero and ends with `GATE GREEN`; it uses
+`XDG_CACHE_HOME="$PWD/target/tool-cache"` so Go lint tools have a writable cache.
