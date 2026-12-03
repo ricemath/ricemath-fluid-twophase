@@ -161,6 +161,8 @@ def compare_call(row: dict[str, object]) -> str | None:
         return f"want {row['status']}/{row['detail']}, got error {error.status}/{error.name}"
     if row["status"] != 0:
         return f"want error {row['status']}/{row['detail']}, got value {bits(value)}"
+    if row["detail"]:
+        return f"want detail {row['detail']}, got an empty success detail"
     if [bits(value)] != row["results"]:
         return f"want {row['results']}, got {bits(value)}"
     return None
@@ -229,5 +231,6 @@ def test_compare_detects_changed_results() -> None:
     changed_bits = f"{int(success['results'][0], 16) ^ 1:016x}"
     assert compare_call({**success, "results": [changed_bits]}) is not None
     assert compare_call({**success, "status": error["status"]}) is not None
+    assert compare_call({**success, "detail": "_changed"}) is not None
     assert compare_call({**error, "status": 0}) is not None
     assert compare_call({**error, "detail": error["detail"] + "_changed"}) is not None
