@@ -110,7 +110,14 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         29 => &["x", "phases", "mass_flux", "c0", "drift_velocity"],
         30 | 43 => &["x", "phases", "sigma", "mass_flux", "g"],
         39 | 42 => &["x", "phases", "mass_flux", "diameter", "g"],
-        40 => &["x", "phases", "dp_liquid_only", "mass_flux", "diameter", "g"],
+        40 => &[
+            "x",
+            "phases",
+            "dp_liquid_only",
+            "mass_flux",
+            "diameter",
+            "g",
+        ],
         44 => &["x", "phases", "sigma", "mass_flux", "diameter", "g"],
         45 => &[
             "mass_flux",
@@ -137,16 +144,25 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("too many values"));
     }
     let names = inputs(function).ok_or(Fault::BadCall("unknown function number"))?;
-    let is_phases = |n: &&str| n.starts_with("phases");
+    fn is_phases(n: &&str) -> bool {
+        n.starts_with("phases")
+    }
     let at = names.iter().position(is_phases);
-    if args.len() != names.len() + 3 * names.iter().filter(is_phases).count() {
+    if args.len() != names.len() + 3 * names.iter().filter(|n| is_phases(n)).count() {
         return Err(Fault::BadCall("wrong argument count"));
     }
     let value = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
     // Position in the argument list of name index `i`: each `phases` before it takes three more.
-    let s = |i: usize| i + 3 * names.iter().take(i).filter(is_phases).count();
+    let s = |i: usize| i + 3 * names.iter().take(i).filter(|n| is_phases(n)).count();
     let a = |i: usize| value(s(i));
-    let ph = |i: usize| Phases::new(value(s(i)), value(s(i) + 1), value(s(i) + 2), value(s(i) + 3));
+    let ph = |i: usize| {
+        Phases::new(
+            value(s(i)),
+            value(s(i) + 1),
+            value(s(i) + 2),
+            value(s(i) + 3),
+        )
+    };
     let phases = match at {
         Some(p) => ph(p),
         None => Err(Error::NoValue {
@@ -197,9 +213,13 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             39 => gradient::gronnerud_multiplier(a(0), phases?, a(2), a(3), a(4)),
             40 => gradient::gronnerud_gradient(a(0), phases?, a(2), a(3), a(4), a(5)),
             41 => void_drift::gregory_scott_void_fraction(a(0), phases?),
-            42 => void_drift::nicklin_wilkes_davidson_void_fraction(a(0), phases?, a(2), a(3), a(4)),
+            42 => {
+                void_drift::nicklin_wilkes_davidson_void_fraction(a(0), phases?, a(2), a(3), a(4))
+            }
             43 => void_drift::dix_void_fraction(a(0), phases?, a(2), a(3), a(4)),
-            44 => void_drift::rouhani_axelsson_2_void_fraction(a(0), phases?, a(2), a(3), a(4), a(5)),
+            44 => {
+                void_drift::rouhani_axelsson_2_void_fraction(a(0), phases?, a(2), a(3), a(4), a(5))
+            }
             45 => separated::acceleration_pressure_change(
                 a(0),
                 a(1),
@@ -491,7 +511,10 @@ mod tests {
             (38, void_slip::baroczy_void_fraction(x, p)?),
             (41, void_drift::gregory_scott_void_fraction(x, p)?),
         ];
-        let mut rows: Vec<Row<T>> = slip.into_iter().map(|(n, y)| (n, j(&[0.3], &[]), y)).collect();
+        let mut rows: Vec<Row<T>> = slip
+            .into_iter()
+            .map(|(n, y)| (n, j(&[0.3], &[]), y))
+            .collect();
         rows.extend([
             (
                 17,
@@ -514,7 +537,11 @@ mod tests {
                 gradient::gronnerud_gradient(x, p, f(2000.0), q, d, g)?,
             ),
             (24, j(&[0.4], &[]), separated::void_weighted_density(al, p)?),
-            (25, j(&[0.3, 0.4], &[]), separated::momentum_density(x, al, p)?),
+            (
+                25,
+                j(&[0.3, 0.4], &[]),
+                separated::momentum_density(x, al, p)?,
+            ),
             (
                 26,
                 j(&[0.4], &[9.81, 0.5]),
@@ -649,7 +676,13 @@ mod tests {
         assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         set_args(&j(&[0.3], &[]));
         assert_eq!(rm_fluidtwophase_wasm_call(0), 0);
-        for n in [47, 9999, 5, 36] {
+        // Wrong count for functions of this part (set_args holds 3 values).
+        set_args(&[0.3; 3]);
+        for n in [5, 17, 24, 36, 45, 46] {
+            assert_eq!(rm_fluidtwophase_wasm_call(n), 100, "function {n}");
+            assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
+        }
+        for n in [47, 9999] {
             assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 100, "function {n}");
             assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         }
