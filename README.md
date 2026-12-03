@@ -153,6 +153,11 @@ The package is private and is not published; see [docs/wasm.md](docs/wasm.md) fo
 
 A pure Go port of every function is in `go/` (package `fluidtwophase`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## Python
+
+The package `ricemath_fluid_twophase` in `python/` calls the C library through ctypes.
+It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Licence
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).

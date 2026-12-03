@@ -6,7 +6,9 @@ import sys
 import ricemath_fluid_twophase as fluid
 
 phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
-sys.stdout.write(f"homogeneous_void_fraction: {fluid.homogeneous_void_fraction(0.1, phases):.15g}\n")
+sys.stdout.write(
+    f"homogeneous_void_fraction: {fluid.homogeneous_void_fraction(0.1, phases):.15g}\n"
+)
 alpha = fluid.zivi_void_fraction(0.1, phases)
 sys.stdout.write(f"zivi_void_fraction: {alpha:.15g}\n")
 sys.stdout.write(f"lockhart_martinelli_xtt: {fluid.lockhart_martinelli_xtt(0.1, phases):.15g}\n")
