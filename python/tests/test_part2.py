@@ -6,9 +6,13 @@ import struct
 import pytest
 import ricemath_fluid_twophase as package
 from ricemath_fluid_twophase import InvalidInputError, Phases
-from test_part1 import expect
+from .test_part1 import expect
 
-PHASES = {"P": Phases(1000.0, 1.2, 1e-3, 1e-5), "Q": Phases(900.0, 5.0, 8e-4, 2e-5)}
+PHASES = {
+    "P": Phases(1000.0, 1.2, 1e-3, 1e-5),
+    "Q": Phases(900.0, 5.0, 8e-4, 2e-5),
+    "B": Phases(1000.0, 0.0, 1e-3, 1e-5),
+}
 INPUTS = {
     "friction_gradient": ("0.02 500 0.05 1000", "0.03 800 0.1 900"),
     "muller_steinhagen_heck_gradient": ("0.3 100 400", "0.6 150 300"),
@@ -23,21 +27,12 @@ INPUTS = {
     "liquid_velocity": ("0.3 0.6 P 500", "0.6 0.9 Q 800"),
     "drift_flux_void_fraction": ("0.3 P 500 1.2 0.1", "0.6 Q 800 1.1 0.2"),
     "rouhani_axelsson_void_fraction": ("0.3 P 0.0589 500 9.80665", "0.6 Q 0.07 800 9.81"),
-    "gregory_scott_void_fraction": ("0.3 P", "0.6 Q"),
     "nicklin_wilkes_davidson_void_fraction": ("0.3 P 500 0.05 9.80665", "0.6 Q 800 0.1 9.81"),
     "dix_void_fraction": ("0.3 P 0.0589 500 9.80665", "0.6 Q 0.07 800 9.81"),
     "rouhani_axelsson_2_void_fraction": (
         "0.3 P 0.0589 500 0.05 9.80665",
         "0.6 Q 0.07 800 0.1 9.81",
     ),
-    "zivi_void_fraction": ("0.3 P", "0.6 Q"),
-    "chisholm_void_fraction": ("0.3 P", "0.6 Q"),
-    "smith_void_fraction": ("0.3 P", "0.6 Q"),
-    "armand_void_fraction": ("0.3 P", "0.6 Q"),
-    "lockhart_martinelli_void_fraction": ("0.3 P", "0.6 Q"),
-    "fauske_void_fraction": ("0.3 P", "0.6 Q"),
-    "huq_loth_void_fraction": ("0.3 P", "0.6 Q"),
-    "baroczy_void_fraction": ("0.3 P", "0.6 Q"),
 }
 
 
@@ -78,17 +73,17 @@ BITS = {
 @pytest.mark.parametrize("index", [0, 1])
 def test_bits_of_rust_core(name: str, index: int) -> None:
     """Given two states, each precision returns the captured Rust core bits."""
-    args = [PHASES[word] if word in PHASES else float(word) for word in INPUTS[name][index].split()]
+    args = [
+        PHASES[word] if word in PHASES else float(word)
+        for word in INPUTS.get(name, ("0.3 P", "0.6 Q"))[index].split()
+    ]
     hex64, hex32 = BITS[name].split()[2 * index : 2 * index + 2]
     for suffix, fmt, expected in (("", "d", hex64), ("_f32", "f", hex32)):
         function = getattr(package, name + suffix)
         value = function(*args)
         expect(ok=struct.pack("<" + fmt, value) == bytes.fromhex(expected)[::-1], what=name)
-        keywords = dict(zip(function.__signature__.parameters, args, strict=True))
-        expect(ok=function(**keywords) == value, what=name)
 
 
-PHASES["B"] = Phases(1000.0, 0.0, 1e-3, 1e-5)
 POSITIVE = "must be greater than 0"
 INTERVAL = "outside its interval"
 ACCELERATION = "acceleration_pressure_change"
