@@ -242,8 +242,18 @@ def test_compare_detects_changed_results() -> None:
     success = next(row for row in rows if row["status"] == 0)
     error = next(row for row in rows if row["status"] != 0)
     changed_bits = f"{int(success['results'][0], 16) ^ 1:016x}"
-    assert compare_call(success | {"results": [changed_bits]}) is not None
-    assert compare_call(success | {"status": error["status"]}) is not None
-    assert compare_call(success | {"detail": "_changed"}) is not None
-    assert compare_call(error | {"status": 0}) is not None
-    assert compare_call(error | {"detail": error["detail"] + "_changed"}) is not None
+    changed = success.copy()
+    changed["results"] = [changed_bits]
+    assert compare_call(changed) is not None
+    changed = success.copy()
+    changed["status"] = error["status"]
+    assert compare_call(changed) is not None
+    changed = success.copy()
+    changed["detail"] = "_changed"
+    assert compare_call(changed) is not None
+    changed = error.copy()
+    changed["status"] = 0
+    assert compare_call(changed) is not None
+    changed = error.copy()
+    changed["detail"] += "_changed"
+    assert compare_call(changed) is not None
