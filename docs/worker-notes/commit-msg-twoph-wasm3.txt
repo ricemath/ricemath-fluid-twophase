@@ -1,0 +1,11 @@
+TWOPH-WASM-3-JAVASCRIPT-WRAPPER-AND-TYPES: JavaScript wrapper, declarations, package.json
+
+Adds wasm/js/fluid-twophase.js (STATUS, FluidTwophaseError, load; one member
+table), fluid-twophase.d.ts (Functions with the 47 members) and package.json.
+docs/wasm.md: part status done, JavaScript wrapper section.
+
+Checks: module built for wasm32-unknown-unknown; tools/gate.sh ends GATE GREEN.
+The Node check commands could not be run here (node scripts needed approval),
+so the Node criteria are not verified.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
