@@ -2,29 +2,43 @@ package Math::RiceMath::FluidTwophase::FFI;
 use strict;
 use warnings;
 
-package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
-use FFI::Platypus::Record;
-record_layout_1( map { ( 'double', $_ ) } qw(rho_liquid rho_gas mu_liquid mu_gas) );
-
-package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
-use FFI::Platypus::Record;
-record_layout_1( map { ( 'float', $_ ) } qw(rho_liquid rho_gas mu_liquid mu_gas) );
-
-package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
-use FFI::Platypus::Record;
-record_layout_1(
-    map { split /:/x }
-        qw(sint32:code uint32:set uint64:expected uint64:found
-        uint64:index double:expected_value double:found_value string(32):field string(128):reason)
-);
-
-package Math::RiceMath::FluidTwophase::FFI;               ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
-use FFI::Platypus 2.00;
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::FluidTwophase::Error;
 
+my $records_ready;
+
+# FFI::Platypus is loaded when the library is first used, so the file compiles without it.
+sub _define_records {
+    return if $records_ready;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    require FFI::Platypus::Record;
+    my @phase = qw(rho_liquid rho_gas mu_liquid mu_gas);
+    my @detail = map { split /:/x }
+        qw(sint32:code uint32:set uint64:expected uint64:found
+        uint64:index double:expected_value double:found_value string(32):field string(128):reason);
+    {
+
+        package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } @phase );
+    }
+    {
+
+        package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } @phase );
+    }
+    {
+
+        package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        FFI::Platypus::Record::record_layout_1(@detail);
+    }
+    $records_ready = 1;
+    return;
+}
+
 sub load {
+    _define_records();
     my $root = File::Spec->rel2abs( dirname(__FILE__) );
     $root = dirname($root) for 1 .. 5;
     my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
