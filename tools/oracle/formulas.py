@@ -214,14 +214,16 @@ def lockhart_martinelli_void_fraction_s(x: N, rl: N, rg: N, ml: N, mg: N) -> N:
 # The functions of the module void_drift follow.
 
 
-def drift_flux_void_fraction(x: N, rl: N, rg: N, _ml: N, _mg: N, gm: N, c0: N, vgj: N) -> N:
+def drift_flux_void_fraction(*a: N) -> N:
     """Route O: alpha = (x / rho_g) / (C0 (x / rho_g + (1 - x) / rho_l) + v_gj / G)."""
+    x, rl, rg, _ml, _mg, gm, c0, vgj = a
     return (x / rg) / (c0 * (x / rg + (1 - x) / rl) + vgj / gm)
 
 
 @s_route
-def drift_flux_void_fraction_s(x: N, rl: N, rg: N, _ml: N, _mg: N, gm: N, c0: N, vgj: N) -> N:
+def drift_flux_void_fraction_s(*a: N) -> N:
     """Route S: the superficial velocities j_g = G x / rho_g, j = j_g + j_l, j_g / (C0 j + v_gj)."""
+    x, rl, rg, _ml, _mg, gm, c0, vgj = a
     jg, jl = gm * x / rg, gm * (1 - x) / rl
     return jg / (c0 * (jg + jl) + vgj)
 
@@ -233,15 +235,17 @@ def rouhani_terms(x: N, rl: N, rg: N, sigma: N, g: N) -> N:
     return c0, vgj
 
 
-def rouhani_axelsson_void_fraction(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, g: N) -> N:
+def rouhani_axelsson_void_fraction(*a: N) -> N:
     """Route O: the drift-flux form with C0 = 1 + 0.12 (1 - x) and v_gj of Rouhani-Axelsson."""
+    x, rl, rg, ml, mg, sigma, gm, g = a
     c0, vgj = rouhani_terms(x, rl, rg, sigma, g)
     return drift_flux_void_fraction(x, rl, rg, ml, mg, gm, c0, vgj)
 
 
 @s_route
-def rouhani_axelsson_void_fraction_s(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, g: N) -> N:
+def rouhani_axelsson_void_fraction_s(*a: N) -> N:
     """Route S: 1.18 (1 - x) (g sigma (rho_l - rho_g))^0.25 / sqrt(rho_l) in exp/log form."""
+    x, rl, rg, ml, mg, sigma, gm, g = a
     c0 = 1 + mp.mpf(12) / 100 * (1 - x)
     vgj = mp.mpf(118) / 100 * (1 - x) * pw(g * sigma * (rl - rg), "0.25") / pw(rl, "0.5")
     return drift_flux_void_fraction_s(x, rl, rg, ml, mg, gm, c0, vgj)
@@ -304,9 +308,9 @@ def lockhart_martinelli_gradient_s(dl: N, dg: N, c: N) -> N:
 # The functions of the module friedel follow.
 
 
-def friedel_multiplier(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, d: N, flo: N, fgo: N,
-                       g: N) -> N:
+def friedel_multiplier(*a: N) -> N:
     """Route O: Friedel's liquid-only multiplier phi_lo^2 in the commonly quoted form."""
+    x, rl, rg, ml, mg, sigma, gm, d, flo, fgo, g = a
     rh = homogeneous_density(x, rl, rg, ml, mg)
     e = (1 - x) ** 2 + x**2 * rl * fgo / (rg * flo)
     f = x ** mp.mpf("0.78") * (1 - x) ** mp.mpf("0.224")
@@ -317,9 +321,9 @@ def friedel_multiplier(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, d: N, 
 
 
 @s_route
-def friedel_multiplier_s(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, d: N, flo: N, fgo: N,
-                         g: N) -> N:
+def friedel_multiplier_s(*a: N) -> N:
     """Route S: the second term as one exp of a sum of logarithms (0 at x = 0 or 1, or mu equal)."""
+    x, rl, rg, ml, mg, sigma, gm, d, flo, fgo, g = a
     rh = homogeneous_density_s(x, rl, rg, ml, mg)
     e = (1 - x) * (1 - x) + x * x * (rl / rg) * (fgo / flo)
     if x in (0, 1) or ml == mg:
@@ -408,15 +412,17 @@ def momentum_density_s(x: N, al: N, rl: N, rg: N, _ml: N, _mg: N) -> N:
     return al * (1 - al) * rg * rl / (x * x * (1 - al) * rl + (1 - x) * (1 - x) * al * rg)
 
 
-def hydrostatic_gradient(al: N, rl: N, rg: N, ml: N, mg: N, g: N, s: N) -> N:
+def hydrostatic_gradient(*a: N) -> N:
     """Route O: (alpha rho_g + (1 - alpha) rho_l) g sin(theta)."""
+    al, rl, rg, ml, mg, g, s = a
     return void_weighted_density(al, rl, rg, ml, mg) * g * s
 
 
 @s_route
-def hydrostatic_gradient_s(al: N, rl: N, rg: N, ml: N, mg: N, g: N, s: N) -> N:
+def hydrostatic_gradient_s(*a: N) -> N:
     """Route S: the route S density times g sin(theta)."""
-    return void_weighted_density_s(al, rl, rg, ml, mg) * g * s
+    density = void_weighted_density_s(*a[:5])
+    return density * a[5] * a[6]
 
 
 def gas_velocity(x: N, al: N, _rl: N, rg: N, _ml: N, _mg: N, gm: N) -> N:
@@ -562,9 +568,9 @@ def x_numpy(name: str, *a: float) -> float:
     return forms[name](*v)
 
 
-def friedel_numpy(x: N, rl: N, rg: N, ml: N, mg: N, sigma: N, gm: N, d: N, flo: N, fgo: N,
-                  g: N) -> N:
+def friedel_numpy(*a: N) -> N:
     """Friedel's multiplier in numpy float64, the published form."""
+    x, rl, rg, ml, mg, sigma, gm, d, flo, fgo, g = a
     rh = 1 / (x / rg + (1 - x) / rl)
     e = (1 - x) ** 2 + x**2 * rl * fgo / (rg * flo)
     f = x**0.78 * (1 - x) ** 0.224
