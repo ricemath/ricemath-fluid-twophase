@@ -45,7 +45,7 @@ def test_document_covers_public_api() -> None:
     page = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in page
-    api = page.split("## API\n", 1)[1].split("\n## ", 1)[0]
+    api = page.split("## API\n", 1)[1].split("\n### Error fields\n", 1)[0]
     names = set()
     for line in api.splitlines():
         if line.startswith("| "):
