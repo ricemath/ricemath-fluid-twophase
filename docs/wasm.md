@@ -2,7 +2,55 @@
 
 The crate `wasm/` builds a module with a plain C ABI and no import.
 
-Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper; part 4: gate replay).
+Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper; part 4: gate replay;
+part 5: documentation and example).
+
+## Build
+
+Run from the repository root. Installing the Rust target is an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the module with the dependencies already available locally:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release \
+  -p ricemath-fluid-twophase-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_fluid_twophase_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_fluid_twophase_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. From the repository root, run the example with the build output path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_fluid_twophase_wasm.wasm
+```
+
+Import `load` from `wasm/js/fluid-twophase.js` and pass the bytes read by `readFile`.
+Await the loaded object, then call its `f64` or `f32` members as shown below.
+The wrapper does not read files or fetch URLs itself.
+
+## Rules
+
+- Use one instance per thread. Its argument, result and error buffers belong to that instance;
+  complete each call before reusing them. Each `load` creates a new instance.
+- The WebAssembly import list is empty: no WASI, host functions or network access is required.
+  The JavaScript wrapper uses the built-in WebAssembly API.
+- JavaScript transports numbers as f64. The `f32` calls round every input to f32 before validation
+  and computation, then widen the f32 result to a JavaScript number. Rounding can change whether
+  an input is valid, for example when a positive input rounds to zero.
+- The module accepts at most 16,777,216 flattened argument values per call. Each `phases` argument
+  counts as four values. Larger requests are refused with `BAD_CALL` (100); each function also
+  requires the exact argument count in the ABI table.
+- Input and computation errors throw `FluidTwophaseError` with `status`, `code`, `input` and `reason`.
+  A panic traps as `WebAssembly.RuntimeError`; it is not converted into a returned status.
+- The package `@ricemath/fluid-twophase` is private and is not published. Use the local wrapper and
+  built module together. The wrapper has no package dependencies.
 
 ## Module ABI
 
@@ -126,3 +174,20 @@ named members against `call`. It reports at most twenty differences and exits wi
 on any mismatch. Success prints `wasm replay: <n> fixture rows with equal bits`.
 Both Node scripts accept a module path as their first argument; replay accepts the native
 stream path as its second argument. Their defaults are the paths written by the gate.
+
+## Example
+
+[The Node example](../wasm/js/example.mjs) uses illustrative SI phase properties.
+It calls five members from different modules, including one f32 call, and reports an invalid quality.
+Every printed number comes from the module. The gate runs this program and compares its output
+with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+homogeneousVoidFraction: 0.997207818109294
+ziviVoidFraction: 0.9743274450302124
+lockhartMartinelliGradient: 742.4555320336759
+hydrostaticGradient: 1971.4175999999995
+superficialGasVelocity: 25
+error: status=257 code=invalid_input input=x reason=outside its interval
+```
