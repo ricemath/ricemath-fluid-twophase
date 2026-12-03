@@ -6,37 +6,21 @@ package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::Pr
 use strict;
 use warnings;
 use FFI::Platypus::Record;
-record_layout_1(
-    double => 'rho_liquid',
-    double => 'rho_gas',
-    double => 'mu_liquid',
-    double => 'mu_gas'
-);
+record_layout_1( map { ( 'double', $_ ) } qw(rho_liquid rho_gas mu_liquid mu_gas) );
 
 package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus::Record;
-record_layout_1(
-    float => 'rho_liquid',
-    float => 'rho_gas',
-    float => 'mu_liquid',
-    float => 'mu_gas'
-);
+record_layout_1( map { ( 'float', $_ ) } qw(rho_liquid rho_gas mu_liquid mu_gas) );
 
 package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus::Record;
 record_layout_1(
-    sint32        => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
+    map { split /:/x }
+        qw(sint32:code uint32:set uint64:expected uint64:found
+        uint64:index double:expected_value double:found_value string(32):field string(128):reason)
 );
 
-package Math::RiceMath::FluidTwophase::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
+package Math::RiceMath::FluidTwophase::FFI;               ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus 2.00;
 use File::Basename qw(dirname);
 use File::Spec;
