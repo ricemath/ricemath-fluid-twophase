@@ -16,24 +16,25 @@ sub _define_records {
     require FFI::Platypus::Record;
     my @phase = qw(rho_liquid rho_gas mu_liquid mu_gas);
     my @detail;
-    push @detail, 'sint32', 'code', 'uint32', 'set';
-    push @detail, 'uint64', 'expected', 'uint64', 'found', 'uint64', 'index';
-    push @detail, 'double', 'expected_value', 'double', 'found_value';
-    push @detail, 'string(32)', 'field', 'string(128)', 'reason';
-    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+    push @detail, 'sint32',     'code',           'uint32',      'set';
+    push @detail, 'uint64',     'expected',       'uint64',      'found', 'uint64', 'index';
+    push @detail, 'double',     'expected_value', 'double',      'found_value';
+    push @detail, 'string(32)', 'field',          'string(128)', 'reason';
     {
-        package Math::RiceMath::FluidTwophase::FFI::Phases;
+
+        package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
         FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } @phase );
     }
     {
-        package Math::RiceMath::FluidTwophase::FFI::PhasesF32;
+
+        package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
         FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } @phase );
     }
     {
-        package Math::RiceMath::FluidTwophase::FFI::Detail;
+
+        package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
         FFI::Platypus::Record::record_layout_1(@detail);
     }
-    ## use critic
     $records_ready = 1;
     return;
 }
