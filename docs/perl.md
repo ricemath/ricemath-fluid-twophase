@@ -39,7 +39,6 @@ For a local Perl installation, with the C library already built:
 cd perl
 perl Makefile.PL
 make
-make test
 make install
 ```
 
