@@ -6,6 +6,7 @@ import struct
 import pytest
 import ricemath_fluid_twophase as package
 from ricemath_fluid_twophase import InvalidInputError, Phases
+
 from .test_part1 import expect
 
 PHASES = {
@@ -24,7 +25,6 @@ INPUTS = {
     "homogeneous_acceleration_pressure_change": ("500 0.3 P 0.6 Q", "800 0.6 Q 0.3 P"),
     "hydrostatic_gradient": ("0.6 P 9.80665 1", "0.9 Q 9.81 -0.5"),
     "gas_velocity": ("0.3 0.6 P 500", "0.6 0.9 Q 800"),
-    "liquid_velocity": ("0.3 0.6 P 500", "0.6 0.9 Q 800"),
     "drift_flux_void_fraction": ("0.3 P 500 1.2 0.1", "0.6 Q 800 1.1 0.2"),
     "rouhani_axelsson_void_fraction": ("0.3 P 0.0589 500 9.80665", "0.6 Q 0.07 800 9.81"),
     "nicklin_wilkes_davidson_void_fraction": ("0.3 P 500 0.05 9.80665", "0.6 Q 800 0.1 9.81"),
@@ -73,10 +73,8 @@ BITS = {
 @pytest.mark.parametrize("index", [0, 1])
 def test_bits_of_rust_core(name: str, index: int) -> None:
     """Given two states, each precision returns the captured Rust core bits."""
-    args = [
-        PHASES[word] if word in PHASES else float(word)
-        for word in INPUTS.get(name, ("0.3 P", "0.6 Q"))[index].split()
-    ]
+    inputs = INPUTS.get("gas_velocity" if name == "liquid_velocity" else name, ("0.3 P", "0.6 Q"))
+    args = [PHASES[word] if word in PHASES else float(word) for word in inputs[index].split()]
     hex64, hex32 = BITS[name].split()[2 * index : 2 * index + 2]
     for suffix, fmt, expected in (("", "d", hex64), ("_f32", "f", hex32)):
         function = getattr(package, name + suffix)
