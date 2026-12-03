@@ -1,6 +1,6 @@
 # sha256  rows  path (tools/check_fixtures.py checks this file)
 e23db1d3d0b2da328f74d41bf76b5a011587c642abc55d8c2533c2462192e3e2 3578 tests/fixtures/values.tsv
 f0754905978b5f71bdd02e226ecd97b8b903f38c8010dd0bf18371252120086a 3578 tests/fixtures/values_f32.tsv
-97ea9eecfa98237a9684136d270ef88455e5176142b07577d407e75ad45b6797 0 tools/oracle/formulas.py
-b610e390390e230117199b5d4285cf1f60a5a605f5da994c08d85480adbbb90c 0 tools/oracle/mirror.py
+071c3678d1461e525c78dcb2621ebed056b30e0f83ef79b2e647c045576ac8d5 0 tools/oracle/formulas.py
+acb06e41d6ccf38950407b44370f3ffd06b4fc47e7de5656cb8e4fb8a3b4f368 0 tools/oracle/mirror.py
 c7326cd390fc68ea53e41ca3210e7606fc7f2ba3fbe7ffb1c6a022a70a4ec20a 0 tools/oracle/gen_fixtures.py
