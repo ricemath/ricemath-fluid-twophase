@@ -4,7 +4,6 @@ import ctypes
 import dataclasses
 import inspect
 from collections.abc import Callable
-from typing import Any
 
 from ._errors import check
 from ._native import PHASES, PREFIX, PROTOTYPES, REAL, Detail, load
@@ -46,7 +45,7 @@ class Phases:
     mu_gas: float
 
 
-def _argument(kind: str, value: Any, suffix: str) -> Any:  # noqa: ANN401
+def _argument(kind: str, value: object, suffix: str) -> object:
     """Convert one Python argument to the C value of its kind."""
     if kind == "d":
         return REAL[suffix](value)
@@ -70,7 +69,7 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
     ]
     signature = inspect.Signature(parameters, return_annotation=float)
 
-    def call(*args: Any, **kwargs: Any) -> float:  # noqa: ANN401
+    def call(*args: object, **kwargs: object) -> float:
         bound = signature.bind(*args, **kwargs).arguments
         values = [_argument(k, bound[n], suffix) for n, k in zip(names, kinds, strict=True)]
         out = real()
@@ -81,7 +80,7 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
     call.__name__ = call.__qualname__ = name + suffix
     precision = "32-bit" if suffix else "64-bit"
     call.__doc__ = f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    call.__signature__ = signature
     return call
 
 
