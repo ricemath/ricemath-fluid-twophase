@@ -207,7 +207,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             33 => chisholm::chisholm_b_gradient(a(0), a(1), a(2), a(3)),
             34 => flow::drift_flux_quality(a(0), phases?, a(2), a(3), a(4)),
             35 => flow::total_superficial_velocity(a(0), phases?, a(2)),
-            _ => run_second(function, a, ph, phases),
+            _ => run_second(function, &a, &ph, phases),
         }
     };
     match run() {
@@ -225,8 +225,8 @@ type Ph<'a, T> = &'a dyn Fn(usize) -> Result<Phases<T>, Error>;
 /// Functions 36 to 46: the rest of the numbered calls.
 fn run_second<T: Float>(
     function: u32,
-    a: Arg<T>,
-    ph: Ph<T>,
+    a: Arg<'_, T>,
+    ph: Ph<'_, T>,
     phases: Result<Phases<T>, Error>,
 ) -> Result<T, Error> {
     {
@@ -516,7 +516,6 @@ mod tests {
         let f = T::from_f64;
         let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
         let (x, q, d, g) = (f(0.3), f(300.0), f(0.05), f(9.81));
-        let (al, sg) = (f(0.4), f(0.07));
         let slip = [
             (5, void_slip::zivi_void_fraction(x, p)?),
             (6, void_slip::chisholm_void_fraction(x, p)?),
@@ -553,6 +552,16 @@ mod tests {
                 j(&[0.3], &[2000.0, 300.0, 0.05, 9.81]),
                 gradient::gronnerud_gradient(x, p, f(2000.0), q, d, g)?,
             ),
+        ]);
+        Ok(rows)
+    }
+
+    fn rows_d<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        let p = Phases::new(f(P[0]), f(P[1]), f(P[2]), f(P[3]))?;
+        let (x, q, d, g) = (f(0.3), f(300.0), f(0.05), f(9.81));
+        let (al, sg) = (f(0.4), f(0.07));
+        Ok(vec![
             (24, j(&[0.4], &[]), separated::void_weighted_density(al, p)?),
             (
                 25,
@@ -609,8 +618,7 @@ mod tests {
                 [&[300.0, 0.1][..], &P, &[0.5], &P].concat(),
                 separated::homogeneous_acceleration_pressure_change(q, f(0.1), p, f(0.5), p)?,
             ),
-        ]);
-        Ok(rows)
+        ])
     }
 
     fn set_args(args: &[f64]) {
@@ -637,7 +645,14 @@ mod tests {
 
     #[test]
     fn each_function_gives_the_core_bits_f64() -> Result<(), Error> {
-        for (n, args, core) in [rows_a::<f64>()?, rows_b::<f64>()?, rows_c::<f64>()?].concat() {
+        for (n, args, core) in [
+            rows_a::<f64>()?,
+            rows_b::<f64>()?,
+            rows_c::<f64>()?,
+            rows_d::<f64>()?,
+        ]
+        .concat()
+        {
             set_args(&args);
             assert_eq!(rm_fluidtwophase_wasm_call(n), 0, "function {n}");
             assert_eq!(
@@ -651,7 +666,14 @@ mod tests {
 
     #[test]
     fn each_function_gives_the_core_bits_f32() -> Result<(), Error> {
-        for (n, args, core) in [rows_a::<f32>()?, rows_b::<f32>()?, rows_c::<f32>()?].concat() {
+        for (n, args, core) in [
+            rows_a::<f32>()?,
+            rows_b::<f32>()?,
+            rows_c::<f32>()?,
+            rows_d::<f32>()?,
+        ]
+        .concat()
+        {
             set_args(&args);
             assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 0, "function {n}");
             assert_eq!(
