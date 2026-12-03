@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python ctypes package `python/` with f64 and f32 calls, fixture replay, thread checks and a checked example in `docs/python.md` (not published, no wheel).
 - WebAssembly module `wasm/` with f64 and f32 JavaScript members, error details, fixture replay and a checked Node example in `docs/wasm.md` (private, not published).
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_fluidtwophase.h`, every function in f64 and f32, optional caller-owned error details, not published).
 
