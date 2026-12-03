@@ -15,24 +15,25 @@ sub _define_records {
     FFI::Platypus->VERSION('2.00');
     require FFI::Platypus::Record;
     my @phase = qw(rho_liquid rho_gas mu_liquid mu_gas);
-    my @detail = map { split /:/x }
-        qw(sint32:code uint32:set uint64:expected uint64:found
-        uint64:index double:expected_value double:found_value string(32):field string(128):reason);
+    my @detail;
+    push @detail, 'sint32', 'code', 'uint32', 'set';
+    push @detail, 'uint64', 'expected', 'uint64', 'found', 'uint64', 'index';
+    push @detail, 'double', 'expected_value', 'double', 'found_value';
+    push @detail, 'string(32)', 'field', 'string(128)', 'reason';
+    ## no critic (Modules::ProhibitMultiplePackages)
     {
-
-        package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        package Math::RiceMath::FluidTwophase::FFI::Phases;
         FFI::Platypus::Record::record_layout_1( map { ( 'double', $_ ) } @phase );
     }
     {
-
-        package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        package Math::RiceMath::FluidTwophase::FFI::PhasesF32;
         FFI::Platypus::Record::record_layout_1( map { ( 'float', $_ ) } @phase );
     }
     {
-
-        package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Record layout binds to the calling package.
+        package Math::RiceMath::FluidTwophase::FFI::Detail;
         FFI::Platypus::Record::record_layout_1(@detail);
     }
+    ## use critic
     $records_ready = 1;
     return;
 }
@@ -69,7 +70,8 @@ sub attach {
         sub {
             my ( $native, @values ) = @_;
             for my $i ( 0 .. $#{$arguments} ) {
-                $values[$i] = $phase_class->new( %{ $values[$i] } ) if $arguments->[$i] eq 'phases';
+                next if $arguments->[$i] ne 'phases';
+                $values[$i] = $phase_class->new( %{ $values[$i] } );
             }
             my $out    = 0;
             my $detail = Math::RiceMath::FluidTwophase::FFI::Detail->new;
