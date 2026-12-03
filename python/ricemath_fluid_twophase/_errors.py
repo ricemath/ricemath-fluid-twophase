@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes: one per kind of C status."""
 
 import enum

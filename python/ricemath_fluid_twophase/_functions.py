@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions of the first part, made from one table."""
 
 import ctypes
