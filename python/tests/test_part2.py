@@ -122,6 +122,7 @@ def test_bits_of_rust_core(name: str, index: int, hex64: str, hex32: str) -> Non
         expect(ok=function(**keywords) == value, what=name)
 
 
+BAD_PHASES = Phases(1000.0, 0.0, 1e-3, 1e-5)
 ERRORS = [
     ("friction_gradient", (-0.02, 500.0, 0.05, 1000.0), (257, "darcy_f", 0, "must be at least 0")),
     ("momentum_density", (0.3, 2.0, PHASES["P"]), (513, "alpha", 1, "outside its interval")),
@@ -129,6 +130,31 @@ ERRORS = [
         "drift_flux_void_fraction",
         (0.3, PHASES["P"], 0.0, 1.2, 0.1),
         (769, "mass_flux", 2, "must be greater than 0"),
+    ),
+    (
+        "acceleration_pressure_change",
+        (500.0, 0.3, 0.6, PHASES["P"], 1.5, 0.9, PHASES["Q"]),
+        (1281, "x_out", 4, "outside its interval"),
+    ),
+    (
+        "acceleration_pressure_change",
+        (500.0, 0.3, 0.6, BAD_PHASES, 0.6, 0.9, PHASES["Q"]),
+        (1025, "rho_gas", 3, "must be greater than 0"),
+    ),
+    (
+        "acceleration_pressure_change",
+        (500.0, 0.3, 0.6, PHASES["P"], 0.6, 0.9, BAD_PHASES),
+        (1793, "rho_gas", 6, "must be greater than 0"),
+    ),
+    (
+        "homogeneous_acceleration_pressure_change",
+        (500.0, 0.3, BAD_PHASES, 0.6, PHASES["Q"]),
+        (769, "rho_gas", 2, "must be greater than 0"),
+    ),
+    (
+        "homogeneous_acceleration_pressure_change",
+        (500.0, 0.3, PHASES["P"], 0.6, BAD_PHASES),
+        (1281, "rho_gas", 4, "must be greater than 0"),
     ),
     ("zivi_void_fraction", (1.5, PHASES["P"]), (257, "x", 0, "outside its interval")),
 ]
