@@ -133,17 +133,17 @@ ratio. Those, `martinelli`, `c`, `c0`, friction factors and `sin_angle` are unit
 | flow | `drift_flux_quality` | alpha, phases, mass_flux, c0, drift_velocity | unitless |
 | flow | `total_superficial_velocity` | x, phases, mass_flux | m/s |
 
-| gradient | gronnerud_multiplier | x, phases, mass_flux, diameter, g | unitless |
-| gradient | gronnerud_gradient | x, phases, dp_liquid_only, mass_flux, diameter, g | Pa/m |
-| separated | acceleration_pressure_change | mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Pa |
-| separated | homogeneous_acceleration_pressure_change | mass_flux, x_in, phases_in, x_out, phases_out | Pa |
-| void_drift | gregory_scott_void_fraction | x, phases | unitless |
-| void_drift | nicklin_wilkes_davidson_void_fraction | x, phases, mass_flux, diameter, g | unitless |
-| void_drift | dix_void_fraction | x, phases, sigma, mass_flux, g | unitless |
-| void_drift | rouhani_axelsson_2_void_fraction | x, phases, sigma, mass_flux, diameter, g | unitless |
-| void_slip | fauske_void_fraction | x, phases | unitless |
-| void_slip | huq_loth_void_fraction | x, phases | unitless |
-| void_slip | baroczy_void_fraction | x, phases | unitless |
+| gradient | `gronnerud_multiplier` | x, phases, mass_flux, diameter, g | unitless |
+| gradient | `gronnerud_gradient` | x, phases, dp_liquid_only, mass_flux, diameter, g | Pa/m |
+| separated | `acceleration_pressure_change` | mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Pa |
+| separated | `homogeneous_acceleration_pressure_change` | mass_flux, x_in, phases_in, x_out, phases_out | Pa |
+| void_drift | `gregory_scott_void_fraction` | x, phases | unitless |
+| void_drift | `nicklin_wilkes_davidson_void_fraction` | x, phases, mass_flux, diameter, g | unitless |
+| void_drift | `dix_void_fraction` | x, phases, sigma, mass_flux, g | unitless |
+| void_drift | `rouhani_axelsson_2_void_fraction` | x, phases, sigma, mass_flux, diameter, g | unitless |
+| void_slip | `fauske_void_fraction` | x, phases | unitless |
+| void_slip | `huq_loth_void_fraction` | x, phases | unitless |
+| void_slip | `baroczy_void_fraction` | x, phases | unitless |
 
 The acceleration functions take separate inlet and outlet phase pointers.
 Both are checked before the core call; phase errors identify the corresponding pointer position.
