@@ -2,6 +2,7 @@
 package main;
 use strict;
 use warnings;
+use Carp                          qw(croak);
 use Math::RiceMath::FluidTwophase qw(
     homogeneous_void_fraction zivi_void_fraction friction_gradient
     hydrostatic_gradient superficial_gas_velocity_f32
@@ -20,7 +21,8 @@ printf "superficial gas velocity (f32): %.6f m/s\n",
 my $ok = eval { homogeneous_void_fraction( -0.1, $phases ); 1 };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::FluidTwophase::Error::InvalidInput');
+    croak $error
+        if !ref $error || !$error->isa('Math::RiceMath::FluidTwophase::Error::InvalidInput');
     printf "caught %s: field=%s position=%d\n", $error->kind_name, $error->field, $error->position;
 }
 1;
