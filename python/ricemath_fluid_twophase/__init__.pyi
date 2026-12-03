@@ -38,7 +38,7 @@ class Phases:
     mu_liquid: float
     mu_gas: float
     def __init__(
-        self, rho_liquid: float, rho_gas: float, mu_liquid: float, mu_gas: float
+        self, rho_liquid: float, rho_gas: float, mu_liquid: float, mu_gas: float,
     ) -> None: ...
 
 def slip_void_fraction(x: float, phases: Phases, slip: float) -> float: ...
@@ -62,22 +62,22 @@ def lockhart_martinelli_gradient_f32(dp_liquid: float, dp_gas: float, c: float) 
 def chisholm_b_coefficient(gamma: float, mass_flux: float) -> float: ...
 def chisholm_b_coefficient_f32(gamma: float, mass_flux: float) -> float: ...
 def chisholm_b_multiplier(
-    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float
+    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float,
 ) -> float: ...
 def chisholm_b_multiplier_f32(
-    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float
+    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float,
 ) -> float: ...
 def chisholm_b_gradient(
-    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float
+    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float,
 ) -> float: ...
 def chisholm_b_gradient_f32(
-    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float
+    x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float,
 ) -> float: ...
 def drift_flux_quality(
-    alpha: float, phases: Phases, mass_flux: float, c0: float, drift_velocity: float
+    alpha: float, phases: Phases, mass_flux: float, c0: float, drift_velocity: float,
 ) -> float: ...
 def drift_flux_quality_f32(
-    alpha: float, phases: Phases, mass_flux: float, c0: float, drift_velocity: float
+    alpha: float, phases: Phases, mass_flux: float, c0: float, drift_velocity: float,
 ) -> float: ...
 def total_superficial_velocity(x: float, phases: Phases, mass_flux: float) -> float: ...
 def total_superficial_velocity_f32(x: float, phases: Phases, mass_flux: float) -> float: ...
@@ -112,14 +112,14 @@ def friedel_multiplier_f32(
     g: float,
 ) -> float: ...
 def two_phase_froude_number(
-    mass_flux: float, density: float, diameter: float, g: float
+    mass_flux: float, density: float, diameter: float, g: float,
 ) -> float: ...
 def two_phase_froude_number_f32(
-    mass_flux: float, density: float, diameter: float, g: float
+    mass_flux: float, density: float, diameter: float, g: float,
 ) -> float: ...
 def two_phase_weber_number(
-    mass_flux: float, density: float, diameter: float, sigma: float
+    mass_flux: float, density: float, diameter: float, sigma: float,
 ) -> float: ...
 def two_phase_weber_number_f32(
-    mass_flux: float, density: float, diameter: float, sigma: float
+    mass_flux: float, density: float, diameter: float, sigma: float,
 ) -> float: ...
