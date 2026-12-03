@@ -427,6 +427,62 @@ pub extern "C" fn rm_fluidtwophase_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+macro_rules! two_states {
+    ($doc:literal, $wide:ident, $small:ident, $core:path, [$($before:ident),*], [$($between:ident),*]) => {
+        two_states!(@one $doc, $wide, f64, $core, [$($before),*], [$($between),*]);
+        two_states!(@one $doc, $small, f32, $core, [$($before),*], [$($between),*]);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, [$($before:ident),*], [$($between:ident),*]) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for their types; outputs writable.
+        /// Detail must not overlap other arguments. Null detail is allowed.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($before: $t,)* phases_in: *const RmFluidtwophasePhases<$t>, $($between: $t,)* phases_out: *const RmFluidtwophasePhases<$t>, out: *mut $t, detail: *mut RmFluidtwophaseErrorDetail) -> i32 {
+            let inputs = &[$(stringify!($before),)* "phases_in", $(stringify!($between),)* "phases_out"];
+            let first = scalars!(@count $($before),*);
+            let second = first + 1 + scalars!(@count $($between),*);
+            let result = (|| {
+                run(&[(phases_in.is_null(), first, "phases_in"), (phases_out.is_null(), second, "phases_out"), (out.is_null(), second + 1, "out")], inputs, || Ok(()), |()| {})?;
+                // SAFETY: run checked both pointers; the caller guarantees readable alignment.
+                let (pin, pout) = unsafe { (*phases_in, *phases_out) };
+                let mut checked_in = None;
+                run(&[], &[$(stringify!($before),)* "phases"], || build_phases(&pin), |p| checked_in = Some(p))?;
+                let mut checked_out = None;
+                run(&[], &[$(stringify!($before),)* "phases_in", $(stringify!($between),)* "phases"], || build_phases(&pout), |p| checked_out = Some(p))?;
+                run(&[], inputs, || $core($($before,)* checked_in.expect("validated inlet"), $($between,)* checked_out.expect("validated outlet")), |value| {
+                    // SAFETY: run checked out; the caller guarantees writable alignment.
+                    unsafe { *out = value; }
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+
+#[rustfmt::skip]
+with_phases!("Gronnerud multiplier (unitless).", rm_fluidtwophase_gronnerud_multiplier, rm_fluidtwophase_gronnerud_multiplier_f32, ricemath_fluid_twophase::gradient::gronnerud_multiplier, [x], [mass_flux, diameter, g]);
+#[rustfmt::skip]
+with_phases!("Gronnerud gradient (Pa/m).", rm_fluidtwophase_gronnerud_gradient, rm_fluidtwophase_gronnerud_gradient_f32, ricemath_fluid_twophase::gradient::gronnerud_gradient, [x], [dp_liquid_only, mass_flux, diameter, g]);
+#[rustfmt::skip]
+two_states!("Acceleration pressure change (Pa).", rm_fluidtwophase_acceleration_pressure_change, rm_fluidtwophase_acceleration_pressure_change_f32, ricemath_fluid_twophase::separated::acceleration_pressure_change, [mass_flux, x_in, alpha_in], [x_out, alpha_out]);
+#[rustfmt::skip]
+two_states!("Homogeneous acceleration pressure change (Pa).", rm_fluidtwophase_homogeneous_acceleration_pressure_change, rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32, ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change, [mass_flux, x_in], [x_out]);
+#[rustfmt::skip]
+with_phases!("Gregory scott void fraction (unitless).", rm_fluidtwophase_gregory_scott_void_fraction, rm_fluidtwophase_gregory_scott_void_fraction_f32, ricemath_fluid_twophase::void_drift::gregory_scott_void_fraction, [x], []);
+#[rustfmt::skip]
+with_phases!("Nicklin wilkes davidson void fraction (unitless).", rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction, rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32, ricemath_fluid_twophase::void_drift::nicklin_wilkes_davidson_void_fraction, [x], [mass_flux, diameter, g]);
+#[rustfmt::skip]
+with_phases!("Dix void fraction (unitless).", rm_fluidtwophase_dix_void_fraction, rm_fluidtwophase_dix_void_fraction_f32, ricemath_fluid_twophase::void_drift::dix_void_fraction, [x], [sigma, mass_flux, g]);
+#[rustfmt::skip]
+with_phases!("Rouhani axelsson 2 void fraction (unitless).", rm_fluidtwophase_rouhani_axelsson_2_void_fraction, rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32, ricemath_fluid_twophase::void_drift::rouhani_axelsson_2_void_fraction, [x], [sigma, mass_flux, diameter, g]);
+#[rustfmt::skip]
+with_phases!("Fauske void fraction (unitless).", rm_fluidtwophase_fauske_void_fraction, rm_fluidtwophase_fauske_void_fraction_f32, ricemath_fluid_twophase::void_slip::fauske_void_fraction, [x], []);
+#[rustfmt::skip]
+with_phases!("Huq loth void fraction (unitless).", rm_fluidtwophase_huq_loth_void_fraction, rm_fluidtwophase_huq_loth_void_fraction_f32, ricemath_fluid_twophase::void_slip::huq_loth_void_fraction, [x], []);
+#[rustfmt::skip]
+with_phases!("Baroczy void fraction (unitless).", rm_fluidtwophase_baroczy_void_fraction, rm_fluidtwophase_baroczy_void_fraction_f32, ricemath_fluid_twophase::void_slip::baroczy_void_fraction, [x], []);
+
 #[cfg(test)]
 mod tests {
     use super::*;
