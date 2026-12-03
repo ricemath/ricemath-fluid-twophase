@@ -48,7 +48,6 @@ The table names every member of `__all__`. Each C entry below has prefix
 
 | Python function | C function | Python result |
 |---|---|---|
-| `ErrorKind`, `ErrorKind_f32` | `rm_fluidtwophase_ErrorKind`, `rm_fluidtwophase_ErrorKind_f32` | `float` (f64 / widened f32) |
 | `slip_void_fraction`, `slip_void_fraction_f32` | `rm_fluidtwophase_slip_void_fraction`, `rm_fluidtwophase_slip_void_fraction_f32` | `float` (f64 / widened f32) |
 | `homogeneous_void_fraction`, `homogeneous_void_fraction_f32` | `rm_fluidtwophase_homogeneous_void_fraction`, `rm_fluidtwophase_homogeneous_void_fraction_f32` | `float` (f64 / widened f32) |
 | `homogeneous_density`, `homogeneous_density_f32` | `rm_fluidtwophase_homogeneous_density`, `rm_fluidtwophase_homogeneous_density_f32` | `float` (f64 / widened f32) |
@@ -109,6 +108,8 @@ The table names every member of `__all__`. Each C entry below has prefix
 | `PanicError` | PANIC | A panic was caught by the std C library. |
 | `UnknownError` | UNKNOWN_ERROR | An unrecognized core error variant. |
 | `LibraryNotFoundError` | No C call | OSError subclass for a missing library file. |
+
+### Error fields
 
 `FluidTwophaseError` and its subclasses expose these fields:
 

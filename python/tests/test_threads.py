@@ -5,7 +5,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from ricemath_fluid_twophase import FluidTwophaseError
-from test_replay import TABLE, ReplayRow, bits, call_function, load_rows
+
+from .test_replay import TABLE, ReplayRow, bits, call_function, load_rows
 
 WORKERS = 8
 REPEATS = 4
