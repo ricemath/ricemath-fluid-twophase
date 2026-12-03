@@ -43,14 +43,16 @@ def mcadams_viscosity(dt: type, x: Num, _rl: Num, _rg: Num, ml: Num, mg: Num) ->
     return mg / (x + (dt(1) - x) * (mg / ml))
 
 
-def xtt(dt: type, x: Num, rl: Num, rg: Num, ml: Num, mg: Num) -> Num:
+def xtt(dt: type, *a: Num) -> Num:
     """Seed method: ((1 - x) / x)^0.9 * sqrt(rho_g / rho_l) * (mu_l / mu_g)^0.1."""
+    x, rl, rg, ml, mg = a
     one = dt(1)
     return (((one - x) / x) ** c(dt, 0.9)) * np.sqrt(rg / rl) * ((ml / mg) ** c(dt, 0.1))
 
 
-def slip_void_fraction(dt: type, x: Num, rl: Num, rg: Num, _ml: Num, _mg: Num, s: Num) -> Num:
+def slip_void_fraction(dt: type, *a: Num) -> Num:
     """Seed method: the slip form."""
+    x, rl, rg, _ml, _mg, s = a
     return slip_form(dt, x, rl, rg, s)
 
 
@@ -78,23 +80,24 @@ def armand(dt: type, x: Num, rl: Num, rg: Num, *_: Num) -> Num:
     return c(dt, 0.833) * homogeneous_void_fraction(dt, x, rl, rg)
 
 
-def lm_void(dt: type, x: Num, rl: Num, rg: Num, ml: Num, mg: Num) -> Num:
+def lm_void(dt: type, *a: Num) -> Num:
     """Row method: 1 / (1 + 0.28 Xtt^0.71), Xtt by the seed method (infinite at x = 0)."""
+    x, rl, rg, ml, mg = a
     one = dt(1)
     t = xtt(dt, x, rl, rg, ml, mg)
     return one / (one + c(dt, 0.28) * t ** c(dt, 0.71))
 
 
-def drift(dt: type, x: Num, rl: Num, rg: Num, _ml: Num, _mg: Num, gm: Num, c0: Num,
-          vgj: Num) -> Num:
+def drift(dt: type, *a: Num) -> Num:
     """Row method: x / (C0 (x + (1 - x) (rho_g / rho_l)) + rho_g v_gj / G)."""
+    x, rl, rg, _ml, _mg, gm, c0, vgj = a
     one = dt(1)
     return x / (c0 * (x + (one - x) * (rg / rl)) + rg * vgj / gm)
 
 
-def rouhani(dt: type, x: Num, rl: Num, rg: Num, ml: Num, mg: Num, sigma: Num, gm: Num,
-            g: Num) -> Num:
+def rouhani(dt: type, *a: Num) -> Num:
     """Row method: C0 = 1 + 0.12 (1 - x), v_gj = 1.18 (1 - x) sqrt(sqrt(g sigma (dr / rl) / rl))."""
+    x, rl, rg, ml, mg, sigma, gm, g = a
     one = dt(1)
     w = one - x
     c0 = one + c(dt, 0.12) * w
@@ -124,9 +127,9 @@ def lm_gradient(_dt: type, dl: Num, dg: Num, cc: Num) -> Num:
     return dl + cc * np.sqrt(dl) * np.sqrt(dg) + dg
 
 
-def friedel(dt: type, x: Num, rl: Num, rg: Num, ml: Num, mg: Num, sigma: Num, gm: Num,
-            d: Num, flo: Num, fgo: Num, g: Num) -> Num:
+def friedel(dt: type, *a: Num) -> Num:
     """Row method (module doc of src/friedel.rs), with (mu_l - mu_g) / mu_l for 1 - mu_g / mu_l."""
+    x, rl, rg, ml, mg, sigma, gm, d, flo, fgo, g = a
     one = dt(1)
     w = one - x
     rh = homogeneous_density(dt, x, rl, rg)
@@ -173,9 +176,9 @@ def momentum_density(dt: type, x: Num, al: Num, rl: Num, rg: Num, *_: Num) -> Nu
     return one / (x * x / (al * rg) + w * w / ((one - al) * rl))
 
 
-def hydrostatic(dt: type, al: Num, rl: Num, rg: Num, _ml: Num, _mg: Num, g: Num,
-                s: Num) -> Num:
+def hydrostatic(dt: type, *a: Num) -> Num:
     """Row method: the void-weighted density times g times sin(theta)."""
+    al, rl, rg, _ml, _mg, g, s = a
     return void_density(dt, al, rl, rg) * g * s
 
 

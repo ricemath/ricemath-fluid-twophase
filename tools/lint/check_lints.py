@@ -26,10 +26,10 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 """
 
 import json
+import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -276,6 +276,19 @@ def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     return pairs, faults
 
 
+def run_captured(argv: list[str]) -> tuple[int, str, str]:
+    """Run an executable directly and return its status, stdout and stderr."""
+    with tempfile.TemporaryFile() as fout, tempfile.TemporaryFile() as ferr:
+        pid = os.posix_spawn(argv[0], argv, os.environ,
+                             file_actions=[(os.POSIX_SPAWN_DUP2, fout.fileno(), 1),
+                                           (os.POSIX_SPAWN_DUP2, ferr.fileno(), 2)])
+        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        fout.seek(0)
+        ferr.seek(0)
+        out, err = fout.read().decode("utf-8", "replace"), ferr.read().decode("utf-8", "replace")
+    return code, out, err
+
+
 def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     """R5: the ruff baseline holds only its table, and it equals the findings of ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -285,19 +298,19 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     ruff = shutil.which("ruff")
     if not run_ruff or ruff is None:
         return faults
-    py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")]
+    py = [str(p.resolve()) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults
-    done = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                           "json", "--exit-zero", *py], cwd=root, capture_output=True,
-                          text=True, check=False)
-    if done.returncode != 0:
-        return [*faults, f"ruff: check failed ({done.returncode}): {done.stderr.strip()[:200]}"]
+    config = str((root / "tools" / "lint" / "ruff.toml").resolve())
+    argv = [ruff, "check", "--config", config, "--output-format", "json", "--exit-zero", *py]
+    code, out, err = run_captured(argv)
+    if code != 0:
+        return [*faults, f"ruff: check failed ({code}): {err.strip()[:200]}"]
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
-                  f["code"]) for f in json.loads(done.stdout)}
+                  f["code"]) for f in json.loads(out)}
     except ValueError:
-        return [*faults, f"ruff: no JSON output: {done.stderr.strip()[:200]}"]
+        return [*faults, f"ruff: no JSON output: {err.strip()[:200]}"]
     faults += [f"{rel}: ruff finds {code}, not in tools/lint/ruff-baseline.toml"
                for rel, code in sorted(found - pairs)]
     faults += [f"{rel}: tools/lint/ruff-baseline.toml lists {code}, ruff does not find it"
