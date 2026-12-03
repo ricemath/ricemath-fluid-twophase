@@ -14,3 +14,4 @@ Gate rerun passed Go staticcheck/golangci-lint with zero issues, then Go race co
 The full /tmp filesystem caused the race build failure; the checkout filesystem has 11 TB free. Re-running gate with TMPDIR and GOTMPDIR under target/tmp as well as writable cache paths. No cleanup or source workaround is required.
 - 2026-12-03T13:35:43Z launcher: no commit for 60 s; 928 s elapsed. Files changed so far: docs/worker-notes/demand-0c526ce65d694f1a9d4ec9f404eeb3e4.md, python/tests/test_replay.py, tools/gate.sh.
 Third gate run uses checkout-backed caches and temporary directories, passed lint checks and is progressing through cached Rust tests. No new test failures have appeared.
+Gate reached Go race tests again after successful documentation, microcontroller builds, C smoke, and Go lint. Temporary build files now stay on the checkout filesystem with ample space.
