@@ -105,6 +105,16 @@ int32_t rm_fluidtwophase_drift_flux_void_fraction(double x, const rm_fluidtwopha
 int32_t rm_fluidtwophase_drift_flux_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_coefficient(double gamma, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_coefficient_f32(float gamma, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_multiplier(double x, double dp_liquid_only, double dp_gas_only, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_multiplier_f32(float x, float dp_liquid_only, float dp_gas_only, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_gradient(double x, double dp_liquid_only, double dp_gas_only, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chisholm_b_gradient_f32(float x, float dp_liquid_only, float dp_gas_only, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_drift_flux_quality(double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double c0, double drift_velocity, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_drift_flux_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_total_superficial_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_total_superficial_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_error_kind(int32_t code);
 const char *rm_fluidtwophase_error_kind_name(int32_t code);
 const char *rm_fluidtwophase_version(void);

@@ -1,0 +1,1 @@
+- Plan: 5 of 22 functions lack C exports (chisholm_b_*, drift_flux_quality, total_superficial_velocity): add to capi/src/lib.rs, regen header, docs, smoke.c; then python package, tests, gate steps.
