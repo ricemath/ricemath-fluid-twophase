@@ -42,7 +42,7 @@ assert pairs == {('tools/example.py', 'S603'), ('tools/example.py', 'S607')}
 #[test]
 fn given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected() {
     check_python(
-        r##"
+        r#"
 allow = checker['ALLOW_ATTR']
 counts = checker['expect_names']
 assert allow.search('#' + '[cfg_attr(feature = "std", allow(dead_code))]')
@@ -50,7 +50,7 @@ assert allow.search('#!' + '[cfg_attr(test, inline, allow(dead_code))]')
 assert counts('#' + '[expect(dead_code, unused_imports, reason = "documented")]') == (2, 0)
 assert counts('#' + '[cfg_attr(test, expect(dead_code))]') == (1, 1)
 assert counts('#' + '[expect(dead_code)]') == (1, 1)
-"##,
+"#,
     );
 }
 
@@ -64,4 +64,25 @@ fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
         .unwrap();
     assert!(output.status.success(), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("3 mutations rejected"));
+}
+
+#[test]
+fn given_ruff_process_failure_when_checked_then_not_accepted_as_clean() {
+    check_python(
+        r#"
+import pathlib, tempfile, types
+rule = checker['rule5']
+rule.__globals__['shutil'].which = lambda _: '/unavailable/ruff'
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    (root / 'tools/lint').mkdir(parents=True)
+    (root / 'tools/lint/ruff-baseline.toml').write_text(
+        'extend = "ruff.toml"\n[lint.extend-per-file-ignores]\n', encoding='utf-8')
+    (root / 'tools/example.py').write_text('', encoding='utf-8')
+    for status, stdout in [(2, ''), (2, '[]'), (0, '')]:
+        rule.__globals__['subprocess'].run = lambda *a, **kw: types.SimpleNamespace(
+            returncode=status, stdout=stdout, stderr='ruff failed')
+        assert rule(root, run_ruff=True), (status, stdout)
+"#,
+    );
 }

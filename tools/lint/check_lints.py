@@ -291,9 +291,11 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     done = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
                            "json", "--exit-zero", *py], cwd=root, capture_output=True,
                           text=True, check=False)
+    if done.returncode != 0:
+        return [*faults, f"ruff: check failed ({done.returncode}): {done.stderr.strip()[:200]}"]
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
-                  f["code"]) for f in json.loads(done.stdout or "[]")}
+                  f["code"]) for f in json.loads(done.stdout)}
     except ValueError:
         return [*faults, f"ruff: no JSON output: {done.stderr.strip()[:200]}"]
     faults += [f"{rel}: ruff finds {code}, not in tools/lint/ruff-baseline.toml"
