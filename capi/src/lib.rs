@@ -377,6 +377,16 @@ with_phases!("True liquid velocity (SI: m/s).", rm_fluidtwophase_liquid_velocity
 with_phases!("Drift-flux void fraction (dimensionless).", rm_fluidtwophase_drift_flux_void_fraction, rm_fluidtwophase_drift_flux_void_fraction_f32, ricemath_fluid_twophase::void_drift::drift_flux_void_fraction, [x], [mass_flux, c0, drift_velocity]);
 #[rustfmt::skip]
 with_phases!("Rouhani-Axelsson void fraction (dimensionless).", rm_fluidtwophase_rouhani_axelsson_void_fraction, rm_fluidtwophase_rouhani_axelsson_void_fraction_f32, ricemath_fluid_twophase::void_drift::rouhani_axelsson_void_fraction, [x], [sigma, mass_flux, g]);
+#[rustfmt::skip]
+scalars!("Chisholm B coefficient (dimensionless).", rm_fluidtwophase_chisholm_b_coefficient, rm_fluidtwophase_chisholm_b_coefficient_f32, ricemath_fluid_twophase::chisholm::chisholm_b_coefficient, gamma, mass_flux);
+#[rustfmt::skip]
+scalars!("Chisholm B two-phase multiplier (dimensionless).", rm_fluidtwophase_chisholm_b_multiplier, rm_fluidtwophase_chisholm_b_multiplier_f32, ricemath_fluid_twophase::chisholm::chisholm_b_multiplier, x, dp_liquid_only, dp_gas_only, mass_flux);
+#[rustfmt::skip]
+scalars!("Chisholm B frictional gradient (SI: Pa/m).", rm_fluidtwophase_chisholm_b_gradient, rm_fluidtwophase_chisholm_b_gradient_f32, ricemath_fluid_twophase::chisholm::chisholm_b_gradient, x, dp_liquid_only, dp_gas_only, mass_flux);
+#[rustfmt::skip]
+with_phases!("Quality from a drift-flux void fraction (dimensionless).", rm_fluidtwophase_drift_flux_quality, rm_fluidtwophase_drift_flux_quality_f32, ricemath_fluid_twophase::flow::drift_flux_quality, [alpha], [mass_flux, c0, drift_velocity]);
+#[rustfmt::skip]
+with_phases!("Total superficial velocity (SI: m/s).", rm_fluidtwophase_total_superficial_velocity, rm_fluidtwophase_total_superficial_velocity_f32, ricemath_fluid_twophase::flow::total_superficial_velocity, [x], [mass_flux]);
 /// Extracts the error kind from an encoded status.
 #[must_use]
 #[unsafe(no_mangle)]
