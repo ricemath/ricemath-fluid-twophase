@@ -90,137 +90,93 @@ Nothing is exported by default. All functions below may be imported explicitly.
 
 =head1 FUNCTIONS
 
-=head2 slip_void_fraction (x, phases, slip)
+=head2 slip_void_fraction (x, phases, slip), slip_void_fraction_f32 (x, phases, slip)
 
-=head2 slip_void_fraction_f32 (x, phases, slip)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<slip_void_fraction> in double or single precision, respectively.
+=head2 homogeneous_void_fraction (x, phases), homogeneous_void_fraction_f32 (x, phases)
 
-=head2 homogeneous_void_fraction (x, phases)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 homogeneous_void_fraction_f32 (x, phases)
+=head2 homogeneous_density (x, phases), homogeneous_density_f32 (x, phases)
 
-Returns C<homogeneous_void_fraction> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 homogeneous_density (x, phases)
+=head2 mcadams_viscosity (x, phases), mcadams_viscosity_f32 (x, phases)
 
-=head2 homogeneous_density_f32 (x, phases)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<homogeneous_density> in double or single precision, respectively.
+=head2 lockhart_martinelli_xtt (x, phases), lockhart_martinelli_xtt_f32 (x, phases)
 
-=head2 mcadams_viscosity (x, phases)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 mcadams_viscosity_f32 (x, phases)
+=head2 martinelli_parameter (dp_liquid, dp_gas), martinelli_parameter_f32 (dp_liquid, dp_gas)
 
-Returns C<mcadams_viscosity> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 lockhart_martinelli_xtt (x, phases)
+=head2 chisholm_liquid_multiplier (martinelli, c), chisholm_liquid_multiplier_f32 (martinelli, c)
 
-=head2 lockhart_martinelli_xtt_f32 (x, phases)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<lockhart_martinelli_xtt> in double or single precision, respectively.
+=head2 chisholm_gas_multiplier (martinelli, c), chisholm_gas_multiplier_f32 (martinelli, c)
 
-=head2 martinelli_parameter (dp_liquid, dp_gas)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 martinelli_parameter_f32 (dp_liquid, dp_gas)
+=head2 lockhart_martinelli_gradient (dp_liquid, dp_gas, c), lockhart_martinelli_gradient_f32 (dp_liquid, dp_gas, c)
 
-Returns C<martinelli_parameter> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 chisholm_liquid_multiplier (martinelli, c)
+=head2 chisholm_b_coefficient (gamma, mass_flux), chisholm_b_coefficient_f32 (gamma, mass_flux)
 
-=head2 chisholm_liquid_multiplier_f32 (martinelli, c)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<chisholm_liquid_multiplier> in double or single precision, respectively.
+=head2 chisholm_b_multiplier (x, dp_liquid_only, dp_gas_only, mass_flux), chisholm_b_multiplier_f32 (x, dp_liquid_only, dp_gas_only, mass_flux)
 
-=head2 chisholm_gas_multiplier (martinelli, c)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 chisholm_gas_multiplier_f32 (martinelli, c)
+=head2 chisholm_b_gradient (x, dp_liquid_only, dp_gas_only, mass_flux), chisholm_b_gradient_f32 (x, dp_liquid_only, dp_gas_only, mass_flux)
 
-Returns C<chisholm_gas_multiplier> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 lockhart_martinelli_gradient (dp_liquid, dp_gas, c)
+=head2 drift_flux_quality (alpha, phases, mass_flux, c0, drift_velocity), drift_flux_quality_f32 (alpha, phases, mass_flux, c0, drift_velocity)
 
-=head2 lockhart_martinelli_gradient_f32 (dp_liquid, dp_gas, c)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<lockhart_martinelli_gradient> in double or single precision, respectively.
+=head2 total_superficial_velocity (x, phases, mass_flux), total_superficial_velocity_f32 (x, phases, mass_flux)
 
-=head2 chisholm_b_coefficient (gamma, mass_flux)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 chisholm_b_coefficient_f32 (gamma, mass_flux)
+=head2 superficial_gas_velocity (x, phases, mass_flux), superficial_gas_velocity_f32 (x, phases, mass_flux)
 
-Returns C<chisholm_b_coefficient> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 chisholm_b_multiplier (x, dp_liquid_only, dp_gas_only, mass_flux)
+=head2 superficial_liquid_velocity (x, phases, mass_flux), superficial_liquid_velocity_f32 (x, phases, mass_flux)
 
-=head2 chisholm_b_multiplier_f32 (x, dp_liquid_only, dp_gas_only, mass_flux)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<chisholm_b_multiplier> in double or single precision, respectively.
+=head2 equilibrium_quality (enthalpy, h_liquid, h_gas), equilibrium_quality_f32 (enthalpy, h_liquid, h_gas)
 
-=head2 chisholm_b_gradient (x, dp_liquid_only, dp_gas_only, mass_flux)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 chisholm_b_gradient_f32 (x, dp_liquid_only, dp_gas_only, mass_flux)
+=head2 slip_quality (alpha, phases, slip), slip_quality_f32 (alpha, phases, slip)
 
-Returns C<chisholm_b_gradient> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 drift_flux_quality (alpha, phases, mass_flux, c0, drift_velocity)
+=head2 slip_ratio (x, alpha, phases), slip_ratio_f32 (x, alpha, phases)
 
-=head2 drift_flux_quality_f32 (alpha, phases, mass_flux, c0, drift_velocity)
+Returns the correlation value in double or single precision, respectively.
 
-Returns C<drift_flux_quality> in double or single precision, respectively.
+=head2 friedel_multiplier (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g), friedel_multiplier_f32 (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)
 
-=head2 total_superficial_velocity (x, phases, mass_flux)
+Returns the correlation value in double or single precision, respectively.
 
-=head2 total_superficial_velocity_f32 (x, phases, mass_flux)
+=head2 two_phase_froude_number (mass_flux, density, diameter, g), two_phase_froude_number_f32 (mass_flux, density, diameter, g)
 
-Returns C<total_superficial_velocity> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
-=head2 superficial_gas_velocity (x, phases, mass_flux)
+=head2 two_phase_weber_number (mass_flux, density, diameter, sigma), two_phase_weber_number_f32 (mass_flux, density, diameter, sigma)
 
-=head2 superficial_gas_velocity_f32 (x, phases, mass_flux)
-
-Returns C<superficial_gas_velocity> in double or single precision, respectively.
-
-=head2 superficial_liquid_velocity (x, phases, mass_flux)
-
-=head2 superficial_liquid_velocity_f32 (x, phases, mass_flux)
-
-Returns C<superficial_liquid_velocity> in double or single precision, respectively.
-
-=head2 equilibrium_quality (enthalpy, h_liquid, h_gas)
-
-=head2 equilibrium_quality_f32 (enthalpy, h_liquid, h_gas)
-
-Returns C<equilibrium_quality> in double or single precision, respectively.
-
-=head2 slip_quality (alpha, phases, slip)
-
-=head2 slip_quality_f32 (alpha, phases, slip)
-
-Returns C<slip_quality> in double or single precision, respectively.
-
-=head2 slip_ratio (x, alpha, phases)
-
-=head2 slip_ratio_f32 (x, alpha, phases)
-
-Returns C<slip_ratio> in double or single precision, respectively.
-
-=head2 friedel_multiplier (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)
-
-=head2 friedel_multiplier_f32 (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)
-
-Returns C<friedel_multiplier> in double or single precision, respectively.
-
-=head2 two_phase_froude_number (mass_flux, density, diameter, g)
-
-=head2 two_phase_froude_number_f32 (mass_flux, density, diameter, g)
-
-Returns C<two_phase_froude_number> in double or single precision, respectively.
-
-=head2 two_phase_weber_number (mass_flux, density, diameter, sigma)
-
-=head2 two_phase_weber_number_f32 (mass_flux, density, diameter, sigma)
-
-Returns C<two_phase_weber_number> in double or single precision, respectively.
+Returns the correlation value in double or single precision, respectively.
 
 =head1 ERRORS
 

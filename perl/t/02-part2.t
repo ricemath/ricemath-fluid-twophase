@@ -33,9 +33,9 @@ my @rows = (
 );
 my %by_id  = map { $_->[0] => $_ } @rows;
 my $stream = $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // 'target/perl/fixture_results.tsv';
-open my $fh, '<', $stream or croak "cannot open Rust results: $!";
 my %valid;
 my %errors;
+open my $fh, '<', $stream or croak "cannot open Rust results: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $input, $bits, $status, $field ) = split /\t/x, $line;

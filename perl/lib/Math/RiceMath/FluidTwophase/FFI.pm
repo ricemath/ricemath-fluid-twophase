@@ -1,4 +1,8 @@
-package Math::RiceMath::FluidTwophase::FFI::Phases;
+package Math::RiceMath::FluidTwophase::FFI;
+use strict;
+use warnings;
+
+package Math::RiceMath::FluidTwophase::FFI::Phases;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use strict;
 use warnings;
 use FFI::Platypus::Record;
@@ -9,7 +13,7 @@ record_layout_1(
     double => 'mu_gas'
 );
 
-package Math::RiceMath::FluidTwophase::FFI::PhasesF32;
+package Math::RiceMath::FluidTwophase::FFI::PhasesF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus::Record;
 record_layout_1(
     float => 'rho_liquid',
@@ -18,7 +22,7 @@ record_layout_1(
     float => 'mu_gas'
 );
 
-package Math::RiceMath::FluidTwophase::FFI::Detail;
+package Math::RiceMath::FluidTwophase::FFI::Detail;       ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus::Record;
 record_layout_1(
     sint32        => 'code',
@@ -32,7 +36,7 @@ record_layout_1(
     'string(128)' => 'reason'
 );
 
-package Math::RiceMath::FluidTwophase::FFI;
+package Math::RiceMath::FluidTwophase::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep internal C records with the loader.
 use FFI::Platypus 2.00;
 use File::Basename qw(dirname);
 use File::Spec;
@@ -59,9 +63,9 @@ sub load {
 
 sub attach {
     my ( $ffi, $name, $c_name, $arguments, $small ) = @_;
-    my $scalar = $small ? 'float' : 'double';
-    my $record = __PACKAGE__ . ( $small ? '::PhasesF32' : '::Phases' );
-    my @types  = map { $_ eq 'phases' ? "record($record)*" : $scalar } @{$arguments};
+    my $scalar      = $small ? 'float' : 'double';
+    my $phase_class = __PACKAGE__ . ( $small ? '::PhasesF32' : '::Phases' );
+    my @types       = map { $_ eq 'phases' ? "record($phase_class)*" : $scalar } @{$arguments};
     $ffi->attach(
         [ $c_name => "Math::RiceMath::FluidTwophase::$name" ],
         [ @types, "$scalar*", 'record(Math::RiceMath::FluidTwophase::FFI::Detail)*' ],
@@ -69,7 +73,7 @@ sub attach {
         sub {
             my ( $native, @values ) = @_;
             for my $i ( 0 .. $#{$arguments} ) {
-                $values[$i] = $record->new( %{ $values[$i] } ) if $arguments->[$i] eq 'phases';
+                $values[$i] = $phase_class->new( %{ $values[$i] } ) if $arguments->[$i] eq 'phases';
             }
             my $out    = 0;
             my $detail = Math::RiceMath::FluidTwophase::FFI::Detail->new;

@@ -1,25 +1,22 @@
 package Math::RiceMath::FluidTwophase::Error;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
 
-sub status         { return $_[0]->{status} }
-sub kind           { return $_[0]->{kind} }
-sub kind_name      { return $_[0]->{kind_name} }
-sub field          { return $_[0]->{field} }
-sub reason         { return $_[0]->{reason} }
-sub position       { return $_[0]->{position} }
-sub expected       { return $_[0]->{expected} }
-sub found          { return $_[0]->{found} }
-sub index          { return $_[0]->{index} }
-sub expected_value { return $_[0]->{expected_value} }
-sub found_value    { return $_[0]->{found_value} }
-sub message        { return $_[0]->{message} }
+for my $name (
+    qw(status kind kind_name field reason position expected found index expected_value found_value message)
+    )
+{
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed set of public detail accessors.
+    no strict 'refs';
+    *{ __PACKAGE__ . "::$name" } = sub { my ($self) = @_; return $self->{$name}; };
+}
 
 sub throw {
     my ( $class, %fields ) = @_;
     $fields{message} //= join q{: }, grep { defined && length } @fields{qw(kind_name field reason)};
-    die bless \%fields, $class;
+    croak bless \%fields, $class;
 }
 
 sub from_detail {
@@ -49,22 +46,22 @@ sub from_detail {
     return ( $class . '::' . ( $classes[$kind] // 'UnknownError' ) )->throw(%fields);
 }
 
-package Math::RiceMath::FluidTwophase::Error::InvalidInput;
+package Math::RiceMath::FluidTwophase::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
-package Math::RiceMath::FluidTwophase::Error::NoValue;
+package Math::RiceMath::FluidTwophase::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
-package Math::RiceMath::FluidTwophase::Error::NullPointer;
+package Math::RiceMath::FluidTwophase::Error::NullPointer;     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
-package Math::RiceMath::FluidTwophase::Error::Panic;
+package Math::RiceMath::FluidTwophase::Error::Panic;           ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
-package Math::RiceMath::FluidTwophase::Error::UnknownError;
+package Math::RiceMath::FluidTwophase::Error::UnknownError;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
-package Math::RiceMath::FluidTwophase::Error::LibraryNotFound;
+package Math::RiceMath::FluidTwophase::Error::LibraryNotFound;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the required error classes in Error.pm.
 use parent -norequire, 'Math::RiceMath::FluidTwophase::Error';
 
 1;
