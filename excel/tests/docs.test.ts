@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+const documentUrl = new URL("../../docs/excel.md", import.meta.url);
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+
+function block(document: string, language: string, after = ""): string {
+  const start = document.indexOf(after);
+  assert.ok(start >= 0, `missing marker: ${after}`);
+  const match = new RegExp("```" + language + "\\n([\\s\\S]*?)\\n```").exec(
+    document.slice(start + after.length),
+  );
+  assert.ok(match, `missing ${language} block`);
+  return (match[1] ?? "") + "\n";
+}
+
+function compareLines(actual: string, expected: string): void {
+  const actualLines = actual.trimEnd().split("\n");
+  const expectedLines = expected.trimEnd().split("\n");
+  for (let index = 0; index < Math.max(actualLines.length, expectedLines.length); index++) {
+    assert.equal(actualLines[index], expectedLines[index], `example output line ${index + 1}`);
+  }
+}
+
+await test("Given the document, When the example runs, Then the output and source match", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const path = process.env.RICEMATH_FLUID_TWOPHASE_WASM;
+  assert.ok(path, "RICEMATH_FLUID_TWOPHASE_WASM must name the wasm module");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, path],
+    { encoding: "utf8", timeout: 10_000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  compareLines(result.stdout, block(document, "text", marker));
+  assert.equal(
+    block(document, "ts", marker),
+    await readFile(new URL("../examples/example.ts", import.meta.url), "utf8"),
+  );
+});
+
+await test("Given a changed output line, When compared, Then the diagnostic names that line", (): void => {
+  assert.throws(
+    (): void => compareLines("first\nsecond\n", "first\nchanged\n"),
+    /example output line 2/,
+  );
+  assert.throws((): void => compareLines("first\n", "first\nextra\n"), /example output line 2/);
+});
+
+await test("Given the document, When inspected, Then every id and required section is present", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const fn of metadata.functions) {
+    assert.ok(document.includes(`| \`FLUIDTWOPHASE.${fn.id}\` |`), `missing function ${fn.id}`);
+  }
+  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+  }
+  assert.match(document, /owner steps/i);
+  assert.ok(!document.includes("TODO"));
+  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+});
