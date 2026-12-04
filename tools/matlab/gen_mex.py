@@ -34,8 +34,8 @@ def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
     result_type = phase if name == "phases_new" else scalar
     lines.append(f"    {result_type} result = {{0}};")
     call = ", ".join([*expressions, "&result", "detail"])
-    lines.append(f"    const int32_t status = rm_fluidtwophase_{name}{suffix}({call});")
-    lines.append("    if (status == 0) {")
+    lines.extend((f"    const int32_t status = rm_fluidtwophase_{name}{suffix}({call});",
+                  "    if (status == 0) {"))
     for number, field in enumerate(FIELDS if name == "phases_new" else ("",)):
         output = f"mxGetFieldByNumber(out, 0, {number})" if field else "out"
         value = f"result.{field}" if field else "result"
