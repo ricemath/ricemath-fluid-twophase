@@ -78,6 +78,7 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     unsigned released = frees; value = call(0.4, NULL);
     check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
@@ -93,6 +94,7 @@ int main(int argc, char **argv) {
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1 && registrations == 47 && frees == 1);
+    failures += docs_check(library);
     failures += replay_coverage(library);
     failures += replay_fixtures(library, argv[2]);
     XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
