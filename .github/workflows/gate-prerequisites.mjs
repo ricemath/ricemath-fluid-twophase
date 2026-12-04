@@ -97,7 +97,7 @@ test('Given an unpinned action, when checked, then it fails', () => {
   assert.match(result.stderr, /gate: ERROR:/);
 });
 test('Given the gate source, when inspected, then only repository-file skips remain', () => {
-  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  assert.doesNotMatch(gate, /(?:if|elif) (?:! )?have(?:_go|_xll)?\b|have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
     assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(manifest\.xml|tools\/addin\.mjs) is not present)/);
   }
