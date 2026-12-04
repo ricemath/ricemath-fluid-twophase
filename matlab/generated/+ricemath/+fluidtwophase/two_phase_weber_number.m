@@ -5,7 +5,7 @@ function result = two_phase_weber_number(mass_flux, density, diameter, sigma)
 % Input density: real broadcastable array; kg/m^3.
 % Input diameter: real broadcastable array; m.
 % Input sigma: real broadcastable array; N/m.
-% Output: numeric array or C-field struct; input shape retained.
+% Output: unitless; numeric array or C-field struct, input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

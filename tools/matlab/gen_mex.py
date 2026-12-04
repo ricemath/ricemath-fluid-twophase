@@ -56,7 +56,12 @@ def wrapper(name: str, args: list[str]) -> str:
         elif arg.startswith(("rho_", "mu_", "dp_", "h_")):
             unit = {"rho": "kg/m^3", "mu": "Pa s", "dp": "Pa/m", "h": "J/kg"}[arg.split("_")[0]]
         help_lines.append(f"% Input {arg}: real broadcastable array; {unit}.")
-    help_lines += ["% Output: numeric array or C-field struct; input shape retained.",
+    unit = "unitless"
+    for token, result_unit in (("density", "kg/m^3"), ("viscosity", "Pa s"),
+                               ("gradient", "Pa/m"), ("pressure_change", "Pa"), ("velocity", "m/s")):
+        if token in name:
+            unit = result_unit
+    help_lines += [f"% Output: {unit}; numeric array or C-field struct, input shape retained.",
                    "% Any single input selects f32 and single output; otherwise f64.",
                    "% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.",
                    COPYRIGHT.rstrip(),

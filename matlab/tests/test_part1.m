@@ -11,6 +11,7 @@ end
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(names));
+%! assert(sort(ricemath.fluidtwophase.functions()), sort(names(:)));
 %! for index = 1:numel(names)
 %!     assert(exist(fullfile(root, 'matlab', 'generated', '+ricemath', ...
 %!                           '+fluidtwophase', [names{index}, '.m']), 'file'), 2);
@@ -47,7 +48,8 @@ end
 %!             file = 'fixtures/values_f32.tsv';
 %!         end
 %!         fixture = strsplit(fileread(fullfile('tests', file)), '\n');
-%!         row = find(strncmp(fixture, [names{index}, char(9)], length(names{index}) + 1), 1);
+%!         rows = find(strncmp(fixture, [names{index}, char(9)], length(names{index}) + 1));
+%!         row = rows(ceil(numel(rows) / 2));
 %!         location = sprintf('%s:%d', file, row);
 %!         found = false;
 %!         for line = native
