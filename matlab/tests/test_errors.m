@@ -56,3 +56,14 @@ end
 %! assert(err.message, 'invalid input mu_gas: must be finite');
 %! [result, err] = ricemath.fluidtwophase.version();
 %! assert(ischar(result) && isempty(err));
+
+%!test
+%! % Both precisions report phase validation before invalid quality input.
+%! for precision = {"double", "single"}
+%!     phases = ricemath.fluidtwophase.phases_new(1000, 1, 0.001, 0.00001);
+%!     phases.rho_gas = cast(Inf, precision{1});
+%!     [result, err] = ricemath.fluidtwophase.homogeneous_void_fraction(-1, phases);
+%!     assert(isempty(result));
+%!     assert(err.status, 513);
+%!     assert(err.field, rho_gas);
+%!     assert(err.reason, must
