@@ -45,7 +45,7 @@ func TestFriedelMultiplierSinglePhaseLimits(t *testing.T) {
 }
 
 func TestFriedelMultiplierEqualViscositiesRemoveInteraction(t *testing.T) {
-	p, _ := NewPhases(958.35, 0.5975, 2.82e-4, 2.82e-4)
+	p := basicPhases[float64](t, 958.35, 0.5975, 2.82e-4, 2.82e-4)
 	for _, x := range []float64{0.1, 0.5} {
 		relative(t, friedel(x, p), (1-x)*(1-x)+x*x*(p.RhoLiquid()/p.RhoGas())*(0.025/0.02))
 	}
