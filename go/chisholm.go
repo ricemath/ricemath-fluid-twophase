@@ -19,7 +19,7 @@ func finiteValue[T Float](y T) (T, error) {
 // gradients share one unit. It returns InvalidInputError "dp_liquid" when it is
 // not finite or is negative, then "dp_gas" when it is not finite or not above 0.
 // The result is not checked for overflow.
-func MartinelliParameter[T Float](dpLiquid T, dpGas T) (T, error) {
+func MartinelliParameter[T Float](dpLiquid, dpGas T) (T, error) {
 	if err := checkNonNegative("dp_liquid", dpLiquid); err != nil {
 		return 0, err
 	}
@@ -33,7 +33,7 @@ func MartinelliParameter[T Float](dpLiquid T, dpGas T) (T, error) {
 // r = 1/X; 1 + r*(c + r). It returns InvalidInputError "martinelli" (not finite
 // or not above 0), then "c" (not finite or negative), and NoValueError for a
 // nonfinite result.
-func ChisholmLiquidMultiplier[T Float](martinelli T, c T) (T, error) {
+func ChisholmLiquidMultiplier[T Float](martinelli, c T) (T, error) {
 	if err := checkPositive("martinelli", martinelli); err != nil {
 		return 0, err
 	}
@@ -47,7 +47,7 @@ func ChisholmLiquidMultiplier[T Float](martinelli T, c T) (T, error) {
 // ChisholmGasMultiplier returns dimensionless 1 + C*X + X^2, computed as
 // 1 + X*(c + X). It returns InvalidInputError "martinelli" or "c" (first in this
 // order) when not finite or negative, and NoValueError for a nonfinite result.
-func ChisholmGasMultiplier[T Float](martinelli T, c T) (T, error) {
+func ChisholmGasMultiplier[T Float](martinelli, c T) (T, error) {
 	if err := checkNonNegative("martinelli", martinelli); err != nil {
 		return 0, err
 	}
@@ -61,7 +61,7 @@ func ChisholmGasMultiplier[T Float](martinelli T, c T) (T, error) {
 // in the unit of the gradients. It returns InvalidInputError "dp_liquid",
 // "dp_gas" or "c" (first in this order) when not finite or negative, and
 // NoValueError for a nonfinite result.
-func LockhartMartinelliGradient[T Float](dpLiquid T, dpGas T, c T) (T, error) {
+func LockhartMartinelliGradient[T Float](dpLiquid, dpGas, c T) (T, error) {
 	for _, in := range []struct {
 		name string
 		v    T
@@ -78,7 +78,7 @@ func LockhartMartinelliGradient[T Float](dpLiquid T, dpGas T, c T) (T, error) {
 // is in the first band and 28 in the middle band. It returns InvalidInputError
 // "gamma" then "mass_flux" (not finite or not above 0), and NoValueError for a
 // nonfinite result.
-func ChisholmBCoefficient[T Float](gamma T, massFlux T) (T, error) {
+func ChisholmBCoefficient[T Float](gamma, massFlux T) (T, error) {
 	if err := checkPositive("gamma", gamma); err != nil {
 		return 0, err
 	}
@@ -112,7 +112,7 @@ func lowGammaB[T Float](massFlux T) T {
 // kg/(m^2 s). It returns InvalidInputError "x" (outside [0,1]), "dp_liquid_only",
 // "dp_gas_only", "mass_flux" in this order, and NoValueError for a nonfinite
 // result. It returns 1 when x is 0 or the gradients are equal.
-func ChisholmBMultiplier[T Float](x T, dpLiquidOnly T, dpGasOnly T, massFlux T) (T, error) {
+func ChisholmBMultiplier[T Float](x, dpLiquidOnly, dpGasOnly, massFlux T) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
 	}
@@ -142,7 +142,7 @@ func ChisholmBMultiplier[T Float](x T, dpLiquidOnly T, dpGasOnly T, massFlux T) 
 // ChisholmBGradient returns ChisholmBMultiplier * dpLiquidOnly, in the unit of
 // dpLiquidOnly. The checks and errors are those of ChisholmBMultiplier, and
 // NoValueError also covers a nonfinite product.
-func ChisholmBGradient[T Float](x T, dpLiquidOnly T, dpGasOnly T, massFlux T) (T, error) {
+func ChisholmBGradient[T Float](x, dpLiquidOnly, dpGasOnly, massFlux T) (T, error) {
 	m, err := ChisholmBMultiplier(x, dpLiquidOnly, dpGasOnly, massFlux)
 	if err != nil {
 		return 0, err
