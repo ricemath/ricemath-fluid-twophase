@@ -21,6 +21,11 @@ the mathematical logarithm and multiplier are finite. The tests record the
 current observable error behavior; this tests-only row leaves the method
 unchanged.
 
+With cargo-mutants 27.1.0, the initial full sweep tested 243 mutants in these
+three modules: 3 missed, 191 caught and 49 unviable. With the regression tests,
+the same command tested 243 mutants: 194 caught and 49 unviable, with no
+misses or timeouts. Each of the three previously missed mutants is now caught.
+
 Given zero quality and an extreme gradient ratio, when the B multiplier is
 called, then it returns exactly one (`chisholm_liquid_limit_f32` and
 `chisholm_liquid_limit_f64`); equal-gradient cases exercise the other shortcut.
