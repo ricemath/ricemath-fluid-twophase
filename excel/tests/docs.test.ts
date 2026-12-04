@@ -57,7 +57,15 @@ await test("Given the document, When inspected, Then every id and required secti
   for (const fn of metadata.functions) {
     assert.ok(document.includes(`| \`FLUIDTWOPHASE.${fn.id}\` |`), `missing function ${fn.id}`);
   }
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
   assert.match(document, /owner steps/i);
