@@ -82,3 +82,141 @@ results are extrapolations. No comparison with measurements is claimed.
 | `FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION` | x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s); sigma (N/m); mass_flux (kg/(m^2 s)); diameter (m); g (m/s^2) | unitless | `rm_fluidtwophase_rouhani_axelsson_2_void_fraction` |
 | `FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); alpha_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); alpha_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_acceleration_pressure_change` |
 | `FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_homogeneous_acceleration_pressure_change` |
+
+The coefficient numbers are unitless (these are C constants, not separate UDFs):
+
+| C constant (prefix `RM_FLUIDTWOPHASE_`) | Number |
+|---|---|
+| `CHISHOLM_C_TT` | 20 |
+| `CHISHOLM_C_VT` | 12 |
+| `CHISHOLM_C_TV` | 10 |
+| `CHISHOLM_C_VV` | 5 |
+| `SMITH_K` | 0.4 |
+
+For Chisholm, the first suffix describes liquid, the second gas: T is turbulent,
+V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
+
+## Errors
+
+`#NUM!` means an invalid numeric input or no finite result (including overflow):
+for example, a negative quality or an invalid phase property. `#VALUE!` means a
+range could not be coerced, has the wrong size or contains nonnumeric cells; it
+also represents other boundary/internal errors. The Excel error enum numbers
+are `xlerrNum = 36` and `xlerrValue = 15`. They are different from the C status
+kinds: `OK = 0`, `INVALID_INPUT = 1`, `NO_VALUE = 2`, `NULL_POINTER = 3`,
+`PANIC = 4`, `UNKNOWN_ERROR = 5` (prefix `RM_FLUIDTWOPHASE_`). The XLL maps kinds
+1 and 2 to `#NUM!`, other nonzero kinds to `#VALUE!`.
+
+## Build
+
+Run from the repository root with cargo, python3, mingw-w64
+(`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target and wine
+installed. clang-tidy and cppcheck enable the optional C lint steps.
+The gate uses offline, locked Rust builds and two build jobs:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps build the C static library and link both the add-in and harness.
+The add-in output is `target/xll/ricemath_fluidtwophase.xll`. The equivalent
+cross-build commands used by the gate are:
+
+```sh
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_CC=x86_64-w64-mingw32-gcc
+cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_twophase_capi.a"
+NATIVE=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+mkdir -p target/xll
+"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidtwophase.xll
+"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+```
+
+These commands do not sign, publish or install the add-in. If a cross-build
+prerequisite is missing, the gate reports a skipped step, which does not prove
+Windows behavior. A complete gate run ends with `GATE GREEN`.
+
+## Install and unblock (owner steps)
+
+1. Copy `ricemath_fluidtwophase.xll` to a trusted local folder whose contents you
+   control. Use only an add-in whose origin you trust.
+2. For a downloaded file, right-click the XLL in Windows Explorer, choose
+   **Properties**, tick **Unblock** if shown, and choose **Apply**, then **OK**.
+   Do this before adding the file to Excel.
+3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**. At the
+   bottom, select **Excel Add-ins**, choose **Go**, then **Browse**. Select the
+   XLL, enable its checkbox and confirm.
+4. Load only this route or the Office.js route. Call the functions from a cell
+   using the `FLUIDTWOPHASE.` prefix.
+
+The add-in is **never signed** (D55). Windows SmartScreen or Excel may warn
+about an unsigned add-in or block it under an organization policy. Unblock does
+not override that policy; the owner must follow the organization's installation
+process. There is no certificate to install and no signing step in the build.
+The wine harness does not test Excel's user interface or these installation steps.
+
+## The declarations
+
+[The ABI header](../excel-xll/src/xll_abi.h) contains the project's own interface
+text for the public Excel C API reference, rather than copied Microsoft SDK
+text. No Microsoft SDK file is in the tree or fetched by the build. The original
+declarations are covered by this repository's MIT OR Apache-2.0 licence; they do
+not incorporate or relicense an SDK. No additional reference text was read for
+this guide and no external citation locator is claimed.
+
+The declarations cover only the required 64-bit ABI. Compile-time size checks
+pin UTF-16 `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and its type field to offset
+24, after the 24-byte union. These checks catch layout drift; they do not make
+this a 32-bit interface. The harness emulates the required callbacks and checks
+registration names, type strings, argument labels, help text and lifecycle calls.
+
+## Lint and tests
+
+The gcc flags above make warnings errors and include `-fanalyzer`. The gate
+also runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with
+`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11`. Exceptions use only
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` and
+must fit the fixed lint baseline.
+
+The gate compiles `excel-xll/tests/harness.c`, including the documentation test
+in `excel-xll/tests/docs.c`, into `target/xll/harness.exe`. Its checks include
+registration of every UDF, C/native bit equality, fixture replay, invalid inputs,
+phase range shapes and coercion failures. The documentation test requires
+exactly one table row for every registered Excel id and compares the example
+below line by line; it reports the first differing example line.
+Run from the repository root so the relative documentation path resolves:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidtwophase.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The private wine prefix is `target/xll/wine`. The DLL overrides disable
+`mscoree` and `mshtml` so the harness needs neither .NET nor an HTML engine.
+The harness supplies the Excel callbacks; Excel itself is not needed for this
+test. Removing the guide, changing an example line or removing a function table
+row makes the check fail. No fixtures are generated or changed by this test.
+
+## Example
+
+Set A1:D1 to `900`, `5`, `0.001`, `0.00001` for the four SI phase properties.
+The harness calls the exported UDFs corresponding to these worksheet formulas:
+
+```text
+=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.4,A1:D1)
+=FLUIDTWOPHASE.ZIVI_VOID_FRACTION(0.4,A1:D1)
+=FLUIDTWOPHASE.EQUILIBRIUM_QUALITY(1400,400,2600)
+=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(-1,A1:D1)
+```
+
+These cover `basic`, `void_slip` and `flow`. The fourth call has invalid quality.
+Numeric output uses 12 significant digits (`%.12g`); Excel's displayed digits
+depend on cell formatting. The following block is checked against the exports.
+
+<!-- expected output of the XLL harness example -->
+```text
+```
