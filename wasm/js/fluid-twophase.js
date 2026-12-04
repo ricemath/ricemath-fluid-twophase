@@ -139,6 +139,10 @@ function precision(exports, functionNames, single) {
 
   /** @type {Precision} */
   const object = /** @type {any} */ ({
+    /**
+     * @param {string} name
+     * @param {ReadonlyArray<number | Phases>} args
+     */
     call(name, args) {
       const number = functionNames.indexOf(name);
       if (number < 0) throw fail(STATUS.BAD_CALL, '', `unknown function name: ${String(name)}`);
