@@ -1,0 +1,11 @@
+function result = martinelli_parameter(varargin)
+% MARTINELLI_PARAMETER Call the C library.
+% Usage: result = ricemath.fluidtwophase.martinelli_parameter(dp_liquid, dp_gas)
+% Input dp_liquid: real broadcastable array; Pa/m.
+% Input dp_gas: real broadcastable array; Pa/m.
+% Output: numeric array, or struct retaining C field names; input shape retained.
+% Any single input selects f32 and single output; otherwise f64.
+% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidtwophase_call('martinelli_parameter', varargin{:});
+end
