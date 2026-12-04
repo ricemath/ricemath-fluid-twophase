@@ -2,7 +2,7 @@
 static void docs_trim_line(char *line) {
     line[strcspn(line, "\r\n")] = '\0';
 }
-static unsigned docs_compare_example(FILE *document, char lines[4][160]) {
+static unsigned docs_compare_example(FILE *document, const char *const lines[4]) {
     char line[1024];
     unsigned found = 0;
     while (fgets(line, sizeof line, document) != NULL) {
@@ -92,7 +92,10 @@ static unsigned docs_check(HMODULE library) {
     if (document == NULL) { fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 1; }
     unsigned errors = docs_check_names(document);
     if (fseek(document, 0, SEEK_SET) != 0) { ++errors; }
-    else { errors += docs_compare_example(document, lines); }
+    else {
+        const char *const expected[] = {lines[0], lines[1], lines[2], lines[3]};
+        errors += docs_compare_example(document, expected);
+    }
     if (fclose(document) != 0) { ++errors; }
     printf("XLL docs: %u failures\n", errors);
     return errors;
