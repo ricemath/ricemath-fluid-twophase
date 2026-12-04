@@ -8,3 +8,4 @@ Focused tests exposed encoded invalid-input status (argument position in higher 
 All six focused Node tests pass in 0.39 seconds; full gate is running. Gate shell syntax passes, and the added source/config/tests/gate content remains below 400 lines.
 The standalone strict test typecheck and typescript-eslint checks now pass. Reviewed the final gate diff: existing steps are unchanged, with Excel steps appended immediately before GATE GREEN.
 Verified the task diff against checkout base 993c01a: exactly the six Excel files, one AGENTS item, appended gate steps, and required worker notes; whitespace checks pass.
+The first full gate exited 1 with its output captured; rerunning directly to obtain the failing check and resolve it without reading stored logs.
