@@ -66,17 +66,7 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 | `FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); alpha_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); alpha_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_acceleration_pressure_change` |
 | `FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_homogeneous_acceleration_pressure_change` |
 
-The coefficient numbers are unitless (these are C constants, not separate UDFs):
-
-| C constant (prefix `RM_FLUIDTWOPHASE_`) | Number |
-|---|---|
-| `CHISHOLM_C_TT` | 20 |
-| `CHISHOLM_C_VT` | 12 |
-| `CHISHOLM_C_TV` | 10 |
-| `CHISHOLM_C_VV` | 5 |
-| `SMITH_K` | 0.4 |
-
-For Chisholm, the first suffix describes liquid, the second gas: T is turbulent, V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
+The unitless C constants (prefix `RM_FLUIDTWOPHASE_`, not separate UDFs) are `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5` and `SMITH_K = 0.4`. For Chisholm, the first suffix describes liquid, the second gas: T is turbulent, V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
 
 ## Errors
 
@@ -91,22 +81,7 @@ Run from the repository root with cargo, python3, mingw-w64 (`x86_64-w64-mingw32
 nice -n 10 tools/gate.sh
 ```
 
-The XLL steps build the C static library and link both the add-in and harness. The add-in output is `target/xll/ricemath_fluidtwophase.xll`. The equivalent cross-build commands used by the gate are:
-
-```sh
-XLL_TARGET=x86_64-pc-windows-gnu
-XLL_CC=x86_64-w64-mingw32-gcc
-cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi
-XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_twophase_capi.a"
-NATIVE=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
-NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
-mkdir -p target/xll
-"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidtwophase.xll
-"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-```
-
-These commands do not sign, publish or install the add-in. If a cross-build prerequisite is missing, the gate reports a skipped step, which does not prove Windows behavior. A complete gate run ends with `GATE GREEN`.
+The gate builds the C static library and links the add-in to `target/xll/ricemath_fluidtwophase.xll` and the harness to `target/xll/harness.exe`. The exact cross-build commands are in [tools/gate.sh](../tools/gate.sh), steps “XLL: capi static library (windows-gnu)” and “XLL: cross build with -Werror”. A missing prerequisite produces a skipped step, which does not prove Windows behavior. A complete gate run ends with `GATE GREEN`.
 
 ## Install and unblock (owner steps)
 
@@ -126,7 +101,7 @@ The declarations cover only the required 64-bit ABI. Compile-time size checks pi
 
 ## Lint and tests
 
-The gcc flags above make warnings errors and include `-fanalyzer`. The gate also runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
+The gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`, with include paths `capi/include` and `excel-xll/src`. The gate also runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
 
 The gate compiles `excel-xll/tests/harness.c`, including the documentation test in `excel-xll/tests/docs.c`, into `target/xll/harness.exe`. Its checks include registration of every UDF, C/native bit equality, fixture replay, invalid inputs, phase range shapes and coercion failures. The documentation test requires exactly one table row for every registered Excel id and compares the example below line by line; it reports the first differing example line. Run from the repository root so the relative documentation path resolves:
 
