@@ -6,7 +6,7 @@ function result = dix_void_fraction(x, phases, sigma, mass_flux, g)
 % Input sigma: real broadcastable array; N/m.
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
 % Input g: real broadcastable array; m/s^2.
-% Output: unitless; numeric array or C-field struct, input shape retained.
+% Output: unitless numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

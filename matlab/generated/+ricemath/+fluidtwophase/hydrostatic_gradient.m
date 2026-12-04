@@ -5,7 +5,7 @@ function result = hydrostatic_gradient(alpha, phases, g, sin_angle)
 % Input phases: real broadcastable array; struct: rho_liquid/rho_gas kg/m^3, mu_liquid/mu_gas Pa s.
 % Input g: real broadcastable array; m/s^2.
 % Input sin_angle: real broadcastable array; unitless.
-% Output: Pa/m; numeric array or C-field struct, input shape retained.
+% Output: Pa/m numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

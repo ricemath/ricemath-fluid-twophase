@@ -3,7 +3,7 @@ function result = chisholm_gas_multiplier(martinelli, c)
 % Usage: result = ricemath.fluidtwophase.chisholm_gas_multiplier(martinelli, c)
 % Input martinelli: real broadcastable array; unitless.
 % Input c: real broadcastable array; unitless.
-% Output: unitless; numeric array or C-field struct, input shape retained.
+% Output: unitless numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
