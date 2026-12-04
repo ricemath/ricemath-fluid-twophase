@@ -5,3 +5,4 @@ Run focused Octave tests and the declared full gate; leave git writes to the lau
 - 2026-12-04T12:25:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ca0ffdd5f5e04ce9b46b91861eb04236.md.
 Added documentation and isolated package tests before implementation; initial shell write failed quoting and was replaced by apply_patch.
 Both new tests fail on missing task implementation. Added package staging, metadata, and example; fixing cleanup isolation before install tests.
+Added full API documentation, checked example output, and README bullet. Read installed Octave package manual; focused tests now exercise temporary installation.
