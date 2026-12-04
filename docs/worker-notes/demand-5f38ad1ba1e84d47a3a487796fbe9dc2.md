@@ -4,3 +4,4 @@ Will run focused XLL checks and tools/gate.sh, recording failures and the replay
 Inherited all 47 UDF rows and replay implementation; checking registration coverage, stream rejection, and the full gate before choosing fixes.
 Initial gate stopped at an inherited lint exception absent from the fixed baseline; testing an exception-free integration. Windows Rust target is missing, so the Wine build cannot yet run.
 Clang-tidy confirms replay.c inclusion needs its existing narrow exception. The immutable gate compiles only harness.c, so the required baseline entry is the scoped blocker; no lint rule will be weakened.
+Focused mingw -Werror syntax checks passed. Native result generation produced 4,203 f64 and 4,203 f32 rows (END 8406); this is generated stream coverage, not a completed Wine replay.
