@@ -6,7 +6,7 @@ function result = homogeneous_acceleration_pressure_change(mass_flux, x_in, phas
 % Input phases_in: real broadcastable array; struct: rho_liquid/rho_gas kg/m^3, mu_liquid/mu_gas Pa s.
 % Input x_out: real broadcastable array; unitless.
 % Input phases_out: real broadcastable array; struct: rho_liquid/rho_gas kg/m^3, mu_liquid/mu_gas Pa s.
-% Output: numeric array or C-field struct; input shape retained.
+% Output: Pa; numeric array or C-field struct, input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

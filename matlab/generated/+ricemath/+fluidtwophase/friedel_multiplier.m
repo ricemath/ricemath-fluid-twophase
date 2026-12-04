@@ -9,7 +9,7 @@ function result = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_li
 % Input f_liquid_only: real broadcastable array; unitless.
 % Input f_gas_only: real broadcastable array; unitless.
 % Input g: real broadcastable array; m/s^2.
-% Output: numeric array or C-field struct; input shape retained.
+% Output: unitless; numeric array or C-field struct, input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

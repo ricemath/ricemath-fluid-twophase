@@ -6,7 +6,7 @@ function result = drift_flux_void_fraction(x, phases, mass_flux, c0, drift_veloc
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
 % Input c0: real broadcastable array; unitless.
 % Input drift_velocity: real broadcastable array; m/s.
-% Output: numeric array or C-field struct; input shape retained.
+% Output: unitless; numeric array or C-field struct, input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
