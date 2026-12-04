@@ -6,3 +6,4 @@ Run focused Octave tests and the declared full gate; leave git writes to the lau
 Added documentation and isolated package tests before implementation; initial shell write failed quoting and was replaced by apply_patch.
 Both new tests fail on missing task implementation. Added package staging, metadata, and example; fixing cleanup isolation before install tests.
 Added full API documentation, checked example output, and README bullet. Read installed Octave package manual; focused tests now exercise temporary installation.
+Focused documentation tests pass 2/2, package install/load test passes 1/1, and all new MATLAB lint checks pass. Added archive metadata, licences, INDEX, and checkout-write rejection coverage.
