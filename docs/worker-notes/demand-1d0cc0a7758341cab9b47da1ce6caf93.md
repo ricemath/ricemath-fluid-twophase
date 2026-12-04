@@ -3,3 +3,4 @@ The gate will require its declared tools and Rust targets before any build and v
 I will preserve repository-file guards, remove missing-tool skip paths, and run focused tests and the project gate.
 Added 42 failing regression tests before gate changes; implemented mandatory preflight and removed tool/target guards. Checking shell syntax and focused regressions next.
 Focused regressions now pass (42/42). Removed the remaining JavaScript tool guard and made Excel type/lint dependencies mandatory; running the full gate.
+Full gate has passed preflight, lint checks, and entered Rust tests. Expanded regression cases for mandatory Office.js dependencies and malformed action hashes; 49 focused tests pass.
