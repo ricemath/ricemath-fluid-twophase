@@ -37,7 +37,10 @@ XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh
 Without this environment variable, Go staticcheck can stop the gate while
 trying to write its cache outside the checkout. The current XLL harness already
 includes `<stddef.h>` and converts relative path separators before
-`LoadLibraryW`; the previously reported missing-header failure is resolved.
+`LoadLibraryW`. With the writable cache, the gate exits zero and ends with
+`GATE GREEN`. The Windows Rust target is not installed here, so the gate skips
+XLL cross-build, lint and Wine harness checks; this run does not verify the
+previously reported `LoadLibraryW` error 126.
 
 Given zero quality and an extreme gradient ratio, when the B multiplier is
 called, then it returns exactly one (`chisholm_liquid_limit_f32` and
