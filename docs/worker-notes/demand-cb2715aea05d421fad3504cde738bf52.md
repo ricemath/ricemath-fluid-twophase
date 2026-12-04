@@ -4,3 +4,4 @@ I will run focused XLL checks, then the declared tools/gate.sh and record the re
 The retained lint-baseline fix is already present and the lint self-test passes; all 47 UDF rows exist. I am preparing Windows-target reproduction of the LoadLibraryW failure.
 Installing the Windows target into the shared toolchain failed because it is read-only. I will use a workspace-local toolchain for the test dependency and reproduce the loader failure without changing the gate.
 The workspace-local Windows target is installed. The harness now normalizes directory separators before LoadLibraryW; next I will compare the original and corrected harness against the same XLL.
+Both harness variants and the XLL cross-compile with warnings as errors. Full gate has passed fixture/spec checks, clippy and the lint baseline; focused Wine comparison is running.
