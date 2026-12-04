@@ -106,12 +106,17 @@ for (const contents of [null, `steps:\n  - uses: actions/checkout@${'a'.repeat(4
     assert.equal(result.status, 0, result.stderr);
   });
 }
-for (const action of ['actions/checkout@v4', `actions/checkout@${'a'.repeat(39)} # v4`, `actions/checkout@${'g'.repeat(40)} # v4`, `actions/checkout@${'a'.repeat(40)}`]) {
-test(`Given invalid action ${action}, when checked, then it fails`, () => {
-  const result = checkWorkflow(`steps:\n  - uses: ${action}\n`);
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /gate: ERROR:/);
-});
+for (const action of [
+  'actions/checkout@v4',
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'g'.repeat(40)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+]) {
+  test(`Given invalid action ${action}, when checked, then it fails`, () => {
+    const result = checkWorkflow(`steps:\n  - uses: ${action}\n`);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
 }
 test('Given the gate source, when inspected, then only repository-file skips remain', () => {
   assert.doesNotMatch(gate, /(?:if|elif) (?:! )?have(?:_go|_xll)?\b|have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/);
