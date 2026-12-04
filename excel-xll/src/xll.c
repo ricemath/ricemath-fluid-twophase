@@ -42,54 +42,52 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
     if (valid != 0) { *phases = (rm_fluidtwophase_phases){values[0], values[1], values[2], values[3]}; }
     return valid;
 }
-#define UNPACK(...) __VA_ARGS__
-#define EXPAND(...) __VA_ARGS__
 #define HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    typedef int32_t (*core_##name)(UNPACK core_params, double *, rm_fluidtwophase_error_detail *); \
-    static XLOPER12 *call_##name(core_##name core, UNPACK params) { \
-        UNPACK prep double value = 0.0; int32_t status = core(UNPACK core_args, &value, NULL); return finish(status, value); }
-#define SHAPE(shape) EXPAND(shape(HELPER, shape))
+    typedef int32_t (*core_##name)(core_params, double *, rm_fluidtwophase_error_detail *); \
+    static XLOPER12 *call_##name(core_##name core, params) { \
+        prep double value = 0.0; int32_t status = core(core_args, &value, NULL); return finish(status, value); }
+#define SHAPE(shape) shape(HELPER, shape)
 #include "udf_list.h"
 #undef SHAPE
 #define DEFINE_SBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQ(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQ(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBQB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBQ(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQ(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBQBBBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQBBBBBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBBBBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBQBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBQB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBQB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBQBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQBBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBQBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBQBBBB(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBBB(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBBQBBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBBQBBQ(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBBQBBQ(rm_fluidtwophase_##name, udf_args); }
 #define DEFINE_SBBQBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    __declspec(dllexport) XLOPER12 *xll_##name params; \
-    __declspec(dllexport) XLOPER12 *xll_##name params { return call_SBBQBQ(rm_fluidtwophase_##name, UNPACK udf_args); }
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQBQ(rm_fluidtwophase_##name, udf_args); }
 #define UDF(name, id, shape, help) shape(DEFINE_##shape, name)
 #include "udf_list.h"
 #undef UDF
