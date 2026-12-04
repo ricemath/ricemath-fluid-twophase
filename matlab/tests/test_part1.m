@@ -37,7 +37,6 @@ end
 %!     assert(strcmp(err.identifier, 'ricemath:fluidtwophase:invalid_input'));
 %!     assert(~isempty(strfind(err.message, 'enthalpy')));
 %! end
-
 %!test
 %! % Expected bits are read from one native Rust fixture_results run by the gate.
 %! native = strsplit(fileread(getenv('RICEMATH_FLUID_TWOPHASE_RESULTS')), '\n');
