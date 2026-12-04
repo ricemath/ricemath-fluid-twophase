@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_fluidtwophase.h"
+#include <string.h>
 
 typedef int (WINAPI *callback_fn)(int, int, XLOPER12 **, XLOPER12 *);
 static callback_fn callback;
@@ -74,7 +75,9 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
-    callback = (callback_fn)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    _Static_assert(sizeof callback == sizeof address, "Windows function pointer size");
+    memcpy(&callback, &address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

@@ -327,4 +327,50 @@ else
   echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
 fi
 echo "Excel steps seconds: $((SECONDS - EXCEL_START))"
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+have_xll() {
+  have "$XLL_CC" || return 1
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || {
+    echo "SKIPPED: rust target $XLL_TARGET is not installed; $1"; return 1;
+  }
+}
+step "XLL: capi static library (windows-gnu)"
+XLL_START=$SECONDS
+if have_xll "capi static library"; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi
+fi
+echo "XLL static library seconds: $((SECONDS - XLL_START))"
+step "XLL: cross build with -Werror"
+XLL_START=$SECONDS
+if have_xll "cross build"; then
+  mkdir -p target/xll
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-twophase-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_twophase_capi.a"
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidtwophase.xll
+  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+echo "XLL cross build seconds: $((SECONDS - XLL_START))"
+step "XLL: clang-tidy and cppcheck"
+XLL_START=$SECONDS
+if have_xll "C lint"; then
+  XLL_INCLUDE=$("$XLL_CC" -print-file-name=include)
+  XLL_MINGW_INCLUDE=$("$XLL_CC" -print-file-name=../../../../x86_64-w64-mingw32/include)
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE" -isystem "$XLL_MINGW_INCLUDE"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+echo "XLL C lint seconds: $((SECONDS - XLL_START))"
+step "XLL: UDF harness under wine"
+XLL_START=$SECONDS
+if have_xll "UDF harness" && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidtwophase.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+echo "XLL harness seconds: $((SECONDS - XLL_START))"
 printf '\nGATE GREEN\n'
