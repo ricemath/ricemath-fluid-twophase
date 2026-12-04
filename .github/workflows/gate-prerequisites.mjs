@@ -255,7 +255,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     for (const [, manifest] of gate.matchAll(/--manifest-path ([^\s]+)/g)) {
       assert.ok(commands.includes(`cargo fetch --locked --manifest-path ${manifest}`), manifest);
     }
-    assert.equal(commands.length, 13, 'only installation and fetch commands run');
+    assert.equal(commands.length, 12, 'only installation and fetch commands run');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
