@@ -19,49 +19,71 @@ function test_replay()
         signature = regexp(wrapper, '\(([^)]*)\)', 'tokens', 'once');
         parameters{index} = strsplit(signature{1}, ', ');
     end
-    lines = strsplit(strtrim(fileread(path)), '\n');
-    [count, differences, seen] = replay_lines(lines, calls, parameters, names);
-    assert(all(seen(:)), 'Every function and precision must have a reference row');
+    text = strtrim(fileread(path));
+    [ending, start] = regexp(text, 'END ([0-9]+)$', 'tokens', 'start', 'once');
+    assert(~isempty(ending), 'Missing final END count');
+    columns = textscan(text(1:start - 1), '%s%s%f%s%s%s%f%s', ...
+                       'Delimiter', char(9), 'Whitespace', '', 'EndOfLine', '\n');
+    count = numel(columns{1});
+    assert(count, str2double(ending{1}), 'Row count must equal END');
+    assert(all(strcmp(columns{1}, 'R')), 'Expected R records');
+    assert(all(ismember(columns{2}, {'f64', 'f32'})), 'Unknown precision');
+    assert(all(ismember(columns{3}, 0:numel(names) - 1)), 'Unknown function id');
+    differences = [];
+    for precision = {'f64', 'f32'}
+        for index = 1:numel(names)
+            rows = find(strcmp(columns{2}, precision{1}) & columns{3} == index - 1);
+            assert(~isempty(rows), 'Every function and precision must have a reference row');
+            failed = replay_group(columns, rows, calls{index}, parameters{index}, precision{1});
+            differences = [differences; failed(:)];
+        end
+    end
+    differences = sort(differences);
+    for line = differences(1:min(10, numel(differences)))'
+        fprintf('difference: line %d %s (%s)\n', ...
+                line, names{columns{3}(line) + 1}, columns{4}{line});
+    end
     fprintf('Octave replay: %d rows, %d functions, %d differences\n', ...
-            count, numel(names), differences);
-    assert(differences, 0, 'Fixture differences (first ten shown above)');
+            count, numel(names), numel(differences));
+    assert(isempty(differences), 'Fixture differences (first ten shown above)');
 end
 
-function [count, differences, seen] = replay_lines(lines, calls, parameters, names)
-    % The END record must be last and must count all R records.
-    count = 0;
-    differences = 0;
-    seen = false(2, numel(names));
-    for line = 1:numel(lines) - 1
-        columns = strsplit(lines{line}, char(9));
-        assert(numel(columns), 8, 'R line must have eight columns');
-        assert(columns{1}, 'R');
-        precision = find(strcmp(columns{2}, {'f64', 'f32'}));
-        assert(isscalar(precision), 'Unknown precision');
-        index = str2double(columns{3}) + 1;
-        assert(index >= 1 && index <= numel(names) && index == fix(index));
-        seen(precision, index) = true;
-        values = hex2num(char(strsplit(columns{5}, ' ')));
-        if precision == 2
-            values = single(values);
+function failed = replay_group(columns, rows, call, parameters, precision)
+    % Batch successful scalar cases, keeping each error call independent.
+    failed = [];
+    success = rows(columns{7}(rows) == 0);
+    individual = rows(columns{7}(rows) ~= 0);
+    if ~isempty(success)
+        values = input_values(columns{5}(success), precision);
+        args = public_args(values, parameters);
+        [result, err] = call(args{:});
+        if isempty(err)
+            bits = cellstr(num2hex(double(result(:))));
+            failed = success(~strcmp(bits, columns{6}(success)) | ...
+                             ~strcmp(columns{8}(success), '-'));
+        else
+            individual = rows;
         end
-        args = public_args(values, parameters{index});
-        [result, err] = calls{index}(args{:});
-        [bits, status, field] = outcome(result, err);
-        if ~strcmp(bits, columns{6}) || status ~= str2double(columns{7}) || ...
-           ~strcmp(field, columns{8})
-            differences = differences + 1;
-            if differences <= 10
-                fprintf('line %d %s (%s): expected %s/%s/%s, got %d/%s/%s\n', ...
-                        line, names{index}, columns{4}, columns{7}, columns{6}, ...
-                        columns{8}, status, bits, field);
-            end
-        end
-        count = count + 1;
     end
-    ending = regexp(lines{end}, '^END ([0-9]+)$', 'tokens', 'once');
-    assert(~isempty(ending), 'Missing final END count');
-    assert(count, str2double(ending{1}), 'Row count must equal END');
+    for row = individual(:)'
+        values = input_values(columns{5}(row), precision);
+        args = public_args(values, parameters);
+        [result, err] = call(args{:});
+        [bits, status, field] = outcome(result, err);
+        if ~strcmp(bits, columns{6}{row}) || status ~= columns{7}(row) || ...
+           ~strcmp(field, columns{8}{row})
+            failed(end + 1) = row;
+        end
+    end
+end
+
+function values = input_values(inputs, precision)
+    % Decode full 64-bit words, including NaNs and signed zero, without hex2dec.
+    words = strsplit(strjoin(inputs, ' '), ' ');
+    values = reshape(hex2num(char(words)), [], numel(inputs))';
+    if strcmp(precision, 'f32')
+        values = single(values);
+    end
 end
 
 function args = public_args(values, parameters)
@@ -73,16 +95,16 @@ function args = public_args(values, parameters)
         if strncmp(parameters{index}, 'phases', 6)
             phase = struct();
             for field = 1:numel(fields)
-                phase.(fields{field}) = values(offset + field - 1);
+                phase.(fields{field}) = values(:, offset + field - 1);
             end
             args{index} = phase;
             offset = offset + 4;
         else
-            args{index} = values(offset);
+            args{index} = values(:, offset);
             offset = offset + 1;
         end
     end
-    assert(offset, numel(values) + 1, 'All reference arguments must be consumed');
+    assert(offset, size(values, 2) + 1, 'All reference arguments must be consumed');
 end
 
 function [bits, status, field] = outcome(result, err)
