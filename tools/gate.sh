@@ -58,6 +58,54 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(f"gate: ERROR: release files: {message}")
+
+
+citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+
+def scalar(key):
+    values = re.findall(rf"^{key}:\s*([^\n]+)$", citation, re.MULTILINE)
+    require(len(values) == 1, f"CITATION.cff needs one {key}")
+    value = values[0].strip()
+    if value.startswith('"'):
+        return json.loads(value)
+    if value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
+
+
+require(scalar("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+title = scalar("title")
+require(bool(title), "CITATION.cff title must not be empty")
+require(scalar("license") == "MIT OR Apache-2.0", "CITATION.cff license mismatch")
+for key, value in re.findall(
+    r'^\s*(?:-\s*)?(orcid|doi|date-released):[ \t]*([^\n]*)$', citation, re.MULTILINE
+):
+    require(value.strip() == '""', f"CITATION.cff {key} must be absent or an empty string")
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, ".zenodo.json title must match CITATION.cff")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license mismatch")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f".zenodo.json {key} must be an empty string")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json needs creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "",
+            ".zenodo.json creator orcid must be an empty string")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
