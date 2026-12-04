@@ -15,3 +15,4 @@ The source change remains limited to harness.c; the required notes are the only 
 The gate has not returned from Go cross-builds yet. XLL compile and static analysis are green; Wine execution remains blocked by the sandbox runtime directory.
 Go cross-builds completed. The gate is now checking the remaining language bindings; it skips unavailable WebAssembly targets as configured.
 The gate passed all 121 Python binding tests and Perl syntax/style checks. Perl fixture tests are running before the final Excel and XLL steps.
+All 33,754 Perl checks passed. MATLAB generation and lint checks pass; Octave tests are now running. No further source edits were needed.
