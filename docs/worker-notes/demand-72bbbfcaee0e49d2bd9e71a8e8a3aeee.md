@@ -13,3 +13,4 @@ Gate passed Rust documentation, microcontroller no_std builds, and 560 C smoke c
 Gate stopped at Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME in writable /tmp; no project files changed for this environment fix.
 Retried gate with writable cache; Rust and C checks pass again. Go analysis now runs without cache permission errors.
 Go staticcheck and golangci-lint pass with zero issues using writable cache. Waiting for Go race tests and remaining language checks.
+Go race tests and benchmarks pass. Gate is cross-building the supported Go targets before wasm and Excel validation.
