@@ -11,3 +11,4 @@ Extended package tests pass 2/2, including metadata/licence/INDEX checks and ref
 README comparison confirms exactly one added MATLAB bullet. Rust default/no_std tests, doctests, documentation, C smoke, and early gate checks pass; waiting for language-binding checks.
 Full gate stopped at Go staticcheck because its default home cache is read-only. Rerunning the same gate with XDG_CACHE_HOME, GOCACHE, and GOLANGCI_LINT_CACHE under the writable temporary directory.
 Package code and tests total fewer than 400 lines. Focused tests and lint are green; cache-adjusted full gate is running. No protected source or fixture paths were edited.
+Cache-adjusted gate has passed the repeated Rust/C checks and is rebuilding Go analysis caches. All requested files are written and focused Octave tests remain green.
