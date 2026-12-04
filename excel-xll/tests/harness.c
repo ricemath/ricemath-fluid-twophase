@@ -74,6 +74,7 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     unsigned released = frees; value = call(0.4, NULL);
     check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -85,7 +86,8 @@ int main(int argc, char **argv) {
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
-    check(open() == 1 && registrations == 4 && frees == 1);
+    check(open() == 1 && registrations == 47 && frees == 1);
+    failures += replay_coverage(library);
     XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
     check(text_equal(info(&flag), "ricemath fluidtwophase"));
     flag.val.num = 2.0; check(info(&flag)->xltype == xltypeErr);
