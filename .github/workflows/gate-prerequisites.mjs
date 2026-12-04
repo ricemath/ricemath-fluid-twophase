@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, symlinkSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import test from 'node:test';
+
+const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function runGate({ missingTool, missingTarget, rustupFails = false, module, component } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+    for (const tool of tools) {
+      if (tool === missingTool) continue;
+      let body = 'exit 0';
+      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && component) body = `if [ "$1" = "${component}" ]; then exit 9; fi; exit 0`;
+      if (tool === 'perl' && module) body = `case "$1" in -M${module}) exit 9;; esac; exit 0`;
+      if (tool === 'python3' && module === 'pytest') body = 'exit 9';
+      if (tool === 'rustup') body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
+      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    return spawnSync('/bin/bash', [resolve('tools/gate.sh')], {
+      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
+      encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function failsBeforeBuild(result, message, checkCargo = true) {
+  assert.equal(result.status, 1, result.stderr + result.stdout);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  if (checkCargo) assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`Given missing ${tool}, when the gate runs, then it fails before cargo`, () => {
+    failsBeforeBuild(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`Given missing ${target}, when the gate runs, then it fails before cargo`, () => {
+    failsBeforeBuild(runGate({ missingTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('Given failing rustup, when the gate runs, then it reports the failure', () => {
+  failsBeforeBuild(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+});
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+  test(`Given missing ${module}, when the gate runs, then it reports the module`, () => {
+    const language = module === 'pytest' ? 'Python' : 'Perl';
+    failsBeforeBuild(runGate({ module }), `required ${language} module ${module} is missing`);
+  });
+}
+for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+  test(`Given missing ${name}, when the gate runs, then it reports the component`, () => {
+    failsBeforeBuild(runGate({ component }), `required Rust component ${name} is not installed`);
+  });
+}
+
+function checkWorkflow(contents) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
+  try {
+    if (contents !== null) {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
+      writeFileSync(join(root, '.github/workflows/ci.yml'), contents);
+    }
+    const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+    assert.ok(start >= 0, 'workflow pinning step exists');
+    const end = gate.indexOf('\nstep ', start + 1);
+    assert.ok(end > start, 'workflow pinning step has an end');
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+for (const contents of [null, `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`]) {
+  test(`Given ${contents === null ? 'no workflows' : 'a pinned action'}, when checked, then it passes`, () => {
+    const result = checkWorkflow(contents);
+    assert.equal(result.status, 0, result.stderr);
+  });
+}
+test('Given an unpinned action, when checked, then it fails', () => {
+  const result = checkWorkflow('steps:\n  - uses: actions/checkout@v4\n');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /gate: ERROR:/);
+});
+test('Given the gate source, when inspected, then only repository-file skips remain', () => {
+  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+    assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(manifest\.xml|tools\/addin\.mjs) is not present)/);
+  }
+});
