@@ -7,3 +7,5 @@ Native replay exposed an anchored error regex matching Error.toString instead of
 Focused replay passes in 0.25 seconds; TypeScript, ESLint, and Prettier checks pass. Full project gate is running.
 Reviewed wrapper signatures and Rust input ranges; retained all inherited wrappers. Gate has passed formatting and lint steps and is running Rust tests.
 The strict TypeScript check for Excel test modules also passes. No additional source changes needed; awaiting full gate completion.
+Full gate passed standard Rust tests and doc tests; no_std tests are compiling. Excel replay fix remains the only functional change.
+Standard and no_std Rust test suites pass. Gate is continuing through binding and Excel checks; no failures so far.
