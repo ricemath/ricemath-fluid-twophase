@@ -71,7 +71,8 @@ def wrapper(name: str, args: list[str]) -> str:
                    "% [result, err] returns [] and C details on error; err is [] on success.",
                    "% One output throws ricemath:fluidtwophase:<kind> with the Rust message.",
                    COPYRIGHT.rstrip(),
-                   f"[varargout{{1:nargout}}] = ricemath_fluidtwophase_call('{name}'{tail});", "end", ""]
+                   f"[varargout{{1:nargout}}] = ricemath_fluidtwophase_call('{name}'{tail});",
+                   "end", ""]
     return "\n".join(help_lines)
 
 
