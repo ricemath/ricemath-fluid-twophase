@@ -9,3 +9,5 @@ Reviewed wrapper signatures and Rust input ranges; retained all inherited wrappe
 The strict TypeScript check for Excel test modules also passes. No additional source changes needed; awaiting full gate completion.
 Full gate passed standard Rust tests and doc tests; no_std tests are compiling. Excel replay fix remains the only functional change.
 Standard and no_std Rust test suites pass. Gate is continuing through binding and Excel checks; no failures so far.
+Gate passed Rust documentation, microcontroller no_std builds, and 560 C smoke checks; Go lint checks are running.
+Gate stopped at Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME in writable /tmp; no project files changed for this environment fix.
