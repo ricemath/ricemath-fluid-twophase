@@ -26,6 +26,13 @@ three modules: 3 missed, 191 caught and 49 unviable. With the regression tests,
 the same command tested 243 mutants: 194 caught and 49 unviable, with no
 misses or timeouts. Each of the three previously missed mutants is now caught.
 
+All six new tests pass in under one second collectively, including in no_std
+mode; formatting and clippy also pass. The full gate requires a writable
+`XDG_CACHE_HOME` in this environment and reaches the XLL lint step, where
+`excel-xll/tests/harness.c:208` fails `misc-include-cleaner` because `size_t`
+has no directly included header. That existing file is outside this row's
+scope and is unchanged; the gate does not reach `GATE GREEN`.
+
 Given zero quality and an extreme gradient ratio, when the B multiplier is
 called, then it returns exactly one (`chisholm_liquid_limit_f32` and
 `chisholm_liquid_limit_f64`); equal-gradient cases exercise the other shortcut.
