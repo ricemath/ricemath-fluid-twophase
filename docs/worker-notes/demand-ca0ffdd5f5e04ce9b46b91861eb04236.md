@@ -17,3 +17,5 @@ Go cross builds and WebAssembly replay pass (8406 rows); Python binding tests pa
 Full MATLAB gate passes: documentation 2/2, package 2/2, existing tests, and 8406-row replay with zero differences; MATLAB build/tests took 23 seconds. Excel passes; final XLL checks are running.
 Final gate stopped in Wine because /run/user/1001/wine is read-only. Rerunning with a private writable XDG_RUNTIME_DIR as well as temporary caches; no source changes.
 The final rerun uses writable temporary cache and runtime directories. Requested MATLAB tests already pass; waiting for the complete gate including Wine.
+Final rerun again passes all MATLAB tests and 8406 replay rows; MATLAB build/tests took 17 seconds. Only final Excel/XLL gate completion remains.
+The gate passes every stage through XLL compilation/lint, then Wine still uses read-only /run/user/1001/wine despite XDG_RUNTIME_DIR override. Checking the gate invocation for a supported environment fix.
