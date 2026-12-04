@@ -13,3 +13,4 @@ Gate cache rerun remains in progress; continuing to monitor the remaining bindin
 All binding checks through XLL compilation and lint passed, including all 37 Excel tests. Wine hit a second restricted-environment path at /run/user/1000; rerunning the full gate with a private writable XDG_RUNTIME_DIR as well as XDG_CACHE_HOME.
 Full gate rerun with writable cache and runtime directories continues; monitoring completion without further source changes.
 Full gate rerun with writable cache and runtime directories continues; monitoring completion without further source changes.
+The full rerun passed every check up to Wine again, but Wine still uses the read-only /run/user/1000 path despite XDG_RUNTIME_DIR. Investigating command resolution only; the gate and application code require no further changes.
