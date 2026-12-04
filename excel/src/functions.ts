@@ -49,3 +49,292 @@ export function homogeneous_density(x: number, phases: Phases): number {
 export function mcadams_viscosity(x: number, phases: Phases): number {
   return call((): number => engine().f64.mcadamsViscosity(x, phases));
 }
+
+/** Return the turbulent-turbulent Lockhart-Martinelli parameter.
+ * @customfunction LOCKHART_MARTINELLI_XTT
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Value (unitless). */
+export function lockhart_martinelli_xtt(x: number, phases: Phases): number {
+  return call((): number => engine().f64.lockhartMartinelliXtt(x, phases));
+}
+/** Return the Martinelli parameter from phase-alone gradients.
+ * @customfunction MARTINELLI_PARAMETER
+ * @param dp_liquid Liquid phase gradient (Pa/m), finite >= 0.
+ * @param dp_gas Gas phase gradient (Pa/m), finite > 0.
+ * @returns Value (unitless). */
+export function martinelli_parameter(dp_liquid: number, dp_gas: number): number {
+  return call((): number => engine().f64.martinelliParameter(dp_liquid, dp_gas));
+}
+/** Return Chisholm’s liquid phase multiplier.
+ * @customfunction CHISHOLM_LIQUID_MULTIPLIER
+ * @param martinelli Martinelli parameter (unitless), finite > 0.
+ * @param c Chisholm coefficient (unitless), finite >= 0.
+ * @returns Value (unitless). */
+export function chisholm_liquid_multiplier(martinelli: number, c: number): number {
+  return call((): number => engine().f64.chisholmLiquidMultiplier(martinelli, c));
+}
+/** Return Chisholm’s gas phase multiplier.
+ * @customfunction CHISHOLM_GAS_MULTIPLIER
+ * @param martinelli Martinelli parameter (unitless), finite >= 0.
+ * @param c Chisholm coefficient (unitless), finite >= 0.
+ * @returns Value (unitless). */
+export function chisholm_gas_multiplier(martinelli: number, c: number): number {
+  return call((): number => engine().f64.chisholmGasMultiplier(martinelli, c));
+}
+/** Return the Lockhart-Martinelli frictional gradient.
+ * @customfunction LOCKHART_MARTINELLI_GRADIENT
+ * @param dp_liquid Liquid phase gradient (Pa/m), finite >= 0.
+ * @param dp_gas Gas phase gradient (Pa/m), finite >= 0.
+ * @param c Chisholm coefficient (unitless), finite >= 0.
+ * @returns Gradient (Pa/m). */
+export function lockhart_martinelli_gradient(dp_liquid: number, dp_gas: number, c: number): number {
+  return call((): number => engine().f64.lockhartMartinelliGradient(dp_liquid, dp_gas, c));
+}
+/** Return Chisholm’s piecewise B coefficient.
+ * @customfunction CHISHOLM_B_COEFFICIENT
+ * @param gamma Square-root gas-only/liquid-only gradient ratio (unitless), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @returns Value (unitless). */
+export function chisholm_b_coefficient(gamma: number, mass_flux: number): number {
+  return call((): number => engine().f64.chisholmBCoefficient(gamma, mass_flux));
+}
+/** Return Chisholm’s B-method liquid-only multiplier.
+ * @customfunction CHISHOLM_B_MULTIPLIER
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param dp_liquid_only Whole-flow liquid-only gradient (Pa/m), finite > 0.
+ * @param dp_gas_only Whole-flow gas-only gradient (Pa/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @returns Value (unitless). */
+export function chisholm_b_multiplier(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+  mass_flux: number,
+): number {
+  return call((): number =>
+    engine().f64.chisholmBMultiplier(x, dp_liquid_only, dp_gas_only, mass_flux),
+  );
+}
+/** Return Chisholm’s B-method frictional gradient.
+ * @customfunction CHISHOLM_B_GRADIENT
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param dp_liquid_only Whole-flow liquid-only gradient (Pa/m), finite > 0.
+ * @param dp_gas_only Whole-flow gas-only gradient (Pa/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @returns Gradient (Pa/m). */
+export function chisholm_b_gradient(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+  mass_flux: number,
+): number {
+  return call((): number =>
+    engine().f64.chisholmBGradient(x, dp_liquid_only, dp_gas_only, mass_flux),
+  );
+}
+/** Return quality from the drift-flux void fraction.
+ * @customfunction DRIFT_FLUX_QUALITY
+ * @param alpha Void fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param c0 Distribution parameter (unitless), finite >= 1.
+ * @param drift_velocity Drift velocity (m/s), finite >= 0.
+ * @returns Value (unitless). */
+export function drift_flux_quality(
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+  c0: number,
+  drift_velocity: number,
+): number {
+  return call((): number =>
+    engine().f64.driftFluxQuality(alpha, phases, mass_flux, c0, drift_velocity),
+  );
+}
+/** Return the sum of phase superficial velocities.
+ * @customfunction TOTAL_SUPERFICIAL_VELOCITY
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @returns Velocity (m/s). */
+export function total_superficial_velocity(x: number, phases: Phases, mass_flux: number): number {
+  return call((): number => engine().f64.totalSuperficialVelocity(x, phases, mass_flux));
+}
+/** Return the superficial gas velocity.
+ * @customfunction SUPERFICIAL_GAS_VELOCITY
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @returns Velocity (m/s). */
+export function superficial_gas_velocity(x: number, phases: Phases, mass_flux: number): number {
+  return call((): number => engine().f64.superficialGasVelocity(x, phases, mass_flux));
+}
+/** Return the superficial liquid velocity.
+ * @customfunction SUPERFICIAL_LIQUID_VELOCITY
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @returns Velocity (m/s). */
+export function superficial_liquid_velocity(x: number, phases: Phases, mass_flux: number): number {
+  return call((): number => engine().f64.superficialLiquidVelocity(x, phases, mass_flux));
+}
+/** Return equilibrium quality without clamping to [0, 1].
+ * @customfunction EQUILIBRIUM_QUALITY
+ * @param enthalpy Mixture specific enthalpy (J/kg), finite.
+ * @param h_liquid Saturated liquid specific enthalpy (J/kg), finite.
+ * @param h_gas Saturated gas specific enthalpy (J/kg), finite > h_liquid.
+ * @returns Value (unitless). */
+export function equilibrium_quality(enthalpy: number, h_liquid: number, h_gas: number): number {
+  return call((): number => engine().f64.equilibriumQuality(enthalpy, h_liquid, h_gas));
+}
+/** Return quality from void fraction and slip.
+ * @customfunction SLIP_QUALITY
+ * @param alpha Void fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param slip Gas/liquid velocity ratio (unitless), finite > 0.
+ * @returns Value (unitless). */
+export function slip_quality(alpha: number, phases: Phases, slip: number): number {
+  return call((): number => engine().f64.slipQuality(alpha, phases, slip));
+}
+/** Return the gas-to-liquid velocity ratio.
+ * @customfunction SLIP_RATIO
+ * @param x Mass fraction (unitless), finite in (0, 1).
+ * @param alpha Void fraction (unitless), finite in (0, 1).
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Value (unitless). */
+export function slip_ratio(x: number, alpha: number, phases: Phases): number {
+  return call((): number => engine().f64.slipRatio(x, alpha, phases));
+}
+/** Return Friedel’s liquid-only multiplier.
+ * @customfunction FRIEDEL_MULTIPLIER
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param sigma Surface tension (N/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param f_liquid_only Whole-flow liquid friction factor (unitless), finite > 0; same convention as gas.
+ * @param f_gas_only Whole-flow gas friction factor (unitless), finite > 0; same convention as liquid.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Value (unitless). */
+export function friedel_multiplier(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  diameter: number,
+  f_liquid_only: number,
+  f_gas_only: number,
+  g: number,
+): number {
+  return call((): number =>
+    engine().f64.friedelMultiplier(
+      x,
+      phases,
+      sigma,
+      mass_flux,
+      diameter,
+      f_liquid_only,
+      f_gas_only,
+      g,
+    ),
+  );
+}
+/** Return the two-phase Froude number.
+ * @customfunction TWO_PHASE_FROUDE_NUMBER
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @param density Density (kg/m^3), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Value (unitless). */
+export function two_phase_froude_number(
+  mass_flux: number,
+  density: number,
+  diameter: number,
+  g: number,
+): number {
+  return call((): number => engine().f64.twoPhaseFroudeNumber(mass_flux, density, diameter, g));
+}
+/** Return the two-phase Weber number.
+ * @customfunction TWO_PHASE_WEBER_NUMBER
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @param density Density (kg/m^3), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param sigma Surface tension (N/m), finite > 0.
+ * @returns Value (unitless). */
+export function two_phase_weber_number(
+  mass_flux: number,
+  density: number,
+  diameter: number,
+  sigma: number,
+): number {
+  return call((): number => engine().f64.twoPhaseWeberNumber(mass_flux, density, diameter, sigma));
+}
+/** Return the single-phase frictional gradient.
+ * @customfunction FRICTION_GRADIENT
+ * @param darcy_f Darcy friction factor (unitless), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param density Density (kg/m^3), finite > 0.
+ * @returns Gradient (Pa/m). */
+export function friction_gradient(
+  darcy_f: number,
+  mass_flux: number,
+  diameter: number,
+  density: number,
+): number {
+  return call((): number => engine().f64.frictionGradient(darcy_f, mass_flux, diameter, density));
+}
+/** Return the Muller-Steinhagen-Heck frictional gradient.
+ * @customfunction MULLER_STEINHAGEN_HECK_GRADIENT
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param dp_liquid_only Whole-flow liquid-only gradient (Pa/m), finite >= 0.
+ * @param dp_gas_only Whole-flow gas-only gradient (Pa/m), finite >= 0.
+ * @returns Gradient (Pa/m). */
+export function muller_steinhagen_heck_gradient(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+): number {
+  return call((): number =>
+    engine().f64.mullerSteinhagenHeckGradient(x, dp_liquid_only, dp_gas_only),
+  );
+}
+/** Return Gronnerud’s friction multiplier.
+ * @customfunction GRONNERUD_MULTIPLIER
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Value (unitless). */
+export function gronnerud_multiplier(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call((): number => engine().f64.gronnerudMultiplier(x, phases, mass_flux, diameter, g));
+}
+/** Return Gronnerud’s frictional gradient.
+ * @customfunction GRONNERUD_GRADIENT
+ * @param x Mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param dp_liquid_only Whole-flow liquid-only gradient (Pa/m), finite >= 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Gradient (Pa/m). */
+export function gronnerud_gradient(
+  x: number,
+  phases: Phases,
+  dp_liquid_only: number,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call((): number =>
+    engine().f64.gronnerudGradient(x, phases, dp_liquid_only, mass_flux, diameter, g),
+  );
+}
