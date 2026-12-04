@@ -3,7 +3,13 @@
 #include "ricemath_fluidtwophase.h"
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella header establishes required platform types.
+#include <minwindef.h>
+#include <winnt.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
+#include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
 
