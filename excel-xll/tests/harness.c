@@ -79,8 +79,7 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
 /* The fixed gate compiles one translation unit; replay is an included test fragment. */
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include <../tests/replay.c>
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
