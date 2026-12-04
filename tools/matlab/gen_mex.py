@@ -48,7 +48,7 @@ def wrapper(name: str, args: list[str]) -> str:
     names = [arg.split()[-1].lstrip("*") for arg in args]
     parameters = ", ".join(names)
     tail = ", " + parameters if names else ""
-    help_lines = [f"function result = {name}({parameters})",
+    help_lines = [f"function varargout = {name}({parameters})",
                   f"% {name.upper()} Call the C library.",
                   f"% Usage: result = ricemath.fluidtwophase.{name}({', '.join(names)})"]
     for arg in names:
@@ -68,9 +68,10 @@ def wrapper(name: str, args: list[str]) -> str:
             "phases_new": "phase struct (kg/m^3, Pa s)"}.get(name, f"{unit} numeric array")
     help_lines += [f"% Output: {kind}; shape retained; struct fields use C names.",
                    "% Any single input selects f32 and single output; otherwise f64.",
-                   "% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.",
+                   "% [result, err] returns [] and C details on error; err is [] on success.",
+                   "% One output throws ricemath:fluidtwophase:<kind> with the Rust message.",
                    COPYRIGHT.rstrip(),
-                   f"result = ricemath_fluidtwophase_call('{name}'{tail});", "end", ""]
+                   f"[varargout{{1:nargout}}] = ricemath_fluidtwophase_call('{name}'{tail});", "end", ""]
     return "\n".join(help_lines)
 
 
