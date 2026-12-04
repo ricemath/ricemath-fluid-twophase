@@ -13,3 +13,4 @@ Go race tests and benchmarks passed; the gate is cross-building the supported Go
 Go cross-builds, WebAssembly replay, and Python validation passed. The full gate has reached Perl and the remaining MATLAB, Excel, and XLL checks.
 Perl validation passed; MATLAB/Octave tests have passed the reported suites and the gate is continuing into Excel and XLL.
 The retry passed Perl and MATLAB but stopped in the Excel Node suite with one failure; inspecting that failure before final validation.
+Stopped for an owner scope decision: excel/tests/dispatch.test.ts:81 requires optional-tool SKIPPED success, contradicting mandatory prerequisites, and is outside allowed task paths. NEEDS_OWNER.json recommends authorizing that test update. All 49 new regressions pass; full gate passes through MATLAB and fails this obsolete Excel assertion. Retained file guards: C/JavaScript discovery, Excel addin.mjs functions/build, manifest.xml, and wasm/js discovery for tsc.
