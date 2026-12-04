@@ -2,7 +2,7 @@
 static void docs_trim_line(char *line) {
     line[strcspn(line, "\r\n")] = '\0';
 }
-static unsigned docs_compare_example(FILE *document, const char lines[4][160]) {
+static unsigned docs_compare_example(FILE *document, char lines[4][160]) {
     char line[1024];
     unsigned found = 0;
     while (fgets(line, sizeof line, document) != NULL) {
@@ -38,7 +38,7 @@ static unsigned docs_check_names(FILE *document) {
     for (unsigned i = 0; i < sizeof registrations_expected / sizeof registrations_expected[0]; ++i) {
         char needle[160]; char line[2048]; unsigned found = 0;
         (void)snprintf(needle, sizeof needle, "| `%s` |", registrations_expected[i].name);
-        rewind(document);
+        if (fseek(document, 0, SEEK_SET) != 0) { return 1; }
         while (fgets(line, sizeof line, document) != NULL) {
             if (strstr(line, needle) != NULL) { ++found; }
         }
@@ -91,8 +91,8 @@ static unsigned docs_check(HMODULE library) {
     FILE *document = fopen("docs/excel-xll.md", "r");
     if (document == NULL) { fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 1; }
     unsigned errors = docs_check_names(document);
-    rewind(document);
-    errors += docs_compare_example(document, lines);
+    if (fseek(document, 0, SEEK_SET) != 0) { ++errors; }
+    else { errors += docs_compare_example(document, lines); }
     if (fclose(document) != 0) { ++errors; }
     printf("XLL docs: %u failures\n", errors);
     return errors;
