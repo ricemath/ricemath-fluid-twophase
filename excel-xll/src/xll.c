@@ -42,31 +42,63 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
     if (valid != 0) { *phases = (rm_fluidtwophase_phases){values[0], values[1], values[2], values[3]}; }
     return valid;
 }
-#define DEFINE_BASIC(name) \
-    __declspec(dllexport) XLOPER12 *xll_##name(double x, XLOPER12 *input); \
-    __declspec(dllexport) XLOPER12 *xll_##name(double x, XLOPER12 *input) { \
-        rm_fluidtwophase_phases phases; double value = 0.0; \
-        if (phases_from_range(input, &phases) == 0) { return error_result(xlerrValue); } \
-        int32_t status = rm_fluidtwophase_##name(x, &phases, &value, NULL); return finish(status, value); }
-#define DEFINE_SLIP(name) \
-    __declspec(dllexport) XLOPER12 *xll_##name(double x, XLOPER12 *input, double slip); \
-    __declspec(dllexport) XLOPER12 *xll_##name(double x, XLOPER12 *input, double slip) { \
-        rm_fluidtwophase_phases phases; double value = 0.0; \
-        if (phases_from_range(input, &phases) == 0) { return error_result(xlerrValue); } \
-        int32_t status = rm_fluidtwophase_##name(x, &phases, slip, &value, NULL); return finish(status, value); }
-#define UDF(name, id, shape, help) DEFINE_##shape(name)
+#define HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    typedef int32_t (*core_##name)(core_params, double *, rm_fluidtwophase_error_detail *); \
+    static XLOPER12 *call_##name(core_##name core, params) { \
+        prep; double value = 0.0; int32_t status = core(core_args, &value, NULL); return finish(status, value); }
+#define SHAPE(shape) shape(HELPER, shape)
+#include "udf_list.h"
+#undef SHAPE
+#define DEFINE_SBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQ(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBQB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQ(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBQBBBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBBBBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBQBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBQB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBQBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBQBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBQBBBB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBBQBBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBBQBBQ(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBQBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQBQ(rm_fluidtwophase_##name, udf_args); }
+#define UDF(name, id, shape, help) shape(DEFINE_##shape, name)
 #include "udf_list.h"
 #undef UDF
-#undef DEFINE_BASIC
-#undef DEFINE_SLIP
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
     if (strlen(text) > 255) { return 0; }
     unsigned length = (unsigned)strlen(text);
     for (unsigned i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
-static int register_udf(const XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    const char *texts[] = {procedure, types, name, types[4] == '$' ? "x,phases,slip" : "x,phases", "", "ricemath fluidtwophase", "", "", help};
+static int register_udf(const XLOPER12 *module, const char *procedure, const char *types, const char *labels, const char *name, const char *help) {
+    const char *texts[] = {procedure, types, name, labels, "", "ricemath fluidtwophase", "", "", help};
     XLOPER12 operands[10] = {0}; XCHAR strings[9][256] = {{0}}; XLOPER12 *args[10];
     operands[0] = *module; args[0] = &operands[0];
     for (unsigned i = 0; i < 9; ++i) {
@@ -77,6 +109,12 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
     XLOPER12 registered = {0};
     return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
+static const struct { const char *procedure; const char *types; const char *labels; const char *name; const char *help; } udfs[] = {
+#define REGISTER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types, labels
+#define UDF(name, id, shape, help) {"xll_" #name, shape(REGISTER, name), "FLUIDTWOPHASE." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -86,9 +124,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int valid = 1;
-#define UDF(name, id, shape, help) if (!register_udf(&module, "xll_" #name, TYPE_##shape, "FLUIDTWOPHASE." #id, help)) { valid = 0; }
-#include "udf_list.h"
-#undef UDF
+    for (unsigned i = 0; i < sizeof udfs / sizeof udfs[0]; ++i) {
+        valid &= register_udf(&module, udfs[i].procedure, udfs[i].types, udfs[i].labels, udfs[i].name, udfs[i].help);
+    }
     XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args); return valid;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
