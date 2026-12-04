@@ -236,4 +236,39 @@ else
   cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+step "MATLAB: generated files match the C header"
+MATLAB_START=$SECONDS
+python3 -I tools/matlab/gen_mex.py --check
+echo "MATLAB generation seconds: $((SECONDS - MATLAB_START))"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+MATLAB_START=$SECONDS
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+if grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^[:space:]].*|pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);'; then
+  echo "MATLAB lint exceptions need a reason"; exit 1
+fi
+echo "MATLAB miss_hit seconds: $((SECONDS - MATLAB_START))"
+step "MATLAB: MEX gateway C lint"
+MATLAB_START=$SECONDS
+if have mkoctfile; then
+  MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  OCTAVE_INC=$(mkoctfile -p OCTINCLUDEDIR)
+  if have gcc; then gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$OCTAVE_INC" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$OCTAVE_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC --include="$OCTAVE_INC/mex.h" matlab/src/mex_core.c; fi
+fi
+echo "MATLAB C lint seconds: $((SECONDS - MATLAB_START))"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+MATLAB_START=$SECONDS
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidtwophase_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB build/tests seconds: $((SECONDS - MATLAB_START))"
 printf '\nGATE GREEN\n'
