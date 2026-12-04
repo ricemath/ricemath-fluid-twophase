@@ -25,6 +25,8 @@ With cargo-mutants 27.1.0, the initial full sweep tested 243 mutants in these
 three modules: 3 missed, 191 caught and 49 unviable. With the regression tests,
 the same command tested 243 mutants: 194 caught and 49 unviable, with no
 misses or timeouts. Each of the three previously missed mutants is now caught.
+A verification sweep with cargo-mutants 27.1.0 and `-j 2` (the repository CPU
+limit) reproduced those totals in 23 minutes, with no misses or timeouts.
 
 All six regression tests pass in under one second collectively, including in
 no_std mode; formatting and clippy also pass. In a restricted checkout, run the
