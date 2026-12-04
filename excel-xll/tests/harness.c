@@ -9,6 +9,7 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
+#include <fileapi.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -226,7 +227,10 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     /* LoadLibrary requires backslashes for a relative path with directories. */
     for (unsigned i = 0; path[i] != 0; ++i) { if (path[i] == L'/') { path[i] = L'\\'; } }
-    HMODULE library = LoadLibraryW(path);
+    WCHAR absolute_path[1024];
+    DWORD length = GetFullPathNameW(path, 1024, absolute_path, NULL);
+    if (length == 0 || length >= 1024) { fprintf(stderr, "XLL path cannot be resolved\n"); return 1; }
+    HMODULE library = LoadLibraryW(absolute_path);
     if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     auto_fn open; FARPROC open_address = GetProcAddress(library, "xlAutoOpen"); memcpy((void *)&open, (const void *)&open_address, sizeof open);
     auto_fn close; FARPROC close_address = GetProcAddress(library, "xlAutoClose"); memcpy((void *)&close, (const void *)&close_address, sizeof close);
