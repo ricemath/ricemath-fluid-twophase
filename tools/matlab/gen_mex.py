@@ -64,7 +64,9 @@ def wrapper(name: str, args: list[str]) -> str:
                                ("velocity", "m/s")):
         if token in name:
             unit = result_unit
-    help_lines += [f"% Output: {unit}; numeric array or C-field struct, input shape retained.",
+    kind = {"version": "version text", "functions": "cell array of bound names",
+            "phases_new": "phase struct (kg/m^3, Pa s)"}.get(name, f"{unit} numeric array")
+    help_lines += [f"% Output: {kind}; shape retained; struct fields use C names.",
                    "% Any single input selects f32 and single output; otherwise f64.",
                    "% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.",
                    COPYRIGHT.rstrip(),
