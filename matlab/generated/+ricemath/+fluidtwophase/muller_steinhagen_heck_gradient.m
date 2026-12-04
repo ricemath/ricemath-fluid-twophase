@@ -1,4 +1,4 @@
-function result = muller_steinhagen_heck_gradient(varargin)
+function result = muller_steinhagen_heck_gradient(x, dp_liquid_only, dp_gas_only)
 % MULLER_STEINHAGEN_HECK_GRADIENT Call the C library.
 % Usage: result = ricemath.fluidtwophase.muller_steinhagen_heck_gradient(x, dp_liquid_only, dp_gas_only)
 % Input x: real broadcastable array; unitless.
@@ -8,5 +8,5 @@ function result = muller_steinhagen_heck_gradient(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('muller_steinhagen_heck_gradient', varargin{:});
+result = ricemath_fluidtwophase_call('muller_steinhagen_heck_gradient', x, dp_liquid_only, dp_gas_only);
 end

@@ -1,4 +1,4 @@
-function result = homogeneous_acceleration_pressure_change(varargin)
+function result = homogeneous_acceleration_pressure_change(mass_flux, x_in, phases_in, x_out, phases_out)
 % HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE Call the C library.
 % Usage: result = ricemath.fluidtwophase.homogeneous_acceleration_pressure_change(mass_flux, x_in, phases_in, x_out, phases_out)
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
@@ -10,5 +10,5 @@ function result = homogeneous_acceleration_pressure_change(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('homogeneous_acceleration_pressure_change', varargin{:});
+result = ricemath_fluidtwophase_call('homogeneous_acceleration_pressure_change', mass_flux, x_in, phases_in, x_out, phases_out);
 end

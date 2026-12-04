@@ -1,4 +1,4 @@
-function result = friedel_multiplier(varargin)
+function result = friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)
 % FRIEDEL_MULTIPLIER Call the C library.
 % Usage: result = ricemath.fluidtwophase.friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)
 % Input x: real broadcastable array; unitless.
@@ -13,5 +13,5 @@ function result = friedel_multiplier(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('friedel_multiplier', varargin{:});
+result = ricemath_fluidtwophase_call('friedel_multiplier', x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g);
 end

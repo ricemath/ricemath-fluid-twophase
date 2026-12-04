@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "ricemath_fluidtwophase.h"
-typedef int32_t (*Element)(size_t, const mxArray **, mxArray *, rm_fluidtwophase_error_detail *);
+typedef int32_t (*Element)(size_t, const mxArray **, const mxArray *, rm_fluidtwophase_error_detail *);
 typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; } Entry;
 #include "ricemath_fluidtwophase_mex_table.h"
 static const char *phase_fields[] = {"rho_liquid", "rho_gas", "mu_liquid", "mu_gas"};

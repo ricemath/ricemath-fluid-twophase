@@ -38,13 +38,17 @@ end
 
 %!test
 %! % Expected bits are read from one native Rust fixture_results run by the gate.
-%! fixture = strsplit(fileread('tests/fixtures/values.tsv'), '\n');
 %! native = strsplit(fileread(getenv('RICEMATH_FLUID_TWOPHASE_RESULTS')), '\n');
 %! names = {'zivi_void_fraction', 'friction_gradient', 'equilibrium_quality'};
 %! for index = 1:numel(names)
-%!     row = find(strncmp(fixture, [names{index}, char(9)], length(names{index}) + 1), 1);
-%!     location = sprintf('fixtures/values.tsv:%d', row);
 %!     for precision = {'f64', 'f32'}
+%!         file = 'fixtures/values.tsv';
+%!         if strcmp(precision{1}, 'f32')
+%!             file = 'fixtures/values_f32.tsv';
+%!         end
+%!         fixture = strsplit(fileread(fullfile('tests', file)), '\n');
+%!         row = find(strncmp(fixture, [names{index}, char(9)], length(names{index}) + 1), 1);
+%!         location = sprintf('%s:%d', file, row);
 %!         found = false;
 %!         for line = native
 %!             columns = strsplit(line{1}, char(9));

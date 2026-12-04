@@ -1,4 +1,4 @@
-function result = two_phase_froude_number(varargin)
+function result = two_phase_froude_number(mass_flux, density, diameter, g)
 % TWO_PHASE_FROUDE_NUMBER Call the C library.
 % Usage: result = ricemath.fluidtwophase.two_phase_froude_number(mass_flux, density, diameter, g)
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
@@ -9,5 +9,5 @@ function result = two_phase_froude_number(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('two_phase_froude_number', varargin{:});
+result = ricemath_fluidtwophase_call('two_phase_froude_number', mass_flux, density, diameter, g);
 end

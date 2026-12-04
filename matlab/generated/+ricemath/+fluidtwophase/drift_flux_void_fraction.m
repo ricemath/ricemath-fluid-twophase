@@ -1,4 +1,4 @@
-function result = drift_flux_void_fraction(varargin)
+function result = drift_flux_void_fraction(x, phases, mass_flux, c0, drift_velocity)
 % DRIFT_FLUX_VOID_FRACTION Call the C library.
 % Usage: result = ricemath.fluidtwophase.drift_flux_void_fraction(x, phases, mass_flux, c0, drift_velocity)
 % Input x: real broadcastable array; unitless.
@@ -10,5 +10,5 @@ function result = drift_flux_void_fraction(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('drift_flux_void_fraction', varargin{:});
+result = ricemath_fluidtwophase_call('drift_flux_void_fraction', x, phases, mass_flux, c0, drift_velocity);
 end

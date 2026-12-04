@@ -1,4 +1,4 @@
-function result = fauske_void_fraction(varargin)
+function result = fauske_void_fraction(x, phases)
 % FAUSKE_VOID_FRACTION Call the C library.
 % Usage: result = ricemath.fluidtwophase.fauske_void_fraction(x, phases)
 % Input x: real broadcastable array; unitless.
@@ -7,5 +7,5 @@ function result = fauske_void_fraction(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('fauske_void_fraction', varargin{:});
+result = ricemath_fluidtwophase_call('fauske_void_fraction', x, phases);
 end

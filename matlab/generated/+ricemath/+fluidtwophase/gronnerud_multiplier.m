@@ -1,4 +1,4 @@
-function result = gronnerud_multiplier(varargin)
+function result = gronnerud_multiplier(x, phases, mass_flux, diameter, g)
 % GRONNERUD_MULTIPLIER Call the C library.
 % Usage: result = ricemath.fluidtwophase.gronnerud_multiplier(x, phases, mass_flux, diameter, g)
 % Input x: real broadcastable array; unitless.
@@ -10,5 +10,5 @@ function result = gronnerud_multiplier(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('gronnerud_multiplier', varargin{:});
+result = ricemath_fluidtwophase_call('gronnerud_multiplier', x, phases, mass_flux, diameter, g);
 end
