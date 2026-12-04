@@ -9,6 +9,15 @@ const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8
 const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
+test('Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation', () => {
+  const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
+  const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);
+  assert.ok(declared, 'rust-toolchain.toml must install the gate cross targets');
+  for (const target of targets) {
+    assert.ok(declared[1].includes(`"${target}"`), `${target} must be installed by the project toolchain`);
+  }
+});
+
 function runGate({ missingTool, missingTarget, rustupFails = false, module, component, missingPackage } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
