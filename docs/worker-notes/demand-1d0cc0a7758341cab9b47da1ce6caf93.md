@@ -8,3 +8,4 @@ Reviewed the change against the original gate: 157 gate lines added plus 126 tes
 The full gate stopped during Go validation; inspecting its exact failure before deciding whether this is in scope or an environment limitation.
 The failure was staticcheck writing to a read-only user cache. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so validation can write its cache inside the allowed checkout.
 The retry uses a writable cache and includes all 49 prerequisite regressions; waiting for the full language-binding checks to finish.
+Go static analysis passed with 0 issues after moving the cache; the full gate is continuing with race and cross-build checks.
