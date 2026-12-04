@@ -7,3 +7,4 @@ The workspace-local Windows target is installed. The harness now normalizes dire
 Both harness variants and the XLL cross-compile with warnings as errors. Full gate has passed fixture/spec checks, clippy and the lint baseline; focused Wine comparison is running.
 The first manual link used an incomplete fallback library list and failed; I corrected the focused build to extract Rust native-static-libs exactly as the gate does. The full gate continues through the Rust tests.
 Wine initially failed before loading either harness because its default runtime directory is read-only. I am rerunning with a workspace-local XDG_RUNTIME_DIR; the gate has passed the standard Rust tests.
+Wine still selects its read-only /run/user server path despite XDG_RUNTIME_DIR and TMPDIR overrides. Both Rust test modes and documentation checks pass; I am checking a contained runtime alternative for the Wine step.
