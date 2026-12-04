@@ -70,6 +70,8 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     check(value->xltype == xltypeNum && bits(expected) == bits(value->val.num));
     value = call(-1.0, input); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
     coerce_fail = 1; value = call(0.4, input); check(value->xltype == xltypeErr && value->val.err == xlerrValue); coerce_fail = 0;
+    unsigned released = frees; value = call(0.4, NULL);
+    check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
