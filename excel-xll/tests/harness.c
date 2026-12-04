@@ -19,8 +19,8 @@ static unsigned coerce_fail;
 static unsigned register_fail;
 static void check(int condition) { if (!condition) { ++failures; } }
 static int text_equal(const XLOPER12 *value, const char *text) {
-    unsigned length = 0;
-    while (length < 256 && text[length] != 0) { ++length; }
+    if (strlen(text) > 255) { return 0; }
+    unsigned length = (unsigned)strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
     for (unsigned i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
