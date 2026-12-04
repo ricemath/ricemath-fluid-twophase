@@ -5,7 +5,7 @@ import "math"
 // DriftFluxVoidFraction returns dimensionless x/(c0*(x+(1-x)*rhoGas/rhoLiquid)+rhoGas*driftVelocity/massFlux).
 // SI units: massFlux kg/(m^2 s), driftVelocity m/s; x and c0 are dimensionless.
 // InvalidInputError checks x in [0,1], positive massFlux, c0 >= 1, then nonnegative driftVelocity, all finite. NoValueError reports a nonfinite result.
-func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
+func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux, c0, driftVelocity T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkBetween("c0", c0, 1, math.MaxFloat64),
 		checkNonNegative("drift_velocity", driftVelocity)); err != nil {
@@ -18,7 +18,7 @@ func DriftFluxVoidFraction[T Float](x T, phases Phases[T], massFlux T, c0 T, dri
 // c0=1+0.12*(1-x), drift=1.18*(1-x)*(g*sigma*(rhoLiquid-rhoGas)/rhoLiquid^2)^0.25.
 // SI units: sigma N/m, massFlux kg/(m^2 s), g m/s^2. InvalidInputError checks finite
 // x in [0,1], then positive sigma, massFlux, g; NoValueError reports a nonfinite result.
-func RouhaniAxelssonVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (T, error) {
+func RouhaniAxelssonVoidFraction[T Float](x T, phases Phases[T], sigma, massFlux, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
 		checkPositive("mass_flux", massFlux), checkPositive("g", g)); err != nil {
 		return 0, err
@@ -42,7 +42,7 @@ func GregoryScottVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 // NicklinWilkesDavidsonVoidFraction returns the dimensionless drift-flux fraction
 // with c0=1.2 and drift=0.35*sqrt(g*diameter). SI units: massFlux kg/(m^2 s),
 // diameter m, g m/s^2. InvalidInputError checks finite x in [0,1], then positive massFlux, diameter, g; NoValueError reports a nonfinite result.
-func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
+func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux, diameter, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
 		return 0, err
@@ -56,7 +56,7 @@ func NicklinWilkesDavidsonVoidFraction[T Float](x T, phases Phases[T], massFlux 
 // drift=2.9*(g*sigma*(rhoLiquid-rhoGas)/rhoLiquid^2)^0.25. SI units: sigma N/m,
 // massFlux kg/(m^2 s), g m/s^2. InvalidInputError checks finite x in [0,1], then
 // positive sigma, massFlux, g; NoValueError reports a nonfinite result.
-func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (T, error) {
+func DixVoidFraction[T Float](x T, phases Phases[T], sigma, massFlux, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
 		checkPositive("mass_flux", massFlux), checkPositive("g", g)); err != nil {
 		return 0, err
@@ -76,7 +76,7 @@ func DixVoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, g T) (
 // c0=1+0.2*(1-x)*(g*diameter)^0.25*sqrt(rhoLiquid/massFlux) and the Rouhani-Axelsson
 // drift velocity. SI units: sigma N/m, massFlux kg/(m^2 s), diameter m, g m/s^2.
 // InvalidInputError checks finite x in [0,1], then positive sigma, massFlux, diameter, g; NoValueError reports a nonfinite result.
-func RouhaniAxelsson2VoidFraction[T Float](x T, phases Phases[T], sigma T, massFlux T, diameter T, g T) (T, error) {
+func RouhaniAxelsson2VoidFraction[T Float](x T, phases Phases[T], sigma, massFlux, diameter, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("sigma", sigma),
 		checkPositive("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {

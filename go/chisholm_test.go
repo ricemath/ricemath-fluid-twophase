@@ -16,7 +16,7 @@ type chisholmCase struct {
 }
 
 // Given each fixture type, replay the four values.tsv functions.
-func replayChisholm[T Float](t *testing.T, want [4]chisholmCase) {
+func replayChisholm[T Float](t *testing.T, want []chisholmCase) {
 	t.Helper()
 	fs := []func([]T) (T, error){
 		func(a []T) (T, error) { return MartinelliParameter(a[0], a[1]) },
@@ -32,10 +32,10 @@ func replayChisholm[T Float](t *testing.T, want [4]chisholmCase) {
 
 func TestChisholmReplay(t *testing.T) {
 	t.Run("f64", func(t *testing.T) {
-		replayChisholm[float64](t, [4]chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 7}, {"chisholm_gas_multiplier", 76, 6}, {"lockhart_martinelli_gradient", 79, 9}})
+		replayChisholm[float64](t, []chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 7}, {"chisholm_gas_multiplier", 76, 6}, {"lockhart_martinelli_gradient", 79, 9}})
 	})
 	t.Run("f32", func(t *testing.T) {
-		replayChisholm[float32](t, [4]chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 12}, {"chisholm_gas_multiplier", 76, 11}, {"lockhart_martinelli_gradient", 79, 9}})
+		replayChisholm[float32](t, []chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 12}, {"chisholm_gas_multiplier", 76, 11}, {"lockhart_martinelli_gradient", 79, 9}})
 	})
 }
 
@@ -140,10 +140,19 @@ func TestChisholmGasMultiplierEqualsScaledLiquidMultiplier(t *testing.T) {
 
 func TestLockhartMartinelliGradientEqualsEachPhaseMultiplier(t *testing.T) {
 	for _, p := range [][2]float64{{100, 400}, {1e-3, 1e4}, {5, 5}} {
-		m, _ := MartinelliParameter(p[0], p[1])
+		m, err := MartinelliParameter(p[0], p[1])
+		if err != nil {
+			t.Fatal(err)
+		}
 		g, e := LockhartMartinelliGradient(p[0], p[1], 20)
-		l, _ := ChisholmLiquidMultiplier(m, 20)
-		h, _ := ChisholmGasMultiplier(m, 20)
+		l, err := ChisholmLiquidMultiplier(m, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h, err := ChisholmGasMultiplier(m, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
 		checkTest(t, e == nil && closeValue(g, p[0]*l, 16) && closeValue(g, p[1]*h, 16), "%v: g=%g", p, g)
 	}
 }

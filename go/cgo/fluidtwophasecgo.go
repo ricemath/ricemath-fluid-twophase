@@ -138,63 +138,63 @@ func LockhartMartinelliVoidFraction(x float64, phases pure.Phases[float64]) (flo
 }
 
 // MartinelliParameter calls the Rust martinelli_parameter function through C (float64).
-func MartinelliParameter(dpLiquid float64, dpGas float64) (float64, error) {
+func MartinelliParameter(dpLiquid, dpGas float64) (float64, error) {
 	return result[float64]("dp_liquid dp_gas", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_martinelli_parameter(C.double(dpLiquid), C.double(dpGas), out, detail)
 	})
 }
 
 // ChisholmLiquidMultiplier calls the Rust chisholm_liquid_multiplier function through C (float64).
-func ChisholmLiquidMultiplier(martinelli float64, c float64) (float64, error) {
+func ChisholmLiquidMultiplier(martinelli, c float64) (float64, error) {
 	return result[float64]("martinelli c", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_chisholm_liquid_multiplier(C.double(martinelli), C.double(c), out, detail)
 	})
 }
 
 // ChisholmGasMultiplier calls the Rust chisholm_gas_multiplier function through C (float64).
-func ChisholmGasMultiplier(martinelli float64, c float64) (float64, error) {
+func ChisholmGasMultiplier(martinelli, c float64) (float64, error) {
 	return result[float64]("martinelli c", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_chisholm_gas_multiplier(C.double(martinelli), C.double(c), out, detail)
 	})
 }
 
 // LockhartMartinelliGradient calls the Rust lockhart_martinelli_gradient function through C (float64).
-func LockhartMartinelliGradient(dpLiquid float64, dpGas float64, c float64) (float64, error) {
+func LockhartMartinelliGradient(dpLiquid, dpGas, c float64) (float64, error) {
 	return result[float64]("dp_liquid dp_gas c", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_lockhart_martinelli_gradient(C.double(dpLiquid), C.double(dpGas), C.double(c), out, detail)
 	})
 }
 
 // EquilibriumQuality calls the Rust equilibrium_quality function through C (float64).
-func EquilibriumQuality(enthalpy float64, hLiquid float64, hGas float64) (float64, error) {
+func EquilibriumQuality(enthalpy, hLiquid, hGas float64) (float64, error) {
 	return result[float64]("enthalpy h_liquid h_gas", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_equilibrium_quality(C.double(enthalpy), C.double(hLiquid), C.double(hGas), out, detail)
 	})
 }
 
 // TwoPhaseFroudeNumber calls the Rust two_phase_froude_number function through C (float64).
-func TwoPhaseFroudeNumber(massFlux float64, density float64, diameter float64, g float64) (float64, error) {
+func TwoPhaseFroudeNumber(massFlux, density, diameter, g float64) (float64, error) {
 	return result[float64]("mass_flux density diameter g", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_two_phase_froude_number(C.double(massFlux), C.double(density), C.double(diameter), C.double(g), out, detail)
 	})
 }
 
 // TwoPhaseWeberNumber calls the Rust two_phase_weber_number function through C (float64).
-func TwoPhaseWeberNumber(massFlux float64, density float64, diameter float64, sigma float64) (float64, error) {
+func TwoPhaseWeberNumber(massFlux, density, diameter, sigma float64) (float64, error) {
 	return result[float64]("mass_flux density diameter sigma", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_two_phase_weber_number(C.double(massFlux), C.double(density), C.double(diameter), C.double(sigma), out, detail)
 	})
 }
 
 // FrictionGradient calls the Rust friction_gradient function through C (float64).
-func FrictionGradient(darcyF float64, massFlux float64, diameter float64, density float64) (float64, error) {
+func FrictionGradient(darcyF, massFlux, diameter, density float64) (float64, error) {
 	return result[float64]("darcy_f mass_flux diameter density", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_friction_gradient(C.double(darcyF), C.double(massFlux), C.double(diameter), C.double(density), out, detail)
 	})
 }
 
 // MullerSteinhagenHeckGradient calls the Rust muller_steinhagen_heck_gradient function through C (float64).
-func MullerSteinhagenHeckGradient(x float64, dpLiquidOnly float64, dpGasOnly float64) (float64, error) {
+func MullerSteinhagenHeckGradient(x, dpLiquidOnly, dpGasOnly float64) (float64, error) {
 	return result[float64]("x dp_liquid_only dp_gas_only", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_muller_steinhagen_heck_gradient(C.double(x), C.double(dpLiquidOnly), C.double(dpGasOnly), out, detail)
 	})
@@ -222,14 +222,14 @@ func SlipQuality(alpha float64, phases pure.Phases[float64], slip float64) (floa
 }
 
 // SlipRatio calls the Rust slip_ratio function through C (float64).
-func SlipRatio(x float64, alpha float64, phases pure.Phases[float64]) (float64, error) {
+func SlipRatio(x, alpha float64, phases pure.Phases[float64]) (float64, error) {
 	return result[float64]("x alpha phases", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_slip_ratio(C.double(x), C.double(alpha), phases64(phases), out, detail)
 	})
 }
 
 // FriedelMultiplier calls the Rust friedel_multiplier function through C (float64).
-func FriedelMultiplier(x float64, phases pure.Phases[float64], sigma float64, massFlux float64, diameter float64, fLiquidOnly float64, fGasOnly float64, g float64) (float64, error) {
+func FriedelMultiplier(x float64, phases pure.Phases[float64], sigma, massFlux, diameter, fLiquidOnly, fGasOnly, g float64) (float64, error) {
 	return result[float64]("x phases sigma mass_flux diameter f_liquid_only f_gas_only g", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_friedel_multiplier(C.double(x), phases64(phases), C.double(sigma), C.double(massFlux), C.double(diameter), C.double(fLiquidOnly), C.double(fGasOnly), C.double(g), out, detail)
 	})
@@ -243,42 +243,42 @@ func VoidWeightedDensity(alpha float64, phases pure.Phases[float64]) (float64, e
 }
 
 // MomentumDensity calls the Rust momentum_density function through C (float64).
-func MomentumDensity(x float64, alpha float64, phases pure.Phases[float64]) (float64, error) {
+func MomentumDensity(x, alpha float64, phases pure.Phases[float64]) (float64, error) {
 	return result[float64]("x alpha phases", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_momentum_density(C.double(x), C.double(alpha), phases64(phases), out, detail)
 	})
 }
 
 // HydrostaticGradient calls the Rust hydrostatic_gradient function through C (float64).
-func HydrostaticGradient(alpha float64, phases pure.Phases[float64], g float64, sinAngle float64) (float64, error) {
+func HydrostaticGradient(alpha float64, phases pure.Phases[float64], g, sinAngle float64) (float64, error) {
 	return result[float64]("alpha phases g sin_angle", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_hydrostatic_gradient(C.double(alpha), phases64(phases), C.double(g), C.double(sinAngle), out, detail)
 	})
 }
 
 // GasVelocity calls the Rust gas_velocity function through C (float64).
-func GasVelocity(x float64, alpha float64, phases pure.Phases[float64], massFlux float64) (float64, error) {
+func GasVelocity(x, alpha float64, phases pure.Phases[float64], massFlux float64) (float64, error) {
 	return result[float64]("x alpha phases mass_flux", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_gas_velocity(C.double(x), C.double(alpha), phases64(phases), C.double(massFlux), out, detail)
 	})
 }
 
 // LiquidVelocity calls the Rust liquid_velocity function through C (float64).
-func LiquidVelocity(x float64, alpha float64, phases pure.Phases[float64], massFlux float64) (float64, error) {
+func LiquidVelocity(x, alpha float64, phases pure.Phases[float64], massFlux float64) (float64, error) {
 	return result[float64]("x alpha phases mass_flux", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_liquid_velocity(C.double(x), C.double(alpha), phases64(phases), C.double(massFlux), out, detail)
 	})
 }
 
 // DriftFluxVoidFraction calls the Rust drift_flux_void_fraction function through C (float64).
-func DriftFluxVoidFraction(x float64, phases pure.Phases[float64], massFlux float64, c0 float64, driftVelocity float64) (float64, error) {
+func DriftFluxVoidFraction(x float64, phases pure.Phases[float64], massFlux, c0, driftVelocity float64) (float64, error) {
 	return result[float64]("x phases mass_flux c0 drift_velocity", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_drift_flux_void_fraction(C.double(x), phases64(phases), C.double(massFlux), C.double(c0), C.double(driftVelocity), out, detail)
 	})
 }
 
 // RouhaniAxelssonVoidFraction calls the Rust rouhani_axelsson_void_fraction function through C (float64).
-func RouhaniAxelssonVoidFraction(x float64, phases pure.Phases[float64], sigma float64, massFlux float64, g float64) (float64, error) {
+func RouhaniAxelssonVoidFraction(x float64, phases pure.Phases[float64], sigma, massFlux, g float64) (float64, error) {
 	return result[float64]("x phases sigma mass_flux g", func(out *C.double, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_rouhani_axelsson_void_fraction(C.double(x), phases64(phases), C.double(sigma), C.double(massFlux), C.double(g), out, detail)
 	})
@@ -366,63 +366,63 @@ func LockhartMartinelliVoidFractionF32(x float32, phases pure.Phases[float32]) (
 }
 
 // MartinelliParameterF32 calls the Rust martinelli_parameter function through C (float32).
-func MartinelliParameterF32(dpLiquid float32, dpGas float32) (float32, error) {
+func MartinelliParameterF32(dpLiquid, dpGas float32) (float32, error) {
 	return result[float32]("dp_liquid dp_gas", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_martinelli_parameter_f32(C.float(dpLiquid), C.float(dpGas), out, detail)
 	})
 }
 
 // ChisholmLiquidMultiplierF32 calls the Rust chisholm_liquid_multiplier function through C (float32).
-func ChisholmLiquidMultiplierF32(martinelli float32, c float32) (float32, error) {
+func ChisholmLiquidMultiplierF32(martinelli, c float32) (float32, error) {
 	return result[float32]("martinelli c", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_chisholm_liquid_multiplier_f32(C.float(martinelli), C.float(c), out, detail)
 	})
 }
 
 // ChisholmGasMultiplierF32 calls the Rust chisholm_gas_multiplier function through C (float32).
-func ChisholmGasMultiplierF32(martinelli float32, c float32) (float32, error) {
+func ChisholmGasMultiplierF32(martinelli, c float32) (float32, error) {
 	return result[float32]("martinelli c", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_chisholm_gas_multiplier_f32(C.float(martinelli), C.float(c), out, detail)
 	})
 }
 
 // LockhartMartinelliGradientF32 calls the Rust lockhart_martinelli_gradient function through C (float32).
-func LockhartMartinelliGradientF32(dpLiquid float32, dpGas float32, c float32) (float32, error) {
+func LockhartMartinelliGradientF32(dpLiquid, dpGas, c float32) (float32, error) {
 	return result[float32]("dp_liquid dp_gas c", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_lockhart_martinelli_gradient_f32(C.float(dpLiquid), C.float(dpGas), C.float(c), out, detail)
 	})
 }
 
 // EquilibriumQualityF32 calls the Rust equilibrium_quality function through C (float32).
-func EquilibriumQualityF32(enthalpy float32, hLiquid float32, hGas float32) (float32, error) {
+func EquilibriumQualityF32(enthalpy, hLiquid, hGas float32) (float32, error) {
 	return result[float32]("enthalpy h_liquid h_gas", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_equilibrium_quality_f32(C.float(enthalpy), C.float(hLiquid), C.float(hGas), out, detail)
 	})
 }
 
 // TwoPhaseFroudeNumberF32 calls the Rust two_phase_froude_number function through C (float32).
-func TwoPhaseFroudeNumberF32(massFlux float32, density float32, diameter float32, g float32) (float32, error) {
+func TwoPhaseFroudeNumberF32(massFlux, density, diameter, g float32) (float32, error) {
 	return result[float32]("mass_flux density diameter g", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_two_phase_froude_number_f32(C.float(massFlux), C.float(density), C.float(diameter), C.float(g), out, detail)
 	})
 }
 
 // TwoPhaseWeberNumberF32 calls the Rust two_phase_weber_number function through C (float32).
-func TwoPhaseWeberNumberF32(massFlux float32, density float32, diameter float32, sigma float32) (float32, error) {
+func TwoPhaseWeberNumberF32(massFlux, density, diameter, sigma float32) (float32, error) {
 	return result[float32]("mass_flux density diameter sigma", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_two_phase_weber_number_f32(C.float(massFlux), C.float(density), C.float(diameter), C.float(sigma), out, detail)
 	})
 }
 
 // FrictionGradientF32 calls the Rust friction_gradient function through C (float32).
-func FrictionGradientF32(darcyF float32, massFlux float32, diameter float32, density float32) (float32, error) {
+func FrictionGradientF32(darcyF, massFlux, diameter, density float32) (float32, error) {
 	return result[float32]("darcy_f mass_flux diameter density", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_friction_gradient_f32(C.float(darcyF), C.float(massFlux), C.float(diameter), C.float(density), out, detail)
 	})
 }
 
 // MullerSteinhagenHeckGradientF32 calls the Rust muller_steinhagen_heck_gradient function through C (float32).
-func MullerSteinhagenHeckGradientF32(x float32, dpLiquidOnly float32, dpGasOnly float32) (float32, error) {
+func MullerSteinhagenHeckGradientF32(x, dpLiquidOnly, dpGasOnly float32) (float32, error) {
 	return result[float32]("x dp_liquid_only dp_gas_only", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(C.float(x), C.float(dpLiquidOnly), C.float(dpGasOnly), out, detail)
 	})
@@ -450,14 +450,14 @@ func SlipQualityF32(alpha float32, phases pure.Phases[float32], slip float32) (f
 }
 
 // SlipRatioF32 calls the Rust slip_ratio function through C (float32).
-func SlipRatioF32(x float32, alpha float32, phases pure.Phases[float32]) (float32, error) {
+func SlipRatioF32(x, alpha float32, phases pure.Phases[float32]) (float32, error) {
 	return result[float32]("x alpha phases", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_slip_ratio_f32(C.float(x), C.float(alpha), phases32(phases), out, detail)
 	})
 }
 
 // FriedelMultiplierF32 calls the Rust friedel_multiplier function through C (float32).
-func FriedelMultiplierF32(x float32, phases pure.Phases[float32], sigma float32, massFlux float32, diameter float32, fLiquidOnly float32, fGasOnly float32, g float32) (float32, error) {
+func FriedelMultiplierF32(x float32, phases pure.Phases[float32], sigma, massFlux, diameter, fLiquidOnly, fGasOnly, g float32) (float32, error) {
 	return result[float32]("x phases sigma mass_flux diameter f_liquid_only f_gas_only g", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_friedel_multiplier_f32(C.float(x), phases32(phases), C.float(sigma), C.float(massFlux), C.float(diameter), C.float(fLiquidOnly), C.float(fGasOnly), C.float(g), out, detail)
 	})
@@ -471,42 +471,42 @@ func VoidWeightedDensityF32(alpha float32, phases pure.Phases[float32]) (float32
 }
 
 // MomentumDensityF32 calls the Rust momentum_density function through C (float32).
-func MomentumDensityF32(x float32, alpha float32, phases pure.Phases[float32]) (float32, error) {
+func MomentumDensityF32(x, alpha float32, phases pure.Phases[float32]) (float32, error) {
 	return result[float32]("x alpha phases", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_momentum_density_f32(C.float(x), C.float(alpha), phases32(phases), out, detail)
 	})
 }
 
 // HydrostaticGradientF32 calls the Rust hydrostatic_gradient function through C (float32).
-func HydrostaticGradientF32(alpha float32, phases pure.Phases[float32], g float32, sinAngle float32) (float32, error) {
+func HydrostaticGradientF32(alpha float32, phases pure.Phases[float32], g, sinAngle float32) (float32, error) {
 	return result[float32]("alpha phases g sin_angle", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_hydrostatic_gradient_f32(C.float(alpha), phases32(phases), C.float(g), C.float(sinAngle), out, detail)
 	})
 }
 
 // GasVelocityF32 calls the Rust gas_velocity function through C (float32).
-func GasVelocityF32(x float32, alpha float32, phases pure.Phases[float32], massFlux float32) (float32, error) {
+func GasVelocityF32(x, alpha float32, phases pure.Phases[float32], massFlux float32) (float32, error) {
 	return result[float32]("x alpha phases mass_flux", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_gas_velocity_f32(C.float(x), C.float(alpha), phases32(phases), C.float(massFlux), out, detail)
 	})
 }
 
 // LiquidVelocityF32 calls the Rust liquid_velocity function through C (float32).
-func LiquidVelocityF32(x float32, alpha float32, phases pure.Phases[float32], massFlux float32) (float32, error) {
+func LiquidVelocityF32(x, alpha float32, phases pure.Phases[float32], massFlux float32) (float32, error) {
 	return result[float32]("x alpha phases mass_flux", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_liquid_velocity_f32(C.float(x), C.float(alpha), phases32(phases), C.float(massFlux), out, detail)
 	})
 }
 
 // DriftFluxVoidFractionF32 calls the Rust drift_flux_void_fraction function through C (float32).
-func DriftFluxVoidFractionF32(x float32, phases pure.Phases[float32], massFlux float32, c0 float32, driftVelocity float32) (float32, error) {
+func DriftFluxVoidFractionF32(x float32, phases pure.Phases[float32], massFlux, c0, driftVelocity float32) (float32, error) {
 	return result[float32]("x phases mass_flux c0 drift_velocity", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_drift_flux_void_fraction_f32(C.float(x), phases32(phases), C.float(massFlux), C.float(c0), C.float(driftVelocity), out, detail)
 	})
 }
 
 // RouhaniAxelssonVoidFractionF32 calls the Rust rouhani_axelsson_void_fraction function through C (float32).
-func RouhaniAxelssonVoidFractionF32(x float32, phases pure.Phases[float32], sigma float32, massFlux float32, g float32) (float32, error) {
+func RouhaniAxelssonVoidFractionF32(x float32, phases pure.Phases[float32], sigma, massFlux, g float32) (float32, error) {
 	return result[float32]("x phases sigma mass_flux g", func(out *C.float, detail *C.rm_fluidtwophase_error_detail) C.int32_t {
 		return C.rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(C.float(x), phases32(phases), C.float(sigma), C.float(massFlux), C.float(g), out, detail)
 	})
