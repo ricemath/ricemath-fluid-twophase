@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 import { FluidTwophaseError, load, STATUS } from "../../wasm/js/fluid-twophase.js";
 import type { Phases } from "../../wasm/js/fluid-twophase.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -70,4 +71,61 @@ await test("error kinds map through the supplied Excel error factory", (): void 
       }),
     (error: unknown): boolean => error === original,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+assert.ok(excelGate.startsWith("JS_TOOLS="));
+
+await test("missing optional tools skip Excel steps without changing the package", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
+  );
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -eu
+step() { :; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+${excelGate}`,
+    ],
+    { cwd: new URL("../../", import.meta.url), encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
+  }
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  const after = await Promise.all(
+    files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
+  );
+  assert.deepEqual(after, before);
+});
+
+await test("lint exceptions require a named rule and a reason with file and line", (): void => {
+  const script = /if ! awk '([\s\S]*?)' \$\(find excel/.exec(excelGate)?.[1];
+  assert.ok(script, "gate contains the lint exception check");
+  const directive = ["eslint", "disable"].join("-");
+  for (const suffix of ["", "-next-line", "-next-line no-console", "-next-line no-console -- "]) {
+    const result = spawnSync("awk", [script, "-"], {
+      input: `// ${directive}${suffix}\n`,
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /-:1:.*named rule.*reason/);
+  }
+  const result = spawnSync("awk", [script, "-"], {
+    input: `// ${directive}-next-line no-console -- Required output\n`,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stdout);
 });
