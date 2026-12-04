@@ -39,7 +39,7 @@ await test('error kinds map through the supplied Excel error factory', (): void 
     const expected = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? '#NUM!' : '#VALUE!';
     assert.throws((): never => call((): never => {
       throw new FluidTwophaseError(status, 'failure', 'x', 'test reason');
-    }), new RegExp(`${expected.replace('!', '!')}.*x.*test reason`));
+    }), new RegExp(`${expected}.*x.*test reason`));
   }
   const original = new Error('other exception');
   assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
