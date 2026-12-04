@@ -5,3 +5,4 @@ Record validation results and any limitations here for the launcher commit.
 Dispatch test failed before implementation with ERR_MODULE_NOT_FOUND; engine, four functions and strict package configs are now written.
 Strict source typecheck and eslint passed. Added all six offline gate steps, plus skip/no-mutation and malformed lint-exception coverage; building wasm for focused dispatch tests.
 Focused tests exposed encoded invalid-input status (argument position in higher bytes); mapping now extracts the low-byte error kind. Added explicit spawn return types for strict TypeScript inference.
+All six focused Node tests pass in 0.39 seconds; full gate is running. Gate shell syntax passes, and the added source/config/tests/gate content remains below 400 lines.
