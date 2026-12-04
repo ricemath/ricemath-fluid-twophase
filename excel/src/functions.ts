@@ -338,7 +338,6 @@ export function gronnerud_gradient(
     engine().f64.gronnerudGradient(x, phases, dp_liquid_only, mass_flux, diameter, g),
   );
 }
-
 /** Return the void-weighted mixture density.
  * @customfunction VOID_WEIGHTED_DENSITY
  * @param alpha Void fraction (unitless), finite in [0, 1].
