@@ -175,13 +175,9 @@ function build(out) {
   execFileSync("tsc", ["-p", join(excel, "tsconfig.json"), "--rootDir", repo, "--outDir", target], {
     stdio: "inherit",
   });
-  for (const file of [
-    "excel/package.json",
-    "wasm/js/fluid-twophase.js",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-  ]) {
+  const files =
+    "excel/package.json wasm/js/fluid-twophase.js excel/src/functions.html excel/generated/functions.json excel/manifest.xml";
+  for (const file of files.split(" ")) {
     fs.mkdirSync(dirname(join(target, file)), { recursive: true });
     fs.copyFileSync(join(repo, file), join(target, file));
   }
