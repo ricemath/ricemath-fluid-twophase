@@ -1,0 +1,3 @@
+# Worker notes: demand-cbccecfbe7d4409ebc9251e10c365dcf
+
+- 2026-12-04T07:32:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-68c8dba535f1477495ef87516335856e.md, docs/worker-notes/demand-c69d31ddc5ed42d1952e07a85fdaf4fc.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs, matlab/generated/+ricemath/+fluidtwophase/acceleration_pressure_change.m, matlab/generated/+ricemath/+fluidtwophase/armand_void_fraction.m, matlab/generated/+ricemath/+fluidtwophase/baroczy_void_fraction.m, matlab/generated/+ricemath/+fluidtwophase/chisholm_b_coefficient.m.
