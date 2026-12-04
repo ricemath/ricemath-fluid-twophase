@@ -59,11 +59,45 @@ end
 
 %!test
 %! % Both precisions report phase validation before invalid quality input.
-%! for precision = {"double", "single"}
+%! for precision = {'double', 'single'}
 %!     phases = ricemath.fluidtwophase.phases_new(1000, 1, 0.001, 0.00001);
 %!     phases.rho_gas = cast(Inf, precision{1});
 %!     [result, err] = ricemath.fluidtwophase.homogeneous_void_fraction(-1, phases);
 %!     assert(isempty(result));
 %!     assert(err.status, 513);
-%!     assert(err.field, rho_gas);
-%!     assert(err.reason, must
+%!     assert(err.field, 'rho_gas');
+%!     assert(err.reason, 'must be finite');
+%!     assert(err.message, 'invalid input rho_gas: must be finite');
+%!     try
+%!         ricemath.fluidtwophase.homogeneous_void_fraction(-1, phases);
+%!         error('Expected a C status exception');
+%!     catch caught
+%!         assert(caught.identifier, 'ricemath:fluidtwophase:invalid_input');
+%!         assert(caught.message, err.message);
+%!     end
+%! end
+
+%!test
+%! % A failed array call returns no partial result and does not retain error state.
+%! for precision = {'double', 'single'}
+%!     [result, err] = ricemath.fluidtwophase.martinelli_parameter( ...
+%!         cast([1, 0], precision{1}), cast([1, 0], precision{1}));
+%!     assert(isempty(result));
+%!     assert(err.kind_name, 'no_value');
+%!     assert(err.status, 2);
+%!     assert(err.set, 0);
+%!     assert(err.field, '');
+%!     assert(err.message, ['no value: ', err.reason]);
+%!     try
+%!         result = ricemath.fluidtwophase.martinelli_parameter( ...
+%!             cast([1, 0], precision{1}), cast([1, 0], precision{1}));
+%!         error('Expected a C status exception');
+%!     catch caught
+%!         assert(caught.identifier, 'ricemath:fluidtwophase:no_value');
+%!         assert(caught.message, err.message);
+%!     end
+%!     [result, err] = ricemath.fluidtwophase.martinelli_parameter( ...
+%!         cast(1, precision{1}), cast(1, precision{1}));
+%!     assert(result, cast(1, precision{1}));
+%!     assert(isempty(err));
+%! end
