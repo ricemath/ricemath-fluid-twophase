@@ -16,3 +16,4 @@ The gate has not returned from Go cross-builds yet. XLL compile and static analy
 Go cross-builds completed. The gate is now checking the remaining language bindings; it skips unavailable WebAssembly targets as configured.
 The gate passed all 121 Python binding tests and Perl syntax/style checks. Perl fixture tests are running before the final Excel and XLL steps.
 All 33,754 Perl checks passed. MATLAB generation and lint checks pass; Octave tests are now running. No further source edits were needed.
+Octave replay passed all 8,406 rows with zero differences. The gate has reached the Excel checks before the final XLL steps; 4,203 f64 XLL rows remain pending Wine execution.
