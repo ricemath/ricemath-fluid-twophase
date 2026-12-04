@@ -16,3 +16,4 @@ Go staticcheck/golangci report zero issues; Go race tests and benchmark smoke ch
 Go cross builds and WebAssembly replay pass (8406 rows); Python binding tests pass (121). Gate continues through Perl and MATLAB checks.
 Full MATLAB gate passes: documentation 2/2, package 2/2, existing tests, and 8406-row replay with zero differences; MATLAB build/tests took 23 seconds. Excel passes; final XLL checks are running.
 Final gate stopped in Wine because /run/user/1001/wine is read-only. Rerunning with a private writable XDG_RUNTIME_DIR as well as temporary caches; no source changes.
+The final rerun uses writable temporary cache and runtime directories. Requested MATLAB tests already pass; waiting for the complete gate including Wine.
