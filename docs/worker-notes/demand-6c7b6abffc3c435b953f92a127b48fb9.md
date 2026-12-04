@@ -2,3 +2,4 @@ Will inspect the existing gate and repository rules, then require its declared t
 Will add isolated prerequisite and workflow pinning regression cases, preserving repository-file guards.
 Will update only authorized old optional-tool assertions if needed, then run focused tests and the full gate.
 Existing prerequisite suite passes all 49 cases; found the remaining Excel test still asserts optional-tool skips. Running that failure before updating only its required-tool expectations.
+Reproduced the stale Excel skip assertion failure after building the wasm test dependency. Updated it to require failure for each missing Excel tool; all six dispatch tests now pass, preserving integrity and lint-exception checks. Full gate is running.
