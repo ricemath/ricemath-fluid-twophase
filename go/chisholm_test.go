@@ -16,7 +16,7 @@ type chisholmCase struct {
 }
 
 // Given each fixture type, replay the four values.tsv functions.
-func replayChisholm[T Float](t *testing.T, want [4]chisholmCase) {
+func replayChisholm[T Float](t *testing.T, want []chisholmCase) {
 	t.Helper()
 	fs := []func([]T) (T, error){
 		func(a []T) (T, error) { return MartinelliParameter(a[0], a[1]) },
@@ -32,10 +32,10 @@ func replayChisholm[T Float](t *testing.T, want [4]chisholmCase) {
 
 func TestChisholmReplay(t *testing.T) {
 	t.Run("f64", func(t *testing.T) {
-		replayChisholm[float64](t, [4]chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 7}, {"chisholm_gas_multiplier", 76, 6}, {"lockhart_martinelli_gradient", 79, 9}})
+		replayChisholm[float64](t, []chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 7}, {"chisholm_gas_multiplier", 76, 6}, {"lockhart_martinelli_gradient", 79, 9}})
 	})
 	t.Run("f32", func(t *testing.T) {
-		replayChisholm[float32](t, [4]chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 12}, {"chisholm_gas_multiplier", 76, 11}, {"lockhart_martinelli_gradient", 79, 9}})
+		replayChisholm[float32](t, []chisholmCase{{"martinelli_parameter", 35, 7}, {"chisholm_liquid_multiplier", 72, 12}, {"chisholm_gas_multiplier", 76, 11}, {"lockhart_martinelli_gradient", 79, 9}})
 	})
 }
 

@@ -12,7 +12,7 @@ type flowCase struct {
 	rows, errors int
 }
 
-func replayFlow[T Float](t *testing.T, want [5]flowCase) {
+func replayFlow[T Float](t *testing.T, want []flowCase) {
 	t.Helper()
 	fs := []func([]T) (T, error){
 		func(a []T) (T, error) {
@@ -45,8 +45,8 @@ func withPhases[T Float](a []T, i int, f func(Phases[T]) (T, error)) (T, error) 
 
 var flowCases = [5]flowCase{{"superficial_gas_velocity", 144, 24}, {"superficial_liquid_velocity", 144, 24}, {"equilibrium_quality", 34, 10}, {"slip_quality", 81, 25}, {"slip_ratio", 64, 24}}
 
-func TestSuperficialGasVelocityReplayF64(t *testing.T) { replayFlow[float64](t, flowCases) }
-func TestSuperficialGasVelocityReplayF32(t *testing.T) { replayFlow[float32](t, flowCases) }
+func TestSuperficialGasVelocityReplayF64(t *testing.T) { replayFlow[float64](t, flowCases[:]) }
+func TestSuperficialGasVelocityReplayF32(t *testing.T) { replayFlow[float32](t, flowCases[:]) }
 
 func replayFlow2[T Float](t *testing.T, file string, driftErrors int) {
 	t.Helper()
