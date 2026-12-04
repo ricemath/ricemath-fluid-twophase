@@ -2,3 +2,4 @@ Implement the MATLAB/Octave documentation and temporary package build/install wo
 Keep changes within the seven named task files plus this required worker note.
 First inspect bindings and gate, then add failing tests, implementation, and checked example.
 Run focused Octave tests and the declared full gate; leave git writes to the launcher.
+- 2026-12-04T12:25:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ca0ffdd5f5e04ce9b46b91861eb04236.md.
