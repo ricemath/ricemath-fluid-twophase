@@ -11,3 +11,5 @@ The retry uses a writable cache and includes all 49 prerequisite regressions; wa
 Go static analysis passed with 0 issues after moving the cache; the full gate is continuing with race and cross-build checks.
 Go race tests and benchmarks passed; the gate is cross-building the supported Go platforms before WebAssembly and other bindings.
 Go cross-builds, WebAssembly replay, and Python validation passed. The full gate has reached Perl and the remaining MATLAB, Excel, and XLL checks.
+Perl validation passed; MATLAB/Octave tests have passed the reported suites and the gate is continuing into Excel and XLL.
+The retry passed Perl and MATLAB but stopped in the Excel Node suite with one failure; inspecting that failure before final validation.
