@@ -10,6 +10,8 @@
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 
 static unsigned registrations;
@@ -25,8 +27,8 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     for (unsigned i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
-#define TYPES(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count) types
-#define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count) labels
+#define TYPES(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types
+#define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) labels
 #include "udf_list.h"
 static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
         check(count == 10);
@@ -79,7 +81,7 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
 }
 #include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
@@ -91,6 +93,7 @@ int main(int argc, char **argv) {
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1 && registrations == 47 && frees == 1);
     failures += replay_coverage(library);
+    failures += replay_fixtures(library, argv[2]);
     XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
     check(text_equal(info(&flag), "ricemath fluidtwophase"));
     flag.val.num = 2.0; check(info(&flag)->xltype == xltypeErr);
