@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Gateway dispatch, Rust bits, shapes, errors and coverage.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! text = fileread(fullfile(root, 'Cargo.toml'));
