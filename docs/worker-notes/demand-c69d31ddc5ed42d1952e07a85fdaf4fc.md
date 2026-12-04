@@ -3,3 +3,4 @@ Read the plan and existing Excel/wrapper contracts before editing the named task
 Write Node regression tests first, verify failure, then implement and run the project gate.
 Keep the existing task plan and branch; no publishing or git writes.
 Regression tests first failed as expected; implemented all three commands, shared runtime, and manifest. Running focused checks next.
+Focused tests pass and TypeScript builds; wasm is not yet built, so the documented skip path worked. Tightening validation and starting the full gate.

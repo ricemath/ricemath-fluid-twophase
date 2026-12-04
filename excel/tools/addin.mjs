@@ -1,23 +1,17 @@
-import {
-  readFileSync,
-  readdirSync,
-  mkdirSync,
-  writeFileSync,
-  copyFileSync,
-  existsSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(excel, "..");
-const read = (file) => readFileSync(join(excel, file), "utf8");
+const read = (file) => fs.readFileSync(join(excel, file), "utf8");
 const requireValue = (ok, message) => {
   if (!ok) throw new Error(message);
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(excel, "src"))
+  for (const file of fs
+    .readdirSync(join(excel, "src"))
     .filter((name) => name.endsWith(".ts"))
     .sort()) {
     for (const match of read(`src/${file}`).matchAll(
@@ -71,8 +65,8 @@ function functionsJson(check) {
   const data = metadata();
   const expected = JSON.stringify(data, null, 2) + "\n";
   if (!check) {
-    mkdirSync(join(excel, "generated"), { recursive: true });
-    writeFileSync(join(excel, "generated/functions.json"), expected);
+    fs.mkdirSync(join(excel, "generated"), { recursive: true });
+    fs.writeFileSync(join(excel, "generated/functions.json"), expected);
     return;
   }
   const actual = read("generated/functions.json").split("\n");
@@ -80,13 +74,8 @@ function functionsJson(check) {
   const index = lines.findIndex((line, i) => line !== actual[i]);
   if (index < 0 && lines.length === actual.length) return;
   const line = index < 0 ? lines.length : index;
-  const id =
-    [
-      ...lines
-        .slice(0, line + 1)
-        .join("\n")
-        .matchAll(/"id": "([^"]+)"/g),
-    ].at(-1)?.[1] ?? "metadata";
+  const prefix = lines.slice(0, line + 1).join("\n");
+  const id = [...prefix.matchAll(/"id": "([^"]+)"/g)].at(-1)?.[1] ?? "metadata";
   throw new Error(`${id}: functions.json differs at line ${line + 1}`);
 }
 // Parse the manifest's XML subset; reject declarations/entities beyond ordinary XML escaping.
@@ -143,18 +132,11 @@ function manifest() {
     value("Version") === JSON.parse(read("package.json")).version + ".0",
     "manifest: version mismatch",
   );
-  const namespace = nodes.find((node) => node.name === "Namespace")?.attrs.resid;
+  const resources = new Map(nodes.filter((n) => n.attrs.id).map((n) => [n.attrs.id, n.attrs]));
+  const namespace = nodes.find((n) => n.name === "Namespace")?.attrs.resid;
   requireValue(
-    nodes.some(
-      (node) =>
-        node.name === "bt:String" &&
-        node.attrs.id === namespace &&
-        node.attrs.DefaultValue === "FLUIDTWOPHASE",
-    ),
+    resources.get(namespace)?.DefaultValue === "FLUIDTWOPHASE",
     "manifest: wrong namespace",
-  );
-  const resources = new Map(
-    nodes.filter((node) => node.attrs.id).map((node) => [node.attrs.id, node]),
   );
   for (const node of nodes) {
     if (node.attrs.resid)
@@ -162,22 +144,22 @@ function manifest() {
         resources.has(node.attrs.resid),
         `manifest: missing resource ${node.attrs.resid}`,
       );
-    for (const url of [
-      node.attrs.DefaultValue,
-      node.name === "SourceLocation" ? node.attrs.DefaultValue : undefined,
-    ]) {
-      if (!url?.startsWith("https:")) continue;
+    if (node.name !== "bt:Url" && node.name !== "SourceLocation") continue;
+    const url = node.attrs.DefaultValue;
+    if (url) {
       const parsed = new URL(url);
       const path = decodeURIComponent(parsed.pathname).slice(1);
       requireValue(
         parsed.origin === "https://localhost:3000" &&
+          !parsed.search &&
+          !parsed.hash &&
           path.startsWith("excel/") &&
           !path.split("/").includes(".."),
         `manifest: invalid URL ${url}`,
       );
       const source = path.endsWith(".js") ? path.slice(0, -3) + ".ts" : path;
       requireValue(
-        existsSync(join(excel, source.slice(6))) &&
+        fs.existsSync(join(excel, source.slice(6))) &&
           /^(excel\/src\/[^/]+\.(js|html)|excel\/generated\/functions.json)$/.test(path),
         `manifest: missing build resource ${path}`,
       );
@@ -199,12 +181,12 @@ function build(out) {
     "excel/generated/functions.json",
     "excel/manifest.xml",
   ]) {
-    mkdirSync(dirname(join(target, file)), { recursive: true });
-    copyFileSync(join(repo, file), join(target, file));
+    fs.mkdirSync(dirname(join(target, file)), { recursive: true });
+    fs.copyFileSync(join(repo, file), join(target, file));
   }
   const wasm = "ricemath_fluid_twophase_wasm.wasm";
   const source = join(repo, "target/wasm", wasm);
-  if (existsSync(source)) copyFileSync(source, join(target, "excel/src", wasm));
+  if (fs.existsSync(source)) fs.copyFileSync(source, join(target, "excel/src", wasm));
   else console.log(`SKIPPED: ${wasm} is not built`);
 }
 try {

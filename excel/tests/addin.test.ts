@@ -28,48 +28,51 @@ function replace(root: string, file: string, before: string, after: string): voi
   assert.ok(text.includes(before));
   writeFileSync(path, text.replace(before, after));
 }
-await test("Given changed parameter text, When metadata is checked, Then the function and first differing line are reported", (): void => {
-  const output = isolated((root): void => {
-    replace(
-      root,
+await test("Given invalid metadata or manifest, When checked, Then diagnostics identify the error", (): void => {
+  for (const [file, before, after, command, error] of [
+    [
       "src/functions.ts",
       "@param x Gas mass fraction",
-      "@param x Changed mass fraction",
-    );
-  }, "functions-json --check");
-  assert.match(output, /SLIP_VOID_FRACTION/);
-  assert.match(output, /line \d+/);
-});
-await test("Given missing descriptions, When metadata is generated, Then the function is named", (): void => {
-  for (const [before, after] of [
-    ["Return the gas void fraction from quality and slip ratio.", ""],
+      "@param x Changed fraction",
+      "functions-json --check",
+      /SLIP_VOID_FRACTION.*line \d+/,
+    ],
     [
+      "src/functions.ts",
+      "Return the gas void fraction from quality and slip ratio.",
+      "",
+      "functions-json",
+      /SLIP_VOID_FRACTION/,
+    ],
+    [
+      "src/functions.ts",
       "@param slip Gas velocity over liquid velocity (unitless), finite and greater than zero.",
       "@param slip",
-    ],
-  ]) {
-    assert.ok(before !== undefined && after !== undefined);
-    assert.match(
-      isolated((root): void => {
-        replace(root, "src/functions.ts", before, after);
-      }, "functions-json"),
+      "functions-json",
       /SLIP_VOID_FRACTION/,
-    );
-  }
-});
-await test("Given incorrect manifest resources or structure, When checked, Then validation fails", (): void => {
-  for (const [before, after] of [
-    ['DefaultValue="FLUIDTWOPHASE"', 'DefaultValue="WRONG"'],
-    ["excel/src/functions.html", "excel/src/missing.html"],
-    ["</OfficeApp>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
-  ]) {
-    assert.ok(before !== undefined && after !== undefined);
+    ],
+    [
+      "manifest.xml",
+      'DefaultValue="FLUIDTWOPHASE"',
+      'DefaultValue="WRONG"',
+      "check-manifest",
+      /manifest/,
+    ],
+    [
+      "manifest.xml",
+      "excel/src/functions.html",
+      "excel/src/missing.html",
+      "check-manifest",
+      /manifest/,
+    ],
+    ["manifest.xml", "</OfficeApp>", "</Broken>", "check-manifest", /manifest/],
+    ["manifest.xml", "0.1.0.0", "0.2.0.0", "check-manifest", /manifest/],
+  ] as const) {
     assert.match(
       isolated((root): void => {
-        replace(root, "manifest.xml", before, after);
-      }, "check-manifest"),
-      /manifest/i,
+        replace(root, file, before, after);
+      }, command),
+      error,
     );
   }
 });
@@ -84,17 +87,11 @@ await test("Given metadata and registration, When ids are compared, Then all 47 
   assert.equal(metadata.functions.length, 47);
   assert.equal(ids.length, new Set(ids).size);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
-  assert.equal(
-    spawnSync(process.execPath, [
-      new URL("tools/addin.mjs", excel).pathname,
-      "functions-json",
-      "--check",
-    ]).status,
-    0,
-  );
-  assert.equal(
-    spawnSync(process.execPath, [new URL("tools/addin.mjs", excel).pathname, "check-manifest"])
-      .status,
-    0,
-  );
+  for (const command of ["functions-json", "check-manifest"]) {
+    const args = command === "functions-json" ? [command, "--check"] : [command];
+    assert.equal(
+      spawnSync(process.execPath, [new URL("tools/addin.mjs", excel).pathname, ...args]).status,
+      0,
+    );
+  }
 });
