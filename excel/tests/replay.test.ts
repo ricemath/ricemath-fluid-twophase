@@ -54,7 +54,7 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
       assert.throws(
         (): number => fn(...args),
-        new RegExp(`^${code}: ${field === "-" ? "" : field}`),
+        { message: new RegExp(`^${code}: ${field === "-" ? "" : field}`) },
         location,
       );
     }
