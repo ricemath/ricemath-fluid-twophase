@@ -20,7 +20,11 @@ function compareLines(actual: string, expected: string): void {
   const actualLines = actual.trimEnd().split("\n");
   const expectedLines = expected.trimEnd().split("\n");
   for (let index = 0; index < Math.max(actualLines.length, expectedLines.length); index++) {
-    assert.equal(actualLines[index], expectedLines[index], `example output line ${index + 1}`);
+    assert.equal(
+      actualLines[index],
+      expectedLines[index],
+      `example output line ${String(index + 1)}`,
+    );
   }
 }
 
@@ -57,15 +61,18 @@ await test("Given a changed document output line, When compared, Then the diagno
     const changed = document.replace(line + "\n", line + " changed\n");
     assert.notEqual(changed, document);
     assert.throws(
-      (): void => compareLines(expected, block(changed, "text", marker)),
+      (): void => {
+        compareLines(expected, block(changed, "text", marker));
+      },
       new RegExp(`example output line ${String(index + 1)}\\b`),
     );
   }
-  assert.throws(
-    (): void => compareLines("first\nsecond\n", "first\nchanged\n"),
-    /example output line 2/,
-  );
-  assert.throws((): void => compareLines("first\n", "first\nextra\n"), /example output line 2/);
+  assert.throws((): void => {
+    compareLines("first\nsecond\n", "first\nchanged\n");
+  }, /example output line 2/);
+  assert.throws((): void => {
+    compareLines("first\n", "first\nextra\n");
+  }, /example output line 2/);
 });
 
 await test("Given the document, When inspected, Then every id and required section is present", async (): Promise<void> => {
