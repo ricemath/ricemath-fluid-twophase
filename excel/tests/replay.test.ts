@@ -7,14 +7,46 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 type Binding = (...args: (number | Phases)[]) => number;
-await test("Given the assigned API, When exports load, Then all 22 functions exist", (): void => {
-  const required = `lockhart_martinelli_xtt martinelli_parameter chisholm_liquid_multiplier chisholm_gas_multiplier
-    lockhart_martinelli_gradient chisholm_b_coefficient chisholm_b_multiplier chisholm_b_gradient
-    drift_flux_quality total_superficial_velocity superficial_gas_velocity superficial_liquid_velocity equilibrium_quality slip_quality slip_ratio
-    friedel_multiplier two_phase_froude_number two_phase_weber_number friction_gradient muller_steinhagen_heck_gradient gronnerud_multiplier gronnerud_gradient`;
-  for (const name of required.split(/\s+/))
-    assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
+const documentation = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+function coverage(members: object, names: readonly string[], bindings: object): void {
+  for (const member of Object.keys(members).filter((key): boolean => key !== "call")) {
+    const name = names.find(
+      (item): boolean =>
+        item.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase()) ===
+        member,
+    );
+    assert.ok(name, `unknown wrapper member ${member}`);
+    assert.ok(Object.hasOwn(bindings, name), `missing custom function for ${member} (${name})`);
+    assert.equal(
+      documentation.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
+      1,
+      `custom function id for ${member}`,
+    );
+  }
+}
+await test("Given a missing custom function, When coverage runs, Then it fails naming the wrapper member", (): void => {
+  assert.throws(
+    (): void => coverage({ homogeneousDensity: true }, ["homogeneous_density"], {}),
+    /missing custom function for homogeneousDensity/,
+  );
 });
+function argumentsFor(name: string, input: string): (number | Phases)[] {
+  const args: (number | Phases)[] = numbers(input);
+  if (args.length === functions[name as keyof typeof functions].length) return args;
+  const indices =
+    name === "acceleration_pressure_change"
+      ? [3, 6]
+      : name === "homogeneous_acceleration_pressure_change"
+        ? [2, 4]
+        : [
+            new Set(["slip_ratio", "momentum_density", "gas_velocity", "liquid_velocity"]).has(name)
+              ? 2
+              : 1,
+          ];
+  for (const index of indices)
+    args.splice(index, 0, args.splice(index, 4) as [number, number, number, number]);
+  return args;
+}
 await test("Given native results, When Excel functions replay fixtures, Then bits and errors match", async (t): Promise<void> => {
   const rows = await results();
   const source = await fixtures();
@@ -23,7 +55,8 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
   const loaded = await load(await readFile(path));
   setEngine(loaded);
   let replayed = 0;
-  const unbound = new Map<string, number>();
+  coverage(loaded.f64, loaded.functionNames, functions);
+  const covered = new Set<string>();
   const seen = new Set<string>();
   for (const [, precision, id, location, input, output, status, field] of rows) {
     assert.ok(location && input && output && status && field);
@@ -35,15 +68,9 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
     assert.equal(name, fixture[0], location);
     if (precision !== "f64") continue;
     assert.ok(name);
-    if (!Object.hasOwn(functions, name)) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
-    const args: (number | Phases)[] = numbers(input);
-    if (input.split(" ").length !== functions[name as keyof typeof functions].length) {
-      const index = name === "slip_ratio" ? 2 : 1;
-      args.splice(index, 0, args.splice(index, 4) as [number, number, number, number]);
-    }
+    assert.ok(Object.hasOwn(functions, name), `missing custom function for ${name}`);
+    covered.add(name);
+    const args = argumentsFor(name, input);
     const fn = functions[name as keyof typeof functions] as Binding;
     if (status === "0") {
       const expected = numbers(output);
@@ -61,8 +88,9 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
     replayed++;
   }
   assert.equal(seen.size, source.size);
-  assert.ok(replayed > 0);
+  assert.equal(replayed, rows.filter((row): boolean => row[1] === "f64").length);
+  for (const name of loaded.functionNames) assert.ok(covered.has(name), `no replay for ${name}`);
   t.diagnostic(
-    `Replayed ${String(replayed)} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Replayed ${String(replayed)} f64 lines across ${String(covered.size)} custom functions`,
   );
 });
