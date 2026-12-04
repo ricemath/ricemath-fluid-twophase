@@ -1,7 +1,7 @@
-import { FluidTwophaseError, STATUS } from '../../wasm/js/fluid-twophase.js';
-import type { Loaded } from '../../wasm/js/fluid-twophase.js';
+import { FluidTwophaseError, STATUS } from "../../wasm/js/fluid-twophase.js";
+import type { Loaded } from "../../wasm/js/fluid-twophase.js";
 
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 let current: Loaded | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
@@ -13,7 +13,7 @@ export function setEngine(value: Loaded): void {
 
 /** Return the initialized wrapper. */
 export function engine(): Loaded {
-  if (!current) throw new Error('The fluid-twophase engine is not initialized');
+  if (!current) throw new Error("The fluid-twophase engine is not initialized");
   return current;
 }
 
@@ -28,8 +28,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof FluidTwophaseError)) throw error;
-    const code = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
-      ? '#NUM!' : '#VALUE!';
+    const code =
+      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
+        ? "#NUM!"
+        : "#VALUE!";
     throw errorFactory(code, `${error.input || error.code}: ${error.reason}`);
   }
 }
