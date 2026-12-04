@@ -4,7 +4,6 @@ import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-
 const excel = new URL("../", import.meta.url);
 function isolated(change: (root: string) => void, command: string): string {
   const root = fs.mkdtempSync(join(tmpdir(), "excel-addin-"));
