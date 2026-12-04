@@ -25,24 +25,28 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     for (unsigned i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
-static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
-        check(count == 10);
-        if (count != 10) { return 1; }
-        check(text_equal(args[0], "test.xl"));
-        check(text_equal(args[6], "ricemath fluidtwophase"));
-        check(args[5]->xltype == xltypeInt && args[5]->val.w == 1);
-        unsigned matched = 0;
-#define UDF(name, id, shape, help) \
-        if (text_equal(args[1], "xll_" #name)) { \
-            static unsigned seen; check(seen++ == 0 || register_fail != 0); ++matched; \
-            check(text_equal(args[2], TYPE_##shape)); \
-            check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[9], help)); \
-            check(text_equal(args[4], strcmp(#shape, "SLIP") == 0 ? "x,phases,slip" : "x,phases")); }
+#define TYPES(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types
+#define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) labels
+#include "udf_list.h"
+static struct { const char *procedure; const char *types; const char *name; const char *labels; const char *help; unsigned seen; } registrations_expected[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape(TYPES, name), "FLUIDTWOPHASE." #id, shape(LABELS, name), help, 0},
 #include "udf_list.h"
 #undef UDF
-        check(matched == 1); ++registrations;
-        result->xltype = register_fail != 0 ? xltypeErr : xltypeNum;
-        result->val.num = (double)registrations; return xlretSuccess;
+};
+static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
+    check(count == 10); if (count != 10) { return 1; }
+    check(text_equal(args[0], "test.xl")); check(text_equal(args[6], "ricemath fluidtwophase"));
+    check(args[5]->xltype == xltypeInt && args[5]->val.w == 1);
+    unsigned matched = 0;
+    for (unsigned i = 0; i < sizeof registrations_expected / sizeof registrations_expected[0]; ++i) {
+        if (!text_equal(args[1], registrations_expected[i].procedure)) { continue; }
+        check(registrations_expected[i].seen++ == 0 || register_fail != 0); ++matched;
+        check(text_equal(args[2], registrations_expected[i].types)); check(text_equal(args[3], registrations_expected[i].name));
+        check(text_equal(args[4], registrations_expected[i].labels)); check(text_equal(args[9], registrations_expected[i].help));
+    }
+    check(matched == 1); ++registrations;
+    result->xltype = register_fail != 0 ? xltypeErr : xltypeNum;
+    result->val.num = (double)registrations; return xlretSuccess;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
@@ -74,10 +78,13 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     unsigned released = frees; value = call(0.4, NULL);
     check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    /* LoadLibrary requires backslashes for a relative path with directories. */
+    for (unsigned i = 0; path[i] != 0; ++i) { if (path[i] == L'/') { path[i] = L'\\'; } }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     auto_fn open; FARPROC open_address = GetProcAddress(library, "xlAutoOpen"); memcpy((void *)&open, (const void *)&open_address, sizeof open);
@@ -85,7 +92,9 @@ int main(int argc, char **argv) {
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
-    check(open() == 1 && registrations == 4 && frees == 1);
+    check(open() == 1 && registrations == 47 && frees == 1);
+    failures += replay_coverage(library);
+    failures += replay_fixtures(library, argv[2]);
     XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
     check(text_equal(info(&flag), "ricemath fluidtwophase"));
     flag.val.num = 2.0; check(info(&flag)->xltype == xltypeErr);
