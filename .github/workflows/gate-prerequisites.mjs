@@ -211,3 +211,52 @@ test('Given the CI workflow, when inspected, then it installs prerequisites and 
   assert.equal(checkWorkflow(workflow).status, 0);
   assert.equal((workflow.match(/uses:/g) ?? []).length, 3);
 });
+
+test('Given the runner setup, when executed with mocked installers, then it prepares every gate prerequisite without running the gate', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+      writeFileSync(join(bin, tool), `#!/bin/bash\nprintf '%s' '${tool}'\nprintf ' %s' "$@"\nprintf '\\n'\n`);
+      chmodSync(join(bin, tool), 0o755);
+    }
+    const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
+      env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const commands = result.stdout.trim().split('\n');
+    const apt = commands.find((line) => line.startsWith('sudo apt-get install -y '));
+    assert.ok(commands.includes('sudo apt-get update'));
+    for (const packageName of [
+      'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+      'libffi-platypus-perl', 'liboctave-dev', 'libperl-critic-perl',
+      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64',
+    ]) {
+      assert.ok(apt?.split(' ').includes(packageName), packageName);
+    }
+    assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
+    assert.ok(commands.includes('sudo npm install --global typescript@5.9.3'));
+    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+    const npm = commands.find((line) => line.startsWith(`npm install --prefix ${root}/.local/share/ricemath-js-tools `));
+    for (const packageName of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
+      assert.ok(npm?.split(' ').some((arg) => arg.startsWith(`${packageName}@`)), packageName);
+    }
+    for (const tool of [
+      'mvdan.cc/gofumpt@v0.8.0',
+      'golang.org/x/tools/cmd/goimports@v0.31.0',
+      'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+      'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+    ]) {
+      assert.ok(commands.includes(`go install -p 2 ${tool}`), tool);
+    }
+    assert.ok(commands.includes('cargo fetch --locked'));
+    for (const [, manifest] of gate.matchAll(/--manifest-path ([^\s]+)/g)) {
+      assert.ok(commands.includes(`cargo fetch --locked --manifest-path ${manifest}`), manifest);
+    }
+    assert.equal(commands.length, 13, 'only installation and fetch commands run');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
