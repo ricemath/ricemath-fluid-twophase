@@ -1,11 +1,12 @@
-function result = chisholm_gas_multiplier(martinelli, c)
+function varargout = chisholm_gas_multiplier(martinelli, c)
 % CHISHOLM_GAS_MULTIPLIER Call the C library.
 % Usage: result = ricemath.fluidtwophase.chisholm_gas_multiplier(martinelli, c)
 % Input martinelli: real broadcastable array; unitless.
 % Input c: real broadcastable array; unitless.
 % Output: unitless numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
-% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% [result, err] returns [] and C details on error; err is [] on success.
+% One output throws ricemath:fluidtwophase:<kind> with the Rust message.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('chisholm_gas_multiplier', martinelli, c);
+[varargout{1:nargout}] = ricemath_fluidtwophase_call('chisholm_gas_multiplier', martinelli, c);
 end

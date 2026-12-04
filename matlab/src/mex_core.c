@@ -22,7 +22,43 @@ static mxArray *make_output(const Entry *entry, const mxArray *input) {
     }
     return result;
 }
-static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[]) {
+static mxArray *integer_value(uint64_t value) {
+    mxArray *result = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+    *((uint64_t *)mxGetData(result)) = value;
+    return result;
+}
+static mxArray *make_error(const rm_fluidtwophase_error_detail *detail) {
+    const char *fields[] = {"status", "kind_name", "message", "code", "set", "field", "reason"};
+    const char *kind = rm_fluidtwophase_error_kind_name(detail->code);
+    char message[256];
+    if (rm_fluidtwophase_error_kind(detail->code) == RM_FLUIDTWOPHASE_INVALID_INPUT) {
+        (void)snprintf(message, sizeof(message), "invalid input %s: %s", detail->field, detail->reason);
+    } else if (rm_fluidtwophase_error_kind(detail->code) == RM_FLUIDTWOPHASE_NO_VALUE) {
+        (void)snprintf(message, sizeof(message), "no value: %s", detail->reason);
+    } else {
+        (void)snprintf(message, sizeof(message), "%s: %s", kind, detail->reason);
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(result, 0, "kind_name", mxCreateString(kind));
+    mxSetField(result, 0, "message", mxCreateString(message));
+    mxSetField(result, 0, "code", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(result, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    const char *optional[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    for (unsigned int index = 0; index < 5; ++index) {
+        if ((detail->set & (1U << index)) != 0) {
+            const int field = mxAddField(result, optional[index]);
+            mxSetFieldByNumber(result, 0, field, index < 3 ? integer_value(integers[index]) :
+                               mxCreateDoubleScalar(values[index - 3]));
+        }
+    }
+    return result;
+}
+static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[], mxArray **error) {
     if (nrhs - 1 != entry->inputs) { bad_call("Wrong argument count"); return NULL; }
     const mxArray *first = prhs[1];
     const mxClassID type = mxGetClassID(first);
@@ -43,21 +79,37 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[]) {
         const Element element = type == mxSINGLE_CLASS ? entry->narrow : entry->wide;
         const int32_t status = element(index, prhs + 1, result, &detail);
         if (status != 0) {
-            char identifier[96];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidtwophase:%s",
-                           rm_fluidtwophase_error_kind_name(status));
             mxDestroyArray(result);
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
-            return NULL;
+            *error = make_error(&detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
     return result;
 }
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *prhs[], mxArray **error) {
+    for (size_t index = 0; index < entry_count; ++index) {
+        if (strcmp(name, entries[index].name) == 0) {
+            return evaluate(&entries[index], nrhs, prhs, error);
+        }
+    }
+    return NULL;
+}
+static void raise_error(mxArray *result, mxArray *error) {
+    char identifier[96];
+    char message[256];
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidtwophase:%s",
+                   rm_fluidtwophase_error_kind_name((int32_t)mxGetScalar(mxGetField(error, 0, "status"))));
+    (void)mxGetString(mxGetField(error, 0, "message"), message, sizeof(message));
+    mxDestroyArray(result);
+    mxDestroyArray(error);
+    mexErrMsgIdAndTxt(identifier, "%s", message);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { bad_call("Expected a function name"); return; }
     mxArray *result = NULL;
+    mxArray *error = NULL;
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_fluidtwophase_version());
     } else if (strcmp(name, "functions") == 0 && nrhs == 1) {
@@ -68,12 +120,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mxSetCell(result, (mwIndex)entry_count, mxCreateString("version"));
         mxSetCell(result, (mwIndex)entry_count + 1, mxCreateString("functions"));
     } else {
-        for (size_t index = 0; index < entry_count; ++index) {
-            if (strcmp(name, entries[index].name) == 0) {
-                result = evaluate(&entries[index], nrhs, prhs); break;
-            }
-        }
+        result = dispatch(name, nrhs, prhs, &error);
     }
     if (result == NULL) { bad_call("Unknown function or wrong argument count"); return; }
+    if (nlhs < 2 && error != NULL) {
+        raise_error(result, error);
+        return;
+    }
+    if (nlhs == 2) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
 }
