@@ -6,3 +6,4 @@ Focused regressions now pass (42/42). Removed the remaining JavaScript tool guar
 Full gate has passed preflight, lint checks, and entered Rust tests. Expanded regression cases for mandatory Office.js dependencies and malformed action hashes; 49 focused tests pass.
 Reviewed the change against the original gate: 157 gate lines added plus 126 test lines, within the 400-line limit. File guards retained for C/JavaScript discovery and Excel addin.mjs/manifest.xml; no workflow was added.
 The full gate stopped during Go validation; inspecting its exact failure before deciding whether this is in scope or an environment limitation.
+The failure was staticcheck writing to a read-only user cache. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so validation can write its cache inside the allowed checkout.
