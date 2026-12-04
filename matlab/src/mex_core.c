@@ -86,6 +86,24 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[], mx
     }
     return result;
 }
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *prhs[], mxArray **error) {
+    for (size_t index = 0; index < entry_count; ++index) {
+        if (strcmp(name, entries[index].name) == 0) {
+            return evaluate(&entries[index], nrhs, prhs, error);
+        }
+    }
+    return NULL;
+}
+static void raise_error(mxArray *result, mxArray *error) {
+    char identifier[96];
+    char message[256];
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidtwophase:%s",
+                   rm_fluidtwophase_error_kind_name((int32_t)mxGetScalar(mxGetField(error, 0, "status"))));
+    (void)mxGetString(mxGetField(error, 0, "message"), message, sizeof(message));
+    mxDestroyArray(result);
+    mxDestroyArray(error);
+    mexErrMsgIdAndTxt(identifier, "%s", message);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
@@ -102,22 +120,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         mxSetCell(result, (mwIndex)entry_count, mxCreateString("version"));
         mxSetCell(result, (mwIndex)entry_count + 1, mxCreateString("functions"));
     } else {
-        for (size_t index = 0; index < entry_count; ++index) {
-            if (strcmp(name, entries[index].name) == 0) {
-                result = evaluate(&entries[index], nrhs, prhs, &error); break;
-            }
-        }
+        result = dispatch(name, nrhs, prhs, &error);
     }
     if (result == NULL) { bad_call("Unknown function or wrong argument count"); return; }
     if (nlhs < 2 && error != NULL) {
-        char identifier[96];
-        char message[256];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidtwophase:%s",
-                       rm_fluidtwophase_error_kind_name((int32_t)mxGetScalar(mxGetField(error, 0, "status"))));
-        (void)mxGetString(mxGetField(error, 0, "message"), message, sizeof(message));
-        mxDestroyArray(result);
-        mxDestroyArray(error);
-        mexErrMsgIdAndTxt(identifier, "%s", message);
+        raise_error(result, error);
         return;
     }
     if (nlhs == 2) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
