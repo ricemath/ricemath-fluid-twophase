@@ -17,7 +17,7 @@ end
 %! assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
 %!                                   'code'; 'set'; 'field'; 'reason'}));
 %! try
-%!     ricemath.fluidtwophase.homogeneous_void_fraction(-1, phases);
+%!     result = ricemath.fluidtwophase.homogeneous_void_fraction(-1, phases);
 %!     error('Expected a C status exception');
 %! catch caught
 %!     assert(caught.identifier, 'ricemath:fluidtwophase:invalid_input');
@@ -35,7 +35,7 @@ end
 %! assert(err.set, 0);
 %! assert(err.message, ['no value: ' err.reason]);
 %! try
-%!     ricemath.fluidtwophase.lockhart_martinelli_xtt(0, phases);
+%!     result = ricemath.fluidtwophase.lockhart_martinelli_xtt(0, phases);
 %!     error('Expected a C status exception');
 %! catch caught
 %!     assert(caught.identifier, 'ricemath:fluidtwophase:no_value');
