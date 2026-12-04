@@ -5,3 +5,5 @@ The inherited commit already contains the wrappers and replay implementation; ch
 Confirmed replay fails when RESULTS is unset; wasm release build passes and native fixture stream generation is in progress.
 Native replay exposed an anchored error regex matching Error.toString instead of Error.message; fixed the assertion. All eight Excel tests now pass; 2,384 f64 lines replay with equal bits or mapped errors.
 Focused replay passes in 0.25 seconds; TypeScript, ESLint, and Prettier checks pass. Full project gate is running.
+Reviewed wrapper signatures and Rust input ranges; retained all inherited wrappers. Gate has passed formatting and lint steps and is running Rust tests.
+The strict TypeScript check for Excel test modules also passes. No additional source changes needed; awaiting full gate completion.
