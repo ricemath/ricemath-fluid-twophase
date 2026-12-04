@@ -2,3 +2,4 @@ Implement the Excel metadata generator, manifest, shared runtime registration, a
 Read the plan and existing Excel/wrapper contracts before editing the named task files.
 Write Node regression tests first, verify failure, then implement and run the project gate.
 Keep the existing task plan and branch; no publishing or git writes.
+Regression tests first failed as expected; implemented all three commands, shared runtime, and manifest. Running focused checks next.

@@ -1,0 +1,1481 @@
+{
+  "functions": [
+    {
+      "id": "SLIP_VOID_FRACTION",
+      "name": "SLIP_VOID_FRACTION",
+      "description": "Return the gas void fraction from quality and slip ratio.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip",
+          "description": "Gas velocity over liquid velocity (unitless), finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_VOID_FRACTION",
+      "name": "HOMOGENEOUS_VOID_FRACTION",
+      "description": "Return the homogeneous gas void fraction at equal phase velocities.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_DENSITY",
+      "name": "HOMOGENEOUS_DENSITY",
+      "description": "Return the density of the homogeneous mixture.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MCADAMS_VISCOSITY",
+      "name": "MCADAMS_VISCOSITY",
+      "description": "Return the McAdams dynamic viscosity of the homogeneous mixture.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_XTT",
+      "name": "LOCKHART_MARTINELLI_XTT",
+      "description": "Return the turbulent-turbulent Lockhart-Martinelli parameter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MARTINELLI_PARAMETER",
+      "name": "MARTINELLI_PARAMETER",
+      "description": "Return the Martinelli parameter from phase-alone gradients.",
+      "parameters": [
+        {
+          "name": "dp_liquid",
+          "description": "Liquid phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas",
+          "description": "Gas phase gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_LIQUID_MULTIPLIER",
+      "name": "CHISHOLM_LIQUID_MULTIPLIER",
+      "description": "Return Chisholm’s liquid phase multiplier.",
+      "parameters": [
+        {
+          "name": "martinelli",
+          "description": "Martinelli parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_GAS_MULTIPLIER",
+      "name": "CHISHOLM_GAS_MULTIPLIER",
+      "description": "Return Chisholm’s gas phase multiplier.",
+      "parameters": [
+        {
+          "name": "martinelli",
+          "description": "Martinelli parameter (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_GRADIENT",
+      "name": "LOCKHART_MARTINELLI_GRADIENT",
+      "description": "Return the Lockhart-Martinelli frictional gradient.",
+      "parameters": [
+        {
+          "name": "dp_liquid",
+          "description": "Liquid phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas",
+          "description": "Gas phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_COEFFICIENT",
+      "name": "CHISHOLM_B_COEFFICIENT",
+      "description": "Return Chisholm’s piecewise B coefficient.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Square-root gas-only/liquid-only gradient ratio (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_MULTIPLIER",
+      "name": "CHISHOLM_B_MULTIPLIER",
+      "description": "Return Chisholm’s B-method liquid-only multiplier.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_GRADIENT",
+      "name": "CHISHOLM_B_GRADIENT",
+      "description": "Return Chisholm’s B-method frictional gradient.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRIFT_FLUX_QUALITY",
+      "name": "DRIFT_FLUX_QUALITY",
+      "description": "Return quality from the drift-flux void fraction.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0",
+          "description": "Distribution parameter (unitless), finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity",
+          "description": "Drift velocity (m/s), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TOTAL_SUPERFICIAL_VELOCITY",
+      "name": "TOTAL_SUPERFICIAL_VELOCITY",
+      "description": "Return the sum of phase superficial velocities.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUPERFICIAL_GAS_VELOCITY",
+      "name": "SUPERFICIAL_GAS_VELOCITY",
+      "description": "Return the superficial gas velocity.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUPERFICIAL_LIQUID_VELOCITY",
+      "name": "SUPERFICIAL_LIQUID_VELOCITY",
+      "description": "Return the superficial liquid velocity.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_QUALITY",
+      "name": "EQUILIBRIUM_QUALITY",
+      "description": "Return equilibrium quality without clamping to [0, 1].",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Mixture specific enthalpy (J/kg), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_liquid",
+          "description": "Saturated liquid specific enthalpy (J/kg), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_gas",
+          "description": "Saturated gas specific enthalpy (J/kg), finite > h_liquid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SLIP_QUALITY",
+      "name": "SLIP_QUALITY",
+      "description": "Return quality from void fraction and slip.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip",
+          "description": "Gas/liquid velocity ratio (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SLIP_RATIO",
+      "name": "SLIP_RATIO",
+      "description": "Return the gas-to-liquid velocity ratio.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRIEDEL_MULTIPLIER",
+      "name": "FRIEDEL_MULTIPLIER",
+      "description": "Return Friedel’s liquid-only multiplier.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_liquid_only",
+          "description": "Whole-flow liquid friction factor (unitless), finite > 0; same convention as gas.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_gas_only",
+          "description": "Whole-flow gas friction factor (unitless), finite > 0; same convention as liquid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TWO_PHASE_FROUDE_NUMBER",
+      "name": "TWO_PHASE_FROUDE_NUMBER",
+      "description": "Return the two-phase Froude number.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TWO_PHASE_WEBER_NUMBER",
+      "name": "TWO_PHASE_WEBER_NUMBER",
+      "description": "Return the two-phase Weber number.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRICTION_GRADIENT",
+      "name": "FRICTION_GRADIENT",
+      "description": "Return the single-phase frictional gradient.",
+      "parameters": [
+        {
+          "name": "darcy_f",
+          "description": "Darcy friction factor (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MULLER_STEINHAGEN_HECK_GRADIENT",
+      "name": "MULLER_STEINHAGEN_HECK_GRADIENT",
+      "description": "Return the Muller-Steinhagen-Heck frictional gradient.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRONNERUD_MULTIPLIER",
+      "name": "GRONNERUD_MULTIPLIER",
+      "description": "Return Gronnerud’s friction multiplier.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRONNERUD_GRADIENT",
+      "name": "GRONNERUD_GRADIENT",
+      "description": "Return Gronnerud’s frictional gradient.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOID_WEIGHTED_DENSITY",
+      "name": "VOID_WEIGHTED_DENSITY",
+      "description": "Return the void-weighted mixture density.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOMENTUM_DENSITY",
+      "name": "MOMENTUM_DENSITY",
+      "description": "Return the effective density for momentum transport.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ACCELERATION_PRESSURE_CHANGE",
+      "name": "ACCELERATION_PRESSURE_CHANGE",
+      "description": "Return the pressure change between separated-flow states.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_in",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_out",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE",
+      "name": "HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE",
+      "description": "Return the pressure change between homogeneous states.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYDROSTATIC_GRADIENT",
+      "name": "HYDROSTATIC_GRADIENT",
+      "description": "Return the hydrostatic pressure gradient.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin_angle",
+          "description": "Sine of upward inclination (unitless), finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAS_VELOCITY",
+      "name": "GAS_VELOCITY",
+      "description": "Return the true gas velocity.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LIQUID_VELOCITY",
+      "name": "LIQUID_VELOCITY",
+      "description": "Return the true liquid velocity.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRIFT_FLUX_VOID_FRACTION",
+      "name": "DRIFT_FLUX_VOID_FRACTION",
+      "description": "Return the drift-flux gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0",
+          "description": "Distribution parameter (unitless), finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity",
+          "description": "Drift velocity (m/s), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUHANI_AXELSSON_VOID_FRACTION",
+      "name": "ROUHANI_AXELSSON_VOID_FRACTION",
+      "description": "Return the Rouhani-Axelsson void fraction in Steiner’s form.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GREGORY_SCOTT_VOID_FRACTION",
+      "name": "GREGORY_SCOTT_VOID_FRACTION",
+      "description": "Return the Gregory-Scott gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NICKLIN_WILKES_DAVIDSON_VOID_FRACTION",
+      "name": "NICKLIN_WILKES_DAVIDSON_VOID_FRACTION",
+      "description": "Return the Nicklin-Wilkes-Davidson gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIX_VOID_FRACTION",
+      "name": "DIX_VOID_FRACTION",
+      "description": "Return the Dix gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUHANI_AXELSSON_2_VOID_FRACTION",
+      "name": "ROUHANI_AXELSSON_2_VOID_FRACTION",
+      "description": "Return the Rouhani-Axelsson II gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZIVI_VOID_FRACTION",
+      "name": "ZIVI_VOID_FRACTION",
+      "description": "Return the Zivi gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHISHOLM_VOID_FRACTION",
+      "name": "CHISHOLM_VOID_FRACTION",
+      "description": "Return the Chisholm gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SMITH_VOID_FRACTION",
+      "name": "SMITH_VOID_FRACTION",
+      "description": "Return the Smith gas void fraction with K = 0.4.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARMAND_VOID_FRACTION",
+      "name": "ARMAND_VOID_FRACTION",
+      "description": "Return the Armand gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_VOID_FRACTION",
+      "name": "LOCKHART_MARTINELLI_VOID_FRACTION",
+      "description": "Return the Lockhart-Martinelli gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FAUSKE_VOID_FRACTION",
+      "name": "FAUSKE_VOID_FRACTION",
+      "description": "Return the Fauske gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUQ_LOTH_VOID_FRACTION",
+      "name": "HUQ_LOTH_VOID_FRACTION",
+      "description": "Return the Huq-Loth gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAROCZY_VOID_FRACTION",
+      "name": "BAROCZY_VOID_FRACTION",
+      "description": "Return the Baroczy gas void fraction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
