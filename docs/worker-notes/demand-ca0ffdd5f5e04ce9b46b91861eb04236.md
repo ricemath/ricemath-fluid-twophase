@@ -13,3 +13,4 @@ Full gate stopped at Go staticcheck because its default home cache is read-only.
 Package code and tests total fewer than 400 lines. Focused tests and lint are green; cache-adjusted full gate is running. No protected source or fixture paths were edited.
 Cache-adjusted gate has passed the repeated Rust/C checks and is rebuilding Go analysis caches. All requested files are written and focused Octave tests remain green.
 Go staticcheck/golangci report zero issues; Go race tests and benchmark smoke checks pass. Full gate is running cross builds before the MATLAB and other binding stages.
+Go cross builds and WebAssembly replay pass (8406 rows); Python binding tests pass (121). Gate continues through Perl and MATLAB checks.
