@@ -1,22 +1,28 @@
-function test_pkg()
+function test_pkg(folder)
     % TEST_PKG Build and install without using checkout paths for package calls.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    folder = tempname();
-    mkdir(folder);
-    saved_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    cleanup = onCleanup(@() restore_package(folder, saved_path, prefix, archprefix, list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, 's'));
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
+                             fullfile(root, 'matlab', 'tests'), folder);
+        command = ['XDG_CONFIG_HOME=', shell_quote(fullfile(folder, 'config')), ...
+                   ' XDG_DATA_HOME=', shell_quote(fullfile(folder, 'data')), ...
+                   ' octave --no-gui --no-window-system --norc --quiet --eval ', ...
+                   shell_quote(expression)];
+        [status, output] = system(command);
+        assert(status == 0, output);
+        return;
+    end
     addpath(fullfile(root, 'matlab', 'pkg'));
-    archive = build_pkg(fullfile(folder, 'build'), which('ricemath_fluidtwophase_mex'));
+    archive = build_pkg(fullfile(folder, 'build'), ...
+                        fullfile(root, 'target', 'matlab', 'ricemath_fluidtwophase_mex.mex'));
     assert(exist(archive, 'file'), 2);
     pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(which('ricemath_fluidtwophase_mex')));
-    clear ricemath_fluidtwophase_mex ricemath_fluidtwophase_call;
     pkg('load', 'ricemath-fluidtwophase');
     gateway = which('ricemath_fluidtwophase_mex');
     assert(strncmp(gateway, folder, length(folder)), 'Gateway must come from temporary prefix');
@@ -25,15 +31,9 @@ function test_pkg()
     pkg('uninstall', '-local', 'ricemath-fluidtwophase');
 end
 
-function restore_package(folder, saved_path, prefix, archprefix, list)
-    % RESTORE_PACKAGE Restore process settings even after a failed assertion.
-    clear ricemath_fluidtwophase_mex ricemath_fluidtwophase_call;
-    path(saved_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
+function quoted = shell_quote(value)
+    % SHELL_QUOTE Preserve literal paths and expressions in the child shell.
+    quoted = ['''', strrep(value, '''', '''"''"'''), ''''];
 end
 
 %!test
