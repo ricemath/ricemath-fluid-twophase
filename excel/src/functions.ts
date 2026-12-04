@@ -6,7 +6,7 @@ import { call, engine } from "./engine.ts";
  * @customfunction SLIP_VOID_FRACTION
  * @param x Gas mass fraction (unitless), finite in [0, 1].
  * @param phases Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive;
- * gas values must not exceed liquid values, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
+ * gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
  * @param slip Gas velocity over liquid velocity (unitless), finite and greater than zero.
  * @returns Gas area fraction (unitless).
  */
@@ -19,7 +19,7 @@ export function slip_void_fraction(x: number, phases: Phases, slip: number): num
  * @customfunction HOMOGENEOUS_VOID_FRACTION
  * @param x Gas mass fraction (unitless), finite in [0, 1].
  * @param phases Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive;
- * gas values must not exceed liquid values, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
+ * gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
  * @returns Gas area fraction (unitless).
  */
 export function homogeneous_void_fraction(x: number, phases: Phases): number {
@@ -31,7 +31,7 @@ export function homogeneous_void_fraction(x: number, phases: Phases): number {
  * @customfunction HOMOGENEOUS_DENSITY
  * @param x Gas mass fraction (unitless), finite in [0, 1].
  * @param phases Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive;
- * gas values must not exceed liquid values, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
+ * gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
  * @returns Mixture density (kg/m^3, or the input density unit).
  */
 export function homogeneous_density(x: number, phases: Phases): number {
@@ -43,7 +43,7 @@ export function homogeneous_density(x: number, phases: Phases): number {
  * @customfunction MCADAMS_VISCOSITY
  * @param x Gas mass fraction (unitless), finite in [0, 1].
  * @param phases Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive;
- * gas values must not exceed liquid values, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
+ * gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.
  * @returns Dynamic viscosity (Pa s, or the input viscosity unit).
  */
 export function mcadams_viscosity(x: number, phases: Phases): number {
