@@ -4,7 +4,7 @@ import "math"
 
 // FrictionGradient returns darcyF*massFlux*(massFlux/density)/(2*diameter), in Pa/m for SI inputs.
 // InvalidInputError checks finite darcy_f > 0, mass_flux >= 0, diameter > 0, density > 0 in order; NoValueError means a nonfinite result.
-func FrictionGradient[T Float](darcyF T, massFlux T, diameter T, density T) (T, error) {
+func FrictionGradient[T Float](darcyF, massFlux, diameter, density T) (T, error) {
 	if err := firstErr(checkPositive("darcy_f", darcyF), checkNonNegative("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("density", density)); err != nil {
 		return 0, err
@@ -14,7 +14,7 @@ func FrictionGradient[T Float](darcyF T, massFlux T, diameter T, density T) (T, 
 
 // MullerSteinhagenHeckGradient returns (a+2*(b-a)*x)*cbrt(1-x)+b*x^3 in Pa/m for whole-flow liquid/gas gradients a/b.
 // InvalidInputError checks finite x in [0,1], dp_liquid_only >= 0, dp_gas_only >= 0 in order; NoValueError means a nonfinite result.
-func MullerSteinhagenHeckGradient[T Float](x T, dpLiquidOnly T, dpGasOnly T) (T, error) {
+func MullerSteinhagenHeckGradient[T Float](x, dpLiquidOnly, dpGasOnly T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkNonNegative("dp_liquid_only", dpLiquidOnly),
 		checkNonNegative("dp_gas_only", dpGasOnly)); err != nil {
 		return 0, err
@@ -27,7 +27,7 @@ func MullerSteinhagenHeckGradient[T Float](x T, dpLiquidOnly T, dpGasOnly T) (T,
 // GronnerudMultiplier returns the dimensionless 1+f*(x+4*(x^1.8-x^10*sqrt(f)))*(r-1),
 // where r=(rhoLiquid/rhoGas)/(muLiquid/muGas)^0.25, Fr=(massFlux/rhoLiquid)^2/(g*diameter), and f=1 for Fr>=1, otherwise Fr^0.3+0.0055*log(1/Fr)^2; use SI inputs.
 // InvalidInputError checks finite x in [0,1], mass_flux > 0, diameter > 0, g > 0 in order; NoValueError means a nonfinite result.
-func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux T, diameter T, g T) (T, error) {
+func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux, diameter, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkPositive("mass_flux", massFlux),
 		checkPositive("diameter", diameter), checkPositive("g", g)); err != nil {
 		return 0, err
@@ -46,7 +46,7 @@ func GronnerudMultiplier[T Float](x T, phases Phases[T], massFlux T, diameter T,
 
 // GronnerudGradient returns GronnerudMultiplier*dpLiquidOnly in Pa/m for SI inputs.
 // InvalidInputError checks finite x in [0,1], dp_liquid_only >= 0, mass_flux > 0, diameter > 0, g > 0 in order; NoValueError means a nonfinite multiplier or result.
-func GronnerudGradient[T Float](x T, phases Phases[T], dpLiquidOnly T, massFlux T, diameter T, g T) (T, error) {
+func GronnerudGradient[T Float](x T, phases Phases[T], dpLiquidOnly, massFlux, diameter, g T) (T, error) {
 	if err := firstErr(checkFraction("x", x, false), checkNonNegative("dp_liquid_only", dpLiquidOnly)); err != nil {
 		return 0, err
 	}
