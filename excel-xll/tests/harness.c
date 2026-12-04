@@ -35,7 +35,8 @@ static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
         if (text_equal(args[1], "xll_" #name)) { \
             static unsigned seen; check(seen++ == 0 || register_fail != 0); ++matched; \
             check(text_equal(args[2], TYPE_##shape)); \
-            check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[9], help)); }
+            check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[9], help)); \
+            check(text_equal(args[4], strcmp(#shape, "SLIP") == 0 ? "x,phases,slip" : "x,phases")); }
 #include "udf_list.h"
 #undef UDF
         check(matched == 1); ++registrations;
