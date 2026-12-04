@@ -158,6 +158,7 @@ A pure Go port of every function is in `go/` (package `fluidtwophase`, standard 
 The package `ricemath_fluid_twophase` in `python/` calls the C library through ctypes.
 It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 The Perl binding `Math::RiceMath::FluidTwophase` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md) for setup, the API and a checked example.
+- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## Licence
 

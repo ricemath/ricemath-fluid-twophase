@@ -14,7 +14,7 @@ function test_pkg(folder)
                    shell_quote(expression)];
         [status, output] = system(command);
         assert(status == 0, output);
-        return;
+        return
     end
     addpath(fullfile(root, 'matlab', 'pkg'));
     archive = build_pkg(fullfile(folder, 'build'), ...
