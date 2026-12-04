@@ -85,7 +85,11 @@ function xml(text) {
   const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   requireValue(tokens.join("") === text, "manifest: incomplete XML");
   for (const token of tokens) {
-    if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
+    if (token.startsWith("<!--")) {
+      requireValue(!token.slice(4, -3).includes("--"), "manifest: invalid comment");
+      continue;
+    }
+    if (token === '<?xml version="1.0" encoding="UTF-8"?>' && !nodes.length) continue;
     if (!token.startsWith("<")) {
       requireValue(stack.length || !token.trim(), "manifest: text outside root");
       if (stack.length) stack.at(-1).text += token;
