@@ -51,7 +51,7 @@ typedef XLOPER12 *(*slip_fn)(double, XLOPER12 *, double);
 typedef int (*auto_fn)(void);
 typedef XLOPER12 *(*info_fn)(XLOPER12 *);
 static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwophase_phases *, double *, rm_fluidtwophase_error_detail *), XLOPER12 *input, const rm_fluidtwophase_phases *phases) {
-    basic_fn call = (basic_fn)symbol;
+    basic_fn call; memcpy(&call, &symbol, sizeof call);
     double expected = 0.0;
     check(call != NULL); if (call == NULL) { return; }
     check(core(0.4, phases, &expected, NULL) == 0);
@@ -66,9 +66,9 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
-    auto_fn open = (auto_fn)GetProcAddress(library, "xlAutoOpen");
-    auto_fn close = (auto_fn)GetProcAddress(library, "xlAutoClose");
-    info_fn info = (info_fn)GetProcAddress(library, "xlAddInManagerInfo12");
+    auto_fn open; FARPROC open_address = GetProcAddress(library, "xlAutoOpen"); memcpy(&open, &open_address, sizeof open);
+    auto_fn close; FARPROC close_address = GetProcAddress(library, "xlAutoClose"); memcpy(&close, &close_address, sizeof close);
+    info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy(&info, &info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
     check(open() == 1 && registrations == 4 && frees == 1);
@@ -81,7 +81,7 @@ int main(int argc, char **argv) {
 #define TEST_BASIC(name) test_basic(GetProcAddress(library, "xll_" #name), rm_fluidtwophase_##name, &input, &phases)
     TEST_BASIC(homogeneous_void_fraction); TEST_BASIC(homogeneous_density); TEST_BASIC(mcadams_viscosity);
 #undef TEST_BASIC
-    slip_fn slip = (slip_fn)GetProcAddress(library, "xll_slip_void_fraction");
+    slip_fn slip; FARPROC slip_address = GetProcAddress(library, "xll_slip_void_fraction"); memcpy(&slip, &slip_address, sizeof slip);
     check(slip != NULL);
     if (slip != NULL) {
         double expected = 0.0; check(rm_fluidtwophase_slip_void_fraction(0.4, &phases, 2.0, &expected, NULL) == 0);
