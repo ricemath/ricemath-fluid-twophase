@@ -1,3 +1,5 @@
 I will inspect the existing XLL implementation and retained gate failures.
 I will preserve the planned UDF and replay scope and repair the lint baseline and Wine loading as needed.
 I will run focused XLL checks, then the declared tools/gate.sh and record the results.
+The retained lint-baseline fix is already present and the lint self-test passes; all 47 UDF rows exist. I am preparing Windows-target reproduction of the LoadLibraryW failure.
+Installing the Windows target into the shared toolchain failed because it is read-only. I will use a workspace-local toolchain for the test dependency and reproduce the loader failure without changing the gate.

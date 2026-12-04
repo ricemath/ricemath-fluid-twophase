@@ -83,6 +83,8 @@ int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    /* LoadLibrary requires backslashes for a relative path with directories. */
+    for (unsigned i = 0; path[i] != 0; ++i) { if (path[i] == L'/') { path[i] = L'\\'; } }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     auto_fn open; FARPROC open_address = GetProcAddress(library, "xlAutoOpen"); memcpy((void *)&open, (const void *)&open_address, sizeof open);
