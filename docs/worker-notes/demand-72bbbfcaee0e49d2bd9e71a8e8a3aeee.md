@@ -15,3 +15,5 @@ Retried gate with writable cache; Rust and C checks pass again. Go analysis now 
 Go staticcheck and golangci-lint pass with zero issues using writable cache. Waiting for Go race tests and remaining language checks.
 Go race tests and benchmarks pass. Gate is cross-building the supported Go targets before wasm and Excel validation.
 Wasm replay passes all 8,406 fixture rows; Python binding tests pass (121). Gate is checking Perl and remaining bindings.
+Perl tests and MATLAB lint checks pass. Full gate is running Octave replay before final Excel checks.
+Completed: corrected replay error matching against Error.message. Full gate exits 0 with final line GATE GREEN using writable XDG cache; all eight Excel tests pass and 2,384 bound f64 lines replay. No wrappers or fixtures required changes.
