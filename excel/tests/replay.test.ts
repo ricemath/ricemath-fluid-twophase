@@ -25,24 +25,22 @@ function coverage(members: object, names: readonly string[], bindings: object): 
   }
 }
 await test("Given a missing custom function, When coverage runs, Then it fails naming the wrapper member", (): void => {
-  assert.throws(
-    (): void => coverage({ homogeneousDensity: true }, ["homogeneous_density"], {}),
-    /missing custom function for homogeneousDensity/,
-  );
+  assert.throws((): void => {
+    coverage({ homogeneousDensity: true }, ["homogeneous_density"], {});
+  }, /missing custom function for homogeneousDensity/);
 });
 function argumentsFor(name: string, input: string): (number | Phases)[] {
   const args: (number | Phases)[] = numbers(input);
   if (args.length === functions[name as keyof typeof functions].length) return args;
-  const indices =
-    name === "acceleration_pressure_change"
-      ? [3, 6]
-      : name === "homogeneous_acceleration_pressure_change"
-        ? [2, 4]
-        : [
-            new Set(["slip_ratio", "momentum_density", "gas_velocity", "liquid_velocity"]).has(name)
-              ? 2
-              : 1,
-          ];
+  const states: Record<string, number[]> = {
+    acceleration_pressure_change: [3, 6],
+    homogeneous_acceleration_pressure_change: [2, 4],
+    slip_ratio: [2],
+    momentum_density: [2],
+    gas_velocity: [2],
+    liquid_velocity: [2],
+  };
+  const indices = states[name] ?? [1];
   for (const index of indices)
     args.splice(index, 0, args.splice(index, 4) as [number, number, number, number]);
   return args;

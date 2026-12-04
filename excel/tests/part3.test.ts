@@ -25,32 +25,20 @@ const loaded = await load(await readFile(path));
 setEngine(loaded);
 
 function inputs(name: string, x: number, phases: Phases): (number | Phases)[] {
-  switch (name) {
-    case "void_weighted_density":
-      return [x, phases];
-    case "momentum_density":
-      return [x, 0.6, phases];
-    case "acceleration_pressure_change":
-      return [300, x, 0.6, phases, 0.8, 0.9, [900, 2, 0.001, 0.00001]];
-    case "homogeneous_acceleration_pressure_change":
-      return [300, x, phases, 0.8, [900, 2, 0.001, 0.00001]];
-    case "hydrostatic_gradient":
-      return [x, phases, 9.81, -0.5];
-    case "gas_velocity":
-    case "liquid_velocity":
-      return [x, 0.6, phases, 300];
-    case "drift_flux_void_fraction":
-      return [x, phases, 300, 1.2, 0.1];
-    case "rouhani_axelsson_void_fraction":
-    case "dix_void_fraction":
-      return [x, phases, 0.072, 300, 9.81];
-    case "nicklin_wilkes_davidson_void_fraction":
-      return [x, phases, 300, 0.05, 9.81];
-    case "rouhani_axelsson_2_void_fraction":
-      return [x, phases, 0.072, 300, 0.05, 9.81];
-    default:
-      return [x, phases];
-  }
+  const specific: Record<string, (number | Phases)[]> = {
+    momentum_density: [x, 0.6, phases],
+    acceleration_pressure_change: [300, x, 0.6, phases, 0.8, 0.9, [900, 2, 0.001, 0.00001]],
+    homogeneous_acceleration_pressure_change: [300, x, phases, 0.8, [900, 2, 0.001, 0.00001]],
+    hydrostatic_gradient: [x, phases, 9.81, -0.5],
+    gas_velocity: [x, 0.6, phases, 300],
+    liquid_velocity: [x, 0.6, phases, 300],
+    drift_flux_void_fraction: [x, phases, 300, 1.2, 0.1],
+    rouhani_axelsson_void_fraction: [x, phases, 0.072, 300, 9.81],
+    dix_void_fraction: [x, phases, 0.072, 300, 9.81],
+    nicklin_wilkes_davidson_void_fraction: [x, phases, 300, 0.05, 9.81],
+    rouhani_axelsson_2_void_fraction: [x, phases, 0.072, 300, 0.05, 9.81],
+  };
+  return specific[name] ?? [x, phases];
 }
 
 for (const name of names) {
@@ -60,13 +48,14 @@ for (const name of names) {
     const member = name.replace(/_([a-z0-9])/g, (_, letter: string): string =>
       letter.toUpperCase(),
     );
-    const wrapper = loaded.f64[member as keyof typeof loaded.f64] as Binding;
+    const wrapper = (args: (number | Phases)[]): number =>
+      (loaded.f64[member as keyof typeof loaded.f64] as Binding)(...args);
     for (const [x, phases] of [
       [0, [1000, 1, 0.001, 0.00001]],
       [0.25, [950, 3, 0.002, 0.00002]],
     ] as const) {
       const args = inputs(name, x, phases);
-      assert.equal(bits(fn(...args)), bits(wrapper(...args)), name);
+      assert.equal(bits(fn(...args)), bits(wrapper(args)), name);
     }
   });
 }
