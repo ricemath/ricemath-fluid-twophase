@@ -11,3 +11,4 @@ Wine still selects its read-only /run/user server path despite XDG_RUNTIME_DIR a
 The results stream contains 4,203 f64 rows (8,406 total). The rerun passes Go static analysis with the workspace cache. Only the two-line loader-path normalization and the required worker notes differ from the initial source head.
 The full gate stopped at Go staticcheck because its shared cache is read-only. I restarted with XDG_CACHE_HOME inside the checkout. Wine namespace isolation is unavailable, so Wine remains blocked by its read-only server directory; focused XLL lint checks are running.
 Focused XLL clang-tidy and cppcheck completed successfully, as did the Windows cross-build with -Werror. Go race tests now pass; the full gate is continuing through cross-platform checks.
+The source change remains limited to harness.c; the required notes are the only other changed file. The gate is still running cross-platform checks, with no project-code failures so far.
