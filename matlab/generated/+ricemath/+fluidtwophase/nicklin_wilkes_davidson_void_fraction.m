@@ -1,4 +1,4 @@
-function result = nicklin_wilkes_davidson_void_fraction(x, phases, mass_flux, diameter, g)
+function varargout = nicklin_wilkes_davidson_void_fraction(x, phases, mass_flux, diameter, g)
 % NICKLIN_WILKES_DAVIDSON_VOID_FRACTION Call the C library.
 % Usage: result = ricemath.fluidtwophase.nicklin_wilkes_davidson_void_fraction(x, phases, mass_flux, diameter, g)
 % Input x: real broadcastable array; unitless.
@@ -8,7 +8,8 @@ function result = nicklin_wilkes_davidson_void_fraction(x, phases, mass_flux, di
 % Input g: real broadcastable array; m/s^2.
 % Output: unitless numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
-% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% [result, err] returns [] and C details on error; err is [] on success.
+% One output throws ricemath:fluidtwophase:<kind> with the Rust message.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('nicklin_wilkes_davidson_void_fraction', x, phases, mass_flux, diameter, g);
+[varargout{1:nargout}] = ricemath_fluidtwophase_call('nicklin_wilkes_davidson_void_fraction', x, phases, mass_flux, diameter, g);
 end

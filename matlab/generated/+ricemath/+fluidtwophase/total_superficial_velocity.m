@@ -1,4 +1,4 @@
-function result = total_superficial_velocity(x, phases, mass_flux)
+function varargout = total_superficial_velocity(x, phases, mass_flux)
 % TOTAL_SUPERFICIAL_VELOCITY Call the C library.
 % Usage: result = ricemath.fluidtwophase.total_superficial_velocity(x, phases, mass_flux)
 % Input x: real broadcastable array; unitless.
@@ -6,7 +6,8 @@ function result = total_superficial_velocity(x, phases, mass_flux)
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
 % Output: m/s numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
-% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% [result, err] returns [] and C details on error; err is [] on success.
+% One output throws ricemath:fluidtwophase:<kind> with the Rust message.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('total_superficial_velocity', x, phases, mass_flux);
+[varargout{1:nargout}] = ricemath_fluidtwophase_call('total_superficial_velocity', x, phases, mass_flux);
 end
