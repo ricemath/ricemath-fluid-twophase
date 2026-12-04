@@ -78,7 +78,7 @@ const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "ut
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
 assert.ok(excelGate.startsWith("JS_TOOLS="));
 
-await test("missing optional tools skip Excel steps without changing the package", async (): Promise<void> => {
+await test("missing required tools fail the gate without changing the package", async (): Promise<void> => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -90,22 +90,24 @@ await test("missing optional tools skip Excel steps without changing the package
   const before = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
-  const result: SpawnSyncReturns<string> = spawnSync(
-    "bash",
-    [
-      "-c",
-      `set -eu
-step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
-${excelGate}`,
-    ],
-    { cwd: new URL("../../", import.meta.url), encoding: "utf8" },
-  );
-  assert.equal(result.status, 0, result.stderr);
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
+    const result: SpawnSyncReturns<string> = spawnSync(
+      "bash",
+      [
+        "-c",
+        `command() {
+  if [ "$1" = -v ] && [ "$2" = "${tool}" ]; then return 1; fi
+  builtin command "$@"
+}
+${gate}`,
+        "tools/gate.sh",
+      ],
+      { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 5000 },
+    );
+    assert.equal(result.status, 1, result.stderr);
+    assert.ok(result.stderr.includes(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
-  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
   const after = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
