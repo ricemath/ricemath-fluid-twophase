@@ -1,0 +1,100 @@
+/* Given the XLL, opening it registers each UDF; calls preserve C bits and errors. */
+#include "xll_abi.h"
+#include "ricemath_fluidtwophase.h"
+#include <stdio.h>
+#include <string.h>
+
+static unsigned registrations;
+static unsigned failures;
+static unsigned frees;
+static unsigned coerce_fail;
+static unsigned register_fail;
+static void check(int condition) { if (!condition) { ++failures; } }
+static int text_equal(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
+    if (function == xlGetName) { result->xltype = xltypeStr; result->val.str = name; return xlretSuccess; }
+    if (function == xlFree) { ++frees; return xlretSuccess; }
+    if (function == xlCoerce) {
+        check(count == 2 && args[1]->xltype == xltypeInt && args[1]->val.w == xltypeMulti);
+        if (coerce_fail != 0) { return 1; }
+        *result = *args[0]; return xlretSuccess;
+    }
+    if (function == xlfRegister) {
+        check(count == 11);
+        if (count != 11) { return 1; }
+        check(text_equal(args[0], "test.xl"));
+        check(text_equal(args[6], "ricemath fluidtwophase"));
+        check(args[5]->xltype == xltypeInt && args[5]->val.w == 1);
+        unsigned matched = 0;
+#define UDF(name, id, shape, help) \
+        if (text_equal(args[1], "xll_" #name)) { \
+            static unsigned seen; check(seen++ == 0 || register_fail != 0); ++matched; \
+            check(text_equal(args[2], TYPE_##shape)); \
+            check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[10], help)); }
+#include "udf_list.h"
+#undef UDF
+        check(matched == 1); ++registrations;
+        result->xltype = register_fail != 0 ? xltypeErr : xltypeNum;
+        result->val.num = (double)registrations; return xlretSuccess;
+    }
+    check(0); return 1;
+}
+typedef XLOPER12 *(*basic_fn)(double, XLOPER12 *);
+typedef XLOPER12 *(*slip_fn)(double, XLOPER12 *, double);
+typedef int (*auto_fn)(void);
+typedef XLOPER12 *(*info_fn)(XLOPER12 *);
+static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwophase_phases *, double *, rm_fluidtwophase_error_detail *), XLOPER12 *input, const rm_fluidtwophase_phases *phases) {
+    basic_fn call = (basic_fn)symbol;
+    double expected = 0.0;
+    check(call != NULL); if (call == NULL) { return; }
+    check(core(0.4, phases, &expected, NULL) == 0);
+    XLOPER12 *value = call(0.4, input);
+    check(value->xltype == xltypeNum && memcmp(&expected, &value->val.num, sizeof expected) == 0);
+    value = call(-1.0, input); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
+    coerce_fail = 1; value = call(0.4, input); check(value->xltype == xltypeErr && value->val.err == xlerrValue); coerce_fail = 0;
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    WCHAR path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE library = LoadLibraryW(path);
+    if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
+    auto_fn open = (auto_fn)GetProcAddress(library, "xlAutoOpen");
+    auto_fn close = (auto_fn)GetProcAddress(library, "xlAutoClose");
+    info_fn info = (info_fn)GetProcAddress(library, "xlAddInManagerInfo12");
+    check(open != NULL && close != NULL && info != NULL);
+    if (open == NULL || close == NULL || info == NULL) { return 1; }
+    check(open() == 1 && registrations == 4 && frees == 1);
+    XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
+    check(text_equal(info(&flag), "ricemath fluidtwophase"));
+    flag.val.num = 2.0; check(info(&flag)->xltype == xltypeErr);
+    XLOPER12 cells[4] = {{.val.num = 900.0, .xltype = xltypeNum}, {.val.num = 5.0, .xltype = xltypeNum}, {.val.num = 0.001, .xltype = xltypeNum}, {.val.num = 0.00001, .xltype = xltypeNum}};
+    XLOPER12 input = {.val.array = {cells, 1, 4}, .xltype = xltypeMulti};
+    rm_fluidtwophase_phases phases = {900.0, 5.0, 0.001, 0.00001};
+#define TEST_BASIC(name) test_basic(GetProcAddress(library, "xll_" #name), rm_fluidtwophase_##name, &input, &phases)
+    TEST_BASIC(homogeneous_void_fraction); TEST_BASIC(homogeneous_density); TEST_BASIC(mcadams_viscosity);
+#undef TEST_BASIC
+    slip_fn slip = (slip_fn)GetProcAddress(library, "xll_slip_void_fraction");
+    check(slip != NULL);
+    if (slip != NULL) {
+        double expected = 0.0; check(rm_fluidtwophase_slip_void_fraction(0.4, &phases, 2.0, &expected, NULL) == 0);
+        XLOPER12 *value = slip(0.4, &input, 2.0);
+        check(value->xltype == xltypeNum && memcmp(&expected, &value->val.num, sizeof expected) == 0);
+        value = slip(0.4, &input, 0.0); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
+        input.val.array.columns = 3; value = slip(0.4, &input, 2.0); check(value->xltype == xltypeErr && value->val.err == xlerrValue);
+        input.val.array.columns = 2; input.val.array.rows = 2; check(slip(0.4, &input, 2.0)->xltype == xltypeNum);
+        cells[3].val.num = -1.0; value = slip(0.4, &input, 2.0); check(value->xltype == xltypeErr && value->val.err == xlerrNum);
+        cells[3].xltype = xltypeStr; value = slip(0.4, &input, 2.0); check(value->xltype == xltypeErr && value->val.err == xlerrValue);
+    }
+    register_fail = 1; check(open() == 0); check(close() == 1);
+    check(FreeLibrary(library) != 0);
+    printf("XLL harness: %u registrations, %u failures\n", registrations, failures);
+    return failures == 0 ? 0 : 1;
+}
