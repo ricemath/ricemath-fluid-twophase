@@ -338,3 +338,279 @@ export function gronnerud_gradient(
     engine().f64.gronnerudGradient(x, phases, dp_liquid_only, mass_flux, diameter, g),
   );
 }
+/** Return the void-weighted mixture density.
+ * @customfunction VOID_WEIGHTED_DENSITY
+ * @param alpha Void fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Density (kg/m^3). */
+export function void_weighted_density(alpha: number, phases: Phases): number {
+  return call(() => engine().f64.voidWeightedDensity(alpha, phases));
+}
+/** Return the effective density for momentum transport.
+ * @customfunction MOMENTUM_DENSITY
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param alpha Void fraction (unitless), finite in (0, 1).
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Density (kg/m^3). */
+export function momentum_density(x: number, alpha: number, phases: Phases): number {
+  return call(() => engine().f64.momentumDensity(x, alpha, phases));
+}
+/** Return the pressure change between separated-flow states.
+ * @customfunction ACCELERATION_PRESSURE_CHANGE
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param x_in Gas mass fraction (unitless), finite in [0, 1].
+ * @param alpha_in Void fraction (unitless), finite in (0, 1).
+ * @param phases_in [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param x_out Gas mass fraction (unitless), finite in [0, 1].
+ * @param alpha_out Void fraction (unitless), finite in (0, 1).
+ * @param phases_out [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Pressure change (Pa); positive when momentum density falls. */
+export function acceleration_pressure_change(
+  mass_flux: number,
+  x_in: number,
+  alpha_in: number,
+  phases_in: Phases,
+  x_out: number,
+  alpha_out: number,
+  phases_out: Phases,
+): number {
+  return call(() =>
+    engine().f64.accelerationPressureChange(
+      mass_flux,
+      x_in,
+      alpha_in,
+      phases_in,
+      x_out,
+      alpha_out,
+      phases_out,
+    ),
+  );
+}
+/** Return the pressure change between homogeneous states.
+ * @customfunction HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param x_in Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases_in [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param x_out Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases_out [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Pressure change (Pa); positive when momentum density falls. */
+export function homogeneous_acceleration_pressure_change(
+  mass_flux: number,
+  x_in: number,
+  phases_in: Phases,
+  x_out: number,
+  phases_out: Phases,
+): number {
+  return call(() =>
+    engine().f64.homogeneousAccelerationPressureChange(
+      mass_flux,
+      x_in,
+      phases_in,
+      x_out,
+      phases_out,
+    ),
+  );
+}
+/** Return the hydrostatic pressure gradient.
+ * @customfunction HYDROSTATIC_GRADIENT
+ * @param alpha Void fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @param sin_angle Sine of upward inclination (unitless), finite in [-1, 1].
+ * @returns Gradient (Pa/m). */
+export function hydrostatic_gradient(
+  alpha: number,
+  phases: Phases,
+  g: number,
+  sin_angle: number,
+): number {
+  return call(() => engine().f64.hydrostaticGradient(alpha, phases, g, sin_angle));
+}
+/** Return the true gas velocity.
+ * @customfunction GAS_VELOCITY
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param alpha Void fraction (unitless), finite in (0, 1).
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @returns Velocity (m/s). */
+export function gas_velocity(x: number, alpha: number, phases: Phases, mass_flux: number): number {
+  return call(() => engine().f64.gasVelocity(x, alpha, phases, mass_flux));
+}
+/** Return the true liquid velocity.
+ * @customfunction LIQUID_VELOCITY
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param alpha Void fraction (unitless), finite in (0, 1).
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
+ * @returns Velocity (m/s). */
+export function liquid_velocity(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+): number {
+  return call(() => engine().f64.liquidVelocity(x, alpha, phases, mass_flux));
+}
+/** Return the drift-flux gas void fraction.
+ * @customfunction DRIFT_FLUX_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param c0 Distribution parameter (unitless), finite >= 1.
+ * @param drift_velocity Drift velocity (m/s), finite >= 0.
+ * @returns Gas area fraction (unitless). */
+export function drift_flux_void_fraction(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  c0: number,
+  drift_velocity: number,
+): number {
+  return call(() => engine().f64.driftFluxVoidFraction(x, phases, mass_flux, c0, drift_velocity));
+}
+/** Return the Rouhani-Axelsson void fraction in Steiner’s form.
+ * @customfunction ROUHANI_AXELSSON_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param sigma Surface tension (N/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Gas area fraction (unitless). */
+export function rouhani_axelsson_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+): number {
+  return call(() => engine().f64.rouhaniAxelssonVoidFraction(x, phases, sigma, mass_flux, g));
+}
+/** Return the Gregory-Scott gas void fraction.
+ * @customfunction GREGORY_SCOTT_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function gregory_scott_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.gregoryScottVoidFraction(x, phases));
+}
+/** Return the Nicklin-Wilkes-Davidson gas void fraction.
+ * @customfunction NICKLIN_WILKES_DAVIDSON_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Gas area fraction (unitless). */
+export function nicklin_wilkes_davidson_void_fraction(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.nicklinWilkesDavidsonVoidFraction(x, phases, mass_flux, diameter, g),
+  );
+}
+/** Return the Dix gas void fraction.
+ * @customfunction DIX_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param sigma Surface tension (N/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Gas area fraction (unitless). */
+export function dix_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+): number {
+  return call(() => engine().f64.dixVoidFraction(x, phases, sigma, mass_flux, g));
+}
+/** Return the Rouhani-Axelsson II gas void fraction.
+ * @customfunction ROUHANI_AXELSSON_2_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @param sigma Surface tension (N/m), finite > 0.
+ * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
+ * @param diameter Pipe diameter (m), finite > 0.
+ * @param g Gravity acceleration (m/s^2), finite > 0.
+ * @returns Gas area fraction (unitless). */
+export function rouhani_axelsson_2_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.rouhaniAxelsson2VoidFraction(x, phases, sigma, mass_flux, diameter, g),
+  );
+}
+/** Return the Zivi gas void fraction.
+ * @customfunction ZIVI_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function zivi_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.ziviVoidFraction(x, phases));
+}
+/** Return the Chisholm gas void fraction.
+ * @customfunction CHISHOLM_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function chisholm_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.chisholmVoidFraction(x, phases));
+}
+/** Return the Smith gas void fraction with K = 0.4.
+ * @customfunction SMITH_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function smith_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.smithVoidFraction(x, phases));
+}
+/** Return the Armand gas void fraction.
+ * @customfunction ARMAND_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function armand_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.armandVoidFraction(x, phases));
+}
+/** Return the Lockhart-Martinelli gas void fraction.
+ * @customfunction LOCKHART_MARTINELLI_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function lockhart_martinelli_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.lockhartMartinelliVoidFraction(x, phases));
+}
+/** Return the Fauske gas void fraction.
+ * @customfunction FAUSKE_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function fauske_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.fauskeVoidFraction(x, phases));
+}
+/** Return the Huq-Loth gas void fraction.
+ * @customfunction HUQ_LOTH_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function huq_loth_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.huqLothVoidFraction(x, phases));
+}
+/** Return the Baroczy gas void fraction.
+ * @customfunction BAROCZY_VOID_FRACTION
+ * @param x Gas mass fraction (unitless), finite in [0, 1].
+ * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
+ * @returns Gas area fraction (unitless). */
+export function baroczy_void_fraction(x: number, phases: Phases): number {
+  return call(() => engine().f64.baroczyVoidFraction(x, phases));
+}
