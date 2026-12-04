@@ -6,3 +6,4 @@ Regression tests first failed as expected; implemented all three commands, share
 Focused tests pass and TypeScript builds; wasm is not yet built, so the documented skip path worked. Tightening validation and starting the full gate.
 The gate is progressing through Rust/C checks; focused metadata tests also prove check mode writes nothing and build rejects missing manifest resources.
 Fixed the strict lint numeric interpolation; no lint exceptions or dependency changes. External documentation was not fetched because this session forbids network outside tests.
+Metadata check, manifest check, and mutation regressions pass; compiler/linter checks pass after the interpolation fix. Full gate is running the no_std and binding checks.
