@@ -148,6 +148,8 @@ It is not published; see [docs/c-api.md](docs/c-api.md) for builds, linking and 
 
 ## JavaScript and WebAssembly
 
+- [Excel add-in](docs/excel.md)
+
 The WebAssembly module `wasm/` exposes every function through JavaScript members in f64 and f32.
 The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for builds, Node calls and a checked example.
 
