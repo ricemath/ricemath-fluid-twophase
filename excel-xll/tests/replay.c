@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <errno.h>
 /* Independent native-stream ID order; missing UDF rows must name the C export. */
 static const char *const replay_names[] = {
     "homogeneous_void_fraction", "homogeneous_density", "mcadams_viscosity",
@@ -34,11 +36,11 @@ static unsigned replay_coverage(HMODULE library) {
 /* Given an R row, calling its registered UDF preserves native bits or mapped errors. */
 #define UNPACK(...) __VA_ARGS__
 #define REPLAY_HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    typedef XLOPER12 *(*replay_##name) params; \
+    typedef XLOPER12 *(*replay_##name)(UNPACK params); \
     static const XLOPER12 *invoke_##name(FARPROC symbol, double *v, unsigned length, \
             int32_t (*core)(UNPACK core_params, double *, rm_fluidtwophase_error_detail *), int32_t status, uint64_t expected) { \
-        if (length != count || symbol == NULL) { return NULL; } \
-        XLOPER12 cells[13][4] = {0}; XLOPER12 ranges[13] = {0}; rm_fluidtwophase_phases phases[13]; \
+        if (length != (count) || symbol == NULL) { return NULL; } \
+        static _Thread_local XLOPER12 cells[13][4]; static _Thread_local XLOPER12 ranges[13]; rm_fluidtwophase_phases phases[13]; \
         for (unsigned i = 0; i < 13; ++i) { \
             for (unsigned j = 0; j < 4; ++j) { cells[i][j] = (XLOPER12){.val.num = v[i+j], .xltype = xltypeNum}; } \
             ranges[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti}; \
@@ -82,13 +84,14 @@ static int split_row(char *line, char **fields) {
     }
     return 0;
 }
-static int parse_values(char *text, double *values, unsigned *count) {
+static int parse_values(const char *text, double *values, unsigned *count) {
     *count = 0;
     for (;;) {
-        char *next = strchr(text, ' '); if (next != NULL) { *next = '\0'; }
-        uint64_t raw = 0; if (*count == 13 || !parse_bits(text, &raw)) { return 0; }
-        memcpy(&values[*count], &raw, sizeof raw); ++*count;
-        if (next == NULL) { return 1; } text = next + 1;
+        char token[17] = {0}; uint64_t raw = 0;
+        if (*count == 13 || strcspn(text, " ") != 16) { return 0; }
+        memcpy(token, text, 16); if (!parse_bits(token, &raw)) { return 0; }
+        memcpy(&values[*count], &raw, sizeof raw); ++*count; text += 16;
+        if (*text == '\0') { return 1; } ++text;
     }
 }
 static int replay_row(HMODULE library, char **fields, unsigned *skipped, unsigned *successful) {
