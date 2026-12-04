@@ -1,34 +1,37 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 const excel = new URL("../", import.meta.url);
 function isolated(change: (root: string) => void, command: string): string {
-  const root = mkdtempSync(join(tmpdir(), "excel-addin-"));
+  const root = fs.mkdtempSync(join(tmpdir(), "excel-addin-"));
   try {
-    cpSync(excel, root, { recursive: true });
+    fs.cpSync(excel, root, { recursive: true });
     change(root);
+    const metadata = fs.readFileSync(join(root, "generated/functions.json"), "utf8");
     const result = spawnSync(
       process.execPath,
       [join(root, "tools/addin.mjs"), ...command.split(" ")],
       { encoding: "utf8" },
     );
     assert.notEqual(result.status, 0);
+    if (command.endsWith("--check"))
+      assert.equal(fs.readFileSync(join(root, "generated/functions.json"), "utf8"), metadata);
     return result.stdout + result.stderr;
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
   }
 }
 function replace(root: string, file: string, before: string, after: string): void {
   const path = join(root, file);
-  const text = readFileSync(path, "utf8");
+  const text = fs.readFileSync(path, "utf8");
   assert.ok(text.includes(before));
-  writeFileSync(path, text.replace(before, after));
+  fs.writeFileSync(path, text.replace(before, after));
 }
-await test("Given invalid metadata or manifest, When checked, Then diagnostics identify the error", (): void => {
+await test("Given invalid inputs, When checked, Then diagnostics identify the error", (): void => {
   for (const [file, before, after, command, error] of [
     [
       "src/functions.ts",
@@ -46,8 +49,8 @@ await test("Given invalid metadata or manifest, When checked, Then diagnostics i
     ],
     [
       "src/functions.ts",
-      "@param slip Gas velocity over liquid velocity (unitless), finite and greater than zero.",
-      "@param slip",
+      "@param slip Gas",
+      "@param slip\n * @invalid Gas",
       "functions-json",
       /SLIP_VOID_FRACTION/,
     ],
@@ -76,11 +79,13 @@ await test("Given invalid metadata or manifest, When checked, Then diagnostics i
     );
   }
 });
-await test("Given metadata and registration, When ids are compared, Then all 47 ids match exactly", (): void => {
-  const metadata = JSON.parse(readFileSync(new URL("generated/functions.json", excel), "utf8")) as {
+await test("Given metadata, When registration ids are compared, Then all 47 match", (): void => {
+  const metadata = JSON.parse(
+    fs.readFileSync(new URL("generated/functions.json", excel), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
-  const source = readFileSync(new URL("src/register.ts", excel), "utf8");
+  const source = fs.readFileSync(new URL("src/register.ts", excel), "utf8");
   const ids = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map(
     (match): string => match[1] ?? "",
   );
