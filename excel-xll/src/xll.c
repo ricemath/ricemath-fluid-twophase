@@ -60,9 +60,8 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #undef DEFINE_BASIC
 #undef DEFINE_SLIP
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
-    unsigned length = 0;
-    while (length < 256 && text[length] != 0) { ++length; }
-    if (length > 255) { return 0; }
+    if (strlen(text) > 255) { return 0; }
+    unsigned length = (unsigned)strlen(text);
     for (unsigned i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
