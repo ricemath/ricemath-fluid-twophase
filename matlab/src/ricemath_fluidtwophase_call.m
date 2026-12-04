@@ -1,4 +1,4 @@
-function result = ricemath_fluidtwophase_call(name, varargin)
+function [result, err] = ricemath_fluidtwophase_call(name, varargin)
     % RICEMATH_FLUIDTWOPHASE_CALL Expand phases and broadcast real numeric arrays.
     % Copyright (c) 2026 Kevin J. Rice
     args = {};
@@ -29,5 +29,8 @@ function result = ricemath_fluidtwophase_call(name, varargin)
     for index = 1:numel(args)
         args{index} = cast(bsxfun(@times, args{index}, ones(size(shape))), precision);
     end
-    result = ricemath_fluidtwophase_mex(name, args{:});
+    [result, err] = ricemath_fluidtwophase_mex(name, args{:});
+    if nargout < 2 && ~isempty(err)
+        error(['ricemath:fluidtwophase:', err.kind_name], '%s', err.message);
+    end
 end
