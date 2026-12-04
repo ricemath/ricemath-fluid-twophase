@@ -24,6 +24,9 @@ end
 %! value = ricemath.fluidtwophase.martinelli_parameter(single([4, 9]), single(1));
 %! assert(isa(value, 'single'));
 %! assert(value, single([2, 3]));
+%! value = ricemath.fluidtwophase.equilibrium_quality(-0.0, 0, 1);
+%! assert(typecast(value, 'uint64'), typecast(-0.0, 'uint64'));
+%! assert(size(ricemath.fluidtwophase.equilibrium_quality(zeros(0, 3), 0, 1)), [0, 3]);
 %! phases = ricemath.fluidtwophase.phases_new(1000, 1, 0.001, 0.00001);
 %! assert(sort(fieldnames(phases)), sort({'rho_liquid'; 'rho_gas'; 'mu_liquid'; 'mu_gas'}));
 %! assert(ricemath.fluidtwophase.homogeneous_density(0, phases), 1000);

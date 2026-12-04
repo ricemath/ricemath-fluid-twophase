@@ -27,7 +27,7 @@ function result = ricemath_fluidtwophase_call(name, varargin)
         shape = bsxfun(@plus, shape, zeros(size(value)));
     end
     for index = 1:numel(args)
-        args{index} = cast(bsxfun(@plus, args{index}, shape), precision);
+        args{index} = cast(bsxfun(@times, args{index}, ones(size(shape))), precision);
     end
     result = ricemath_fluidtwophase_mex(name, args{:});
 end
