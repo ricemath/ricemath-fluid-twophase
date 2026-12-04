@@ -46,7 +46,9 @@ def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
 def wrapper(name: str, args: list[str]) -> str:
     """Emit a namespace function with usage, units, result and error help."""
     names = [arg.split()[-1].lstrip("*") for arg in args]
-    help_lines = [f"function result = {name}({", ".join(names)})",
+    parameters = ", ".join(names)
+    tail = ", " + parameters if names else ""
+    help_lines = [f"function result = {name}({parameters})",
                   f"% {name.upper()} Call the C library.",
                   f"% Usage: result = ricemath.fluidtwophase.{name}({', '.join(names)})"]
     for arg in names:
@@ -58,15 +60,15 @@ def wrapper(name: str, args: list[str]) -> str:
         help_lines.append(f"% Input {arg}: real broadcastable array; {unit}.")
     unit = "unitless"
     for token, result_unit in (("density", "kg/m^3"), ("viscosity", "Pa s"),
-                               ("gradient", "Pa/m"), ("pressure_change", "Pa"), ("velocity", "m/s")):
+                               ("gradient", "Pa/m"), ("pressure_change", "Pa"),
+                               ("velocity", "m/s")):
         if token in name:
             unit = result_unit
     help_lines += [f"% Output: {unit}; numeric array or C-field struct, input shape retained.",
                    "% Any single input selects f32 and single output; otherwise f64.",
                    "% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.",
                    COPYRIGHT.rstrip(),
-                   (f"result = ricemath_fluidtwophase_call('{name}'{", " if names else ""}"
-                   f"{", ".join(names)});"), "end", ""]
+                   f"result = ricemath_fluidtwophase_call('{name}'{tail});", "end", ""]
     return "\n".join(help_lines)
 
 
