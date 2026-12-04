@@ -13,3 +13,4 @@ The full gate stopped at Go staticcheck because its shared cache is read-only. I
 Focused XLL clang-tidy and cppcheck completed successfully, as did the Windows cross-build with -Werror. Go race tests now pass; the full gate is continuing through cross-platform checks.
 The source change remains limited to harness.c; the required notes are the only other changed file. The gate is still running cross-platform checks, with no project-code failures so far.
 The gate has not returned from Go cross-builds yet. XLL compile and static analysis are green; Wine execution remains blocked by the sandbox runtime directory.
+Go cross-builds completed. The gate is now checking the remaining language bindings; it skips unavailable WebAssembly targets as configured.
