@@ -8,10 +8,13 @@ import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
 await test("Given the assigned API, When exports load, Then all 22 functions exist", (): void => {
-  const required = `lockhart_martinelli_xtt martinelli_parameter chisholm_liquid_multiplier chisholm_gas_multiplier
+  const required =
+    `lockhart_martinelli_xtt martinelli_parameter chisholm_liquid_multiplier chisholm_gas_multiplier
     lockhart_martinelli_gradient chisholm_b_coefficient chisholm_b_multiplier chisholm_b_gradient
     drift_flux_quality total_superficial_velocity superficial_gas_velocity superficial_liquid_velocity equilibrium_quality slip_quality slip_ratio
-    friedel_multiplier two_phase_froude_number two_phase_weber_number friction_gradient muller_steinhagen_heck_gradient gronnerud_multiplier gronnerud_gradient`.split(/\s+/);
+    friedel_multiplier two_phase_froude_number two_phase_weber_number friction_gradient muller_steinhagen_heck_gradient gronnerud_multiplier gronnerud_gradient`.split(
+      /\s+/,
+    );
   for (const name of required) assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
 });
 
@@ -46,18 +49,29 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
       assert.equal(values.length, 4);
       args.splice(index, 0, values as [number, number, number, number]);
     }
-    const fn = functions[name as keyof typeof functions] as (...args: (number | Phases)[]) => number;
+    const fn = functions[name as keyof typeof functions] as (
+      ...args: (number | Phases)[]
+    ) => number;
     if (status === "0") {
       const expected = numbers(output);
       assert.equal(expected.length, 1, location);
       assert.equal(bits(fn(...args)), bits(expected[0]!), location);
     } else {
       const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
-      assert.throws((): number => fn(...args), (error: unknown): boolean => error instanceof Error && error.message.startsWith(`${code}:`) && (field === "-" || error.message.includes(`${field}:`)), location);
+      assert.throws(
+        (): number => fn(...args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(`${code}:`) &&
+          (field === "-" || error.message.includes(`${field}:`)),
+        location,
+      );
     }
     replayed++;
   }
   assert.equal(seen.size, source.size);
   assert.ok(replayed > 0);
-  t.diagnostic(`Replayed ${String(replayed)} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  t.diagnostic(
+    `Replayed ${String(replayed)} f64 lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
