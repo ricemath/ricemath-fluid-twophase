@@ -91,19 +91,28 @@ func TestDriftFluxQualityReplayF64(t *testing.T) { replayFlow2[float64](t, "flow
 func TestDriftFluxQualityReplayF32(t *testing.T) { replayFlow2[float32](t, "flow_2_f32.tsv", 43) }
 
 func waterSteam() Phases[float64] {
-	p, _ := NewPhases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+	p, err := NewPhases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+	if err != nil {
+		panic(err)
+	}
 	return p
 }
 
 func TestSlipQualitySlipRatioRoundTrip(t *testing.T) {
-	high, _ := NewPhases(700.0, 35.0, 8e-5, 2e-5)
+	high, err := NewPhases(700.0, 35.0, 8e-5, 2e-5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
 		p       Phases[float64]
 		amplify bool // near-unit void fractions amplify forward rounding.
 	}{{high, false}, {waterSteam(), true}} {
 		for _, x := range []float64{1e-6, 0.1, 0.5, 0.9} {
 			for _, slip := range []float64{1, 2.5} {
-				alpha, _ := SlipVoidFraction(x, tc.p, slip)
+				alpha, err := SlipVoidFraction(x, tc.p, slip)
+				if err != nil {
+					t.Fatal(err)
+				}
 				qBound, sBound := 64*eps[float64]()*x, 64*eps[float64]()*slip
 				if tc.amplify {
 					qBound *= (1 - x) / (1 - alpha)
