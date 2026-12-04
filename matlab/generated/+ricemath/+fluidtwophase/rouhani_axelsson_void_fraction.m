@@ -1,4 +1,4 @@
-function result = rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g)
+function varargout = rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g)
 % ROUHANI_AXELSSON_VOID_FRACTION Call the C library.
 % Usage: result = ricemath.fluidtwophase.rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g)
 % Input x: real broadcastable array; unitless.
@@ -8,7 +8,8 @@ function result = rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g)
 % Input g: real broadcastable array; m/s^2.
 % Output: unitless numeric array; shape retained; struct fields use C names.
 % Any single input selects f32 and single output; otherwise f64.
-% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% [result, err] returns [] and C details on error; err is [] on success.
+% One output throws ricemath:fluidtwophase:<kind> with the Rust message.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('rouhani_axelsson_void_fraction', x, phases, sigma, mass_flux, g);
+[varargout{1:nargout}] = ricemath_fluidtwophase_call('rouhani_axelsson_void_fraction', x, phases, sigma, mass_flux, g);
 end
