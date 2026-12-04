@@ -25,6 +25,9 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     for (unsigned i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
+#define TYPES(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count) types
+#define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count) labels
+#include "udf_list.h"
 static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
         check(count == 10);
         if (count != 10) { return 1; }
@@ -35,9 +38,9 @@ static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
 #define UDF(name, id, shape, help) \
         if (text_equal(args[1], "xll_" #name)) { \
             static unsigned seen; check(seen++ == 0 || register_fail != 0); ++matched; \
-            check(text_equal(args[2], TYPE_##shape)); \
+            check(text_equal(args[2], shape(TYPES, name))); \
             check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[9], help)); \
-            check(text_equal(args[4], strcmp(#shape, "SLIP") == 0 ? "x,phases,slip" : "x,phases")); }
+            check(text_equal(args[4], shape(LABELS, name))); }
 #include "udf_list.h"
 #undef UDF
         check(matched == 1); ++registrations;
