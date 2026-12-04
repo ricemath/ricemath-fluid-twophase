@@ -368,8 +368,26 @@ export function momentum_density(x: number, alpha: number, phases: Phases): numb
  * @param alpha_out Void fraction (unitless), finite in (0, 1).
  * @param phases_out [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
  * @returns Pressure change (Pa); positive when momentum density falls. */
-export function acceleration_pressure_change(mass_flux: number, x_in: number, alpha_in: number, phases_in: Phases, x_out: number, alpha_out: number, phases_out: Phases): number {
-  return call((): number => engine().f64.accelerationPressureChange(mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out));
+export function acceleration_pressure_change(
+  mass_flux: number,
+  x_in: number,
+  alpha_in: number,
+  phases_in: Phases,
+  x_out: number,
+  alpha_out: number,
+  phases_out: Phases,
+): number {
+  return call((): number =>
+    engine().f64.accelerationPressureChange(
+      mass_flux,
+      x_in,
+      alpha_in,
+      phases_in,
+      x_out,
+      alpha_out,
+      phases_out,
+    ),
+  );
 }
 
 /** Return the pressure change between homogeneous states.
@@ -380,8 +398,22 @@ export function acceleration_pressure_change(mass_flux: number, x_in: number, al
  * @param x_out Gas mass fraction (unitless), finite in [0, 1].
  * @param phases_out [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
  * @returns Pressure change (Pa); positive when momentum density falls. */
-export function homogeneous_acceleration_pressure_change(mass_flux: number, x_in: number, phases_in: Phases, x_out: number, phases_out: Phases): number {
-  return call((): number => engine().f64.homogeneousAccelerationPressureChange(mass_flux, x_in, phases_in, x_out, phases_out));
+export function homogeneous_acceleration_pressure_change(
+  mass_flux: number,
+  x_in: number,
+  phases_in: Phases,
+  x_out: number,
+  phases_out: Phases,
+): number {
+  return call((): number =>
+    engine().f64.homogeneousAccelerationPressureChange(
+      mass_flux,
+      x_in,
+      phases_in,
+      x_out,
+      phases_out,
+    ),
+  );
 }
 
 /** Return the hydrostatic pressure gradient.
@@ -391,7 +423,12 @@ export function homogeneous_acceleration_pressure_change(mass_flux: number, x_in
  * @param g Gravity acceleration (m/s^2), finite > 0.
  * @param sin_angle Sine of upward inclination (unitless), finite in [-1, 1].
  * @returns Gradient (Pa/m). */
-export function hydrostatic_gradient(alpha: number, phases: Phases, g: number, sin_angle: number): number {
+export function hydrostatic_gradient(
+  alpha: number,
+  phases: Phases,
+  g: number,
+  sin_angle: number,
+): number {
   return call((): number => engine().f64.hydrostaticGradient(alpha, phases, g, sin_angle));
 }
 
@@ -413,7 +450,12 @@ export function gas_velocity(x: number, alpha: number, phases: Phases, mass_flux
  * @param phases [rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.
  * @param mass_flux Mass flux (kg/(m^2 s)), finite >= 0.
  * @returns Velocity (m/s). */
-export function liquid_velocity(x: number, alpha: number, phases: Phases, mass_flux: number): number {
+export function liquid_velocity(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+): number {
   return call((): number => engine().f64.liquidVelocity(x, alpha, phases, mass_flux));
 }
 
@@ -425,8 +467,16 @@ export function liquid_velocity(x: number, alpha: number, phases: Phases, mass_f
  * @param c0 Distribution parameter (unitless), finite >= 1.
  * @param drift_velocity Drift velocity (m/s), finite >= 0.
  * @returns Gas area fraction (unitless). */
-export function drift_flux_void_fraction(x: number, phases: Phases, mass_flux: number, c0: number, drift_velocity: number): number {
-  return call((): number => engine().f64.driftFluxVoidFraction(x, phases, mass_flux, c0, drift_velocity));
+export function drift_flux_void_fraction(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  c0: number,
+  drift_velocity: number,
+): number {
+  return call((): number =>
+    engine().f64.driftFluxVoidFraction(x, phases, mass_flux, c0, drift_velocity),
+  );
 }
 
 /** Return the Rouhani-Axelsson void fraction in Steiner’s form.
@@ -437,8 +487,16 @@ export function drift_flux_void_fraction(x: number, phases: Phases, mass_flux: n
  * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
  * @param g Gravity acceleration (m/s^2), finite > 0.
  * @returns Gas area fraction (unitless). */
-export function rouhani_axelsson_void_fraction(x: number, phases: Phases, sigma: number, mass_flux: number, g: number): number {
-  return call((): number => engine().f64.rouhaniAxelssonVoidFraction(x, phases, sigma, mass_flux, g));
+export function rouhani_axelsson_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+): number {
+  return call((): number =>
+    engine().f64.rouhaniAxelssonVoidFraction(x, phases, sigma, mass_flux, g),
+  );
 }
 
 /** Return the Gregory-Scott gas void fraction.
@@ -458,8 +516,16 @@ export function gregory_scott_void_fraction(x: number, phases: Phases): number {
  * @param diameter Pipe diameter (m), finite > 0.
  * @param g Gravity acceleration (m/s^2), finite > 0.
  * @returns Gas area fraction (unitless). */
-export function nicklin_wilkes_davidson_void_fraction(x: number, phases: Phases, mass_flux: number, diameter: number, g: number): number {
-  return call((): number => engine().f64.nicklinWilkesDavidsonVoidFraction(x, phases, mass_flux, diameter, g));
+export function nicklin_wilkes_davidson_void_fraction(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call((): number =>
+    engine().f64.nicklinWilkesDavidsonVoidFraction(x, phases, mass_flux, diameter, g),
+  );
 }
 
 /** Return the Dix gas void fraction.
@@ -470,7 +536,13 @@ export function nicklin_wilkes_davidson_void_fraction(x: number, phases: Phases,
  * @param mass_flux Mass flux (kg/(m^2 s)), finite > 0.
  * @param g Gravity acceleration (m/s^2), finite > 0.
  * @returns Gas area fraction (unitless). */
-export function dix_void_fraction(x: number, phases: Phases, sigma: number, mass_flux: number, g: number): number {
+export function dix_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+): number {
   return call((): number => engine().f64.dixVoidFraction(x, phases, sigma, mass_flux, g));
 }
 
@@ -483,8 +555,17 @@ export function dix_void_fraction(x: number, phases: Phases, sigma: number, mass
  * @param diameter Pipe diameter (m), finite > 0.
  * @param g Gravity acceleration (m/s^2), finite > 0.
  * @returns Gas area fraction (unitless). */
-export function rouhani_axelsson_2_void_fraction(x: number, phases: Phases, sigma: number, mass_flux: number, diameter: number, g: number): number {
-  return call((): number => engine().f64.rouhaniAxelsson2VoidFraction(x, phases, sigma, mass_flux, diameter, g));
+export function rouhani_axelsson_2_void_fraction(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+): number {
+  return call((): number =>
+    engine().f64.rouhaniAxelsson2VoidFraction(x, phases, sigma, mass_flux, diameter, g),
+  );
 }
 
 /** Return the Zivi gas void fraction.
