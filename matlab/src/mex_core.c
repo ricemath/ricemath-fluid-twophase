@@ -3,7 +3,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "ricemath_fluidtwophase.h"
-typedef int32_t (*Element)(mwIndex, const mxArray **, mxArray *, rm_fluidtwophase_error_detail *);
+typedef int32_t (*Element)(size_t, const mxArray **, mxArray *, rm_fluidtwophase_error_detail *);
 typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; } Entry;
 #include "ricemath_fluidtwophase_mex_table.h"
 static const char *phase_fields[] = {"rho_liquid", "rho_gas", "mu_liquid", "mu_gas"};
@@ -26,19 +26,19 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[]) {
     if (nrhs - 1 != entry->inputs) { bad_call("Wrong argument count"); return NULL; }
     const mxArray *first = prhs[1];
     const mxClassID type = mxGetClassID(first);
-    const mwSize count = mxGetNumberOfElements(first);
+    const size_t count = mxGetNumberOfElements(first);
     for (int arg = 1; arg < nrhs; ++arg) {
         const mxArray *value = prhs[arg];
         if ((type != mxDOUBLE_CLASS && type != mxSINGLE_CLASS) || mxGetClassID(value) != type ||
             mxIsComplex(value) || mxIsSparse(value) || mxGetNumberOfElements(value) != count ||
             mxGetNumberOfDimensions(value) != mxGetNumberOfDimensions(first) ||
             memcmp(mxGetDimensions(value), mxGetDimensions(first),
-                   mxGetNumberOfDimensions(first) * sizeof(mwSize)) != 0) {
+                   (size_t)mxGetNumberOfDimensions(first) * sizeof(mwSize)) != 0) {
             bad_call("Expected broadcast arrays of one real floating type and shape"); return NULL;
         }
     }
     mxArray *result = make_output(entry, first);
-    for (mwIndex index = 0; index < count; ++index) {
+    for (size_t index = 0; index < count; ++index) {
         rm_fluidtwophase_error_detail detail = {0};
         const Element element = type == mxSINGLE_CLASS ? entry->narrow : entry->wide;
         const int32_t status = element(index, prhs + 1, result, &detail);
@@ -62,8 +62,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         result = mxCreateString(rm_fluidtwophase_version());
     } else if (strcmp(name, "functions") == 0 && nrhs == 1) {
         result = mxCreateCellMatrix((mwSize)entry_count + 2, 1);
-        for (mwIndex index = 0; index < entry_count; ++index) {
-            mxSetCell(result, index, mxCreateString(entries[index].name));
+        for (size_t index = 0; index < entry_count; ++index) {
+            mxSetCell(result, (mwIndex)index, mxCreateString(entries[index].name));
         }
         mxSetCell(result, (mwIndex)entry_count, mxCreateString("version"));
         mxSetCell(result, (mwIndex)entry_count + 1, mxCreateString("functions"));

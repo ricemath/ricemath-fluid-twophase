@@ -17,7 +17,7 @@ def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
     """Emit a typed element call and count the expanded phase arguments."""
     suffix, scalar = ("_f32", "float") if single else ("", "double")
     phase = "rm_fluidtwophase_phases" + suffix
-    lines = [f"static int32_t call_{name}{suffix}(mwIndex k, const mxArray **a,",
+    lines = [f"static int32_t call_{name}{suffix}(size_t k, const mxArray **a,",
              "    mxArray *out, rm_fluidtwophase_error_detail *detail) {"]
     expressions = []
     index = 0
@@ -106,7 +106,8 @@ def main() -> int:
             if expected != actual or path not in output:
                 failed = True
                 print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
-                      expected.splitlines(keepends=True), fromfile=str(path), tofile="generated")), end="")
+                      expected.splitlines(keepends=True), fromfile=str(path), tofile="generated")),
+                      end="")
                 print(f"generated mismatch: {path.relative_to(ROOT)}")
         elif path in output:
             path.parent.mkdir(parents=True, exist_ok=True)
