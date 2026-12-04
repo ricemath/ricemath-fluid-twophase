@@ -14,3 +14,5 @@ Package code and tests total fewer than 400 lines. Focused tests and lint are gr
 Cache-adjusted gate has passed the repeated Rust/C checks and is rebuilding Go analysis caches. All requested files are written and focused Octave tests remain green.
 Go staticcheck/golangci report zero issues; Go race tests and benchmark smoke checks pass. Full gate is running cross builds before the MATLAB and other binding stages.
 Go cross builds and WebAssembly replay pass (8406 rows); Python binding tests pass (121). Gate continues through Perl and MATLAB checks.
+Full MATLAB gate passes: documentation 2/2, package 2/2, existing tests, and 8406-row replay with zero differences; MATLAB build/tests took 23 seconds. Excel passes; final XLL checks are running.
+Final gate stopped in Wine because /run/user/1001/wine is read-only. Rerunning with a private writable XDG_RUNTIME_DIR as well as temporary caches; no source changes.
