@@ -271,4 +271,60 @@ if have octave && have mkoctfile; then
   RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 echo "MATLAB build/tests seconds: $((SECONDS - MATLAB_START))"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+EXCEL_START=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present; functions.json check"
+fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else
+    echo "SKIPPED: @types/node is not installed; Excel test types"
+  fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else
+    echo "SKIPPED: typescript-eslint is not installed"
+  fi
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+if ! awk '
+  /eslint-disable/ && $0 !~ /^[[:space:]]*\/\/ eslint-disable-next-line [@[:alnum:]_\/-]+(, [@[:alnum:]_\/-]+)* -- [^[:space:]].*$/ {
+    print FILENAME ":" FNR ": eslint-disable needs a named rule and a -- reason"; bad = 1
+  }
+  END { exit bad }
+' $(find excel -type f \( -name '*.ts' -o -name '*.mjs' \) | sort); then
+  exit 1
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else
+  echo "SKIPPED: excel/manifest.xml is not present; manifest check"
+fi
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then
+  : # have prints the reason.
+elif rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  RICEMATH_FLUID_TWOPHASE_WASM="$PWD/target/wasm/ricemath_fluid_twophase_wasm.wasm" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+else
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel custom functions"
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
+fi
+echo "Excel steps seconds: $((SECONDS - EXCEL_START))"
 printf '\nGATE GREEN\n'
