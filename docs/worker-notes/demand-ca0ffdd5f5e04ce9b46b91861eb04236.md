@@ -9,3 +9,5 @@ Added full API documentation, checked example output, and README bullet. Read in
 Focused documentation tests pass 2/2, package install/load test passes 1/1, and all new MATLAB lint checks pass. Added archive metadata, licences, INDEX, and checkout-write rejection coverage.
 Extended package tests pass 2/2, including metadata/licence/INDEX checks and refusal to create output inside checkout. Full gate has passed initial lint steps and is running Rust tests.
 README comparison confirms exactly one added MATLAB bullet. Rust default/no_std tests, doctests, documentation, C smoke, and early gate checks pass; waiting for language-binding checks.
+Full gate stopped at Go staticcheck because its default home cache is read-only. Rerunning the same gate with XDG_CACHE_HOME, GOCACHE, and GOLANGCI_LINT_CACHE under the writable temporary directory.
+Package code and tests total fewer than 400 lines. Focused tests and lint are green; cache-adjusted full gate is running. No protected source or fixture paths were edited.
