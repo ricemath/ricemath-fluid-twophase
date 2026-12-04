@@ -58,6 +58,7 @@ function failed = replay_group(columns, rows, call, parameters, precision)
         args = public_args(values, parameters);
         [result, err] = call(args{:});
         if isempty(err)
+            assert(numel(result), numel(success), 'One result is required per reference row');
             bits = cellstr(num2hex(double(result(:))));
             failed = success(~strcmp(bits, columns{6}(success)) | ...
                              ~strcmp(columns{8}(success), '-'));
@@ -119,8 +120,18 @@ function [bits, status, field] = outcome(result, err)
         status = err.status;
         assert(err.code, status);
         assert(err.set, 0);
-        assert(any(mod(status, 256) == [1, 2]), 'Fixture kind needs an error-form test');
+        kind = mod(status, 256);
+        assert(any(kind == [1, 2]), 'Fixture kind needs an error-form test');
+        names = {'invalid_input', 'no_value'};
+        assert(err.kind_name, names{kind});
+        assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
+                                          'code'; 'set'; 'field'; 'reason'}));
         assert(ischar(err.reason) && ~isempty(err.reason));
+        if kind == 1
+            assert(err.message, ['invalid input ', err.field, ': ', err.reason]);
+        else
+            assert(err.message, ['no value: ', err.reason]);
+        end
         if ~isempty(err.field)
             field = err.field;
         end

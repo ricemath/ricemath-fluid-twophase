@@ -80,8 +80,9 @@ end
 %!test
 %! % A failed array call returns no partial result and does not retain error state.
 %! for precision = {'double', 'single'}
-%!     [result, err] = ricemath.fluidtwophase.martinelli_parameter( ...
-%!         cast([1, 0], precision{1}), cast([1, 0], precision{1}));
+%!     phases = ricemath.fluidtwophase.phases_new( ...
+%!         cast(1000, precision{1}), 1, 0.001, 0.00001);
+%!     [result, err] = ricemath.fluidtwophase.lockhart_martinelli_xtt([0.5, 0], phases);
 %!     assert(isempty(result));
 %!     assert(err.kind_name, 'no_value');
 %!     assert(err.status, 2);
@@ -89,8 +90,7 @@ end
 %!     assert(err.field, '');
 %!     assert(err.message, ['no value: ', err.reason]);
 %!     try
-%!         result = ricemath.fluidtwophase.martinelli_parameter( ...
-%!             cast([1, 0], precision{1}), cast([1, 0], precision{1}));
+%!         result = ricemath.fluidtwophase.lockhart_martinelli_xtt([0.5, 0], phases);
 %!         error('Expected a C status exception');
 %!     catch caught
 %!         assert(caught.identifier, 'ricemath:fluidtwophase:no_value');
