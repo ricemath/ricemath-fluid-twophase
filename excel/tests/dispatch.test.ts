@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { FluidTwophaseError, load, STATUS } from "../../wasm/js/fluid-twophase.js";
 import type { Phases } from "../../wasm/js/fluid-twophase.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -89,7 +90,7 @@ await test("missing optional tools skip Excel steps without changing the package
   const before = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
-  const result = spawnSync(
+  const result: SpawnSyncReturns<string> = spawnSync(
     "bash",
     [
       "-c",
@@ -116,14 +117,14 @@ await test("lint exceptions require a named rule and a reason with file and line
   assert.ok(script, "gate contains the lint exception check");
   const directive = ["eslint", "disable"].join("-");
   for (const suffix of ["", "-next-line", "-next-line no-console", "-next-line no-console -- "]) {
-    const result = spawnSync("awk", [script, "-"], {
+    const result: SpawnSyncReturns<string> = spawnSync("awk", [script, "-"], {
       input: `// ${directive}${suffix}\n`,
       encoding: "utf8",
     });
     assert.equal(result.status, 1);
     assert.match(result.stdout, /-:1:.*named rule.*reason/);
   }
-  const result = spawnSync("awk", [script, "-"], {
+  const result: SpawnSyncReturns<string> = spawnSync("awk", [script, "-"], {
     input: `// ${directive}-next-line no-console -- Required output\n`,
     encoding: "utf8",
   });

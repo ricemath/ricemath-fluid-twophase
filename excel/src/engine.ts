@@ -28,10 +28,9 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof FluidTwophaseError)) throw error;
-    const code =
-      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
-        ? "#NUM!"
-        : "#VALUE!";
+    // The low byte is the kind; higher bytes identify the argument.
+    const kind = error.status & 255;
+    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.input || error.code}: ${error.reason}`);
   }
 }
