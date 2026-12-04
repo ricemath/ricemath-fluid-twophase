@@ -10,3 +10,4 @@ The failure was staticcheck writing to a read-only user cache. Rerunning the unc
 The retry uses a writable cache and includes all 49 prerequisite regressions; waiting for the full language-binding checks to finish.
 Go static analysis passed with 0 issues after moving the cache; the full gate is continuing with race and cross-build checks.
 Go race tests and benchmarks passed; the gate is cross-building the supported Go platforms before WebAssembly and other bindings.
+Go cross-builds, WebAssembly replay, and Python validation passed. The full gate has reached Perl and the remaining MATLAB, Excel, and XLL checks.
