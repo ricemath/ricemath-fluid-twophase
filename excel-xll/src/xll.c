@@ -32,7 +32,7 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
         coerced.val.array.columns > 0 && coerced.val.array.columns <= 4 &&
         coerced.val.array.rows * coerced.val.array.columns == 4) {
         valid = 1;
-        for (size_t i = 0; i < 4; ++i) {
+        for (unsigned i = 0; i < 4; ++i) {
             const XLOPER12 *cell = &coerced.val.array.lparray[i];
             if (cell->xltype != xltypeNum) { valid = 0; break; }
             values[i] = cell->val.num;
@@ -60,16 +60,17 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #undef DEFINE_BASIC
 #undef DEFINE_SLIP
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
-    size_t length = strlen(text);
+    unsigned length = 0;
+    while (length < 256 && text[length] != 0) { ++length; }
     if (length > 255) { return 0; }
-    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
+    for (unsigned i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
 static int register_udf(const XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
     const char *texts[] = {procedure, types, name, types[4] == '$' ? "x,phases,slip" : "x,phases", "", "ricemath fluidtwophase", "", "", help};
     XLOPER12 operands[10] = {0}; XCHAR strings[9][256] = {{0}}; XLOPER12 *args[10];
     operands[0] = *module; args[0] = &operands[0];
-    for (size_t i = 0; i < 9; ++i) {
+    for (unsigned i = 0; i < 9; ++i) {
         if (string_operand(&operands[i + 1], strings[i], texts[i]) == 0) { return 0; }
         args[i + 1] = &operands[i + 1];
     }
