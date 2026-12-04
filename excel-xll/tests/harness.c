@@ -30,24 +30,25 @@ static int text_equal(const XLOPER12 *value, const char *text) {
 #define TYPES(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types
 #define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) labels
 #include "udf_list.h"
-static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
-        check(count == 10);
-        if (count != 10) { return 1; }
-        check(text_equal(args[0], "test.xl"));
-        check(text_equal(args[6], "ricemath fluidtwophase"));
-        check(args[5]->xltype == xltypeInt && args[5]->val.w == 1);
-        unsigned matched = 0;
-#define UDF(name, id, shape, help) \
-        if (text_equal(args[1], "xll_" #name)) { \
-            static unsigned seen; check(seen++ == 0 || register_fail != 0); ++matched; \
-            check(text_equal(args[2], shape(TYPES, name))); \
-            check(text_equal(args[3], "FLUIDTWOPHASE." #id)); check(text_equal(args[9], help)); \
-            check(text_equal(args[4], shape(LABELS, name))); }
+static struct { const char *procedure; const char *types; const char *name; const char *labels; const char *help; unsigned seen; } registrations_expected[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape(TYPES, name), "FLUIDTWOPHASE." #id, shape(LABELS, name), help, 0},
 #include "udf_list.h"
 #undef UDF
-        check(matched == 1); ++registrations;
-        result->xltype = register_fail != 0 ? xltypeErr : xltypeNum;
-        result->val.num = (double)registrations; return xlretSuccess;
+};
+static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
+    check(count == 10); if (count != 10) { return 1; }
+    check(text_equal(args[0], "test.xl")); check(text_equal(args[6], "ricemath fluidtwophase"));
+    check(args[5]->xltype == xltypeInt && args[5]->val.w == 1);
+    unsigned matched = 0;
+    for (unsigned i = 0; i < sizeof registrations_expected / sizeof registrations_expected[0]; ++i) {
+        if (!text_equal(args[1], registrations_expected[i].procedure)) { continue; }
+        check(registrations_expected[i].seen++ == 0 || register_fail != 0); ++matched;
+        check(text_equal(args[2], registrations_expected[i].types)); check(text_equal(args[3], registrations_expected[i].name));
+        check(text_equal(args[4], registrations_expected[i].labels)); check(text_equal(args[9], registrations_expected[i].help));
+    }
+    check(matched == 1); ++registrations;
+    result->xltype = register_fail != 0 ? xltypeErr : xltypeNum;
+    result->val.num = (double)registrations; return xlretSuccess;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {

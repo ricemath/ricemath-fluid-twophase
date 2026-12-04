@@ -46,7 +46,7 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #define HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
     typedef int32_t (*core_##name)(UNPACK core_params, double *, rm_fluidtwophase_error_detail *); \
     static XLOPER12 *call_##name(core_##name core, UNPACK params) { \
-        prep double value = 0.0; int32_t status = core(UNPACK core_args, &value, NULL); return finish(status, value); }
+        UNPACK prep double value = 0.0; int32_t status = core(UNPACK core_args, &value, NULL); return finish(status, value); }
 #define SHAPE(shape) shape(HELPER, shape)
 #include "udf_list.h"
 #undef SHAPE
@@ -110,6 +110,12 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
     XLOPER12 registered = {0};
     return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
+static const struct { const char *procedure; const char *types; const char *labels; const char *name; const char *help; } udfs[] = {
+#define REGISTER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types, labels
+#define UDF(name, id, shape, help) {"xll_" #name, shape(REGISTER, name), "FLUIDTWOPHASE." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -119,10 +125,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int valid = 1;
-#define REGISTER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types, labels
-#define UDF(name, id, shape, help) if (!register_udf(&module, "xll_" #name, shape(REGISTER, name), "FLUIDTWOPHASE." #id, help)) { valid = 0; }
-#include "udf_list.h"
-#undef UDF
+    for (unsigned i = 0; i < sizeof udfs / sizeof udfs[0]; ++i) {
+        valid &= register_udf(&module, udfs[i].procedure, udfs[i].types, udfs[i].labels, udfs[i].name, udfs[i].help);
+    }
     XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args); return valid;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);

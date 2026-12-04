@@ -22,9 +22,9 @@ static unsigned replay_coverage(HMODULE library) {
     for (unsigned i = 0; i < sizeof replay_names / sizeof replay_names[0]; ++i) {
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", replay_names[i]);
         unsigned rows = 0;
-#define UDF(name, id, shape, help) if (strcmp(replay_names[i], #name) == 0) { ++rows; }
-#include "udf_list.h"
-#undef UDF
+        for (unsigned j = 0; j < sizeof registrations_expected / sizeof registrations_expected[0]; ++j) {
+            rows += (unsigned)(strcmp(symbol, registrations_expected[j].procedure) == 0);
+        }
         if (rows != 1 || GetProcAddress(library, symbol) == NULL) {
             fprintf(stderr, "Missing UDF for rm_fluidtwophase_%s\n", replay_names[i]); ++missing;
         }
@@ -49,13 +49,21 @@ static unsigned replay_coverage(HMODULE library) {
 #define SHAPE(shape) shape(REPLAY_HELPER, shape)
 #include "udf_list.h"
 #undef SHAPE
-static const XLOPER12 *replay_call(HMODULE library, const char *function, double *v, unsigned length,
-                                  int32_t status, uint64_t expected, unsigned *registered) {
 #define UDF(name, id, shape, help) \
-    if (strcmp(function, #name) == 0) { *registered = 1; \
+    static const XLOPER12 *replay_##name(HMODULE library, double *v, unsigned length, int32_t status, uint64_t expected) { \
         return invoke_##shape(GetProcAddress(library, "xll_" #name), v, length, rm_fluidtwophase_##name, status, expected); }
 #include "udf_list.h"
 #undef UDF
+static const struct { const char *name; const XLOPER12 *(*call)(HMODULE, double *, unsigned, int32_t, uint64_t); } replay_udfs[] = {
+#define UDF(name, id, shape, help) {#name, replay_##name},
+#include "udf_list.h"
+#undef UDF
+};
+static const XLOPER12 *replay_call(HMODULE library, const char *function, double *v, unsigned length,
+                                  int32_t status, uint64_t expected, unsigned *registered) {
+    for (unsigned i = 0; i < sizeof replay_udfs / sizeof replay_udfs[0]; ++i) {
+        if (strcmp(function, replay_udfs[i].name) == 0) { *registered = 1; return replay_udfs[i].call(library, v, length, status, expected); }
+    }
     return NULL;
 }
 static int parse_bits(const char *text, uint64_t *raw) {
@@ -100,21 +108,25 @@ static int replay_row(HMODULE library, char **fields, unsigned *skipped, unsigne
     return got->xltype == xltypeErr && got->val.err ==
         (kind == RM_FLUIDTWOPHASE_INVALID_INPUT || kind == RM_FLUIDTWOPHASE_NO_VALUE ? xlerrNum : xlerrValue);
 }
+static unsigned replay_line(HMODULE library, char *line, unsigned *replayed, unsigned *skipped, unsigned *successful, unsigned differences) {
+    char *fields[8];
+    if (!split_row(line, fields) || strcmp(fields[0], "R") != 0) { return 1; }
+    if (strcmp(fields[1], "f32") == 0) { return 0; }
+    ++*replayed;
+    if (strcmp(fields[1], "f64") == 0 && replay_row(library, fields, skipped, successful)) { return 0; }
+    if (differences < 10) { fprintf(stderr, "XLL replay difference %s function %s expected %s/%s\n", fields[3], fields[2], fields[6], fields[5]); }
+    return 1;
+}
 static unsigned replay_fixtures(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
     char line[2048]; unsigned total = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned differences = 0;
     unsigned successful[47] = {0}; unsigned long end = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        size_t length = strcspn(line, "\r\n");
+        if (length >= sizeof line - 1) { ++differences; break; } line[length] = '\0';
         if (ended != 0) { ++differences; break; }
         if (strncmp(line, "END ", 4) == 0) { ended = parse_unsigned(line + 4, &end); continue; }
-        char *fields[8]; ++total;
-        if (!split_row(line, fields) || strcmp(fields[0], "R") != 0) { ++differences; continue; }
-        if (strcmp(fields[1], "f32") == 0) { continue; }
-        ++replayed;
-        if (strcmp(fields[1], "f64") != 0 || !replay_row(library, fields, &skipped, successful)) {
-            if (differences++ < 10) { fprintf(stderr, "XLL replay difference %s function %s expected %s/%s\n", fields[3], fields[2], fields[6], fields[5]); }
-        }
+        ++total; differences += replay_line(library, line, &replayed, &skipped, successful, differences);
     }
     if (ferror(file) != 0 || ended == 0 || end != total || replayed == 0) { ++differences; }
     (void)fclose(file);
