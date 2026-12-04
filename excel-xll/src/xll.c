@@ -45,7 +45,7 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #define HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
     typedef int32_t (*core_##name)(core_params, double *, rm_fluidtwophase_error_detail *); \
     static XLOPER12 *call_##name(core_##name core, params) { \
-        { prep } double value = 0.0; int32_t status = core(core_args, &value, NULL); return finish(status, value); }
+        prep; double value = 0.0; int32_t status = core(core_args, &value, NULL); return finish(status, value); }
 #define SHAPE(shape) shape(HELPER, shape)
 #include "udf_list.h"
 #undef SHAPE
