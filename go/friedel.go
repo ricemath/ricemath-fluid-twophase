@@ -6,7 +6,7 @@ package fluidtwophase
 // Fr, We from the homogeneous density. Units: massFlux kg/(m^2 s), diameter m, sigma N/m, g m/s^2.
 // It returns InvalidInputError "x" (outside [0,1]), then "sigma", "mass_flux", "diameter",
 // "f_liquid_only", "f_gas_only", "g" (not above 0), and NoValueError for a nonfinite result.
-func FriedelMultiplier[T Float](x T, phases Phases[T], sigma T, massFlux T, diameter T, fLiquidOnly T, fGasOnly T, g T) (T, error) {
+func FriedelMultiplier[T Float](x T, phases Phases[T], sigma, massFlux, diameter, fLiquidOnly, fGasOnly, g T) (T, error) {
 	if err := checkFraction("x", x, false); err != nil {
 		return 0, err
 	}
@@ -38,7 +38,7 @@ func FriedelMultiplier[T Float](x T, phases Phases[T], sigma T, massFlux T, diam
 // massFlux in kg/(m^2 s), density in kg/m^3, diameter in m and g in m/s^2. It returns
 // InvalidInputError "mass_flux" (negative), then "density", "diameter", "g" (not above 0),
 // and NoValueError for a nonfinite result.
-func TwoPhaseFroudeNumber[T Float](massFlux T, density T, diameter T, g T) (T, error) {
+func TwoPhaseFroudeNumber[T Float](massFlux, density, diameter, g T) (T, error) {
 	if err := checkFlowInputs(massFlux, density, diameter); err != nil {
 		return 0, err
 	}
@@ -52,7 +52,7 @@ func TwoPhaseFroudeNumber[T Float](massFlux T, density T, diameter T, g T) (T, e
 // for massFlux in kg/(m^2 s), density in kg/m^3, diameter in m and sigma in N/m. It
 // returns InvalidInputError "mass_flux" (negative), then "density", "diameter", "sigma"
 // (not above 0), and NoValueError for a nonfinite result.
-func TwoPhaseWeberNumber[T Float](massFlux T, density T, diameter T, sigma T) (T, error) {
+func TwoPhaseWeberNumber[T Float](massFlux, density, diameter, sigma T) (T, error) {
 	if err := checkFlowInputs(massFlux, density, diameter); err != nil {
 		return 0, err
 	}
