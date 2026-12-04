@@ -140,10 +140,19 @@ func TestChisholmGasMultiplierEqualsScaledLiquidMultiplier(t *testing.T) {
 
 func TestLockhartMartinelliGradientEqualsEachPhaseMultiplier(t *testing.T) {
 	for _, p := range [][2]float64{{100, 400}, {1e-3, 1e4}, {5, 5}} {
-		m, _ := MartinelliParameter(p[0], p[1])
+		m, err := MartinelliParameter(p[0], p[1])
+		if err != nil {
+			t.Fatal(err)
+		}
 		g, e := LockhartMartinelliGradient(p[0], p[1], 20)
-		l, _ := ChisholmLiquidMultiplier(m, 20)
-		h, _ := ChisholmGasMultiplier(m, 20)
+		l, err := ChisholmLiquidMultiplier(m, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h, err := ChisholmGasMultiplier(m, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
 		checkTest(t, e == nil && closeValue(g, p[0]*l, 16) && closeValue(g, p[1]*h, 16), "%v: g=%g", p, g)
 	}
 }
