@@ -219,4 +219,8 @@ depend on cell formatting. The following block is checked against the exports.
 
 <!-- expected output of the XLL harness example -->
 ```text
+homogeneous_void_fraction: 0.99173553719
+zivi_void_fraction: 0.955062584889
+equilibrium_quality: 0.454545454545
+invalid x: #NUM!
 ```
