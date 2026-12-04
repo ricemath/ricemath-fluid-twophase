@@ -70,9 +70,9 @@ function functionsJson(check) {
   }
   const actual = read("generated/functions.json").split("\n");
   const lines = expected.split("\n");
-  const index = lines.findIndex((line, i) => line !== actual[i]);
-  if (index < 0 && lines.length === actual.length) return;
-  const line = index < 0 ? lines.length : index;
+  let line = lines.findIndex((text, i) => text !== actual[i]);
+  if (line < 0 && lines.length === actual.length) return;
+  if (line < 0) line = lines.length;
   const prefix = lines.slice(0, line + 1).join("\n");
   const id = [...prefix.matchAll(/"id": "([^"]+)"/g)].at(-1)?.[1] ?? "metadata";
   throw new Error(`${id}: functions.json differs at line ${line + 1}`);
