@@ -7,6 +7,14 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
+await test("Given the assigned API, When exports load, Then all 22 functions exist", (): void => {
+  const required = `lockhart_martinelli_xtt martinelli_parameter chisholm_liquid_multiplier chisholm_gas_multiplier
+    lockhart_martinelli_gradient chisholm_b_coefficient chisholm_b_multiplier chisholm_b_gradient
+    drift_flux_quality total_superficial_velocity superficial_gas_velocity superficial_liquid_velocity equilibrium_quality slip_quality slip_ratio
+    friedel_multiplier two_phase_froude_number two_phase_weber_number friction_gradient muller_steinhagen_heck_gradient gronnerud_multiplier gronnerud_gradient`.split(/\s+/);
+  for (const name of required) assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
+});
+
 await test("Given native results, When Excel functions replay fixtures, Then bits and errors match", async (t): Promise<void> => {
   const rows = await results();
   const source = await fixtures();
@@ -14,11 +22,6 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
   assert.ok(path, "RICEMATH_FLUID_TWOPHASE_WASM must name the wasm module");
   const loaded = await load(await readFile(path));
   setEngine(loaded);
-  const required = `lockhart_martinelli_xtt martinelli_parameter chisholm_liquid_multiplier chisholm_gas_multiplier
-    lockhart_martinelli_gradient chisholm_b_coefficient chisholm_b_multiplier chisholm_b_gradient
-    drift_flux_quality total_superficial_velocity superficial_gas_velocity superficial_liquid_velocity equilibrium_quality slip_quality slip_ratio
-    friedel_multiplier two_phase_froude_number two_phase_weber_number friction_gradient muller_steinhagen_heck_gradient gronnerud_multiplier gronnerud_gradient`.split(/\s+/);
-  for (const name of required) assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
   let replayed = 0;
   const unbound = new Map<string, number>();
   const seen = new Set<string>();
