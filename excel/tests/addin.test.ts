@@ -32,48 +32,30 @@ function replace(root: string, file: string, before: string, after: string): voi
   fs.writeFileSync(path, text.replace(before, after));
 }
 await test("Given invalid inputs, When checked, Then diagnostics identify the error", (): void => {
-  for (const [file, before, after, command, error] of [
+  for (const [before, after, command, error] of [
+    ["@param x Gas", "@param x Changed", "functions-json --check", /SLIP_VOID_FRACTION.*line \d+/],
     [
-      "src/functions.ts",
-      "@param x Gas mass fraction",
-      "@param x Changed fraction",
-      "functions-json --check",
-      /SLIP_VOID_FRACTION.*line \d+/,
-    ],
-    [
-      "src/functions.ts",
       "Return the gas void fraction from quality and slip ratio.",
       "",
       "functions-json",
       /SLIP_VOID_FRACTION/,
     ],
-    [
-      "src/functions.ts",
-      "@param slip Gas",
-      "@param slip\n * @invalid Gas",
-      "functions-json",
-      /SLIP_VOID_FRACTION/,
-    ],
-    [
-      "manifest.xml",
-      'DefaultValue="FLUIDTWOPHASE"',
-      'DefaultValue="WRONG"',
-      "check-manifest",
-      /manifest/,
-    ],
-    [
-      "manifest.xml",
-      "excel/src/functions.html",
-      "excel/src/missing.html",
-      "check-manifest",
-      /manifest/,
-    ],
-    ["manifest.xml", "</OfficeApp>", "</Broken>", "check-manifest", /manifest/],
-    ["manifest.xml", "0.1.0.0", "0.2.0.0", "check-manifest", /manifest/],
+    ["@param slip Gas", "@param slip\n * @invalid Gas", "functions-json", /SLIP_VOID_FRACTION/],
+    ['DefaultValue="FLUIDTWOPHASE"', 'DefaultValue="WRONG"', "check-manifest", /manifest/],
+    ["excel/src/functions.html", "excel/src/missing.html", "check-manifest", /manifest/],
+    ["</OfficeApp>", "</Broken>", "check-manifest", /manifest/],
+    ["</OfficeApp>", "</OfficeApp><", "check-manifest", /manifest/],
+    ["0.1.0.0", "0.2.0.0", "check-manifest", /manifest/],
+    ["excel/src/functions.html", "excel/src/missing.html", "build unused", /manifest/],
   ] as const) {
     assert.match(
       isolated((root): void => {
-        replace(root, file, before, after);
+        replace(
+          root,
+          command.startsWith("functions-json") ? "src/functions.ts" : "manifest.xml",
+          before,
+          after,
+        );
       }, command),
       error,
     );
