@@ -24,8 +24,8 @@ function metadata() {
       requireValue(description, `${id}: missing description`);
       const params = [...doc.matchAll(/@param\s+(\w+)([^@]*)/g)];
       const parameters = match[3]
-        .split(",")
-        .map((part) => part.trim())
+        .trim()
+        .split(/\s*,\s*/)
         .filter(Boolean)
         .map((part) => {
           const [name, type] = part.split(":").map((text) => text.trim());
@@ -62,8 +62,7 @@ function metadata() {
   return { functions };
 }
 function functionsJson(check) {
-  const data = metadata();
-  const expected = JSON.stringify(data, null, 2) + "\n";
+  const expected = JSON.stringify(metadata(), null, 2) + "\n";
   if (!check) {
     fs.mkdirSync(join(excel, "generated"), { recursive: true });
     fs.writeFileSync(join(excel, "generated/functions.json"), expected);
@@ -83,7 +82,9 @@ function xml(text) {
   const stack = [],
     nodes = [];
   let roots = 0;
-  for (const token of text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
+  requireValue(tokens.join("") === text, "manifest: incomplete XML");
+  for (const token of tokens) {
     if (token.startsWith("<!--") || token.startsWith("<?xml ")) continue;
     if (!token.startsWith("<")) {
       requireValue(stack.length || !token.trim(), "manifest: text outside root");
