@@ -125,7 +125,7 @@ function [bits, status, field] = outcome(result, err)
         names = {'invalid_input', 'no_value'};
         assert(err.kind_name, names{kind});
         assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
-                                          'code'; 'set'; 'field'; 'reason'}));
+                                            'code'; 'set'; 'field'; 'reason'}));
         assert(ischar(err.reason) && ~isempty(err.reason));
         if kind == 1
             assert(err.message, ['invalid input ', err.field, ': ', err.reason]);
