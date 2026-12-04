@@ -5,7 +5,7 @@ function result = chisholm_b_multiplier(varargin)
 % Input dp_liquid_only: real broadcastable array; Pa/m.
 % Input dp_gas_only: real broadcastable array; Pa/m.
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
-% Output: numeric array, or struct retaining C field names; input shape retained.
+% Output: numeric array or C-field struct; input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

@@ -13,7 +13,7 @@ UNITS = {"mass_flux": "kg/(m^2 s)", "diameter": "m", "sigma": "N/m", "g": "m/s^2
          "density": "kg/m^3", "drift_velocity": "m/s", "enthalpy": "J/kg"}
 
 
-def adapter(name: str, args: list[str], single: bool) -> tuple[str, int]:
+def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
     """Emit a typed element call and count the expanded phase arguments."""
     suffix, scalar = ("_f32", "float") if single else ("", "double")
     phase = "rm_fluidtwophase_phases" + suffix
@@ -37,7 +37,7 @@ def adapter(name: str, args: list[str], single: bool) -> tuple[str, int]:
     lines.append(f"    const int32_t status = rm_fluidtwophase_{name}{suffix}({call});")
     lines.append("    if (status == 0) {")
     for number, field in enumerate(FIELDS if name == "phases_new" else ("",)):
-        output = f'mxGetFieldByNumber(out, 0, {number})' if field else "out"
+        output = f"mxGetFieldByNumber(out, 0, {number})" if field else "out"
         value = f"result.{field}" if field else "result"
         lines.append(f"        (({scalar} *)mxGetData({output}))[k] = {value};")
     return "\n".join([*lines, "    }", "    return status;", "}"]), index
@@ -55,7 +55,7 @@ def wrapper(name: str, args: list[str]) -> str:
         elif arg.startswith(("rho_", "mu_", "dp_", "h_")):
             unit = {"rho": "kg/m^3", "mu": "Pa s", "dp": "Pa/m", "h": "J/kg"}[arg.split("_")[0]]
         help_lines.append(f"% Input {arg}: real broadcastable array; {unit}.")
-    help_lines += ["% Output: numeric array, or struct retaining C field names; input shape retained.",
+    help_lines += ["% Output: numeric array or C-field struct; input shape retained.",
                    "% Any single input selects f32 and single output; otherwise f64.",
                    "% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.",
                    COPYRIGHT.rstrip(),
@@ -75,7 +75,7 @@ def generated() -> dict[Path, str]:
             continue
         args = signature.split(", ")[:-1]
         for single in (False, True):
-            code, count = adapter(name, args, single)
+            code, count = adapter(name, args, single=single)
             table.append(code)
         entries.append(f'    {{"{name}", {count}, {int(name == "phases_new")}, '
                        f"call_{name}, call_{name}_f32}}")
@@ -105,8 +105,8 @@ def main() -> int:
         if options.check:
             if expected != actual or path not in output:
                 failed = True
-                print("".join(difflib.unified_diff(actual.splitlines(True),
-                      expected.splitlines(True), fromfile=str(path), tofile="generated")), end="")
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                      expected.splitlines(keepends=True), fromfile=str(path), tofile="generated")), end="")
                 print(f"generated mismatch: {path.relative_to(ROOT)}")
         elif path in output:
             path.parent.mkdir(parents=True, exist_ok=True)

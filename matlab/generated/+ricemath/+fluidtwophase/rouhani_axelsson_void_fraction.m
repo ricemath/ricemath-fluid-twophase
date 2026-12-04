@@ -6,7 +6,7 @@ function result = rouhani_axelsson_void_fraction(varargin)
 % Input sigma: real broadcastable array; N/m.
 % Input mass_flux: real broadcastable array; kg/(m^2 s).
 % Input g: real broadcastable array; m/s^2.
-% Output: numeric array, or struct retaining C field names; input shape retained.
+% Output: numeric array or C-field struct; input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

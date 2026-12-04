@@ -5,7 +5,7 @@ function result = two_phase_froude_number(varargin)
 % Input density: real broadcastable array; kg/m^3.
 % Input diameter: real broadcastable array; m.
 % Input g: real broadcastable array; m/s^2.
-% Output: numeric array, or struct retaining C field names; input shape retained.
+% Output: numeric array or C-field struct; input shape retained.
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice

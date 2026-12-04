@@ -1,6 +1,7 @@
 /* One MEX boundary over the checked C library. */
 #include <mex.h>
 #include <string.h>
+#include <stdio.h>
 #include "ricemath_fluidtwophase.h"
 typedef int32_t (*Element)(mwIndex, const mxArray **, mxArray *, rm_fluidtwophase_error_detail *);
 typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; } Entry;

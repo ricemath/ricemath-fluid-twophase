@@ -18,7 +18,8 @@ function result = ricemath_fluidtwophase_call(name, varargin)
     for index = 1:numel(args)
         value = args{index};
         if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
-            error('ricemath:fluidtwophase:invalid_input', 'Inputs must be full real floating arrays');
+            error('ricemath:fluidtwophase:invalid_input', ...
+                  'Inputs must be full real floating arrays');
         end
         if isa(value, 'single')
             precision = 'single';
