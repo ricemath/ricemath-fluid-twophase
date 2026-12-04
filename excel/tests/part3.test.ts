@@ -6,7 +6,6 @@ import type { Phases } from "../../wasm/js/fluid-twophase.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
-
 type Binding = (...args: (number | Phases)[]) => number;
 const names =
   `void_weighted_density momentum_density acceleration_pressure_change homogeneous_acceleration_pressure_change
@@ -14,16 +13,13 @@ const names =
   gregory_scott_void_fraction nicklin_wilkes_davidson_void_fraction dix_void_fraction rouhani_axelsson_2_void_fraction
   zivi_void_fraction chisholm_void_fraction smith_void_fraction armand_void_fraction lockhart_martinelli_void_fraction
   fauske_void_fraction huq_loth_void_fraction baroczy_void_fraction`.split(/\s+/);
-
 await test("Given the part 3 API, When exports load, Then all 21 functions exist", (): void => {
   for (const name of names) assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
 });
-
 const path = process.env.RICEMATH_FLUID_TWOPHASE_WASM;
 assert.ok(path, "RICEMATH_FLUID_TWOPHASE_WASM must name the wasm module");
 const loaded = await load(await readFile(path));
 setEngine(loaded);
-
 function inputs(name: string, x: number, phases: Phases): (number | Phases)[] {
   const specific: Record<string, (number | Phases)[]> = {
     momentum_density: [x, 0.6, phases],
@@ -40,7 +36,6 @@ function inputs(name: string, x: number, phases: Phases): (number | Phases)[] {
   };
   return specific[name] ?? [x, phases];
 }
-
 for (const name of names) {
   await test(`Given two valid inputs, When ${name} runs, Then wrapper bits match`, (): void => {
     assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
@@ -59,7 +54,6 @@ for (const name of names) {
     }
   });
 }
-
 await test("Given invalid inputs in each module, When called, Then Excel reports #NUM! and the field", (): void => {
   for (const name of ["momentum_density", "drift_flux_void_fraction", "zivi_void_fraction"]) {
     assert.ok(Object.hasOwn(functions, name), `missing ${name}`);
