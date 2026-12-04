@@ -7,3 +7,4 @@ Added documentation and isolated package tests before implementation; initial sh
 Both new tests fail on missing task implementation. Added package staging, metadata, and example; fixing cleanup isolation before install tests.
 Added full API documentation, checked example output, and README bullet. Read installed Octave package manual; focused tests now exercise temporary installation.
 Focused documentation tests pass 2/2, package install/load test passes 1/1, and all new MATLAB lint checks pass. Added archive metadata, licences, INDEX, and checkout-write rejection coverage.
+Extended package tests pass 2/2, including metadata/licence/INDEX checks and refusal to create output inside checkout. Full gate has passed initial lint steps and is running Rust tests.
