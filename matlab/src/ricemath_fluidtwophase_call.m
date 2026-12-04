@@ -1,0 +1,32 @@
+function result = ricemath_fluidtwophase_call(name, varargin)
+    % RICEMATH_FLUIDTWOPHASE_CALL Expand phases and broadcast real numeric arrays.
+    % Copyright (c) 2026 Kevin J. Rice
+    args = {};
+    fields = {'rho_liquid', 'rho_gas', 'mu_liquid', 'mu_gas'};
+    for index = 1:numel(varargin)
+        value = varargin{index};
+        if isstruct(value) && isscalar(value) && all(isfield(value, fields))
+            for field = 1:numel(fields)
+                args{end + 1} = value.(fields{field});
+            end
+        else
+            args{end + 1} = value;
+        end
+    end
+    shape = 0;
+    precision = 'double';
+    for index = 1:numel(args)
+        value = args{index};
+        if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
+            error('ricemath:fluidtwophase:invalid_input', 'Inputs must be full real floating arrays');
+        end
+        if isa(value, 'single')
+            precision = 'single';
+        end
+        shape = bsxfun(@plus, shape, zeros(size(value)));
+    end
+    for index = 1:numel(args)
+        args{index} = cast(bsxfun(@plus, args{index}, shape), precision);
+    end
+    result = ricemath_fluidtwophase_mex(name, args{:});
+end

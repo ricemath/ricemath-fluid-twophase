@@ -1,0 +1,14 @@
+function result = dix_void_fraction(varargin)
+% DIX_VOID_FRACTION Call the C library.
+% Usage: result = ricemath.fluidtwophase.dix_void_fraction(x, phases, sigma, mass_flux, g)
+% Input x: real broadcastable array; unitless.
+% Input phases: real broadcastable array; struct: rho_liquid/rho_gas kg/m^3, mu_liquid/mu_gas Pa s.
+% Input sigma: real broadcastable array; N/m.
+% Input mass_flux: real broadcastable array; kg/(m^2 s).
+% Input g: real broadcastable array; m/s^2.
+% Output: numeric array, or struct retaining C field names; input shape retained.
+% Any single input selects f32 and single output; otherwise f64.
+% Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
+% Copyright (c) 2026 Kevin J. Rice
+result = ricemath_fluidtwophase_call('dix_void_fraction', varargin{:});
+end
