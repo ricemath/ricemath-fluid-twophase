@@ -108,7 +108,7 @@ func (s *replayState) monotonic(table *fixture.Table, row []string, at string, y
 }
 
 // collectReplay lets guard tests inspect rejected outputs before reporting.
-func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error)) (replayReport, []string) {
+func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error)) (report replayReport, failures []string) {
 	t.Helper()
 	file := "values.tsv"
 	if is32[T]() {

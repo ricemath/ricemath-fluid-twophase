@@ -77,7 +77,7 @@ func TestFrictionGradientGasVelocityLiquidVelocityHydrostaticGradientReplay(t *t
 }
 
 func TestGasVelocityHydrostaticGradientDensityProperties(t *testing.T) {
-	p, _ := NewPhases(1260.0, 20.2, 2.4e-4, 1.1e-5)
+	p := basicPhases[float64](t, 1260.0, 20.2, 2.4e-4, 1.1e-5)
 	for _, x := range []float64{0.01, 0.3, 0.8} {
 		alpha, e1 := HomogeneousVoidFraction(x, p)
 		rho, e2 := HomogeneousDensity(x, p)
