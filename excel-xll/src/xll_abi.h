@@ -5,8 +5,7 @@
  * The 4-byte type follows at 24; alignment to 8 rounds the total to 32. */
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 typedef uint16_t XCHAR;
