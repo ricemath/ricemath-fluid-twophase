@@ -9,7 +9,7 @@ var noDriftQuality = &NoValueError{Reason: "no quality gives this drift-flux voi
 // alpha is a fraction in [0,1], massFlux in kg/(m^2 s), driftVelocity in m/s, c0 at least 1.
 // It returns InvalidInputError "alpha", "mass_flux", "c0", "drift_velocity" (first in
 // this order), and NoValueError when the denominator is not above 0 or x is not in [0,1].
-func DriftFluxQuality[T Float](alpha T, phases Phases[T], massFlux T, c0 T, driftVelocity T) (T, error) {
+func DriftFluxQuality[T Float](alpha T, phases Phases[T], massFlux, c0, driftVelocity T) (T, error) {
 	if err := firstErr(checkFraction("alpha", alpha, false), checkPositive("mass_flux", massFlux),
 		checkBetween("c0", c0, 1.0, math.MaxFloat64), checkNonNegative("drift_velocity", driftVelocity)); err != nil {
 		return 0, err
@@ -78,7 +78,7 @@ func SuperficialLiquidVelocity[T Float](x T, phases Phases[T], massFlux T) (T, e
 // enthalpies in one unit (J/kg). It is not clamped. It returns InvalidInputError
 // "enthalpy", "h_liquid", "h_gas" when not finite, then "h_gas" when hGas <= hLiquid,
 // and NoValueError for a nonfinite result.
-func EquilibriumQuality[T Float](enthalpy T, hLiquid T, hGas T) (T, error) {
+func EquilibriumQuality[T Float](enthalpy, hLiquid, hGas T) (T, error) {
 	for _, in := range []struct {
 		name string
 		v    T
@@ -107,7 +107,7 @@ func SlipQuality[T Float](alpha T, phases Phases[T], slip T) (T, error) {
 // SlipRatio returns (x*(1-alpha))/((1-x)*alpha)*(rhoLiquid/rhoGas), dimensionless.
 // x and alpha must lie strictly between 0 and 1. It returns InvalidInputError "x",
 // then "alpha", and NoValueError for a nonfinite result.
-func SlipRatio[T Float](x T, alpha T, phases Phases[T]) (T, error) {
+func SlipRatio[T Float](x, alpha T, phases Phases[T]) (T, error) {
 	if err := firstErr(checkFraction("x", x, true), checkFraction("alpha", alpha, true)); err != nil {
 		return 0, err
 	}
