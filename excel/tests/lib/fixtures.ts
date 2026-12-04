@@ -3,10 +3,12 @@ import { readFile } from "node:fs/promises";
 
 const view = new DataView(new ArrayBuffer(8));
 export function numbers(field: string): number[] {
-  return field === "-" ? [] : field.split(" ").map((hex): number => {
-    view.setBigUint64(0, BigInt(`0x${hex}`));
-    return view.getFloat64(0);
-  });
+  return field === "-"
+    ? []
+    : field.split(" ").map((hex): number => {
+        view.setBigUint64(0, BigInt(`0x${hex}`));
+        return view.getFloat64(0);
+      });
 }
 export function bits(value: number): bigint {
   view.setFloat64(0, value);
@@ -14,12 +16,21 @@ export function bits(value: number): bigint {
 }
 export async function fixtures(): Promise<Map<string, string[]>> {
   const rows = new Map<string, string[]>();
-  for (const base of ["fixtures/values", "data/acceleration", "data/chisholm_b", "data/drift_2", "data/flow_2", "data/gronnerud", "data/void_slip_2"]) {
+  for (const base of [
+    "fixtures/values",
+    "data/acceleration",
+    "data/chisholm_b",
+    "data/drift_2",
+    "data/flow_2",
+    "data/gronnerud",
+    "data/void_slip_2",
+  ]) {
     for (const suffix of ["", "_f32"]) {
       const file = `${base}${suffix}.tsv`;
       const text = await readFile(new URL(`../../../tests/${file}`, import.meta.url), "utf8");
       text.split(/\r?\n/).forEach((line, index): void => {
-        if (line && !line.startsWith("#") && !line.startsWith("function\t")) rows.set(`${file}:${String(index + 1)}`, line.split("\t"));
+        if (line && !line.startsWith("#") && !line.startsWith("function\t"))
+          rows.set(`${file}:${String(index + 1)}`, line.split("\t"));
       });
     }
   }
