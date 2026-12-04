@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_fluidtwophase.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 
 typedef int (WINAPI *callback_fn)(int, int, XLOPER12 **, XLOPER12 *);
@@ -56,28 +59,28 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #undef DEFINE_BASIC
 #undef DEFINE_SLIP
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
-    size_t length = 0;
-    while (length < 255 && text[length] != '\0') { buffer[length + 1] = (unsigned char)text[length]; ++length; }
-    if (text[length] != '\0') { return 0; }
+    size_t length = strlen(text);
+    if (length > 255) { return 0; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
-static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    const char *texts[] = {procedure, types, name, types[4] == '$' ? "x,phases,slip" : "x,phases", "", "ricemath fluidtwophase", "", "", "", help};
-    XLOPER12 operands[11] = {0}; XCHAR strings[10][256] = {{0}}; XLOPER12 *args[11];
+static int register_udf(const XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
+    const char *texts[] = {procedure, types, name, types[4] == '$' ? "x,phases,slip" : "x,phases", "", "ricemath fluidtwophase", "", "", help};
+    XLOPER12 operands[10] = {0}; XCHAR strings[9][256] = {{0}}; XLOPER12 *args[10];
     operands[0] = *module; args[0] = &operands[0];
-    for (size_t i = 0; i < 10; ++i) {
+    for (size_t i = 0; i < 9; ++i) {
         if (string_operand(&operands[i + 1], strings[i], texts[i]) == 0) { return 0; }
         args[i + 1] = &operands[i + 1];
     }
-    operands[5].xltype = xltypeInt; operands[5].val.w = 1;
+    *args[5] = (XLOPER12){.val.w = 1, .xltype = xltypeInt};
     XLOPER12 registered = {0};
-    return excel12v(xlfRegister, &registered, 11, args) == xlretSuccess && registered.xltype == xltypeNum;
+    return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof callback == sizeof address, "Windows function pointer size");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
@@ -89,8 +92,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR text[256];
     if (action == NULL || !((action->xltype == xltypeNum && action->val.num == 1.0) ||
                            (action->xltype == xltypeInt && action->val.w == 1))) { return error_result(xlerrValue); }
