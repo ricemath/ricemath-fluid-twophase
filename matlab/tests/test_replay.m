@@ -15,7 +15,7 @@ function test_replay()
     for index = 1:numel(names)
         calls{index} = str2func(['ricemath.fluidtwophase.', names{index}]);
         wrapper = fileread(fullfile(root, 'matlab', 'generated', '+ricemath', ...
-                                   '+fluidtwophase', [names{index}, '.m']));
+                                    '+fluidtwophase', [names{index}, '.m']));
         signature = regexp(wrapper, '\(([^)]*)\)', 'tokens', 'once');
         parameters{index} = strsplit(signature{1}, ', ');
     end
