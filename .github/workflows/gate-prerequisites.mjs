@@ -9,16 +9,20 @@ const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8
 const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function runGate({ missingTool, missingTarget, rustupFails = false, module, component } = {}) {
+function runGate({ missingTool, missingTarget, rustupFails = false, module, component, missingPackage } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
+    for (const packageName of ['@types/node', 'typescript-eslint']) {
+      if (packageName !== missingPackage) mkdirSync(join(root, 'js-tools/node_modules', packageName), { recursive: true });
+    }
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
-    for (const tool of tools) {
+    for (const tool of [...tools, 'eslint', 'prettier']) {
       if (tool === missingTool) continue;
       let body = 'exit 0';
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && (missingPackage || ['eslint', 'prettier'].includes(missingTool))) body = 'case "$1 $2" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
       if (tool === 'cargo' && component) body = `if [ "$1" = "${component}" ]; then exit 9; fi; exit 0`;
       if (tool === 'perl' && module) body = `case "$1" in -M${module}) exit 9;; esac; exit 0`;
       if (tool === 'python3' && module === 'pytest') body = 'exit 9';
@@ -67,6 +71,17 @@ for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   });
 }
 
+for (const tool of ['eslint', 'prettier']) {
+  test(`Given missing ${tool}, when the gate runs, then it reports the required tool`, () => {
+    failsBeforeBuild(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const missingPackage of ['@types/node', 'typescript-eslint']) {
+  test(`Given missing ${missingPackage}, when the gate runs, then it reports the package`, () => {
+    failsBeforeBuild(runGate({ missingPackage }), `required JavaScript package ${missingPackage} is not installed`);
+  });
+}
+
 function checkWorkflow(contents) {
   const root = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
   try {
@@ -91,11 +106,13 @@ for (const contents of [null, `steps:\n  - uses: actions/checkout@${'a'.repeat(4
     assert.equal(result.status, 0, result.stderr);
   });
 }
-test('Given an unpinned action, when checked, then it fails', () => {
-  const result = checkWorkflow('steps:\n  - uses: actions/checkout@v4\n');
+for (const action of ['actions/checkout@v4', `actions/checkout@${'a'.repeat(39)} # v4`, `actions/checkout@${'g'.repeat(40)} # v4`, `actions/checkout@${'a'.repeat(40)}`]) {
+test(`Given invalid action ${action}, when checked, then it fails`, () => {
+  const result = checkWorkflow(`steps:\n  - uses: ${action}\n`);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /gate: ERROR:/);
 });
+}
 test('Given the gate source, when inspected, then only repository-file skips remain', () => {
   assert.doesNotMatch(gate, /(?:if|elif) (?:! )?have(?:_go|_xll)?\b|have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
