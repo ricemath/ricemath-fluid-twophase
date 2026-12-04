@@ -1,4 +1,4 @@
-function result = gronnerud_gradient(varargin)
+function result = gronnerud_gradient(x, phases, dp_liquid_only, mass_flux, diameter, g)
 % GRONNERUD_GRADIENT Call the C library.
 % Usage: result = ricemath.fluidtwophase.gronnerud_gradient(x, phases, dp_liquid_only, mass_flux, diameter, g)
 % Input x: real broadcastable array; unitless.
@@ -11,5 +11,5 @@ function result = gronnerud_gradient(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('gronnerud_gradient', varargin{:});
+result = ricemath_fluidtwophase_call('gronnerud_gradient', x, phases, dp_liquid_only, mass_flux, diameter, g);
 end

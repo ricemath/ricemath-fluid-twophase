@@ -1,4 +1,4 @@
-function result = superficial_gas_velocity(varargin)
+function result = superficial_gas_velocity(x, phases, mass_flux)
 % SUPERFICIAL_GAS_VELOCITY Call the C library.
 % Usage: result = ricemath.fluidtwophase.superficial_gas_velocity(x, phases, mass_flux)
 % Input x: real broadcastable array; unitless.
@@ -8,5 +8,5 @@ function result = superficial_gas_velocity(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('superficial_gas_velocity', varargin{:});
+result = ricemath_fluidtwophase_call('superficial_gas_velocity', x, phases, mass_flux);
 end

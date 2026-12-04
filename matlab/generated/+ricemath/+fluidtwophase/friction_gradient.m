@@ -1,4 +1,4 @@
-function result = friction_gradient(varargin)
+function result = friction_gradient(darcy_f, mass_flux, diameter, density)
 % FRICTION_GRADIENT Call the C library.
 % Usage: result = ricemath.fluidtwophase.friction_gradient(darcy_f, mass_flux, diameter, density)
 % Input darcy_f: real broadcastable array; unitless.
@@ -9,5 +9,5 @@ function result = friction_gradient(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('friction_gradient', varargin{:});
+result = ricemath_fluidtwophase_call('friction_gradient', darcy_f, mass_flux, diameter, density);
 end

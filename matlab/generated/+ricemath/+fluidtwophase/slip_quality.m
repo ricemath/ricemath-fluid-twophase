@@ -1,4 +1,4 @@
-function result = slip_quality(varargin)
+function result = slip_quality(alpha, phases, slip)
 % SLIP_QUALITY Call the C library.
 % Usage: result = ricemath.fluidtwophase.slip_quality(alpha, phases, slip)
 % Input alpha: real broadcastable array; unitless.
@@ -8,5 +8,5 @@ function result = slip_quality(varargin)
 % Any single input selects f32 and single output; otherwise f64.
 % Errors: ricemath:fluidtwophase:<kind>; message gives C detail field/reason.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_fluidtwophase_call('slip_quality', varargin{:});
+result = ricemath_fluidtwophase_call('slip_quality', alpha, phases, slip);
 end
