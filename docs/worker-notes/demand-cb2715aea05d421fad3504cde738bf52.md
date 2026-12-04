@@ -5,3 +5,4 @@ The retained lint-baseline fix is already present and the lint self-test passes;
 Installing the Windows target into the shared toolchain failed because it is read-only. I will use a workspace-local toolchain for the test dependency and reproduce the loader failure without changing the gate.
 The workspace-local Windows target is installed. The harness now normalizes directory separators before LoadLibraryW; next I will compare the original and corrected harness against the same XLL.
 Both harness variants and the XLL cross-compile with warnings as errors. Full gate has passed fixture/spec checks, clippy and the lint baseline; focused Wine comparison is running.
+The first manual link used an incomplete fallback library list and failed; I corrected the focused build to extract Rust native-static-libs exactly as the gate does. The full gate continues through the Rust tests.
