@@ -34,22 +34,22 @@ static unsigned replay_coverage(HMODULE library) {
     return missing;
 }
 /* Given an R row, calling its registered UDF preserves native bits or mapped errors. */
-#define UNPACK_INNER(...) __VA_ARGS__
-#define UNPACK(tuple) UNPACK_INNER tuple
+#define UNPACK(...) __VA_ARGS__
+#define EXPAND(...) __VA_ARGS__
 #define REPLAY_HELPER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
-    typedef XLOPER12 *(*replay_##name)(UNPACK(params)); \
+    typedef XLOPER12 *(*replay_##name)(UNPACK params); \
     static const XLOPER12 *invoke_##name(FARPROC symbol, double *v, unsigned length, \
-            int32_t (*core)(UNPACK(core_params), double *, rm_fluidtwophase_error_detail *), int32_t status, uint64_t expected) { \
+            int32_t (*core)(UNPACK core_params, double *, rm_fluidtwophase_error_detail *), int32_t status, uint64_t expected) { \
         if (length != (count) || symbol == NULL) { return NULL; } \
         static _Thread_local XLOPER12 cells[13][4]; static _Thread_local XLOPER12 ranges[13]; rm_fluidtwophase_phases phases[13]; \
         for (unsigned i = 0; i < 13; ++i) { \
             for (unsigned j = 0; j < 4; ++j) { cells[i][j] = (XLOPER12){.val.num = v[i+j], .xltype = xltypeNum}; } \
             ranges[i] = (XLOPER12){.val.array = {cells[i], 1, 4}, .xltype = xltypeMulti}; \
             phases[i] = (rm_fluidtwophase_phases){v[i], v[i+1], v[i+2], v[i+3]}; } \
-        (void)ranges; (void)phases; double value = 0.0; int32_t native_status = core(UNPACK(native_args), &value, NULL); \
+        (void)ranges; (void)phases; double value = 0.0; int32_t native_status = core(UNPACK native_args, &value, NULL); \
         if (native_status != status || (status == 0 && bits(value) != expected)) { return NULL; } \
         replay_##name call; memcpy((void *)&call, (const void *)&symbol, sizeof call); return call replay_args; }
-#define SHAPE(shape) shape(REPLAY_HELPER, shape)
+#define SHAPE(shape) EXPAND(shape(REPLAY_HELPER, shape))
 #include "udf_list.h"
 #undef SHAPE
 #define UDF(name, id, shape, help) \
