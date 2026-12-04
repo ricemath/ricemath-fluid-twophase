@@ -41,7 +41,18 @@ await test("Given the document, When the example runs, Then the output and sourc
   );
 });
 
-await test("Given a changed output line, When compared, Then the diagnostic names that line", (): void => {
+await test("Given a changed document output line, When compared, Then the diagnostic names that line", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const expected = block(document, "text", marker);
+  const lines = expected.trimEnd().split("\n");
+  for (const [index, line] of lines.entries()) {
+    const changed = document.replace(line + "\n", line + " changed\n");
+    assert.notEqual(changed, document);
+    assert.throws(
+      (): void => compareLines(expected, block(changed, "text", marker)),
+      new RegExp(`example output line ${String(index + 1)}\\b`),
+    );
+  }
   assert.throws(
     (): void => compareLines("first\nsecond\n", "first\nchanged\n"),
     /example output line 2/,
