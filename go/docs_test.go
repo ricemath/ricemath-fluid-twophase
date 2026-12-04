@@ -24,7 +24,7 @@ type docExample struct{ code, output string }
 
 func markedDocExamples(t *testing.T, source string) []docExample {
 	t.Helper()
-	pattern := regexp.MustCompile(`(?ms)^\t// docs:start\n(.*?)^\t// docs:end\n\n\t// Output:\n((?:\t// [^\n]*\n)+)}`)
+	pattern := regexp.MustCompile(`(?m)^\t// docs:start\n((?s:.*?))^\t// docs:end\n\n\t// Output:\n((?:\t// [^\n]*\n)+)}`)
 	matches := pattern.FindAllStringSubmatch(source, -1)
 	if len(matches) != 2 {
 		t.Fatalf("example_test.go: got %d complete marked examples, want 2", len(matches))
