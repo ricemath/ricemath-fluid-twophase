@@ -35,3 +35,41 @@ end
 %!     assert(strcmp(err.identifier, 'ricemath:fluidtwophase:invalid_input'));
 %!     assert(~isempty(strfind(err.message, 'enthalpy')));
 %! end
+
+%!test
+%! % Expected bits are read from one native Rust fixture_results run by the gate.
+%! fixture = strsplit(fileread('tests/fixtures/values.tsv'), '\n');
+%! native = strsplit(fileread(getenv('RICEMATH_FLUID_TWOPHASE_RESULTS')), '\n');
+%! names = {'zivi_void_fraction', 'friction_gradient', 'equilibrium_quality'};
+%! for index = 1:numel(names)
+%!     row = find(strncmp(fixture, [names{index}, char(9)], length(names{index}) + 1), 1);
+%!     location = sprintf('fixtures/values.tsv:%d', row);
+%!     for precision = {'f64', 'f32'}
+%!         found = false;
+%!         for line = native
+%!             columns = strsplit(line{1}, char(9));
+%!             if numel(columns) ~= 8 || ~strcmp(columns{2}, precision{1}) || ...
+%!                ~strcmp(columns{4}, location) || ~strcmp(columns{7}, '0')
+%!                 continue;
+%!             end
+%!             values = hex2num(char(strsplit(columns{5})));
+%!             expected = hex2num(columns{6});
+%!             integer = 'uint64';
+%!             if strcmp(precision{1}, 'f32')
+%!                 values = single(values);
+%!                 expected = single(expected);
+%!                 integer = 'uint32';
+%!             end
+%!             args = num2cell(values);
+%!             if index == 1
+%!                 phases = ricemath.fluidtwophase.phases_new(args{2:5});
+%!                 args = {args{1}, phases};
+%!             end
+%!             call = str2func(['ricemath.fluidtwophase.', names{index}]);
+%!             assert(typecast(call(args{:}), integer), typecast(expected, integer));
+%!             found = true;
+%!             break;
+%!         end
+%!         assert(found);
+%!     end
+%! end
