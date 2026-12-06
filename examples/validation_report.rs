@@ -77,6 +77,7 @@ mod common {
                 .position(|c| c == column)
                 .ok_or_else(|| io::Error::other(format!("{}: no column {column}", self.name)))
         }
+
         fn field<'a>(&self, row: &'a [String], column: &str) -> io::Result<&'a str> {
             row.get(self.col(column)?)
                 .map(String::as_str)
@@ -132,7 +133,7 @@ mod common {
         Phases::new(*rho_liquid, *rho_gas, *mu_liquid, *mu_gas)
     }
 
-    /// What a replay did. A test compares the counts with the numbers of the fixture.
+    /// Counts and error bounds collected by a fixture replay.
     #[derive(Clone, Copy, Debug, Default, PartialEq)]
     pub(crate) struct Report {
         /// The rows of the function.
@@ -266,6 +267,34 @@ mod common {
         writeln!(io::stderr(), "{} {function}: {:?}", t.name, state.report)?;
         Ok(state.report)
     }
+
+    #[cfg(test)]
+    mod tests {
+        use super::{Table, num, phases};
+
+        #[test]
+        fn given_missing_fixture_field_when_read_then_error() {
+            let table = Table {
+                name: "test".to_string(),
+                columns: vec!["args".to_string()],
+                rows: Vec::new(),
+            };
+            assert!(table.field(&[], "args").is_err());
+            assert!(table.field(&[], "absent").is_err());
+        }
+
+        #[test]
+        fn given_invalid_number_when_parsed_then_error() {
+            assert!(num("invalid").is_err());
+        }
+
+        #[test]
+        fn given_short_phase_arguments_when_built_then_error() {
+            for offset in [0, 1, usize::MAX] {
+                assert!(phases(&[1000.0_f64, 1.0, 1e-3], offset).is_err());
+            }
+        }
+    }
 }
 
 // Destructure each fixture signature so argument access is checked without indexing.
@@ -396,4 +425,24 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     write_report(&mut output)?;
     output.flush()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::write_report;
+    use std::io;
+
+    #[test]
+    fn given_all_fixtures_when_report_written_then_bytes_match() -> io::Result<()> {
+        let mut output = Vec::new();
+        write_report(&mut output)?;
+        assert_eq!(output, include_bytes!("../docs/validation-report.json"));
+        Ok(())
+    }
+
+    #[test]
+    fn given_full_output_when_report_written_then_io_error() {
+        let mut output = io::Cursor::new([]);
+        assert!(write_report(&mut output).is_err());
+    }
 }
