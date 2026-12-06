@@ -15,14 +15,6 @@ use ricemath_fluid_twophase::{
     two_phase_froude_number, two_phase_weber_number, void_weighted_density, zivi_void_fraction,
 };
 
-#[expect(
-    unused_imports,
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "shared test helper reused by the validation report example"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
