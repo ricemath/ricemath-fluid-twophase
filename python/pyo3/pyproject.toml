@@ -10,4 +10,6 @@ license = "MIT OR Apache-2.0"
 
 [tool.maturin]
 module-name = "pyrmfluidtwophase._native_pyo3"
+# Mixed layout: the package python/pyrmfluidtwophase holds the compiled module.
+python-source = ".."
 features = ["pyo3/extension-module"]
