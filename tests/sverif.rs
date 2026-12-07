@@ -221,8 +221,8 @@ fn rows() -> Vec<Vec<String>> {
         .collect()
 }
 
-/// The absolute scale `S` of the bound `k eps (|o| + S)` of spec/gradient.yaml and
-/// spec/chisholm_b.yaml for `dp_gas_only < dp_liquid_only` (finding F5, D2.17): the sum of the
+/// The absolute scale `S` of the bound `k eps (|o| + S)` of `spec/gradient.yaml` and
+/// `spec/chisholm_b.yaml` for `dp_gas_only < dp_liquid_only` (finding F5, D2.17): the sum of the
 /// magnitudes of the terms that cancel. `None` (bound `k eps |o|`) for other rows and functions.
 fn cancel_scale(name: &str, a: &[f64]) -> Option<f64> {
     let msh = name == "muller_steinhagen_heck_gradient";
