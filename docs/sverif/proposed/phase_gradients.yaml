@@ -1,6 +1,6 @@
 # Draft spec (not checked by tools/check_specs.py); a row that implements it moves it to spec/.
 name: phase_gradients
-module: friedel
+module: gradient
 status: proposed
 row: TBD
 functions: [liquid_only_gradient, gas_only_gradient]
