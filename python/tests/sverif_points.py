@@ -80,7 +80,7 @@ def raised(call: Callable[[], object]) -> FluidTwophaseError | None:
     return None
 
 
-def expect(condition: bool, message: str) -> None:
+def expect(condition: object, message: str) -> None:
     """Stop with `message` when `condition` is false."""
     if not condition:
         sys.exit(f"python sverif: {message}")
