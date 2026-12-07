@@ -1,6 +1,7 @@
 """Generate the derivative fixture of the five basic functions (mpmath, 50 digits).
 
-Run exactly as: /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_basic_derivatives.py
+Run exactly as:
+/home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_basic_derivatives.py
 
 The file tests/fixtures/basic_derivatives.tsv holds, for slip_void_fraction,
 homogeneous_void_fraction, homogeneous_density, mcadams_viscosity and
@@ -31,8 +32,11 @@ DATE = "2026-12-06"
 VERSION = "1.0"
 OUT = "tests/fixtures/basic_derivatives.tsv"
 SELF = "tools/oracle/gen_basic_derivatives.py"
-COLUMNS = ("function type kind error x rho_liquid rho_gas mu_liquid mu_gas slip value "
-           "d_x d_rho_liquid d_rho_gas d_mu_liquid d_mu_gas d_slip bound").split()
+COLUMNS = [
+    "function", "type", "kind", "error", "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas",
+    "slip", "value", "d_x", "d_rho_liquid", "d_rho_gas", "d_mu_liquid", "d_mu_gas", "d_slip",
+    "bound",
+]
 KEYS = ("x", "rl", "rg", "ml", "mg", "s")
 USED = {
     "slip_void_fraction": ("x", "rl", "rg", "s"),
@@ -53,7 +57,7 @@ REL = mp.mpf("1e-20")
 
 
 def value_of(name: str, v: dict) -> mp.mpf:
-    """The function itself, from the definition in the module doc."""
+    """Return the function itself, from the definition in the module doc."""
     x, rl, rg, ml, mg, s = (v[k] for k in KEYS)
     if name == "slip_void_fraction":
         return x * rl / (x * rl + s * (1 - x) * rg)
@@ -67,7 +71,7 @@ def value_of(name: str, v: dict) -> mp.mpf:
 
 
 def derivatives(name: str, v: dict) -> dict:
-    """The partial derivatives written by hand; unused arguments are 0, undefined is nan."""
+    """Return the hand-written partial derivatives; unused ones are 0, undefined is nan."""
     x, rl, rg, ml, mg, s = (v[k] for k in KEYS)
     d = dict.fromkeys(KEYS, mp.mpf(0))
     if name in ("slip_void_fraction", "homogeneous_void_fraction"):
@@ -99,7 +103,7 @@ def derivatives(name: str, v: dict) -> dict:
 
 
 def difference(name: str, v: dict, key: str, h: mp.mpf) -> mp.mpf:
-    """A separate 50-digit difference: central, or three-point one-sided at a valid end."""
+    """Return a 50-digit difference: central, or three-point one-sided at a valid end."""
     def at(step: mp.mpf) -> mp.mpf:
         w = dict(v)
         w[key] += step
@@ -128,7 +132,8 @@ def check(name: str, v: dict, d: dict) -> mp.mpf:
         bound = REL * (abs(f) + abs(d[key]) * scale_d) / scale_d
         error = abs(difference(name, v, key, mp.mpf("1e-15") * scale_d) - d[key])
         if error > bound:
-            raise SystemExit(f"{name} {key}: difference {error} above bound {bound}")
+            message = f"{name} {key}: difference {error} above bound {bound}"
+            raise SystemExit(message)
         biggest = max(biggest, bound)
     return biggest
 
@@ -139,7 +144,7 @@ def rounded(value: float, bits: int) -> float:
 
 
 def text(value: mp.mpf) -> str:
-    """A number with 40 digits; nan and real zeros are written plainly."""
+    """Return a number with 40 digits; nan and real zeros are written plainly."""
     if mp.isnan(value):
         return "nan"
     return "0" if value == 0 else mp.nstr(value, 40)
@@ -156,7 +161,8 @@ def rows(bits: int) -> list[str]:
             for xq in QUALITIES:
                 for slip in slips:
                     fl = [rounded(a, bits) for a in (xq, *state, 1.0 if slip is None else slip)]
-                    assert fl[2] < fl[1] and fl[4] <= fl[3], "state lost its order in f32"
+                    assert fl[2] < fl[1], "densities lost their order"
+                    assert fl[4] <= fl[3], "viscosities lost their order"
                     v = dict(zip(KEYS, (mp.mpf(a) for a in (fl[0], *fl[1:5], fl[5])), strict=True))
                     inputs = [format(a, fmt) for a in fl[:5]]
                     inputs.append("-" if slip is None else format(fl[5], fmt))
@@ -181,7 +187,7 @@ def rows(bits: int) -> list[str]:
 
 
 def sha(path: pathlib.Path) -> str:
-    """The sha256 of a file."""
+    """Return the sha256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
