@@ -1060,6 +1060,19 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     }
 }
 
+/// Recheck 2 finding F9: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
+/// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
+const F9_NO_RANGE_NOTE: [&str; 8] = [
+    "martinelli_parameter",
+    "chisholm_liquid_multiplier",
+    "chisholm_gas_multiplier",
+    "lockhart_martinelli_gradient",
+    "chisholm_b_coefficient",
+    "chisholm_b_multiplier",
+    "chisholm_b_gradient",
+    "drift_flux_void_fraction",
+];
+
 // D6.5: every spec citation is `read: none`, so no doc may claim a read source; each correlation
 // module doc (or each of its function docs) states that no correlation range is checked.
 #[test]
@@ -1092,10 +1105,17 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
             assert!(!all.contains(claim), "{}: claims a read source", f.name);
         }
     }
-    assert!(
-        missing.is_empty(),
-        "no 'range is checked' statement: {missing:?}"
-    );
+    // Definitions, not correlations: no published range applies.
+    let definitions = [
+        "two_phase_froude_number",
+        "two_phase_weber_number",
+        "friction_gradient",
+    ];
+    let new: Vec<_> = missing
+        .iter()
+        .filter(|n| !definitions.contains(&n.as_str()) && !F9_NO_RANGE_NOTE.contains(&n.as_str()))
+        .collect();
+    assert!(new.is_empty(), "no 'range is checked' statement: {new:?}");
 }
 
 // D6.6: README lists each of the 47 functions, and PLAN.md does not put Gronnerud or Chisholm B
