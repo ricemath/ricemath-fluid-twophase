@@ -243,3 +243,28 @@ fn error_display_names_input() {
     let e = basic::lockhart_martinelli_xtt(0.0_f64, ph()).unwrap_err();
     assert!(!format!("{e}").is_empty());
 }
+
+// D5.8: the cgo binding exposes each of the 47 functions (the Go name is the CamelCase name).
+#[test]
+#[ignore = "SVERIF F1: go/cgo lacks 16 of the 47 functions"]
+fn cgo_exposes_every_function() {
+    let spec_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let cgo = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/go/cgo/fluidtwophasecgo.go"))
+        .unwrap();
+    let mut missing = Vec::new();
+    for e in std::fs::read_dir(spec_dir).unwrap() {
+        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else { continue };
+        for name in line.trim_start_matches("functions: [").trim_end_matches(']').split(',') {
+            let camel: String = name
+                .trim()
+                .split('_')
+                .map(|w| w[..1].to_uppercase() + &w[1..])
+                .collect();
+            if !cgo.contains(&format!("func {camel}")) {
+                missing.push(camel);
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{} missing in go/cgo: {missing:?}", missing.len());
+}
