@@ -204,7 +204,11 @@ static long read_lines(const char *path, int stream) {
       end = line[0] == 'E' ? strtol(line + 4, NULL, 10) : end;
       continue;
     }
-    line[strcspn(line, "\r\n")] = '\0';
+    cursor = strpbrk(line, "\r\n");
+    if (cursor != NULL) {
+      *cursor = '\0';
+    }
+    cursor = line;
     while (n < MAX_COLUMNS && cursor != NULL) {
       c[n++] = cursor;
       cursor = strchr(cursor, '\t');
