@@ -6,3 +6,4 @@ The new derivative test first failed to compile at all six Float-only entry poin
 All five required tests pass in 0.02 s. Added explicit NaN/infinite derivative preservation, getter, relation-order, and wider invalid-input coverage; the full gate is running.
 The first gate run stopped on two test-style clippy errors (semicolon and iterator form); both are corrected without lint exceptions. Xtt retains its published f64 exponents rounded to the caller type; its possible D45 class 1 status is deliberately unchanged.
 Clippy now passes for all workspace targets. The rerun has passed fixture integrity, specs, docs, formatting, and all lint stages; workspace tests are next. The complete change remains below 400 added lines.
+Workspace tests and the unchanged validation report passed, including the original f32/f64 replay tests. The gate is checking no_std and the language bindings; no implementation changes are needed.
