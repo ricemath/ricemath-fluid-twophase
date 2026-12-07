@@ -158,7 +158,7 @@ static void replay_row(char **c, size_t n, long index) {
 /* A fresh line: at most 20 rows per function (the row count makes it exactly 20);
  * |y - o| <= k * eps * |o|. */
 static void fresh_row(char **c, size_t n, long index) {
-  static int seen[FUNCTION_COUNT];
+  static int seen[FUNCTION_COUNT] = {0};
   double args[MAX_ARGS];
   size_t id = 0;
   (void)index;
