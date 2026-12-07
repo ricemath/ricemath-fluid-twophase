@@ -1398,7 +1398,7 @@ fn upstream_names_map_to_crate_or_reason() {
         ),
         (
             "one_phase_dP",
-            Err("no PLAN.md reason; only normalises route X values (finding F11)"),
+            Err("PLAN.md adjustment 2: the single-phase gradient is an input (F11 closed)"),
         ),
     ];
     let root = env!("CARGO_MANIFEST_DIR");
@@ -1407,6 +1407,11 @@ fn upstream_names_map_to_crate_or_reason() {
     for (_, t) in spec_files() {
         sources += &t;
     }
+    let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    assert!(
+        plan.contains("`one_phase_dP` has no crate function"),
+        "PLAN.md gives no reason for one_phase_dP (finding F11)"
+    );
     let crate_fns = spec_functions();
     assert_eq!(crate_fns.len(), 47);
     let mut bad = Vec::new();
@@ -1984,17 +1989,16 @@ fn pub_fns() -> Vec<PubFn> {
 const UNIT_WORDS: &str = "dimensionless|unitless|kg/m|Pa|m/s|J/kg|N/m|units|SI |m)";
 const F32_RULE_WORDS: &str = "caller's type|in the type|`f32`|f32|from_f64";
 
-/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. The fix is
-/// a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F7_NO_UNITS: &str = "homogeneous_density|lockhart_martinelli_xtt|chisholm_liquid_multiplier|\
-chisholm_gas_multiplier|chisholm_b_coefficient|total_superficial_velocity|slip_quality|slip_ratio|\
-gregory_scott_void_fraction";
+/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. Closed by
+/// TWOPH-SVERIF-FIX-R3-1 (doc edits in `src/`); the list stays empty.
+const F7_NO_UNITS: &str = "";
 
 /// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
 /// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
 const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip|phases|separated";
-/// Recheck 2 finding F8: modules whose module doc states no f32 rule either.
-const F8_NO_RULE_AT_ALL: &str = "phases|separated";
+/// Recheck 2 finding F8: modules whose module doc states no f32 rule either. Closed by
+/// TWOPH-SVERIF-FIX-R3-1 (each function doc of `phases` and `separated` states it); stays empty.
+const F8_NO_RULE_AT_ALL: &str = "";
 
 // D6.1, D6.2: each of the 52 public functions states its units and the f32 rule. The test lists
 // what is missing and fails on any doc that is not in the recorded findings F7 and F8.
@@ -2053,11 +2057,9 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     }
 }
 
-/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
-/// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F10_NO_RANGE_NOTE: &str = "martinelli_parameter|chisholm_liquid_multiplier|\
-chisholm_gas_multiplier|lockhart_martinelli_gradient|chisholm_b_coefficient|chisholm_b_multiplier|\
-chisholm_b_gradient|drift_flux_void_fraction";
+/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4).
+/// Closed by TWOPH-SVERIF-FIX-R3-1 (doc edits in `src/`); the list stays empty.
+const F10_NO_RANGE_NOTE: &str = "";
 /// Definitions, not correlations: no published range applies.
 const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|friction_gradient";
 
