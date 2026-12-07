@@ -303,12 +303,13 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --exampl
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
-step "Python: wheel build (maturin, pyo3 abi3), install and replay through pyo3"
+step "Python: pyo3 package python/pyo3 (fmt, clippy, maturin build of the abi3 wheel, tests)"
 require_tool maturin
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 rm -rf target/pyo3/wheels target/pyo3/pkg target/wheel-run
 mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
+cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
 WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmfluidtwophase-0.1.0-cp311-abi3-*.whl')
@@ -333,6 +334,7 @@ with zipfile.ZipFile(wheel_path) as wheel:
 print(f"pyo3: {wheel_path.name} -> {target}")
 PY
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_pyo3_functions.py
+step "Python: wheel build, install in a fresh virtual environment and replay through pyo3"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "$WHEELS"
 (

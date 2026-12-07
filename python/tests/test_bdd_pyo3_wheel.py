@@ -129,6 +129,10 @@ def test_gate_wheel_step_is_not_skipped() -> None:
     start = text.index('step "Python: wheel build')
     body = text[start : text.index("\nstep ", start + 1)]
     assert "SKIPPED" not in body
-    assert "maturin build" in body
+    assert "pip install" in body
     assert "test_replay.py" in body
-    assert "require_tool maturin" in body
+    assert 'p.BACKEND == "pyo3"' in body
+    build = text[text.index('step "Python: pyo3') : start]
+    assert "require_tool maturin" in build
+    assert "(cd python && " in build
+    assert "maturin build" in build
