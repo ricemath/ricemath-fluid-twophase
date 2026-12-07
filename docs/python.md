@@ -2,7 +2,7 @@
 
 ## Status
 
-The package `ricemath_fluid_twophase` lives in `python/`. It is not published,
+The package `pyrmfluidtwophase` lives in `python/`. It is not published,
 and no wheel is provided. It uses only the Python standard library at runtime.
 Tests use pytest. The C library must be built separately.
 
@@ -31,7 +31,7 @@ absolute path before importing the package (and keep `python/` on the import pat
 
 ## API
 
-Import with `import ricemath_fluid_twophase as fluid`. Functions accept positional
+Import with `import pyrmfluidtwophase as fluid`. Functions accept positional
 or keyword arguments in the order and with the names shown by
 `inspect.signature(fluid.function_name)`. The matching C argument order and units
 are documented in [c-api.md](c-api.md). Supply one consistent unit system.

@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import TypedDict
 
 import pytest
-import ricemath_fluid_twophase as package
-from ricemath_fluid_twophase import FluidTwophaseError, Phases
+import pyrmfluidtwophase as package
+from pyrmfluidtwophase import FluidTwophaseError, Phases
 
 VARIABLE = "RICEMATH_FLUID_TWOPHASE_RESULTS"
 MAX_REPORTED = 10
