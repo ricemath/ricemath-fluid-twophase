@@ -8,9 +8,9 @@ import re
 import struct
 from pathlib import Path
 
+import pyrmfluidtwophase as package
 import pytest
-import ricemath_fluid_twophase as package
-from ricemath_fluid_twophase import InvalidInputError, Phases
+from pyrmfluidtwophase import InvalidInputError, Phases
 
 ROOT = Path(__file__).resolve().parents[2]
 MISSING_EXIT = 7
@@ -150,7 +150,7 @@ def test_stub_names_and_parameters() -> None:
     }
     stub.update({node.name: None for node in tree.body if isinstance(node, ast.ClassDef)})
     stub["__version__"] = None
-    for name in package.__all__:
+    for name in vars(package)["__all__"]:
         expect(ok=name in stub, what=name)
         member = getattr(package, name)
         if inspect.isfunction(member):
@@ -168,7 +168,7 @@ def test_missing_library_fails_import(tmp_path: Path, monkeypatch: pytest.Monkey
     """A missing library file makes the import in a new process fail with the error class."""
     monkeypatch.setenv("RICEMATH_FLUID_TWOPHASE_LIB", str(tmp_path / "missing.so"))
     code = (
-        "try:\n    import ricemath_fluid_twophase\nexcept OSError as error:\n"
+        "try:\n    import pyrmfluidtwophase\nexcept OSError as error:\n"
         "    raise SystemExit(7 if type(error).__name__ == 'LibraryNotFoundError' else 1)\n"
     )
     child = multiprocessing.get_context("spawn").Process(target=exec, args=(code,))

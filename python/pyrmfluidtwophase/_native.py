@@ -10,6 +10,7 @@ from pathlib import Path
 ENVIRONMENT = "RICEMATH_FLUID_TWOPHASE_LIB"
 PREFIX = "rm_fluidtwophase_"
 ROOT = Path(__file__).resolve().parents[2]
+BUNDLED = Path(__file__).resolve().parent / "_lib"
 
 # C argument kinds before the outputs: "d" a real number, "p" a pointer to the phases struct.
 # The outputs (a pointer to one real number, then `detail`) follow every entry.
@@ -61,7 +62,7 @@ FIXED = {
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` looks at."""
+    """The C library is in none of the three places that `load` looks at."""
 
 
 class Detail(ctypes.Structure):
@@ -95,18 +96,24 @@ PHASES = {"": phases_struct(ctypes.c_double), "_f32": phases_struct(ctypes.c_flo
 REAL = {"": ctypes.c_double, "_f32": ctypes.c_float}
 
 
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
+    if sys.platform == "darwin":
+        return "libricemath_fluid_twophase_capi.dylib"
+    if sys.platform == "win32":
+        return "ricemath_fluid_twophase_capi.dll"
+    return "libricemath_fluid_twophase_capi.so"
+
+
 def library_path() -> Path:
-    """Return the path named by the environment, else the default build path."""
+    """Return the path named by the environment, else the bundled file, else the build path."""
     named = os.environ.get(ENVIRONMENT)
     if named:
         return Path(named)
-    if sys.platform == "darwin":
-        file = "libricemath_fluid_twophase_capi.dylib"
-    elif sys.platform == "win32":
-        file = "ricemath_fluid_twophase_capi.dll"
-    else:
-        file = "libricemath_fluid_twophase_capi.so"
-    return ROOT / "target" / "release" / file
+    bundled = BUNDLED / library_name()
+    if bundled.is_file():
+        return bundled
+    return ROOT / "target" / "release" / library_name()
 
 
 @functools.cache
@@ -116,6 +123,7 @@ def load() -> ctypes.CDLL:
     if not path.is_file():
         msg = (
             f"library not found at {path}; set {ENVIRONMENT} to a path, "
+            f"or install a wheel that holds {BUNDLED / library_name()}, "
             f"or build it to {ROOT / 'target' / 'release'}"
         )
         raise LibraryNotFoundError(msg)

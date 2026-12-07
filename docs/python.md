@@ -2,9 +2,24 @@
 
 ## Status
 
-The package `ricemath_fluid_twophase` lives in `python/`. It is not published,
-and no wheel is provided. It uses only the Python standard library at runtime.
-Tests use pytest. The C library must be built separately.
+The package `pyrmfluidtwophase` lives in `python/`. Its platform wheels
+(`py3-none-<platform>`) hold the C library in `pyrmfluidtwophase/_lib/`.
+It uses only the Python standard library at runtime. Tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmfluidtwophase
+```
+
+```python
+import pyrmfluidtwophase
+```
+
+`python/pyproject.toml` and `python/setup.py` build the wheel: `setup.py` runs
+`cargo build --release --locked -p ricemath-fluid-twophase-capi` and copies the library into the
+wheel. From a checkout: `python3 -m pip wheel --no-deps -w target/wheels ./python`.
+The workflow `.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows.
 
 ## Why ctypes
 
@@ -21,7 +36,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-twoph
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the local package importable. By default it loads
+`PYTHONPATH=python` makes the local package importable. The package looks for the
+library in this order: the path in `RICEMATH_FLUID_TWOPHASE_LIB`, then
+`_lib/` next to `_native.py` (an installed wheel), then the build folder. In a checkout it loads
 `target/release/libricemath_fluid_twophase_capi.so` on Linux,
 `target/release/libricemath_fluid_twophase_capi.dylib` on macOS, or
 `target/release/ricemath_fluid_twophase_capi.dll` on Windows, relative to the
@@ -31,7 +48,7 @@ absolute path before importing the package (and keep `python/` on the import pat
 
 ## API
 
-Import with `import ricemath_fluid_twophase as fluid`. Functions accept positional
+Import with `import pyrmfluidtwophase as fluid`. Functions accept positional
 or keyword arguments in the order and with the names shown by
 `inspect.signature(fluid.function_name)`. The matching C argument order and units
 are documented in [c-api.md](c-api.md). Supply one consistent unit system.

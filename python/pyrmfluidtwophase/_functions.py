@@ -82,7 +82,10 @@ def _argument(kind: str, value: object, suffix: str) -> object:
     """Convert one Python argument to the C value of its kind."""
     if kind == "d":
         return REAL[suffix](value)
-    fields = dataclasses.astuple(value)
+    if not isinstance(value, Phases):
+        message = f"expected Phases, got {type(value).__name__}"
+        raise TypeError(message)
+    fields = (value.rho_liquid, value.rho_gas, value.mu_liquid, value.mu_gas)
     return ctypes.byref(PHASES[suffix](*fields))
 
 
@@ -110,10 +113,15 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
         check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
         return out.value
 
-    call.__name__ = call.__qualname__ = name + suffix
     precision = "32-bit" if suffix else "64-bit"
-    call.__doc__ = f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`."
-    call.__signature__ = signature
+    attributes = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__doc__": f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`.",
+        "__signature__": signature,
+    }
+    for key, value in attributes.items():
+        setattr(call, key, value)
     return call
 
 

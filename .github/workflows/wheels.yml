@@ -1,0 +1,68 @@
+# Platform wheels of the Python package pyrmfluidtwophase (the C library of capi/ inside).
+# Builds and tests the wheels and keeps them as a workflow artifact. It does not publish.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
+          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
+          - { name: macos-arm64, os: macos-14, archs: arm64 }
+          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      # The replay test compares the wheel with the results of the Rust core.
+      - name: Make the native results for the replay test
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/host-target
+        run: |
+          mkdir -p wheel-test
+          cargo run --locked --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > wheel-test/fixture_results.tsv
+      - uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # One build per platform: the wheel is py3-none-<platform> (ctypes, no Python ABI).
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none &&
+            cd {project} && $HOME/.cargo/bin/rustup show
+          CIBW_BEFORE_ALL_MACOS: cd {project} && rustup show
+          CIBW_BEFORE_ALL_WINDOWS: cd {project} && rustup show
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH"
+            RICEMATH_FLUID_TWOPHASE_RESULTS=/project/wheel-test/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            MACOSX_DEPLOYMENT_TARGET=11.0
+            RICEMATH_FLUID_TWOPHASE_RESULTS="${{ github.workspace }}/wheel-test/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_FLUID_TWOPHASE_RESULTS="${{ github.workspace }}/wheel-test/fixture_results.tsv"
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test runs from a folder outside the checkout, against the installed wheel.
+          CIBW_TEST_COMMAND: >-
+            python -m pytest -q -p no:cacheprovider --import-mode=importlib
+            {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
