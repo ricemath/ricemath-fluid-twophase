@@ -2113,8 +2113,8 @@ fn d6_6_readme_and_plan_match_the_base() {
     }
 }
 
-/// Recheck 2 finding F9 is fixed: tools/oracle/gen_acceleration.py writes the acceleration rows
-/// with the versions, the oracle value and k. No function is a known case.
+/// Recheck 2 finding F9 is fixed: `tools/oracle/gen_acceleration.py` writes the acceleration
+/// rows with the versions, the oracle value and k. No function is a known case.
 const F9_FUNCTIONS: &str = "";
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
