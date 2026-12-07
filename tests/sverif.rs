@@ -249,7 +249,10 @@ fn replay_edge<T: Float>(tag: &str, o_col: usize, k_col: usize) -> Vec<(String, 
             Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {
                 values.push((r[0].clone(), y.to_f64()));
             }
-            other => failures.push(format!("{tag} {} {}: got {other:?}, oracle {o}", r[0], r[1])),
+            other => failures.push(format!(
+                "{tag} {} {}: got {other:?}, oracle {o}",
+                r[0], r[1]
+            )),
         }
     }
     common::finish(tag, &failures);
@@ -1126,16 +1129,25 @@ fn sign_class(func: &str, arg: &str) -> &'static str {
         (_, "rho_liquid" | "rho_gas" | "mu_liquid" | "mu_gas") => "pos",
         // separated.yaml and flow.yaml: alpha in (0, 1) for these, in [0, 1] for the others.
         (
-            "momentum_density" | "gas_velocity" | "liquid_velocity" | "slip_ratio"
+            "momentum_density"
+            | "gas_velocity"
+            | "liquid_velocity"
+            | "slip_ratio"
             | "acceleration_pressure_change",
             "alpha" | "alpha_in" | "alpha_out",
-        ) => "pos",
+        )
+        | ("slip_ratio", "x") => "pos",
         (_, "x" | "x_in" | "x_out" | "alpha") => "nonneg",
         // flow.yaml, separated.yaml, gradient.yaml, friedel.yaml (Fr, We): mass_flux >= 0.
         (
-            "gas_velocity" | "liquid_velocity" | "superficial_gas_velocity"
-            | "superficial_liquid_velocity" | "total_superficial_velocity"
-            | "two_phase_froude_number" | "two_phase_weber_number" | "friction_gradient",
+            "gas_velocity"
+            | "liquid_velocity"
+            | "superficial_gas_velocity"
+            | "superficial_liquid_velocity"
+            | "total_superficial_velocity"
+            | "two_phase_froude_number"
+            | "two_phase_weber_number"
+            | "friction_gradient",
             "mass_flux",
         ) => "nonneg",
         // chisholm.yaml: dp_liquid, c >= 0; dp_gas >= 0 in the gradient; martinelli >= 0 (gas).
@@ -1409,7 +1421,10 @@ fn d3_16_chisholm_b_band_edges_route_o_f64_f32() {
         .collect();
     assert_eq!(grad.len(), 18);
     for g in grad.chunks(3) {
-        assert!(rel(g[0], g[1]) < 1e-6, "not continuous below the edge: {g:?}");
+        assert!(
+            rel(g[0], g[1]) < 1e-6,
+            "not continuous below the edge: {g:?}"
+        );
         assert!(rel(g[1], g[2]) > 1e-3, "no gap above the edge: {g:?}");
     }
 }
