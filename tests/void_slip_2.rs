@@ -156,7 +156,7 @@ fn route_p_monotone_in_x() {
 #[test]
 fn route_p_fauske_matches_slip() {
     let p = steam();
-    let slip = Float::sqrt(p.rho_liquid() / p.rho_gas());
+    let slip = g_sqrt::<f64>(p.rho_liquid() / p.rho_gas());
     for x in QUALITIES {
         assert_eq!(
             fauske_void_fraction(x, p).unwrap().to_bits(),
@@ -181,4 +181,8 @@ fn rejects_bad_quality() {
             ));
         }
     }
+}
+
+fn g_sqrt<T: Float>(a: T) -> T {
+    a.sqrt()
 }
