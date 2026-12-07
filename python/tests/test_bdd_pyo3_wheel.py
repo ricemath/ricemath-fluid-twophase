@@ -31,7 +31,10 @@ def summary(package: types.ModuleType) -> dict:
         "backend": package.BACKEND,
         "names": sorted(values),
         "functions": {
-            n: str(inspect.signature(v))
+            n: [
+                (p.name, str(p.kind), repr(p.default))
+                for p in inspect.signature(v).parameters.values()
+            ]
             for n, v in values.items()
             if callable(v) and not isinstance(v, type)
         },
