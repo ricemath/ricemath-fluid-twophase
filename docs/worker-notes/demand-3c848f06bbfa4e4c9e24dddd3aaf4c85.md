@@ -6,3 +6,4 @@
 - tests/acceleration.rs replay f64/f32 passes. Next: sverif F9_FUNCTIONS empty.
 - report updated; gate failed on rustfmt, ran cargo fmt, rerunning gate.
 - 2026-12-07T11:52:19Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-3c848f06bbfa4e4c9e24dddd3aaf4c85.md, tests/acceleration.rs, tests/data/acceleration.tsv, tests/data/acceleration_f32.tsv, tests/sverif.rs, tools/oracle/gen_acceleration.py.
+- 2026-12-07T11:53:20Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-3c848f06bbfa4e4c9e24dddd3aaf4c85.md, tests/acceleration.rs, tests/data/acceleration.tsv, tests/data/acceleration_f32.tsv, tests/sverif.rs, tools/oracle/gen_acceleration.py.
