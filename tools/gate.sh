@@ -342,7 +342,7 @@ with zipfile.ZipFile(wheels[0]) as wheel:
     target.write_bytes(wheel.read(names[0]))
 print(f"pyo3: {wheels[0].name} -> {target}")
 PY
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_pyo3_functions.py
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
