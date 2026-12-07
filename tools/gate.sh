@@ -308,12 +308,13 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidtwophase wheel, found: $WHEELS"
   case "$WHEELS" in *-any.whl) fail "the wheel is not a platform wheel: $WHEELS" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidtwophase/_lib/.*ricemath_fluid_twophase_capi' || fail "the wheel holds no pyrmfluidtwophase/_lib/ library: $WHEELS"
+  TOP="$PWD"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   (
     cd target/wheel-run
     env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmfluidtwophase._native as n; p = n.library_path(); sys.exit(0 if p.parent == n.BUNDLED and "wheel-venv" in str(p) else f"not the bundled library: {p}")'
-    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$OLDPWD/../python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/../../python/tests/test_replay.py"
+    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
   ) || fail "the installed wheel failed the replay test"
 else
   echo "SKIPPED: setuptools or wheel is not installed"
