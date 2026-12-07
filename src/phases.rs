@@ -37,6 +37,8 @@ impl<T: Real> Phases<T> {
     /// Do not pass kinematic viscosity or mix unit systems. Equal densities are
     /// rejected; equal viscosities are accepted.
     ///
+    /// f32 rule: the values are stored in the caller's type `T` (`f32` or `f64`), unchanged.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] names the first nonfinite or nonpositive input, checked
@@ -96,6 +98,8 @@ impl<T: Real> Phases<T> {
     /// finite and positive. Gas density is strictly below liquid density.
     /// Do not confuse density with specific volume.
     ///
+    /// f32 rule: the value is kept in the caller's type `T` (`f32` or `f64`), unchanged.
+    ///
     /// # Examples
     ///
     /// ```
@@ -125,6 +129,8 @@ impl<T: Real> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (kg/m³ in SI) and is
     /// finite and positive. Gas density is strictly below liquid density.
     /// Do not confuse density with specific volume.
+    ///
+    /// f32 rule: the value is kept in the caller's type `T` (`f32` or `f64`), unchanged.
     ///
     /// # Examples
     ///
@@ -156,6 +162,8 @@ impl<T: Real> Phases<T> {
     /// finite and positive. Gas viscosity is at most liquid viscosity.
     /// This is dynamic viscosity, not kinematic viscosity.
     ///
+    /// f32 rule: the value is kept in the caller's type `T` (`f32` or `f64`), unchanged.
+    ///
     /// # Examples
     ///
     /// ```
@@ -185,6 +193,8 @@ impl<T: Real> Phases<T> {
     /// The value keeps the units supplied to [`Self::new`] (Pa s in SI) and is
     /// finite and positive. Gas viscosity is at most liquid viscosity.
     /// This is dynamic viscosity, not kinematic viscosity.
+    ///
+    /// f32 rule: the value is kept in the caller's type `T` (`f32` or `f64`), unchanged.
     ///
     /// # Examples
     ///
