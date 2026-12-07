@@ -162,7 +162,10 @@ def main() -> None:
     modes = ["main", "main", "main", "lo", "hi", "main"]
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     out = [
-        f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp.__version__} upstream {UPSTREAM or 'none'}",
+        (
+            f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp.__version__}"
+            f" upstream {UPSTREAM or 'none'}"
+        ),
         "function\targs\to64\to32\tk64\tk32\tupstream",
     ]
     for name, kinds in FUNCS.items():
