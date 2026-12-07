@@ -1127,7 +1127,7 @@ fn d3_6_non_finite_inputs_named_f64_f32() {
 fn sign_class(func: &str, arg: &str) -> &'static str {
     match (func, arg) {
         (_, "rho_liquid" | "rho_gas" | "mu_liquid" | "mu_gas") => "pos",
-        // separated.yaml and flow.yaml: alpha in (0, 1) for these, in [0, 1] for the others.
+        // separated.yaml and flow.yaml: alpha (and x of slip_ratio) in (0, 1) here, else [0, 1].
         (
             "momentum_density"
             | "gas_velocity"
