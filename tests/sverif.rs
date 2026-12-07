@@ -1,5 +1,5 @@
-//! SVERIF 2: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and checks of the
-//! statements of docs/sverif/dod.md. The expected values come from the oracle script, never
+//! SVERIF 2: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and checks of the
+//! statements of `docs/sverif/dod.md`. The expected values come from the oracle script, never
 //! from the crate.
 
 mod common;
@@ -329,7 +329,7 @@ fn error_display_names_input() {
     let e = basic::homogeneous_void_fraction(f64::NAN, ph()).unwrap_err();
     assert!(format!("{e}").contains('x'));
     let e = basic::lockhart_martinelli_xtt(0.0_f64, ph()).unwrap_err();
-    assert!(!format!("{e}").is_empty());
+    assert_ne!(format!("{e}"), "");
 }
 
 // D5.8: the cgo binding exposes each of the 47 functions (the Go name is the CamelCase name).
