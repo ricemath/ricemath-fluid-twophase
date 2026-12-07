@@ -140,26 +140,34 @@ fn error_status(e: &Error, inputs: &[&str]) -> i32 {
 
 /// Returns the field name and the reason of a core error, as the C detail struct holds them.
 fn error_text(e: &Error) -> (&'static str, &'static str) {
-    match e {
+    match *e {
         Error::InvalidInput { name, reason } => (name, reason),
         Error::NoValue { reason } => ("", reason),
         _ => ("", ""),
     }
 }
 
-/// Makes the exception of the class of the kind of `status`.
+/// Builds the exception of the class of the kind of `status`.
+///
+/// # Errors
+/// The Python error of a failed import, attribute lookup or class call.
+fn make_status_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<PyErr> {
+    let module = py.import(MODULE)?;
+    let base = module.getattr("FluidTwophaseError")?;
+    let kind = error_kind(status);
+    let class = module
+        .getattr("CLASSES")?
+        .call_method1("get", (kind, base))?;
+    let value = class.call1((status, kind, kind_name(status), name, reason))?;
+    Ok(PyErr::from_value(value))
+}
+
+/// Makes the exception of the class of the kind of `status`; a failure to build it is raised
+/// in its place.
 fn status_error(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyErr {
-    let made = || -> PyResult<PyErr> {
-        let module = py.import(MODULE)?;
-        let base = module.getattr("FluidTwophaseError")?;
-        let kind = error_kind(status);
-        let class = module
-            .getattr("CLASSES")?
-            .call_method1("get", (kind, base))?;
-        let value = class.call1((status, kind, kind_name(status), name, reason))?;
-        Ok(PyErr::from_value(value))
-    };
-    made().unwrap_or_else(|error| error)
+    match make_status_error(py, status, name, reason) {
+        Ok(error) | Err(error) => error,
+    }
 }
 
 /// Makes the exception of a core error; `inputs` names the arguments in order.
@@ -173,7 +181,6 @@ fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 /// # Errors
 /// The class of the kind of `status`; `FluidTwophaseError` for an unknown kind.
 #[pyfunction]
-
 fn raise_for_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
     if status == 0 {
         return Ok(());
@@ -186,7 +193,6 @@ fn raise_for_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> Py
 /// # Errors
 /// `InvalidInputError` with the status of position 0 for a property outside its domain.
 #[pyfunction]
-
 fn check_phases(
     py: Python<'_>,
     rho_liquid: f64,
