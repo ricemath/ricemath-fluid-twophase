@@ -35,6 +35,14 @@ Gas-liquid two-phase flow in pipes, for `f32` and `f64`:
 - Separated-flow quantities: the void-weighted density, the momentum density, the hydrostatic gradient,
   the true phase velocities; flow quantities: superficial velocities, equilibrium quality, the quality
   from a void fraction and a slip ratio, the slip ratio.
+- Added by the rows after the seed (specs acceleration, chisholm_b, drift_2, flow_2, gronnerud,
+  void_slip_2): the Chisholm B-coefficient coefficient, multiplier and gradient; Gregory-Scott,
+  Nicklin-Wilkes-Davidson, Dix and Rouhani-Axelsson (second form) void fractions; Fauske, Huq-Loth and
+  Baroczy void fractions; the drift-flux quality and the total superficial velocity; Gronnerud's
+  multiplier and gradient; the separated and homogeneous accelerational pressure change.
+
+Release 0.1 has 47 functions in 14 spec files (`spec/*.yaml`), all `status: implemented`. Each of the
+47 is available at the crate root and in its public module.
 
 Owner rules: licence `MIT OR Apache-2.0`, copyright holder Kevin J. Rice; all transcendental math through
 `libm`; `no_std` with the default feature `std`; no allocation; no unsafe code; `publish = false` until the
@@ -51,10 +59,10 @@ Adjustments to the plan row (2026-12-01), each one an owner choice to confirm:
 3. `fluids.Friedel` gives values about 0.3 % away from the commonly quoted form used here (same friction
    factors; checked in the seed session). The cause is not known (its source was not read). Route X of
    Friedel is numpy of the quoted form; a row that reads Friedel's paper may correct it (owner).
-4. Not in 0.1: flow-pattern maps (Taitel-Dukler, Baker), the Chisholm B-coefficient method, Beggs-Brill,
-   Gronnerud, Thom, Baroczy and other table-based methods, condensation and boiling heat transfer,
-   critical (choked) two-phase flow, the accelerational pressure change as its own function (the momentum
-   density gives it), fittings in two-phase flow, units, Python and other bindings.
+4. Not in 0.1: flow-pattern maps (Taitel-Dukler, Baker), Beggs-Brill, Thom and other table-based
+   methods, condensation and boiling heat transfer, critical (choked) two-phase flow, fittings in
+   two-phase flow, units. (The Chisholm B-coefficient method, Gronnerud, Baroczy and the accelerational
+   pressure change were first listed here; later rows added them, and their specs are implemented.)
 
 ## Design points
 
