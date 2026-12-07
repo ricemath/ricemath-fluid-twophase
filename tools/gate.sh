@@ -176,6 +176,10 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: SVERIF replay of the fixture stream, fresh points and error calls (D5.2, D5.4, D5.5, D5.10, D5.13)"
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_replay.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/sverif_replay
+target/capi/sverif_replay target/capi/fixture_results.tsv tests/sverif/generated/fresh_points.tsv
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-fluid-twophase-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_fluid_twophase_capi.a
