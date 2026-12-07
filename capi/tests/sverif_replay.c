@@ -14,77 +14,81 @@
 typedef rm_fluidtwophase_error_detail Detail;
 typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
 
+/* The order is the function list of the reference stream (its column 3). */
+#define FUNCTION_LIST \
+  X(homogeneous_void_fraction, D(0), P(1)) \
+  X(homogeneous_density, D(0), P(1)) \
+  X(mcadams_viscosity, D(0), P(1)) \
+  X(lockhart_martinelli_xtt, D(0), P(1)) \
+  X(slip_void_fraction, D(0), P(1), D(5)) \
+  X(zivi_void_fraction, D(0), P(1)) \
+  X(chisholm_void_fraction, D(0), P(1)) \
+  X(smith_void_fraction, D(0), P(1)) \
+  X(armand_void_fraction, D(0), P(1)) \
+  X(lockhart_martinelli_void_fraction, D(0), P(1)) \
+  X(martinelli_parameter, D(0), D(1)) \
+  X(chisholm_liquid_multiplier, D(0), D(1)) \
+  X(chisholm_gas_multiplier, D(0), D(1)) \
+  X(lockhart_martinelli_gradient, D(0), D(1), D(2)) \
+  X(equilibrium_quality, D(0), D(1), D(2)) \
+  X(two_phase_froude_number, D(0), D(1), D(2), D(3)) \
+  X(two_phase_weber_number, D(0), D(1), D(2), D(3)) \
+  X(friction_gradient, D(0), D(1), D(2), D(3)) \
+  X(muller_steinhagen_heck_gradient, D(0), D(1), D(2)) \
+  X(superficial_gas_velocity, D(0), P(1), D(5)) \
+  X(superficial_liquid_velocity, D(0), P(1), D(5)) \
+  X(slip_quality, D(0), P(1), D(5)) \
+  X(slip_ratio, D(0), D(1), P(2)) \
+  X(friedel_multiplier, D(0), P(1), D(5), D(6), D(7), D(8), D(9), D(10)) \
+  X(void_weighted_density, D(0), P(1)) \
+  X(momentum_density, D(0), D(1), P(2)) \
+  X(hydrostatic_gradient, D(0), P(1), D(5), D(6)) \
+  X(gas_velocity, D(0), D(1), P(2), D(6)) \
+  X(liquid_velocity, D(0), D(1), P(2), D(6)) \
+  X(drift_flux_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
+  X(rouhani_axelsson_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
+  X(chisholm_b_coefficient, D(0), D(1)) \
+  X(chisholm_b_multiplier, D(0), D(1), D(2), D(3)) \
+  X(chisholm_b_gradient, D(0), D(1), D(2), D(3)) \
+  X(drift_flux_quality, D(0), P(1), D(5), D(6), D(7)) \
+  X(total_superficial_velocity, D(0), P(1), D(5)) \
+  X(fauske_void_fraction, D(0), P(1)) \
+  X(huq_loth_void_fraction, D(0), P(1)) \
+  X(baroczy_void_fraction, D(0), P(1)) \
+  X(gronnerud_multiplier, D(0), P(1), D(5), D(6), D(7)) \
+  X(gronnerud_gradient, D(0), P(1), D(5), D(6), D(7), D(8)) \
+  X(gregory_scott_void_fraction, D(0), P(1)) \
+  X(nicklin_wilkes_davidson_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
+  X(dix_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
+  X(rouhani_axelsson_2_void_fraction, D(0), P(1), D(5), D(6), D(7), D(8)) \
+  X(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9)) \
+  X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
+
 #define D(i) ((R)a[(i)])
 #define P(i) (&(PH){(R)a[(i)], (R)a[(i) + 1], (R)a[(i) + 2], (R)a[(i) + 3]})
-#define WRAP(name, ...)                                                             \
-  static int32_t d_##name(const double *a, double *out, Detail *detail) {           \
-    typedef double R;                                                               \
-    typedef rm_fluidtwophase_phases PH;                                             \
-    (void)sizeof(R);                                                                \
-    (void)sizeof(PH);                                                               \
-    return rm_fluidtwophase_##name(__VA_ARGS__, out, detail);                       \
-  }                                                                                 \
-  static int32_t f_##name(const double *a, double *out, Detail *detail) {           \
-    typedef float R;                                                                \
-    typedef rm_fluidtwophase_phases_f32 PH;                                         \
-    float result = 0.0F;                                                            \
-    int32_t status;                                                                 \
-    (void)sizeof(R);                                                                \
-    (void)sizeof(PH);                                                               \
-    status = rm_fluidtwophase_##name##_f32(__VA_ARGS__, &result, detail);           \
-    if (status == 0) {                                                              \
-      *out = (double)result;                                                        \
-    }                                                                               \
-    return status;                                                                  \
+#define R double
+#define PH rm_fluidtwophase_phases
+#define X(name, ...)                                                      \
+  static int32_t d_##name(const double *a, double *out, Detail *detail) { \
+    return rm_fluidtwophase_##name(__VA_ARGS__, out, detail);             \
   }
-
-WRAP(homogeneous_void_fraction, D(0), P(1))
-WRAP(homogeneous_density, D(0), P(1))
-WRAP(mcadams_viscosity, D(0), P(1))
-WRAP(lockhart_martinelli_xtt, D(0), P(1))
-WRAP(slip_void_fraction, D(0), P(1), D(5))
-WRAP(zivi_void_fraction, D(0), P(1))
-WRAP(chisholm_void_fraction, D(0), P(1))
-WRAP(smith_void_fraction, D(0), P(1))
-WRAP(armand_void_fraction, D(0), P(1))
-WRAP(lockhart_martinelli_void_fraction, D(0), P(1))
-WRAP(martinelli_parameter, D(0), D(1))
-WRAP(chisholm_liquid_multiplier, D(0), D(1))
-WRAP(chisholm_gas_multiplier, D(0), D(1))
-WRAP(lockhart_martinelli_gradient, D(0), D(1), D(2))
-WRAP(equilibrium_quality, D(0), D(1), D(2))
-WRAP(two_phase_froude_number, D(0), D(1), D(2), D(3))
-WRAP(two_phase_weber_number, D(0), D(1), D(2), D(3))
-WRAP(friction_gradient, D(0), D(1), D(2), D(3))
-WRAP(muller_steinhagen_heck_gradient, D(0), D(1), D(2))
-WRAP(superficial_gas_velocity, D(0), P(1), D(5))
-WRAP(superficial_liquid_velocity, D(0), P(1), D(5))
-WRAP(slip_quality, D(0), P(1), D(5))
-WRAP(slip_ratio, D(0), D(1), P(2))
-WRAP(friedel_multiplier, D(0), P(1), D(5), D(6), D(7), D(8), D(9), D(10))
-WRAP(void_weighted_density, D(0), P(1))
-WRAP(momentum_density, D(0), D(1), P(2))
-WRAP(hydrostatic_gradient, D(0), P(1), D(5), D(6))
-WRAP(gas_velocity, D(0), D(1), P(2), D(6))
-WRAP(liquid_velocity, D(0), D(1), P(2), D(6))
-WRAP(drift_flux_void_fraction, D(0), P(1), D(5), D(6), D(7))
-WRAP(rouhani_axelsson_void_fraction, D(0), P(1), D(5), D(6), D(7))
-WRAP(chisholm_b_coefficient, D(0), D(1))
-WRAP(chisholm_b_multiplier, D(0), D(1), D(2), D(3))
-WRAP(chisholm_b_gradient, D(0), D(1), D(2), D(3))
-WRAP(drift_flux_quality, D(0), P(1), D(5), D(6), D(7))
-WRAP(total_superficial_velocity, D(0), P(1), D(5))
-WRAP(fauske_void_fraction, D(0), P(1))
-WRAP(huq_loth_void_fraction, D(0), P(1))
-WRAP(baroczy_void_fraction, D(0), P(1))
-WRAP(gronnerud_multiplier, D(0), P(1), D(5), D(6), D(7))
-WRAP(gronnerud_gradient, D(0), P(1), D(5), D(6), D(7), D(8))
-WRAP(gregory_scott_void_fraction, D(0), P(1))
-WRAP(nicklin_wilkes_davidson_void_fraction, D(0), P(1), D(5), D(6), D(7))
-WRAP(dix_void_fraction, D(0), P(1), D(5), D(6), D(7))
-WRAP(rouhani_axelsson_2_void_fraction, D(0), P(1), D(5), D(6), D(7), D(8))
-WRAP(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9))
-WRAP(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
+FUNCTION_LIST
+#undef X
+#undef R
+#undef PH
+#define R float
+#define PH rm_fluidtwophase_phases_f32
+#define X(name, ...)                                                              \
+  static int32_t f_##name(const double *a, double *out, Detail *detail) {         \
+    float result = 0.0F;                                                          \
+    int32_t status = rm_fluidtwophase_##name##_f32(__VA_ARGS__, &result, detail); \
+    if (status == 0) {                                                            \
+      *out = (double)result;                                                      \
+    }                                                                             \
+    return status;                                                                \
+  }
+FUNCTION_LIST
+#undef X
 
 typedef struct Function {
   const char *name;
@@ -92,28 +96,9 @@ typedef struct Function {
   Wrapper f32;
 } Function;
 
-#define ROW(name) {#name, d_##name, f_##name}
-/* The order is the function list of the reference stream (its column 3). */
-static const Function FUNCTIONS[] = {
-    ROW(homogeneous_void_fraction), ROW(homogeneous_density), ROW(mcadams_viscosity),
-    ROW(lockhart_martinelli_xtt), ROW(slip_void_fraction), ROW(zivi_void_fraction),
-    ROW(chisholm_void_fraction), ROW(smith_void_fraction), ROW(armand_void_fraction),
-    ROW(lockhart_martinelli_void_fraction), ROW(martinelli_parameter),
-    ROW(chisholm_liquid_multiplier), ROW(chisholm_gas_multiplier),
-    ROW(lockhart_martinelli_gradient), ROW(equilibrium_quality), ROW(two_phase_froude_number),
-    ROW(two_phase_weber_number), ROW(friction_gradient), ROW(muller_steinhagen_heck_gradient),
-    ROW(superficial_gas_velocity), ROW(superficial_liquid_velocity), ROW(slip_quality),
-    ROW(slip_ratio), ROW(friedel_multiplier), ROW(void_weighted_density), ROW(momentum_density),
-    ROW(hydrostatic_gradient), ROW(gas_velocity), ROW(liquid_velocity),
-    ROW(drift_flux_void_fraction), ROW(rouhani_axelsson_void_fraction),
-    ROW(chisholm_b_coefficient), ROW(chisholm_b_multiplier), ROW(chisholm_b_gradient),
-    ROW(drift_flux_quality), ROW(total_superficial_velocity), ROW(fauske_void_fraction),
-    ROW(huq_loth_void_fraction), ROW(baroczy_void_fraction), ROW(gronnerud_multiplier),
-    ROW(gronnerud_gradient), ROW(gregory_scott_void_fraction),
-    ROW(nicklin_wilkes_davidson_void_fraction), ROW(dix_void_fraction),
-    ROW(rouhani_axelsson_2_void_fraction), ROW(acceleration_pressure_change),
-    ROW(homogeneous_acceleration_pressure_change),
-};
+#define X(name, ...) {#name, d_##name, f_##name},
+static const Function FUNCTIONS[] = {FUNCTION_LIST};
+#undef X
 #define FUNCTION_COUNT (sizeof FUNCTIONS / sizeof FUNCTIONS[0])
 #define MAX_ARGS 16
 #define MAX_COLUMNS 10
