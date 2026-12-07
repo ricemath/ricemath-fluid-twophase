@@ -8,7 +8,6 @@ from pathlib import Path
 
 from setuptools import setup
 from setuptools.command.build_py import build_py
-from setuptools.dist import Distribution
 from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
@@ -55,16 +54,13 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, folder / library_name())
 
 
-class PlatformDistribution(Distribution):
-    """A distribution with native code, so the wheel is tagged for one platform."""
-
-    def has_ext_modules(self) -> bool:
-        """Report native code: the C library in `_lib/`."""
-        return True
-
-
 class PlatformWheel(bdist_wheel):
     """Tag the wheel `py3-none-<platform>`: ctypes needs no Python ABI, the library needs one OS."""
+
+    def finalize_options(self) -> None:
+        """Mark the wheel as not pure: the C library in `_lib/` is native code for one platform."""
+        super().finalize_options()
+        self.root_is_pure = False
 
     def get_tag(self) -> tuple[str, str, str]:
         """Return the tag with the platform of the build and no Python ABI."""
@@ -74,5 +70,4 @@ class PlatformWheel(bdist_wheel):
 
 setup(
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
-    distclass=PlatformDistribution,
 )

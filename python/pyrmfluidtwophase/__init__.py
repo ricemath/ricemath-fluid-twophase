@@ -14,7 +14,6 @@ from ._functions import FUNCTIONS, Phases
 from ._native import LibraryNotFoundError, load
 
 __version__ = load().rm_fluidtwophase_version().decode()
-globals().update(FUNCTIONS)
 __all__ = [
     "ErrorKind",
     "FluidTwophaseError",
@@ -27,4 +26,6 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
-__all__ += list(FUNCTIONS)
+# The functions are made at import time, so their names join the module and `__all__` here.
+globals().update(FUNCTIONS)
+globals()["__all__"] = [*__all__, *FUNCTIONS]
