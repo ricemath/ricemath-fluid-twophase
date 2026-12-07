@@ -43,7 +43,7 @@ def error_calls(base: list[float]) -> list[str]:
 
 
 def cancel_scale(name: str, a: list[float]) -> float:
-    """The scale S of the bound k eps (|o| + S) for dp_gas_only < dp_liquid_only (finding F5).
+    """Return the scale S of the bound k eps (|o| + S) for dp_gas_only < dp_liquid_only (F5).
 
     Bounds of spec/gradient.yaml and spec/chisholm_b.yaml; 0 (bound k eps |o|) otherwise.
     """
@@ -63,7 +63,7 @@ def cancel_scale(name: str, a: list[float]) -> float:
 
 
 def to_f32(value: float) -> float:
-    """`value` rounded to the nearest f32."""
+    """Return `value` rounded to the nearest f32."""
     return struct.unpack("f", struct.pack("f", value))[0]
 
 
