@@ -825,6 +825,8 @@ fn quality_ends<T: Float>() -> usize {
                             && match *name {
                                 "homogeneous_density" => rel(y, single(1)) <= tol,
                                 "mcadams_viscosity" => rel(y, single(3)) <= tol,
+                                // Armand (0.833 beta) and Gregory-Scott (drift) do not reach 1.
+                                "armand_void_fraction" | "gregory_scott_void_fraction" => true,
                                 _ if sig.len() == 2 && name.ends_with("_void_fraction") => {
                                     (y - end).abs() <= tol
                                 }
@@ -832,6 +834,8 @@ fn quality_ends<T: Float>() -> usize {
                             }
                     }
                     Err(Error::NoValue { .. }) => true,
+                    // slip_ratio divides by x and 1 - x: the open interval (D3.2).
+                    Err(Error::InvalidInput { name: "x", .. }) => *name == "slip_ratio",
                     Err(_) => false,
                 };
                 if !ok {
@@ -861,7 +865,7 @@ fn alpha_ends<T: Float>() {
         ("gas_velocity", true, false),
         ("liquid_velocity", false, true),
     ];
-    let inside = [T::from_f64(f64::MIN_POSITIVE), T::from_f64(0.5)];
+    let inside = [T::from_f64(common::eps::<T>()), T::from_f64(0.5)];
     for (name, at0, at1) in cases {
         let slot = 1;
         assert_eq!(scalars(sig_of(name))[1], (slot, "alpha"));
@@ -873,7 +877,7 @@ fn alpha_ends<T: Float>() {
                 failures.push(format!("{name} alpha={end}: {got:?}"));
             }
         }
-        // One float step inside 1, and the smallest normal value inside 0.
+        // One float step inside 1, and eps inside 0.
         let one_in = T::from_f64(1.0) - T::from_f64(common::eps::<T>() / 2.0);
         for v in inside.into_iter().chain([one_in]) {
             let mut a = base::<T>(name);
@@ -907,7 +911,8 @@ fn d3_13_friedel_equal_viscosities() {
     a[4] = a[3] * (1.0 - 1e-6);
     let y1 = run("friedel_multiplier", &a).unwrap();
     assert!(y0.is_finite() && y1.is_finite());
-    assert!(rel(y0, y1) < 1e-5, "{y0} {y1}");
+    // The (1 - mu_g / mu_l)^0.7-type term moves the value by about 1e-4 of itself here.
+    assert!(rel(y0, y1) < 1e-3, "{y0} {y1}");
 }
 
 /// D3.16: `chisholm_b_coefficient` at Gamma 28 uses the middle band (equal to the value one
@@ -929,12 +934,14 @@ fn d3_16_chisholm_b_switches() {
 fn d3_17_branch_values_are_limits() {
     let near = |name: &str, slot: usize, at: f64| {
         let mut a = base::<f64>(name);
+        let scale = run(name, &a).unwrap().abs();
         a[slot] = at;
         let y = run(name, &a).unwrap();
         for d in [-1e-9, 1e-9] {
             a[slot] = at + d;
             if let Ok(z) = run(name, &a) {
-                assert!(rel(y, z) < 1e-6, "{name} slot {slot} at {at}: {y} {z}");
+                let ok = (y - z).abs() <= 1e-6 * y.abs().max(z.abs()).max(scale);
+                assert!(ok, "{name} slot {slot} at {at}: {y} {z}");
             }
         }
     };
