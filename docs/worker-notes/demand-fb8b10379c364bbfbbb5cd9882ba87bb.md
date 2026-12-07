@@ -6,3 +6,4 @@ Plan: read report D4 section, read tests/sverif.rs, write tests, run cargo test 
 - report updated; running tools/gate.sh
 - 2026-12-07T08:10:54Z launcher: no commit for 60 s; 248 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fb8b10379c364bbfbbb5cd9882ba87bb.md, tests/sverif.rs.
 - 2026-12-07T08:11:56Z launcher: no commit for 61 s; 310 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fb8b10379c364bbfbbb5cd9882ba87bb.md, tests/sverif.rs.
+- 2026-12-07T08:12:58Z launcher: no commit for 61 s; 372 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-fb8b10379c364bbfbbb5cd9882ba87bb.md, tests/sverif.rs.
