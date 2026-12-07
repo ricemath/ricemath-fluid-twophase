@@ -1,0 +1,128 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The pyo3 wheel: import switch, ctypes fallback, wheel contents, workflow, docs and gate step.
+
+Plain pytest (this project has no pytest-bdd). Each test name is a scenario of the task. The gate
+step "Python: wheel build" runs this file in the virtual environment of the installed wheel with
+RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3=1 and RICEMATH_FLUID_TWOPHASE_WHEEL; the package test step
+runs it from the source tree, where the wheel tests are skipped.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+EXPECT_PYO3 = os.environ.get("RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3") == "1"
+WHEEL = os.environ.get("RICEMATH_FLUID_TWOPHASE_WHEEL")
+TIMEOUT = 50
+# Prints the route, the public names, the signature of each function and the error classes.
+DESCRIBE = """
+import inspect, json, sys
+if sys.argv[1] == "ctypes":
+    sys.modules["pyrmfluidtwophase._native_pyo3"] = None
+import pyrmfluidtwophase as p
+functions = {n: str(inspect.signature(getattr(p, n))) for n in p.__all__ if callable(getattr(p, n))
+             and not isinstance(getattr(p, n), type)}
+errors = {n: [b.__name__ for b in getattr(p, n).__mro__] for n in p.__all__
+          if isinstance(getattr(p, n), type) and issubclass(getattr(p, n), BaseException)}
+print(json.dumps({"backend": p.BACKEND, "names": sorted(p.__all__), "functions": functions,
+                  "errors": errors, "module": p.homogeneous_void_fraction.__module__}))
+"""
+
+
+def describe(route: str) -> dict:
+    """Import the package in a fresh interpreter (`route` is "default" or "ctypes")."""
+    environment = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    if not EXPECT_PYO3:
+        environment["PYTHONPATH"] = str(ROOT / "python")
+    done = subprocess.run(
+        [sys.executable, "-c", DESCRIBE, route],
+        capture_output=True,
+        check=True,
+        cwd=ROOT / "target" if (ROOT / "target").is_dir() else None,
+        env=environment,
+        text=True,
+        timeout=TIMEOUT,
+    )
+    return json.loads(done.stdout)
+
+
+@pytest.mark.skipif(not EXPECT_PYO3, reason="needs the installed wheel (gate wheel step)")
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, `import pyrmfluidtwophase` uses `_native_pyo3`."""
+    seen = describe("default")
+    assert seen["backend"] == "pyo3"
+    assert seen["module"] == "pyrmfluidtwophase._native_pyo3"
+
+
+def test_fallback_to_the_ctypes_layer() -> None:
+    """Given no importable `_native_pyo3`, the ctypes layer is in use."""
+    seen = describe("ctypes")
+    assert seen["backend"] == "ctypes"
+    assert seen["module"] != "pyrmfluidtwophase._native_pyo3"
+    assert "homogeneous_void_fraction" in seen["names"]
+
+
+@pytest.mark.skipif(not EXPECT_PYO3, reason="needs the installed wheel (gate wheel step)")
+def test_public_names_signatures_and_error_classes_match() -> None:
+    """Given both routes, each public name exists in both, with the same signature and errors."""
+    pyo3 = describe("default")
+    ctypes = describe("ctypes")
+    assert pyo3["names"] == ctypes["names"]
+    assert pyo3["functions"] == ctypes["functions"]
+    assert pyo3["errors"] == ctypes["errors"]
+
+
+@pytest.mark.skipif(not WHEEL, reason="RICEMATH_FLUID_TWOPHASE_WHEEL is not set")
+def test_wheel_contents() -> None:
+    """Given the built wheel, it holds the pyo3 module and the ctypes layer, tagged abi3."""
+    path = Path(str(WHEEL))
+    assert "-abi3-" in path.name
+    with zipfile.ZipFile(path) as wheel:
+        names = wheel.namelist()
+        tags = wheel.read(next(n for n in names if n.endswith(".dist-info/WHEEL"))).decode()
+    assert [n for n in names if re.fullmatch(r"pyrmfluidtwophase/_native_pyo3\..*(so|pyd)", n)]
+    for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_phases.py"):
+        assert f"pyrmfluidtwophase/{layer}" in names
+    assert re.search(r"^Tag: cp311-abi3-", tags, re.MULTILINE)
+
+
+def test_workflow_builds_without_publish() -> None:
+    """Given wheels.yml, it builds with maturin-action, on the five platforms, with no publish."""
+    text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    platforms = re.findall(r"\{ name: ([a-z0-9_-]+), os: ([a-z0-9.-]+),", text)
+    assert platforms == [
+        ("linux-x86_64", "ubuntu-24.04"),
+        ("linux-aarch64", "ubuntu-24.04-arm"),
+        ("macos-x86_64", "macos-13"),
+        ("macos-arm64", "macos-14"),
+        ("windows-amd64", "windows-2022"),
+    ]
+    code = "\n".join(line.split("#")[0] for line in text.splitlines())
+    assert "publish" not in code.lower()
+    assert "secrets" not in code
+
+
+def test_docs_describe_the_compiled_module() -> None:
+    """Given docs/python.md, it names the compiled module of the wheel and the call overhead."""
+    text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
+    assert "The wheel uses the compiled module `pyrmfluidtwophase._native_pyo3`" in text
+    assert "## Call overhead: ctypes vs pyo3" in text
+
+
+def test_gate_wheel_step_is_not_skipped() -> None:
+    """Given tools/gate.sh, its wheel step builds, installs and replays, and prints no SKIPPED."""
+    text = (ROOT / "tools" / "gate.sh").read_text(encoding="utf-8")
+    start = text.index('step "Python: wheel build')
+    body = text[start : text.index("\nstep ", start + 1)]
+    assert "SKIPPED" not in body
+    assert "maturin build" in body
+    assert "test_replay.py" in body
+    assert "require_tool maturin" in body
