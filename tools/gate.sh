@@ -176,6 +176,10 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: SVERIF replay of the fixture stream, fresh points and error calls (D5.2, D5.4, D5.5, D5.10, D5.13)"
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_replay.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/sverif_replay
+target/capi/sverif_replay target/capi/fixture_results.tsv tests/sverif/generated/fresh_points.tsv
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-fluid-twophase-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_fluid_twophase_capi.a
@@ -218,6 +222,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_fluid_twophase_wasm.wasm targe
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node wasm/tests/sverif_points.mjs target/wasm/ricemath_fluid_twophase_wasm.wasm tests/sverif/generated/fresh_points.tsv
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_twophase_wasm.wasm > target/wasm/example.out
 awk '$0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
@@ -233,6 +238,8 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
