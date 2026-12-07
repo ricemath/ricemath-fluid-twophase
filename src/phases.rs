@@ -26,6 +26,8 @@ impl<T: Real> Phases<T> {
     /// gas density `rho_gas`, the liquid viscosity `mu_liquid` and the gas viscosity
     /// `mu_gas`, in one consistent set of units (for example kg/m^3 and Pa s).
     ///
+    /// Checks only the underlying values and preserves all dual derivative parts.
+    ///
     /// # Usage
     ///
     /// Use once to validate properties before calling flow correlations; use the
@@ -60,8 +62,6 @@ impl<T: Real> Phases<T> {
     /// - [`Self::rho_gas`]: retrieves the checked gas density.
     /// - [`Self::mu_liquid`]: retrieves the checked liquid dynamic viscosity.
     /// - [`Self::mu_gas`]: retrieves the checked gas dynamic viscosity.
-    ///
-    /// Checks only the underlying values and preserves all dual derivative parts.
     pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error> {
         check_positive("rho_liquid", rho_liquid.value())?;
         check_positive("rho_gas", rho_gas.value())?;
