@@ -1972,7 +1972,7 @@ fn python_table_equals_spec_names() {
         assert!(errors.contains(kind), "{kind}");
     }
     let init = repo_file("python/pyrmfluidtwophase/__init__.py");
-    assert!(init.contains("__all__ += list(FUNCTIONS)"));
+    assert!(init.contains(r#"globals()["__all__"] = [*__all__, *FUNCTIONS]"#));
 }
 
 /// The value text of `#define RM_FLUIDTWOPHASE_<item> <value>` in the C header.
