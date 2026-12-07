@@ -20,7 +20,7 @@ import types
 
 import mpmath as mp
 import numpy as np
-from mpmath.ctx_mp_python import _mpf as Mpf
+from mpmath.ctx_mp_python import _mpf as mpf_type
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser()
@@ -237,7 +237,7 @@ def oracle(name: str, args: list[float]) -> str | None:
         return None
 
 
-def route_s(name: str, args: list[float]) -> Mpf:
+def route_s(name: str, args: list[float]) -> mpf_type:
     """Return route S: the 120-digit value, rounded to the working digits."""
     z = [mp.mpf(v) for v in args]
     fn = getattr(F, f"{name}_s", None)
@@ -248,7 +248,7 @@ def route_s(name: str, args: list[float]) -> Mpf:
     return +v
 
 
-def os_diff(name: str, args: list[float]) -> Mpf:
+def os_diff(name: str, args: list[float]) -> mpf_type:
     """Return the relative difference of route O and route S at the inputs."""
     o = (EXTRA.get(name) or getattr(F, name))(*[mp.mpf(v) for v in args])
     s = route_s(name, args)
