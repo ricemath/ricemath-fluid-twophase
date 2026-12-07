@@ -35,6 +35,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 SKIP = {"target", ".git", "node_modules"}
+VENDOR = ("vendor", "generated")
 
 RUST_TABLES = """
 [workspace.lints.rust]
@@ -127,9 +128,14 @@ def meaningful(text: str) -> list[str]:
 
 
 def files(root: pathlib.Path, suffix: str) -> list[pathlib.Path]:
-    """Return the files with a suffix below root, without target/, .git/, node_modules/."""
+    """Return the files with a suffix below root, without target/, .git/, node_modules/.
+
+    The folder vendor/generated/ and everything below it is skipped: it is a generated copy,
+    linted in its own repository.
+    """
     return sorted(p for p in root.rglob(f"*{suffix}")
-                  if p.is_file() and not SKIP & set(p.relative_to(root).parts))
+                  if p.is_file() and not SKIP & set(p.relative_to(root).parts)
+                  and p.relative_to(root).parts[:2] != VENDOR)
 
 
 def table(text: str, name: str) -> list[str]:
@@ -348,6 +354,12 @@ def self_test(root: pathlib.Path) -> list[str]:
             if not check(copy, run_ruff=False)[0]:
                 faults.append(f"self-test: the mutation {new.splitlines()[-1]!r} passes")
             path.write_text(text, encoding="utf-8")
+        probe = copy / "vendor" / "generated" / "num-core" / "src" / "float.rs"
+        probe.parent.mkdir(parents=True, exist_ok=True)
+        probe.write_text("#[allow(dead_code)]\n#[expect(clippy::unwrap_used)]\nfn f() {}\n",
+                         encoding="utf-8")
+        if check(copy, run_ruff=False)[0]:
+            faults.append("self-test: a vendor/generated file changes the lint result")
     return faults
 
 
