@@ -83,6 +83,22 @@ and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient 
 | `equilibrium_quality` | Equilibrium quality (unitless) | enthalpy, h_liquid, h_gas (J/kg) | Result is not clamped to [0, 1]. |
 | `slip_quality` | Gas mass quality (unitless) | alpha, phases, slip | Inverts `slip_void_fraction`. |
 | `slip_ratio` | Gas/liquid velocity ratio (unitless) | x, alpha, phases | Requires both fractions strictly between 0 and 1. |
+| `fauske_void_fraction` | Gas void fraction (unitless) | x, phases | Slip ratio sqrt(rho_l / rho_g). |
+| `huq_loth_void_fraction` | Gas void fraction (unitless) | x, phases | Huq-Loth form; 1 at x = 1. |
+| `baroczy_void_fraction` | Gas void fraction (unitless) | x, phases | Baroczy form with density and viscosity ratios. |
+| `gregory_scott_void_fraction` | Gas void fraction (unitless) | x, phases | Drift-flux form with c0 = 1.19 and no drift velocity. |
+| `nicklin_wilkes_davidson_void_fraction` | Gas void fraction (unitless) | x, phases, G, D, g | Drift-flux form with c0 = 1.2. |
+| `dix_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, g | Drift-flux form with Dix's c0. |
+| `rouhani_axelsson_2_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, D, g | Rouhani-Axelsson second form. |
+| `chisholm_b_coefficient` | Chisholm B (unitless) | gamma (unitless), G | Banded in gamma and G. |
+| `chisholm_b_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, dp_liquid_only, dp_gas_only, G | Chisholm B-coefficient method. |
+| `chisholm_b_gradient` | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only, G | Multiplier times the liquid-only gradient. |
+| `gronnerud_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, phases, G, D, g | Gronnerud correlation. |
+| `gronnerud_gradient` | Frictional gradient (Pa/m) | x, phases, dp_liquid_only, G, D, g | Multiplier times the liquid-only gradient. |
+| `acceleration_pressure_change` | Accelerational pressure change (Pa) | G, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Separated-flow momentum densities at inlet and outlet. |
+| `homogeneous_acceleration_pressure_change` | Accelerational pressure change (Pa) | G, x_in, phases_in, x_out, phases_out | Homogeneous densities at inlet and outlet. |
+| `total_superficial_velocity` | Total superficial velocity (m/s) | x, phases, G | Sum of the gas and liquid superficial velocities. |
+| `drift_flux_quality` | Gas mass quality (unitless) | alpha, phases, G, c0, drift_velocity (m/s) | Inverts `drift_flux_void_fraction`. |
 
 The root also exposes `Phases`, `Float`, `Error`, `VERSION`, `SMITH_K`, and the Chisholm constants:
 `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5`.
