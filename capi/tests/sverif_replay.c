@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Kevin J. Rice */
-/* SVERIF D5.2, D5.4, D5.5, D5.10, D5.13 in C: replay of the native reference stream of the
- * fixtures (bits), the fresh oracle points (fixture tolerance factors), and one call per error code
- * with the *out rule. Usage: sverif_replay <fixture_results.tsv> <fresh_points.tsv> */
+/* SVERIF D5.2, D5.4, D5.5, D5.10, D5.13 in C: fixture stream bits, fresh points within k, one call
+ * per error code with the *out rule. Usage: sverif_replay <fixture_results.tsv> <fresh_points.tsv> */
 #include "ricemath_fluidtwophase.h"
 
 #include <float.h>
@@ -48,7 +47,6 @@ typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
   X(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9)) \
   X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
 
-
 #define D(i) ((R)a[(i)])
 #define P(i) (&(PH){(R)a[(i)], (R)a[(i) + 1], (R)a[(i) + 2], (R)a[(i) + 3]})
 #define R double
@@ -75,11 +73,7 @@ FUNCTION_LIST
 FUNCTION_LIST
 #undef X
 
-typedef struct Function {
-  const char *name;
-  Wrapper f64;
-  Wrapper f32;
-} Function;
+typedef struct Function { const char *name; Wrapper f64; Wrapper f32; } Function;
 
 #define X(name, ...) {#name, d_##name, f_##name},
 static const Function FUNCTIONS[] = {FUNCTION_LIST};
@@ -131,9 +125,8 @@ static double call(Wrapper wrapper, const double *args, int32_t want, const char
                    const char *where) {
   double out = SENTINEL;
   Detail detail;
-  int32_t status;
   memset(&detail, 0, sizeof detail);
-  status = wrapper(args, &out, &detail);
+  int32_t status = wrapper(args, &out, &detail);
   if (status != want && rm_fluidtwophase_error_kind(status) != want) {
     fail("status differs", where);
   } else if ((status == 0) == (bits_of(out) == bits_of(SENTINEL))) {
@@ -145,19 +138,18 @@ static double call(Wrapper wrapper, const double *args, int32_t want, const char
 }
 
 /* An R line of the reference stream: the C call has its status, bits and field. */
-static void replay_row(char **c, size_t n) {
+static void replay_row(char **c, size_t n, long index) {
   double args[MAX_ARGS];
   char *end = NULL;
   unsigned long id = n == 8 ? strtoul(c[2], &end, 10) : FUNCTION_COUNT;
-  int32_t want;
-  double out;
+  (void)index;
   if (id >= FUNCTION_COUNT || strcmp(c[0], "R") != 0 || parse_args(c[4], 1, args) == 0) {
     fail("bad stream line", c[0]);
     return;
   }
-  want = (int32_t)strtol(c[6], &end, 10);
-  out = call(strcmp(c[1], "f32") == 0 ? FUNCTIONS[id].f32 : FUNCTIONS[id].f64, args, want,
-             strcmp(c[7], "-") == 0 ? "" : c[7], c[3]);
+  int32_t want = (int32_t)strtol(c[6], &end, 10);
+  double out = call(strcmp(c[1], "f32") == 0 ? FUNCTIONS[id].f32 : FUNCTIONS[id].f64, args, want,
+                    strcmp(c[7], "-") == 0 ? "" : c[7], c[3]);
   if (want == 0 && bits_of(out) != bits_of(from_hex(c[5], &end))) {
     fail("bits differ", c[3]);
   }
@@ -167,7 +159,6 @@ static void replay_row(char **c, size_t n) {
 static void fresh_row(char **c, size_t n, long index) {
   double args[MAX_ARGS];
   size_t id = (size_t)(index / 20);
-  int precision;
   if (n < 6 || id >= FUNCTION_COUNT || strcmp(c[0], FUNCTIONS[id].name) != 0 ||
       parse_args(c[1], 0, args) == 0) {
     fail("fresh points are not 20 per function in list order", c[0]);
@@ -176,7 +167,7 @@ static void fresh_row(char **c, size_t n, long index) {
   if (index == 0) {
     memcpy(ph_base, args, sizeof ph_base);
   }
-  for (precision = 0; precision < 2; precision++) {
+  for (int precision = 0; precision < 2; precision++) {
     double o = strtod(c[2 + precision], NULL);
     double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : (double)FLT_EPSILON);
     double y = call(precision == 0 ? FUNCTIONS[id].f64 : FUNCTIONS[id].f32, args, 0, "", c[0]);
@@ -188,16 +179,12 @@ static void fresh_row(char **c, size_t n, long index) {
 
 /* Cuts `line` at tabs and at the line end; returns the column count. */
 static size_t split(char *line, char **c) {
-  size_t n = 0;
-  char *cursor = strpbrk(line, "\r\n");
-  if (cursor != NULL) {
-    *cursor = '\0';
-  }
-  cursor = line;
-  while (n < MAX_COLUMNS && cursor != NULL) {
-    c[n++] = cursor;
-    cursor = strchr(cursor, '\t');
-    cursor = cursor == NULL ? NULL : (*cursor = '\0', cursor + 1);
+  size_t n = 1;
+  line[strcspn(line, "\r\n")] = '\0';
+  c[0] = line;
+  for (char *tab = strchr(line, '\t'); tab != NULL && n < MAX_COLUMNS; tab = strchr(tab + 1, '\t')) {
+    *tab = '\0';
+    c[n++] = tab + 1;
   }
   return n;
 }
@@ -214,18 +201,11 @@ static long read_lines(const char *path, int stream) {
     return 0;
   }
   while (fgets(line, sizeof line, file) != NULL) {
-    size_t n;
     if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "END ", 4) == 0) {
       end = line[0] == 'E' ? strtol(line + 4, NULL, 10) : end;
       continue;
     }
-    n = split(line, c);
-    if (stream != 0) {
-      replay_row(c, n);
-    } else {
-      fresh_row(c, n, count);
-    }
-    count++;
+    (stream != 0 ? replay_row : fresh_row)(c, split(line, c), count++);
   }
   (void)fclose(file);
   if (count == 0 || count != (stream != 0 ? end : 20 * (long)FUNCTION_COUNT)) {
@@ -265,14 +245,12 @@ static void error_calls(void) {
 }
 
 int main(int argc, char **argv) {
-  long rows;
-  long points;
   if (argc != 3) {
     fprintf(stderr, "usage: sverif_replay <fixture_results.tsv> <fresh_points.tsv>\n");
     return 2;
   }
-  rows = read_lines(argv[1], 1);
-  points = read_lines(argv[2], 0);
+  long rows = read_lines(argv[1], 1);
+  long points = read_lines(argv[2], 0);
   error_calls();
   if (failures != 0) {
     fprintf(stderr, "sverif_replay: %d failures\n", failures);

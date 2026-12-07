@@ -1,5 +1,4 @@
-// SVERIF D5.6, D5.10, D5.13 under Node: the 20 fresh oracle points of each function through the
-// wasm wrapper in f64 and f32 within the fixture tolerance factors, and one error call per kind.
+// SVERIF D5.6, D5.10, D5.13 under Node: fresh points in f64 and f32 within k, error kinds 1 and 2.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load, FluidTwophaseError } from '../js/fluid-twophase.js';
@@ -22,12 +21,7 @@ for (const line of text.trimEnd().split('\n')) {
   counts.set(name, (counts.get(name) ?? 0) + 1);
   for (const [type, o, k] of [['f64', Number(o64), Number(k64)], ['f32', Number(o32), Number(k32)]]) {
     let y;
-    try {
-      y = m[type].call(name, args);
-    } catch (error) {
-      report(`${type} ${name} ${input}: ${error}`);
-      continue;
-    }
+    try { y = m[type].call(name, args); } catch (error) { y = error; }
     if (!(Math.abs(y - o) <= k * EPS[type] * Math.abs(o))) report(`${type} ${name} ${input}: got ${y}, oracle ${o}`);
   }
 }

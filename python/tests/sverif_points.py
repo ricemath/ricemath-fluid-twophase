@@ -1,10 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""SVERIF D5.9, D5.10, D5.13 in Python (a script, not a pytest module).
-
-The 20 fresh oracle points of each function go through the package in f64 and f32 within the
-fixture tolerance factors; a bad input and a NoValue input raise the error kinds 1 and 2; the
-status check of the package raises the class of kinds 3 to 5.
-"""
+"""SVERIF D5.9, D5.10, D5.13 in Python (a script): fresh points within k, error kinds 1 to 5."""
 
 import math
 import sys
