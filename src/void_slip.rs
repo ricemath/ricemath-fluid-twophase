@@ -47,8 +47,7 @@ pub const SMITH_K: f64 = 0.4;
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
-/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
-/// if the computed slip is nonfinite (e.g. the density ratio overflows).
+/// [`Error::NoValue`] if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
 /// # Examples
 ///
@@ -68,7 +67,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
-    let slip = (rho_liquid / rho_gas).cbrt();
+    let slip = value((rho_liquid / rho_gas).cbrt())?;
     slip_void_fraction(x, phases, slip)
 }
 
@@ -87,8 +86,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
-/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
-/// if the computed slip is nonfinite (e.g. the density ratio overflows).
+/// [`Error::NoValue`] if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
 /// # Examples
 ///
@@ -108,7 +106,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
-    let slip = (T::ONE + x * (rho_liquid / rho_gas - T::ONE)).sqrt();
+    let slip = value((T::ONE + x * (rho_liquid / rho_gas - T::ONE)).sqrt())?;
     slip_void_fraction(x, phases, slip)
 }
 
@@ -128,8 +126,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
-/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
-/// if the computed slip is nonfinite (e.g. the density ratio overflows).
+/// [`Error::NoValue`] if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
 /// # Examples
 ///
@@ -152,7 +149,7 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
     let r = rho_liquid / rho_gas;
     let k = T::from_f64(SMITH_K);
     let q = k * (T::ONE - x);
-    let slip = k + (T::ONE - k) * ((x * r + q) / (x + q)).sqrt();
+    let slip = value(k + (T::ONE - k) * ((x * r + q) / (x + q)).sqrt())?;
     slip_void_fraction(x, phases, slip)
 }
 
@@ -252,8 +249,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"x"` if `x` is nonfinite or outside `[0, 1]`.
-/// The delegated [`slip_void_fraction`] returns the same error with name `"slip"`
-/// if the computed slip is nonfinite (e.g. the density ratio overflows).
+/// [`Error::NoValue`] if the computed slip is nonfinite (e.g. the density ratio overflows).
 ///
 /// # Examples
 ///
@@ -270,7 +266,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
-    let slip = (phases.rho_liquid() / phases.rho_gas()).sqrt();
+    let slip = value((phases.rho_liquid() / phases.rho_gas()).sqrt())?;
     slip_void_fraction(x, phases, slip)
 }
 
