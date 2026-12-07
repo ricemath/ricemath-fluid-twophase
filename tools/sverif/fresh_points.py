@@ -4,7 +4,10 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 Imports tools/oracle/formulas.py and the route O functions of tools/oracle/gen_*.py (read only).
 Writes tests/sverif/generated/fresh_points.tsv.
 Columns: function, args64 (space separated), o64, o32 (oracle at the args rounded to f32),
-k64, k32 (tolerance factors), upstream (route X value or '-').
+k64, k32 (tolerance factors), upstream (route X value or '-'),
+rs (largest relative difference of route O, 70 digits, and route S, 120 digits, at args64 and the
+f32 args; D2.18). Route S is the `<name>_s` function of formulas.py; the functions of
+tools/oracle/gen_*.py have no separate route S, so their route O runs again at 120 digits.
 """
 
 import argparse
@@ -17,6 +20,7 @@ import types
 
 import mpmath as mp
 import numpy as np
+from mpmath.ctx_mp_python import _mpf as mpf_type
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser()
@@ -69,6 +73,7 @@ ACC, CHB, DR2, FL2, GRO, VS2 = (
     )
 )
 mp.mp.dps = 70
+S_DPS = 120
 
 
 def chb(name: str) -> object:
@@ -168,6 +173,10 @@ KF = {
 }
 
 
+# 20 rows per function: 16 inside the range and 2 near each end of a quality or void fraction.
+MODES = ["main"] * 3 + ["lo", "hi"] + ["main"] * 7 + ["lo", "hi"] + ["main"] * 6
+
+
 def draw(rng: np.random.Generator, kind: str, mode: str) -> float | list[float]:
     """Draw one input of the kind `kind`; `mode` is main, lo or hi."""
     u = rng.random
@@ -207,6 +216,11 @@ def build(name: str, kinds: str, rng: np.random.Generator, mode: str) -> list[fl
     for k in kinds:
         v = draw(rng, k, mode)
         a += v if k == "P" else [v]
+    if "pq" in kinds:
+        # The fixtures hold dp_gas >= dp_liquid; with dp_gas < dp_liquid the MSH and Chisholm B
+        # values pass near zero and a relative bound does not apply (docs/sverif/report.md).
+        i = kinds.index("pq")  # no kind string with "pq" has a Phases argument
+        a[i], a[i + 1] = min(a[i], a[i + 1]), max(a[i], a[i + 1])
     if name == "equilibrium_quality":
         a[0] = a[1] + (a[2] - a[1]) * (0.1 + 0.8 * float(rng.random()))
     if name.endswith("acceleration_pressure_change"):
@@ -221,6 +235,35 @@ def oracle(name: str, args: list[float]) -> str | None:
         return mp.nstr(fn(*[mp.mpf(z) for z in args]), 17)
     except (F.NoValueError, ZeroDivisionError, ValueError):
         return None
+
+
+def route_s(name: str, args: list[float]) -> mpf_type:
+    """Return route S: the 120-digit value, rounded to the working digits."""
+    z = [mp.mpf(v) for v in args]
+    fn = getattr(F, f"{name}_s", None)
+    if fn is not None:
+        return fn(*z)
+    with mp.workdps(S_DPS):
+        v = EXTRA[name](*z)
+    return +v
+
+
+def os_diff(name: str, args: list[float]) -> mpf_type:
+    """Return the relative difference of route O and route S at the inputs."""
+    o = (EXTRA.get(name) or getattr(F, name))(*[mp.mpf(v) for v in args])
+    s = route_s(name, args)
+    return abs(o - s) / abs(s) if s != 0 else abs(o)
+
+
+def upstream(name: str, args: list[float]) -> str:
+    """Return the route X value (fluids and numpy in float64), or '-' when fluids is absent."""
+    if UPSTREAM is None or not hasattr(F, f"{name}_s"):
+        return "-"
+    try:
+        v = F.x_fluids(name, *args)
+    except (TypeError, ValueError, ZeroDivisionError, AttributeError):
+        return "-"
+    return "-" if v is None else repr(float(v))
 
 
 def f32(v: float) -> float:
@@ -253,17 +296,17 @@ def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
 
 def main() -> None:
     """Write the file."""
-    rng = np.random.default_rng(20261206)
+    rng = np.random.default_rng(20261207)
     fx = fixture_keys()
     fx |= {key(n, [f32(v) for v in a]) for n, a in fx for a in [list(a)]}
-    modes = ["main", "main", "main", "lo", "hi", "main"]
+    modes = MODES.copy()
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     out = [
         (
             f"# generator: tools/sverif/fresh_points.py {date} mpmath {mp.__version__}"
             f" upstream {UPSTREAM or 'none'}"
         ),
-        "function\targs\to64\to32\tk64\tk32\tupstream",
+        "function\targs\to64\to32\tk64\tk32\tupstream\trs",
     ]
     for name, kinds in FUNCS.items():
         n = 0
@@ -272,16 +315,18 @@ def main() -> None:
             a32 = [f32(v) for v in a]
             if key(name, a) in fx or key(name, a32) in fx:
                 continue
-            o64, o32 = oracle(name, a), oracle(name, a32)
-            if o64 is None or o32 is None:
+            r64, r32 = oracle(name, a), oracle(name, a32)
+            if r64 is None or r32 is None:
                 modes[n] = "main"
                 continue
+            o64: str = str(r64)
+            o32: str = str(r32)
             k64, k32 = KF.get(name, (16, 16))
-            out.append(
-                "\t".join([name, " ".join(repr(v) for v in a), o64, o32, str(k64), str(k32), "-"])
-            )
+            rs: str = str(mp.nstr(max(os_diff(name, a), os_diff(name, a32)), 3))
+            cols: list[str] = [name, " ".join(repr(v) for v in a), o64, o32, str(k64), str(k32)]
+            out.append("\t".join([*cols, upstream(name, a), rs]))
             n += 1
-        modes = ["main", "main", "main", "lo", "hi", "main"]
+        modes = MODES.copy()
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     path.write_text("\n".join(out) + "\n")
     print(f"wrote {len(out) - 2} rows")
