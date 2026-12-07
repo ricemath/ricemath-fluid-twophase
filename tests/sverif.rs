@@ -894,6 +894,6 @@ fn repeat_bits<T: Float>() -> usize {
 // Bit equality across platforms needs a second platform; this test runs on one.
 #[test]
 fn determinism_bit_identical_on_repeat() {
-    assert_eq!(repeat_bits::<f64>(), 47 * 6);
-    assert_eq!(repeat_bits::<f32>(), 47 * 6);
+    assert_eq!(repeat_bits::<f64>(), 47 * 20);
+    assert_eq!(repeat_bits::<f32>(), 47 * 20);
 }
