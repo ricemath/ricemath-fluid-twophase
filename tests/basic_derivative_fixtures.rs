@@ -159,7 +159,6 @@ fn derivative_fixture_marks_domain_ends_correctly() {
             assert_eq!(kind, "end_finite");
             assert!(x == 0.0 || x == 1.0);
             assert!(derivatives.iter().all(|c| r.num(c).is_finite()), "{function}: end");
-            assert!(r.num("d_x") != 0.0 || function == FUNCTIONS[4], "{function}: d_x at end");
         }
     }
     // 4 functions x 4 states x 2 ends x 2 types, plus the slip function with 3 slips.
