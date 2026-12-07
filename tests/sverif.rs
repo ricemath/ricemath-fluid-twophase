@@ -1378,11 +1378,9 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     let mut in_src: Vec<String> = fns.into_iter().map(|f| f.name).collect();
     in_src.sort();
     assert_eq!(in_src, spec_names());
-    for e in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-        let path = e.unwrap().path();
-        let text = std::fs::read_to_string(&path).unwrap();
+    for (path, text) in spec_texts() {
         for key in ["citations", "read:", "range_note", "formula:"] {
-            assert!(text.contains(key), "{}: no {key}", path.display());
+            assert!(text.contains(key), "{path}: no {key}");
         }
     }
 }
@@ -1399,18 +1397,14 @@ const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|f
 // module doc (or each of its function docs) states that no correlation range is checked.
 #[test]
 fn d6_5_no_read_claim_and_no_range_check_stated() {
-    for e in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
-        let path = e.unwrap().path();
-        let text = std::fs::read_to_string(&path).unwrap();
+    for (path, text) in spec_texts() {
         for line in text.lines().filter(|l| l.trim_start().starts_with("read:")) {
-            assert_eq!(line.trim(), "read: none", "{}", path.display());
+            assert_eq!(line.trim(), "read: none", "{path}");
         }
     }
     // Definition modules (phases, basic, separated, flow) are not correlations: no range applies.
-    for f in pub_fns()
-        .iter()
-        .filter(|f| !listed("phases|basic|separated|flow", f.module))
-    {
+    let defs = "phases|basic|separated|flow";
+    for f in pub_fns().iter().filter(|f| !listed(defs, f.module)) {
         let all = format!("{}\n{}", f.doc, f.module_doc)
             .replace('\n', " ")
             .replace("  ", " ");
@@ -1462,16 +1456,19 @@ fn is_f9(path: &str) -> bool {
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
 fn fixture_files() -> Vec<(String, String)> {
+    files_in(&["tests/fixtures", "tests/data"], "tsv")
+}
+
+/// (path, text) of the files of `dirs` with extension `ext`, sorted by path.
+fn files_in(dirs: &[&str], ext: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    for dir in ["tests/fixtures", "tests/data"] {
+    for dir in dirs {
         let full = format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"));
         for e in std::fs::read_dir(full).unwrap() {
             let path = e.unwrap().path();
-            if path.extension().is_some_and(|x| x == "tsv") {
-                out.push((
-                    path.display().to_string(),
-                    std::fs::read_to_string(&path).unwrap(),
-                ));
+            if path.extension().is_some_and(|x| x == ext) {
+                let text = std::fs::read_to_string(&path).unwrap();
+                out.push((path.display().to_string(), text));
             }
         }
     }
