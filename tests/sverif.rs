@@ -540,12 +540,21 @@ fn upstream_names_map_to_crate_or_reason() {
         ("Chisholm_voidage", Ok("chisholm_void_fraction")),
         ("Armand", Ok("armand_void_fraction")),
         ("Steiner", Ok("rouhani_axelsson_void_fraction")),
-        ("Muller_Steinhagen_Heck", Ok("muller_steinhagen_heck_gradient")),
+        (
+            "Muller_Steinhagen_Heck",
+            Ok("muller_steinhagen_heck_gradient"),
+        ),
         ("Friedel", Ok("friedel_multiplier")),
-        ("two_phase_dP_acceleration", Ok("acceleration_pressure_change")),
+        (
+            "two_phase_dP_acceleration",
+            Ok("acceleration_pressure_change"),
+        ),
         ("Chisholm", Ok("chisholm_b_multiplier")),
         ("Gregory_Scott", Ok("gregory_scott_void_fraction")),
-        ("Nicklin_Wilkes_Davidson", Ok("nicklin_wilkes_davidson_void_fraction")),
+        (
+            "Nicklin_Wilkes_Davidson",
+            Ok("nicklin_wilkes_davidson_void_fraction"),
+        ),
         ("Dix", Ok("dix_void_fraction")),
         ("Rouhani_2", Ok("rouhani_axelsson_2_void_fraction")),
         ("Gronnerud", Ok("gronnerud_multiplier")),
@@ -576,7 +585,9 @@ fn upstream_names_map_to_crate_or_reason() {
             || sources.contains(&format!(" {name},"))
             || sources.contains(&format!(" {name} "));
         if !named {
-            bad.push(format!("{name}: not named in PLAN.md, PROVENANCE.md or spec/"));
+            bad.push(format!(
+                "{name}: not named in PLAN.md, PROVENANCE.md or spec/"
+            ));
         }
         match target {
             Ok(f) if !crate_fns.iter().any(|c| c == f) => {
@@ -628,14 +639,14 @@ fn spec_files_have_14_fields() {
             .lines()
             .filter(|l| l.trim_start().starts_with("- source:"))
             .count();
-        let reads = text
-            .lines()
-            .filter(|l| l.trim_start().starts_with("read:"))
-            .count();
+        let reads = text.lines().filter(|l| l.starts_with("    read:")).count();
+        // `read` is a field of each citation; 4 specs also repeat it at the top level.
         if sources == 0 || reads != sources {
             missing.push(format!("{file}: read ({reads} of {sources} citations)"));
+        } else if keys.contains(&"read") {
+            present.push("read (each citation and top level)");
         } else {
-            present.push("read");
+            present.push("read (each citation)");
         }
         println!(
             "D1.8 {file}: {} fields: {}",
@@ -647,34 +658,66 @@ fn spec_files_have_14_fields() {
 }
 
 fn rustc_check(src: &str, tag: &str) -> std::process::Output {
-    let deps = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
+    // The profile folder (target/debug) holds the rlibs in `deps/` or in `build/*/*/out/`.
+    let exe = std::env::current_exe().unwrap();
+    let profile = exe
+        .ancestors()
+        .find(|a| a.join("build").is_dir() || a.join("deps").is_dir())
+        .expect("profile folder")
         .to_path_buf();
-    let rlib = std::fs::read_dir(&deps)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .find(|p| {
-            let n = p.file_name().unwrap().to_string_lossy();
-            n.starts_with("libricemath_fluid_twophase-")
-                && std::path::Path::new(&*n)
-                    .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("rlib"))
+    let mut rlibs = Vec::new();
+    let mut stack = vec![(profile, 0)];
+    while let Some((d, depth)) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&d) else {
+            continue;
+        };
+        for p in rd.map(|e| e.unwrap().path()) {
+            if p.is_dir() && depth < 4 {
+                stack.push((p, depth + 1));
+            } else if p
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("rlib"))
+            {
+                rlibs.push(p);
+            }
+        }
+    }
+    let mut dirs: Vec<std::path::PathBuf> = rlibs
+        .iter()
+        .map(|p| p.parent().unwrap().to_path_buf())
+        .collect();
+    dirs.sort();
+    dirs.dedup();
+    let rlib = rlibs
+        .iter()
+        .filter(|p| {
+            p.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("libricemath_fluid_twophase-")
         })
-        .expect("crate rlib next to the test binary");
+        .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
+        .expect("crate rlib in the profile folder");
     let dir = std::env::temp_dir().join(format!("sverif-d110-{}-{tag}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("snippet.rs");
     std::fs::write(&file, src).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
-    std::process::Command::new(rustc)
-        .args(["--edition", "2024", "--crate-type", "lib", "--emit", "metadata"])
-        .arg("--out-dir")
-        .arg(&dir)
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
-        .arg("--extern")
+    let mut cmd = std::process::Command::new(rustc);
+    cmd.args([
+        "--edition",
+        "2024",
+        "--crate-type",
+        "lib",
+        "--emit",
+        "metadata",
+    ])
+    .arg("--out-dir")
+    .arg(&dir);
+    for d in &dirs {
+        cmd.arg("-L").arg(format!("dependency={}", d.display()));
+    }
+    cmd.arg("--extern")
         .arg(format!("ricemath_fluid_twophase={}", rlib.display()))
         .arg(&file)
         .output()
@@ -707,8 +750,5 @@ fn float_is_sealed_compile_fail() {
         "impl Float for a local type compiled"
     );
     assert!(err.contains("Sealed"), "error does not name Sealed: {err}");
-    println!(
-        "D1.10 compile fail: {}",
-        err.lines().next().unwrap_or("")
-    );
+    println!("D1.10 compile fail: {}", err.lines().next().unwrap_or(""));
 }
