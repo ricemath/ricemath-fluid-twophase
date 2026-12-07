@@ -32,7 +32,12 @@ with no C library present.
 
 ## Call overhead: ctypes vs pyo3
 
-OVERHEAD
+A ctypes call converts each argument to a ctypes value, builds a `Phases` struct, crosses the
+C ABI through libffi and reads a status and a detail struct back. A pyo3 call reads the Python
+floats directly and calls the Rust function, with no struct copy and no libffi step. Expect the
+pyo3 route to cost less per call; the correlation itself costs the same on both routes.
+`python/examples/call_overhead.py` prints the best time per call of each route (f64 and f32)
+after the gate step "Python: pyo3" has extracted the module to `target/pyo3/pkg`.
 
 ## Why ctypes
 
