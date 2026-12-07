@@ -780,20 +780,19 @@ func main() {
 #[test]
 fn binding_docs_name_47_functions() {
     let mut missing = Vec::new();
-    for (doc, form) in [
-        ("docs/c-api.md", 0),
-        ("docs/wasm.md", 0),
-        ("docs/go.md", 2),
-        ("docs/python.md", 0),
+    for (doc, go_case) in [
+        ("docs/c-api.md", false),
+        ("docs/wasm.md", false),
+        ("docs/go.md", true),
+        ("docs/python.md", false),
     ] {
         let text = repo_file(doc);
         for name in spec_names() {
-            let shown = match form {
-                0 => name.clone(),
-                _ => {
-                    let c = lower_camel(&name);
-                    c[..1].to_uppercase() + &c[1..]
-                }
+            let shown = if go_case {
+                let c = lower_camel(&name);
+                c[..1].to_uppercase() + &c[1..]
+            } else {
+                name.clone()
             };
             if !text.contains(&shown) {
                 missing.push(format!("{doc}: {shown}"));
