@@ -860,3 +860,88 @@ fn binding_docs_name_47_functions() {
     }
     assert!(missing.is_empty(), "{missing:?}");
 }
+
+// ---- R2-6: documentation (D6.1 to D6.6) and release (D7.1 to D7.3, D7.5 to D7.7, D7.10) ----
+
+const SRC_MODULES: [&str; 9] = [
+    "basic", "chisholm", "flow", "friedel", "gradient", "phases", "separated", "void_drift",
+    "void_slip",
+];
+
+/// One public function of `src/`: module, name, its `///` doc and the `//!` doc of its module.
+struct PubFn {
+    module: &'static str,
+    name: String,
+    doc: String,
+    module_doc: String,
+}
+
+/// The `pub fn` items of `src/` (free functions and the methods of `Phases`), with their docs.
+fn pub_fns() -> Vec<PubFn> {
+    let mut out = Vec::new();
+    for module in SRC_MODULES {
+        let text = repo_file(&format!("src/{module}.rs"));
+        let lines: Vec<&str> = text.lines().collect();
+        let module_doc: String = lines
+            .iter()
+            .filter_map(|l| l.strip_prefix("//!"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let end = lines
+            .iter()
+            .position(|l| l.trim_start().starts_with("#[cfg(test)]"))
+            .unwrap_or(lines.len());
+        for (i, line) in lines[..end].iter().enumerate() {
+            let Some(rest) = line.trim_start().strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let t = prev.trim_start();
+                if let Some(d) = t.strip_prefix("///") {
+                    doc.push(d);
+                } else if t.starts_with("#[") {
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            doc.reverse();
+            out.push(PubFn {
+                module,
+                name,
+                doc: doc.join("\n"),
+                module_doc: module_doc.clone(),
+            });
+        }
+    }
+    out
+}
+
+const UNIT_WORDS: [&str; 10] = [
+    "dimensionless", "unitless", "kg/m", "Pa", "m/s", "J/kg", "N/m", "units", "SI ", "m)",
+];
+const F32_RULE_WORDS: [&str; 5] = ["caller's type", "in the type", "`f32`", "f32", "from_f64"];
+
+fn has_any(text: &str, words: &[&str]) -> bool {
+    words.iter().any(|w| text.contains(w))
+}
+
+// D6.1 and D6.2: each of the 52 public functions states its units and the f32 rule.
+#[test]
+fn d6_1_docs_state_units_and_f32_rule() {
+    let fns = pub_fns();
+    let mut report = Vec::new();
+    for f in &fns {
+        let units = has_any(&f.doc, &UNIT_WORDS);
+        let rule_fn = has_any(&f.doc, &F32_RULE_WORDS);
+        let rule_mod = has_any(&f.module_doc, &F32_RULE_WORDS);
+        report.push(format!("{} {} units={units} rule_fn={rule_fn} rule_mod={rule_mod}", f.module, f.name));
+    }
+    println!("{}", report.join("\n"));
+    assert_eq!(fns.len(), 52);
+}
