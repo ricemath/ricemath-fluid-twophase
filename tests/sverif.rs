@@ -702,7 +702,8 @@ fn go_tool() -> std::path::PathBuf {
         .expect("go tool not found (tools/gate.sh requires it)")
 }
 
-// D5.7, D5.13 (Go): one `errors.Is` call per Go error, through `InvalidInputError` and
+// D5.7, D5.13 (Go): each of the 47 functions is a generic `func Name[T Float](` in go/ (float64
+// and float32); one `errors.Is` call per Go error, through `InvalidInputError` and
 // `NoValueError`; NaN at `x` gives `InvalidInputError` with the name `x`.
 #[test]
 fn go_errors_is_each_error() {
@@ -715,6 +716,23 @@ fn go_errors_is_each_error() {
             "func (e *NoValueError) Is(target error) bool { return target == ErrNoValue }"
         )
     );
+    let mut go_src = String::new();
+    for e in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/go")).unwrap() {
+        let path = e.unwrap().path();
+        let file = path.to_string_lossy().to_string();
+        if file.ends_with(".go") && !file.ends_with("_test.go") {
+            go_src.push_str(&std::fs::read_to_string(&path).unwrap());
+        }
+    }
+    let missing: Vec<String> = spec_names()
+        .iter()
+        .map(|n| {
+            let c = lower_camel(n);
+            c[..1].to_uppercase() + &c[1..]
+        })
+        .filter(|c| !go_src.contains(&format!("func {c}[T Float](")))
+        .collect();
+    assert!(missing.is_empty(), "missing in go/: {missing:?}");
     let go_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/go");
     let tmp = std::env::temp_dir().join(format!("sverif-go-errors-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).unwrap();
