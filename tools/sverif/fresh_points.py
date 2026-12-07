@@ -292,6 +292,33 @@ def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
     return keys
 
 
+def edge_points() -> list[tuple[str, str, list[float]]]:
+    """Return the edge rows (tag, function, args) of D3.13 and D3.16.
+
+    D3.13: Friedel at mu_g = mu_l and at mu_g = mu_l (1 - 1e-6). D3.16: the Chisholm B
+    coefficient at each Gamma band edge (9.5, 28) and one f64 step on each side, and the
+    Chisholm B gradient across each edge (Gamma = sqrt(dp_gas_only / dp_liquid_only), with
+    dp_gas_only = edge^2 (1 + e) for e in -1e-9, 0, 1e-9) at a mass flux in each G band.
+    """
+    pts: list[tuple[str, str, list[float]]] = []
+    for x in (0.05, 0.4, 0.9):
+        for flux in (200.0, 1500.0):
+            rest = [0.059, flux, 0.02, 0.02, 0.018, 9.81]
+            pts += [
+                ("d3_13", "friedel_multiplier", [x, 958.0, 0.6, 2.8e-4, mu_gas, *rest])
+                for mu_gas in (2.8e-4, 2.8e-4 * (1 - 1e-6))
+            ]
+    for edge in (9.5, 28.0):
+        for flux in (300.0, 1000.0, 2500.0):
+            gammas = (float(np.nextafter(edge, 0)), edge, float(np.nextafter(edge, 99)))
+            pts += [("d3_16", "chisholm_b_coefficient", [g, flux]) for g in gammas]
+            pts += [
+                ("d3_16", "chisholm_b_gradient", [0.3, 1.0, edge * edge * (1 + e), flux])
+                for e in (-1e-9, 0.0, 1e-9)
+            ]
+    return pts
+
+
 def main() -> None:
     """Write the file."""
     rng = np.random.default_rng(20261207)
@@ -325,6 +352,16 @@ def main() -> None:
             out.append("\t".join([*cols, upstream(name, a), rs]))
             n += 1
         modes = MODES.copy()
+    for tag, name, a in edge_points():
+        a32 = [f32(v) for v in a]
+        e64, e32 = oracle(name, a), oracle(name, a32)
+        if e64 is None or e32 is None:
+            msg = f"edge point without a value: {name} {a}"
+            raise SystemExit(msg)
+        k64, k32 = KF.get(name, (16, 16))
+        rs = str(mp.nstr(max(os_diff(name, a), os_diff(name, a32)), 3))
+        cols = [f"{tag}:{name}", " ".join(repr(v) for v in a), e64, e32, str(k64), str(k32)]
+        out.append("\t".join([*cols, "-", rs]))
     path = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     path.write_text("\n".join(out) + "\n")
     print(f"wrote {len(out) - 2} rows")

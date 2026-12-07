@@ -216,9 +216,47 @@ fn fresh_points_route_s_agrees() {
 fn rows() -> Vec<Vec<String>> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("d3_"))
         .map(|l| l.split('\t').map(str::to_string).collect())
         .collect()
+}
+
+/// The edge rows of the oracle script with the tag `tag` (`d3_13`, `d3_16`); the first column
+/// is the function name without the tag.
+fn edge_rows(tag: &str) -> Vec<Vec<String>> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let prefix = format!("{tag}:");
+    text.lines()
+        .filter_map(|l| l.strip_prefix(prefix.as_str()))
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+/// Replays the edge rows `tag` in the type `T` against route O; returns the values.
+fn replay_edge<T: Float>(tag: &str, o_col: usize, k_col: usize) -> Vec<(String, f64)> {
+    let mut failures = Vec::new();
+    let mut values = Vec::new();
+    for r in edge_rows(tag) {
+        assert_eq!(r.len(), 8, "{tag} {}: columns", r[0]);
+        let a: Vec<T> = r[1]
+            .split(' ')
+            .map(|f| T::from_f64(common::num(f)))
+            .collect();
+        let (o, k) = (common::num(&r[o_col]), common::num(&r[k_col]));
+        let rs = common::num(&r[7]);
+        assert!(rs < 1e-45, "{tag} {}: route S differs by {rs}", r[1]);
+        match run::<T>(&r[0], &a) {
+            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {
+                values.push((r[0].clone(), y.to_f64()));
+            }
+            other => failures.push(format!(
+                "{tag} {} {}: got {other:?}, oracle {o}",
+                r[0], r[1]
+            )),
+        }
+    }
+    common::finish(tag, &failures);
+    values
 }
 
 /// The absolute scale `S` of the bound `k eps (|o| + S)` of `spec/gradient.yaml` and
@@ -1123,6 +1161,97 @@ fn d3_6_non_finite_inputs_named_f64_f32() {
     named_rejects::<f32>(|_| true, &NON_FINITE);
 }
 
+/// The lower end of each input, from the `range_note` of its spec:
+/// `pos` (finite > 0: 0 and -1 are refused), `nonneg` (finite >= 0: 0 is allowed, -1 refused),
+/// `ge1` (finite >= 1: `c0`), `above` (`h_gas` > `h_liquid`, about 1e5 here: 0 and -1 refused)
+/// and `free` (no sign rule: the enthalpies `enthalpy`, `h_liquid` and `sin_angle` in [-1, 1]).
+/// The `Phases` inputs are > 0 (`Phases::new`).
+fn sign_class(func: &str, arg: &str) -> &'static str {
+    // separated.yaml and flow.yaml: alpha (and x of slip_ratio) in (0, 1) here, else [0, 1].
+    let open = matches!(
+        func,
+        "momentum_density"
+            | "gas_velocity"
+            | "liquid_velocity"
+            | "slip_ratio"
+            | "acceleration_pressure_change"
+    ) && arg.starts_with("alpha")
+        || (func, arg) == ("slip_ratio", "x");
+    // flow.yaml, separated.yaml, gradient.yaml, friedel.yaml (Fr, We): mass_flux >= 0.
+    let flux_nonneg = arg == "mass_flux"
+        && matches!(
+            func,
+            "gas_velocity"
+                | "liquid_velocity"
+                | "superficial_gas_velocity"
+                | "superficial_liquid_velocity"
+                | "total_superficial_velocity"
+                | "two_phase_froude_number"
+                | "two_phase_weber_number"
+                | "friction_gradient"
+        );
+    // chisholm.yaml: dp_liquid, c >= 0; dp_gas >= 0 in the gradient; martinelli >= 0 (gas);
+    // gradient.yaml (MSH) and gronnerud.yaml: dp_liquid_only, dp_gas_only >= 0.
+    let nonneg = flux_nonneg
+        || matches!(
+            arg,
+            "x" | "x_in" | "x_out" | "alpha" | "dp_liquid" | "c" | "drift_velocity"
+        )
+        || matches!(
+            (func, arg),
+            ("lockhart_martinelli_gradient", "dp_gas")
+                | ("chisholm_gas_multiplier", "martinelli")
+                | ("muller_steinhagen_heck_gradient", _)
+                | ("gronnerud_gradient", "dp_liquid_only")
+        );
+    if open || PHASE_NAMES.contains(&arg) {
+        return "pos";
+    }
+    if nonneg {
+        return "nonneg";
+    }
+    match arg {
+        "c0" => "ge1",
+        "h_gas" => "above",
+        "enthalpy" | "h_liquid" | "sin_angle" => "free",
+        _ => "pos",
+    }
+}
+
+/// D3.6 (sign): each input set to 0 and to -1 gives `InvalidInput` with its own name where its
+/// class refuses the value, and no `InvalidInput` with its name where the spec allows it.
+fn sign_rejects<T: Float>() -> usize {
+    let (mut failures, mut refused) = (Vec::new(), 0);
+    for (name, slots) in sigs() {
+        for (slot, arg) in slots.iter().copied().enumerate() {
+            let class = sign_class(name, arg);
+            for bad in [0.0, -1.0] {
+                let mut a = base::<T>(name);
+                a[slot] = T::from_f64(bad);
+                let got = run(name, &a);
+                let want = match class {
+                    "pos" | "ge1" | "above" => true,
+                    "nonneg" => bad < 0.0,
+                    _ => false,
+                };
+                refused += usize::from(want);
+                if want != (invalid_name(got) == Some(arg)) {
+                    failures.push(format!("{name} {arg}={bad} ({class}): {got:?}"));
+                }
+            }
+        }
+    }
+    common::finish("sign_rejects", &failures);
+    refused
+}
+
+#[test]
+fn d3_6_zero_and_negative_inputs_by_sign_table_f64_f32() {
+    let n = sign_rejects::<f64>();
+    assert_eq!(n, sign_rejects::<f32>());
+    assert!(n > 300, "only {n} refused cases");
+}
+
 /// D3.7: with every scalar argument NaN the first one is named; with the last two NaN the
 /// first of the two is named.
 fn first_bad_named<T: Float>() {
@@ -1351,6 +1480,39 @@ fn d3_16_chisholm_b_switches() {
     assert!(rel(b(28.0), b(up(28.0))) > 1e-6, "no switch at 28");
     let (lo, at, hi) = (b(down(9.5)), b(9.5), b(up(9.5)));
     assert!(rel(at, lo) < 1e-12 || rel(at, hi) < 1e-12, "{lo} {at} {hi}");
+}
+
+/// D3.13 (route O): Friedel at `mu_g = mu_l` and at `mu_l (1 - 1e-6)`, three qualities and two
+/// mass fluxes, agrees with the oracle in f64 and f32.
+#[test]
+fn d3_13_friedel_equal_viscosities_route_o_f64_f32() {
+    assert_eq!(edge_rows("d3_13").len(), 12);
+    assert_eq!(replay_edge::<f64>("d3_13", 2, 4).len(), 12);
+    assert_eq!(replay_edge::<f32>("d3_13", 3, 5).len(), 12);
+}
+
+/// D3.16 (route O and gap): the Chisholm B coefficient one step below, at and one step above
+/// Gamma 9.5 and 28, and the Chisholm B gradient at Gamma^2 (1 - 1e-9, 1, 1 + 1e-9), at
+/// G = 300, 1000 and 2500, agree with the oracle in f64 and f32. In f64 the gradient is
+/// continuous from below to the edge and jumps above it.
+#[test]
+fn d3_16_chisholm_b_band_edges_route_o_f64_f32() {
+    assert_eq!(edge_rows("d3_16").len(), 36);
+    assert_eq!(replay_edge::<f32>("d3_16", 3, 5).len(), 36);
+    let v = replay_edge::<f64>("d3_16", 2, 4);
+    let grad: Vec<f64> = v
+        .iter()
+        .filter(|(n, _)| n == "chisholm_b_gradient")
+        .map(|(_, y)| *y)
+        .collect();
+    assert_eq!(grad.len(), 18);
+    for g in grad.chunks(3) {
+        assert!(
+            rel(g[0], g[1]) < 1e-6,
+            "not continuous below the edge: {g:?}"
+        );
+        assert!(rel(g[1], g[2]) > 1e-3, "no gap above the edge: {g:?}");
+    }
 }
 
 /// D3.17: a branch value equals the limit of the general form next to it.
