@@ -150,7 +150,7 @@ def test_stub_names_and_parameters() -> None:
     }
     stub.update({node.name: None for node in tree.body if isinstance(node, ast.ClassDef)})
     stub["__version__"] = None
-    for name in package.__all__:
+    for name in vars(package)["__all__"]:
         expect(ok=name in stub, what=name)
         member = getattr(package, name)
         if inspect.isfunction(member):

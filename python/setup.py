@@ -64,6 +64,9 @@ class PlatformWheel(bdist_wheel):
 
     def get_tag(self) -> tuple[str, str, str]:
         """Return the tag with the platform of the build and no Python ABI."""
+        if self.root_is_pure:
+            message = "the wheel holds a native library, so it must not be pure"
+            raise RuntimeError(message)
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
