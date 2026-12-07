@@ -2,3 +2,4 @@
 
 Plan: add binding name checks to tests/sverif.rs (wasm d.ts, python TABLE, C header, Go errors.Is),
 then update docs/sverif/report.md D5 rows from SKIPPED to checked. Tests only.
+- read dod D5 rows, bindings; writing tests (wasm/python/C/Go/docs)
