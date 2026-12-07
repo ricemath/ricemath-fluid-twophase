@@ -55,7 +55,7 @@ fn slip_round_trip() {
     // Rounded high-pressure water/steam properties keep alpha away from one,
     // where rounding of the forward relation is amplified by the inverse.
     let p = Phases::new(700.0, 35.0, 8e-5, 2e-5).unwrap();
-    for x in [1e-6, 0.1, 0.5, 0.9] {
+    for x in [1e-6_f64, 0.1, 0.5, 0.9] {
         for slip in [1.0, 2.5] {
             let alpha = slip_void_fraction(x, p, slip).unwrap();
             let quality = slip_quality(alpha, p, slip).unwrap();
