@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -42,8 +41,9 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(message)
-        subprocess.run(  # noqa: S603
-            [cargo, "build", "--release", "--locked", "-p", CRATE], cwd=ROOT, check=True
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE],
         )
         super().run()
         source = release_folder() / library_name()
