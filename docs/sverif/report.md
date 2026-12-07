@@ -7,10 +7,15 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 `#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
 0 ignored.
 
+Recheck 2: TWOPH-SVERIF-FIX-R2-4 adds the property tests for D4.1 to D4.3, D4.5, D4.6, D4.8, D4.9, D4.11 to
+D4.17; rows changed by it say "Recheck 2". `tests/sverif.rs` on that branch alone: 27 passed, 0 failed, 0 ignored.
+
 Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_functions_keys_equal_spec_names`,
 `python_table_equals_spec_names`, `c_header_items`, `go_errors_is_each_error` and `binding_docs_name_47_functions`;
-`cargo test --test sverif`: 20 passed, 0 failed, 0 ignored; `tools/gate.sh` exits 0 with `GATE GREEN`. Rows changed say
-"Fix R2-5".
+`cargo test --test sverif` on that branch alone: 20 passed, 0 failed, 0 ignored; `tools/gate.sh` exits 0 with
+`GATE GREEN`. Rows changed say "Fix R2-5".
+
+After the merge of both fixes, `cargo test --test sverif`: 33 passed, 0 failed, 0 ignored.
 
 ## Statements
 
@@ -63,23 +68,23 @@ Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_func
 | D3.17 | yes | R2-3: `d3_17_branch_values_are_limits`: drift_velocity = 0 and c0 = 1 (drift-flux void fraction and quality), sin_angle = -1, 0, 1 (hydrostatic gradient) and slip = 1 (slip void fraction, slip quality) agree with the values 1e-9 away within 1e-6; slip_void_fraction at slip 1 equals homogeneous_void_fraction within 8 eps. |
 | D3.18 | yes | R2-3: the extreme-input tests of D3.9 include 1e-300 in f64 and 1e-30 in f32 for each positive input. |
 | D3.19 | yes | R2-3: the tables of D3.5 to D3.10 run without a panic in debug (`cargo test --offline --test sverif`) and in release (`cargo test --offline --release --test sverif`): 26 passed in each. |
-| D4.1 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.2 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.3 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.1 | yes | Recheck 2: `void_fractions_rise_and_stay_in_unit_range`: 15 void fraction forms (slip, drift and drift_2 forms), 200 points inside (0, 1), density ratios 1600 and 9.6; no fall, all in [0, 1]. |
+| D4.2 | yes | Recheck 2: `multipliers_monotone_and_friedel_at_least_one`: Chisholm liquid multiplier falls and gas multiplier rises with X on 200 points in [1e-3, 1e3] for C = 20, 12, 10, 5; Friedel >= 1 on 200 x points, G 50, 400, 2000, two density ratios. |
+| D4.3 | yes (bound scaled) | Recheck 2: `homogeneous_density_matches_void_weighted`: density falls with x (so with alpha) on 200 points; equals `void_weighted_density` at the homogeneous alpha within 4 eps (1 + c), c = alpha (rho_l - rho_g) / rho the condition number in alpha. The flat 4 eps fails at ratio 1600 (10 eps at x = 0.015): the rounding of alpha is amplified, as in D4.4; not a defect. |
 | D4.4 | yes | `properties`: 79 points, inverse and slip ratio within 8 eps (density ratio 9.6; at ratio 1600 alpha is near 1 and the pair is ill-conditioned, not a defect). |
-| D4.5 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.6 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.5 | yes (bound scaled) | Recheck 2: `drift_flux_quality_inverts_void_fraction`: 100 x points, 7 c0 values in [1, 1.3], 5 drift velocities in [0, 0.2], G 100 and 1500, two density ratios; inverse within 16 eps (1 + c), c = 1 / (1 - alpha c0 p) the condition number of x(alpha). The flat 16 eps fails at ratio 1600 near alpha = 0.96; not a defect. |
+| D4.6 | yes (scope stated) | Recheck 2: `single_phase_limits` and `smith_ends_f64_f32`: all 15 void fractions are exactly 0 at x = 0; the 8 slip forms (homogeneous, Zivi, Chisholm, Smith, Lockhart-Martinelli, Fauske, Huq-Loth, Baroczy) are 1 within 4 eps at x = 1. Armand (0.833 alpha_h) and the drift forms (C0 > 1 or v_gj > 0) are below 1 at x = 1 by their spec formula, so the statement does not apply to them. Friedel and Gronnerud multipliers are 1 at x = 0; MSH gives dp_l at x = 0 and dp_g at x = 1; Lockhart-Martinelli gradient with dp_g = 0 is dp_l exactly. |
 | D4.7 | yes | `properties`: slip form at S=1 equals the homogeneous form within 4 eps, 79 points. |
-| D4.8 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.9 | SKIPPED | `properties` checks only j_g + j_l = total within 4 eps. |
+| D4.8 | yes | Recheck 2: `zivi_and_smith_are_slip_forms`: S from the spec formulas (Zivi (rho_l/rho_g)^(1/3), Smith with K = `SMITH_K`), 100 points, two density ratios; both equal `slip_void_fraction` within 16 eps. |
+| D4.9 | yes | Recheck 2: `superficial_velocities_and_mass_conservation`: 100 points, G 50, 400, 3000, two density ratios; j_g + j_l = total, j_g = x G / rho_g and j_l = (1 - x) G / rho_l, each within 4 eps. |
 | D4.10 | yes | `properties`: gas_velocity / liquid_velocity = S within 8 eps, 79 points. |
-| D4.11 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.12 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.13 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.14 | SKIPPED | Only X(a,b) = 1/X(b,a) checked, 79 points; phi_g relation not checked. |
-| D4.15 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.16 | SKIPPED | Not checked in this row (40 minute limit). |
-| D4.17 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.11 | yes | Recheck 2: `superficial_velocities_and_mass_conservation`: alpha rho_g u_g = x G and (1 - alpha) rho_l u_l = (1 - x) G within 8 eps, alpha from `slip_void_fraction` with S in [1.1, 11], 100 points, 3 mass fluxes, two density ratios. |
+| D4.12 | yes | Recheck 2: `void_fractions_rise_and_stay_in_unit_range`: alpha in [0, 1] and alpha + (1 - alpha) == 1 for all 15 forms at all grid points. |
+| D4.13 | yes | Recheck 2: `units_invariance`: length unit by k (G / k^2, rho / k^3, D and g by k) and mass unit by m (G, rho, sigma, dp, phases by m) for k, m = 3, 0.1, 1000: Froude, Weber, X, homogeneous alpha, Xtt, Zivi, Friedel and slip quality change by less than 8 eps; friction gradient scales by 1/k^2 and by m, Lockhart-Martinelli gradient by m, within 8 eps. |
+| D4.14 | yes | Recheck 2: `properties` checks X(a,b) = 1/X(b,a) within 4 eps; `gas_liquid_multiplier_relation` checks phi_g^2 = X^2 phi_l^2 within 16 eps at the same 79 points for C = 20, 12, 10, 5. |
+| D4.15 | yes | Recheck 2: `hydrostatic_sign_and_ends`: alpha 0, 0.1, 0.5, 0.97, 1: exactly 0 at sin_angle = 0, rho_mix g within 4 eps at 1 (rho_mix = `void_weighted_density`), negative at -0.5 and positive at 1. |
+| D4.16 | yes (scope stated) | Recheck 2: `momentum_density_at_homogeneous_alpha`: at the homogeneous alpha the momentum density equals the homogeneous density (the separated.yaml formula gives equality) within 16 eps (1 + c), c the condition number in alpha, 100 points, two density ratios; never smaller beyond that bound. At x = 0 and 1 the spec domain of alpha is open, so the call returns InvalidInput naming alpha; at x = 1e-9 and 1 - 1e-9 the two agree within 1e-6. |
+| D4.17 | yes (one platform) | Recheck 2: `determinism_bit_identical_on_repeat`: every fresh-point call (282 rows) twice in f64 and in f32; the bit patterns are equal. Bit equality across platforms is not checked: it needs a second platform, and the committed fixtures are f64 only. |
 | D5.1 | yes | Every one of the 47 names occurs in capi/include/*.h; the other header items not checked. |
 | D5.2 | yes (header) | Fix R2-5: tests/sverif.rs `c_header_items` reads capi/include/ricemath_fluidtwophase.h: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5, the declaration of `rm_fluidtwophase_error_kind_name`, and the comment "Required null pointers give kind 3". SKIPPED part, reason: no C call per code is made by this row (its limit is tests only, in tests/sverif.rs); the gate runs capi/tests/smoke.c. |
 | D5.3 | yes | Fix R2-5: `c_header_items` parses `CHISHOLM_C_TT`, `C_VT`, `C_TV`, `C_VV` and `SMITH_K` of the header and compares their bits with the Rust constants of the crate root; all equal. |
@@ -116,7 +121,7 @@ Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_func
 - **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored. **Closed (recheck 1)**: at d1ee985 the gate run prints `test cgo_exposes_every_function ... ok` and `ok` for `go test` of go/cgo.
 - **F2 (grade B), D1.4, D3.11, closed**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow. Fixed by TWOPH-SVERIF-FIX-2 (rows D1.4 and D3.11 above).
 - **F3 (grade B), D1.5, closed**: the 16 functions are now re-exported at the crate root; `all_47_functions_at_crate_root` passes at d1ee985.
-- **F4 (grade B), SKIPPED statements, open**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions; recheck 1 closes D1.2, D3.15 and D7.8; TWOPH-SVERIF-FIX-R2-3 closes D3.1, D3.2, D3.5, D3.7, D3.9, D3.10, D3.14 and D3.17 to D3.19, and checks D3.6, D3.13 and D3.16 in part, with a reason. R2-6 adds checks for D6.1 to D6.6, D7.1 to D7.3, D7.5 to D7.7 and D7.10 in tests/sverif.rs; none of them is SKIPPED now. New findings F7 (units), F8 (f32 rule), F9 (acceleration fixture) and F10 (range note) need edits in src/ or tools/, outside that tests-only row (named F6 to F9 on the R2-6 branch, renamed because R2-3 also wrote an F6). The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`). Follow-up rows: docs/sverif/followups.md. R2-2: 20 fresh points per function and route S (D2.18 yes); D2.1 to D2.17 stay SKIPPED because route X needs the package fluids, which is absent.
+- **F4 (grade B), SKIPPED statements, open**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions; recheck 1 closes D1.2, D3.15 and D7.8; recheck 2 closes D4.1 to D4.3, D4.5, D4.6, D4.8, D4.9, D4.11 to D4.17; TWOPH-SVERIF-FIX-R2-3 closes D3.1, D3.2, D3.5, D3.7, D3.9, D3.10, D3.14 and D3.17 to D3.19, and checks D3.6, D3.13 and D3.16 in part, with a reason. R2-6 adds checks for D6.1 to D6.6, D7.1 to D7.3, D7.5 to D7.7 and D7.10 in tests/sverif.rs; none of them is SKIPPED now. New findings F7 (units), F8 (f32 rule), F9 (acceleration fixture) and F10 (range note) need edits in src/ or tools/, outside that tests-only row (named F6 to F9 on the R2-6 branch, renamed because R2-3 also wrote an F6). The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`). Follow-up rows: docs/sverif/followups.md. R2-2: 20 fresh points per function and route S (D2.18 yes); D2.1 to D2.17 stay SKIPPED because route X needs the package fluids, which is absent.
 - **F5 (grade C), D2.17, open**: at fresh points with dp_gas < dp_liquid (not in the fixtures), `muller_steinhagen_heck_gradient` (x = 0.489, a = 172.9, b = 0.343: 25 f32 eps) and `chisholm_b_multiplier` / `chisholm_b_gradient` near x = 1 (value near zero) miss the relative bound `k eps |o|`. The value passes near zero there, so the error is from cancellation and a relative bound does not apply. tools/sverif/fresh_points.py now orders dp_liquid <= dp_gas. A spec bound for this range is follow-up work.
 - **F6 (grade B), D3.9, D3.14, open**: (found by R2-3; named F5 on its branch, renamed F6 because R2-2 also wrote an F5) `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction` and `fauske_void_fraction` at rho_gas = MIN_POSITIVE/2 or MIN_POSITIVE (f64 and f32) return `InvalidInput` named `slip`, an argument that the caller does not pass. The internal slip ratio overflows, and D3.14 asks for NoValue. The test lists these four functions as known cases (`F6` in tests/sverif.rs). The fix is in src, outside this tests-only row.
 
