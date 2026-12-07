@@ -198,3 +198,13 @@ hydrostatic_gradient: 584.751671174028 Pa/m
 zivi_void_fraction_f32: 0.938366
 invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
 ```
+
+## The pyo3 module
+
+The folder `python/pyo3` builds the compiled module `pyrmfluidtwophase._native_pyo3` (maturin, one
+abi3 wheel for Python 3.11 and later). It has every public function of the ctypes package, f64 and
+`_f32`, with the same names and parameters, and raises the same error classes and status numbers.
+A `phases` argument is any object with the fields `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas`;
+another object raises `TypeError`, as in the ctypes package. The math runs with the GIL released.
+The ctypes package has no slice input and no default, so the module has none. The stubs are in
+`python/pyrmfluidtwophase/_native_pyo3.pyi`; `python/tests/test_pyo3_functions.py` compares both layers.
