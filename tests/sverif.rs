@@ -1344,16 +1344,12 @@ fn d6_1_d6_2_docs_state_units_and_f32_rule() {
             no_rule.push(f.name.as_str());
             assert!(
                 listed(F8_NO_RULE_MODULES, f.module),
-                "{}: no f32 rule in its doc",
+                "{}: no f32 rule",
                 f.name
             );
             if !has_any(&f.module_doc, F32_RULE_WORDS) {
                 no_rule_at_all.push(f.name.as_str());
-                assert!(
-                    listed(F8_NO_RULE_AT_ALL, f.module),
-                    "{}: no f32 rule",
-                    f.name
-                );
+                assert!(listed(F8_NO_RULE_AT_ALL, f.module), "{}: none", f.name);
             }
         }
     }
@@ -1377,11 +1373,9 @@ fn d6_3_each_public_function_has_an_example() {
 // `read:` value and a range note. (The formula texts are not compared word by word.)
 #[test]
 fn d6_4_docs_and_specs_name_the_same_functions() {
-    let mut in_src: Vec<String> = pub_fns()
-        .into_iter()
-        .filter(|f| f.module != "phases")
-        .map(|f| f.name)
-        .collect();
+    let mut fns = pub_fns();
+    fns.retain(|f| f.module != "phases");
+    let mut in_src: Vec<String> = fns.into_iter().map(|f| f.name).collect();
     in_src.sort();
     assert_eq!(in_src, spec_names());
     for e in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
