@@ -68,7 +68,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
-    let slip = Float::cbrt(rho_liquid / rho_gas);
+    let slip = (rho_liquid / rho_gas).cbrt();
     slip_void_fraction(x, phases, slip)
 }
 
@@ -108,7 +108,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
     let rho_gas = phases.rho_gas();
-    let slip = Float::sqrt(T::ONE + x * (rho_liquid / rho_gas - T::ONE));
+    let slip = (T::ONE + x * (rho_liquid / rho_gas - T::ONE)).sqrt();
     slip_void_fraction(x, phases, slip)
 }
 
@@ -152,7 +152,7 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
     let r = rho_liquid / rho_gas;
     let k = T::from_f64(SMITH_K);
     let q = k * (T::ONE - x);
-    let slip = k + (T::ONE - k) * Float::sqrt((x * r + q) / (x + q));
+    let slip = k + (T::ONE - k) * ((x * r + q) / (x + q)).sqrt();
     slip_void_fraction(x, phases, slip)
 }
 
@@ -232,10 +232,10 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
     let rho_gas = phases.rho_gas();
     let mu_liquid = phases.mu_liquid();
     let mu_gas = phases.mu_gas();
-    let t = Float::powf((T::ONE - x) / x, T::from_f64(0.9))
-        * Float::sqrt(rho_gas / rho_liquid)
-        * Float::powf(mu_liquid / mu_gas, T::from_f64(0.1));
-    Ok(T::ONE / (T::ONE + T::from_f64(0.28) * Float::powf(t, T::from_f64(0.71))))
+    let t = ((T::ONE - x) / x).powf(T::from_f64(0.9))
+        * (rho_gas / rho_liquid).sqrt()
+        * (mu_liquid / mu_gas).powf(T::from_f64(0.1));
+    Ok(T::ONE / (T::ONE + T::from_f64(0.28) * (t).powf(T::from_f64(0.71))))
 }
 
 /// The void fraction by Fauske's slip ratio `S = (rho_liquid / rho_gas).sqrt()`.
@@ -270,7 +270,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
-    let slip = Float::sqrt(phases.rho_liquid() / phases.rho_gas());
+    let slip = (phases.rho_liquid() / phases.rho_gas()).sqrt();
     slip_void_fraction(x, phases, slip)
 }
 
@@ -309,7 +309,7 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     check_fraction("x", x, false)?;
     let r = phases.rho_liquid() / phases.rho_gas();
     let two = T::from_f64(2.0);
-    let s = Float::sqrt(T::ONE + T::from_f64(4.0) * x * (T::ONE - x) * (r - T::ONE));
+    let s = (T::ONE + T::from_f64(4.0) * x * (T::ONE - x) * (r - T::ONE)).sqrt();
     let lift = T::from_f64(4.0) * (T::ONE - x) * (r - T::ONE) / (s + T::ONE) + two;
     let alpha = (two * r - T::ONE + s) * x * lift / (two * r * (s + T::ONE));
     value(alpha)
@@ -346,8 +346,8 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`huq_loth_void_fraction`]: density ratio only.
 pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
-    let t = Float::powf((T::ONE - x) / x, T::from_f64(0.74))
-        * Float::powf(phases.rho_gas() / phases.rho_liquid(), T::from_f64(0.65))
-        * Float::powf(phases.mu_liquid() / phases.mu_gas(), T::from_f64(0.13));
+    let t = ((T::ONE - x) / x).powf(T::from_f64(0.74))
+        * (phases.rho_gas() / phases.rho_liquid()).powf(T::from_f64(0.65))
+        * (phases.mu_liquid() / phases.mu_gas()).powf(T::from_f64(0.13));
     value(T::ONE / (T::ONE + t))
 }
