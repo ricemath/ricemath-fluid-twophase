@@ -495,6 +495,7 @@ fn cgo_exposes_every_function() {
 
 /// Every void fraction correlation of D4.1 at quality `x` (drift forms at G = 400, D = 0.02).
 fn voids(x: f64, p: Phases<f64>) -> Vec<(&'static str, R<f64>)> {
+    use void_drift as vd;
     let (g, sigma, d, gm) = (9.80665, 0.0589, 0.02, 400.0);
     vec![
         ("homogeneous", basic::homogeneous_void_fraction(x, p)),
@@ -508,24 +509,18 @@ fn voids(x: f64, p: Phases<f64>) -> Vec<(&'static str, R<f64>)> {
         ("baroczy", void_slip::baroczy_void_fraction(x, p)),
         (
             "drift_flux",
-            void_drift::drift_flux_void_fraction(x, p, gm, 1.13, 0.2),
+            vd::drift_flux_void_fraction(x, p, gm, 1.13, 0.2),
         ),
-        (
-            "rouhani_axelsson",
-            void_drift::rouhani_axelsson_void_fraction(x, p, sigma, gm, g),
-        ),
-        (
-            "gregory_scott",
-            void_drift::gregory_scott_void_fraction(x, p),
-        ),
+        ("ra", vd::rouhani_axelsson_void_fraction(x, p, sigma, gm, g)),
+        ("gs", vd::gregory_scott_void_fraction(x, p)),
         (
             "nwd",
-            void_drift::nicklin_wilkes_davidson_void_fraction(x, p, gm, d, g),
+            vd::nicklin_wilkes_davidson_void_fraction(x, p, gm, d, g),
         ),
-        ("dix", void_drift::dix_void_fraction(x, p, sigma, gm, g)),
+        ("dix", vd::dix_void_fraction(x, p, sigma, gm, g)),
         (
-            "rouhani_axelsson_2",
-            void_drift::rouhani_axelsson_2_void_fraction(x, p, sigma, gm, d, g),
+            "ra_2",
+            vd::rouhani_axelsson_2_void_fraction(x, p, sigma, gm, d, g),
         ),
     ]
 }
@@ -636,23 +631,16 @@ fn drift_flux_quality_inverts_void_fraction() {
 #[test]
 fn single_phase_limits() {
     let p = ph::<f64>();
-    let slip_forms = [
-        "homogeneous",
-        "zivi",
-        "chisholm",
-        "smith",
-        "lm",
-        "fauske",
-        "huq_loth",
-        "baroczy",
-    ];
     for (n, r) in voids(0.0, p) {
         assert_eq!(r, Ok(0.0), "{n} at x = 0");
     }
-    for (n, r) in voids(1.0, p) {
-        if slip_forms.contains(&n) {
-            assert!(common::close(r.unwrap(), 1.0, 4.0), "{n} at x = 1: {r:?}");
-        }
+    // The first nine are slip forms; Armand (S = 0.833 limit) does not reach 1.
+    for (n, r) in voids(1.0, p)
+        .into_iter()
+        .take(9)
+        .filter(|(n, _)| *n != "armand")
+    {
+        assert!(common::close(r.unwrap(), 1.0, 4.0), "{n} at x = 1: {r:?}");
     }
     // Multipliers at the single-phase ends.
     assert_eq!(
@@ -769,6 +757,7 @@ fn units_invariance() {
         let pm = Phases::new(958.0 * m, 0.6 * m, 2.8e-4 * m, 1.2e-5 * m).unwrap();
         for i in 1..10 {
             let x = f64::from(i) / 10.0;
+            let fm = |q, s, gq| friedel::friedel_multiplier(x, q, s, gq, d, 0.02, 0.018, g);
             let pairs = [
                 (
                     basic::homogeneous_void_fraction(x, p),
@@ -782,10 +771,7 @@ fn units_invariance() {
                     void_slip::zivi_void_fraction(x, p),
                     void_slip::zivi_void_fraction(x, pm),
                 ),
-                (
-                    friedel::friedel_multiplier(x, p, sigma, gm, d, 0.02, 0.018, g),
-                    friedel::friedel_multiplier(x, pm, sigma * m, gm * m, d, 0.02, 0.018, g),
-                ),
+                (fm(p, sigma, gm), fm(pm, sigma * m, gm * m)),
                 (
                     flow::slip_quality(x, p, 2.0),
                     flow::slip_quality(x, pm, 2.0),
