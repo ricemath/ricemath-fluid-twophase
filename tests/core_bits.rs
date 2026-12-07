@@ -124,7 +124,7 @@ fn compare<T: Float + Old>() {
         assert_eq!(x.sqrt().bits(), x.o_sqrt().bits());
         assert_eq!(x.cbrt().bits(), x.o_cbrt().bits());
         assert_eq!(x.is_nan(), x.partial_cmp(&x).is_none());
-        assert_eq!(x.is_finite(), x - x == T::ZERO);
+        assert_eq!(x.is_finite(), x * T::ZERO == T::ZERO);
     }
     for (i, &x) in xs.iter().enumerate() {
         for &y in xs.iter().skip(i % 7).step_by(5).take(40) {
