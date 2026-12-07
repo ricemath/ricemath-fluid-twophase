@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 for tool in eslint prettier; do require_tool "$tool"; done
@@ -301,24 +302,20 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  mkdir -p target/wheels target/wheel-run
-  CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 nice -n 10 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmfluidtwophase-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidtwophase wheel, found: $WHEELS"
-  case "$WHEELS" in *-any.whl) fail "the wheel is not a platform wheel: $WHEELS" ;; esac
-  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidtwophase/_lib/.*ricemath_fluid_twophase_capi' || fail "the wheel holds no pyrmfluidtwophase/_lib/ library: $WHEELS"
-  TOP="$PWD"
-  python3 -m venv --clear --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
-  (
-    cd target/wheel-run
-    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmfluidtwophase._native as n; p = n.library_path(); sys.exit(0 if p.parent == n.BUNDLED and "wheel-venv" in str(p) else f"not the bundled library: {p}")'
-    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
-  ) || fail "the installed wheel failed the replay test"
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+mkdir -p target/wheels target/wheel-run
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 nice -n 10 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmfluidtwophase-0.1.0-py3-none-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidtwophase wheel, found: $WHEELS"
+case "$WHEELS" in *-any.whl) fail "the wheel is not a platform wheel: $WHEELS" ;; esac
+python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidtwophase/_lib/.*ricemath_fluid_twophase_capi' || fail "the wheel holds no pyrmfluidtwophase/_lib/ library: $WHEELS"
+TOP="$PWD"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+(
+  cd target/wheel-run
+  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmfluidtwophase._native as n; p = n.library_path(); sys.exit(0 if p.parent == n.BUNDLED and "wheel-venv" in str(p) else f"not the bundled library: {p}")'
+  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
+) || fail "the installed wheel failed the replay test"
 step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
