@@ -5,3 +5,4 @@ then update docs/sverif/report.md D5 rows from SKIPPED to checked. Tests only.
 - read dod D5 rows, bindings; writing tests (wasm/python/C/Go/docs)
 - 19/20 pass; docs-name test fails, inspecting
 - 20/20 sverif pass, clippy clean; updating report.md
+- report D5 rows updated; running gate
