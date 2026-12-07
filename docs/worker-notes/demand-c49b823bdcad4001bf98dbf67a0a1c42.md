@@ -1,0 +1,1 @@
+Plan: resolve retained review finding. Gate fails on rustdoc/doc lint: identifier `project_progress` in a doc comment in tests/project_progress.rs needs backticks. Fix that line, run tools/gate.sh and the project_progress test, commit.

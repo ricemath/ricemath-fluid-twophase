@@ -1,4 +1,4 @@
-//! Checks the factory-progress block in README.md (feature: project_progress,
+//! Checks the factory-progress block in README.md (feature: `project_progress`,
 //! "README refresh uses ordinary project tasks"): given README.md, when the block
 //! is refreshed, then exactly one marker pair wraps the supplied block.
 use std::fs;
