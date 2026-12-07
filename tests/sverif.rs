@@ -334,7 +334,6 @@ fn error_display_names_input() {
 
 // D5.8: the cgo binding exposes each of the 47 functions (the Go name is the CamelCase name).
 #[test]
-#[ignore = "SVERIF F1: go/cgo lacks 16 of the 47 functions"]
 fn cgo_exposes_every_function() {
     let spec_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
     let cgo = std::fs::read_to_string(concat!(
