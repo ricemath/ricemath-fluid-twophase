@@ -34,7 +34,7 @@ with no C library present.
 
 OVERHEAD
 
-## Why ctypes (the fallback layer)
+## Why ctypes
 
 `ctypes` calls the same C library used by C applications. There is no extension
 module to compile for a particular Python version, and no Python implementation
