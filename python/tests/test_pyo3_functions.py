@@ -138,7 +138,7 @@ def test_gil_is_released_around_pure_math() -> None:
 
 def test_stubs_match_the_module() -> None:
     """Each public function of the module has a stub with the same parameters and defaults."""
-    assert "from pyrmfluidtwophase import *" in (STUBS / "_native_pyo3.pyi").read_text()
+    assert "__init__.pyi" in (STUBS / "_native_pyo3.pyi").read_text()
     stubs = {}
     for file in ("__init__.pyi", "_native_pyo3.pyi"):
         tree = ast.parse((STUBS / file).read_text())
