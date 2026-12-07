@@ -205,7 +205,12 @@ fn fresh_points_route_s_agrees() {
             worst = (rs, r[0].clone());
         }
     }
-    assert!(worst.0 < 1e-45, "route O and route S differ by {} in {}", worst.0, worst.1);
+    assert!(
+        worst.0 < 1e-45,
+        "route O and route S differ by {} in {}",
+        worst.0,
+        worst.1
+    );
 }
 
 fn rows() -> Vec<Vec<String>> {
