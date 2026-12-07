@@ -95,4 +95,5 @@ export interface Loaded {
   f32: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;
+/** Loads the module; with no argument, the module file packaged next to the wrapper. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;
