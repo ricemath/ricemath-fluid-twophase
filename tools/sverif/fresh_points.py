@@ -17,10 +17,10 @@ import importlib.util
 import pathlib
 import sys
 import types
-from typing import Any
 
 import mpmath as mp
 import numpy as np
+from mpmath.ctx_mp_python import _mpf as Mpf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser()
@@ -237,7 +237,7 @@ def oracle(name: str, args: list[float]) -> str | None:
         return None
 
 
-def route_s(name: str, args: list[float]) -> Any:
+def route_s(name: str, args: list[float]) -> Mpf:
     """Return route S: the 120-digit value, rounded to the working digits."""
     z = [mp.mpf(v) for v in args]
     fn = getattr(F, f"{name}_s", None)
@@ -248,7 +248,7 @@ def route_s(name: str, args: list[float]) -> Any:
     return +v
 
 
-def os_diff(name: str, args: list[float]) -> Any:
+def os_diff(name: str, args: list[float]) -> Mpf:
     """Return the relative difference of route O and route S at the inputs."""
     o = (EXTRA.get(name) or getattr(F, name))(*[mp.mpf(v) for v in args])
     s = route_s(name, args)
@@ -315,10 +315,12 @@ def main() -> None:
             a32 = [f32(v) for v in a]
             if key(name, a) in fx or key(name, a32) in fx:
                 continue
-            o64, o32 = oracle(name, a), oracle(name, a32)
-            if o64 is None or o32 is None:
+            r64, r32 = oracle(name, a), oracle(name, a32)
+            if r64 is None or r32 is None:
                 modes[n] = "main"
                 continue
+            o64: str = str(r64)
+            o32: str = str(r32)
             k64, k32 = KF.get(name, (16, 16))
             rs: str = str(mp.nstr(max(os_diff(name, a), os_diff(name, a32)), 3))
             cols: list[str] = [name, " ".join(repr(v) for v in a), o64, o32, str(k64), str(k32)]
