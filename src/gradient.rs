@@ -13,7 +13,7 @@
 //!            (a + 2 * (b - a) * x) * (1 - x).cbrt() + b * (x * x * x)
 //! ```
 //!
-//! `cbrt` is [`Float::cbrt`] (libm). The product `G * G` is not formed first, so a large mass
+//! `cbrt` is `cbrt` (libm). The product `G * G` is not formed first, so a large mass
 //! flux does not overflow in `f32`. With the whole mass flux and the liquid (gas) density,
 //! the friction gradient is the liquid-only (gas-only) gradient.
 
@@ -110,7 +110,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
     check_non_negative("dp_gas_only", dp_gas_only)?;
     let a = dp_liquid_only;
     let b = dp_gas_only;
-    value((a + T::TWO * (b - a) * x) * Float::cbrt(T::ONE - x) + b * (x * x * x))
+    value((a + T::TWO * (b - a) * x) * (T::ONE - x).cbrt() + b * (x * x * x))
 }
 
 /// Gronnerud's two-phase friction multiplier, `phi_gd`.

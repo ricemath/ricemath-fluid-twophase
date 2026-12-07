@@ -11,6 +11,7 @@ categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-twophase-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
+exclude = ["vendor/"]
 
 [lib]
 name = "ricemath_fluid_twophase"
@@ -19,10 +20,11 @@ name = "ricemath_fluid_twophase"
 default = ["std"]
 std = []
 
-# The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
+# Dependencies (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.
 [dependencies]
 libm = "0.2"
+num_core = { package = "ricemath-core", version = "0.1.0" }
 
 [lints]
 workspace = true
@@ -64,3 +66,7 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# The checked copy of the shared number crate, until its first publish.
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }

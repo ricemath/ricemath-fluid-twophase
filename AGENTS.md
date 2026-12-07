@@ -14,6 +14,7 @@
    values; its source was not read, and a row does not read it or write `fluids` code from memory.
 4. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other
    ricemath crate without the owner's approval. Tests may call `libm`.
+   Owner exception 2026-12-02 (all ricemath crates): the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until its first publish, then its registry version. No other dependency.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
@@ -24,6 +25,7 @@
 2. Rows may not change `tests/fixtures/`, `tools/` or `tests/common/`. If a fixture looks wrong, or a
    tolerance cannot be met with a correct method, report it in the commit message as `PLAN.md` ("Fixture
    rule for the rows") says. Do not "fix" the fixture to make a test pass.
+   Core trial rows may add derivative generators, fixtures and MANIFEST lines as their text says.
 3. `tests/fixtures/MANIFEST` holds the sha256 of each fixture file and of the generator sources.
    `tools/check_fixtures.py` (standard library, in the gate) finds a hand edit.
 4. A validation route must not call the code under test. Routes O and S (mpmath at 70 and 120 digits)
