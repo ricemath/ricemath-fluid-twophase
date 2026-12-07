@@ -148,14 +148,14 @@ static double call(Wrapper wrapper, const double *args, int32_t want, const char
 static void replay_row(char **c, size_t n) {
   double args[MAX_ARGS];
   char *end = NULL;
-  unsigned long id = strtoul(c[2], &end, 10);
-  int32_t want = (int32_t)strtol(c[6], &end, 10);
+  unsigned long id = n == 8 ? strtoul(c[2], &end, 10) : FUNCTION_COUNT;
+  int32_t want;
   double out;
-  if (n != 8 || strcmp(c[0], "R") != 0 || id >= FUNCTION_COUNT ||
-      parse_args(c[4], 1, args) == 0) {
+  if (id >= FUNCTION_COUNT || strcmp(c[0], "R") != 0 || parse_args(c[4], 1, args) == 0) {
     fail("bad stream line", c[0]);
     return;
   }
+  want = (int32_t)strtol(c[6], &end, 10);
   out = call(strcmp(c[1], "f32") == 0 ? FUNCTIONS[id].f32 : FUNCTIONS[id].f64, args, want,
              strcmp(c[7], "-") == 0 ? "" : c[7], c[3]);
   if (want == 0 && bits_of(out) != bits_of(from_hex(c[5], &end))) {
@@ -186,10 +186,26 @@ static void fresh_row(char **c, size_t n, long index) {
   }
 }
 
+/* Cuts `line` at tabs and at the line end; returns the column count. */
+static size_t split(char *line, char **c) {
+  size_t n = 0;
+  char *cursor = strpbrk(line, "\r\n");
+  if (cursor != NULL) {
+    *cursor = '\0';
+  }
+  cursor = line;
+  while (n < MAX_COLUMNS && cursor != NULL) {
+    c[n++] = cursor;
+    cursor = strchr(cursor, '\t');
+    cursor = cursor == NULL ? NULL : (*cursor = '\0', cursor + 1);
+  }
+  return n;
+}
+
 /* Reads the data lines of `path` (not # or header lines); returns the count or the END count. */
 static long read_lines(const char *path, int stream) {
   char line[4096];
-  char *c[MAX_COLUMNS];
+  char *c[MAX_COLUMNS] = {NULL};
   long count = 0;
   long end = -1;
   FILE *file = fopen(path, "r");
@@ -198,22 +214,12 @@ static long read_lines(const char *path, int stream) {
     return 0;
   }
   while (fgets(line, sizeof line, file) != NULL) {
-    size_t n = 0;
-    char *cursor = line;
+    size_t n;
     if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "END ", 4) == 0) {
       end = line[0] == 'E' ? strtol(line + 4, NULL, 10) : end;
       continue;
     }
-    cursor = strpbrk(line, "\r\n");
-    if (cursor != NULL) {
-      *cursor = '\0';
-    }
-    cursor = line;
-    while (n < MAX_COLUMNS && cursor != NULL) {
-      c[n++] = cursor;
-      cursor = strchr(cursor, '\t');
-      cursor = cursor == NULL ? NULL : (*cursor = '\0', cursor + 1);
-    }
+    n = split(line, c);
     if (stream != 0) {
       replay_row(c, n);
     } else {
