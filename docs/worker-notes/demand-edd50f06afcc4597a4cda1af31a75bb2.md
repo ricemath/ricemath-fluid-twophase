@@ -8,3 +8,4 @@ The first gate run stopped on two test-style clippy errors (semicolon and iterat
 Clippy now passes for all workspace targets. The rerun has passed fixture integrity, specs, docs, formatting, and all lint stages; workspace tests are next. The complete change remains below 400 added lines.
 Workspace tests and the unchanged validation report passed, including the original f32/f64 replay tests. The gate is checking no_std and the language bindings; no implementation changes are needed.
 Host no_std tests, embedded builds, rustdoc, and C smoke/examples passed. The gate stopped at staticcheck because its default cache is read-only; rerunning with XDG and golangci caches under target, without changing the gate.
+The cache override resolved staticcheck and golangci-lint (0 issues). The gate has repeated all Rust and C checks successfully and is running Go race tests before the remaining wrappers.
