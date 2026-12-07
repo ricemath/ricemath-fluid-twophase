@@ -180,7 +180,10 @@ static void fresh_row(char **c, size_t n, long index) {
 /* Cuts `line` at tabs and at the line end; returns the column count. */
 static size_t split(char *line, char **c) {
   size_t n = 1;
-  line[strcspn(line, "\r\n")] = '\0';
+  char *eol = strpbrk(line, "\r\n");
+  if (eol != NULL) {
+    *eol = '\0';
+  }
   c[0] = line;
   for (char *tab = strchr(line, '\t'); tab != NULL && n < MAX_COLUMNS; tab = strchr(tab + 1, '\t')) {
     *tab = '\0';
