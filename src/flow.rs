@@ -123,6 +123,8 @@ pub fn drift_flux_quality<T: Float>(
 /// Use this for the sum of the phase superficial velocities. Quality must be in
 /// `[0, 1]`, and mass flux must be finite and non-negative.
 ///
+/// Units: with SI inputs (kg/m^3 densities, kg/(m^2 s) mass flux) the result is in m/s.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `x` or `mass_flux`, checked in that
@@ -298,6 +300,8 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// both without unit; densities in `phases` in one unit.
 /// Common mistakes: to give the quality as `alpha`, or `slip` as liquid over gas.
 ///
+/// Units: `alpha`, `slip` and the result are dimensionless.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"alpha"` when it is not finite or is outside `[0, 1]`;
@@ -337,6 +341,8 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// Inputs: `x` and `alpha` strictly between 0 and 1, no unit; densities in `phases` in
 /// one unit.
 /// Common mistakes: to swap `x` and `alpha`, or to pass the end values 0 or 1.
+///
+/// Units: `x`, `alpha` and the result are dimensionless.
 ///
 /// # Errors
 ///

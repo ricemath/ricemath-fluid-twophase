@@ -20,6 +20,8 @@ use crate::phases::Phases;
 /// Phase densities in kg/m³ give a density in kg/m³; keep property units consistent.
 /// Do not substitute mass quality for void fraction. Endpoints give pure-phase densities.
 ///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
@@ -59,6 +61,8 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// fraction `alpha` must be finite in `(0, 1)`. Use [`Phases::new`] for properties.
 /// Densities in kg/m³ give a momentum density in kg/m³.
 /// Do not confuse `x` with `alpha`; pure-phase void fractions are rejected.
+///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
 ///
 /// # Errors
 ///
@@ -103,6 +107,8 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
 /// A positive result means momentum density falls from inlet to outlet. Void fractions
 /// must be in `(0, 1)` and qualities in `[0, 1]`.
+///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
 ///
 /// # Errors
 ///
@@ -150,6 +156,8 @@ pub fn acceleration_pressure_change<T: Float>(
 /// Inputs use consistent units: mass flux in kg/(m² s), densities from `phases` in kg/m³.
 /// Qualities must be finite in `[0, 1]`.
 ///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid input in argument order and
@@ -194,6 +202,8 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// in kg/m³, the result is Pa/m. Positive angles describe upward flow.
 /// Pass the sine, not an angle in degrees or radians. Horizontal flow gives zero;
 /// `alpha = 0` and `alpha = 1` are valid pure-phase limits.
+///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
 ///
 /// # Errors
 ///
@@ -243,6 +253,8 @@ pub fn hydrostatic_gradient<T: Float>(
 /// Do not pass mass flow rate as flux; `alpha = 0` or `alpha = 1` is rejected,
 /// even when quality or flux is zero.
 ///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
@@ -285,6 +297,8 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// With flux in kg/(m² s) and [`Phases::new`] densities in kg/m³, the result is m/s.
 /// Do not pass mass flow rate as flux; `alpha = 0` or `alpha = 1` is rejected,
 /// even when quality or flux is zero.
+///
+/// f32 rule: all arithmetic is in the caller's type `T` (`f32` or `f64`); no step widens to `f64`.
 ///
 /// # Errors
 ///
