@@ -73,4 +73,5 @@ class PlatformWheel(bdist_wheel):
 
 setup(
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
+    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
 )

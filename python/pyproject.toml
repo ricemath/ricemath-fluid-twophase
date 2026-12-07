@@ -6,7 +6,16 @@ build-backend = "setuptools.build_meta"
 name = "pyrmfluidtwophase"
 version = "0.1.0"
 description = "Two-phase flow correlations: ctypes binding over the ricemath-fluid-twophase C library."
-readme = "README.md"
+readme = {content-type = "text/markdown", text = """
+# pyrmfluidtwophase
+
+Python package for the two-phase flow correlations of `ricemath-fluid-twophase`.
+It calls the C library of the Rust crate through `ctypes`; each platform wheel holds that library.
+
+Install with `pip install pyrmfluidtwophase`, then `import pyrmfluidtwophase`.
+
+Licensed under MIT OR Apache-2.0.
+"""}
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
