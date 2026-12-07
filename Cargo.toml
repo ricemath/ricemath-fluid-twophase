@@ -9,6 +9,21 @@ readme = "README.md"
 keywords = ["two-phase", "void-fraction", "pressure-drop", "multiphase", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-twophase-rust"
+# Package file list (owner fix 2026-12-07). The docs/ paths are read by include_str! in
+# tests/doc_examples.rs; tools/gate.sh step "crates.io package" checks the list and its size.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml",
+    "/docs/guide/accuracy-and-validation.md",
+    "/docs/guide/handle-errors-inputs-and-precision.md",
+    "/docs/guide/install-and-homogeneous-void-fraction.md",
+    "/docs/guide/quality-and-slip-ratio.md",
+    "/docs/guide/separated-flow-density-and-phase-velocities.md",
+    "/docs/guide/two-phase-frictional-pressure-gradient.md",
+    "/docs/guide/void-fraction-and-mixture-properties.md",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 exclude = ["vendor/"]
