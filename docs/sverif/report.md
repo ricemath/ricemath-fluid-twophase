@@ -103,7 +103,7 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 
 ## Findings
 
-- **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`.
+- **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored.
 - **F2 (grade B), D1.4, D3.11**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow.
 - **F3 (grade B), D1.5**: 16 functions are not re-exported at the crate root.
 - **F4 (grade B), SKIPPED statements**: all statements marked SKIPPED above. Each lacked a check in this row (time limit) or a tool.
