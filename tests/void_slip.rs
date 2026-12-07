@@ -126,7 +126,7 @@ fn route_p_smith_stable_at_zero() {
 #[test]
 fn route_p_zivi_matches_slip() {
     let phases = steam();
-    let slip = Float::cbrt(phases.rho_liquid() / phases.rho_gas());
+    let slip = <f64 as Float>::cbrt(phases.rho_liquid() / phases.rho_gas());
     for x in QUALITIES {
         assert_eq!(
             zivi_void_fraction(x, phases).unwrap().to_bits(),

@@ -63,7 +63,7 @@ fn homogeneous_relations() {
         let weighted = a * p.rho_gas() + (1.0 - a) * p.rho_liquid();
         // 1 - alpha cancels near alpha = 1: the bound is relative to rho_l.
         assert!(
-            Float::abs(weighted - rho) <= 64.0 * f64::EPSILON * p.rho_liquid(),
+            <f64 as Float>::abs(weighted - rho) <= 64.0 * f64::EPSILON * p.rho_liquid(),
             "x={x}"
         );
         let s1 = slip_void_fraction(x, p, 1.5).unwrap();
@@ -108,6 +108,6 @@ fn f32_agrees_with_f64() {
     for x in [1e-6_f32, 0.05, 0.5, 0.95] {
         let a = lockhart_martinelli_xtt(x, p32).unwrap();
         let b = lockhart_martinelli_xtt(f64::from(x), p64).unwrap();
-        assert!(Float::abs(f64::from(a) - b) <= 64.0 * f64::from(f32::EPSILON) * b);
+        assert!(<f64 as Float>::abs(f64::from(a) - b) <= 64.0 * f64::from(f32::EPSILON) * b);
     }
 }
