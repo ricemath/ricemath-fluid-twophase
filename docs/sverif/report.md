@@ -2,12 +2,17 @@
 
 Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, API list, bindings, docs.
 
+Recheck 1: base commit d1ee985, date 2026-12-07, after the merges of TWOPH-SVERIF-FIX-1-GO-CGO-MISSING-FUNCTIONS
+and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "Recheck 1". tests/sverif.rs has no
+`#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
+0 ignored.
+
 ## Statements
 
 | id | result | evidence |
 |---|---|---|
 | D1.1 | yes | `python3 tools/check_specs.py`: 14 specs, 47 functions, 47 implemented, all consistent; 52 distinct `pub fn` names in src/ = 47 + `new` + 4 `Phases` accessors. |
-| D1.2 | SKIPPED | Names read in src/lib.rs (`Phases`, `Error`, `Float`, five constants, `VERSION`); constant values were not printed. |
+| D1.2 | yes | Recheck 1: src/lib.rs `pub use` names `CHISHOLM_C_TT`, `CHISHOLM_C_TV`, `CHISHOLM_C_VT`, `CHISHOLM_C_VV` (line 76) and `SMITH_K` (line 98); `pub const VERSION` (line 104). Values in src/chisholm.rs 20.0, 12.0, 10.0, 5.0 and src/void_slip.rs 0.4 equal the PLAN.md numbers. `Phases`, `Error`, `Float` were read before. |
 | D1.3 | SKIPPED | Upstream function list not read (fluids source is denied); not mapped in this row. |
 | D1.4 | yes (fixed) | Finding F2 fixed: PLAN.md scope lists all 47 functions in 14 spec files; adjustment 4 lists no implemented function as not in 0.1. dod.md says 14 spec files. |
 | D1.5 | yes (fixed) | Finding F3 fixed: src/lib.rs `pub use` names all 47 functions; tests/sverif.rs `all_47_functions_at_crate_root` compiles a one-line root `use` for each. |
@@ -48,7 +53,7 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
 | D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.14 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.15 | SKIPPED | `error_display_names_input` checks Display of both variants; `core::error::Error` not checked. |
+| D3.15 | yes | Recheck 1: `error_display_names_input` checks Display of both variants; src/error.rs line 44 has `impl core::error::Error for Error {}`; public calls reach `InvalidInput` (`bad_quality_names_x`) and `NoValue` (`xtt_no_value_at_zero_quality`). |
 | D3.16 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.17 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.18 | SKIPPED | Not checked in this row (40 minute limit). |
@@ -75,9 +80,9 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D5.3 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.4 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.5 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.6 | SKIPPED | All 47 names occur in wasm/js/fluid-twophase.d.ts; wasm/tests/replay.mjs is table-driven and was not run. |
-| D5.7 | SKIPPED | All 47 CamelCase names occur in go/*_test.go; not run. |
-| D5.8 | no | Finding F1 (grade C): go/cgo/fluidtwophasecgo.go lacks 16 of 47 functions (list in the ignored test `cgo_exposes_every_function`). Whether an open binding row will add them is not known (no service access). |
+| D5.6 | SKIPPED | Recheck 1: the gate prints `wasm replay: 8406 fixture rows with equal bits` and its type check passes; the `Functions` keys were not listed against the spec names and no replay on new points was run. |
+| D5.7 | SKIPPED | Recheck 1: the gate prints `ok` for `go test` of go/ (race detector and plain); the `errors.Is` call for each error was not written. |
+| D5.8 | yes (fixed) | Finding F1 closed. Recheck 1: `cgo_exposes_every_function` is not ignored and passes in the gate run (`test cgo_exposes_every_function ... ok`); the gate prints `ok` for `go test` of go/cgo. |
 | D5.9 | SKIPPED | All 47 names occur in python/tests; `_functions.TABLE` not read. |
 | D5.10 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.11 | yes | Surfaces present at base: capi, wasm, go, go/cgo, python. No pyo3 or SIMD folder. |
