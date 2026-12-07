@@ -1086,12 +1086,9 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
         if !stated {
             missing.push(f.name.clone());
         }
-        for claim in [
-            "we read",
-            "was read",
-            "read the paper",
-            "checked against the paper",
-        ] {
+        // Docs state absences ("No paper text was read", "not checked against the paper"), so
+        // only positive claim phrases count.
+        for claim in ["we read", "as read in", "read: direct", "read: via"] {
             assert!(!all.contains(claim), "{}: claims a read source", f.name);
         }
     }
@@ -1177,15 +1174,27 @@ fn d7_1_fixture_headers_name_generator_and_versions() {
             .take_while(|l| l.starts_with('#'))
             .collect::<Vec<_>>()
             .join("\n");
-        for word in [
-            "generator: tools/oracle/",
-            "python",
-            "mpmath",
-            "numpy",
-            "fluids",
-            "date",
-            "eps",
-        ] {
+        // The derivative fixture uses mpmath only (no numpy or fluids route) and states its digits.
+        let words: &[&str] = if path.contains("derivatives") {
+            &[
+                "generator: tools/oracle/",
+                "python",
+                "mpmath",
+                "date",
+                "digits",
+            ]
+        } else {
+            &[
+                "generator: tools/oracle/",
+                "python",
+                "mpmath",
+                "numpy",
+                "fluids",
+                "date",
+                "eps",
+            ]
+        };
+        for word in words {
             assert!(head.contains(word), "{path}: header lacks {word}");
         }
         if path.contains("tests/fixtures/") {
@@ -1219,7 +1228,11 @@ fn d7_2_tests_replay_fixtures() {
 // D7.3: no fixture row tolerance is wider than the bound of PLAN.md C9: k in 1..=128, a power of 2.
 #[test]
 fn d7_3_fixture_tolerance_within_c9() {
-    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f8(p)) {
+    // The derivative fixture has no k column (its tolerance rule is in its own test file).
+    let files = fixture_files()
+        .into_iter()
+        .filter(|(p, _)| !is_f8(p) && !p.contains("derivatives"));
+    for (path, text) in files {
         for (name, args, k) in fixture_rows(&text) {
             if k == "-" {
                 continue;
