@@ -324,6 +324,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 rm -rf target/pyo3/wheels target/pyo3/pkg
 mkdir -p target/pyo3/wheels target/pyo3/pkg
+cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -m python/pyo3/Cargo.toml -o target/pyo3/wheels
 python3 -I - <<'PY'
 import pathlib

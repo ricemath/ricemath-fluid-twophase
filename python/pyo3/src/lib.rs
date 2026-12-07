@@ -173,7 +173,7 @@ fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 /// # Errors
 /// The class of the kind of `status`; `FluidTwophaseError` for an unknown kind.
 #[pyfunction]
-#[pyo3(name = "_raise_for_status")]
+
 fn raise_for_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
     if status == 0 {
         return Ok(());
@@ -186,7 +186,7 @@ fn raise_for_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> Py
 /// # Errors
 /// `InvalidInputError` with the status of position 0 for a property outside its domain.
 #[pyfunction]
-#[pyo3(name = "_check_phases")]
+
 fn check_phases(
     py: Python<'_>,
     rho_liquid: f64,

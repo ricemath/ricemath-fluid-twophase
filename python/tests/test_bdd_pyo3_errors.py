@@ -9,12 +9,10 @@ import importlib
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 
-import pytest
-
 import pyrmfluidtwophase
+import pytest
 from pyrmfluidtwophase import _errors
 from pyrmfluidtwophase._native import Detail
 
@@ -55,7 +53,7 @@ def ctypes_error(status: int, name: str, reason: str) -> _errors.FluidTwophaseEr
 def pyo3_error(status: int, name: str, reason: str) -> Exception:
     """Return the exception that the pyo3 module raises for a status."""
     with pytest.raises(native.FluidTwophaseError) as caught:
-        native._raise_for_status(status, name, reason)
+        native.raise_for_status(status, name, reason)
     return caught.value
 
 
@@ -72,15 +70,9 @@ def assert_same_error(left: Exception, right: Exception) -> None:
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
     """Scenario: pyo3 package is outside the root workspace."""
-    run = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    )
-    metadata = json.loads(run.stdout)
+    # The gate step writes the output of `cargo metadata --no-deps` at the root to this file.
+    path = Path(os.environ.get("RICEMATH_FLUID_TWOPHASE_METADATA", "target/pyo3/metadata.json"))
+    metadata = json.loads((path if path.is_absolute() else ROOT / path).read_text(encoding="utf-8"))
     manifests = [package["manifest_path"] for package in metadata["packages"]]
     assert manifests
     assert not [path for path in manifests if Path(path).parent == PACKAGE]
@@ -105,9 +97,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     """Scenario: error classes match the ctypes layer."""
     assert native.POSITION_BASE == _errors.POSITION_BASE
     assert native.FIELDS == _errors.FIELDS
-    assert {k.name: int(k) for k in native.ErrorKind} == {
-        k.name: int(k) for k in _errors.ErrorKind
-    }
+    assert {k.name: int(k) for k in native.ErrorKind} == {k.name: int(k) for k in _errors.ErrorKind}
     assert {int(k): c.__name__ for k, c in native.CLASSES.items()} == {
         int(k): c.__name__ for k, c in _errors.CLASSES.items()
     }
@@ -135,13 +125,13 @@ def test_status_maps_to_the_same_error_class(kind: int, position: int | None) ->
     expected = _errors.CLASSES.get(kind, _errors.FluidTwophaseError).__name__
     assert type(right).__name__ == expected
     assert type(right) is native.CLASSES.get(kind, native.FluidTwophaseError)
-    assert native._raise_for_status(0, "", "") is None
+    assert native.raise_for_status(0, "", "") is None
 
 
 def test_status_maps_to_the_same_error_class_for_a_core_error() -> None:
     """Scenario: status maps to the same error class (a Rust core error, argument `phases`)."""
     with pytest.raises(native.InvalidInputError) as caught:
-        native._check_phases(-1.0, 1.0, 1.0e-3, 1.0e-5)
+        native.check_phases(-1.0, 1.0, 1.0e-3, 1.0e-5)
     right = caught.value
     assert isinstance(right, ValueError)
     assert right.status == 1 + _errors.POSITION_BASE
@@ -149,7 +139,7 @@ def test_status_maps_to_the_same_error_class_for_a_core_error() -> None:
     assert right.name == "rho_liquid"
     left = ctypes_error(right.status, right.name, right.reason)
     assert_same_error(left, right)
-    assert native._check_phases(1000.0, 1.0, 1.0e-3, 1.0e-5) is None
+    assert native.check_phases(1000.0, 1.0, 1.0e-3, 1.0e-5) is None
 
 
 def test_no_numpy_crate_and_no_unsafe() -> None:
