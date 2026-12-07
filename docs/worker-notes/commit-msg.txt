@@ -1,0 +1,9 @@
+TWOPH-SVERIF-FIX-R3-2: slip void fractions return NoValue when the slip overflows
+
+zivi, chisholm, smith and fauske void fractions pass the slip ratio through
+`value`, so an overflowing density ratio gives NoValue instead of an
+InvalidInput named `slip`. The F6 list in tests/sverif.rs is empty and a new
+test checks the 4 functions at rho_gas = MIN_POSITIVE/2 and MIN_POSITIVE.
+Finding F6 is closed in docs/sverif/report.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
