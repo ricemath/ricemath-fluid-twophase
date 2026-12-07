@@ -7,11 +7,12 @@ RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3=1 and RICEMATH_FLUID_TWOPHASE_WHEEL; the pac
 runs it from the source tree, where the wheel tests are skipped.
 """
 
-import json
+import importlib
+import inspect
 import os
 import re
-import subprocess
 import sys
+import types
 import zipfile
 from pathlib import Path
 
@@ -20,37 +21,42 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 EXPECT_PYO3 = os.environ.get("RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3") == "1"
 WHEEL = os.environ.get("RICEMATH_FLUID_TWOPHASE_WHEEL")
-TIMEOUT = 50
-# Prints the route, the public names, the signature of each function and the error classes.
-DESCRIBE = """
-import inspect, json, sys
-if sys.argv[1] == "ctypes":
-    sys.modules["pyrmfluidtwophase._native_pyo3"] = None
-import pyrmfluidtwophase as p
-functions = {n: str(inspect.signature(getattr(p, n))) for n in p.__all__ if callable(getattr(p, n))
-             and not isinstance(getattr(p, n), type)}
-errors = {n: [b.__name__ for b in getattr(p, n).__mro__] for n in p.__all__
-          if isinstance(getattr(p, n), type) and issubclass(getattr(p, n), BaseException)}
-print(json.dumps({"backend": p.BACKEND, "names": sorted(p.__all__), "functions": functions,
-                  "errors": errors, "module": p.homogeneous_void_fraction.__module__}))
-"""
+PACKAGE = "pyrmfluidtwophase"
+
+
+def summary(package: types.ModuleType) -> dict:
+    """Return the route, the public names, the function signatures and the error classes."""
+    values = {n: getattr(package, n) for n in package.__all__}
+    return {
+        "backend": package.BACKEND,
+        "names": sorted(values),
+        "functions": {
+            n: str(inspect.signature(v))
+            for n, v in values.items()
+            if callable(v) and not isinstance(v, type)
+        },
+        "errors": {
+            n: [b.__name__ for b in v.__mro__]
+            for n, v in values.items()
+            if isinstance(v, type) and issubclass(v, BaseException)
+        },
+        "module": package.homogeneous_void_fraction.__module__,
+    }
 
 
 def describe(route: str) -> dict:
-    """Import the package in a fresh interpreter (`route` is "default" or "ctypes")."""
-    environment = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    if not EXPECT_PYO3:
-        environment["PYTHONPATH"] = str(ROOT / "python")
-    done = subprocess.run(
-        [sys.executable, "-c", DESCRIBE, route],
-        capture_output=True,
-        check=True,
-        cwd=ROOT / "target" if (ROOT / "target").is_dir() else None,
-        env=environment,
-        text=True,
-        timeout=TIMEOUT,
-    )
-    return json.loads(done.stdout)
+    """Describe the package as imported (`route` "default") or with no `_native_pyo3` ("ctypes")."""
+    if route == "default":
+        return summary(importlib.import_module(PACKAGE))
+    ours = [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]
+    saved = {k: sys.modules.pop(k) for k in ours}
+    try:
+        sys.modules[PACKAGE + "._native_pyo3"] = None
+        return summary(importlib.import_module(PACKAGE))
+    finally:
+        for k in [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]:
+            del sys.modules[k]
+        sys.modules.update(saved)
 
 
 @pytest.mark.skipif(not EXPECT_PYO3, reason="needs the installed wheel (gate wheel step)")

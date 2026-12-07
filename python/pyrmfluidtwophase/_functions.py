@@ -68,8 +68,6 @@ PROTOTYPES.update(
 )
 
 
-
-
 def _argument(kind: str, value: object, suffix: str) -> object:
     """Convert one Python argument to the C value of its kind."""
     if kind == "d":
