@@ -39,16 +39,16 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 | D2.16 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
 | D2.17 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*) with the default factor 16 (32/64 Xtt, 32/128 LM void fraction, 32 Friedel and Rouhani-Axelsson); 20 points per function not drawn. |
 | D2.18 | SKIPPED | Route S not run at fresh points. |
-| D3.1 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.2 | SKIPPED | `slip_ratio_rejects_closed_alpha_ends` passes for slip_ratio; the other functions are not covered. |
+| D3.1 | yes | R2-3: `d3_1_quality_ends_f64_f32`: each quality argument (x, x_in, x_out: 34 arguments) at 0 and 1 gives a finite Ok or NoValue in f64 and f32; the slip-type void fractions give 0 and 1; homogeneous density and McAdams viscosity give the single-phase values of the row (16 eps). Armand and Gregory-Scott do not reach 1 by their formulas; `slip_ratio` rejects both ends (D3.2). |
+| D3.2 | yes | R2-3: `d3_2_alpha_ends_f64_f32`: slip_ratio and momentum_density reject alpha 0 and 1, gas_velocity rejects 0, liquid_velocity rejects 1, each with the name `alpha`; Ok at eps, 0.5 and 1 - eps/2, f64 and f32; also `slip_ratio_rejects_closed_alpha_ends`. |
 | D3.3 | yes | tests/sverif.rs `xtt_no_value_at_zero_quality`. |
 | D3.4 | yes | tests/sverif.rs `smith_ends_f64_f32`: 0 at x=0, 1 at x=1, f64 and f32. |
-| D3.5 | SKIPPED | `bad_quality_names_x` passes for 9 functions and 5 bad values; the other functions are not covered. |
-| D3.6 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.7 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.5 | yes | R2-3: `d3_5_bad_quality_all_functions_f64_f32`: all 34 quality arguments (x, x_in, x_out) of the 47 functions give `InvalidInput` with their own name for NaN, infinity, -infinity, -0.1 and 1.1, in f64 and f32. The other 13 functions have no quality argument; D3.6 covers their inputs. |
+| D3.6 | yes (part) | R2-3: `d3_6_non_finite_inputs_named_f64_f32`: each scalar input of the 47 functions gives `InvalidInput` with its own name for NaN, infinity and -infinity, in f64 and f32; `phases_new_checks` covers the Phases inputs. Reason for the part: the forbidden-sign check (zero or negative for each input) needs a range table per input from the specs; this row did not write it. |
+| D3.7 | yes | R2-3: `d3_7_argument_order_f64_f32`: with all scalar arguments NaN the first is named; with the last two NaN the first of the two is named; all 47 functions, f64 and f32. |
 | D3.8 | yes | `phases_new_checks`: rho_gas, mu_gas, equality accepted, NaN/0/negative/infinity for the four arguments. |
-| D3.9 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.10 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.9 | yes | R2-3: `d3_9_10_18_19_extreme_positive_inputs_f64` and `_f32`: MIN_POSITIVE/2 and MIN_POSITIVE for each input that is positive in the base row (the Phases slots too) give a finite Ok, NoValue, or InvalidInput of that input or of a relation with it (for example rho_gas < rho_liquid). One exception: finding F5. |
+| D3.10 | yes | R2-3: the same tests with f64::MAX and f32::MAX: no Ok result is infinite or NaN. |
 | D3.11 | yes (fixed) | Finding F2 fixed: dod.md D3.11 now names the real overflows; the gradient at 1e30 in f32 (2.2e31) is no longer an example. Real overflows (`chisholm_liquid_multiplier` at X=1e-30, Froude and Weber at G=1e20 in f32) return NoValue (test `f32_overflow_is_no_value_and_small_gradient_is_kept`). |
 | D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
 | D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
