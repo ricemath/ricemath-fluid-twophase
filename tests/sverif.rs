@@ -179,14 +179,38 @@ fn all_47_functions_at_crate_root() {
     assert_eq!(n, 47);
 }
 
-/// D2: the fresh points cover all 47 functions, 6 rows each.
+/// D2: the fresh points cover all 47 functions, 20 rows each.
 #[test]
 fn fresh_points_cover_47_functions() {
     let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
-    assert_eq!(names.len(), 47 * 6);
+    assert_eq!(names.len(), 47 * 20);
     names.sort();
+    for n in names.chunk_by(|a, b| a == b) {
+        assert_eq!(n.len(), 20, "{}", n[0]);
+    }
     names.dedup();
     assert_eq!(names.len(), 47, "{names:?}");
+}
+
+/// D2.18: route O (70 digits) and route S (120 digits) differ by less than 1e-45 relative at
+/// every fresh point (column `rs`, written by the oracle script).
+#[test]
+fn fresh_points_route_s_agrees() {
+    let mut worst = (0.0_f64, String::new());
+    for r in rows() {
+        assert_eq!(r.len(), 8, "{}: columns", r[0]);
+        let rs = common::num(&r[7]);
+        assert!(rs.is_finite() && rs >= 0.0, "{}: rs {}", r[0], r[7]);
+        if rs > worst.0 {
+            worst = (rs, r[0].clone());
+        }
+    }
+    assert!(
+        worst.0 < 1e-45,
+        "route O and route S differ by {} in {}",
+        worst.0,
+        worst.1
+    );
 }
 
 fn rows() -> Vec<Vec<String>> {
@@ -217,7 +241,7 @@ fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
             other => failures.push(format!("{} {}: got {other:?}, oracle {o}", r[0], r[1])),
         }
     }
-    assert!(count >= 150, "only {count} fresh rows");
+    assert_eq!(count, 47 * 20, "fresh rows");
     common::finish("fresh_points.tsv", &failures);
 }
 
@@ -237,11 +261,19 @@ fn fresh_points_header_and_no_fixture_rows() {
     let first = text.lines().next().unwrap();
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py 20"));
     assert!(first.contains(" mpmath ") && first.contains(" upstream "));
-    let fixtures = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/values.tsv"
-    ))
-    .unwrap();
+    let mut fixtures = String::new();
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures");
+    for e in std::fs::read_dir(dir).unwrap() {
+        let path = e.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        let tsv = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("tsv"));
+        if name.starts_with("values") && tsv {
+            fixtures += &std::fs::read_to_string(path).unwrap();
+        }
+    }
+    assert_ne!(fixtures.len(), 0, "no fixture values");
     for r in rows() {
         let needle = format!("{}\t{}\t", r[0], r[1]);
         assert!(
@@ -688,11 +720,11 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
                     // The input itself, or a relation with it ("must be less than rho_liquid").
                     Err(Error::InvalidInput { name: got, reason })
                         if got == names[slot] || reason.contains(names[slot]) => {}
-                    // Finding F5 (open, src fix outside this row): a slip correlation at a
+                    // Finding F6 (open, src fix outside this row): a slip correlation at a
                     // tiny rho_gas overflows its internal slip ratio and names `slip`, an
                     // argument the caller did not pass, where D3.14 asks for NoValue.
                     Err(Error::InvalidInput { name: "slip", .. })
-                        if names[slot] == "rho_gas" && F5.contains(&name) =>
+                        if names[slot] == "rho_gas" && F6.contains(&name) =>
                     {
                         known += 1;
                     }
@@ -702,12 +734,12 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
         }
     }
     common::finish("extremes", &failures);
-    assert!(known <= 4 * F5.len(), "F5 cases: {known}");
+    assert!(known <= 4 * F6.len(), "F6 cases: {known}");
     n
 }
 
-/// The functions of finding F5.
-const F5: [&str; 4] = [
+/// The functions of finding F6.
+const F6: [&str; 4] = [
     "zivi_void_fraction",
     "chisholm_void_fraction",
     "smith_void_fraction",
