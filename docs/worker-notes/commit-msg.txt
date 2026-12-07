@@ -1,3 +1,0 @@
-TWOPH-CORE-2-BASIC-DERIVATIVE-ORACLE: MANIFEST hashes of the derivative fixture and generator
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
