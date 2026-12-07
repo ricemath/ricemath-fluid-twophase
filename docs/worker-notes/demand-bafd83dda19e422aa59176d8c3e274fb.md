@@ -6,3 +6,4 @@ No git commit: the launcher commits the resolved tree (git metadata is read-only
 
 - Found one conflict hunk in docs/sverif/report.md; reading both sides next.
 - Resolved hunk: kept HEAD F1 (fixed by TWOPH-SVERIF-FIX-1) and base F2-F4 (fixed/partly fixed). Running tools/gate.sh next.
+- 2026-12-07T06:28:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: PLAN.md, README.md, docs/sverif/dod.md, docs/sverif/report.md, docs/worker-notes/demand-bafd83dda19e422aa59176d8c3e274fb.md, src/lib.rs, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
