@@ -44,7 +44,7 @@ console.log(JSON.stringify({ noArgument: one(packaged), bytes: one(fromBytes), v
 `;
 
 test('npm pack tarball installs, and load() with no argument and load(bytes) give the recorded result', async () => {
-  run(join(root, 'wasm', 'build-npm.sh'), [], root);
+  run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
   const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
   for (const file of pkg.files) assert.ok(existsSync(join(pkgDir, file)), `build-npm.sh output or source missing: ${file}`);
 
