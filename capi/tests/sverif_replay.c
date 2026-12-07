@@ -333,7 +333,7 @@ static void error_calls(void) {
   memcpy(args, ph_base, sizeof args);
   error_call(d_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_OK, "", "ok f64");
   error_call(f_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_OK, "", "ok f32");
-  args[0] = NAN;
+  args[0] = (double)NAN;
   error_call(d_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f64");
   error_call(f_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f32");
   args[0] = 0.0;
