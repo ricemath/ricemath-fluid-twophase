@@ -2,9 +2,13 @@
 
 ## Status
 
-The package `pyrmfluidtwophase` lives in `python/`. Its platform wheels
-(`py3-none-<platform>`) hold the C library in `pyrmfluidtwophase/_lib/`.
-It uses only the Python standard library at runtime. Tests use pytest.
+The package `pyrmfluidtwophase` lives in `python/`. The wheel uses the compiled module `pyrmfluidtwophase._native_pyo3`:
+maturin builds it from `python/pyo3/` (pyo3, abi3, one `cp311-abi3-<platform>` wheel per platform
+for every CPython from 3.11). The wheel also holds the ctypes layer (`_native.py`, `_functions.py`,
+`_errors.py`). `import pyrmfluidtwophase` uses the compiled module when it can import it; otherwise
+(a source checkout with no built module) it uses the ctypes layer over the C library. Both routes
+have the same public names, signatures, error classes and bits; `pyrmfluidtwophase.BACKEND` is
+`"pyo3"` or `"ctypes"`. It uses only the Python standard library at runtime. Tests use pytest.
 
 ## Install
 
@@ -16,10 +20,24 @@ pip install pyrmfluidtwophase
 import pyrmfluidtwophase
 ```
 
-`python/pyproject.toml` and `python/setup.py` build the wheel: `setup.py` runs
-`cargo build --release --locked -p ricemath-fluid-twophase-capi` and copies the library into the
-wheel. From a checkout: `python3 -m pip wheel --no-deps -w target/wheels ./python`.
-The workflow `.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows.
+`python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmfluidtwophase._native_pyo3"`, manifest `python/pyo3/Cargo.toml`).
+From a checkout: `cd python && maturin build --release --locked -o ../target/pyo3/wheels`.
+`python/setup.py` is no longer used by the build. The workflow `.github/workflows/wheels.yml`
+builds the wheels with maturin-action for Linux (x86_64, aarch64), macOS (x86_64, arm64) and
+Windows (AMD64), runs the replay against each installed wheel and keeps the wheels as an artifact;
+it does not publish. The gate step "Python: wheel build" installs the wheel in a fresh virtual
+environment, checks that the import uses `_native_pyo3`, and runs the fixture replay through it
+with no C library present.
+
+## Call overhead: ctypes vs pyo3
+
+A ctypes call converts each argument to a ctypes value, builds a `Phases` struct, crosses the
+C ABI through libffi and reads a status and a detail struct back. A pyo3 call reads the Python
+floats directly and calls the Rust function, with no struct copy and no libffi step. Expect the
+pyo3 route to cost less per call; the correlation itself costs the same on both routes.
+`python/examples/call_overhead.py` prints the best time per call of each route (f64 and f32)
+after the gate step "Python: pyo3" has extracted the module to `target/pyo3/pkg`.
 
 ## Why ctypes
 
