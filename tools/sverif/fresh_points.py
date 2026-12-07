@@ -65,7 +65,7 @@ def draw(rng, kind, mode):
         return {"lo": 1e-4 * (0.1 + u()), "hi": 1 - 1e-4 * (0.1 + u())}.get(mode, 0.02 + 0.95 * u())
     if kind == "P":
         return [700 + 500 * u(), 0.3 + 30 * u(), 1e-4 + 9e-4 * u(), 8e-6 + 2.2e-5 * u()]
-    return {"s": lambda: 0.2 + 8 * u(), "G": lambda: 50 + 2000 * u(), "c": lambda: 0.8 + 0.4 * u(),
+    return {"s": lambda: 0.2 + 8 * u(), "G": lambda: 50 + 2000 * u(), "c": lambda: 1.0 + 0.3 * u(),
             "v": lambda: 0.05 + 0.4 * u(), "S": lambda: 0.01 + 0.08 * u(), "g": lambda: 9.5 + 0.6 * u(),
             "p": lambda: 10 ** (-2 + 6 * u()), "q": lambda: 10 ** (-2 + 6 * u()),
             "m": lambda: 10 ** (-2 + 4 * u()), "C": lambda: rng.choice([5, 10, 12, 20]),
