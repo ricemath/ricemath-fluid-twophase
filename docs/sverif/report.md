@@ -1,0 +1,133 @@
+# SVERIF 2 report: release 0.1 against docs/sverif/dod.md
+
+Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, API list, bindings, docs.
+
+## Statements
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | yes | `python3 tools/check_specs.py`: 14 specs, 47 functions, 47 implemented, all consistent; 52 distinct `pub fn` names in src/ = 47 + `new` + 4 `Phases` accessors. |
+| D1.2 | SKIPPED | Names read in src/lib.rs (`Phases`, `Error`, `Float`, five constants, `VERSION`); constant values were not printed. |
+| D1.3 | SKIPPED | Upstream function list not read (fluids source is denied); not mapped in this row. |
+| D1.4 | no | Doc finding F2: PLAN.md adjustment 4 lists Chisholm B, Gronnerud and acceleration as not in 0.1, but the specs say implemented. dod.md says 15 spec files; the base has 14. |
+| D1.5 | no | Finding F3: src/lib.rs `pub use` names 31 functions; 16 are reachable only through `pub mod` paths. |
+| D1.6 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints no code line; 31 functions return Ok at fresh points. |
+| D1.7 | yes | `grep -L 'status: implemented' spec/*.yaml` is empty; check_specs exits 0. |
+| D1.8 | SKIPPED | Only check_specs consistency was run; the 14 fields were not listed per file. |
+| D1.9 | SKIPPED | 31 functions run in f32 and f64 at 6 fresh points (pass); 16 functions not called. |
+| D1.10 | SKIPPED | No compile-fail snippet was written. |
+| D2.1 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.2 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.3 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.4 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.5 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.6 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
+| D2.7 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.8 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
+| D2.9 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.10 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
+| D2.11 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.12 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.13 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
+| D2.14 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.15 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
+| D2.16 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.17 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run |
+| D2.18 | SKIPPED | Route S not run at fresh points. |
+| D3.1 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.2 | SKIPPED | `slip_ratio_rejects_closed_alpha_ends` passes for slip_ratio; the other functions are not covered. |
+| D3.3 | yes | tests/sverif.rs `xtt_no_value_at_zero_quality`. |
+| D3.4 | yes | tests/sverif.rs `smith_ends_f64_f32`: 0 at x=0, 1 at x=1, f64 and f32. |
+| D3.5 | SKIPPED | `bad_quality_names_x` passes for 9 functions and 5 bad values; the other functions are not covered. |
+| D3.6 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.7 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.8 | yes | `phases_new_checks`: rho_gas, mu_gas, equality accepted, NaN/0/negative/infinity for the four arguments. |
+| D3.9 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.10 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.11 | no | Doc finding F2: `lockhart_martinelli_gradient(1e30, 1e30, 20)` in f32 is 2.2e31, below f32::MAX, so no overflow is right. Real overflows (`chisholm_liquid_multiplier` at X=1e-30, Froude and Weber at G=1e20 in f32) return NoValue (test `f32_overflow_is_no_value_and_small_gradient_is_kept`). |
+| D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
+| D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.14 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.15 | SKIPPED | `error_display_names_input` checks Display of both variants; `core::error::Error` not checked. |
+| D3.16 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.17 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.18 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.19 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.1 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.2 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.3 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.4 | yes | `properties`: 79 points, inverse and slip ratio within 8 eps (density ratio 9.6; at ratio 1600 alpha is near 1 and the pair is ill-conditioned, not a defect). |
+| D4.5 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.6 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.7 | yes | `properties`: slip form at S=1 equals the homogeneous form within 4 eps, 79 points. |
+| D4.8 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.9 | SKIPPED | `properties` checks only j_g + j_l = total within 4 eps. |
+| D4.10 | yes | `properties`: gas_velocity / liquid_velocity = S within 8 eps, 79 points. |
+| D4.11 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.12 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.13 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.14 | SKIPPED | Only X(a,b) = 1/X(b,a) checked, 79 points; phi_g relation not checked. |
+| D4.15 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.16 | SKIPPED | Not checked in this row (40 minute limit). |
+| D4.17 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.1 | yes | Every one of the 47 names occurs in capi/include/*.h; the other header items not checked. |
+| D5.2 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.3 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.4 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.5 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.6 | SKIPPED | All 47 names occur in wasm/js/fluid-twophase.d.ts; wasm/tests/replay.mjs is table-driven and was not run. |
+| D5.7 | SKIPPED | All 47 CamelCase names occur in go/*_test.go; not run. |
+| D5.8 | no | Finding F1 (grade C): go/cgo/fluidtwophasecgo.go lacks 16 of 47 functions (list in the ignored test `cgo_exposes_every_function`). Whether an open binding row will add them is not known (no service access). |
+| D5.9 | SKIPPED | All 47 names occur in python/tests; `_functions.TABLE` not read. |
+| D5.10 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.11 | yes | Surfaces present at base: capi, wasm, go, go/cgo, python. No pyo3 or SIMD folder. |
+| D5.12 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.13 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.1 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py`: ok, 52 public functions (sections only; units and f32 rule not read). |
+| D6.2 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.3 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.4 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.5 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.6 | SKIPPED | Not checked in this row (40 minute limit). |
+| D6.7 | yes | `grep -rn '/home/\|dev-0\|task/' src docs/*.md README.md spec` is empty (outside docs/sverif). |
+| D7.1 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.2 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.3 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.4 | yes | `grep -rn '#\[ignore' tests src capi go python wasm`: only tests/sverif.rs, with a reason. |
+| D7.5 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.6 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.7 | SKIPPED | Not checked in this row (40 minute limit). |
+| D7.8 | GATE_STATUS | GATE_TEXT |
+| D7.9 | yes | tests/sverif.rs runs in under 1 s. |
+| D7.10 | SKIPPED | Not checked in this row (40 minute limit). |
+
+## Findings
+
+- **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`.
+- **F2 (grade B), D1.4, D3.11**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow.
+- **F3 (grade B), D1.5**: 16 functions are not re-exported at the crate root.
+- **F4 (grade B), SKIPPED statements**: all statements marked SKIPPED above. Each lacked a check in this row (time limit) or a tool.
+
+## Ignored tests (`cargo test --offline --test sverif -- --ignored`)
+
+```
+thread 'cgo_exposes_every_function' panicked at tests/sverif.rs:
+16 missing in go/cgo: ["ChisholmBCoefficient", "ChisholmBMultiplier", "ChisholmBGradient", "GregoryScottVoidFraction", "NicklinWilkesDavidsonVoidFraction", "DixVoidFraction", "RouhaniAxelsson2VoidFraction", "DriftFluxQuality", "TotalSuperficialVelocity", "AccelerationPressureChange", "HomogeneousAccelerationPressureChange", "FauskeVoidFraction", "HuqLothVoidFraction", "BaroczyVoidFraction", "GronnerudMultiplier", "GronnerudGradient"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored
+```
+
+## Fresh points
+
+tools/sverif/fresh_points.py draws 6 points for each of 31 functions of tools/oracle/formulas.py (186 rows). All pass in f64 and f32 with the fixture tolerance factors (16; 32/64 Xtt; 32/128 LM void fraction; 32 Friedel and Rouhani-Axelsson). No row equals a fixture row (test `fresh_points_header_and_no_fixture_rows`).
+
+## Tools that were missing
+
+- SKIPPED: package `fluids` (route X): not installed, no network, no download tried. The upstream column is `-`.
+- SKIPPED: mpmath here is 1.3.0 (fixtures: 1.4.1).
+- SKIPPED: `cargo public-api` is not installed; the `pub use` lines were read instead.
+- SKIPPED: `cargo llvm-cov --summary-only` failed in the existing lint_standard test under its target folder; coverage is not correctness evidence.
+- SKIPPED: the oracle modules tools/oracle/gen_*.py (16 functions) are not in fresh_points.py.
+
+GATE_BLOCK
+
+SVERIF: C 2026-12-06 4fa3add
