@@ -1,7 +1,8 @@
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
-Imports tools/oracle/formulas.py (read only). Writes tests/sverif/generated/fresh_points.tsv.
+Imports tools/oracle/formulas.py and the route O functions of tools/oracle/gen_*.py (read only).
+Writes tests/sverif/generated/fresh_points.tsv.
 Columns: function, args64 (space separated), o64, o32 (oracle at the args rounded to f32),
 k64, k32 (tolerance factors), upstream (route X value or '-').
 """
@@ -32,12 +33,82 @@ except ImportError:
     stub = types.ModuleType("fluids")
     stub.two_phase_voidage = types.ModuleType("fluids.two_phase_voidage")
     sys.modules["fluids"] = stub
+    stub.two_phase = types.ModuleType("fluids.two_phase")
     sys.modules["fluids.two_phase_voidage"] = stub.two_phase_voidage
+    sys.modules["fluids.two_phase"] = stub.two_phase
+
+    def absent(name: str) -> object:
+        """Stand in for a route X function of the absent package; route X is not called."""
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return lambda *_a, **_k: None
+
+    for m in (stub, stub.two_phase, stub.two_phase_voidage):
+        m.__getattr__ = absent
 
 
-spec = importlib.util.spec_from_file_location("formulas", ROOT / "tools" / "oracle" / "formulas.py")
-F = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(F)
+
+def load(name: str) -> types.ModuleType:
+    """Load tools/oracle/<name>.py as a module (its main() is not run)."""
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+F = load("formulas")
+ACC, CHB, DR2, FL2, GRO, VS2 = (
+    load(n)
+    for n in (
+        "gen_acceleration",
+        "gen_chisholm_b",
+        "gen_drift_2",
+        "gen_flow_2",
+        "gen_gronnerud",
+        "gen_void_slip_2",
+    )
+)
+mp.mp.dps = 70
+
+
+def chb(name: str) -> object:
+    """Route O of a Chisholm B function."""
+    return lambda *a: CHB.evaluate(name, list(a), mp.mpf, mp.sqrt)
+
+
+def quality(*a: mp.mpf) -> mp.mpf:
+    """Route O of drift_flux_quality; no value outside [0, 1]."""
+    q = FL2.quality_o(list(a))
+    if not 0 <= q <= 1:
+        raise ValueError(q)
+    return q
+
+
+# Route O of the functions that are not in formulas.py, in the argument order of Rust.
+EXTRA = {
+    "chisholm_b_coefficient": chb("chisholm_b_coefficient"),
+    "chisholm_b_multiplier": chb("chisholm_b_multiplier"),
+    "chisholm_b_gradient": chb("chisholm_b_gradient"),
+    "gregory_scott_void_fraction": lambda *a: DR2.oracle("gregory_scott_void_fraction", list(a)),
+    "nicklin_wilkes_davidson_void_fraction": lambda *a: DR2.oracle(
+        "nicklin_wilkes_davidson_void_fraction", list(a)
+    ),
+    "dix_void_fraction": lambda *a: DR2.oracle("dix_void_fraction", list(a)),
+    "rouhani_axelsson_2_void_fraction": lambda *a: DR2.oracle(
+        "rouhani_axelsson_2_void_fraction", list(a)
+    ),
+    "drift_flux_quality": quality,
+    "total_superficial_velocity": lambda *a: FL2.velocity_o(list(a)),
+    "gronnerud_multiplier": lambda *a: GRO.oracle([*a, 1]),
+    "gronnerud_gradient": lambda *a: GRO.oracle([*a[:5], *a[6:], a[5]]),
+    "acceleration_pressure_change": lambda *a: ACC.separated(list(a)),
+    "homogeneous_acceleration_pressure_change": lambda *a: ACC.homogeneous(
+        a[0], a[1], a[2], a[3], a[6]
+    ),
+    "fauske_void_fraction": VS2.o_fauske,
+    "huq_loth_void_fraction": VS2.o_huq_loth,
+    "baroczy_void_fraction": VS2.o_baroczy,
+}
 
 # kinds in the order of the Rust signature; P = four numbers (Phases)
 FUNCS = {
@@ -72,6 +143,22 @@ FUNCS = {
     "equilibrium_quality": "hLH",
     "slip_quality": "aPs",
     "slip_ratio": "xaP",
+    "chisholm_b_coefficient": "YG",
+    "chisholm_b_multiplier": "xpqG",
+    "chisholm_b_gradient": "xpqG",
+    "gregory_scott_void_fraction": "xP",
+    "nicklin_wilkes_davidson_void_fraction": "xPGdg",
+    "dix_void_fraction": "xPSGg",
+    "rouhani_axelsson_2_void_fraction": "xPSGdg",
+    "drift_flux_quality": "aPGcv",
+    "total_superficial_velocity": "xPG",
+    "gronnerud_multiplier": "xPGdg",
+    "gronnerud_gradient": "xPpGdg",
+    "acceleration_pressure_change": "GuuPwwP",
+    "homogeneous_acceleration_pressure_change": "GuPwP",
+    "fauske_void_fraction": "xP",
+    "huq_loth_void_fraction": "xP",
+    "baroczy_void_fraction": "xP",
 }
 KF = {
     "lockhart_martinelli_xtt": (32, 64),
@@ -107,6 +194,9 @@ def draw(rng: np.random.Generator, kind: str, mode: str) -> float | list[float]:
         "h": lambda: 2.0e5 + 3e5 * u(),
         "L": lambda: 1.0e5 + 0.9e5 * u(),
         "H": lambda: 2.6e6 + 1e5 * u(),
+        "Y": lambda: 1 + 59 * u(),
+        "u": lambda: 0.02 + 0.38 * u(),
+        "w": lambda: 0.6 + 0.35 * u(),
         "n": lambda: [-0.8, -0.3, 0.2, 0.7, 1.0][int(rng.integers(5))],
     }[kind]()
 
@@ -119,13 +209,16 @@ def build(name: str, kinds: str, rng: np.random.Generator, mode: str) -> list[fl
         a += v if k == "P" else [v]
     if name == "equilibrium_quality":
         a[0] = a[1] + (a[2] - a[1]) * (0.1 + 0.8 * float(rng.random()))
+    if name.endswith("acceleration_pressure_change"):
+        a[-4:] = a[3:7] if name.startswith("acc") else a[2:6]
     return a
 
 
 def oracle(name: str, args: list[float]) -> str | None:
     """Return the oracle value with 17 digits, or None where the relation has no value."""
     try:
-        return mp.nstr(getattr(F, name)(*[mp.mpf(z) for z in args]), 17)
+        fn = EXTRA.get(name) or getattr(F, name)
+        return mp.nstr(fn(*[mp.mpf(z) for z in args]), 17)
     except (F.NoValueError, ZeroDivisionError, ValueError):
         return None
 
@@ -143,7 +236,11 @@ def key(name: str, args: list[float]) -> tuple[str, tuple[float, ...]]:
 def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
     """Return the keys of the rows of tests/fixtures/values*.tsv."""
     keys = set()
-    for p in sorted((ROOT / "tests" / "fixtures").glob("values*.tsv")):
+    paths = [
+        *(ROOT / "tests" / "fixtures").glob("values*.tsv"),
+        *(ROOT / "tests" / "data").glob("*.tsv"),
+    ]
+    for p in sorted(paths):
         for line in p.read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
