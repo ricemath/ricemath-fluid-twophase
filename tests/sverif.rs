@@ -775,13 +775,14 @@ func main() {
     );
 }
 
-// D5.12: each binding doc names each of the 47 functions in the form of its binding.
+// D5.12: each binding doc names each of the 47 functions (Go: the CamelCase name; wasm.md lists the
+// snake names and states the camelCase rule).
 #[test]
 fn binding_docs_name_47_functions() {
     let mut missing = Vec::new();
     for (doc, form) in [
         ("docs/c-api.md", 0),
-        ("docs/wasm.md", 1),
+        ("docs/wasm.md", 0),
         ("docs/go.md", 2),
         ("docs/python.md", 0),
     ] {
@@ -789,7 +790,6 @@ fn binding_docs_name_47_functions() {
         for name in spec_names() {
             let shown = match form {
                 0 => name.clone(),
-                1 => lower_camel(&name),
                 _ => {
                     let c = lower_camel(&name);
                     c[..1].to_uppercase() + &c[1..]
