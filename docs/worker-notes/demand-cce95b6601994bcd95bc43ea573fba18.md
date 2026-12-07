@@ -3,3 +3,4 @@ Resolve merge conflicts of origin/dev-001 into task branch in docs/sverif/report
 Keep both sides intent; no conflict markers; run cargo test --test sverif.
 No git commit (launcher commits; git metadata read-only).
 - merged sverif.rs: kept HEAD helpers spec_files/spec_functions + D1.3/D1.8/D1.10 tests and dev helpers + D5.x tests; report.md keeps both paragraphs; running cargo test --test sverif
+- sverif: 24 passed; running tools/gate.sh
