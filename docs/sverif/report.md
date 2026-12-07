@@ -9,30 +9,30 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D1.1 | yes | `python3 tools/check_specs.py`: 14 specs, 47 functions, 47 implemented, all consistent; 52 distinct `pub fn` names in src/ = 47 + `new` + 4 `Phases` accessors. |
 | D1.2 | SKIPPED | Names read in src/lib.rs (`Phases`, `Error`, `Float`, five constants, `VERSION`); constant values were not printed. |
 | D1.3 | SKIPPED | Upstream function list not read (fluids source is denied); not mapped in this row. |
-| D1.4 | no | Doc finding F2: PLAN.md adjustment 4 lists Chisholm B, Gronnerud and acceleration as not in 0.1, but the specs say implemented. dod.md says 15 spec files; the base has 14. |
-| D1.5 | no | Finding F3: src/lib.rs `pub use` names 31 functions; 16 are reachable only through `pub mod` paths. |
-| D1.6 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints no code line; 31 functions return Ok at fresh points. |
+| D1.4 | yes (fixed) | Finding F2 fixed: PLAN.md scope lists all 47 functions in 14 spec files; adjustment 4 lists no implemented function as not in 0.1. dod.md says 14 spec files. |
+| D1.5 | yes (fixed) | Finding F3 fixed: src/lib.rs `pub use` names all 47 functions; tests/sverif.rs `all_47_functions_at_crate_root` compiles a one-line root `use` for each. |
+| D1.6 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints no code line; all 47 functions return Ok at fresh points. |
 | D1.7 | yes | `grep -L 'status: implemented' spec/*.yaml` is empty; check_specs exits 0. |
 | D1.8 | SKIPPED | Only check_specs consistency was run; the 14 fields were not listed per file. |
-| D1.9 | SKIPPED | 31 functions run in f32 and f64 at 6 fresh points (pass); 16 functions not called. |
+| D1.9 | yes | All 47 functions run in f32 and f64 at 6 fresh points each and return Ok within the bound (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`, `fresh_points_cover_47_functions`). |
 | D1.10 | SKIPPED | No compile-fail snippet was written. |
-| D2.1 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.2 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.3 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.4 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.5 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.6 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
-| D2.7 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.8 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
-| D2.9 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.10 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
-| D2.11 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.12 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.13 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
-| D2.14 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.15 | SKIPPED | Oracle in tools/oracle/gen_*.py not wired into fresh_points.py (time limit); no fresh point. |
-| D2.16 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run; route X not run (SKIPPED: package fluids absent, no network). |
-| D2.17 | SKIPPED | 6 fresh points per function for 31 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points and the other 16 functions not run |
+| D2.1 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.2 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.3 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.4 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.5 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.6 | SKIPPED | 6 fresh points per function, route O of tools/oracle/gen_*.py (now wired into tools/sverif/fresh_points.py), pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.7 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.8 | SKIPPED | 6 fresh points per function, route O of tools/oracle/gen_*.py (now wired into tools/sverif/fresh_points.py), pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.9 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.10 | SKIPPED | 6 fresh points per function, route O of tools/oracle/gen_*.py (now wired into tools/sverif/fresh_points.py), pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.11 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.12 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.13 | SKIPPED | 6 fresh points per function, route O of tools/oracle/gen_*.py (now wired into tools/sverif/fresh_points.py), pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.14 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.15 | SKIPPED | 6 fresh points per function, route O of tools/oracle/gen_*.py (now wired into tools/sverif/fresh_points.py), pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.16 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*); 20 points per function not drawn; route X not run (SKIPPED: package fluids absent, no network). |
+| D2.17 | SKIPPED | 6 fresh points per function for all 47 functions pass in f64 and f32 (tests/sverif.rs fresh_points_*) with the default factor 16 (32/64 Xtt, 32/128 LM void fraction, 32 Friedel and Rouhani-Axelsson); 20 points per function not drawn. |
 | D2.18 | SKIPPED | Route S not run at fresh points. |
 | D3.1 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.2 | SKIPPED | `slip_ratio_rejects_closed_alpha_ends` passes for slip_ratio; the other functions are not covered. |
@@ -44,7 +44,7 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D3.8 | yes | `phases_new_checks`: rho_gas, mu_gas, equality accepted, NaN/0/negative/infinity for the four arguments. |
 | D3.9 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.10 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.11 | no | Doc finding F2: `lockhart_martinelli_gradient(1e30, 1e30, 20)` in f32 is 2.2e31, below f32::MAX, so no overflow is right. Real overflows (`chisholm_liquid_multiplier` at X=1e-30, Froude and Weber at G=1e20 in f32) return NoValue (test `f32_overflow_is_no_value_and_small_gradient_is_kept`). |
+| D3.11 | yes (fixed) | Finding F2 fixed: dod.md D3.11 now names the real overflows; the gradient at 1e30 in f32 (2.2e31) is no longer an example. Real overflows (`chisholm_liquid_multiplier` at X=1e-30, Froude and Weber at G=1e20 in f32) return NoValue (test `f32_overflow_is_no_value_and_small_gradient_is_kept`). |
 | D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
 | D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.14 | SKIPPED | Not checked in this row (40 minute limit). |
@@ -104,9 +104,9 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 ## Findings
 
 - **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored.
-- **F2 (grade B), D1.4, D3.11**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow.
-- **F3 (grade B), D1.5**: 16 functions are not re-exported at the crate root.
-- **F4 (grade B), SKIPPED statements**: all statements marked SKIPPED above. Each lacked a check in this row (time limit) or a tool.
+- **F2 (grade B), D1.4, D3.11, fixed**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow.
+- **F3 (grade B), D1.5, fixed**: the 16 functions are now re-exported at the crate root.
+- **F4 (grade B), SKIPPED statements**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions. The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`).
 
 ## Ignored tests (`cargo test --offline --test sverif -- --ignored`)
 
@@ -118,7 +118,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored
 
 ## Fresh points
 
-tools/sverif/fresh_points.py draws 6 points for each of 31 functions of tools/oracle/formulas.py (186 rows). All pass in f64 and f32 with the fixture tolerance factors (16; 32/64 Xtt; 32/128 LM void fraction; 32 Friedel and Rouhani-Axelsson). No row equals a fixture row (test `fresh_points_header_and_no_fixture_rows`).
+tools/sverif/fresh_points.py draws 6 points for each of the 47 functions (282 rows): 31 with route O of tools/oracle/formulas.py, 16 with the route O functions of tools/oracle/gen_acceleration.py, gen_chisholm_b.py, gen_drift_2.py, gen_flow_2.py, gen_gronnerud.py and gen_void_slip_2.py (imported, their main() is not run; the absent package fluids is stubbed and not called). The acceleration points use the same phases at inlet and outlet (the route O function of gen_acceleration.py reads the inlet densities only). All pass in f64 and f32 with the fixture tolerance factors (16; 32/64 Xtt; 32/128 LM void fraction; 32 Friedel and Rouhani-Axelsson). No row equals a fixture row (test `fresh_points_header_and_no_fixture_rows`).
 
 ## Tools that were missing
 
@@ -126,7 +126,6 @@ tools/sverif/fresh_points.py draws 6 points for each of 31 functions of tools/or
 - SKIPPED: mpmath here is 1.3.0 (fixtures: 1.4.1).
 - SKIPPED: `cargo public-api` is not installed; the `pub use` lines were read instead.
 - SKIPPED: `cargo llvm-cov --summary-only` failed in the existing lint_standard test under its target folder; coverage is not correctness evidence.
-- SKIPPED: the oracle modules tools/oracle/gen_*.py (16 functions) are not in fresh_points.py.
 
 GATE_BLOCK
 
