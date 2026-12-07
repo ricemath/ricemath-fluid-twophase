@@ -6,13 +6,16 @@ uses it. A source checkout without that module uses the ctypes layer over the C 
 routes give the same public names, signatures, error classes and bits.
 """
 
+import importlib
 import types
 
 from ._native import LibraryNotFoundError
 from ._phases import Phases
 
+# The compiled module is only in a built wheel, so it is found at run time, not from source.
+_native_pyo3: types.ModuleType | None
 try:
-    from . import _native_pyo3
+    _native_pyo3 = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _native_pyo3 = None
 

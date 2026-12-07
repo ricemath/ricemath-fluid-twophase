@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import types
+import typing
 import zipfile
 from pathlib import Path
 
@@ -54,7 +55,8 @@ def describe(route: str) -> dict:
     ours = [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]
     saved = {k: sys.modules.pop(k) for k in ours}
     try:
-        sys.modules[PACKAGE + "._native_pyo3"] = None
+        # A None entry in sys.modules makes the import raise ImportError (documented sentinel).
+        sys.modules[PACKAGE + "._native_pyo3"] = typing.cast(types.ModuleType, None)
         return summary(importlib.import_module(PACKAGE))
     finally:
         for k in [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]:
