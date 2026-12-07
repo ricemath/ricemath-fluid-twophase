@@ -155,11 +155,37 @@ static void replay_row(char **c, size_t n, long index) {
   }
 }
 
+/* The absolute scale S of the bound k eps (|o| + S) of spec/gradient.yaml and spec/chisholm_b.yaml
+ * for dp_gas_only < dp_liquid_only (finding F5); 0 (bound k eps |o|) for other rows and functions. */
+static double cancel_scale(const char *name, const double *a) {
+  int msh = strcmp(name, "muller_steinhagen_heck_gradient") == 0;
+  int gradient = strcmp(name, "chisholm_b_gradient") == 0;
+  double x = a[0];
+  double dl = a[1];
+  double dg = a[2];
+  if ((!msh && !gradient && strcmp(name, "chisholm_b_multiplier") != 0) || dg >= dl) {
+    return 0.0;
+  }
+  if (msh != 0) {
+    return (dl + 2.0 * (dl - dg) * x) * cbrt(1.0 - x) + dg * x * x * x;
+  }
+  double gamma = sqrt(dg) / sqrt(dl);
+  double b_args[2] = {gamma, a[3]};
+  double b = 0.0;
+  Detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (d_chisholm_b_coefficient(b_args, &b, &detail) != 0) {
+    return 0.0;
+  }
+  double s = 1.0 + (1.0 - gamma * gamma) * (b * pow(x * (1.0 - x), 0.875) + pow(x, 1.75));
+  return gradient != 0 ? s * dl : s;
+}
+
 /* A fresh line: at most 20 rows per function (the row count makes it exactly 20);
- * |y - o| <= k * eps * |o|. */
+ * |y - o| <= k * eps * (|o| + S), S from cancel_scale. */
 static void fresh_row(char **c, size_t n, long index) {
   static int seen[FUNCTION_COUNT] = {0};
-  double args[MAX_ARGS];
+  double args[MAX_ARGS] = {0.0};
   size_t id = 0;
   (void)index;
   while (id < FUNCTION_COUNT && strcmp(c[0], FUNCTIONS[id].name) != 0) {
@@ -176,7 +202,11 @@ static void fresh_row(char **c, size_t n, long index) {
     double o = strtod(c[2 + precision], NULL);
     double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : (double)FLT_EPSILON);
     double y = call(precision == 0 ? FUNCTIONS[id].f64 : FUNCTIONS[id].f32, args, 0, "", c[0]);
-    if (!(fabs(y - o) <= k * fabs(o))) {
+    double typed[MAX_ARGS];
+    for (size_t i = 0; i < MAX_ARGS; i++) {
+      typed[i] = precision == 0 ? args[i] : (double)(float)args[i];
+    }
+    if (!(fabs(y - o) <= k * (fabs(o) + cancel_scale(c[0], typed)))) {
       fail("fresh point outside the tolerance", c[0]);
     }
   }
@@ -209,7 +239,9 @@ static long read_lines(const char *path, int stream) {
     return 0;
   }
   while (fgets(line, sizeof line, file) != NULL) {
-    if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "END ", 4) == 0) {
+    /* `d3_` lines are the route O edge rows of tests/sverif.rs (D3.13, D3.16), not fresh points. */
+    if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "END ", 4) == 0 ||
+        (stream == 0 && strncmp(line, "d3_", 3) == 0)) {
       end = line[0] == 'E' ? strtol(line + 4, NULL, 10) : end;
       continue;
     }
