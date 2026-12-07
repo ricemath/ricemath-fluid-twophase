@@ -2,12 +2,17 @@
 
 Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, API list, bindings, docs.
 
+Recheck 1: base commit d1ee985, date 2026-12-07, after the merges of TWOPH-SVERIF-FIX-1-GO-CGO-MISSING-FUNCTIONS
+and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "Recheck 1". tests/sverif.rs has no
+`#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
+0 ignored.
+
 ## Statements
 
 | id | result | evidence |
 |---|---|---|
 | D1.1 | yes | `python3 tools/check_specs.py`: 14 specs, 47 functions, 47 implemented, all consistent; 52 distinct `pub fn` names in src/ = 47 + `new` + 4 `Phases` accessors. |
-| D1.2 | SKIPPED | Names read in src/lib.rs (`Phases`, `Error`, `Float`, five constants, `VERSION`); constant values were not printed. |
+| D1.2 | yes | Recheck 1: src/lib.rs `pub use` names `CHISHOLM_C_TT`, `CHISHOLM_C_TV`, `CHISHOLM_C_VT`, `CHISHOLM_C_VV` (line 76) and `SMITH_K` (line 98); `pub const VERSION` (line 104). Values in src/chisholm.rs 20.0, 12.0, 10.0, 5.0 and src/void_slip.rs 0.4 equal the PLAN.md numbers. `Phases`, `Error`, `Float` were read before. |
 | D1.3 | SKIPPED | Upstream function list not read (fluids source is denied); not mapped in this row. |
 | D1.4 | yes (fixed) | Finding F2 fixed: PLAN.md scope lists all 47 functions in 14 spec files; adjustment 4 lists no implemented function as not in 0.1. dod.md says 14 spec files. |
 | D1.5 | yes (fixed) | Finding F3 fixed: src/lib.rs `pub use` names all 47 functions; tests/sverif.rs `all_47_functions_at_crate_root` compiles a one-line root `use` for each. |
@@ -48,7 +53,7 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
 | D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.14 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.15 | SKIPPED | `error_display_names_input` checks Display of both variants; `core::error::Error` not checked. |
+| D3.15 | yes | Recheck 1: `error_display_names_input` checks Display of both variants; src/error.rs line 44 has `impl core::error::Error for Error {}`; public calls reach `InvalidInput` (`bad_quality_names_x`) and `NoValue` (`xtt_no_value_at_zero_quality`). |
 | D3.16 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.17 | SKIPPED | Not checked in this row (40 minute limit). |
 | D3.18 | SKIPPED | Not checked in this row (40 minute limit). |
@@ -75,9 +80,9 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D5.3 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.4 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.5 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.6 | SKIPPED | All 47 names occur in wasm/js/fluid-twophase.d.ts; wasm/tests/replay.mjs is table-driven and was not run. |
-| D5.7 | SKIPPED | All 47 CamelCase names occur in go/*_test.go; not run. |
-| D5.8 | no | Finding F1 (grade C): go/cgo/fluidtwophasecgo.go lacks 16 of 47 functions (list in the ignored test `cgo_exposes_every_function`). Whether an open binding row will add them is not known (no service access). |
+| D5.6 | SKIPPED | Recheck 1: the gate prints `wasm replay: 8406 fixture rows with equal bits` and its type check passes; the `Functions` keys were not listed against the spec names and no replay on new points was run. |
+| D5.7 | SKIPPED | Recheck 1: the gate prints `ok` for `go test` of go/ (race detector and plain); the `errors.Is` call for each error was not written. |
+| D5.8 | yes (fixed) | Finding F1 closed. Recheck 1: `cgo_exposes_every_function` is not ignored and passes in the gate run (`test cgo_exposes_every_function ... ok`); the gate prints `ok` for `go test` of go/cgo. |
 | D5.9 | SKIPPED | All 47 names occur in python/tests; `_functions.TABLE` not read. |
 | D5.10 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.11 | yes | Surfaces present at base: capi, wasm, go, go/cgo, python. No pyo3 or SIMD folder. |
@@ -93,28 +98,24 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D7.1 | SKIPPED | Not checked in this row (40 minute limit). |
 | D7.2 | SKIPPED | Not checked in this row (40 minute limit). |
 | D7.3 | SKIPPED | Not checked in this row (40 minute limit). |
-| D7.4 | yes | `grep -rn '#\[ignore' tests src capi go python wasm`: only tests/sverif.rs, with a reason. |
+| D7.4 | yes | Recheck 1: `#[ignore` no longer occurs in tests/sverif.rs; before, it was the only file with one. |
 | D7.5 | SKIPPED | Not checked in this row (40 minute limit). |
 | D7.6 | SKIPPED | Not checked in this row (40 minute limit). |
 | D7.7 | SKIPPED | Not checked in this row (40 minute limit). |
-| D7.8 | GATE_STATUS | GATE_TEXT |
+| D7.8 | yes | Recheck 1: `bash tools/gate.sh` at d1ee985 exits 0 and its last line is `GATE GREEN`; `allow(` does not occur in src/. |
 | D7.9 | yes | tests/sverif.rs runs in under 1 s. |
 | D7.10 | SKIPPED | Not checked in this row (40 minute limit). |
 
 ## Findings
 
-- **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored.
-- **F2 (grade B), D1.4, D3.11, fixed**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow.
-- **F3 (grade B), D1.5, fixed**: the 16 functions are now re-exported at the crate root.
-- **F4 (grade B), SKIPPED statements**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions. The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`).
+- **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored. **Closed (recheck 1)**: at d1ee985 the gate run prints `test cgo_exposes_every_function ... ok` and `ok` for `go test` of go/cgo.
+- **F2 (grade B), D1.4, D3.11, closed**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow. Fixed by TWOPH-SVERIF-FIX-2 (rows D1.4 and D3.11 above).
+- **F3 (grade B), D1.5, closed**: the 16 functions are now re-exported at the crate root; `all_47_functions_at_crate_root` passes at d1ee985.
+- **F4 (grade B), SKIPPED statements, open**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions; recheck 1 closes D1.2, D3.15 and D7.8. The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`). Follow-up rows: docs/sverif/followups.md.
 
 ## Ignored tests (`cargo test --offline --test sverif -- --ignored`)
 
-```
-thread 'cgo_exposes_every_function' panicked at tests/sverif.rs:
-16 missing in go/cgo: ["ChisholmBCoefficient", "ChisholmBMultiplier", "ChisholmBGradient", "GregoryScottVoidFraction", "NicklinWilkesDavidsonVoidFraction", "DixVoidFraction", "RouhaniAxelsson2VoidFraction", "DriftFluxQuality", "TotalSuperficialVelocity", "AccelerationPressureChange", "HomogeneousAccelerationPressureChange", "FauskeVoidFraction", "HuqLothVoidFraction", "BaroczyVoidFraction", "GronnerudMultiplier", "GronnerudGradient"]
-test result: FAILED. 0 passed; 1 failed; 0 ignored
-```
+Recheck 1: none. tests/sverif.rs has no `#[ignore]`; the gate run gives 15 passed, 0 failed, 0 ignored.
 
 ## Fresh points
 
@@ -123,10 +124,16 @@ tools/sverif/fresh_points.py draws 6 points for each of the 47 functions (282 ro
 ## Tools that were missing
 
 - SKIPPED: package `fluids` (route X): not installed, no network, no download tried. The upstream column is `-`.
-- SKIPPED: mpmath here is 1.3.0 (fixtures: 1.4.1).
+- SKIPPED: mpmath here is 1.3.0 (fixtures: 1.4.1). Recheck 1: the version check of the separate sverif Python environment (mpmath 1.4.1) was not allowed to run in this session, so the route-O retry with mpmath 1.4.1 is SKIPPED again; the fresh points of tools/sverif/fresh_points.py were not made again.
 - SKIPPED: `cargo public-api` is not installed; the `pub use` lines were read instead.
 - SKIPPED: `cargo llvm-cov --summary-only` failed in the existing lint_standard test under its target folder; coverage is not correctness evidence.
 
-GATE_BLOCK
+## Gate (recheck 1)
 
-SVERIF: C 2026-12-06 4fa3add
+`bash tools/gate.sh` at d1ee985: exit 0, last line `GATE GREEN`. Selected lines: Go `ok` for go and go/cgo;
+`wasm replay: 8406 fixture rows with equal bits`; `Octave replay: 8406 rows, 47 functions, 0 differences`;
+`XLL replay: 4203 f64 rows, 0 unregistered, 0 differences`.
+
+Grade before recheck 1: C 2026-12-06 4fa3add.
+
+SVERIF: B 2026-12-07 d1ee985
