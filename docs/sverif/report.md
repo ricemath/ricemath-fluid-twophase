@@ -11,7 +11,7 @@ Base commit 4fa3add. Date 2026-12-06. Check order: fresh points, tests, stubs, A
 | D1.3 | SKIPPED | Upstream function list not read (fluids source is denied); not mapped in this row. |
 | D1.4 | yes (fixed) | Finding F2 fixed: PLAN.md scope lists all 47 functions in 14 spec files; adjustment 4 lists no implemented function as not in 0.1. dod.md says 14 spec files. |
 | D1.5 | yes (fixed) | Finding F3 fixed: src/lib.rs `pub use` names all 47 functions; tests/sverif.rs `all_47_functions_at_crate_root` compiles a one-line root `use` for each. |
-| D1.6 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints no code line; 31 functions return Ok at fresh points. |
+| D1.6 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` prints no code line; all 47 functions return Ok at fresh points. |
 | D1.7 | yes | `grep -L 'status: implemented' spec/*.yaml` is empty; check_specs exits 0. |
 | D1.8 | SKIPPED | Only check_specs consistency was run; the 14 fields were not listed per file. |
 | D1.9 | yes | All 47 functions run in f32 and f64 at 6 fresh points each and return Ok within the bound (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`, `fresh_points_cover_47_functions`). |
