@@ -1,16 +1,26 @@
 //! Dual replay of the independent basic derivative oracle, plus compatibility checks.
 
-use num_core::{Dual, Real, Scalar};
+use num_core::{Dual, Real};
 use ricemath_fluid_twophase::{
-    Error, Float, Phases, homogeneous_density, homogeneous_void_fraction,
-    lockhart_martinelli_xtt, mcadams_viscosity, slip_void_fraction,
+    Error, Float, Phases, homogeneous_density, homogeneous_void_fraction, lockhart_martinelli_xtt,
+    mcadams_viscosity, slip_void_fraction,
 };
 
 const INPUTS: [&str; 6] = ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip"];
-const PARTS: [&str; 6] = ["d_x", "d_rho_liquid", "d_rho_gas", "d_mu_liquid", "d_mu_gas", "d_slip"];
+const PARTS: [&str; 6] = [
+    "d_x",
+    "d_rho_liquid",
+    "d_rho_gas",
+    "d_mu_liquid",
+    "d_mu_gas",
+    "d_slip",
+];
 const FUNCTIONS: [&str; 5] = [
-    "slip_void_fraction", "homogeneous_void_fraction", "homogeneous_density",
-    "mcadams_viscosity", "lockhart_martinelli_xtt",
+    "slip_void_fraction",
+    "homogeneous_void_fraction",
+    "homogeneous_density",
+    "mcadams_viscosity",
+    "lockhart_martinelli_xtt",
 ];
 
 struct Row<'a> {
@@ -29,15 +39,27 @@ impl Row<'_> {
     }
 
     fn inputs<T: Float>(&self) -> [T; 6] {
-        INPUTS.map(|name| if self.get(name) == "-" { T::ONE } else { self.number(name) })
+        INPUTS.map(|name| {
+            if self.get(name) == "-" {
+                T::ONE
+            } else {
+                self.number(name)
+            }
+        })
     }
 }
 
 fn rows() -> Vec<Row<'static>> {
     let mut lines = include_str!("fixtures/basic_derivatives.tsv")
-        .lines().filter(|line| !line.starts_with('#'));
+        .lines()
+        .filter(|line| !line.starts_with('#'));
     let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    lines.map(|line| Row { columns: columns.clone(), fields: line.split('\t').collect() }).collect()
+    lines
+        .map(|line| Row {
+            columns: columns.clone(),
+            fields: line.split('\t').collect(),
+        })
+        .collect()
 }
 
 fn evaluate<T: Real>(function: &str, args: [T; 6]) -> Result<T, Error> {
@@ -58,8 +80,13 @@ fn seed<T: Float>(args: [T; 6]) -> [Dual<T, 6>; 6] {
 }
 
 fn oracle<T: Float>(ty: &str)
-where Dual<T, 6>: Real {
-    for row in rows().iter().filter(|r| r.get("type") == ty && r.get("error") == "-") {
+where
+    Dual<T, 6>: Real,
+{
+    for row in rows()
+        .iter()
+        .filter(|r| r.get("type") == ty && r.get("error") == "-")
+    {
         let args = row.inputs::<T>();
         let function = row.get("function");
         let actual = evaluate(function, seed(args)).unwrap();
@@ -73,10 +100,12 @@ where Dual<T, 6>: Real {
                 // Roundoff in the expression and chain rule, scaled by the input.
                 // The saved bound concerns the oracle's 50-digit difference check.
                 let scale = args[i].to_f64().abs().max(1e-30);
-                let tolerance = 64.0 * T::EPSILON.to_f64()
-                    * (value.abs() / scale + expected.abs());
-                assert!((found - expected).abs() <= tolerance,
-                    "{function} {ty} x={} {column}: {found} vs {expected}, bound {tolerance}", args[0]);
+                let tolerance = 64.0 * T::EPSILON.to_f64() * (value.abs() / scale + expected.abs());
+                assert!(
+                    (found - expected).abs() <= tolerance,
+                    "{function} {ty} x={} {column}: {found} vs {expected}, bound {tolerance}",
+                    args[0]
+                );
             }
         }
     }
@@ -89,7 +118,9 @@ fn basic_derivatives_match_the_independent_oracle() {
 }
 
 fn bits<T: Float>(ty: &str)
-where Dual<T, 6>: Real {
+where
+    Dual<T, 6>: Real,
+{
     for row in rows().iter().filter(|r| r.get("type") == ty) {
         let args = row.inputs::<T>();
         let plain = evaluate(row.get("function"), args);
@@ -109,19 +140,35 @@ fn dual_value_bits_equal_plain_function_bits() {
 }
 
 fn errors<T: Float>(ty: &str)
-where Dual<T, 6>: Real {
-    for row in rows().iter().filter(|r| r.get("type") == ty && r.get("error") != "-") {
+where
+    Dual<T, 6>: Real,
+{
+    for row in rows()
+        .iter()
+        .filter(|r| r.get("type") == ty && r.get("error") != "-")
+    {
         let args = row.inputs::<T>();
         let plain = evaluate(row.get("function"), args).unwrap_err();
-        assert_eq!(evaluate(row.get("function"), seed(args)).unwrap_err(), plain);
+        assert_eq!(
+            evaluate(row.get("function"), seed(args)).unwrap_err(),
+            plain
+        );
         match plain {
-            Error::InvalidInput { name, .. } => assert_eq!(format!("InvalidInput:{name}"), row.get("error")),
+            Error::InvalidInput { name, .. } => {
+                assert_eq!(format!("InvalidInput:{name}"), row.get("error"))
+            }
             Error::NoValue { .. } => assert_eq!(row.get("error"), "NoValue"),
             _ => panic!("unexpected error"),
         }
     }
-    let good = [T::HALF, T::from_f64(1000.0), T::ONE,
-        T::from_f64(0.001), T::from_f64(0.00001), T::ONE];
+    let good = [
+        T::HALF,
+        T::from_f64(1000.0),
+        T::ONE,
+        T::from_f64(0.001),
+        T::from_f64(0.00001),
+        T::ONE,
+    ];
     for function in FUNCTIONS {
         // Include simultaneous failures to verify the first failing input and reason.
         for index in 0..6 {
@@ -136,15 +183,21 @@ where Dual<T, 6>: Real {
         let mut args = good;
         args[0] = T::NAN;
         args[5] = T::ZERO;
-        assert_eq!(evaluate(function, args).unwrap_err(),
-            evaluate(function, seed(args)).unwrap_err());
+        assert_eq!(
+            evaluate(function, args).unwrap_err(),
+            evaluate(function, seed(args)).unwrap_err()
+        );
     }
     for i in 1..5 {
         let mut args = good;
         args[i] = T::NAN;
-        for later in (i + 1)..5 { args[later] = T::ZERO; }
-        assert_eq!(evaluate(FUNCTIONS[0], args).unwrap_err(),
-            evaluate(FUNCTIONS[0], seed(args)).unwrap_err());
+        for later in (i + 1)..5 {
+            args[later] = T::ZERO;
+        }
+        assert_eq!(
+            evaluate(FUNCTIONS[0], args).unwrap_err(),
+            evaluate(FUNCTIONS[0], seed(args)).unwrap_err()
+        );
     }
 }
 
@@ -170,9 +223,17 @@ fn undefined_xtt_derivative_is_not_zero() {
 }
 
 fn float_caller<T: Float>() {
-    let args = [T::HALF, T::from_f64(1000.0), T::ONE,
-        T::from_f64(0.001), T::from_f64(0.00001), T::ONE];
-    for function in FUNCTIONS { assert!(evaluate(function, args).is_ok()); }
+    let args = [
+        T::HALF,
+        T::from_f64(1000.0),
+        T::ONE,
+        T::from_f64(0.001),
+        T::from_f64(0.00001),
+        T::ONE,
+    ];
+    for function in FUNCTIONS {
+        assert!(evaluate(function, args).is_ok());
+    }
 }
 
 #[test]

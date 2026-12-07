@@ -6,7 +6,7 @@
 //! [`Phases`] value does not check them again.
 
 use crate::error::{Error, check_positive};
-use crate::float::Float;
+use num_core::Real;
 
 /// The densities and dynamic viscosities of a liquid and of its gas (or vapour) phase.
 ///
@@ -21,7 +21,7 @@ pub struct Phases<T> {
     mu_gas: T,
 }
 
-impl<T: Float> Phases<T> {
+impl<T: Real> Phases<T> {
     /// Makes the property set of the two phases from the liquid density `rho_liquid`, the
     /// gas density `rho_gas`, the liquid viscosity `mu_liquid` and the gas viscosity
     /// `mu_gas`, in one consistent set of units (for example kg/m^3 and Pa s).
@@ -60,18 +60,20 @@ impl<T: Float> Phases<T> {
     /// - [`Self::rho_gas`]: retrieves the checked gas density.
     /// - [`Self::mu_liquid`]: retrieves the checked liquid dynamic viscosity.
     /// - [`Self::mu_gas`]: retrieves the checked gas dynamic viscosity.
+    ///
+    /// Checks only the underlying values and preserves all dual derivative parts.
     pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error> {
-        check_positive("rho_liquid", rho_liquid)?;
-        check_positive("rho_gas", rho_gas)?;
-        check_positive("mu_liquid", mu_liquid)?;
-        check_positive("mu_gas", mu_gas)?;
-        if rho_gas >= rho_liquid {
+        check_positive("rho_liquid", rho_liquid.value())?;
+        check_positive("rho_gas", rho_gas.value())?;
+        check_positive("mu_liquid", mu_liquid.value())?;
+        check_positive("mu_gas", mu_gas.value())?;
+        if rho_gas.value() >= rho_liquid.value() {
             return Err(Error::InvalidInput {
                 name: "rho_gas",
                 reason: "must be less than rho_liquid",
             });
         }
-        if mu_gas > mu_liquid {
+        if mu_gas.value() > mu_liquid.value() {
             return Err(Error::InvalidInput {
                 name: "mu_gas",
                 reason: "must be at most mu_liquid",
