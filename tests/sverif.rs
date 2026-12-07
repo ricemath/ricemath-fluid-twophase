@@ -506,12 +506,18 @@ fn voids(x: f64, p: Phases<f64>) -> Vec<(&'static str, R<f64>)> {
         ("fauske", void_slip::fauske_void_fraction(x, p)),
         ("huq_loth", void_slip::huq_loth_void_fraction(x, p)),
         ("baroczy", void_slip::baroczy_void_fraction(x, p)),
-        ("drift_flux", void_drift::drift_flux_void_fraction(x, p, gm, 1.13, 0.2)),
+        (
+            "drift_flux",
+            void_drift::drift_flux_void_fraction(x, p, gm, 1.13, 0.2),
+        ),
         (
             "rouhani_axelsson",
             void_drift::rouhani_axelsson_void_fraction(x, p, sigma, gm, g),
         ),
-        ("gregory_scott", void_drift::gregory_scott_void_fraction(x, p)),
+        (
+            "gregory_scott",
+            void_drift::gregory_scott_void_fraction(x, p),
+        ),
         (
             "nwd",
             void_drift::nicklin_wilkes_davidson_void_fraction(x, p, gm, d, g),
@@ -593,7 +599,12 @@ fn homogeneous_density_matches_void_weighted() {
             let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
             let rv = separated::void_weighted_density(alpha, p).unwrap();
             assert!(rho < last, "density rises at {x}");
-            assert!(common::close(rv, rho, 4.0), "x {x}: {rv} vs {rho}");
+            // Condition number of rho(alpha) = alpha rho_g + (1 - alpha) rho_l in alpha.
+            let cond = alpha * (p.rho_liquid() - p.rho_gas()) / rho;
+            assert!(
+                common::close(rv, rho, 4.0 * (1.0 + cond)),
+                "x {x}: {rv} vs {rho}"
+            );
             last = rho;
         }
     }
@@ -609,7 +620,13 @@ fn drift_flux_quality_inverts_void_fraction() {
             for gm in [100.0, 1500.0] {
                 let alpha = void_drift::drift_flux_void_fraction(x, p, gm, c0, v).unwrap();
                 let back = flow::drift_flux_quality(alpha, p, gm, c0, v).unwrap();
-                assert!(common::close(back, x, 16.0), "x {x} c0 {c0} v {v}: {back}");
+                // Condition number of x(alpha) = alpha (c0 q + d) / (1 - alpha c0 p) in alpha.
+                let pp = (p.rho_liquid() - p.rho_gas()) / p.rho_liquid();
+                let cond = 1.0 / (1.0 - alpha * c0 * pp);
+                assert!(
+                    common::close(back, x, 16.0 * (1.0 + cond)),
+                    "x {x} c0 {c0} v {v}: {back}"
+                );
             }
         }
     }
@@ -620,7 +637,14 @@ fn drift_flux_quality_inverts_void_fraction() {
 fn single_phase_limits() {
     let p = ph::<f64>();
     let slip_forms = [
-        "homogeneous", "zivi", "chisholm", "smith", "lm", "fauske", "huq_loth", "baroczy",
+        "homogeneous",
+        "zivi",
+        "chisholm",
+        "smith",
+        "lm",
+        "fauske",
+        "huq_loth",
+        "baroczy",
     ];
     for (n, r) in voids(0.0, p) {
         assert_eq!(r, Ok(0.0), "{n} at x = 0");
@@ -635,8 +659,14 @@ fn single_phase_limits() {
         friedel::friedel_multiplier(0.0, p, 0.0589, 400.0, 0.02, 0.02, 0.018, 9.80665),
         Ok(1.0)
     );
-    assert_eq!(gradient::gronnerud_multiplier(0.0, p, 400.0, 0.02, 9.80665), Ok(1.0));
-    assert_eq!(gradient::muller_steinhagen_heck_gradient(0.0, 3.0, 7.0), Ok(3.0));
+    assert_eq!(
+        gradient::gronnerud_multiplier(0.0, p, 400.0, 0.02, 9.80665),
+        Ok(1.0)
+    );
+    assert_eq!(
+        gradient::muller_steinhagen_heck_gradient(0.0, 3.0, 7.0),
+        Ok(3.0)
+    );
     assert!(common::close(
         gradient::muller_steinhagen_heck_gradient(1.0, 3.0, 7.0).unwrap(),
         7.0,
@@ -644,7 +674,10 @@ fn single_phase_limits() {
     ));
     // The Lockhart-Martinelli gradient with dp_g = 0 is dp_l.
     for dpl in [1.0e-3, 2.5, 4.0e4] {
-        assert_eq!(chisholm::lockhart_martinelli_gradient(dpl, 0.0, 20.0), Ok(dpl));
+        assert_eq!(
+            chisholm::lockhart_martinelli_gradient(dpl, 0.0, 20.0),
+            Ok(dpl)
+        );
     }
 }
 
@@ -686,7 +719,10 @@ fn superficial_velocities_and_mass_conservation() {
                 let alpha = basic::slip_void_fraction(x, p, 1.0 + f64::from(i) / 10.0).unwrap();
                 let ug = separated::gas_velocity(x, alpha, p, gm).unwrap();
                 let ul = separated::liquid_velocity(x, alpha, p, gm).unwrap();
-                assert!(common::close(alpha * rg * ug, x * gm, 8.0), "gas mass at {x}");
+                assert!(
+                    common::close(alpha * rg * ug, x * gm, 8.0),
+                    "gas mass at {x}"
+                );
                 assert!(
                     common::close((1.0 - alpha) * rl * ul, (1.0 - x) * gm, 8.0),
                     "liquid mass at {x}"
@@ -711,7 +747,10 @@ fn units_invariance() {
         let grad2 = gradient::friction_gradient(f, gm / k / k, d * k, rho / k.powi(3));
         assert!(common::close(fr2.unwrap(), fr, 8.0), "Fr, length {k}");
         assert!(common::close(we2.unwrap(), we, 8.0), "We, length {k}");
-        assert!(common::close(grad2.unwrap(), grad / k / k, 8.0), "gradient, length {k}");
+        assert!(
+            common::close(grad2.unwrap(), grad / k / k, 8.0),
+            "gradient, length {k}"
+        );
         let m = k;
         let fr3 = friedel::two_phase_froude_number(gm * m, rho * m, d, g).unwrap();
         let we3 = friedel::two_phase_weber_number(gm * m, rho * m, d, sigma * m).unwrap();
@@ -735,8 +774,14 @@ fn units_invariance() {
                     basic::homogeneous_void_fraction(x, p),
                     basic::homogeneous_void_fraction(x, pm),
                 ),
-                (basic::lockhart_martinelli_xtt(x, p), basic::lockhart_martinelli_xtt(x, pm)),
-                (void_slip::zivi_void_fraction(x, p), void_slip::zivi_void_fraction(x, pm)),
+                (
+                    basic::lockhart_martinelli_xtt(x, p),
+                    basic::lockhart_martinelli_xtt(x, pm),
+                ),
+                (
+                    void_slip::zivi_void_fraction(x, p),
+                    void_slip::zivi_void_fraction(x, pm),
+                ),
                 (
                     friedel::friedel_multiplier(x, p, sigma, gm, d, 0.02, 0.018, g),
                     friedel::friedel_multiplier(x, pm, sigma * m, gm * m, d, 0.02, 0.018, g),
@@ -747,7 +792,10 @@ fn units_invariance() {
                 ),
             ];
             for (j, (a, b)) in pairs.into_iter().enumerate() {
-                assert!(common::close(b.unwrap(), a.unwrap(), 8.0), "pair {j} x {x} m {m}");
+                assert!(
+                    common::close(b.unwrap(), a.unwrap(), 8.0),
+                    "pair {j} x {x} m {m}"
+                );
             }
         }
     }
@@ -796,14 +844,29 @@ fn momentum_density_at_homogeneous_alpha() {
             let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
             let rm = separated::momentum_density(x, alpha, p).unwrap();
             let rh = basic::homogeneous_density(x, p).unwrap();
-            assert!(common::close(rm, rh, 16.0), "x {x}: {rm} vs {rh}");
-            assert!(rm >= rh * (1.0 - 16.0 * f64::EPSILON), "x {x}");
+            // Condition number of rho'(alpha) in alpha: alpha rho' |d(1/rho')/d alpha|.
+            let (rg, rl) = (p.rho_gas(), p.rho_liquid());
+            let d = -x * x / (alpha * alpha * rg)
+                + (1.0 - x) * (1.0 - x) / ((1.0 - alpha).powi(2) * rl);
+            let k = 16.0 * (1.0 + alpha * rm * d.abs());
+            assert!(common::close(rm, rh, k), "x {x}: {rm} vs {rh}");
+            assert!(rm >= rh * (1.0 - k * f64::EPSILON), "x {x}");
         }
+        // The spec domain of alpha is open, so x = 0 and x = 1 are rejected with the name
+        // alpha; the equality is checked next to the ends instead.
         for x in [0.0, 1.0] {
             let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
+            assert_eq!(
+                invalid_name(separated::momentum_density(x, alpha, p)),
+                Some("alpha"),
+                "end x {x}"
+            );
+        }
+        for x in [1e-9, 1.0 - 1e-9] {
+            let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
             let rh = basic::homogeneous_density(x, p).unwrap();
-            let rm = separated::momentum_density(x, alpha, p);
-            assert!(common::close(rm.unwrap(), rh, 4.0), "end x {x}: {rm:?} vs {rh}");
+            let rm = separated::momentum_density(x, alpha, p).unwrap();
+            assert!((rm - rh).abs() <= 1e-6 * rh, "near end x {x}: {rm} vs {rh}");
         }
     }
 }
@@ -812,7 +875,10 @@ fn momentum_density_at_homogeneous_alpha() {
 fn repeat_bits<T: Float>() -> usize {
     let mut n = 0;
     for r in rows() {
-        let a: Vec<T> = r[1].split(' ').map(|f| T::from_f64(common::num(f))).collect();
+        let a: Vec<T> = r[1]
+            .split(' ')
+            .map(|f| T::from_f64(common::num(f)))
+            .collect();
         let first = call::<T>(&r[0], &a).unwrap().map(|y| y.to_f64().to_bits());
         let second = call::<T>(&r[0], &a).unwrap().map(|y| y.to_f64().to_bits());
         assert_eq!(first, second, "{} {}", r[0], r[1]);
