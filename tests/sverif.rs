@@ -525,7 +525,6 @@ fn cgo_exposes_every_function() {
     );
 }
 
-<<<<<<< HEAD
 fn spec_files() -> Vec<(String, String)> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
     let mut v: Vec<(String, String)> = std::fs::read_dir(dir)
@@ -558,7 +557,8 @@ fn spec_functions() -> Vec<String> {
         }
     }
     out
-=======
+}
+
 // ---- TWOPH-SVERIF-FIX-R2-3: D3 checks over all 47 functions. ----
 // Each check starts from the first fresh row of a function (valid inputs from the oracle
 // script) and changes one or more arguments; no value of the crate is typed here.
@@ -943,7 +943,6 @@ fn d3_9_10_18_19_extreme_positive_inputs_f64_f32() {
     assert!(extremes::<f64>(&v) > 100);
     let m = f64::from(f32::MIN_POSITIVE);
     assert!(extremes::<f32>(&[m / 2.0, m, 1e-30, f64::from(f32::MAX)]) > 100);
->>>>>>> origin/dev-001
 }
 
 /// Reads one repository file as text.
@@ -1026,7 +1025,7 @@ fn upstream_names_map_to_crate_or_reason() {
         ),
         (
             "one_phase_dP",
-            Err("no PLAN.md reason; only normalises route X values (finding F6)"),
+            Err("no PLAN.md reason; only normalises route X values (finding F7)"),
         ),
     ];
     let root = env!("CARGO_MANIFEST_DIR");
