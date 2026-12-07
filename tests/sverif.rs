@@ -1,0 +1,242 @@
+//! SVERIF 2: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and checks of the
+//! statements of docs/sverif/dod.md. The expected values come from the oracle script, never
+//! from the crate.
+
+mod common;
+
+use ricemath_fluid_twophase::{
+    basic, chisholm, flow, friedel, gradient, separated, void_drift, void_slip, Error, Float, Phases,
+};
+
+type R<T> = Result<T, Error>;
+
+fn call<T: Float>(name: &str, a: &[T]) -> Option<R<T>> {
+    let p = |i| common::phases(a, i);
+    Some(match name {
+        "homogeneous_void_fraction" => p(1).and_then(|p| basic::homogeneous_void_fraction(a[0], p)),
+        "homogeneous_density" => p(1).and_then(|p| basic::homogeneous_density(a[0], p)),
+        "mcadams_viscosity" => p(1).and_then(|p| basic::mcadams_viscosity(a[0], p)),
+        "lockhart_martinelli_xtt" => p(1).and_then(|p| basic::lockhart_martinelli_xtt(a[0], p)),
+        "slip_void_fraction" => p(1).and_then(|p| basic::slip_void_fraction(a[0], p, a[5])),
+        "zivi_void_fraction" => p(1).and_then(|p| void_slip::zivi_void_fraction(a[0], p)),
+        "chisholm_void_fraction" => p(1).and_then(|p| void_slip::chisholm_void_fraction(a[0], p)),
+        "smith_void_fraction" => p(1).and_then(|p| void_slip::smith_void_fraction(a[0], p)),
+        "armand_void_fraction" => p(1).and_then(|p| void_slip::armand_void_fraction(a[0], p)),
+        "lockhart_martinelli_void_fraction" => {
+            p(1).and_then(|p| void_slip::lockhart_martinelli_void_fraction(a[0], p))
+        }
+        "drift_flux_void_fraction" => {
+            p(1).and_then(|p| void_drift::drift_flux_void_fraction(a[0], p, a[5], a[6], a[7]))
+        }
+        "rouhani_axelsson_void_fraction" => {
+            p(1).and_then(|p| void_drift::rouhani_axelsson_void_fraction(a[0], p, a[5], a[6], a[7]))
+        }
+        "martinelli_parameter" => chisholm::martinelli_parameter(a[0], a[1]),
+        "chisholm_liquid_multiplier" => chisholm::chisholm_liquid_multiplier(a[0], a[1]),
+        "chisholm_gas_multiplier" => chisholm::chisholm_gas_multiplier(a[0], a[1]),
+        "lockhart_martinelli_gradient" => chisholm::lockhart_martinelli_gradient(a[0], a[1], a[2]),
+        "friedel_multiplier" => p(1).and_then(|p| {
+            friedel::friedel_multiplier(a[0], p, a[5], a[6], a[7], a[8], a[9], a[10])
+        }),
+        "two_phase_froude_number" => friedel::two_phase_froude_number(a[0], a[1], a[2], a[3]),
+        "two_phase_weber_number" => friedel::two_phase_weber_number(a[0], a[1], a[2], a[3]),
+        "friction_gradient" => gradient::friction_gradient(a[0], a[1], a[2], a[3]),
+        "muller_steinhagen_heck_gradient" => {
+            gradient::muller_steinhagen_heck_gradient(a[0], a[1], a[2])
+        }
+        "void_weighted_density" => p(1).and_then(|p| separated::void_weighted_density(a[0], p)),
+        "momentum_density" => p(2).and_then(|p| separated::momentum_density(a[0], a[1], p)),
+        "hydrostatic_gradient" => {
+            p(1).and_then(|p| separated::hydrostatic_gradient(a[0], p, a[5], a[6]))
+        }
+        "gas_velocity" => p(2).and_then(|p| separated::gas_velocity(a[0], a[1], p, a[6])),
+        "liquid_velocity" => p(2).and_then(|p| separated::liquid_velocity(a[0], a[1], p, a[6])),
+        "superficial_gas_velocity" => p(1).and_then(|p| flow::superficial_gas_velocity(a[0], p, a[5])),
+        "superficial_liquid_velocity" => {
+            p(1).and_then(|p| flow::superficial_liquid_velocity(a[0], p, a[5]))
+        }
+        "equilibrium_quality" => flow::equilibrium_quality(a[0], a[1], a[2]),
+        "slip_quality" => p(1).and_then(|p| flow::slip_quality(a[0], p, a[5])),
+        "slip_ratio" => p(2).and_then(|p| flow::slip_ratio(a[0], a[1], p)),
+        _ => return None,
+    })
+}
+
+fn rows() -> Vec<Vec<String>> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+/// Replays every fresh row in the type `T`; `o_col` is the oracle column, `k_col` its factor.
+fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
+    let mut failures = Vec::new();
+    let mut count = 0;
+    for r in rows() {
+        let a: Vec<T> = r[1].split(' ').map(|f| T::from_f64(common::num(f))).collect();
+        let (o, k) = (common::num(&r[o_col]), common::num(&r[k_col]));
+        let Some(got) = call::<T>(&r[0], &a) else {
+            failures.push(format!("{}: no call", r[0]));
+            continue;
+        };
+        count += 1;
+        match got {
+            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {}
+            other => failures.push(format!("{} {}: got {other:?}, oracle {o}", r[0], r[1])),
+        }
+    }
+    assert!(count >= 150, "only {count} fresh rows");
+    common::finish("fresh_points.tsv", &failures);
+}
+
+#[test]
+fn fresh_points_f64() {
+    replay_fresh::<f64>(2, 4);
+}
+
+#[test]
+fn fresh_points_f32() {
+    replay_fresh::<f32>(3, 5);
+}
+
+#[test]
+fn fresh_points_header_and_no_fixture_rows() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let first = text.lines().next().unwrap();
+    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py 20"));
+    assert!(first.contains(" mpmath ") && first.contains(" upstream "));
+    let fixtures = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv"))
+        .unwrap();
+    for r in rows() {
+        let needle = format!("{}\t{}\t", r[0], r[1]);
+        assert!(!fixtures.contains(&needle), "fixture row repeated: {}", r[0]);
+    }
+}
+
+fn ph<T: Float>() -> Phases<T> {
+    Phases::new(T::from_f64(958.0), T::from_f64(0.6), T::from_f64(2.8e-4), T::from_f64(1.2e-5)).unwrap()
+}
+
+fn invalid_name<T: Float>(r: R<T>) -> Option<&'static str> {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => Some(name),
+        _ => None,
+    }
+}
+
+// D3.3
+#[test]
+fn xtt_no_value_at_zero_quality() {
+    assert!(matches!(basic::lockhart_martinelli_xtt(0.0_f64, ph()), Err(Error::NoValue { .. })));
+    assert_eq!(void_slip::lockhart_martinelli_void_fraction(0.0_f64, ph()).unwrap(), 0.0);
+}
+
+// D3.4 and D4.6
+#[test]
+fn smith_ends_f64_f32() {
+    assert_eq!(void_slip::smith_void_fraction(0.0_f64, ph()).unwrap(), 0.0);
+    assert_eq!(void_slip::smith_void_fraction(0.0_f32, ph()).unwrap(), 0.0);
+    assert!(common::close(void_slip::smith_void_fraction(1.0_f64, ph()).unwrap(), 1.0, 4.0));
+    assert!(common::close(void_slip::smith_void_fraction(1.0_f32, ph()).unwrap(), 1.0, 4.0));
+}
+
+// D3.5: the quality argument rejects the five bad values with the name `x`.
+#[test]
+fn bad_quality_names_x() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1, 1.1] {
+        let p = ph::<f64>();
+        let calls: Vec<(&str, R<f64>)> = vec![
+            ("homogeneous_void_fraction", basic::homogeneous_void_fraction(bad, p)),
+            ("slip_void_fraction", basic::slip_void_fraction(bad, p, 2.0)),
+            ("zivi", void_slip::zivi_void_fraction(bad, p)),
+            ("smith", void_slip::smith_void_fraction(bad, p)),
+            ("armand", void_slip::armand_void_fraction(bad, p)),
+            ("lm_void", void_slip::lockhart_martinelli_void_fraction(bad, p)),
+            ("friedel", friedel::friedel_multiplier(bad, p, 0.07, 500.0, 0.02, 0.02, 0.02, 9.8)),
+            ("msh", gradient::muller_steinhagen_heck_gradient(bad, 1.0, 2.0)),
+            ("superficial_gas", flow::superficial_gas_velocity(bad, p, 500.0)),
+        ];
+        for (n, r) in calls {
+            assert_eq!(invalid_name(r), Some("x"), "{n} at {bad}");
+        }
+    }
+}
+
+// D3.8
+#[test]
+fn phases_new_checks() {
+    let n = |a: f64, b: f64, c: f64, d: f64| invalid_name(Phases::new(a, b, c, d).map(|_| 0.0));
+    assert_eq!(n(1.0, 1.0, 2.0, 1.0), Some("rho_gas"));
+    assert_eq!(n(1.0, 0.5, 1.0, 2.0), Some("mu_gas"));
+    assert!(Phases::new(10.0_f64, 0.5, 1.0, 1.0).is_ok());
+    for bad in [f64::NAN, 0.0, -1.0, f64::INFINITY] {
+        assert_eq!(n(bad, 0.5, 1.0, 0.5), Some("rho_liquid"));
+        assert_eq!(n(10.0, bad, 1.0, 0.5), Some("rho_gas"));
+        assert_eq!(n(10.0, 0.5, bad, 0.5), Some("mu_liquid"));
+        assert_eq!(n(10.0, 0.5, 1.0, bad), Some("mu_gas"));
+    }
+}
+
+// D3.11 and D3.12
+#[test]
+fn f32_overflow_is_no_value_and_small_gradient_is_kept() {
+    assert!(chisholm::lockhart_martinelli_gradient(1e30_f64, 1e30, 20.0).unwrap().is_finite());
+    assert!(matches!(chisholm::lockhart_martinelli_gradient(1e30_f32, 1e30, 20.0), Err(Error::NoValue { .. })));
+    assert!(chisholm::martinelli_parameter(1e-30_f64, 1.0).unwrap().is_finite());
+    assert!(friedel::two_phase_froude_number(1e20_f64, 1.0, 0.1, 9.8).unwrap().is_finite());
+    assert!(matches!(friedel::two_phase_froude_number(1e20_f32, 1.0, 0.1, 9.8), Err(Error::NoValue { .. })));
+    assert!(matches!(friedel::two_phase_weber_number(1e20_f32, 1.0, 0.1, 0.07), Err(Error::NoValue { .. })));
+    // 1e-30 + 20 * 1e-30 + 1e-30 = 22e-30 for C = 20; the f32 result must not be zero.
+    let y = chisholm::lockhart_martinelli_gradient(1e-30_f32, 1e-30, 20.0).unwrap();
+    assert!(common::close(y, 22e-30_f32, 16.0), "{y}");
+}
+
+// D3.2
+#[test]
+fn slip_ratio_rejects_closed_alpha_ends() {
+    for alpha in [0.0_f64, 1.0] {
+        assert!(invalid_name(flow::slip_ratio(0.3, alpha, ph())).is_some(), "alpha {alpha}");
+    }
+    assert!(flow::slip_ratio(0.3, f64::from_bits(1.0_f64.to_bits() - 1), ph()).is_ok());
+    assert!(flow::slip_ratio(0.3, f64::MIN_POSITIVE, ph()).is_ok());
+}
+
+// D4.4, D4.7, D4.9 and D4.14 (route P, 100 points)
+#[test]
+fn properties() {
+    let p = ph::<f64>();
+    for i in 1..100 {
+        let x = f64::from(i) / 100.0;
+        let s = 0.5 + f64::from(i) / 20.0;
+        let alpha = basic::slip_void_fraction(x, p, s).unwrap();
+        assert!(common::close(flow::slip_quality(alpha, p, s).unwrap(), x, 8.0), "inverse at {x}");
+        assert!(common::close(flow::slip_ratio(x, alpha, p).unwrap(), s, 8.0), "ratio at {x}");
+        let hom = basic::homogeneous_void_fraction(x, p).unwrap();
+        assert!(common::close(basic::slip_void_fraction(x, p, 1.0).unwrap(), hom, 4.0), "S=1 at {x}");
+        let (jg, jl) = (
+            flow::superficial_gas_velocity(x, p, 400.0).unwrap(),
+            flow::superficial_liquid_velocity(x, p, 400.0).unwrap(),
+        );
+        let total = flow::total_superficial_velocity(x, p, 400.0).unwrap();
+        assert!(common::close(jg + jl, total, 4.0), "sum at {x}");
+        let (a, b) = (f64::from(i), 1.0 + f64::from(i) * 3.0);
+        let m = chisholm::martinelli_parameter(a, b).unwrap();
+        assert!(common::close(m, 1.0 / chisholm::martinelli_parameter(b, a).unwrap(), 4.0));
+        let (ug, ul) = (
+            separated::gas_velocity(x, alpha, p, 400.0).unwrap(),
+            separated::liquid_velocity(x, alpha, p, 400.0).unwrap(),
+        );
+        assert!(common::close(ug / ul, s, 8.0), "phase velocity ratio at {x}");
+    }
+}
+
+// D3.15
+#[test]
+fn error_display_names_input() {
+    let e = basic::homogeneous_void_fraction(f64::NAN, ph()).unwrap_err();
+    assert!(format!("{e}").contains('x'));
+    let e = basic::lockhart_martinelli_xtt(0.0_f64, ph()).unwrap_err();
+    assert!(!format!("{e}").is_empty());
+}
