@@ -13,8 +13,8 @@
 //! (for example SI: kg/m^3, Pa s, kg/(m^2 s), m, N/m, m/s^2, Pa/m, J/kg). Qualities, void
 //! fractions, slip ratios, multipliers and the Martinelli parameter have no unit.
 //!
-//! Functions and correlation constants are available both at the crate root and in their
-//! public modules. The validation report in `docs/validation-report.json` records fixture
+//! All 47 functions and the correlation constants are available both at the crate root and in
+//! their public modules. The validation report in `docs/validation-report.json` records fixture
 //! replay results for every function in both precisions.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
@@ -73,21 +73,30 @@ pub use basic::{
 };
 
 pub use chisholm::{
-    CHISHOLM_C_TT, CHISHOLM_C_TV, CHISHOLM_C_VT, CHISHOLM_C_VV, chisholm_gas_multiplier,
+    CHISHOLM_C_TT, CHISHOLM_C_TV, CHISHOLM_C_VT, CHISHOLM_C_VV, chisholm_b_coefficient,
+    chisholm_b_gradient, chisholm_b_multiplier, chisholm_gas_multiplier,
     chisholm_liquid_multiplier, lockhart_martinelli_gradient, martinelli_parameter,
 };
 pub use flow::{
-    equilibrium_quality, slip_quality, slip_ratio, superficial_gas_velocity,
-    superficial_liquid_velocity,
+    drift_flux_quality, equilibrium_quality, slip_quality, slip_ratio, superficial_gas_velocity,
+    superficial_liquid_velocity, total_superficial_velocity,
 };
 pub use friedel::{friedel_multiplier, two_phase_froude_number, two_phase_weber_number};
-pub use gradient::{friction_gradient, muller_steinhagen_heck_gradient};
-pub use separated::{
-    gas_velocity, hydrostatic_gradient, liquid_velocity, momentum_density, void_weighted_density,
+pub use gradient::{
+    friction_gradient, gronnerud_gradient, gronnerud_multiplier, muller_steinhagen_heck_gradient,
 };
-pub use void_drift::{drift_flux_void_fraction, rouhani_axelsson_void_fraction};
+pub use separated::{
+    acceleration_pressure_change, gas_velocity, homogeneous_acceleration_pressure_change,
+    hydrostatic_gradient, liquid_velocity, momentum_density, void_weighted_density,
+};
+pub use void_drift::{
+    dix_void_fraction, drift_flux_void_fraction, gregory_scott_void_fraction,
+    nicklin_wilkes_davidson_void_fraction, rouhani_axelsson_2_void_fraction,
+    rouhani_axelsson_void_fraction,
+};
 pub use void_slip::{
-    SMITH_K, armand_void_fraction, chisholm_void_fraction, lockhart_martinelli_void_fraction,
+    SMITH_K, armand_void_fraction, baroczy_void_fraction, chisholm_void_fraction,
+    fauske_void_fraction, huq_loth_void_fraction, lockhart_martinelli_void_fraction,
     smith_void_fraction, zivi_void_fraction,
 };
 
