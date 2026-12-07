@@ -305,17 +305,19 @@ def edge_points() -> list[tuple[str, str, list[float]]]:
     pts: list[tuple[str, str, list[float]]] = []
     for x in (0.05, 0.4, 0.9):
         for flux in (200.0, 1500.0):
-            phases = [958.0, 0.6, 2.8e-4, 2.8e-4]
             rest = [0.059, flux, 0.02, 0.02, 0.018, 9.81]
-            pts.append(("d3_13", "friedel_multiplier", [x, *phases, *rest]))
-            near = [*phases[:3], 2.8e-4 * (1 - 1e-6)]
-            pts.append(("d3_13", "friedel_multiplier", [x, *near, *rest]))
+            pts += [
+                ("d3_13", "friedel_multiplier", [x, 958.0, 0.6, 2.8e-4, mu_gas, *rest])
+                for mu_gas in (2.8e-4, 2.8e-4 * (1 - 1e-6))
+            ]
     for edge in (9.5, 28.0):
         for flux in (300.0, 1000.0, 2500.0):
-            for gamma in (float(np.nextafter(edge, 0)), edge, float(np.nextafter(edge, 99))):
-                pts.append(("d3_16", "chisholm_b_coefficient", [gamma, flux]))
-            for e in (-1e-9, 0.0, 1e-9):
-                pts.append(("d3_16", "chisholm_b_gradient", [0.3, 1.0, edge * edge * (1 + e), flux]))
+            gammas = (float(np.nextafter(edge, 0)), edge, float(np.nextafter(edge, 99)))
+            pts += [("d3_16", "chisholm_b_coefficient", [g, flux]) for g in gammas]
+            pts += [
+                ("d3_16", "chisholm_b_gradient", [0.3, 1.0, edge * edge * (1 + e), flux])
+                for e in (-1e-9, 0.0, 1e-9)
+            ]
     return pts
 
 
