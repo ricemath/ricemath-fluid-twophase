@@ -147,8 +147,7 @@ def test_invalid_input_raises_the_ctypes_error(name: str) -> None:
     [array.array("d", [0.3]), array.array("f", [0.3]), b"", bytearray(), memoryview(b"")],
 )
 def test_buffer_inputs_raise_the_ctypes_error_class(bad: object) -> None:
-    """The ctypes package has no slice input: a buffer in a real or a phases input is a TypeError
-    in both layers."""
+    """A buffer in a real or a phases input is a TypeError in both layers (no slice inputs)."""
     for name in ("homogeneous_density", "homogeneous_density_f32", "martinelli_parameter"):
         for position in range(len(arguments(name))):
             args = arguments(name)
