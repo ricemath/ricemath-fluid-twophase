@@ -1,7 +1,8 @@
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
-Imports tools/oracle/formulas.py and the route O functions of tools/oracle/gen_*.py (read only). Writes tests/sverif/generated/fresh_points.tsv.
+Imports tools/oracle/formulas.py and the route O functions of tools/oracle/gen_*.py (read only).
+Writes tests/sverif/generated/fresh_points.tsv.
 Columns: function, args64 (space separated), o64, o32 (oracle at the args rounded to f32),
 k64, k32 (tolerance factors), upstream (route X value or '-').
 """
@@ -235,7 +236,10 @@ def key(name: str, args: list[float]) -> tuple[str, tuple[float, ...]]:
 def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
     """Return the keys of the rows of tests/fixtures/values*.tsv."""
     keys = set()
-    paths = [*(ROOT / "tests" / "fixtures").glob("values*.tsv"), *(ROOT / "tests" / "data").glob("*.tsv")]
+    paths = [
+        *(ROOT / "tests" / "fixtures").glob("values*.tsv"),
+        *(ROOT / "tests" / "data").glob("*.tsv"),
+    ]
     for p in sorted(paths):
         for line in p.read_text().splitlines():
             if line.startswith(("#", "function")):
