@@ -167,13 +167,36 @@ function precision(exports, functionNames, single) {
   return Object.freeze(object);
 }
 
+/** File name of the module packaged next to this file. */
+const PACKAGED_WASM = 'fluid-twophase.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the module packaged next to this file: node:fs for a file URL (Node), fetch otherwise.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: the wrapper type-checks without Node type declarations.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = await import(fsName);
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module. With no argument, loads the module packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<Loaded>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const input = source ?? (await packagedBytes());
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const { exports } = new WebAssembly.Instance(module, {});
   const e = /** @type {Record<string, any>} */ (exports);
   const count = e.rm_fluidtwophase_wasm_function_count();
