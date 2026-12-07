@@ -38,8 +38,7 @@ Draft specs are in docs/sverif/proposed/. Each line: what must be decided before
 2. `chisholm_c_selector` (docs/sverif/proposed/chisholm_c_selector.yaml): the owner picks the laminar limit (commonly quoted values 1000 and 2000 differ) or accepts the input `threshold`.
 3. `phase_gradients` (docs/sverif/proposed/phase_gradients.yaml): decide the module (gradient or chisholm) and that friction factors stay inputs (PLAN.md adjustment 2).
 4. `mass_flux_from_superficial` (docs/sverif/proposed/mass_flux_from_superficial.yaml): decide the `NoValue` reason when both velocities are 0.
-5. `homogeneous_quality` (docs/sverif/proposed/homogeneous_quality.yaml): decide whether a function that equals `slip_quality` with slip 1 is worth a public name.
-6. `void_quality_inverses` (docs/sverif/proposed/void_quality_inverses.yaml): decide the error for Armand with alpha at or above 0.833, and whether Smith and Chisholm inverses follow.
+5. `void_quality_inverses` (docs/sverif/proposed/void_quality_inverses.yaml): decide the error for Armand with alpha at or above 0.833, and whether Smith and Chisholm inverses follow.
 7. Candidate 8: decide the sign convention of the three parts.
 8. Candidate 7: decide the slice form against the no-allocation rule and the binding cost.
 9. Candidates 9 to 13: the owner reads or clears the papers and any table data terms first; then plan a milestone.
