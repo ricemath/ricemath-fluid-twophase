@@ -1,16 +1,17 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmfluidtwophase"
 version = "0.1.0"
-description = "Two-phase flow correlations: ctypes binding over the ricemath-fluid-twophase C library."
+description = "Two-phase flow correlations: compiled pyo3 module of ricemath-fluid-twophase, with a ctypes fallback."
 readme = {content-type = "text/markdown", text = """
 # pyrmfluidtwophase
 
 Python package for the two-phase flow correlations of `ricemath-fluid-twophase`.
-It calls the C library of the Rust crate through `ctypes`; each platform wheel holds that library.
+Each abi3 wheel holds the compiled pyo3 module `pyrmfluidtwophase._native_pyo3`, which calls the
+Rust crate directly. The ctypes layer over the C library stays as the fallback of a source checkout.
 
 Install with `pip install pyrmfluidtwophase`, then `import pyrmfluidtwophase`.
 
@@ -18,7 +19,7 @@ Licensed under MIT OR Apache-2.0.
 """}
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -36,8 +37,10 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-fluid-twophase-rust"
 
-[tool.setuptools]
-packages = ["pyrmfluidtwophase"]
-
-[tool.setuptools.package-data]
-pyrmfluidtwophase = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+# Mixed layout: python/pyrmfluidtwophase holds the ctypes layer and receives the compiled module.
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmfluidtwophase._native_pyo3"
+python-source = "."
+features = ["pyo3/extension-module"]
