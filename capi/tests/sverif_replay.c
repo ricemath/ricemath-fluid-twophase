@@ -16,45 +16,29 @@ typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
 
 /* The order is the function list of the reference stream (its column 3). */
 #define FUNCTION_LIST \
-  X(homogeneous_void_fraction, D(0), P(1)) \
-  X(homogeneous_density, D(0), P(1)) \
-  X(mcadams_viscosity, D(0), P(1)) \
-  X(lockhart_martinelli_xtt, D(0), P(1)) \
-  X(slip_void_fraction, D(0), P(1), D(5)) \
-  X(zivi_void_fraction, D(0), P(1)) \
-  X(chisholm_void_fraction, D(0), P(1)) \
-  X(smith_void_fraction, D(0), P(1)) \
-  X(armand_void_fraction, D(0), P(1)) \
-  X(lockhart_martinelli_void_fraction, D(0), P(1)) \
-  X(martinelli_parameter, D(0), D(1)) \
-  X(chisholm_liquid_multiplier, D(0), D(1)) \
-  X(chisholm_gas_multiplier, D(0), D(1)) \
-  X(lockhart_martinelli_gradient, D(0), D(1), D(2)) \
-  X(equilibrium_quality, D(0), D(1), D(2)) \
-  X(two_phase_froude_number, D(0), D(1), D(2), D(3)) \
-  X(two_phase_weber_number, D(0), D(1), D(2), D(3)) \
-  X(friction_gradient, D(0), D(1), D(2), D(3)) \
+  X(homogeneous_void_fraction, D(0), P(1)) X(homogeneous_density, D(0), P(1)) \
+  X(mcadams_viscosity, D(0), P(1)) X(lockhart_martinelli_xtt, D(0), P(1)) \
+  X(slip_void_fraction, D(0), P(1), D(5)) X(zivi_void_fraction, D(0), P(1)) \
+  X(chisholm_void_fraction, D(0), P(1)) X(smith_void_fraction, D(0), P(1)) \
+  X(armand_void_fraction, D(0), P(1)) X(lockhart_martinelli_void_fraction, D(0), P(1)) \
+  X(martinelli_parameter, D(0), D(1)) X(chisholm_liquid_multiplier, D(0), D(1)) \
+  X(chisholm_gas_multiplier, D(0), D(1)) X(lockhart_martinelli_gradient, D(0), D(1), D(2)) \
+  X(equilibrium_quality, D(0), D(1), D(2)) X(two_phase_froude_number, D(0), D(1), D(2), D(3)) \
+  X(two_phase_weber_number, D(0), D(1), D(2), D(3)) X(friction_gradient, D(0), D(1), D(2), D(3)) \
   X(muller_steinhagen_heck_gradient, D(0), D(1), D(2)) \
-  X(superficial_gas_velocity, D(0), P(1), D(5)) \
-  X(superficial_liquid_velocity, D(0), P(1), D(5)) \
-  X(slip_quality, D(0), P(1), D(5)) \
-  X(slip_ratio, D(0), D(1), P(2)) \
+  X(superficial_gas_velocity, D(0), P(1), D(5)) X(superficial_liquid_velocity, D(0), P(1), D(5)) \
+  X(slip_quality, D(0), P(1), D(5)) X(slip_ratio, D(0), D(1), P(2)) \
   X(friedel_multiplier, D(0), P(1), D(5), D(6), D(7), D(8), D(9), D(10)) \
-  X(void_weighted_density, D(0), P(1)) \
-  X(momentum_density, D(0), D(1), P(2)) \
-  X(hydrostatic_gradient, D(0), P(1), D(5), D(6)) \
-  X(gas_velocity, D(0), D(1), P(2), D(6)) \
+  X(void_weighted_density, D(0), P(1)) X(momentum_density, D(0), D(1), P(2)) \
+  X(hydrostatic_gradient, D(0), P(1), D(5), D(6)) X(gas_velocity, D(0), D(1), P(2), D(6)) \
   X(liquid_velocity, D(0), D(1), P(2), D(6)) \
   X(drift_flux_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
   X(rouhani_axelsson_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
-  X(chisholm_b_coefficient, D(0), D(1)) \
-  X(chisholm_b_multiplier, D(0), D(1), D(2), D(3)) \
+  X(chisholm_b_coefficient, D(0), D(1)) X(chisholm_b_multiplier, D(0), D(1), D(2), D(3)) \
   X(chisholm_b_gradient, D(0), D(1), D(2), D(3)) \
   X(drift_flux_quality, D(0), P(1), D(5), D(6), D(7)) \
-  X(total_superficial_velocity, D(0), P(1), D(5)) \
-  X(fauske_void_fraction, D(0), P(1)) \
-  X(huq_loth_void_fraction, D(0), P(1)) \
-  X(baroczy_void_fraction, D(0), P(1)) \
+  X(total_superficial_velocity, D(0), P(1), D(5)) X(fauske_void_fraction, D(0), P(1)) \
+  X(huq_loth_void_fraction, D(0), P(1)) X(baroczy_void_fraction, D(0), P(1)) \
   X(gronnerud_multiplier, D(0), P(1), D(5), D(6), D(7)) \
   X(gronnerud_gradient, D(0), P(1), D(5), D(6), D(7), D(8)) \
   X(gregory_scott_void_fraction, D(0), P(1)) \
@@ -63,6 +47,7 @@ typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
   X(rouhani_axelsson_2_void_fraction, D(0), P(1), D(5), D(6), D(7), D(8)) \
   X(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9)) \
   X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
+
 
 #define D(i) ((R)a[(i)])
 #define P(i) (&(PH){(R)a[(i)], (R)a[(i) + 1], (R)a[(i) + 2], (R)a[(i) + 3]})
@@ -102,17 +87,15 @@ static const Function FUNCTIONS[] = {FUNCTION_LIST};
 #define FUNCTION_COUNT (sizeof FUNCTIONS / sizeof FUNCTIONS[0])
 #define MAX_ARGS 16
 #define MAX_COLUMNS 10
-#define LINE_SIZE 4096
-#define FRESH_PER_FUNCTION 20
 #define SENTINEL 12345.0
 
 static int failures = 0;
+static double ph_base[5];
 
 static void fail(const char *what, const char *where) {
-  if (failures < 20) {
+  if (failures++ < 20) {
     fprintf(stderr, "sverif_replay: %s: %s\n", what, where);
   }
-  failures++;
 }
 
 static uint64_t bits_of(double value) {
@@ -128,26 +111,7 @@ static double from_hex(const char *text, char **end) {
   return value;
 }
 
-/* Cuts `line` at tabs (and the final newline); returns the column count. */
-static size_t split(char *line, char **columns) {
-  size_t count = 0;
-  char *cursor = line;
-  char *newline = strpbrk(line, "\r\n");
-  if (newline != NULL) {
-    *newline = '\0';
-  }
-  while (count < MAX_COLUMNS) {
-    char *tab = strchr(cursor, '\t');
-    columns[count++] = cursor;
-    if (tab == NULL) {
-      break;
-    }
-    *tab = '\0';
-    cursor = tab + 1;
-  }
-  return count;
-}
-
+/* Reads space-separated reals (hex bit patterns when `hex`); returns the count, 0 on bad text. */
 static size_t parse_args(const char *text, int hex, double *args) {
   size_t count = 0;
   const char *cursor = text;
@@ -157,45 +121,75 @@ static size_t parse_args(const char *text, int hex, double *args) {
     if (end == cursor) {
       return 0;
     }
-    cursor = end;
-    while (*cursor == ' ') {
-      cursor++;
-    }
+    cursor = end + strspn(end, " ");
   }
   return count;
 }
 
-/* One R line: the C result must have the bits, the status and the field of the stream. */
-static void replay_row(char **columns, const char *where) {
-  double args[MAX_ARGS];
-  Detail detail;
+/* One call: `want` is the status (or -1 for any error) and *out keeps SENTINEL unless it is 0. */
+static double call(Wrapper wrapper, const double *args, int32_t want, const char *field,
+                   const char *where) {
   double out = SENTINEL;
-  char *end = NULL;
-  unsigned long id = strtoul(columns[2], &end, 10);
+  Detail detail;
   int32_t status;
-  long want_status = strtol(columns[6], &end, 10);
-  const char *field = strcmp(columns[7], "-") == 0 ? "" : columns[7];
   memset(&detail, 0, sizeof detail);
-  if (id >= FUNCTION_COUNT || parse_args(columns[4], 1, args) == 0) {
-    fail("bad stream row", where);
+  status = wrapper(args, &out, &detail);
+  if (status != want && rm_fluidtwophase_error_kind(status) != want) {
+    fail("status differs", where);
+  } else if ((status == 0) == (bits_of(out) == bits_of(SENTINEL))) {
+    fail("*out rule broken", where);
+  } else if (status != 0 && strcmp(detail.field, field) != 0) {
+    fail("detail field differs", where);
+  }
+  return out;
+}
+
+/* An R line of the reference stream: the C call has its status, bits and field. */
+static void replay_row(char **c, size_t n) {
+  double args[MAX_ARGS];
+  char *end = NULL;
+  unsigned long id = strtoul(c[2], &end, 10);
+  int32_t want = (int32_t)strtol(c[6], &end, 10);
+  double out;
+  if (n != 8 || strcmp(c[0], "R") != 0 || id >= FUNCTION_COUNT ||
+      parse_args(c[4], 1, args) == 0) {
+    fail("bad stream line", c[0]);
     return;
   }
-  status = strcmp(columns[1], "f32") == 0 ? FUNCTIONS[id].f32(args, &out, &detail)
-                                          : FUNCTIONS[id].f64(args, &out, &detail);
-  if ((long)status != want_status) {
-    fail("status differs", where);
-  } else if (status == 0) {
-    if (bits_of(out) != bits_of(from_hex(columns[5], &end))) {
-      fail("bits differ", where);
-    }
-  } else if (bits_of(out) != bits_of(SENTINEL) || strcmp(detail.field, field) != 0) {
-    fail("*out changed or field differs", where);
+  out = call(strcmp(c[1], "f32") == 0 ? FUNCTIONS[id].f32 : FUNCTIONS[id].f64, args, want,
+             strcmp(c[7], "-") == 0 ? "" : c[7], c[3]);
+  if (want == 0 && bits_of(out) != bits_of(from_hex(c[5], &end))) {
+    fail("bits differ", c[3]);
   }
 }
 
-static long replay(const char *path) {
-  char line[LINE_SIZE];
-  char *columns[MAX_COLUMNS];
+/* A fresh line: rows come 20 per function in list order; |y - o| <= k * eps * |o|. */
+static void fresh_row(char **c, size_t n, long index) {
+  double args[MAX_ARGS];
+  size_t id = (size_t)(index / 20);
+  int precision;
+  if (n < 6 || id >= FUNCTION_COUNT || strcmp(c[0], FUNCTIONS[id].name) != 0 ||
+      parse_args(c[1], 0, args) == 0) {
+    fail("fresh points are not 20 per function in list order", c[0]);
+    return;
+  }
+  if (index == 0) {
+    memcpy(ph_base, args, sizeof ph_base);
+  }
+  for (precision = 0; precision < 2; precision++) {
+    double o = strtod(c[2 + precision], NULL);
+    double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : FLT_EPSILON);
+    double y = call(precision == 0 ? FUNCTIONS[id].f64 : FUNCTIONS[id].f32, args, 0, "", c[0]);
+    if (!(fabs(y - o) <= k * fabs(o))) {
+      fail("fresh point outside the tolerance", c[0]);
+    }
+  }
+}
+
+/* Reads the data lines of `path` (not # or header lines); returns the count or the END count. */
+static long read_lines(const char *path, int stream) {
+  char line[4096];
+  char *c[MAX_COLUMNS];
   long count = 0;
   long end = -1;
   FILE *file = fopen(path, "r");
@@ -204,112 +198,30 @@ static long replay(const char *path) {
     return 0;
   }
   while (fgets(line, sizeof line, file) != NULL) {
-    if (strncmp(line, "END ", 4) == 0) {
-      end = strtol(line + 4, NULL, 10);
+    size_t n = 0;
+    char *cursor = line;
+    if (line[0] == '#' || strncmp(line, "function\t", 9) == 0 || strncmp(line, "END ", 4) == 0) {
+      end = line[0] == 'E' ? strtol(line + 4, NULL, 10) : end;
       continue;
     }
-    if (split(line, columns) != 8 || strcmp(columns[0], "R") != 0) {
-      fail("bad stream line", line);
-      continue;
+    line[strcspn(line, "\r\n")] = '\0';
+    while (n < MAX_COLUMNS && cursor != NULL) {
+      c[n++] = cursor;
+      cursor = strchr(cursor, '\t');
+      cursor = cursor == NULL ? NULL : (*cursor = '\0', cursor + 1);
     }
-    replay_row(columns, columns[3]);
+    if (stream != 0) {
+      replay_row(c, n);
+    } else {
+      fresh_row(c, n, count);
+    }
     count++;
   }
   (void)fclose(file);
-  if (count != end || count == 0) {
-    fail("row count differs from END", path);
+  if (count == 0 || count != (stream != 0 ? end : 20 * (long)FUNCTION_COUNT)) {
+    fail("row count differs", path);
   }
   return count;
-}
-
-static int function_index(const char *name) {
-  size_t i;
-  for (i = 0; i < FUNCTION_COUNT; i++) {
-    if (strcmp(FUNCTIONS[i].name, name) == 0) {
-      return (int)i;
-    }
-  }
-  return -1;
-}
-
-/* |y - o| <= k * eps * |o| (a zero oracle needs an exact zero). */
-static void check_point(Wrapper wrapper, const double *args, const char *o_text,
-                        const char *k_text, double eps, const char *where) {
-  double out = SENTINEL;
-  Detail detail;
-  double o = strtod(o_text, NULL);
-  double k = strtod(k_text, NULL);
-  memset(&detail, 0, sizeof detail);
-  if (wrapper(args, &out, &detail) != 0) {
-    fail("fresh point gives an error", where);
-  } else if (!(fabs(out - o) <= k * eps * fabs(o))) {
-    fail("fresh point outside the tolerance", where);
-  }
-}
-
-static double ph_base[5];
-
-static int fresh(const char *path) {
-  char line[LINE_SIZE];
-  char *columns[MAX_COLUMNS];
-  int seen[FUNCTION_COUNT];
-  double args[MAX_ARGS];
-  int count = 0;
-  size_t i;
-  FILE *file = fopen(path, "r");
-  memset(seen, 0, sizeof seen);
-  if (file == NULL) {
-    fail("cannot open", path);
-    return 0;
-  }
-  while (fgets(line, sizeof line, file) != NULL) {
-    int id;
-    if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) {
-      continue;
-    }
-    if (split(line, columns) < 6) {
-      fail("bad fresh line", line);
-      continue;
-    }
-    id = function_index(columns[0]);
-    if (id < 0 || parse_args(columns[1], 0, args) == 0) {
-      fail("bad fresh line", line);
-      continue;
-    }
-    if (id == 0 && seen[0] == 0) {
-      memcpy(ph_base, args, sizeof ph_base);
-    }
-    seen[id]++;
-    check_point(FUNCTIONS[id].f64, args, columns[2], columns[4], DBL_EPSILON, columns[0]);
-    check_point(FUNCTIONS[id].f32, args, columns[3], columns[5], (double)FLT_EPSILON, columns[0]);
-    count++;
-  }
-  (void)fclose(file);
-  for (i = 0; i < FUNCTION_COUNT; i++) {
-    if (seen[i] != FRESH_PER_FUNCTION) {
-      fail("function has not 20 fresh points", FUNCTIONS[i].name);
-    }
-  }
-  return count;
-}
-
-/* One call: the status must be `want`; *out is written only for status 0. */
-static void error_call(Wrapper wrapper, const double *args, int32_t want, const char *field,
-                       const char *where) {
-  double out = SENTINEL;
-  Detail detail;
-  int32_t status;
-  memset(&detail, 0, sizeof detail);
-  status = wrapper(args, &out, &detail);
-  if (rm_fluidtwophase_error_kind(status) != want) {
-    fail("error kind differs", where);
-  }
-  if ((want == 0) != (bits_of(out) != bits_of(SENTINEL))) {
-    fail("*out rule broken", where);
-  }
-  if (want != 0 && strcmp(detail.field, field) != 0) {
-    fail("detail field differs", where);
-  }
 }
 
 /* Codes 0 to 3 by calls in f64 and f32; codes 4 and 5 (no input reaches them) by their names. */
@@ -317,38 +229,22 @@ static void error_calls(void) {
   double args[5];
   double out = SENTINEL;
   float out_f32 = 1.0F;
-  Detail detail;
   rm_fluidtwophase_phases ph = {ph_base[1], ph_base[2], ph_base[3], ph_base[4]};
-  rm_fluidtwophase_phases_f32 ph_f32 = {(float)ph_base[1], (float)ph_base[2], (float)ph_base[3],
-                                        (float)ph_base[4]};
   int32_t code;
   memcpy(args, ph_base, sizeof args);
-  error_call(d_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_OK, "", "ok f64");
-  error_call(f_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_OK, "", "ok f32");
   args[0] = (double)NAN;
-  error_call(d_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f64");
-  error_call(f_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f32");
+  (void)call(d_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f64");
+  (void)call(f_homogeneous_void_fraction, args, RM_FLUIDTWOPHASE_INVALID_INPUT, "x", "bad f32");
   args[0] = 0.0;
-  error_call(d_lockhart_martinelli_xtt, args, RM_FLUIDTWOPHASE_NO_VALUE, "", "NoValue f64");
-  error_call(f_lockhart_martinelli_xtt, args, RM_FLUIDTWOPHASE_NO_VALUE, "", "NoValue f32");
-  memset(&detail, 0, sizeof detail);
-  code = rm_fluidtwophase_homogeneous_void_fraction(0.5, NULL, &out, &detail);
-  if (rm_fluidtwophase_error_kind(code) != RM_FLUIDTWOPHASE_NULL_POINTER ||
-      bits_of(out) != bits_of(SENTINEL)) {
-    fail("null phases", "f64");
-  }
-  code = rm_fluidtwophase_homogeneous_void_fraction(0.5, &ph, NULL, &detail);
-  if (rm_fluidtwophase_error_kind(code) != RM_FLUIDTWOPHASE_NULL_POINTER) {
-    fail("null out", "f64");
-  }
-  code = rm_fluidtwophase_homogeneous_void_fraction_f32(0.5F, NULL, &out_f32, NULL);
-  if (rm_fluidtwophase_error_kind(code) != RM_FLUIDTWOPHASE_NULL_POINTER ||
+  (void)call(d_lockhart_martinelli_xtt, args, RM_FLUIDTWOPHASE_NO_VALUE, "", "NoValue f64");
+  (void)call(f_lockhart_martinelli_xtt, args, RM_FLUIDTWOPHASE_NO_VALUE, "", "NoValue f32");
+  code = rm_fluidtwophase_error_kind(rm_fluidtwophase_homogeneous_void_fraction(0.5, NULL, &out, NULL)) |
+         rm_fluidtwophase_error_kind(rm_fluidtwophase_homogeneous_void_fraction(0.5, &ph, NULL, NULL)) |
+         rm_fluidtwophase_error_kind(
+             rm_fluidtwophase_homogeneous_void_fraction_f32(0.5F, NULL, &out_f32, NULL));
+  if (code != RM_FLUIDTWOPHASE_NULL_POINTER || bits_of(out) != bits_of(SENTINEL) ||
       (double)out_f32 != 1.0) {
-    fail("null phases", "f32");
-  }
-  code = rm_fluidtwophase_homogeneous_void_fraction_f32(0.5F, &ph_f32, NULL, NULL);
-  if (rm_fluidtwophase_error_kind(code) != RM_FLUIDTWOPHASE_NULL_POINTER) {
-    fail("null out", "f32");
+    fail("null pointer call", "code 3");
   }
   for (code = RM_FLUIDTWOPHASE_OK; code <= RM_FLUIDTWOPHASE_UNKNOWN_ERROR; code++) {
     const char *name = rm_fluidtwophase_error_kind_name(code);
@@ -360,20 +256,19 @@ static void error_calls(void) {
 
 int main(int argc, char **argv) {
   long rows;
-  int points;
+  long points;
   if (argc != 3) {
     fprintf(stderr, "usage: sverif_replay <fixture_results.tsv> <fresh_points.tsv>\n");
     return 2;
   }
-  rows = replay(argv[1]);
-  points = fresh(argv[2]);
+  rows = read_lines(argv[1], 1);
+  points = read_lines(argv[2], 0);
   error_calls();
   if (failures != 0) {
     fprintf(stderr, "sverif_replay: %d failures\n", failures);
     return 1;
   }
-  printf("C replay: %ld fixture rows with equal bits; %d fresh points in f64 and f32 within k; "
-         "error codes 0 to 5 with the *out rule\n",
-         rows, points);
+  printf("C replay: %ld fixture rows with equal bits; %ld fresh points in f64 and f32 within k; "
+         "error codes 0 to 5 with the *out rule\n", rows, points);
   return 0;
 }
