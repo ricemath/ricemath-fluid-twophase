@@ -2,12 +2,12 @@
 """The public functions, made from one table."""
 
 import ctypes
-import dataclasses
 import inspect
 from collections.abc import Callable
 
 from ._errors import check
 from ._native import PHASES, PREFIX, PROTOTYPES, REAL, Detail, load
+from ._phases import Phases
 
 # name -> parameter names in C order (the names of the Rust functions).
 TABLE: dict[str, str] = {
@@ -68,14 +68,6 @@ PROTOTYPES.update(
 )
 
 
-@dataclasses.dataclass(frozen=True)
-class Phases:
-    """Liquid and gas properties (SI: kg/m³ and Pa s); each call checks them."""
-
-    rho_liquid: float
-    rho_gas: float
-    mu_liquid: float
-    mu_gas: float
 
 
 def _argument(kind: str, value: object, suffix: str) -> object:
