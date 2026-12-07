@@ -61,8 +61,132 @@ fn call<T: Float>(name: &str, a: &[T]) -> Option<R<T>> {
         "equilibrium_quality" => flow::equilibrium_quality(a[0], a[1], a[2]),
         "slip_quality" => p(1).and_then(|p| flow::slip_quality(a[0], p, a[5])),
         "slip_ratio" => p(2).and_then(|p| flow::slip_ratio(a[0], a[1], p)),
+        _ => return call_2(name, a),
+    })
+}
+
+/// The 16 functions whose oracles are in `tools/oracle/gen_*.py`.
+fn call_2<T: Float>(name: &str, a: &[T]) -> Option<R<T>> {
+    let p = |i| common::phases(a, i);
+    Some(match name {
+        "chisholm_b_coefficient" => chisholm::chisholm_b_coefficient(a[0], a[1]),
+        "chisholm_b_multiplier" => chisholm::chisholm_b_multiplier(a[0], a[1], a[2], a[3]),
+        "chisholm_b_gradient" => chisholm::chisholm_b_gradient(a[0], a[1], a[2], a[3]),
+        "gregory_scott_void_fraction" => {
+            p(1).and_then(|p| void_drift::gregory_scott_void_fraction(a[0], p))
+        }
+        "nicklin_wilkes_davidson_void_fraction" => p(1).and_then(|p| {
+            void_drift::nicklin_wilkes_davidson_void_fraction(a[0], p, a[5], a[6], a[7])
+        }),
+        "dix_void_fraction" => {
+            p(1).and_then(|p| void_drift::dix_void_fraction(a[0], p, a[5], a[6], a[7]))
+        }
+        "rouhani_axelsson_2_void_fraction" => p(1).and_then(|p| {
+            void_drift::rouhani_axelsson_2_void_fraction(a[0], p, a[5], a[6], a[7], a[8])
+        }),
+        "drift_flux_quality" => {
+            p(1).and_then(|p| flow::drift_flux_quality(a[0], p, a[5], a[6], a[7]))
+        }
+        "total_superficial_velocity" => {
+            p(1).and_then(|p| flow::total_superficial_velocity(a[0], p, a[5]))
+        }
+        "gronnerud_multiplier" => {
+            p(1).and_then(|p| gradient::gronnerud_multiplier(a[0], p, a[5], a[6], a[7]))
+        }
+        "gronnerud_gradient" => {
+            p(1).and_then(|p| gradient::gronnerud_gradient(a[0], p, a[5], a[6], a[7], a[8]))
+        }
+        "acceleration_pressure_change" => p(3).and_then(|pi| {
+            p(9).and_then(|po| {
+                separated::acceleration_pressure_change(a[0], a[1], a[2], pi, a[7], a[8], po)
+            })
+        }),
+        "homogeneous_acceleration_pressure_change" => p(2).and_then(|pi| {
+            p(7).and_then(|po| {
+                separated::homogeneous_acceleration_pressure_change(a[0], a[1], pi, a[6], po)
+            })
+        }),
+        "fauske_void_fraction" => p(1).and_then(|p| void_slip::fauske_void_fraction(a[0], p)),
+        "huq_loth_void_fraction" => p(1).and_then(|p| void_slip::huq_loth_void_fraction(a[0], p)),
+        "baroczy_void_fraction" => p(1).and_then(|p| void_slip::baroczy_void_fraction(a[0], p)),
         _ => return None,
     })
+}
+
+/// D1.5: each of the 47 functions is reachable through a one-line root `use`.
+#[test]
+fn all_47_functions_at_crate_root() {
+    macro_rules! root {
+        ($($name:ident),* $(,)?) => {{
+            let mut n = 0_usize;
+            $({
+                use ricemath_fluid_twophase::$name;
+                let _f = $name::<f64>;
+                n += 1;
+            })*
+            n
+        }};
+    }
+    let n = root!(
+        homogeneous_void_fraction,
+        homogeneous_density,
+        mcadams_viscosity,
+        lockhart_martinelli_xtt,
+        slip_void_fraction,
+        zivi_void_fraction,
+        chisholm_void_fraction,
+        smith_void_fraction,
+        armand_void_fraction,
+        lockhart_martinelli_void_fraction,
+        fauske_void_fraction,
+        huq_loth_void_fraction,
+        baroczy_void_fraction,
+        drift_flux_void_fraction,
+        rouhani_axelsson_void_fraction,
+        gregory_scott_void_fraction,
+        nicklin_wilkes_davidson_void_fraction,
+        dix_void_fraction,
+        rouhani_axelsson_2_void_fraction,
+        martinelli_parameter,
+        chisholm_liquid_multiplier,
+        chisholm_gas_multiplier,
+        lockhart_martinelli_gradient,
+        chisholm_b_coefficient,
+        chisholm_b_multiplier,
+        chisholm_b_gradient,
+        friedel_multiplier,
+        two_phase_froude_number,
+        two_phase_weber_number,
+        friction_gradient,
+        muller_steinhagen_heck_gradient,
+        gronnerud_multiplier,
+        gronnerud_gradient,
+        void_weighted_density,
+        momentum_density,
+        acceleration_pressure_change,
+        homogeneous_acceleration_pressure_change,
+        hydrostatic_gradient,
+        gas_velocity,
+        liquid_velocity,
+        superficial_gas_velocity,
+        superficial_liquid_velocity,
+        total_superficial_velocity,
+        drift_flux_quality,
+        equilibrium_quality,
+        slip_quality,
+        slip_ratio,
+    );
+    assert_eq!(n, 47);
+}
+
+/// D2: the fresh points cover all 47 functions, 6 rows each.
+#[test]
+fn fresh_points_cover_47_functions() {
+    let mut names: Vec<String> = rows().into_iter().map(|r| r[0].clone()).collect();
+    assert_eq!(names.len(), 47 * 6);
+    names.sort();
+    names.dedup();
+    assert_eq!(names.len(), 47, "{names:?}");
 }
 
 fn rows() -> Vec<Vec<String>> {
