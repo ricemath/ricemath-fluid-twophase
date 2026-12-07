@@ -170,7 +170,7 @@ static double cancel_scale(const char *name, const double *a) {
     return (dl + 2.0 * (dl - dg) * x) * cbrt(1.0 - x) + dg * x * x * x;
   }
   double gamma = sqrt(dg) / sqrt(dl);
-  double b_args[2] = {gamma, a[3]};
+  const double b_args[2] = {gamma, a[3]};
   double b = 0.0;
   Detail detail;
   memset(&detail, 0, sizeof detail);
@@ -202,11 +202,7 @@ static void fresh_row(char **c, size_t n, long index) {
     double o = strtod(c[2 + precision], NULL);
     double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : (double)FLT_EPSILON);
     double y = call(precision == 0 ? FUNCTIONS[id].f64 : FUNCTIONS[id].f32, args, 0, "", c[0]);
-    double typed[MAX_ARGS];
-    for (size_t i = 0; i < MAX_ARGS; i++) {
-      typed[i] = precision == 0 ? args[i] : (double)(float)args[i];
-    }
-    if (!(fabs(y - o) <= k * (fabs(o) + cancel_scale(c[0], typed)))) {
+    if (!(fabs(y - o) <= k * (fabs(o) + cancel_scale(c[0], args)))) {
       fail("fresh point outside the tolerance", c[0]);
     }
   }
