@@ -216,15 +216,79 @@ fn fresh_points_route_s_agrees() {
 fn rows() -> Vec<Vec<String>> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("d3_"))
         .map(|l| l.split('\t').map(str::to_string).collect())
         .collect()
+}
+
+/// The edge rows of the oracle script with the tag `tag` (`d3_13`, `d3_16`); the first column
+/// is the function name without the tag.
+fn edge_rows(tag: &str) -> Vec<Vec<String>> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let prefix = format!("{tag}:");
+    text.lines()
+        .filter_map(|l| l.strip_prefix(prefix.as_str()))
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+/// Replays the edge rows `tag` in the type `T` against route O; returns the values.
+fn replay_edge<T: Float>(tag: &str, o_col: usize, k_col: usize) -> Vec<(String, f64)> {
+    let mut failures = Vec::new();
+    let mut values = Vec::new();
+    for r in edge_rows(tag) {
+        assert_eq!(r.len(), 8, "{tag} {}: columns", r[0]);
+        let a: Vec<T> = r[1]
+            .split(' ')
+            .map(|f| T::from_f64(common::num(f)))
+            .collect();
+        let (o, k) = (common::num(&r[o_col]), common::num(&r[k_col]));
+        let rs = common::num(&r[7]);
+        assert!(rs < 1e-45, "{tag} {}: route S differs by {rs}", r[1]);
+        match run::<T>(&r[0], &a) {
+            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {
+                values.push((r[0].clone(), y.to_f64()));
+            }
+            other => failures.push(format!(
+                "{tag} {} {}: got {other:?}, oracle {o}",
+                r[0], r[1]
+            )),
+        }
+    }
+    common::finish(tag, &failures);
+    values
+}
+
+/// The absolute scale `S` of the bound `k eps (|o| + S)` of `spec/gradient.yaml` and
+/// `spec/chisholm_b.yaml` for `dp_gas_only < dp_liquid_only` (finding F5, D2.17): the sum of the
+/// magnitudes of the terms that cancel. `None` (bound `k eps |o|`) for other rows and functions.
+fn cancel_scale(name: &str, a: &[f64]) -> Option<f64> {
+    let msh = name == "muller_steinhagen_heck_gradient";
+    if !(msh || name == "chisholm_b_multiplier" || name == "chisholm_b_gradient") {
+        return None;
+    }
+    let (x, dl, dg) = (a[0], a[1], a[2]);
+    if dg >= dl {
+        return None;
+    }
+    if msh {
+        let c = (1.0 - x).cbrt();
+        return Some((dl + 2.0 * (dl - dg) * x) * c + dg * x * x * x);
+    }
+    let gamma = dg.sqrt() / dl.sqrt();
+    let b = chisholm::chisholm_b_coefficient(gamma, a[3]).ok()?;
+    let s = 1.0 + (1.0 - gamma * gamma) * (b * (x * (1.0 - x)).powf(0.875) + x.powf(1.75));
+    Some(if name == "chisholm_b_gradient" {
+        s * dl
+    } else {
+        s
+    })
 }
 
 /// Replays every fresh row in the type `T`; `o_col` is the oracle column, `k_col` its factor.
 fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
     let mut failures = Vec::new();
-    let mut count = 0;
+    let (mut count, mut cancel_rows) = (0, 0);
     for r in rows() {
         let a: Vec<T> = r[1]
             .split(' ')
@@ -236,12 +300,28 @@ fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
             continue;
         };
         count += 1;
+        let args: Vec<f64> = a.iter().map(|v| v.to_f64()).collect();
+        let scale = match cancel_scale(&r[0], &args) {
+            Some(s) => {
+                cancel_rows += 1;
+                s
+            }
+            None => 0.0,
+        };
         match got {
-            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {}
+            Ok(y)
+                if common::within(
+                    (y.to_f64() - o).abs(),
+                    k * common::eps::<T>() * (o.abs() + scale),
+                ) => {}
             other => failures.push(format!("{} {}: got {other:?}, oracle {o}", r[0], r[1])),
         }
     }
     assert_eq!(count, 47 * 20, "fresh rows");
+    assert!(
+        cancel_rows >= 15,
+        "{cancel_rows} rows with dp_gas < dp_liquid"
+    );
     common::finish("fresh_points.tsv", &failures);
 }
 
@@ -1081,6 +1161,97 @@ fn d3_6_non_finite_inputs_named_f64_f32() {
     named_rejects::<f32>(|_| true, &NON_FINITE);
 }
 
+/// The lower end of each input, from the `range_note` of its spec:
+/// `pos` (finite > 0: 0 and -1 are refused), `nonneg` (finite >= 0: 0 is allowed, -1 refused),
+/// `ge1` (finite >= 1: `c0`), `above` (`h_gas` > `h_liquid`, about 1e5 here: 0 and -1 refused)
+/// and `free` (no sign rule: the enthalpies `enthalpy`, `h_liquid` and `sin_angle` in [-1, 1]).
+/// The `Phases` inputs are > 0 (`Phases::new`).
+fn sign_class(func: &str, arg: &str) -> &'static str {
+    // separated.yaml and flow.yaml: alpha (and x of slip_ratio) in (0, 1) here, else [0, 1].
+    let open = matches!(
+        func,
+        "momentum_density"
+            | "gas_velocity"
+            | "liquid_velocity"
+            | "slip_ratio"
+            | "acceleration_pressure_change"
+    ) && arg.starts_with("alpha")
+        || (func, arg) == ("slip_ratio", "x");
+    // flow.yaml, separated.yaml, gradient.yaml, friedel.yaml (Fr, We): mass_flux >= 0.
+    let flux_nonneg = arg == "mass_flux"
+        && matches!(
+            func,
+            "gas_velocity"
+                | "liquid_velocity"
+                | "superficial_gas_velocity"
+                | "superficial_liquid_velocity"
+                | "total_superficial_velocity"
+                | "two_phase_froude_number"
+                | "two_phase_weber_number"
+                | "friction_gradient"
+        );
+    // chisholm.yaml: dp_liquid, c >= 0; dp_gas >= 0 in the gradient; martinelli >= 0 (gas);
+    // gradient.yaml (MSH) and gronnerud.yaml: dp_liquid_only, dp_gas_only >= 0.
+    let nonneg = flux_nonneg
+        || matches!(
+            arg,
+            "x" | "x_in" | "x_out" | "alpha" | "dp_liquid" | "c" | "drift_velocity"
+        )
+        || matches!(
+            (func, arg),
+            ("lockhart_martinelli_gradient", "dp_gas")
+                | ("chisholm_gas_multiplier", "martinelli")
+                | ("muller_steinhagen_heck_gradient", _)
+                | ("gronnerud_gradient", "dp_liquid_only")
+        );
+    if open || PHASE_NAMES.contains(&arg) {
+        return "pos";
+    }
+    if nonneg {
+        return "nonneg";
+    }
+    match arg {
+        "c0" => "ge1",
+        "h_gas" => "above",
+        "enthalpy" | "h_liquid" | "sin_angle" => "free",
+        _ => "pos",
+    }
+}
+
+/// D3.6 (sign): each input set to 0 and to -1 gives `InvalidInput` with its own name where its
+/// class refuses the value, and no `InvalidInput` with its name where the spec allows it.
+fn sign_rejects<T: Float>() -> usize {
+    let (mut failures, mut refused) = (Vec::new(), 0);
+    for (name, slots) in sigs() {
+        for (slot, arg) in slots.iter().copied().enumerate() {
+            let class = sign_class(name, arg);
+            for bad in [0.0, -1.0] {
+                let mut a = base::<T>(name);
+                a[slot] = T::from_f64(bad);
+                let got = run(name, &a);
+                let want = match class {
+                    "pos" | "ge1" | "above" => true,
+                    "nonneg" => bad < 0.0,
+                    _ => false,
+                };
+                refused += usize::from(want);
+                if want != (invalid_name(got) == Some(arg)) {
+                    failures.push(format!("{name} {arg}={bad} ({class}): {got:?}"));
+                }
+            }
+        }
+    }
+    common::finish("sign_rejects", &failures);
+    refused
+}
+
+#[test]
+fn d3_6_zero_and_negative_inputs_by_sign_table_f64_f32() {
+    let n = sign_rejects::<f64>();
+    assert_eq!(n, sign_rejects::<f32>());
+    assert!(n > 300, "only {n} refused cases");
+}
+
 /// D3.7: with every scalar argument NaN the first one is named; with the last two NaN the
 /// first of the two is named.
 fn first_bad_named<T: Float>() {
@@ -1311,6 +1482,39 @@ fn d3_16_chisholm_b_switches() {
     assert!(rel(at, lo) < 1e-12 || rel(at, hi) < 1e-12, "{lo} {at} {hi}");
 }
 
+/// D3.13 (route O): Friedel at `mu_g = mu_l` and at `mu_l (1 - 1e-6)`, three qualities and two
+/// mass fluxes, agrees with the oracle in f64 and f32.
+#[test]
+fn d3_13_friedel_equal_viscosities_route_o_f64_f32() {
+    assert_eq!(edge_rows("d3_13").len(), 12);
+    assert_eq!(replay_edge::<f64>("d3_13", 2, 4).len(), 12);
+    assert_eq!(replay_edge::<f32>("d3_13", 3, 5).len(), 12);
+}
+
+/// D3.16 (route O and gap): the Chisholm B coefficient one step below, at and one step above
+/// Gamma 9.5 and 28, and the Chisholm B gradient at Gamma^2 (1 - 1e-9, 1, 1 + 1e-9), at
+/// G = 300, 1000 and 2500, agree with the oracle in f64 and f32. In f64 the gradient is
+/// continuous from below to the edge and jumps above it.
+#[test]
+fn d3_16_chisholm_b_band_edges_route_o_f64_f32() {
+    assert_eq!(edge_rows("d3_16").len(), 36);
+    assert_eq!(replay_edge::<f32>("d3_16", 3, 5).len(), 36);
+    let v = replay_edge::<f64>("d3_16", 2, 4);
+    let grad: Vec<f64> = v
+        .iter()
+        .filter(|(n, _)| n == "chisholm_b_gradient")
+        .map(|(_, y)| *y)
+        .collect();
+    assert_eq!(grad.len(), 18);
+    for g in grad.chunks(3) {
+        assert!(
+            rel(g[0], g[1]) < 1e-6,
+            "not continuous below the edge: {g:?}"
+        );
+        assert!(rel(g[1], g[2]) > 1e-3, "no gap above the edge: {g:?}");
+    }
+}
+
 /// D3.17: a branch value equals the limit of the general form next to it.
 #[test]
 fn d3_17_branch_values_are_limits() {
@@ -1431,7 +1635,7 @@ fn upstream_names_map_to_crate_or_reason() {
         ),
         (
             "one_phase_dP",
-            Err("no PLAN.md reason; only normalises route X values (finding F11)"),
+            Err("PLAN.md adjustment 2: the single-phase gradient is an input (F11 closed)"),
         ),
     ];
     let root = env!("CARGO_MANIFEST_DIR");
@@ -1440,6 +1644,11 @@ fn upstream_names_map_to_crate_or_reason() {
     for (_, t) in spec_files() {
         sources += &t;
     }
+    let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    assert!(
+        plan.contains("`one_phase_dP` has no crate function"),
+        "PLAN.md gives no reason for one_phase_dP (finding F11)"
+    );
     let crate_fns = spec_functions();
     assert_eq!(crate_fns.len(), 47);
     let mut bad = Vec::new();
@@ -2017,17 +2226,16 @@ fn pub_fns() -> Vec<PubFn> {
 const UNIT_WORDS: &str = "dimensionless|unitless|kg/m|Pa|m/s|J/kg|N/m|units|SI |m)";
 const F32_RULE_WORDS: &str = "caller's type|in the type|`f32`|f32|from_f64";
 
-/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. The fix is
-/// a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F7_NO_UNITS: &str = "homogeneous_density|lockhart_martinelli_xtt|chisholm_liquid_multiplier|\
-chisholm_gas_multiplier|chisholm_b_coefficient|total_superficial_velocity|slip_quality|slip_ratio|\
-gregory_scott_void_fraction";
+/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. Closed by
+/// TWOPH-SVERIF-FIX-R3-1 (doc edits in `src/`); the list stays empty.
+const F7_NO_UNITS: &str = "";
 
 /// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
 /// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
-const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip|phases|separated";
-/// Recheck 2 finding F8: modules whose module doc states no f32 rule either.
-const F8_NO_RULE_AT_ALL: &str = "phases|separated";
+const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip";
+/// Recheck 2 finding F8: modules whose module doc states no f32 rule either. Closed by
+/// TWOPH-SVERIF-FIX-R3-1 (each function doc of `phases` and `separated` states it); stays empty.
+const F8_NO_RULE_AT_ALL: &str = "";
 
 // D6.1, D6.2: each of the 52 public functions states its units and the f32 rule. The test lists
 // what is missing and fails on any doc that is not in the recorded findings F7 and F8.
@@ -2086,11 +2294,9 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     }
 }
 
-/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
-/// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F10_NO_RANGE_NOTE: &str = "martinelli_parameter|chisholm_liquid_multiplier|\
-chisholm_gas_multiplier|lockhart_martinelli_gradient|chisholm_b_coefficient|chisholm_b_multiplier|\
-chisholm_b_gradient|drift_flux_void_fraction";
+/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4).
+/// Closed by TWOPH-SVERIF-FIX-R3-1 (doc edits in `src/`); the list stays empty.
+const F10_NO_RANGE_NOTE: &str = "";
 /// Definitions, not correlations: no published range applies.
 const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|friction_gradient";
 
@@ -2146,14 +2352,9 @@ fn d6_6_readme_and_plan_match_the_base() {
     }
 }
 
-/// Recheck 2 finding F9: tests/data/acceleration*.tsv hold one smoke row per function with no
-/// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
-/// outside this tests-only row.
-const F9_FUNCTIONS: &str = "acceleration_pressure_change|homogeneous_acceleration_pressure_change";
-
-fn is_f9(path: &str) -> bool {
-    path.ends_with("/acceleration.tsv") || path.ends_with("/acceleration_f32.tsv")
-}
+/// Recheck 2 finding F9 is fixed: `tools/oracle/gen_acceleration.py` writes the acceleration
+/// rows with the versions, the oracle value and k. No function is a known case.
+const F9_FUNCTIONS: &str = "";
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
 fn fixture_files() -> Vec<(String, String)> {
@@ -2194,7 +2395,7 @@ fn fixture_rows(text: &str) -> Vec<(&str, &str, &str)> {
 #[test]
 fn d7_1_fixture_headers_name_generator_and_versions() {
     let manifest = repo_file("tests/fixtures/MANIFEST");
-    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f9(p)) {
+    for (path, text) in fixture_files() {
         let head: Vec<&str> = text.lines().take_while(|l| l.starts_with('#')).collect();
         let head = head.join("\n");
         // The derivative fixture uses mpmath only (no numpy or fluids route) and states its digits.
@@ -2236,7 +2437,7 @@ fn d7_3_fixture_tolerance_within_c9() {
     // The derivative fixture has no k column (its tolerance rule is in its own test file).
     let files = fixture_files()
         .into_iter()
-        .filter(|(p, _)| !is_f9(p) && !p.contains("derivatives"));
+        .filter(|(p, _)| !p.contains("derivatives"));
     for (path, text) in files {
         for (name, args, k) in fixture_rows(&text).into_iter().filter(|r| r.2 != "-") {
             let ok = k

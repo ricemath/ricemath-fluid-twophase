@@ -56,6 +56,8 @@ Adjustments to the plan row (2026-12-01), each one an owner choice to confirm:
    `Lockhart_Martinelli_Xtt`, `gas_liquid_viscosity`, `Steiner`, `Muller_Steinhagen_Heck`).
 2. The friction factors are inputs (Friedel takes `f_liquid_only` and `f_gas_only`; MSH and
    Lockhart-Martinelli take single-phase gradients). No dependency on `ricemath-fluid-friction`.
+   For the same reason the upstream `one_phase_dP` has no crate function: the single-phase gradient
+   is an input (route X calls it only to normalise values).
 3. `fluids.Friedel` gives values about 0.3 % away from the commonly quoted form used here (same friction
    factors; checked in the seed session). The cause is not known (its source was not read). Route X of
    Friedel is numpy of the quoted form; a row that reads Friedel's paper may correct it (owner).
