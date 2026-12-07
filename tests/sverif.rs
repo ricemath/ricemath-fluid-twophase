@@ -1250,7 +1250,8 @@ fn binding_docs_name_47_functions() {
 // ---- R2-6: documentation (D6.1 to D6.6) and release (D7.1 to D7.3, D7.5 to D7.7, D7.10) ----
 
 /// The lists below are `|`-separated words; `listed` and `has_any` read them.
-const SRC_MODULES: &str = "basic|chisholm|flow|friedel|gradient|phases|separated|void_drift|void_slip";
+const SRC_MODULES: &str =
+    "basic|chisholm|flow|friedel|gradient|phases|separated|void_drift|void_slip";
 
 fn listed(list: &str, word: &str) -> bool {
     list.split('|').any(|w| w == word)
@@ -1341,10 +1342,18 @@ fn d6_1_d6_2_docs_state_units_and_f32_rule() {
         }
         if !has_any(&f.doc, F32_RULE_WORDS) {
             no_rule.push(f.name.as_str());
-            assert!(listed(F8_NO_RULE_MODULES, f.module), "{}: no f32 rule in its doc", f.name);
+            assert!(
+                listed(F8_NO_RULE_MODULES, f.module),
+                "{}: no f32 rule in its doc",
+                f.name
+            );
             if !has_any(&f.module_doc, F32_RULE_WORDS) {
                 no_rule_at_all.push(f.name.as_str());
-                assert!(listed(F8_NO_RULE_AT_ALL, f.module), "{}: no f32 rule", f.name);
+                assert!(
+                    listed(F8_NO_RULE_AT_ALL, f.module),
+                    "{}: no f32 rule",
+                    f.name
+                );
             }
         }
     }
@@ -1404,11 +1413,23 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
         }
     }
     // Definition modules (phases, basic, separated, flow) are not correlations: no range applies.
-    for f in pub_fns().iter().filter(|f| !listed("phases|basic|separated|flow", f.module)) {
-        let all = format!("{}\n{}", f.doc, f.module_doc).replace('\n', " ").replace("  ", " ");
-        let stated = has_any(&all, "range is checked|range is not checked|ranges are not checked");
+    for f in pub_fns()
+        .iter()
+        .filter(|f| !listed("phases|basic|separated|flow", f.module))
+    {
+        let all = format!("{}\n{}", f.doc, f.module_doc)
+            .replace('\n', " ")
+            .replace("  ", " ");
+        let stated = has_any(
+            &all,
+            "range is checked|range is not checked|ranges are not checked",
+        );
         let excused = listed(NO_RANGE_APPLIES, &f.name) || listed(F10_NO_RANGE_NOTE, &f.name);
-        assert!(stated || excused, "{}: no 'range is checked' statement", f.name);
+        assert!(
+            stated || excused,
+            "{}: no 'range is checked' statement",
+            f.name
+        );
         // Docs state absences ("No paper text was read"), so only positive claim phrases count.
         let claims = "we read|as read in|read: direct|read: via";
         assert!(!has_any(&all, claims), "{}: claims a read source", f.name);
@@ -1439,14 +1460,10 @@ fn d6_6_readme_and_plan_match_the_base() {
 /// Recheck 2 finding F9: tests/data/acceleration*.tsv hold one smoke row per function with no
 /// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
 /// outside this tests-only row.
-const F9_FILES: [&str; 2] = ["acceleration.tsv", "acceleration_f32.tsv"];
-const F9_FUNCTIONS: [&str; 2] = [
-    "acceleration_pressure_change",
-    "homogeneous_acceleration_pressure_change",
-];
+const F9_FUNCTIONS: &str = "acceleration_pressure_change|homogeneous_acceleration_pressure_change";
 
-fn is_f8(path: &str) -> bool {
-    F9_FILES.iter().any(|f| path.ends_with(&format!("/{f}")))
+fn is_f9(path: &str) -> bool {
+    path.ends_with("/acceleration.tsv") || path.ends_with("/acceleration_f32.tsv")
 }
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
@@ -1485,33 +1502,16 @@ fn fixture_rows(text: &str) -> Vec<(&str, &str, &str)> {
 #[test]
 fn d7_1_fixture_headers_name_generator_and_versions() {
     let manifest = repo_file("tests/fixtures/MANIFEST");
-    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f8(p)) {
-        let head: String = text
-            .lines()
-            .take_while(|l| l.starts_with('#'))
-            .collect::<Vec<_>>()
-            .join("\n");
+    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f9(p)) {
+        let head: Vec<&str> = text.lines().take_while(|l| l.starts_with('#')).collect();
+        let head = head.join("\n");
         // The derivative fixture uses mpmath only (no numpy or fluids route) and states its digits.
-        let words: &[&str] = if path.contains("derivatives") {
-            &[
-                "generator: tools/oracle/",
-                "python",
-                "mpmath",
-                "date",
-                "digits",
-            ]
+        let words = if path.contains("derivatives") {
+            "generator: tools/oracle/|python|mpmath|date|digits"
         } else {
-            &[
-                "generator: tools/oracle/",
-                "python",
-                "mpmath",
-                "numpy",
-                "fluids",
-                "date",
-                "eps",
-            ]
+            "generator: tools/oracle/|python|mpmath|numpy|fluids|date|eps"
         };
-        for word in words {
+        for word in words.split('|') {
             assert!(head.contains(word), "{path}: header lacks {word}");
         }
         if path.contains("tests/fixtures/") {
@@ -1526,16 +1526,12 @@ fn d7_1_fixture_headers_name_generator_and_versions() {
 #[test]
 fn d7_2_tests_replay_fixtures() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
-    let mut missing = Vec::new();
-    for module in SRC_MODULES.iter().filter(|m| **m != "phases") {
-        let path = format!("{dir}/{module}.rs");
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            continue;
-        };
-        if !text.contains("common::") {
-            missing.push(path);
-        }
-    }
+    let missing: Vec<_> = SRC_MODULES
+        .split('|')
+        .filter(|m| *m != "phases")
+        .map(|m| format!("{dir}/{m}.rs"))
+        .filter(|p| std::fs::read_to_string(p).is_ok_and(|t| !t.contains("common::")))
+        .collect();
     assert!(
         missing.is_empty(),
         "test files without the fixture replay: {missing:?}"
@@ -1548,19 +1544,13 @@ fn d7_3_fixture_tolerance_within_c9() {
     // The derivative fixture has no k column (its tolerance rule is in its own test file).
     let files = fixture_files()
         .into_iter()
-        .filter(|(p, _)| !is_f8(p) && !p.contains("derivatives"));
+        .filter(|(p, _)| !is_f9(p) && !p.contains("derivatives"));
     for (path, text) in files {
-        for (name, args, k) in fixture_rows(&text) {
-            if k == "-" {
-                continue;
-            }
-            let k: u32 = k
-                .parse()
-                .unwrap_or_else(|_| panic!("{path}: {name} {args}: k {k}"));
-            assert!(
-                k.is_power_of_two() && k <= 128,
-                "{path}: {name} {args}: k {k}"
-            );
+        for (name, args, k) in fixture_rows(&text).into_iter().filter(|r| r.2 != "-") {
+            let ok = k
+                .parse::<u32>()
+                .is_ok_and(|k| k.is_power_of_two() && k <= 128);
+            assert!(ok, "{path}: {name} {args}: k {k}");
         }
     }
 }
@@ -1598,7 +1588,7 @@ fn d7_6_fixture_rows_per_function() {
                 .filter(|(p, _)| p.ends_with("_f32.tsv") == f32_file && !p.contains("derivatives"))
                 .map(|(_, t)| fixture_rows(t).iter().filter(|r| r.0 == name).count())
                 .sum();
-            if n < 10 && !F9_FUNCTIONS.contains(&name.as_str()) {
+            if n < 10 && !listed(F9_FUNCTIONS, &name) {
                 short.push(format!("{name} f32={f32_file}: {n}"));
             }
         }
@@ -1636,12 +1626,12 @@ fn d7_10_no_std_no_unsafe_libm_only() {
         .map(|l| l.split([' ', '=']).next().unwrap())
         .collect();
     assert_eq!(names, ["libm", "num_core"]);
-    for module in SRC_MODULES.iter().chain(&["lib", "float", "error"]) {
+    for module in SRC_MODULES.split('|').chain(["lib", "float", "error"]) {
         let text = repo_file(&format!("src/{module}.rs"));
-        for word in [
-            "unsafe ", "unsafe{", "alloc::", "Vec<", "Box<", "String", "vec!", "format!",
-        ] {
-            assert!(!text.contains(word), "src/{module}.rs: {word}");
-        }
+        let banned = "unsafe |unsafe{|alloc::|Vec<|Box<|String|vec!|format!";
+        assert!(
+            !has_any(&text, banned),
+            "src/{module}.rs: allocation or unsafe"
+        );
     }
 }
