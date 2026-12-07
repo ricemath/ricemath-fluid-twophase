@@ -1995,7 +1995,7 @@ const F7_NO_UNITS: &str = "";
 
 /// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
 /// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
-const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip|phases|separated";
+const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip";
 /// Recheck 2 finding F8: modules whose module doc states no f32 rule either. Closed by
 /// TWOPH-SVERIF-FIX-R3-1 (each function doc of `phases` and `separated` states it); stays empty.
 const F8_NO_RULE_AT_ALL: &str = "";
