@@ -7,6 +7,11 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 `#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
 0 ignored.
 
+Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_functions_keys_equal_spec_names`,
+`python_table_equals_spec_names`, `c_header_items`, `go_errors_is_each_error` and `binding_docs_name_47_functions`;
+`cargo test --test sverif`: 20 passed, 0 failed, 0 ignored; `tools/gate.sh` exits 0 with `GATE GREEN`. Rows changed say
+"Fix R2-5".
+
 ## Statements
 
 | id | result | evidence |
@@ -76,18 +81,18 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 | D4.16 | SKIPPED | Not checked in this row (40 minute limit). |
 | D4.17 | SKIPPED | Not checked in this row (40 minute limit). |
 | D5.1 | yes | Every one of the 47 names occurs in capi/include/*.h; the other header items not checked. |
-| D5.2 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.3 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.4 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.5 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.6 | SKIPPED | Recheck 1: the gate prints `wasm replay: 8406 fixture rows with equal bits` and its type check passes; the `Functions` keys were not listed against the spec names and no replay on new points was run. |
-| D5.7 | SKIPPED | Recheck 1: the gate prints `ok` for `go test` of go/ (race detector and plain); the `errors.Is` call for each error was not written. |
+| D5.2 | yes (header) | Fix R2-5: tests/sverif.rs `c_header_items` reads capi/include/ricemath_fluidtwophase.h: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4, `UNKNOWN_ERROR` 5, the declaration of `rm_fluidtwophase_error_kind_name`, and the comment "Required null pointers give kind 3". SKIPPED part, reason: no C call per code is made by this row (its limit is tests only, in tests/sverif.rs); the gate runs capi/tests/smoke.c. |
+| D5.3 | yes | Fix R2-5: `c_header_items` parses `CHISHOLM_C_TT`, `C_VT`, `C_TV`, `C_VV` and `SMITH_K` of the header and compares their bits with the Rust constants of the crate root; all equal. |
+| D5.4 | yes (header) | Fix R2-5: `c_header_items` finds the header comment "Code 0 writes *out; other codes leave it unchanged." and `DETAIL_EXPECTED` 1u, `DETAIL_FOUND` 2u. SKIPPED part, reason: one failing and one passing C call need a C compile step, which this row (tests only, tests/sverif.rs) does not add. |
+| D5.5 | SKIPPED | Reason: the C replay of tests/fixtures/*.tsv needs a C program built against the library; this row may change only tests/sverif.rs and docs/sverif/report.md, and tests/sverif.rs does not build C. Not run. |
+| D5.6 | yes (names) | Recheck 1: the gate prints `wasm replay: 8406 fixture rows with equal bits` and its type check passes. Fix R2-5: `wasm_functions_keys_equal_spec_names` lists the `Functions` keys of wasm/js/fluid-twophase.d.ts: equal to the 47 spec names in camelCase, each with the parameter names of the Rust signature in the same order; `STATUS` has codes 0 to 5; `Precision extends Functions` (f64 and f32). SKIPPED part, reason: the replay on new points needs node with the built wasm module, which tests/sverif.rs does not run. |
+| D5.7 | yes | Recheck 1: the gate prints `ok` for `go test` of go/. Fix R2-5: `go_errors_is_each_error` runs a Go program (temporary module, `replace` to go/) with one `errors.Is` call for each error: a wrapped `InvalidInputError` matches `ErrInvalidInput` and not `ErrNoValue`; a wrapped `NoValueError` matches `ErrNoValue` and not `ErrInvalidInput`. The same test finds each of the 47 functions as a generic `func Name[T Float](` in go/*.go (one function for float64 and float32). |
 | D5.8 | yes (fixed) | Finding F1 closed. Recheck 1: `cgo_exposes_every_function` is not ignored and passes in the gate run (`test cgo_exposes_every_function ... ok`); the gate prints `ok` for `go test` of go/cgo. |
-| D5.9 | SKIPPED | All 47 names occur in python/tests; `_functions.TABLE` not read. |
-| D5.10 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.9 | yes | Fix R2-5: `python_table_equals_spec_names` reads `_functions.TABLE`: its keys equal the 47 spec names and each parameter list equals the Rust signature in order; `ErrorKind` has kinds 1 to 5 (`OK` 0 is not an error); `FluidTwophaseError` and `InvalidInputError` exist; `__all__ += list(FUNCTIONS)`. SKIPPED part, reason: one Python error call per kind needs the built C library, which tests/sverif.rs does not build. |
+| D5.10 | SKIPPED | Reason: 20 new points per binding need the C, wasm and Python runtimes with the built library; tests/sverif.rs does not build them, and this row may not add a test elsewhere. Not run. |
 | D5.11 | yes | Surfaces present at base: capi, wasm, go, go/cgo, python. No pyo3 or SIMD folder. |
-| D5.12 | SKIPPED | Not checked in this row (40 minute limit). |
-| D5.13 | SKIPPED | Not checked in this row (40 minute limit). |
+| D5.12 | yes | Fix R2-5: `binding_docs_name_47_functions`: docs/c-api.md, docs/wasm.md and docs/python.md name each of the 47 snake names, docs/go.md each CamelCase name (docs/wasm.md lists snake names and states the camelCase rule). The excel, matlab and perl docs were not read in this row. |
+| D5.13 | yes (Go) | Fix R2-5: `go_errors_is_each_error` calls Go `HomogeneousVoidFraction(NaN, phases)`: the error matches `ErrInvalidInput` and is an `InvalidInputError` with `Name` `x`. SKIPPED part, reason: the C, wasm and Python calls need the built runtimes, which tests/sverif.rs does not run. |
 | D6.1 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py`: ok, 52 public functions (sections only; units and f32 rule not read). |
 | D6.2 | SKIPPED | Not checked in this row (40 minute limit). |
 | D6.3 | SKIPPED | Not checked in this row (40 minute limit). |
