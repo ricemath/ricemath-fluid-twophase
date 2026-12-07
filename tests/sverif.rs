@@ -598,7 +598,7 @@ fn homogeneous_density_matches_void_weighted() {
             let cond = alpha * (p.rho_liquid() - p.rho_gas()) / rho;
             assert!(
                 common::close(rv, rho, 4.0 * (1.0 + cond)),
-                "x {x}: {rv} vs {rho}"
+                "x {x}: {rv} {rho}"
             );
             last = rho;
         }
@@ -707,13 +707,10 @@ fn superficial_velocities_and_mass_conservation() {
                 let alpha = basic::slip_void_fraction(x, p, 1.0 + f64::from(i) / 10.0).unwrap();
                 let ug = separated::gas_velocity(x, alpha, p, gm).unwrap();
                 let ul = separated::liquid_velocity(x, alpha, p, gm).unwrap();
-                assert!(
-                    common::close(alpha * rg * ug, x * gm, 8.0),
-                    "gas mass at {x}"
-                );
+                assert!(common::close(alpha * rg * ug, x * gm, 8.0), "gas at {x}");
                 assert!(
                     common::close((1.0 - alpha) * rl * ul, (1.0 - x) * gm, 8.0),
-                    "liquid mass at {x}"
+                    "{x}"
                 );
             }
         }
@@ -737,7 +734,7 @@ fn units_invariance() {
         assert!(common::close(we2.unwrap(), we, 8.0), "We, length {k}");
         assert!(
             common::close(grad2.unwrap(), grad / k / k, 8.0),
-            "gradient, length {k}"
+            "grad, {k}"
         );
         let m = k;
         let fr3 = friedel::two_phase_froude_number(gm * m, rho * m, d, g).unwrap();
@@ -758,29 +755,18 @@ fn units_invariance() {
         for i in 1..10 {
             let x = f64::from(i) / 10.0;
             let fm = |q, s, gq| friedel::friedel_multiplier(x, q, s, gq, d, 0.02, 0.018, g);
+            let both = |h: fn(f64, Phases<f64>) -> R<f64>| (h(x, p), h(x, pm));
             let pairs = [
-                (
-                    basic::homogeneous_void_fraction(x, p),
-                    basic::homogeneous_void_fraction(x, pm),
-                ),
-                (
-                    basic::lockhart_martinelli_xtt(x, p),
-                    basic::lockhart_martinelli_xtt(x, pm),
-                ),
-                (
-                    void_slip::zivi_void_fraction(x, p),
-                    void_slip::zivi_void_fraction(x, pm),
-                ),
+                both(basic::homogeneous_void_fraction),
+                both(basic::lockhart_martinelli_xtt),
+                both(void_slip::zivi_void_fraction),
+                both(|x, q| flow::slip_quality(x, q, 2.0)),
                 (fm(p, sigma, gm), fm(pm, sigma * m, gm * m)),
-                (
-                    flow::slip_quality(x, p, 2.0),
-                    flow::slip_quality(x, pm, 2.0),
-                ),
             ];
             for (j, (a, b)) in pairs.into_iter().enumerate() {
                 assert!(
                     common::close(b.unwrap(), a.unwrap(), 8.0),
-                    "pair {j} x {x} m {m}"
+                    "{j} x {x} m {m}"
                 );
             }
         }
@@ -798,8 +784,7 @@ fn gas_liquid_multiplier_relation() {
             let gas = chisholm::chisholm_gas_multiplier(xm, c).unwrap();
             assert!(
                 common::close(xm * xm * liq, gas, 16.0),
-                "X {xm} C {c}: {gas} vs {}",
-                xm * xm * liq
+                "X {xm} C {c}: {gas}"
             );
         }
     }
