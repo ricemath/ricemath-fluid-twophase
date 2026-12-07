@@ -78,7 +78,11 @@ fn replay<T: Float>(text: &str, name: &str, f: Call<T>) -> (usize, usize) {
 fn replay_all<T: Float>(text: &str) {
     let rows: [(&str, Call<T>, usize); 2] = [
         ("acceleration_pressure_change", separated::<T>, 15),
-        ("homogeneous_acceleration_pressure_change", homogeneous::<T>, 9),
+        (
+            "homogeneous_acceleration_pressure_change",
+            homogeneous::<T>,
+            9,
+        ),
     ];
     for (name, f, error_rows) in rows {
         let (n, e) = replay::<T>(text, name, f);
