@@ -492,3 +492,223 @@ fn cgo_exposes_every_function() {
         missing.len()
     );
 }
+
+fn spec_files() -> Vec<(String, String)> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut v: Vec<(String, String)> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| {
+            let p = e.unwrap().path();
+            let name = p.file_name().unwrap().to_string_lossy().into_owned();
+            (name, std::fs::read_to_string(&p).unwrap())
+        })
+        .filter(|(n, _)| {
+            std::path::Path::new(n)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("yaml"))
+        })
+        .collect();
+    v.sort();
+    v
+}
+
+fn spec_functions() -> Vec<String> {
+    let mut out = Vec::new();
+    for (_, text) in spec_files() {
+        if let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) {
+            out.extend(
+                line.trim_start_matches("functions: [")
+                    .trim_end_matches(']')
+                    .split(',')
+                    .map(|s| s.trim().to_owned()),
+            );
+        }
+    }
+    out
+}
+
+// D1.3: each upstream name that PLAN.md, PROVENANCE.md or a spec names (the fluids source is not
+// read) maps to a crate function of a spec or to a written reason.
+#[test]
+fn upstream_names_map_to_crate_or_reason() {
+    let upstream: &[(&str, Result<&str, &str>)] = &[
+        ("homogeneous", Ok("homogeneous_void_fraction")),
+        ("gas_liquid_viscosity", Ok("mcadams_viscosity")),
+        ("Lockhart_Martinelli_Xtt", Ok("lockhart_martinelli_xtt")),
+        ("Zivi", Ok("zivi_void_fraction")),
+        ("Smith", Ok("smith_void_fraction")),
+        ("Chisholm_voidage", Ok("chisholm_void_fraction")),
+        ("Armand", Ok("armand_void_fraction")),
+        ("Steiner", Ok("rouhani_axelsson_void_fraction")),
+        ("Muller_Steinhagen_Heck", Ok("muller_steinhagen_heck_gradient")),
+        ("Friedel", Ok("friedel_multiplier")),
+        ("two_phase_dP_acceleration", Ok("acceleration_pressure_change")),
+        ("Chisholm", Ok("chisholm_b_multiplier")),
+        ("Gregory_Scott", Ok("gregory_scott_void_fraction")),
+        ("Nicklin_Wilkes_Davidson", Ok("nicklin_wilkes_davidson_void_fraction")),
+        ("Dix", Ok("dix_void_fraction")),
+        ("Rouhani_2", Ok("rouhani_axelsson_2_void_fraction")),
+        ("Gronnerud", Ok("gronnerud_multiplier")),
+        ("Fauske", Ok("fauske_void_fraction")),
+        ("Huq_Loth", Ok("huq_loth_void_fraction")),
+        ("Baroczy", Ok("baroczy_void_fraction")),
+        (
+            "friction_factor",
+            Err("PLAN.md adjustment 2: friction factors are inputs"),
+        ),
+        (
+            "one_phase_dP",
+            Err("no PLAN.md reason; only normalises route X values (finding F5)"),
+        ),
+    ];
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut sources = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    sources += &std::fs::read_to_string(format!("{root}/PROVENANCE.md")).unwrap();
+    for (_, t) in spec_files() {
+        sources += &t;
+    }
+    let crate_fns = spec_functions();
+    assert_eq!(crate_fns.len(), 47);
+    let mut bad = Vec::new();
+    for (name, target) in upstream {
+        let named = sources.contains(&format!("`{name}`"))
+            || sources.contains(&format!("fluids {name}"))
+            || sources.contains(&format!(" {name},"))
+            || sources.contains(&format!(" {name} "));
+        if !named {
+            bad.push(format!("{name}: not named in PLAN.md, PROVENANCE.md or spec/"));
+        }
+        match target {
+            Ok(f) if !crate_fns.iter().any(|c| c == f) => {
+                bad.push(format!("{name}: {f} is not a spec function"));
+            }
+            Ok(f) => println!("D1.3 {name} -> {f}"),
+            Err(r) => println!("D1.3 {name} -> none: {r}"),
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+// D1.8: every spec has the 14 fields; `read` is a field of each citation.
+#[test]
+fn spec_files_have_14_fields() {
+    const TOP: [&str; 13] = [
+        "name",
+        "module",
+        "status",
+        "row",
+        "functions",
+        "signatures",
+        "summary",
+        "fixture",
+        "formula",
+        "range_note",
+        "citations",
+        "validation",
+        "types",
+    ];
+    let files = spec_files();
+    assert_eq!(files.len(), 14);
+    let mut missing = Vec::new();
+    for (file, text) in &files {
+        let keys: Vec<&str> = text
+            .lines()
+            .filter(|l| !l.starts_with([' ', '#', '-']) && l.contains(':'))
+            .map(|l| l.split(':').next().unwrap())
+            .collect();
+        let mut present = Vec::new();
+        for f in TOP {
+            if keys.contains(&f) {
+                present.push(f);
+            } else {
+                missing.push(format!("{file}: {f}"));
+            }
+        }
+        let sources = text
+            .lines()
+            .filter(|l| l.trim_start().starts_with("- source:"))
+            .count();
+        let reads = text
+            .lines()
+            .filter(|l| l.trim_start().starts_with("read:"))
+            .count();
+        if sources == 0 || reads != sources {
+            missing.push(format!("{file}: read ({reads} of {sources} citations)"));
+        } else {
+            present.push("read");
+        }
+        println!(
+            "D1.8 {file}: {} fields: {}",
+            present.len(),
+            present.join(", ")
+        );
+    }
+    assert!(missing.is_empty(), "{missing:?}");
+}
+
+fn rustc_check(src: &str, tag: &str) -> std::process::Output {
+    let deps = std::env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let rlib = std::fs::read_dir(&deps)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| {
+            let n = p.file_name().unwrap().to_string_lossy();
+            n.starts_with("libricemath_fluid_twophase-")
+                && std::path::Path::new(&*n)
+                    .extension()
+                    .is_some_and(|e| e.eq_ignore_ascii_case("rlib"))
+        })
+        .expect("crate rlib next to the test binary");
+    let dir = std::env::temp_dir().join(format!("sverif-d110-{}-{tag}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("snippet.rs");
+    std::fs::write(&file, src).unwrap();
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
+    std::process::Command::new(rustc)
+        .args(["--edition", "2024", "--crate-type", "lib", "--emit", "metadata"])
+        .arg("--out-dir")
+        .arg(&dir)
+        .arg("-L")
+        .arg(format!("dependency={}", deps.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_fluid_twophase={}", rlib.display()))
+        .arg(&file)
+        .output()
+        .unwrap()
+}
+
+// D1.10: `Float` is sealed. A local type cannot implement it (compile fail); f32 and f64 do.
+#[test]
+fn float_is_sealed_compile_fail() {
+    let ok = rustc_check(
+        "fn f<T: ricemath_fluid_twophase::Float>() {}\npub fn g() { f::<f32>(); f::<f64>(); }\n",
+        "ok",
+    );
+    assert!(
+        ok.status.success(),
+        "control snippet: {}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let bad = rustc_check(
+        concat!(
+            "#[derive(Clone, Copy, Debug, PartialEq, PartialOrd, Default)]\n",
+            "pub struct Local(f64);\n",
+            "impl ricemath_fluid_twophase::Float for Local {}\n",
+        ),
+        "bad",
+    );
+    let err = String::from_utf8_lossy(&bad.stderr);
+    assert!(
+        !bad.status.success(),
+        "impl Float for a local type compiled"
+    );
+    assert!(err.contains("Sealed"), "error does not name Sealed: {err}");
+    println!(
+        "D1.10 compile fail: {}",
+        err.lines().next().unwrap_or("")
+    );
+}
