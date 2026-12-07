@@ -7,3 +7,4 @@ Task: fix gate of TWOPH-PYTHON-PYO3-PYRMFLUIDTWOPHASE-1. The "failing tests" in 
 - start: writing notes, then running the gate.
 - 2026-12-07T20:42:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-897cdfbacc5b45dd935f41edaf17b7e9.md.
 - 2026-12-07T20:43:23Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-897cdfbacc5b45dd935f41edaf17b7e9.md.
+- 2026-12-07T20:44:23Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-897cdfbacc5b45dd935f41edaf17b7e9.md.
