@@ -1378,7 +1378,7 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     let mut in_src: Vec<String> = fns.into_iter().map(|f| f.name).collect();
     in_src.sort();
     assert_eq!(in_src, spec_names());
-    for (path, text) in spec_texts() {
+    for (path, text) in files_in(&["spec"], "yaml") {
         for key in ["citations", "read:", "range_note", "formula:"] {
             assert!(text.contains(key), "{path}: no {key}");
         }
@@ -1397,7 +1397,7 @@ const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|f
 // module doc (or each of its function docs) states that no correlation range is checked.
 #[test]
 fn d6_5_no_read_claim_and_no_range_check_stated() {
-    for (path, text) in spec_texts() {
+    for (path, text) in files_in(&["spec"], "yaml") {
         for line in text.lines().filter(|l| l.trim_start().starts_with("read:")) {
             assert_eq!(line.trim(), "read: none", "{path}");
         }
