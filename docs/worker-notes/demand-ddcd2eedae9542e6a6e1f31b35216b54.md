@@ -6,3 +6,4 @@ Then run `cargo test --test sverif`. The launcher commits (git metadata is read-
 
 - Listed conflict markers; next: read each hunk.
 - report.md resolved: D3.16-19 from dev-001, D4.1-4.3 from HEAD, F4 merged. Next: tests/sverif.rs
+- sverif.rs resolved (union of R2-4 property tests and R2-3 D3 tests); cargo test --test sverif: 43 passed; clippy checked. Done.
