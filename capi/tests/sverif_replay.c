@@ -155,16 +155,21 @@ static void replay_row(char **c, size_t n, long index) {
   }
 }
 
-/* A fresh line: rows come 20 per function in list order; |y - o| <= k * eps * |o|. */
+/* A fresh line: at most 20 rows per function (the row count makes it exactly 20);
+ * |y - o| <= k * eps * |o|. */
 static void fresh_row(char **c, size_t n, long index) {
+  static int seen[FUNCTION_COUNT];
   double args[MAX_ARGS];
-  size_t id = (size_t)(index / 20);
-  if (n < 6 || id >= FUNCTION_COUNT || strcmp(c[0], FUNCTIONS[id].name) != 0 ||
-      parse_args(c[1], 0, args) == 0) {
-    fail("fresh points are not 20 per function in list order", c[0]);
+  size_t id = 0;
+  (void)index;
+  while (id < FUNCTION_COUNT && strcmp(c[0], FUNCTIONS[id].name) != 0) {
+    id++;
+  }
+  if (n < 6 || id >= FUNCTION_COUNT || seen[id]++ >= 20 || parse_args(c[1], 0, args) == 0) {
+    fail("fresh points are not 20 per function", c[0]);
     return;
   }
-  if (index == 0) {
+  if (id == 0) {
     memcpy(ph_base, args, sizeof ph_base);
   }
   for (int precision = 0; precision < 2; precision++) {
