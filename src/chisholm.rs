@@ -78,6 +78,8 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// Common mistakes: liquid-only or gas-only gradients (whole flow as one phase), or
 /// swapped arguments.
 ///
+/// No range is checked: the function gives a value outside the range of the source data.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dp_liquid"` when `dp_liquid` is not finite or is negative;
@@ -114,6 +116,9 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// `_VT`, `_TV` or `_VV` (liquid regime first, then gas).
 /// In `f32`, a very small `martinelli` (for example `1e-30`) gives `NoValue`; use `f64`.
 /// Common mistakes: `martinelli = 0`, or to multiply the liquid-only gradient.
+///
+/// Units: `martinelli`, `c` and the result are dimensionless.
+/// No range is checked: the function gives a value outside the range of the source data.
 ///
 /// # Errors
 ///
@@ -155,6 +160,9 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// In `f32`, a very large `martinelli` can give `NoValue`; use `f64`.
 /// Common mistake: to multiply the liquid-alone or the gas-only gradient.
 ///
+/// Units: `martinelli`, `c` and the result are dimensionless.
+/// No range is checked: the function gives a value outside the range of the source data.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"martinelli"` or `"c"` when it is not finite or is negative;
@@ -194,6 +202,8 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// In `f32`, a result above the largest `f32` gives `NoValue`.
 /// Common mistakes: negative gradients (give magnitudes), or `c` for the wrong regime.
 ///
+/// No range is checked: the function gives a value outside the range of the source data.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"dp_liquid"`, `"dp_gas"` or `"c"` (the first in this order) when it is
@@ -228,6 +238,9 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// band; Gamma = 28 belongs to the middle band, matching fluids 1.3.1. The
 /// commonly quoted Chisholm (1973) form leaves Gamma = 28 open; B jumps there
 /// with either boundary choice. No paper text was read.
+///
+/// Units: `gamma` and the result are dimensionless; `mass_flux` is in kg/(m^2 s).
+/// No range is checked: the function gives a value outside the range of the source data.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite or nonpositive arguments, in
@@ -271,6 +284,8 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// Supply positive liquid-only and gas-only gradients in consistent units;
 /// `mass_flux` is in kg/(m^2 s). See [`chisholm_b_coefficient`] for boundaries.
 ///
+/// No range is checked: the function gives a value outside the range of the source data.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for x outside [0, 1], nonfinite inputs or
 /// nonpositive gradients or mass flux, in argument order. Returns
@@ -311,6 +326,8 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// # Usage
 /// Supply quality x in [0, 1], positive single-phase gradients in consistent
 /// units, and `mass_flux` in kg/(m^2 s).
+///
+/// No range is checked: the function gives a value outside the range of the source data.
 ///
 /// # Errors
 /// The checks and errors are those of [`chisholm_b_multiplier`], in argument

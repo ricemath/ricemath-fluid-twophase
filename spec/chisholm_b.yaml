@@ -12,6 +12,7 @@ summary: "Chisholm B coefficient, liquid-only multiplier and frictional gradient
 fixture: ../data/chisholm_b.tsv chisholm_b_multiplier
 formula: "Gamma = sqrt(dp_go)/sqrt(dp_lo); Gamma <= 9.5: B = 4.8 (G <= 500), 2400/G (500 < G < 1900), 55/sqrt(G) (G >= 1900); 9.5 < Gamma <= 28: B = 520/(Gamma sqrt(G)) (G <= 600), 21/Gamma (G > 600); Gamma > 28: B = 15000/(Gamma^2 sqrt(G)); phi_lo^2 = 1 + (Gamma^2 - 1) (B (x (1-x))^0.875 + x^1.75); gradient = phi_lo^2 dp_lo"
 range_note: "Published validity ranges not read; extrapolated. x finite in [0,1]; other inputs finite positive, checked in argument order. mass_flux in kg/(m^2 s), exception to C2. Gamma = 28 belongs to the middle band, matching fluids 1.3.1; the quoted form leaves that point open. Nonfinite results give NoValue."
+bound: "chisholm_b_multiplier and chisholm_b_gradient, f64 and f32, against the oracle o at the same inputs: |y - o| <= k eps |o| when dp_gas_only >= dp_liquid_only. When dp_gas_only < dp_liquid_only, Gamma^2 - 1 < 0 and near x = 1 the term (Gamma^2 - 1) (B (x (1-x))^0.875 + x^1.75) cancels the 1, so the value can pass near zero (or below it); the bound is then absolute plus relative: |y - o| <= k eps (|o| + S) with S = 1 + (1 - Gamma^2) (B (x (1-x))^0.875 + x^1.75) for the multiplier and S dp_liquid_only for the gradient; k = 16 (finding F5, D2.17; tests/sverif.rs fresh_points_f64 and fresh_points_f32)"
 citations:
   - source: "Chisholm (1973), commonly quoted B-coefficient form"
     locator: missing
