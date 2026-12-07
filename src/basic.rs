@@ -33,6 +33,8 @@ use num_core::{BaseFloat, Real};
 /// `x` is finite and in `[0, 1]`; `slip` is finite and greater than 0. Computed as
 /// `a = x * rho_l; a / (a + slip * (1 - x) * rho_g)`.
 ///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
+///
 /// # Usage
 ///
 /// Use it when you know the slip ratio. For `S = 1` use `homogeneous_void_fraction`;
@@ -61,8 +63,6 @@ use num_core::{BaseFloat, Real};
 /// - [`slip_quality`](crate::slip_quality): the inverse: `x` from `alpha`.
 /// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
 /// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
-///
-/// Calculates in the caller's type. Dual numbers give first derivatives.
 pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     check_positive("slip", slip.value())?;
@@ -74,6 +74,8 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// `alpha = x rho_l / (x rho_l + (1 - x) rho_g)`. It is also the volumetric quality.
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `a = x * rho_l; a / (a + (1 - x) * rho_g)`.
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
 ///
 /// # Usage
 ///
@@ -102,8 +104,6 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// - [`armand_void_fraction`](crate::armand_void_fraction): a correlation below this value.
 /// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
 /// - [`homogeneous_density`]: the density of the same model.
-///
-/// Calculates in the caller's type. Dual numbers give first derivatives.
 pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let a = x * phases.rho_liquid();
@@ -113,6 +113,8 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// The density of the homogeneous mixture: `rho_h = 1 / (x / rho_g + (1 - x) / rho_l)`.
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `rho_g / (x + (1 - x) * (rho_g / rho_l))`.
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
 ///
 /// # Usage
 ///
@@ -141,8 +143,6 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// - [`momentum_density`](crate::momentum_density): density for the momentum balance.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - [`mcadams_viscosity`]: the viscosity of the mixture.
-///
-/// Calculates in the caller's type. Dual numbers give first derivatives.
 pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let rho_gas = phases.rho_gas();
@@ -153,6 +153,8 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// `mu_h = 1 / (x / mu_g + (1 - x) / mu_l)`.
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `mu_g / (x + (1 - x) * (mu_g / mu_l))`.
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
 ///
 /// # Usage
 ///
@@ -180,8 +182,6 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 ///
 /// - [`homogeneous_density`]: the density of the same model.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
-///
-/// Calculates in the caller's type. Dual numbers give first derivatives.
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let mu_gas = phases.mu_gas();
@@ -194,6 +194,10 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// `x` is finite and in `[0, 1]`; `Xtt` is 0 at `x = 1`. Computed as
 /// `((1 - x) / x).powf(0.9) * (rho_g / rho_l).sqrt() * (mu_l / mu_g).powf(0.1)`, each
 /// coefficient by `T::from_f64`.
+///
+/// Calculates in the caller's type with the existing f64 constants rounded to that
+/// type; it does not widen f32 calculations. Dual numbers give first derivatives;
+/// at `x = 1` the derivative with respect to `x` can be undefined (NaN).
 ///
 /// # Usage
 ///
@@ -227,10 +231,6 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// - [`martinelli_parameter`](crate::martinelli_parameter): from the two single-phase gradients.
 /// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
 /// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
-///
-/// Calculates in the caller's type with the existing f64 constants rounded to that
-/// type; it does not widen f32 calculations. Dual numbers give first derivatives;
-/// at `x = 1` the derivative with respect to `x` can be undefined (NaN).
 pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let q = ((T::ONE - x) / x).powf(T::from_f64(0.9));

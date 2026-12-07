@@ -3,3 +3,5 @@ I will first add derivative tests against the existing independent fixtures and 
 I will keep changes within the authorized files and avoid fixture or formula changes.
 I will run focused Rust tests and the declared project gate, recording results here.
 The new derivative test first failed to compile at all six Float-only entry points, as expected. Generalized the authorized APIs to Real, checking BaseFloat values and retaining the original arithmetic order; now running the derivative replay.
+All five required tests pass in 0.02 s. Added explicit NaN/infinite derivative preservation, getter, relation-order, and wider invalid-input coverage; the full gate is running.
+The first gate run stopped on two test-style clippy errors (semicolon and iterator form); both are corrected without lint exceptions. Xtt retains its published f64 exponents rounded to the caller type; its possible D45 class 1 status is deliberately unchanged.

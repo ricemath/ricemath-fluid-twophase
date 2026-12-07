@@ -155,7 +155,7 @@ where
         );
         match plain {
             Error::InvalidInput { name, .. } => {
-                assert_eq!(format!("InvalidInput:{name}"), row.get("error"))
+                assert_eq!(format!("InvalidInput:{name}"), row.get("error"));
             }
             Error::NoValue { .. } => assert_eq!(row.get("error"), "NoValue"),
             _ => panic!("unexpected error"),
@@ -172,7 +172,15 @@ where
     for function in FUNCTIONS {
         // Include simultaneous failures to verify the first failing input and reason.
         for index in 0..6 {
-            for bad in [T::NAN, T::INFINITY, -T::ONE, T::ZERO] {
+            for bad in [
+                T::NAN,
+                T::INFINITY,
+                T::NEG_INFINITY,
+                -T::ONE,
+                T::ZERO,
+                -T::ZERO,
+                T::TWO,
+            ] {
                 let mut args = good;
                 args[index] = bad;
                 let plain = evaluate(function, args).map(|v| v.to_f64().to_bits());
@@ -191,8 +199,8 @@ where
     for i in 1..5 {
         let mut args = good;
         args[i] = T::NAN;
-        for later in (i + 1)..5 {
-            args[later] = T::ZERO;
+        for later in args.iter_mut().take(5).skip(i + 1) {
+            *later = T::ZERO;
         }
         assert_eq!(
             evaluate(FUNCTIONS[0], args).unwrap_err(),
@@ -240,4 +248,64 @@ fn float_caller<T: Float>() {
 fn float_bounded_callers_still_compile() {
     float_caller::<f32>();
     float_caller::<f64>();
+}
+
+fn nonfinite_parts<T: Float>()
+where
+    Dual<T, 6>: Real,
+{
+    let args = [
+        T::HALF,
+        T::from_f64(1000.0),
+        T::ONE,
+        T::from_f64(0.001),
+        T::from_f64(0.00001),
+        T::ONE,
+    ];
+    for part in [T::NAN, T::INFINITY] {
+        let dual = args.map(|v| Dual::new(v, [part; 6]));
+        let phases = Phases::new(dual[1], dual[2], dual[3], dual[4]).unwrap();
+        for (actual, expected) in [
+            phases.rho_liquid(),
+            phases.rho_gas(),
+            phases.mu_liquid(),
+            phases.mu_gas(),
+        ]
+        .iter()
+        .zip(&dual[1..5])
+        {
+            assert_eq!(
+                actual.value().to_f64().to_bits(),
+                expected.value().to_f64().to_bits()
+            );
+            for &d in actual.parts() {
+                assert_eq!(d.to_f64().to_bits(), part.to_f64().to_bits());
+            }
+        }
+        for function in FUNCTIONS {
+            let result = evaluate(function, dual).unwrap();
+            let plain = evaluate(function, args).unwrap();
+            assert_eq!(result.value().to_f64().to_bits(), plain.to_f64().to_bits());
+            assert!(result.parts().iter().all(|d| !d.is_finite()));
+        }
+    }
+    // Density and viscosity relations are checked after all positivity checks.
+    for (index, replacement) in [
+        (2, args[1]),
+        (2, args[1] * T::TWO),
+        (4, args[3]),
+        (4, args[3] * T::TWO),
+    ] {
+        let mut values = args;
+        values[index] = replacement;
+        let plain = evaluate(FUNCTIONS[0], values).map(|v| v.to_f64().to_bits());
+        let dual = evaluate(FUNCTIONS[0], seed(values)).map(|v| v.value().to_f64().to_bits());
+        assert_eq!(plain, dual);
+    }
+}
+
+#[test]
+fn nonfinite_derivatives_preserve_finite_values_and_phase_fields() {
+    nonfinite_parts::<f32>();
+    nonfinite_parts::<f64>();
 }
