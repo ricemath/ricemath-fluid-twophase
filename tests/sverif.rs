@@ -266,11 +266,14 @@ fn fresh_points_header_and_no_fixture_rows() {
     for e in std::fs::read_dir(dir).unwrap() {
         let path = e.unwrap().path();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        if name.starts_with("values") && name.ends_with(".tsv") {
+        let tsv = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("tsv"));
+        if name.starts_with("values") && tsv {
             fixtures += &std::fs::read_to_string(path).unwrap();
         }
     }
-    assert!(!fixtures.is_empty());
+    assert_ne!(fixtures.len(), 0, "no fixture values");
     for r in rows() {
         let needle = format!("{}\t{}\t", r[0], r[1]);
         assert!(
