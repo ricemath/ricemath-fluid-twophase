@@ -549,7 +549,7 @@ fn void_fractions_rise_and_stay_in_unit_range() {
                     failures.push(format!("{n} at {x}: {r:?}"));
                     continue;
                 };
-                if !(0.0..=1.0).contains(&a) || a + (1.0 - a) != 1.0 {
+                if !(0.0..=1.0).contains(&a) || (a + (1.0 - a)).to_bits() != 1.0_f64.to_bits() {
                     failures.push(format!("{n} at {x}: {a} not in [0, 1]"));
                 }
                 if a < last[k] {
@@ -808,12 +808,12 @@ fn gas_liquid_multiplier_relation() {
         let (a, b) = (f64::from(i), 1.0 + f64::from(i) * 3.0);
         let xm = chisholm::martinelli_parameter(a, b).unwrap();
         for c in [20.0, 12.0, 10.0, 5.0] {
-            let phil = chisholm::chisholm_liquid_multiplier(xm, c).unwrap();
-            let phig = chisholm::chisholm_gas_multiplier(xm, c).unwrap();
+            let liq = chisholm::chisholm_liquid_multiplier(xm, c).unwrap();
+            let gas = chisholm::chisholm_gas_multiplier(xm, c).unwrap();
             assert!(
-                common::close(xm * xm * phil, phig, 16.0),
-                "X {xm} C {c}: {phig} vs {}",
-                xm * xm * phil
+                common::close(xm * xm * liq, gas, 16.0),
+                "X {xm} C {c}: {gas} vs {}",
+                xm * xm * liq
             );
         }
     }
