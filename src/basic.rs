@@ -22,9 +22,9 @@
 //! The second forms are the methods: they have no overflow for any valid input (the ratios
 //! are at most 1). `Xtt` is infinite at `x = 0`: [`Error::NoValue`].
 
-use crate::error::{Error, check_fraction, check_positive, value};
-use crate::float::Float;
+use crate::error::{Error, check_fraction, check_positive};
 use crate::phases::Phases;
+use num_core::{BaseFloat, Real};
 
 /// The void fraction (the area fraction of the gas) from the quality `x` and a slip ratio
 /// `slip` (the gas velocity over the liquid velocity):
@@ -61,9 +61,11 @@ use crate::phases::Phases;
 /// - [`slip_quality`](crate::slip_quality): the inverse: `x` from `alpha`.
 /// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
 /// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
-pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
-    check_fraction("x", x, false)?;
-    check_positive("slip", slip)?;
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
+pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
+    check_fraction("x", x.value(), false)?;
+    check_positive("slip", slip.value())?;
     let a = x * phases.rho_liquid();
     Ok(a / (a + slip * (T::ONE - x) * phases.rho_gas()))
 }
@@ -100,8 +102,10 @@ pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<
 /// - [`armand_void_fraction`](crate::armand_void_fraction): a correlation below this value.
 /// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
 /// - [`homogeneous_density`]: the density of the same model.
-pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
-    check_fraction("x", x, false)?;
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
+pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x.value(), false)?;
     let a = x * phases.rho_liquid();
     Ok(a / (a + (T::ONE - x) * phases.rho_gas()))
 }
@@ -137,8 +141,10 @@ pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T,
 /// - [`momentum_density`](crate::momentum_density): density for the momentum balance.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - [`mcadams_viscosity`]: the viscosity of the mixture.
-pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
-    check_fraction("x", x, false)?;
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
+pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x.value(), false)?;
     let rho_gas = phases.rho_gas();
     Ok(rho_gas / (x + (T::ONE - x) * (rho_gas / phases.rho_liquid())))
 }
@@ -174,8 +180,10 @@ pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 ///
 /// - [`homogeneous_density`]: the density of the same model.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
-pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
-    check_fraction("x", x, false)?;
+///
+/// Calculates in the caller's type. Dual numbers give first derivatives.
+pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x.value(), false)?;
     let mu_gas = phases.mu_gas();
     Ok(mu_gas / (x + (T::ONE - x) * (mu_gas / phases.mu_liquid())))
 }
@@ -219,12 +227,27 @@ pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> 
 /// - [`martinelli_parameter`](crate::martinelli_parameter): from the two single-phase gradients.
 /// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
 /// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
-pub fn lockhart_martinelli_xtt<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
-    check_fraction("x", x, false)?;
+///
+/// Calculates in the caller's type with the existing f64 constants rounded to that
+/// type; it does not widen f32 calculations. Dual numbers give first derivatives;
+/// at `x = 1` the derivative with respect to `x` can be undefined (NaN).
+pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
+    check_fraction("x", x.value(), false)?;
     let q = ((T::ONE - x) / x).powf(T::from_f64(0.9));
     let d = (phases.rho_gas() / phases.rho_liquid()).sqrt();
     let v = (phases.mu_liquid() / phases.mu_gas()).powf(T::from_f64(0.1));
-    value(q * d * v)
+    real_value(q * d * v)
+}
+
+// Validate only the value: an undefined derivative does not invalidate a finite result.
+fn real_value<T: Real>(result: T) -> Result<T, Error> {
+    if result.value().is_finite() {
+        Ok(result)
+    } else {
+        Err(Error::NoValue {
+            reason: "the result is not a finite value of the type",
+        })
+    }
 }
 
 #[cfg(test)]
