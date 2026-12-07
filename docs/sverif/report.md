@@ -7,6 +7,11 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 `#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
 0 ignored.
 
+Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_functions_keys_equal_spec_names`,
+`python_table_equals_spec_names`, `c_header_items`, `go_errors_is_each_error` and `binding_docs_name_47_functions`;
+`cargo test --test sverif`: 20 passed, 0 failed, 0 ignored; `tools/gate.sh` exits 0 with `GATE GREEN`. Rows changed say
+"Fix R2-5".
+
 ## Statements
 
 | id | result | evidence |
