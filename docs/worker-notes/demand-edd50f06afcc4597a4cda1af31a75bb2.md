@@ -9,3 +9,4 @@ Clippy now passes for all workspace targets. The rerun has passed fixture integr
 Workspace tests and the unchanged validation report passed, including the original f32/f64 replay tests. The gate is checking no_std and the language bindings; no implementation changes are needed.
 Host no_std tests, embedded builds, rustdoc, and C smoke/examples passed. The gate stopped at staticcheck because its default cache is read-only; rerunning with XDG and golangci caches under target, without changing the gate.
 The cache override resolved staticcheck and golangci-lint (0 issues). The gate has repeated all Rust and C checks successfully and is running Go race tests before the remaining wrappers.
+Go race tests and benchmark smoke runs passed. Cross-compilation is still running; the implementation and test files are final, with no gate changes.
