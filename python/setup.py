@@ -57,7 +57,7 @@ class BuildWithLibrary(build_py):
 
 
 class PlatformDistribution(Distribution):
-    """Mark the distribution as not pure: the C library in `_lib/` is native code for one platform."""
+    """Mark the distribution as not pure: `_lib/` holds native code for one platform."""
 
     def has_ext_modules(self) -> bool:
         """Return True, so the wheel goes to platlib with a platform tag."""
