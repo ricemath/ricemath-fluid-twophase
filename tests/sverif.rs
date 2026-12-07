@@ -1125,42 +1125,53 @@ fn d3_6_non_finite_inputs_named_f64_f32() {
 /// and `free` (no sign rule: the enthalpies `enthalpy`, `h_liquid` and `sin_angle` in [-1, 1]).
 /// The `Phases` inputs are > 0 (`Phases::new`).
 fn sign_class(func: &str, arg: &str) -> &'static str {
-    match (func, arg) {
-        (_, "rho_liquid" | "rho_gas" | "mu_liquid" | "mu_gas") => "pos",
-        // separated.yaml and flow.yaml: alpha (and x of slip_ratio) in (0, 1) here, else [0, 1].
-        (
-            "momentum_density"
+    // separated.yaml and flow.yaml: alpha (and x of slip_ratio) in (0, 1) here, else [0, 1].
+    let open = matches!(
+        func,
+        "momentum_density"
             | "gas_velocity"
             | "liquid_velocity"
             | "slip_ratio"
-            | "acceleration_pressure_change",
-            "alpha" | "alpha_in" | "alpha_out",
-        )
-        | ("slip_ratio", "x") => "pos",
-        (_, "x" | "x_in" | "x_out" | "alpha") => "nonneg",
-        // flow.yaml, separated.yaml, gradient.yaml, friedel.yaml (Fr, We): mass_flux >= 0.
-        (
+            | "acceleration_pressure_change"
+    ) && arg.starts_with("alpha")
+        || (func, arg) == ("slip_ratio", "x");
+    // flow.yaml, separated.yaml, gradient.yaml, friedel.yaml (Fr, We): mass_flux >= 0.
+    let flux_nonneg = arg == "mass_flux"
+        && matches!(
+            func,
             "gas_velocity"
-            | "liquid_velocity"
-            | "superficial_gas_velocity"
-            | "superficial_liquid_velocity"
-            | "total_superficial_velocity"
-            | "two_phase_froude_number"
-            | "two_phase_weber_number"
-            | "friction_gradient",
-            "mass_flux",
-        ) => "nonneg",
-        // chisholm.yaml: dp_liquid, c >= 0; dp_gas >= 0 in the gradient; martinelli >= 0 (gas).
-        (_, "dp_liquid" | "c") | ("lockhart_martinelli_gradient", "dp_gas") => "nonneg",
-        ("chisholm_gas_multiplier", "martinelli") => "nonneg",
-        // gradient.yaml (MSH) and gronnerud.yaml: dp_liquid_only, dp_gas_only >= 0.
-        ("muller_steinhagen_heck_gradient", _) | ("gronnerud_gradient", "dp_liquid_only") => {
-            "nonneg"
-        }
-        (_, "drift_velocity") => "nonneg",
-        (_, "c0") => "ge1",
-        (_, "h_gas") => "above",
-        (_, "enthalpy" | "h_liquid" | "sin_angle") => "free",
+                | "liquid_velocity"
+                | "superficial_gas_velocity"
+                | "superficial_liquid_velocity"
+                | "total_superficial_velocity"
+                | "two_phase_froude_number"
+                | "two_phase_weber_number"
+                | "friction_gradient"
+        );
+    // chisholm.yaml: dp_liquid, c >= 0; dp_gas >= 0 in the gradient; martinelli >= 0 (gas);
+    // gradient.yaml (MSH) and gronnerud.yaml: dp_liquid_only, dp_gas_only >= 0.
+    let nonneg = flux_nonneg
+        || matches!(
+            arg,
+            "x" | "x_in" | "x_out" | "alpha" | "dp_liquid" | "c" | "drift_velocity"
+        )
+        || matches!(
+            (func, arg),
+            ("lockhart_martinelli_gradient", "dp_gas")
+                | ("chisholm_gas_multiplier", "martinelli")
+                | ("muller_steinhagen_heck_gradient", _)
+                | ("gronnerud_gradient", "dp_liquid_only")
+        );
+    if open || PHASE_NAMES.contains(&arg) {
+        return "pos";
+    }
+    if nonneg {
+        return "nonneg";
+    }
+    match arg {
+        "c0" => "ge1",
+        "h_gas" => "above",
+        "enthalpy" | "h_liquid" | "sin_angle" => "free",
         _ => "pos",
     }
 }
