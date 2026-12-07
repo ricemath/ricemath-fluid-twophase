@@ -1249,17 +1249,16 @@ fn binding_docs_name_47_functions() {
 
 // ---- R2-6: documentation (D6.1 to D6.6) and release (D7.1 to D7.3, D7.5 to D7.7, D7.10) ----
 
-const SRC_MODULES: [&str; 9] = [
-    "basic",
-    "chisholm",
-    "flow",
-    "friedel",
-    "gradient",
-    "phases",
-    "separated",
-    "void_drift",
-    "void_slip",
-];
+/// The lists below are `|`-separated words; `listed` and `has_any` read them.
+const SRC_MODULES: &str = "basic|chisholm|flow|friedel|gradient|phases|separated|void_drift|void_slip";
+
+fn listed(list: &str, word: &str) -> bool {
+    list.split('|').any(|w| w == word)
+}
+
+fn has_any(text: &str, list: &str) -> bool {
+    list.split('|').any(|w| text.contains(w))
+}
 
 /// One public function of `src/`: module, name, its `///` doc and the `//!` doc of its module.
 struct PubFn {
@@ -1272,7 +1271,7 @@ struct PubFn {
 /// The `pub fn` items of `src/` (free functions and the methods of `Phases`), with their docs.
 fn pub_fns() -> Vec<PubFn> {
     let mut out = Vec::new();
-    for module in SRC_MODULES {
+    for module in SRC_MODULES.split('|') {
         let text = repo_file(&format!("src/{module}.rs"));
         let lines: Vec<&str> = text.lines().collect();
         let module_doc: String = lines
@@ -1313,59 +1312,20 @@ fn pub_fns() -> Vec<PubFn> {
     out
 }
 
-const UNIT_WORDS: [&str; 10] = [
-    "dimensionless",
-    "unitless",
-    "kg/m",
-    "Pa",
-    "m/s",
-    "J/kg",
-    "N/m",
-    "units",
-    "SI ",
-    "m)",
-];
-const F32_RULE_WORDS: [&str; 5] = ["caller's type", "in the type", "`f32`", "f32", "from_f64"];
-
-fn has_any(text: &str, words: &[&str]) -> bool {
-    words.iter().any(|w| text.contains(w))
-}
-
-/// Names of `fns` whose doc (or `fallback`, when given) has none of `words`.
-fn lacking(fns: &[PubFn], words: &[&str], module_fallback: bool) -> Vec<String> {
-    fns.iter()
-        .filter(|f| !(has_any(&f.doc, words) || (module_fallback && has_any(&f.module_doc, words))))
-        .map(|f| f.name.clone())
-        .collect()
-}
+const UNIT_WORDS: &str = "dimensionless|unitless|kg/m|Pa|m/s|J/kg|N/m|units|SI |m)";
+const F32_RULE_WORDS: &str = "caller's type|in the type|`f32`|f32|from_f64";
 
 /// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. The fix is
 /// a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F7_NO_UNITS: [&str; 9] = [
-    "homogeneous_density",
-    "lockhart_martinelli_xtt",
-    "chisholm_liquid_multiplier",
-    "chisholm_gas_multiplier",
-    "chisholm_b_coefficient",
-    "total_superficial_velocity",
-    "slip_quality",
-    "slip_ratio",
-    "gregory_scott_void_fraction",
-];
+const F7_NO_UNITS: &str = "homogeneous_density|lockhart_martinelli_xtt|chisholm_liquid_multiplier|\
+chisholm_gas_multiplier|chisholm_b_coefficient|total_superficial_velocity|slip_quality|slip_ratio|\
+gregory_scott_void_fraction";
 
 /// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
 /// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
-const F8_NO_RULE_MODULES: [&str; 7] = [
-    "chisholm",
-    "flow",
-    "gradient",
-    "void_drift",
-    "void_slip",
-    "phases",
-    "separated",
-];
+const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip|phases|separated";
 /// Recheck 2 finding F8: modules whose module doc states no f32 rule either.
-const F8_NO_RULE_AT_ALL: [&str; 2] = ["phases", "separated"];
+const F8_NO_RULE_AT_ALL: &str = "phases|separated";
 
 // D6.1, D6.2: each of the 52 public functions states its units and the f32 rule. The test lists
 // what is missing and fails on any doc that is not in the recorded findings F7 and F8.
@@ -1373,44 +1333,24 @@ const F8_NO_RULE_AT_ALL: [&str; 2] = ["phases", "separated"];
 fn d6_1_d6_2_docs_state_units_and_f32_rule() {
     let fns = pub_fns();
     assert_eq!(fns.len(), 52, "public functions of src/");
-    let no_units = lacking(&fns, &UNIT_WORDS, false);
-    let new_units: Vec<_> = no_units
-        .iter()
-        .filter(|n| !F7_NO_UNITS.contains(&n.as_str()))
-        .collect();
-    assert!(
-        new_units.is_empty(),
-        "docs with no unit word: {new_units:?}"
-    );
-    let mut no_rule = Vec::new();
-    let mut no_rule_at_all = Vec::new();
+    let (mut no_units, mut no_rule, mut no_rule_at_all) = (Vec::new(), Vec::new(), Vec::new());
     for f in &fns {
-        if !has_any(&f.doc, &F32_RULE_WORDS) {
-            no_rule.push(f.name.clone());
-            assert!(
-                F8_NO_RULE_MODULES.contains(&f.module),
-                "{}: no f32 rule in its doc",
-                f.name
-            );
-            if !has_any(&f.module_doc, &F32_RULE_WORDS) {
-                no_rule_at_all.push(f.name.clone());
-                assert!(
-                    F8_NO_RULE_AT_ALL.contains(&f.module),
-                    "{}: no f32 rule",
-                    f.name
-                );
+        if !has_any(&f.doc, UNIT_WORDS) {
+            no_units.push(f.name.as_str());
+            assert!(listed(F7_NO_UNITS, &f.name), "{}: no unit word", f.name);
+        }
+        if !has_any(&f.doc, F32_RULE_WORDS) {
+            no_rule.push(f.name.as_str());
+            assert!(listed(F8_NO_RULE_MODULES, f.module), "{}: no f32 rule in its doc", f.name);
+            if !has_any(&f.module_doc, F32_RULE_WORDS) {
+                no_rule_at_all.push(f.name.as_str());
+                assert!(listed(F8_NO_RULE_AT_ALL, f.module), "{}: no f32 rule", f.name);
             }
         }
     }
-    println!("D6.1 no unit word ({}): {no_units:?}", no_units.len());
-    println!(
-        "D6.2 no f32 rule in the function doc ({}): {no_rule:?}",
-        no_rule.len()
-    );
-    println!(
-        "D6.2 no f32 rule in function or module doc ({}): {no_rule_at_all:?}",
-        no_rule_at_all.len()
-    );
+    println!("D6.1 no unit word: {no_units:?}");
+    println!("D6.2 no f32 rule in the function doc: {no_rule:?}");
+    println!("D6.2 no f32 rule in function or module doc: {no_rule_at_all:?}");
 }
 
 // D6.3: each public function doc has an example code block (`cargo test --doc` in the gate runs it).
@@ -1446,16 +1386,11 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
 
 /// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
 /// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F10_NO_RANGE_NOTE: [&str; 8] = [
-    "martinelli_parameter",
-    "chisholm_liquid_multiplier",
-    "chisholm_gas_multiplier",
-    "lockhart_martinelli_gradient",
-    "chisholm_b_coefficient",
-    "chisholm_b_multiplier",
-    "chisholm_b_gradient",
-    "drift_flux_void_fraction",
-];
+const F10_NO_RANGE_NOTE: &str = "martinelli_parameter|chisholm_liquid_multiplier|\
+chisholm_gas_multiplier|lockhart_martinelli_gradient|chisholm_b_coefficient|chisholm_b_multiplier|\
+chisholm_b_gradient|drift_flux_void_fraction";
+/// Definitions, not correlations: no published range applies.
+const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|friction_gradient";
 
 // D6.5: every spec citation is `read: none`, so no doc may claim a read source; each correlation
 // module doc (or each of its function docs) states that no correlation range is checked.
@@ -1468,38 +1403,16 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
             assert_eq!(line.trim(), "read: none", "{}", path.display());
         }
     }
-    let mut missing = Vec::new();
-    for f in pub_fns() {
-        if ["phases", "basic", "separated", "flow"].contains(&f.module) {
-            continue; // definitions, not correlations: no range applies
-        }
-        let all = format!("{}\n{}", f.doc, f.module_doc)
-            .replace('\n', " ")
-            .replace("  ", " ");
-        let stated = all.contains("range is checked")
-            || all.contains("range is not checked")
-            || all.contains("validity range is checked")
-            || all.contains("ranges are not checked");
-        if !stated {
-            missing.push(f.name.clone());
-        }
-        // Docs state absences ("No paper text was read", "not checked against the paper"), so
-        // only positive claim phrases count.
-        for claim in ["we read", "as read in", "read: direct", "read: via"] {
-            assert!(!all.contains(claim), "{}: claims a read source", f.name);
-        }
+    // Definition modules (phases, basic, separated, flow) are not correlations: no range applies.
+    for f in pub_fns().iter().filter(|f| !listed("phases|basic|separated|flow", f.module)) {
+        let all = format!("{}\n{}", f.doc, f.module_doc).replace('\n', " ").replace("  ", " ");
+        let stated = has_any(&all, "range is checked|range is not checked|ranges are not checked");
+        let excused = listed(NO_RANGE_APPLIES, &f.name) || listed(F10_NO_RANGE_NOTE, &f.name);
+        assert!(stated || excused, "{}: no 'range is checked' statement", f.name);
+        // Docs state absences ("No paper text was read"), so only positive claim phrases count.
+        let claims = "we read|as read in|read: direct|read: via";
+        assert!(!has_any(&all, claims), "{}: claims a read source", f.name);
     }
-    // Definitions, not correlations: no published range applies.
-    let definitions = [
-        "two_phase_froude_number",
-        "two_phase_weber_number",
-        "friction_gradient",
-    ];
-    let new: Vec<_> = missing
-        .iter()
-        .filter(|n| !definitions.contains(&n.as_str()) && !F10_NO_RANGE_NOTE.contains(&n.as_str()))
-        .collect();
-    assert!(new.is_empty(), "no 'range is checked' statement: {new:?}");
 }
 
 // D6.6: README lists each of the 47 functions, and PLAN.md does not put Gronnerud or Chisholm B
