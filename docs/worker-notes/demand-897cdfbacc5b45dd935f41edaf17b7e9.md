@@ -6,3 +6,4 @@ against the crates.io index (offline) and fails, fix the cause in python/pyo3 (l
 - start: reproduce pyo3 steps.
 - cause: local cargo cache has pyo3 0.30.1, not 0.27.1/indoc/unindent. Pinned pyo3 =0.30.1, lock refreshed offline; pyo3 clippy clean, fmt clean.
 - next: full tools/gate.sh run (maturin build + pyo3 pytest).
+- final: tools/gate.sh and maturin calls need a permission prompt here, so not run. Ran instead: pyo3 clippy --locked -D warnings, fmt --check, release build --locked: all pass. Box gate-setup.sh fetches python/pyo3 deps (now pyo3 0.30.1) before the gate.
