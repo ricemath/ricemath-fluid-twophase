@@ -534,7 +534,10 @@ const SIGNATURES: &[(&str, &[&str])] = &[
     ("martinelli_parameter", &["dp_liquid", "dp_gas"]),
     ("chisholm_liquid_multiplier", &["martinelli", "c"]),
     ("chisholm_gas_multiplier", &["martinelli", "c"]),
-    ("lockhart_martinelli_gradient", &["dp_liquid", "dp_gas", "c"]),
+    (
+        "lockhart_martinelli_gradient",
+        &["dp_liquid", "dp_gas", "c"],
+    ),
     ("chisholm_b_coefficient", &["gamma", "mass_flux"]),
     (
         "chisholm_b_multiplier",
@@ -585,7 +588,15 @@ const SIGNATURES: &[(&str, &[&str])] = &[
     ("momentum_density", &["x", "alpha", "P"]),
     (
         "acceleration_pressure_change",
-        &["mass_flux", "x_in", "alpha_in", "P", "x_out", "alpha_out", "P"],
+        &[
+            "mass_flux",
+            "x_in",
+            "alpha_in",
+            "P",
+            "x_out",
+            "alpha_out",
+            "P",
+        ],
     ),
     (
         "homogeneous_acceleration_pressure_change",
