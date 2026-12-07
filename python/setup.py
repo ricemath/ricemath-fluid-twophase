@@ -6,13 +6,15 @@ import shutil
 import sys
 from pathlib import Path
 
-from setuptools import setup
+from setuptools import Distribution, setup
 from setuptools.command.build_py import build_py
 from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 CRATE = "ricemath-fluid-twophase-capi"
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
 
 
 def library_name() -> str:
@@ -54,24 +56,28 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, folder / library_name())
 
 
+class PlatformDistribution(Distribution):
+    """Mark the distribution as not pure: the C library in `_lib/` is native code for one platform."""
+
+    def has_ext_modules(self) -> bool:
+        """Return True, so the wheel goes to platlib with a platform tag."""
+        return True
+
+
 class PlatformWheel(bdist_wheel):
     """Tag the wheel `py3-none-<platform>`: ctypes needs no Python ABI, the library needs one OS."""
 
-    def finalize_options(self) -> None:
-        """Mark the wheel as not pure: the C library in `_lib/` is native code for one platform."""
-        super().finalize_options()
-        self.root_is_pure = False
-
     def get_tag(self) -> tuple[str, str, str]:
         """Return the tag with the platform of the build and no Python ABI."""
-        if self.root_is_pure:
-            message = "the wheel holds a native library, so it must not be pure"
-            raise RuntimeError(message)
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
 
 setup(
+    distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
-    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
+    options={
+        "build": {"build_base": str(BUILD)},
+        "egg_info": {"egg_base": str(BUILD)},
+    },
 )
