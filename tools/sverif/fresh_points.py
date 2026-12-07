@@ -17,6 +17,7 @@ import importlib.util
 import pathlib
 import sys
 import types
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -236,7 +237,7 @@ def oracle(name: str, args: list[float]) -> str | None:
         return None
 
 
-def route_s(name: str, args: list[float]) -> mp.mpf:
+def route_s(name: str, args: list[float]) -> Any:
     """Return route S: the 120-digit value, rounded to the working digits."""
     z = [mp.mpf(v) for v in args]
     fn = getattr(F, f"{name}_s", None)
@@ -247,7 +248,7 @@ def route_s(name: str, args: list[float]) -> mp.mpf:
     return +v
 
 
-def os_diff(name: str, args: list[float]) -> mp.mpf:
+def os_diff(name: str, args: list[float]) -> Any:
     """Return the relative difference of route O and route S at the inputs."""
     o = (EXTRA.get(name) or getattr(F, name))(*[mp.mpf(v) for v in args])
     s = route_s(name, args)
@@ -319,8 +320,8 @@ def main() -> None:
                 modes[n] = "main"
                 continue
             k64, k32 = KF.get(name, (16, 16))
-            rs = mp.nstr(max(os_diff(name, a), os_diff(name, a32)), 3)
-            cols = [name, " ".join(repr(v) for v in a), o64, o32, str(k64), str(k32)]
+            rs: str = str(mp.nstr(max(os_diff(name, a), os_diff(name, a32)), 3))
+            cols: list[str] = [name, " ".join(repr(v) for v in a), o64, o32, str(k64), str(k32)]
             out.append("\t".join([*cols, upstream(name, a), rs]))
             n += 1
         modes = MODES.copy()
