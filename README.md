@@ -2,6 +2,27 @@
 
 Compute gas-liquid two-phase pipe flow in Rust for engineers and scientists: void fraction, mixture properties, velocities (m/s), and pressure gradients (Pa/m) with homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Friedel, and Muller-Steinhagen-Heck methods.
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 20:46:36 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 103
+Commits to the 500 close: 397
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 104 | 3 | 0 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `TWOPH-PYTHON-PYO3-PYRMFLUIDTWOPHASE-1`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 ## What you can compute
 
 - [Compute void fraction and mixture properties](docs/guide/void-fraction-and-mixture-properties.md): homogeneous density, McAdams viscosity, Zivi, Chisholm, Smith, Armand, Lockhart-Martinelli, and Rouhani-Axelsson (Steiner's form).
