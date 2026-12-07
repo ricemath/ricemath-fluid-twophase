@@ -1446,7 +1446,7 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
 
 /// Recheck 2 finding F9: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
 /// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F9_NO_RANGE_NOTE: [&str; 8] = [
+const F10_NO_RANGE_NOTE: [&str; 8] = [
     "martinelli_parameter",
     "chisholm_liquid_multiplier",
     "chisholm_gas_multiplier",
@@ -1497,7 +1497,7 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
     ];
     let new: Vec<_> = missing
         .iter()
-        .filter(|n| !definitions.contains(&n.as_str()) && !F9_NO_RANGE_NOTE.contains(&n.as_str()))
+        .filter(|n| !definitions.contains(&n.as_str()) && !F10_NO_RANGE_NOTE.contains(&n.as_str()))
         .collect();
     assert!(new.is_empty(), "no 'range is checked' statement: {new:?}");
 }
@@ -1526,14 +1526,14 @@ fn d6_6_readme_and_plan_match_the_base() {
 /// Recheck 2 finding F8: tests/data/acceleration*.tsv hold one smoke row per function with no
 /// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
 /// outside this tests-only row.
-const F8_FILES: [&str; 2] = ["acceleration.tsv", "acceleration_f32.tsv"];
-const F8_FUNCTIONS: [&str; 2] = [
+const F9_FILES: [&str; 2] = ["acceleration.tsv", "acceleration_f32.tsv"];
+const F9_FUNCTIONS: [&str; 2] = [
     "acceleration_pressure_change",
     "homogeneous_acceleration_pressure_change",
 ];
 
 fn is_f8(path: &str) -> bool {
-    F8_FILES.iter().any(|f| path.ends_with(&format!("/{f}")))
+    F9_FILES.iter().any(|f| path.ends_with(&format!("/{f}")))
 }
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
@@ -1685,7 +1685,7 @@ fn d7_6_fixture_rows_per_function() {
                 .filter(|(p, _)| p.ends_with("_f32.tsv") == f32_file && !p.contains("derivatives"))
                 .map(|(_, t)| fixture_rows(t).iter().filter(|r| r.0 == name).count())
                 .sum();
-            if n < 10 && !F8_FUNCTIONS.contains(&name.as_str()) {
+            if n < 10 && !F9_FUNCTIONS.contains(&name.as_str()) {
                 short.push(format!("{name} f32={f32_file}: {n}"));
             }
         }
