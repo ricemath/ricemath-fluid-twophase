@@ -1,0 +1,4 @@
+# Worker notes: TWOPH-SVERIF-FIX-R3-4 acceleration fixture rows
+- Plan: extend tools/oracle/gen_acceleration.py to emit >=10 rows per function (f64 and f32) with oracle, k, version header.
+- Run the generator to regenerate tests/data/acceleration*.tsv (no typed values), update MANIFEST.
+- Empty F9_FUNCTIONS in tests/sverif.rs, update report.md F9, run tools/gate.sh until GATE GREEN.
