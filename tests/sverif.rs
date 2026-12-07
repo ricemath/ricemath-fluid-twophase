@@ -657,7 +657,7 @@ fn spec_files_have_14_fields() {
     assert!(missing.is_empty(), "{missing:?}");
 }
 
-fn rustc_check(src: &str, tag: &str) -> std::process::Output {
+fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     // The profile folder (target/debug) holds the rlibs in `deps/` or in `build/*/*/out/`.
     let exe = std::env::current_exe().unwrap();
     let profile = exe
@@ -688,16 +688,19 @@ fn rustc_check(src: &str, tag: &str) -> std::process::Output {
         .collect();
     dirs.sort();
     dirs.dedup();
-    let rlib = rlibs
-        .iter()
-        .filter(|p| {
-            p.file_name()
-                .unwrap()
-                .to_string_lossy()
-                .starts_with("libricemath_fluid_twophase-")
-        })
-        .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
-        .expect("crate rlib in the profile folder");
+    let newest = |krate: &str| {
+        rlibs
+            .iter()
+            .filter(|p| {
+                p.file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with(&format!("lib{krate}-"))
+            })
+            .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
+            .unwrap_or_else(|| panic!("rlib of {krate} in the profile folder"))
+            .clone()
+    };
     let dir = std::env::temp_dir().join(format!("sverif-d110-{}-{tag}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("snippet.rs");
@@ -717,11 +720,11 @@ fn rustc_check(src: &str, tag: &str) -> std::process::Output {
     for d in &dirs {
         cmd.arg("-L").arg(format!("dependency={}", d.display()));
     }
-    cmd.arg("--extern")
-        .arg(format!("ricemath_fluid_twophase={}", rlib.display()))
-        .arg(&file)
-        .output()
-        .unwrap()
+    for krate in externs {
+        cmd.arg("--extern")
+            .arg(format!("{krate}={}", newest(krate).display()));
+    }
+    cmd.arg(&file).output().unwrap()
 }
 
 // D1.10: `Float` is sealed. A local type cannot implement it (compile fail); f32 and f64 do.
@@ -730,12 +733,14 @@ fn float_is_sealed_compile_fail() {
     let ok = rustc_check(
         "fn f<T: ricemath_fluid_twophase::Float>() {}\npub fn g() { f::<f32>(); f::<f64>(); }\n",
         "ok",
+        &["ricemath_fluid_twophase"],
     );
     assert!(
         ok.status.success(),
         "control snippet: {}",
         String::from_utf8_lossy(&ok.stderr)
     );
+    // `Float` through the crate: a local type cannot meet its bounds.
     let bad = rustc_check(
         concat!(
             "#[derive(Clone, Copy, Debug, PartialEq, PartialOrd, Default)]\n",
@@ -743,12 +748,42 @@ fn float_is_sealed_compile_fail() {
             "impl ricemath_fluid_twophase::Float for Local {}\n",
         ),
         "bad",
+        &["ricemath_fluid_twophase"],
     );
     let err = String::from_utf8_lossy(&bad.stderr);
     assert!(
         !bad.status.success(),
         "impl Float for a local type compiled"
     );
-    assert!(err.contains("Sealed"), "error does not name Sealed: {err}");
+    assert!(
+        err.contains("BaseFloat"),
+        "error does not name BaseFloat: {err}"
+    );
+    // The base of the bound chain (`Scalar`, under `BaseFloat`) needs the private `Sealed` trait.
+    let base = rustc_check(
+        concat!(
+            "#[derive(Clone, Copy, Debug, PartialEq, PartialOrd, Default)]\n",
+            "pub struct Local(f64);\n",
+            "impl ricemath_core::Scalar for Local {}\n",
+        ),
+        "base",
+        &["ricemath_core"],
+    );
+    let err_base = String::from_utf8_lossy(&base.stderr);
+    assert!(
+        !base.status.success(),
+        "impl Scalar for a local type compiled"
+    );
+    assert!(
+        err_base.contains("Sealed"),
+        "error does not name Sealed: {err_base}"
+    );
     println!("D1.10 compile fail: {}", err.lines().next().unwrap_or(""));
+    println!(
+        "D1.10 sealed base: {}",
+        err_base
+            .lines()
+            .find(|l| l.contains("Sealed"))
+            .unwrap_or("")
+    );
 }
