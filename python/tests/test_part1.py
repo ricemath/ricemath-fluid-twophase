@@ -8,8 +8,8 @@ import re
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmfluidtwophase as package
+import pytest
 from pyrmfluidtwophase import InvalidInputError, Phases
 
 ROOT = Path(__file__).resolve().parents[2]

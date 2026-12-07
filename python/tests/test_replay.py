@@ -8,8 +8,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict
 
-import pytest
 import pyrmfluidtwophase as package
+import pytest
 from pyrmfluidtwophase import FluidTwophaseError, Phases
 
 VARIABLE = "RICEMATH_FLUID_TWOPHASE_RESULTS"

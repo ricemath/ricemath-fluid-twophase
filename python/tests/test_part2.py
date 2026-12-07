@@ -3,8 +3,8 @@
 
 import struct
 
-import pytest
 import pyrmfluidtwophase as package
+import pytest
 from pyrmfluidtwophase import InvalidInputError, Phases
 
 from .test_part1 import expect
