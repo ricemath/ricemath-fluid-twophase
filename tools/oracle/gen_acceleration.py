@@ -16,6 +16,7 @@ result is a difference). The format is that of tests/fixtures/values.tsv.
 """
 
 import argparse
+import importlib.metadata
 import pathlib
 import platform
 
@@ -23,17 +24,15 @@ import mpmath as mp
 import numpy as np
 
 try:
-    import fluids
-
-    FLUIDS = f"fluids {fluids.__version__}"
-except ImportError:
+    FLUIDS = f"fluids {importlib.metadata.version('fluids')}"
+except importlib.metadata.PackageNotFoundError:
     FLUIDS = "fluids not installed (no route X)"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "tests" / "data"
 VERSION = "2.0"
 mp.mp.dps = 70
-NAN, INF = float("nan"), float("inf")
+NAN = float("nan")
 FL = [(958.35, 0.5975, 2.82e-4, 1.227e-5), (1260.0, 20.2, 2.4e-4, 1.1e-5),
       (998.0, 1.2, 1.0e-3, 1.8e-5)]
 GQ = [50.0, 300.0, 1000.0, 5000.0]
@@ -113,7 +112,7 @@ def bad_args(name: str) -> list[tuple[list[float], str]]:
     rows = []
     for i, arg, bad in checks:
         for b in bad:
-            a = list(base)
+            a = base.copy()
             a[i] = b
             rows.append((a, f"InvalidInput:{arg}"))
     return rows
@@ -185,8 +184,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for dt, fname, tname in [(np.float64, "acceleration.tsv", "f64"),
-                             (np.float32, "acceleration_f32.tsv", "f32")]:
+    for dt, fname, tname in ((np.float64, "acceleration.tsv", "f64"),
+                             (np.float32, "acceleration_f32.tsv", "f32")):
         lines, worst = make(dt)
         head = header(dt, tname, args.date, worst)
         (OUT / fname).write_text("\n".join([*head, *lines]) + "\n", encoding="utf-8")
