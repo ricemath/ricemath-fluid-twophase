@@ -1084,7 +1084,7 @@ fn d6_5_no_read_claim_and_no_range_check_stated() {
             || all.contains("validity range is checked")
             || all.contains("ranges are not checked");
         if !stated {
-            missing.push(f.name);
+            missing.push(f.name.clone());
         }
         for claim in [
             "we read",
