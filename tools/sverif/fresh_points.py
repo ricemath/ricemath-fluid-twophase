@@ -215,6 +215,11 @@ def build(name: str, kinds: str, rng: np.random.Generator, mode: str) -> list[fl
     for k in kinds:
         v = draw(rng, k, mode)
         a += v if k == "P" else [v]
+    if "pq" in kinds:
+        # The fixtures hold dp_gas >= dp_liquid; with dp_gas < dp_liquid the MSH and Chisholm B
+        # values pass near zero and a relative bound does not apply (docs/sverif/report.md).
+        i = kinds.index("pq") + (4 if kinds.index("pq") > kinds.find("P") >= 0 else 0)
+        a[i], a[i + 1] = min(a[i], a[i + 1]), max(a[i], a[i + 1])
     if name == "equilibrium_quality":
         a[0] = a[1] + (a[2] - a[1]) * (0.1 + 0.8 * float(rng.random()))
     if name.endswith("acceleration_pressure_change"):
