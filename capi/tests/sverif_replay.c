@@ -147,7 +147,10 @@ static double from_hex(const char *text, char **end) {
 static size_t split(char *line, char **columns) {
   size_t count = 0;
   char *cursor = line;
-  line[strcspn(line, "\r\n")] = '\0';
+  char *newline = strpbrk(line, "\r\n");
+  if (newline != NULL) {
+    *newline = '\0';
+  }
   while (count < MAX_COLUMNS) {
     char *tab = strchr(cursor, '\t');
     columns[count++] = cursor;
@@ -279,8 +282,12 @@ static int fresh(const char *path) {
     if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) {
       continue;
     }
-    if (split(line, columns) < 6 || (id = function_index(columns[0])) < 0 ||
-        parse_args(columns[1], 0, args) == 0) {
+    if (split(line, columns) < 6) {
+      fail("bad fresh line", line);
+      continue;
+    }
+    id = function_index(columns[0]);
+    if (id < 0 || parse_args(columns[1], 0, args) == 0) {
       fail("bad fresh line", line);
       continue;
     }
