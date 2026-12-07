@@ -707,8 +707,14 @@ fn go_tool() -> std::path::PathBuf {
 #[test]
 fn go_errors_is_each_error() {
     let errors = repo_file("go/errors.go");
-    assert!(errors.contains("func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }"));
-    assert!(errors.contains("func (e *NoValueError) Is(target error) bool { return target == ErrNoValue }"));
+    assert!(errors.contains(
+        "func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }"
+    ));
+    assert!(
+        errors.contains(
+            "func (e *NoValueError) Is(target error) bool { return target == ErrNoValue }"
+        )
+    );
     let go_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/go");
     let tmp = std::env::temp_dir().join(format!("sverif-go-errors-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).unwrap();
