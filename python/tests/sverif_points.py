@@ -8,6 +8,7 @@ the error kinds 1 and 2; the status check of the package raises the class of kin
 
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import ricemath_fluid_twophase as package
@@ -16,8 +17,10 @@ from ricemath_fluid_twophase import (
     InvalidInputError,
     NoValueError,
     Phases,
+    _errors,
+    _functions,
+    _native,
 )
-from ricemath_fluid_twophase import _errors, _functions, _native
 
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
 PER_FUNCTION = 20
@@ -68,35 +71,47 @@ def fresh(path: Path) -> tuple[int, list[float]]:
     return sum(counts.values()), base
 
 
+def raised(call: Callable[[], object]) -> FluidTwophaseError | None:
+    """Return the package error of `call`, or None when it returns."""
+    try:
+        call()
+    except FluidTwophaseError as error:
+        return error
+    return None
+
+
+def expect(condition: bool, message: str) -> None:
+    """Stop with `message` when `condition` is false."""
+    if not condition:
+        sys.exit(f"python sverif: {message}")
+
+
 def error_calls(base: list[float]) -> None:
     """One call per error kind, in f64 and f32."""
+    bad = group("homogeneous_void_fraction", [math.nan, *base[1:]])
+    no_value = group("lockhart_martinelli_xtt", [0.0, *base[1:]])
     for suffix in EPS:
         hvf = getattr(package, "homogeneous_void_fraction" + suffix)
         xtt = getattr(package, "lockhart_martinelli_xtt" + suffix)
-        try:
-            hvf(*group("homogeneous_void_fraction", [math.nan, *base[1:]]))
-        except InvalidInputError as error:
-            assert error.kind == _errors.ErrorKind.INVALID_INPUT, error
-            assert error.name == "x", error
-        else:
-            sys.exit(f"python sverif: NaN quality{suffix} raised nothing")
-        try:
-            xtt(*group("lockhart_martinelli_xtt", [0.0, *base[1:]]))
-        except NoValueError as error:
-            assert error.kind == _errors.ErrorKind.NO_VALUE, error
-        else:
-            sys.exit(f"python sverif: zero quality Xtt{suffix} raised nothing")
+        error = raised(lambda f=hvf: f(*bad))
+        expect(
+            isinstance(error, InvalidInputError)
+            and error.kind == _errors.ErrorKind.INVALID_INPUT
+            and error.name == "x",
+            f"NaN quality{suffix}: {error!r}",
+        )
+        error = raised(lambda f=xtt: f(*no_value))
+        expect(
+            isinstance(error, NoValueError) and error.kind == _errors.ErrorKind.NO_VALUE,
+            f"zero quality Xtt{suffix}: {error!r}",
+        )
     for kind in (
         _errors.ErrorKind.NULL_POINTER,
         _errors.ErrorKind.PANIC,
         _errors.ErrorKind.UNKNOWN_ERROR,
     ):
-        try:
-            _errors.check(int(kind), _native.Detail())
-        except FluidTwophaseError as error:
-            assert error.kind == kind, error
-        else:
-            sys.exit(f"python sverif: status {int(kind)} raised nothing")
+        error = raised(lambda k=kind: _errors.check(int(k), _native.Detail()))
+        expect(error is not None and error.kind == kind, f"status {int(kind)}: {error!r}")
 
 
 def main() -> None:
