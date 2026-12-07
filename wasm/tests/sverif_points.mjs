@@ -13,8 +13,21 @@ let base;
 function report(message) {
   if (failures++ < 20) console.error(message);
 }
+// The absolute scale S of the bound k eps (|o| + S) of spec/gradient.yaml and spec/chisholm_b.yaml
+// for dp_gas_only < dp_liquid_only (finding F5); 0 (bound k eps |o|) for other rows and functions.
+function cancelScale(name, a) {
+  const msh = name === 'muller_steinhagen_heck_gradient';
+  const [x, dl, dg] = a;
+  if ((!msh && name !== 'chisholm_b_multiplier' && name !== 'chisholm_b_gradient') || dg >= dl) return 0;
+  if (msh) return (dl + 2 * (dl - dg) * x) * Math.cbrt(1 - x) + dg * x ** 3;
+  const gamma = Math.sqrt(dg) / Math.sqrt(dl);
+  const b = m.f64.call('chisholm_b_coefficient', [gamma, a[3]]);
+  const s = 1 + (1 - gamma * gamma) * (b * (x * (1 - x)) ** 0.875 + x ** 1.75);
+  return name === 'chisholm_b_gradient' ? s * dl : s;
+}
 for (const line of text.trimEnd().split('\n')) {
-  if (line.startsWith('#') || line.startsWith('function\t')) continue;
+  // `d3_` lines are the route O edge rows of tests/sverif.rs (D3.13, D3.16), not fresh points.
+  if (line.startsWith('#') || line.startsWith('function\t') || line.startsWith('d3_')) continue;
   const [name, input, o64, o32, k64, k32] = line.split('\t');
   const args = input.split(' ').map(Number);
   if (name === 'homogeneous_void_fraction' && base === undefined) base = args;
@@ -22,7 +35,8 @@ for (const line of text.trimEnd().split('\n')) {
   for (const [type, o, k] of [['f64', Number(o64), Number(k64)], ['f32', Number(o32), Number(k32)]]) {
     let y;
     try { y = m[type].call(name, args); } catch (error) { y = error; }
-    if (!(Math.abs(y - o) <= k * EPS[type] * Math.abs(o))) report(`${type} ${name} ${input}: got ${y}, oracle ${o}`);
+    const scale = cancelScale(name, type === 'f64' ? args : args.map(Math.fround));
+    if (!(Math.abs(y - o) <= k * EPS[type] * (Math.abs(o) + scale))) report(`${type} ${name} ${input}: got ${y}, oracle ${o}`);
   }
 }
 assert.equal(counts.size, 47, 'fresh points cover 47 functions');
