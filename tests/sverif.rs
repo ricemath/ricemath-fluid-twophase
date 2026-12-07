@@ -897,3 +897,339 @@ fn determinism_bit_identical_on_repeat() {
     assert_eq!(repeat_bits::<f64>(), 47 * 20);
     assert_eq!(repeat_bits::<f32>(), 47 * 20);
 }
+
+/// Reads one repository file as text.
+fn repo_file(path: &str) -> String {
+    let full = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("{full}: {e}"))
+}
+
+/// The 47 function names of the `functions: [...]` lines of spec/*.yaml, sorted.
+fn spec_names() -> Vec<String> {
+    let spec_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut names = Vec::new();
+    for e in std::fs::read_dir(spec_dir).unwrap() {
+        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
+            continue;
+        };
+        names.extend(
+            line.trim_start_matches("functions: [")
+                .trim_end_matches(']')
+                .split(',')
+                .map(|n| n.trim().to_string()),
+        );
+    }
+    names.sort();
+    assert_eq!(names.len(), 47, "{names:?}");
+    names
+}
+
+/// `snake_case` to `lowerCamelCase`.
+fn lower_camel(snake: &str) -> String {
+    let mut out = String::new();
+    for (i, w) in snake.split('_').enumerate() {
+        if i == 0 {
+            out.push_str(w);
+        } else {
+            out.push_str(&(w[..1].to_uppercase() + &w[1..]));
+        }
+    }
+    out
+}
+
+/// The parameter names of the Rust `pub fn name<T: Float>(...)` in src/.
+fn rust_params(name: &str) -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    let key = format!("pub fn {name}<");
+    for e in std::fs::read_dir(dir).unwrap() {
+        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        let Some(at) = text.find(&key) else { continue };
+        let rest = &text[at..];
+        let open = rest.find('(').unwrap();
+        let close = rest.find(") ->").unwrap();
+        return rest[open + 1..close]
+            .split(',')
+            .filter_map(|p| p.split(':').next())
+            .map(|p| p.trim().to_string())
+            .filter(|p| !p.is_empty())
+            .collect();
+    }
+    panic!("no `pub fn {name}<` in src/");
+}
+
+/// The `name(...)` members of `export interface Functions` in the wasm .d.ts, with parameter names.
+fn dts_functions() -> Vec<(String, Vec<String>)> {
+    let dts = repo_file("wasm/js/fluid-twophase.d.ts");
+    let start = dts.find("export interface Functions {").unwrap();
+    let body = &dts[start..];
+    let body = &body[..body.find("\n}").unwrap()];
+    body.lines()
+        .skip(1)
+        .filter_map(|l| {
+            let l = l.trim();
+            let open = l.find('(')?;
+            let close = l.find("):")?;
+            let params = l[open + 1..close]
+                .split(',')
+                .filter_map(|p| p.split(':').next())
+                .map(|p| p.trim().to_string())
+                .collect();
+            Some((l[..open].to_string(), params))
+        })
+        .collect()
+}
+
+// D5.6: the wasm `Functions` interface lists each of the 47 functions once, in the Rust parameter order.
+#[test]
+fn wasm_functions_keys_equal_spec_names() {
+    let found = dts_functions();
+    let mut keys: Vec<String> = found.iter().map(|(k, _)| k.clone()).collect();
+    keys.sort();
+    let mut want: Vec<String> = spec_names().iter().map(|n| lower_camel(n)).collect();
+    want.sort();
+    assert_eq!(keys, want);
+    for (snake, (key, params)) in spec_names().iter().map(|n| {
+        let k = lower_camel(n);
+        (n.clone(), found.iter().find(|f| f.0 == k).unwrap().clone())
+    }) {
+        let rust: Vec<String> = rust_params(&snake).iter().map(|p| lower_camel(p)).collect();
+        assert_eq!(params, rust, "{key}");
+    }
+    let dts = repo_file("wasm/js/fluid-twophase.d.ts");
+    for status in [
+        "OK: 0;",
+        "INVALID_INPUT: 1;",
+        "NO_VALUE: 2;",
+        "NULL_POINTER: 3;",
+        "PANIC: 4;",
+        "UNKNOWN_ERROR: 5;",
+    ] {
+        assert!(dts.contains(status), "STATUS {status}");
+    }
+    assert!(dts.contains("export interface Precision extends Functions"));
+}
+
+// D5.9: `_functions.TABLE` lists each of the 47 functions with the Rust parameter order; the error
+// kinds and classes exist; `__all__` takes every `FUNCTIONS` name.
+#[test]
+fn python_table_equals_spec_names() {
+    let text = repo_file("python/ricemath_fluid_twophase/_functions.py");
+    let start = text.find("TABLE: dict[str, str] = {").unwrap();
+    let body = &text[start..];
+    let body = &body[body.find('\n').unwrap()..body.find("\n}").unwrap()];
+    let mut table: Vec<(String, Vec<String>)> = body
+        .lines()
+        .filter_map(|l| {
+            let mut q = l.split('"');
+            q.next()?;
+            let name = q.next()?.to_string();
+            q.next()?;
+            let args = q.next()?.split_whitespace().map(String::from).collect();
+            Some((name, args))
+        })
+        .collect();
+    table.sort();
+    let names: Vec<String> = table.iter().map(|t| t.0.clone()).collect();
+    assert_eq!(names, spec_names());
+    for (name, args) in &table {
+        assert_eq!(args, &rust_params(name), "{name}");
+    }
+    let errors = repo_file("python/ricemath_fluid_twophase/_errors.py");
+    for kind in [
+        "INVALID_INPUT = 1",
+        "NO_VALUE = 2",
+        "NULL_POINTER = 3",
+        "PANIC = 4",
+        "UNKNOWN_ERROR = 5",
+        "class ErrorKind(enum.IntEnum):",
+        "class FluidTwophaseError(Exception):",
+        "class InvalidInputError(FluidTwophaseError",
+    ] {
+        assert!(errors.contains(kind), "{kind}");
+    }
+    let init = repo_file("python/ricemath_fluid_twophase/__init__.py");
+    assert!(init.contains("__all__ += list(FUNCTIONS)"));
+}
+
+/// The value text of `#define RM_FLUIDTWOPHASE_<item> <value>` in the C header.
+fn header_define(header: &str, item: &str) -> String {
+    let key = format!("#define RM_FLUIDTWOPHASE_{item} ");
+    let line = header
+        .lines()
+        .find(|l| l.starts_with(&key))
+        .unwrap_or_else(|| panic!("no {key}"));
+    line[key.len()..].trim().to_string()
+}
+
+// D5.2, D5.3, D5.4: the C header codes, the error name function, the constants against the Rust
+// values, the `*out` rule and the detail bits.
+#[test]
+fn c_header_items() {
+    let h = repo_file("capi/include/ricemath_fluidtwophase.h");
+    for (item, code) in [
+        ("OK", "0"),
+        ("INVALID_INPUT", "1"),
+        ("NO_VALUE", "2"),
+        ("NULL_POINTER", "3"),
+        ("PANIC", "4"),
+        ("UNKNOWN_ERROR", "5"),
+        ("DETAIL_EXPECTED", "1u"),
+        ("DETAIL_FOUND", "2u"),
+    ] {
+        assert_eq!(header_define(&h, item), code, "{item}");
+    }
+    for (item, rust) in [
+        ("CHISHOLM_C_TT", ricemath_fluid_twophase::CHISHOLM_C_TT),
+        ("CHISHOLM_C_VT", ricemath_fluid_twophase::CHISHOLM_C_VT),
+        ("CHISHOLM_C_TV", ricemath_fluid_twophase::CHISHOLM_C_TV),
+        ("CHISHOLM_C_VV", ricemath_fluid_twophase::CHISHOLM_C_VV),
+        ("SMITH_K", ricemath_fluid_twophase::SMITH_K),
+    ] {
+        let c: f64 = header_define(&h, item).parse().unwrap();
+        assert_eq!(c.to_bits(), rust.to_bits(), "{item}");
+    }
+    assert!(h.contains("const char *rm_fluidtwophase_error_kind_name(int32_t code);"));
+    assert!(h.contains("Code 0 writes *out; other codes leave it unchanged."));
+    assert!(h.contains("Required null pointers give kind 3."));
+}
+
+/// The path of the `go` tool: `PATH` first, then `$HOME/.local/go/bin/go` (as tools/gate.sh).
+fn go_tool() -> std::path::PathBuf {
+    let mut dirs: Vec<std::path::PathBuf> =
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).collect();
+    if let Some(home) = std::env::var_os("HOME") {
+        dirs.push(std::path::Path::new(&home).join(".local/go/bin"));
+    }
+    dirs.into_iter()
+        .map(|d| d.join("go"))
+        .find(|p| p.is_file())
+        .expect("go tool not found (tools/gate.sh requires it)")
+}
+
+/// The CamelCase names of the 47 functions with no generic `func Name[T Float](` in go/*.go.
+fn go_missing_names() -> Vec<String> {
+    let mut go_src = String::new();
+    for e in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/go")).unwrap() {
+        let path = e.unwrap().path();
+        let stem = path
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
+        if path.extension().is_some_and(|x| x == "go") && !stem.ends_with("_test") {
+            go_src.push_str(&std::fs::read_to_string(&path).unwrap());
+        }
+    }
+    spec_names()
+        .iter()
+        .map(|n| {
+            let c = lower_camel(n);
+            c[..1].to_uppercase() + &c[1..]
+        })
+        .filter(|c| !go_src.contains(&format!("func {c}[T Float](")))
+        .collect()
+}
+
+// D5.7, D5.13 (Go): each of the 47 functions is a generic `func Name[T Float](` in go/ (float64
+// and float32); one `errors.Is` call per Go error, through `InvalidInputError` and
+// `NoValueError`; NaN at `x` gives `InvalidInputError` with the name `x`.
+#[test]
+fn go_errors_is_each_error() {
+    let errors = repo_file("go/errors.go");
+    assert!(errors.contains(
+        "func (e *InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }"
+    ));
+    assert!(
+        errors.contains(
+            "func (e *NoValueError) Is(target error) bool { return target == ErrNoValue }"
+        )
+    );
+    let missing = go_missing_names();
+    assert!(missing.is_empty(), "missing in go/: {missing:?}");
+    let go_dir = concat!(env!("CARGO_MANIFEST_DIR"), "/go");
+    let tmp = std::env::temp_dir().join(format!("sverif-go-errors-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp).unwrap();
+    std::fs::write(
+        tmp.join("go.mod"),
+        format!(
+            "module sverifcheck\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0\n\nreplace github.com/ricemath/ricemath-fluid-twophase-rust/go => {go_dir}\n"
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        tmp.join("main.go"),
+        r#"package main
+
+import (
+	"errors"
+	"fmt"
+	"math"
+
+	ft "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+)
+
+func main() {
+	var in error = &ft.InvalidInputError{Name: "x", Reason: "r"}
+	var nv error = &ft.NoValueError{Reason: "r"}
+	fmt.Println("invalid_input", errors.Is(fmt.Errorf("w: %w", in), ft.ErrInvalidInput), errors.Is(in, ft.ErrNoValue))
+	fmt.Println("no_value", errors.Is(fmt.Errorf("w: %w", nv), ft.ErrNoValue), errors.Is(nv, ft.ErrInvalidInput))
+	p, err := ft.NewPhases(1000.0, 1.0, 1e-3, 1e-5)
+	if err != nil {
+		panic(err)
+	}
+	_, err = ft.HomogeneousVoidFraction(math.NaN(), p)
+	var ie *ft.InvalidInputError
+	fmt.Println("nan_x", errors.Is(err, ft.ErrInvalidInput) && errors.As(err, &ie) && ie.Name == "x")
+}
+"#,
+    )
+    .unwrap();
+    let out = std::process::Command::new(go_tool())
+        .args(["run", "."])
+        .current_dir(&tmp)
+        .env("GOWORK", "off")
+        .env("GOFLAGS", "-mod=mod")
+        .env("GOPROXY", "off")
+        .env("GOTOOLCHAIN", "local")
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&tmp).unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(
+        text,
+        "invalid_input true false\nno_value true false\nnan_x true\n"
+    );
+}
+
+// D5.12: each binding doc names each of the 47 functions (Go: the CamelCase name; wasm.md lists the
+// snake names and states the camelCase rule).
+#[test]
+fn binding_docs_name_47_functions() {
+    let mut missing = Vec::new();
+    for (doc, go_case) in [
+        ("docs/c-api.md", false),
+        ("docs/wasm.md", false),
+        ("docs/go.md", true),
+        ("docs/python.md", false),
+    ] {
+        let text = repo_file(doc);
+        for name in spec_names() {
+            let shown = if go_case {
+                let c = lower_camel(&name);
+                c[..1].to_uppercase() + &c[1..]
+            } else {
+                name.clone()
+            };
+            if !text.contains(&shown) {
+                missing.push(format!("{doc}: {shown}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{missing:?}");
+}
