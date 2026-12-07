@@ -178,7 +178,7 @@ static void fresh_row(char **c, size_t n, long index) {
   }
   for (precision = 0; precision < 2; precision++) {
     double o = strtod(c[2 + precision], NULL);
-    double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : FLT_EPSILON);
+    double k = strtod(c[4 + precision], NULL) * (precision == 0 ? DBL_EPSILON : (double)FLT_EPSILON);
     double y = call(precision == 0 ? FUNCTIONS[id].f64 : FUNCTIONS[id].f32, args, 0, "", c[0]);
     if (!(fabs(y - o) <= k * fabs(o))) {
       fail("fresh point outside the tolerance", c[0]);
