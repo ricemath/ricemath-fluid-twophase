@@ -1127,9 +1127,9 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
                     // The input itself, or a relation with it ("must be less than rho_liquid").
                     Err(Error::InvalidInput { name: got, reason })
                         if got == names[slot] || reason.contains(names[slot]) => {}
-                    // Finding F6 (open, src fix outside this row): a slip correlation at a
-                    // tiny rho_gas overflows its internal slip ratio and names `slip`, an
-                    // argument the caller did not pass, where D3.14 asks for NoValue.
+                    // Finding F6 (fixed): a slip correlation at a tiny rho_gas overflowed its
+                    // internal slip ratio and named `slip`, an argument the caller did not
+                    // pass. It now returns NoValue (D3.14), so the F6 list is empty.
                     Err(Error::InvalidInput { name: "slip", .. })
                         if names[slot] == "rho_gas" && F6.contains(&name) =>
                     {
@@ -1141,17 +1141,43 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
         }
     }
     common::finish("extremes", &failures);
-    assert!(known <= 4 * F6.len(), "F6 cases: {known}");
+    assert_eq!(known, 0, "F6 cases: {known}");
     n
 }
 
-/// The functions of finding F6.
-const F6: [&str; 4] = [
-    "zivi_void_fraction",
-    "chisholm_void_fraction",
-    "smith_void_fraction",
-    "fauske_void_fraction",
-];
+/// The functions of finding F6 that still name `slip` (fixed: none).
+const F6: [&str; 0] = [];
+
+/// F6 (D3.9, D3.14): the slip correlations at rho_gas = MIN_POSITIVE / 2 and MIN_POSITIVE
+/// give NoValue or a finite Ok, never an error that names `slip`.
+fn slip_overflow_no_value<T: Float>(tiny: [T; 2]) {
+    let mut failures = Vec::new();
+    for rho_gas in tiny {
+        let p = Phases::new(T::from_f64(1000.0), rho_gas, T::from_f64(1e-3), T::from_f64(1e-5))
+            .unwrap();
+        for x in [0.0, 0.25, 0.5, 1.0].map(T::from_f64) {
+            for (name, got) in [
+                ("zivi", void_slip::zivi_void_fraction(x, p)),
+                ("chisholm", void_slip::chisholm_void_fraction(x, p)),
+                ("smith", void_slip::smith_void_fraction(x, p)),
+                ("fauske", void_slip::fauske_void_fraction(x, p)),
+            ] {
+                match got {
+                    Ok(y) if y.to_f64().is_finite() => {}
+                    Err(Error::NoValue { .. }) => {}
+                    other => failures.push(format!("{name} x={x:?} rho_gas={rho_gas:?}: {other:?}")),
+                }
+            }
+        }
+    }
+    common::finish("slip_overflow_no_value", &failures);
+}
+
+#[test]
+fn f6_slip_overflow_gives_no_value_f64_f32() {
+    slip_overflow_no_value([f64::MIN_POSITIVE / 2.0, f64::MIN_POSITIVE]);
+    slip_overflow_no_value([f32::MIN_POSITIVE / 2.0, f32::MIN_POSITIVE]);
+}
 
 fn rel(a: f64, b: f64) -> f64 {
     (a - b).abs() / a.abs().max(b.abs()).max(f64::MIN_POSITIVE)
