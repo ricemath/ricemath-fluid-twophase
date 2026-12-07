@@ -225,15 +225,15 @@ fn rows() -> Vec<Vec<String>> {
 /// spec/chisholm_b.yaml for `dp_gas_only < dp_liquid_only` (finding F5, D2.17): the sum of the
 /// magnitudes of the terms that cancel. `None` (bound `k eps |o|`) for other rows and functions.
 fn cancel_scale(name: &str, a: &[f64]) -> Option<f64> {
-    let (x, dl, dg) = (a[0], a[1], a[2]);
-    if !(name.starts_with("chisholm_b_m")
-        || name.starts_with("chisholm_b_g")
-        || name.starts_with("muller"))
-        || dg >= dl
-    {
+    let msh = name == "muller_steinhagen_heck_gradient";
+    if !(msh || name == "chisholm_b_multiplier" || name == "chisholm_b_gradient") {
         return None;
     }
-    if name.starts_with("muller") {
+    let (x, dl, dg) = (a[0], a[1], a[2]);
+    if dg >= dl {
+        return None;
+    }
+    if msh {
         let c = (1.0 - x).cbrt();
         return Some((dl + 2.0 * (dl - dg) * x) * c + dg * x * x * x);
     }
