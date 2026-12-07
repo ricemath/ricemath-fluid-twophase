@@ -25,3 +25,4 @@ go install -p 2 github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
