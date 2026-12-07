@@ -1619,3 +1619,383 @@ fn binding_docs_name_47_functions() {
     }
     assert!(missing.is_empty(), "{missing:?}");
 }
+
+// ---- R2-6: documentation (D6.1 to D6.6) and release (D7.1 to D7.3, D7.5 to D7.7, D7.10) ----
+
+/// The lists below are `|`-separated words; `listed` and `has_any` read them.
+const SRC_MODULES: &str =
+    "basic|chisholm|flow|friedel|gradient|phases|separated|void_drift|void_slip";
+
+fn listed(list: &str, word: &str) -> bool {
+    list.split('|').any(|w| w == word)
+}
+
+fn has_any(text: &str, list: &str) -> bool {
+    list.split('|').any(|w| text.contains(w))
+}
+
+/// One public function of `src/`: module, name, its `///` doc and the `//!` doc of its module.
+struct PubFn {
+    module: &'static str,
+    name: String,
+    doc: String,
+    module_doc: String,
+}
+
+/// The `pub fn` items of `src/` (free functions and the methods of `Phases`), with their docs.
+fn pub_fns() -> Vec<PubFn> {
+    let mut out = Vec::new();
+    for module in SRC_MODULES.split('|') {
+        let text = repo_file(&format!("src/{module}.rs"));
+        let lines: Vec<&str> = text.lines().collect();
+        let module_doc: String = lines
+            .iter()
+            .filter_map(|l| l.strip_prefix("//!"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let end = lines
+            .iter()
+            .position(|l| l.trim_start().starts_with("#[cfg(test)]"))
+            .unwrap_or(lines.len());
+        for (i, line) in lines[..end].iter().enumerate() {
+            let Some(rest) = line.trim_start().strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                let t = prev.trim_start();
+                if let Some(d) = t.strip_prefix("///") {
+                    doc.push(d);
+                } else if !t.starts_with("#[") {
+                    break;
+                }
+            }
+            doc.reverse();
+            out.push(PubFn {
+                module,
+                name,
+                doc: doc.join("\n"),
+                module_doc: module_doc.clone(),
+            });
+        }
+    }
+    out
+}
+
+const UNIT_WORDS: &str = "dimensionless|unitless|kg/m|Pa|m/s|J/kg|N/m|units|SI |m)";
+const F32_RULE_WORDS: &str = "caller's type|in the type|`f32`|f32|from_f64";
+
+/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. The fix is
+/// a doc edit in `src/`, outside this tests-only row; the list may only shrink.
+const F7_NO_UNITS: &str = "homogeneous_density|lockhart_martinelli_xtt|chisholm_liquid_multiplier|\
+chisholm_gas_multiplier|chisholm_b_coefficient|total_superficial_velocity|slip_quality|slip_ratio|\
+gregory_scott_void_fraction";
+
+/// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
+/// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
+const F8_NO_RULE_MODULES: &str = "chisholm|flow|gradient|void_drift|void_slip|phases|separated";
+/// Recheck 2 finding F8: modules whose module doc states no f32 rule either.
+const F8_NO_RULE_AT_ALL: &str = "phases|separated";
+
+// D6.1, D6.2: each of the 52 public functions states its units and the f32 rule. The test lists
+// what is missing and fails on any doc that is not in the recorded findings F7 and F8.
+#[test]
+fn d6_1_d6_2_docs_state_units_and_f32_rule() {
+    let fns = pub_fns();
+    assert_eq!(fns.len(), 52, "public functions of src/");
+    let (mut no_units, mut no_rule, mut no_rule_at_all) = (Vec::new(), Vec::new(), Vec::new());
+    for f in &fns {
+        if !has_any(&f.doc, UNIT_WORDS) {
+            no_units.push(f.name.as_str());
+            assert!(listed(F7_NO_UNITS, &f.name), "{}: no unit word", f.name);
+        }
+        if !has_any(&f.doc, F32_RULE_WORDS) {
+            no_rule.push(f.name.as_str());
+            assert!(
+                listed(F8_NO_RULE_MODULES, f.module),
+                "{}: no f32 rule",
+                f.name
+            );
+            if !has_any(&f.module_doc, F32_RULE_WORDS) {
+                no_rule_at_all.push(f.name.as_str());
+                assert!(listed(F8_NO_RULE_AT_ALL, f.module), "{}: none", f.name);
+            }
+        }
+    }
+    println!("D6.1 no unit word: {no_units:?}");
+    println!("D6.2 no f32 rule in the function doc: {no_rule:?}");
+    println!("D6.2 no f32 rule in function or module doc: {no_rule_at_all:?}");
+}
+
+// D6.3: each public function doc has an example code block (`cargo test --doc` in the gate runs it).
+#[test]
+fn d6_3_each_public_function_has_an_example() {
+    let missing: Vec<_> = pub_fns()
+        .into_iter()
+        .filter(|f| !(f.doc.contains("# Examples") && f.doc.contains("```")))
+        .map(|f| f.name)
+        .collect();
+    assert!(missing.is_empty(), "{missing:?}");
+}
+
+// D6.4: the docs and the specs name the same 47 free functions, and each spec has a citation with a
+// `read:` value and a range note. (The formula texts are not compared word by word.)
+#[test]
+fn d6_4_docs_and_specs_name_the_same_functions() {
+    let mut fns = pub_fns();
+    fns.retain(|f| f.module != "phases");
+    let mut in_src: Vec<String> = fns.into_iter().map(|f| f.name).collect();
+    in_src.sort();
+    assert_eq!(in_src, spec_names());
+    for (path, text) in files_in(&["spec"], "yaml") {
+        for key in ["citations", "read:", "range_note", "formula:"] {
+            assert!(text.contains(key), "{path}: no {key}");
+        }
+    }
+}
+
+/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
+/// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
+const F10_NO_RANGE_NOTE: &str = "martinelli_parameter|chisholm_liquid_multiplier|\
+chisholm_gas_multiplier|lockhart_martinelli_gradient|chisholm_b_coefficient|chisholm_b_multiplier|\
+chisholm_b_gradient|drift_flux_void_fraction";
+/// Definitions, not correlations: no published range applies.
+const NO_RANGE_APPLIES: &str = "two_phase_froude_number|two_phase_weber_number|friction_gradient";
+
+// D6.5: every spec citation is `read: none`, so no doc may claim a read source; each correlation
+// module doc (or each of its function docs) states that no correlation range is checked.
+#[test]
+fn d6_5_no_read_claim_and_no_range_check_stated() {
+    for (path, text) in files_in(&["spec"], "yaml") {
+        for line in text.lines().filter(|l| l.trim_start().starts_with("read:")) {
+            assert_eq!(line.trim(), "read: none", "{path}");
+        }
+    }
+    // Definition modules (phases, basic, separated, flow) are not correlations: no range applies.
+    let defs = "phases|basic|separated|flow";
+    for f in pub_fns().iter().filter(|f| !listed(defs, f.module)) {
+        let all = format!("{}\n{}", f.doc, f.module_doc)
+            .replace('\n', " ")
+            .replace("  ", " ");
+        let stated = has_any(
+            &all,
+            "range is checked|range is not checked|ranges are not checked",
+        );
+        let excused = listed(NO_RANGE_APPLIES, &f.name) || listed(F10_NO_RANGE_NOTE, &f.name);
+        assert!(
+            stated || excused,
+            "{}: no 'range is checked' statement",
+            f.name
+        );
+        // Docs state absences ("No paper text was read"), so only positive claim phrases count.
+        let claims = "we read|as read in|read: direct|read: via";
+        assert!(!has_any(&all, claims), "{}: claims a read source", f.name);
+    }
+}
+
+// D6.6: README lists each of the 47 functions, and PLAN.md does not put Gronnerud or Chisholm B
+// in the "not in 0.1" list.
+#[test]
+fn d6_6_readme_and_plan_match_the_base() {
+    let readme = repo_file("README.md");
+    let missing: Vec<_> = spec_names()
+        .into_iter()
+        .filter(|n| !readme.contains(n.as_str()))
+        .collect();
+    assert!(missing.is_empty(), "README.md lacks {missing:?}");
+    let plan = repo_file("PLAN.md");
+    for line in plan
+        .lines()
+        .filter(|l| l.to_lowercase().contains("not in 0.1"))
+    {
+        for name in ["Gronnerud", "Chisholm B", "chisholm_b"] {
+            assert!(!line.contains(name), "PLAN.md: {line}");
+        }
+    }
+}
+
+/// Recheck 2 finding F9: tests/data/acceleration*.tsv hold one smoke row per function with no
+/// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
+/// outside this tests-only row.
+const F9_FUNCTIONS: &str = "acceleration_pressure_change|homogeneous_acceleration_pressure_change";
+
+fn is_f9(path: &str) -> bool {
+    path.ends_with("/acceleration.tsv") || path.ends_with("/acceleration_f32.tsv")
+}
+
+/// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
+fn fixture_files() -> Vec<(String, String)> {
+    files_in(&["tests/fixtures", "tests/data"], "tsv")
+}
+
+/// (path, text) of the files of `dirs` with extension `ext`, sorted by path.
+fn files_in(dirs: &[&str], ext: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for dir in dirs {
+        let full = format!("{}/{dir}", env!("CARGO_MANIFEST_DIR"));
+        for e in std::fs::read_dir(full).unwrap() {
+            let path = e.unwrap().path();
+            if path.extension().is_some_and(|x| x == ext) {
+                let text = std::fs::read_to_string(&path).unwrap();
+                out.push((path.display().to_string(), text));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The data rows (function, args, k) of one fixture text.
+fn fixture_rows(text: &str) -> Vec<(&str, &str, &str)> {
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .map(|l| {
+            let c: Vec<&str> = l.split('\t').collect();
+            (c[0], c[1], c[6])
+        })
+        .collect()
+}
+
+// D7.1: each fixture header names the generator, its version, Python, mpmath, numpy, fluids, the
+// date and the precision; the MANIFEST lists each fixture of tests/fixtures (the gate runs
+// tools/check_fixtures.py for the sha256).
+#[test]
+fn d7_1_fixture_headers_name_generator_and_versions() {
+    let manifest = repo_file("tests/fixtures/MANIFEST");
+    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f9(p)) {
+        let head: Vec<&str> = text.lines().take_while(|l| l.starts_with('#')).collect();
+        let head = head.join("\n");
+        // The derivative fixture uses mpmath only (no numpy or fluids route) and states its digits.
+        let words = if path.contains("derivatives") {
+            "generator: tools/oracle/|python|mpmath|date|digits"
+        } else {
+            "generator: tools/oracle/|python|mpmath|numpy|fluids|date|eps"
+        };
+        for word in words.split('|') {
+            assert!(head.contains(word), "{path}: header lacks {word}");
+        }
+        if path.contains("tests/fixtures/") {
+            let file = path.rsplit('/').next().unwrap();
+            assert!(manifest.contains(file), "MANIFEST lacks {file}");
+        }
+    }
+}
+
+// D7.2: the function test files take expected values from the fixtures through tests/common/ (the
+// replay helper); none compares a result with a second call of the crate except route P.
+#[test]
+fn d7_2_tests_replay_fixtures() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
+    let missing: Vec<_> = SRC_MODULES
+        .split('|')
+        .filter(|m| *m != "phases")
+        .map(|m| format!("{dir}/{m}.rs"))
+        .filter(|p| std::fs::read_to_string(p).is_ok_and(|t| !t.contains("common::")))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "test files without the fixture replay: {missing:?}"
+    );
+}
+
+// D7.3: no fixture row tolerance is wider than the bound of PLAN.md C9: k in 1..=128, a power of 2.
+#[test]
+fn d7_3_fixture_tolerance_within_c9() {
+    // The derivative fixture has no k column (its tolerance rule is in its own test file).
+    let files = fixture_files()
+        .into_iter()
+        .filter(|(p, _)| !is_f9(p) && !p.contains("derivatives"));
+    for (path, text) in files {
+        for (name, args, k) in fixture_rows(&text).into_iter().filter(|r| r.2 != "-") {
+            let ok = k
+                .parse::<u32>()
+                .is_ok_and(|k| k.is_power_of_two() && k <= 128);
+            assert!(ok, "{path}: {name} {args}: k {k}");
+        }
+    }
+}
+
+// D7.5: the hard cases of PLAN.md are fixture rows in f64 and f32: Smith at x = 0, the
+// Lockhart-Martinelli gradient at 1e30, Friedel (its `1 - mu_g / mu_l` form).
+#[test]
+fn d7_5_hard_cases_in_the_fixtures() {
+    for file in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
+        let text = repo_file(file);
+        let rows = fixture_rows(&text);
+        let count = |f: &dyn Fn(&(&str, &str, &str)) -> bool| rows.iter().filter(|r| f(r)).count();
+        let smith =
+            count(&|r| r.0 == "smith_void_fraction" && r.1.split(' ').next() == Some("0.0"));
+        let lm = count(&|r| {
+            r.0 == "lockhart_martinelli_gradient" && (r.1.contains("e+30") || r.1.contains("1e30"))
+        });
+        let friedel = count(&|r| r.0 == "friedel_multiplier");
+        println!(
+            "{file}: smith x=0 {smith}, lockhart_martinelli_gradient 1e30 {lm}, friedel {friedel}"
+        );
+        assert!(smith >= 1 && lm >= 1 && friedel >= 1, "{file}");
+    }
+}
+
+// D7.6: each of the 47 functions has at least 10 fixture rows in f64 and in f32.
+#[test]
+fn d7_6_fixture_rows_per_function() {
+    let files = fixture_files();
+    let mut short = Vec::new();
+    for name in spec_names() {
+        for f32_file in [false, true] {
+            let n: usize = files
+                .iter()
+                .filter(|(p, _)| p.ends_with("_f32.tsv") == f32_file && !p.contains("derivatives"))
+                .map(|(_, t)| fixture_rows(t).iter().filter(|r| r.0 == name).count())
+                .sum();
+            if n < 10 && !listed(F9_FUNCTIONS, &name) {
+                short.push(format!("{name} f32={f32_file}: {n}"));
+            }
+        }
+    }
+    assert!(short.is_empty(), "{short:?}");
+}
+
+// D7.7: the mutants reports state that no mutant survives at the end of their run.
+#[test]
+fn d7_7_mutants_reports_have_no_survivor() {
+    let one = repo_file("docs/mutants/1-float.md");
+    assert!(one.contains("zero missed"), "docs/mutants/1-float.md");
+    let two = repo_file("docs/mutants/2-chisholm-flow.md").replace('\n', " ");
+    assert!(
+        two.contains("with no misses or timeouts"),
+        "docs/mutants/2-chisholm-flow.md"
+    );
+}
+
+// D7.10: no_std without `std`, forbid(unsafe_code), default feature std, libm (and num_core, the
+// owner exception) the only dependencies, and no allocation or unsafe in src/.
+#[test]
+fn d7_10_no_std_no_unsafe_libm_only() {
+    let lib = repo_file("src/lib.rs");
+    assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
+    assert!(lib.contains("#![forbid(unsafe_code)]"));
+    let cargo = repo_file("Cargo.toml");
+    assert!(cargo.contains("default = [\"std\"]"));
+    let deps = cargo.split("[dependencies]").nth(1).unwrap();
+    let deps = deps.split("\n[").next().unwrap();
+    let names: Vec<&str> = deps
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|l| l.split([' ', '=']).next().unwrap())
+        .collect();
+    assert_eq!(names, ["libm", "num_core"]);
+    for module in SRC_MODULES.split('|').chain(["lib", "float", "error"]) {
+        let text = repo_file(&format!("src/{module}.rs"));
+        let banned = "unsafe |unsafe{|alloc::|Vec<|Box<|String|vec!|format!";
+        assert!(
+            !has_any(&text, banned),
+            "src/{module}.rs: allocation or unsafe"
+        );
+    }
+}
