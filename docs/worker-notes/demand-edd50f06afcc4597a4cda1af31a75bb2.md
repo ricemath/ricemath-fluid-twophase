@@ -15,3 +15,4 @@ Perl passed all 33754 checks. MATLAB lint and gateway lint passed; Octave tests 
 Octave replay found zero differences across 8406 rows. Excel lint, build, and all 37 Node tests passed; only the final Windows XLL checks remain in the gate.
 XLL build and lint passed, but Wine could not create its server in read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR under target as well as the writable analyzer caches.
 The final rerun again passed Rust, C, Go, WebAssembly, and Python checks. Scope review shows only the three authorized source files, the new derivative test, and this required note file changed; diff whitespace checks pass.
+The runtime-directory rerun is at Octave and Excel; all preceding checks remain green. The six new Rust tests run in well under one minute in both std and no_std modes.
