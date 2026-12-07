@@ -1,6 +1,7 @@
-"""Write tests/data/acceleration.tsv and acceleration_f32.tsv: fixtures of the two acceleration
-functions of the module separated (acceleration_pressure_change and
-homogeneous_acceleration_pressure_change).
+"""Write tests/data/acceleration.tsv and acceleration_f32.tsv: the acceleration fixtures.
+
+The functions are acceleration_pressure_change and homogeneous_acceleration_pressure_change of
+the module separated.
 
 Run from the repository root with the oracle Python (mpmath, numpy, fluids):
 
@@ -60,20 +61,28 @@ def densities(name: str, a: list) -> tuple:
     return h_density(a[1], a[2], a[3]), h_density(a[6], a[7], a[8])
 
 
+def f_m_density(one: np.floating, v: list[np.floating]) -> np.floating:
+    """Return the momentum density in the order of the Rust method; v is x alpha rho_l rho_g."""
+    x, al, rl, rg = v
+    w = one - x
+    return one / (x * x / (al * rg) + w * w / ((one - al) * rl))
+
+
+def f_h_density(one: np.floating, v: list[np.floating]) -> np.floating:
+    """Return the homogeneous density in the order of the Rust method; v is x rho_l rho_g."""
+    x, rl, rg = v
+    return rg / (x + (one - x) * (rg / rl))
+
+
 def mirror(name: str, dt: type, a: list[float]) -> np.floating:
     """Return the float mirror of the Rust method in the type dt."""
     v = [dt(z) for z in a]
     one = dt(1)
     g = v[0]
     if name == NAMES[0]:
-        def rho(x, al, rl, rg):
-            w = one - x
-            return one / (x * x / (al * rg) + w * w / ((one - al) * rl))
-        r_in, r_out = rho(v[1], v[2], v[3], v[4]), rho(v[7], v[8], v[9], v[10])
+        r_in, r_out = f_m_density(one, v[1:5]), f_m_density(one, v[7:11])
     else:
-        def rho(x, rl, rg):
-            return rg / (x + (one - x) * (rg / rl))
-        r_in, r_out = rho(v[1], v[2], v[3]), rho(v[6], v[7], v[8])
+        r_in, r_out = f_h_density(one, v[1:4]), f_h_density(one, v[6:9])
     return g * (g / r_out) - g * (g / r_in)
 
 
