@@ -13,3 +13,4 @@ Go race tests and benchmark smoke runs passed. Cross-compilation is still runnin
 Go cross builds passed; WebAssembly replay preserved bits for 8406 rows, and all 121 existing Python binding tests passed. The gate is progressing through Perl and the final integrations.
 Perl passed all 33754 checks. MATLAB lint and gateway lint passed; Octave tests are running and passing so far. No further code edits have been made.
 Octave replay found zero differences across 8406 rows. Excel lint, build, and all 37 Node tests passed; only the final Windows XLL checks remain in the gate.
+XLL build and lint passed, but Wine could not create its server in read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR under target as well as the writable analyzer caches.
