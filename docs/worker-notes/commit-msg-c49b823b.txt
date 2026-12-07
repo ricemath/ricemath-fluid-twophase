@@ -1,6 +1,0 @@
-TWOPH-README-PROGRESS-20261207-2046: wrap project_progress identifier in backticks in test doc comment
-
-Resolves the retained gate finding (missing backticks in documentation).
-Also records the worker notes for this run.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
