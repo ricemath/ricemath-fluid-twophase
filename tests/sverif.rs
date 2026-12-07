@@ -497,154 +497,83 @@ fn cgo_exposes_every_function() {
 // Each check starts from the first fresh row of a function (valid inputs from the oracle
 // script) and changes one or more arguments; no value of the crate is typed here.
 
-/// The argument names of each function in the slot order of `call`; `P` stands for the four
-/// `Phases` slots (`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`).
-const SIGNATURES: &[(&str, &[&str])] = &[
-    ("homogeneous_void_fraction", &["x", "P"]),
-    ("homogeneous_density", &["x", "P"]),
-    ("mcadams_viscosity", &["x", "P"]),
-    ("lockhart_martinelli_xtt", &["x", "P"]),
-    ("slip_void_fraction", &["x", "P", "slip"]),
-    ("zivi_void_fraction", &["x", "P"]),
-    ("chisholm_void_fraction", &["x", "P"]),
-    ("smith_void_fraction", &["x", "P"]),
-    ("armand_void_fraction", &["x", "P"]),
-    ("lockhart_martinelli_void_fraction", &["x", "P"]),
-    ("fauske_void_fraction", &["x", "P"]),
-    ("huq_loth_void_fraction", &["x", "P"]),
-    ("baroczy_void_fraction", &["x", "P"]),
-    (
-        "drift_flux_void_fraction",
-        &["x", "P", "mass_flux", "c0", "drift_velocity"],
-    ),
-    (
-        "rouhani_axelsson_void_fraction",
-        &["x", "P", "sigma", "mass_flux", "g"],
-    ),
-    ("gregory_scott_void_fraction", &["x", "P"]),
-    (
-        "nicklin_wilkes_davidson_void_fraction",
-        &["x", "P", "mass_flux", "diameter", "g"],
-    ),
-    ("dix_void_fraction", &["x", "P", "sigma", "mass_flux", "g"]),
-    (
-        "rouhani_axelsson_2_void_fraction",
-        &["x", "P", "sigma", "mass_flux", "diameter", "g"],
-    ),
-    ("martinelli_parameter", &["dp_liquid", "dp_gas"]),
-    ("chisholm_liquid_multiplier", &["martinelli", "c"]),
-    ("chisholm_gas_multiplier", &["martinelli", "c"]),
-    (
-        "lockhart_martinelli_gradient",
-        &["dp_liquid", "dp_gas", "c"],
-    ),
-    ("chisholm_b_coefficient", &["gamma", "mass_flux"]),
-    (
-        "chisholm_b_multiplier",
-        &["x", "dp_liquid_only", "dp_gas_only", "mass_flux"],
-    ),
-    (
-        "chisholm_b_gradient",
-        &["x", "dp_liquid_only", "dp_gas_only", "mass_flux"],
-    ),
-    (
-        "friedel_multiplier",
-        &[
-            "x",
-            "P",
-            "sigma",
-            "mass_flux",
-            "diameter",
-            "f_liquid_only",
-            "f_gas_only",
-            "g",
-        ],
-    ),
-    (
-        "two_phase_froude_number",
-        &["mass_flux", "density", "diameter", "g"],
-    ),
-    (
-        "two_phase_weber_number",
-        &["mass_flux", "density", "diameter", "sigma"],
-    ),
-    (
-        "friction_gradient",
-        &["darcy_f", "mass_flux", "diameter", "density"],
-    ),
-    (
-        "muller_steinhagen_heck_gradient",
-        &["x", "dp_liquid_only", "dp_gas_only"],
-    ),
-    (
-        "gronnerud_multiplier",
-        &["x", "P", "mass_flux", "diameter", "g"],
-    ),
-    (
-        "gronnerud_gradient",
-        &["x", "P", "dp_liquid_only", "mass_flux", "diameter", "g"],
-    ),
-    ("void_weighted_density", &["alpha", "P"]),
-    ("momentum_density", &["x", "alpha", "P"]),
-    (
-        "acceleration_pressure_change",
-        &[
-            "mass_flux",
-            "x_in",
-            "alpha_in",
-            "P",
-            "x_out",
-            "alpha_out",
-            "P",
-        ],
-    ),
-    (
-        "homogeneous_acceleration_pressure_change",
-        &["mass_flux", "x_in", "P", "x_out", "P"],
-    ),
-    ("hydrostatic_gradient", &["alpha", "P", "g", "sin_angle"]),
-    ("gas_velocity", &["x", "alpha", "P", "mass_flux"]),
-    ("liquid_velocity", &["x", "alpha", "P", "mass_flux"]),
-    ("superficial_gas_velocity", &["x", "P", "mass_flux"]),
-    ("superficial_liquid_velocity", &["x", "P", "mass_flux"]),
-    ("total_superficial_velocity", &["x", "P", "mass_flux"]),
-    (
-        "drift_flux_quality",
-        &["alpha", "P", "mass_flux", "c0", "drift_velocity"],
-    ),
-    ("equilibrium_quality", &["enthalpy", "h_liquid", "h_gas"]),
-    ("slip_quality", &["alpha", "P", "slip"]),
-    ("slip_ratio", &["x", "alpha", "P"]),
-];
+/// The argument names of each function in the slot order of `call`, one function a line;
+/// `P` stands for the four `Phases` slots (`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`).
+const SIGNATURES: &str = "homogeneous_void_fraction x P
+homogeneous_density x P
+mcadams_viscosity x P
+lockhart_martinelli_xtt x P
+slip_void_fraction x P slip
+zivi_void_fraction x P
+chisholm_void_fraction x P
+smith_void_fraction x P
+armand_void_fraction x P
+lockhart_martinelli_void_fraction x P
+fauske_void_fraction x P
+huq_loth_void_fraction x P
+baroczy_void_fraction x P
+drift_flux_void_fraction x P mass_flux c0 drift_velocity
+rouhani_axelsson_void_fraction x P sigma mass_flux g
+gregory_scott_void_fraction x P
+nicklin_wilkes_davidson_void_fraction x P mass_flux diameter g
+dix_void_fraction x P sigma mass_flux g
+rouhani_axelsson_2_void_fraction x P sigma mass_flux diameter g
+martinelli_parameter dp_liquid dp_gas
+chisholm_liquid_multiplier martinelli c
+chisholm_gas_multiplier martinelli c
+lockhart_martinelli_gradient dp_liquid dp_gas c
+chisholm_b_coefficient gamma mass_flux
+chisholm_b_multiplier x dp_liquid_only dp_gas_only mass_flux
+chisholm_b_gradient x dp_liquid_only dp_gas_only mass_flux
+friedel_multiplier x P sigma mass_flux diameter f_liquid_only f_gas_only g
+two_phase_froude_number mass_flux density diameter g
+two_phase_weber_number mass_flux density diameter sigma
+friction_gradient darcy_f mass_flux diameter density
+muller_steinhagen_heck_gradient x dp_liquid_only dp_gas_only
+gronnerud_multiplier x P mass_flux diameter g
+gronnerud_gradient x P dp_liquid_only mass_flux diameter g
+void_weighted_density alpha P
+momentum_density x alpha P
+acceleration_pressure_change mass_flux x_in alpha_in P x_out alpha_out P
+homogeneous_acceleration_pressure_change mass_flux x_in P x_out P
+hydrostatic_gradient alpha P g sin_angle
+gas_velocity x alpha P mass_flux
+liquid_velocity x alpha P mass_flux
+superficial_gas_velocity x P mass_flux
+superficial_liquid_velocity x P mass_flux
+total_superficial_velocity x P mass_flux
+drift_flux_quality alpha P mass_flux c0 drift_velocity
+equilibrium_quality enthalpy h_liquid h_gas
+slip_quality alpha P slip
+slip_ratio x alpha P";
 
 const PHASE_NAMES: [&str; 4] = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
 
-/// The name of each slot of a signature (the `Phases` slots get the `Phases::new` names).
-fn slot_names(sig: &'static [&'static str]) -> Vec<&'static str> {
-    let mut out = Vec::new();
-    for &n in sig {
+/// Each function with the name of each slot (the `Phases` slots get the `Phases::new` names).
+fn sigs() -> Vec<(&'static str, Vec<&'static str>)> {
+    let slots = |n: &'static str| {
         if n == "P" {
-            out.extend(PHASE_NAMES);
+            PHASE_NAMES.to_vec()
         } else {
-            out.push(n);
+            vec![n]
         }
-    }
-    out
+    };
+    let line = |l: &'static str| {
+        let mut w = l.split(' ');
+        (w.next().unwrap(), w.flat_map(slots).collect())
+    };
+    SIGNATURES.lines().map(line).collect()
 }
 
 /// The scalar (not `Phases`) arguments of a function: (slot, name).
-fn scalars(sig: &'static [&'static str]) -> Vec<(usize, &'static str)> {
-    let mut out = Vec::new();
-    let mut slot = 0;
-    for &n in sig {
-        if n == "P" {
-            slot += 4;
-        } else {
-            out.push((slot, n));
-            slot += 1;
-        }
-    }
-    out
+fn scalars(slots: &[&'static str]) -> Vec<(usize, &'static str)> {
+    let phase = |n: &&str| PHASE_NAMES.contains(n);
+    slots
+        .iter()
+        .copied()
+        .enumerate()
+        .filter(|(_, n)| !phase(n))
+        .collect()
 }
 
 /// The valid base arguments of a function: its first fresh row.
@@ -665,23 +594,23 @@ fn is_quality(n: &str) -> bool {
 
 #[test]
 fn signatures_cover_47_functions_and_base_rows_are_ok() {
-    assert_eq!(SIGNATURES.len(), 47);
-    for (name, sig) in SIGNATURES {
-        let a = base::<f64>(name);
-        assert_eq!(a.len(), slot_names(sig).len(), "{name}");
-        assert!(run::<f64>(name, &a).is_ok(), "{name}");
+    assert_eq!(sigs().len(), 47);
+    for (name, slots) in sigs() {
+        assert_eq!(base::<f64>(name).len(), slots.len(), "{name}");
+        assert!(run::<f64>(name, &base::<f64>(name)).is_ok(), "{name}");
         assert!(run::<f32>(name, &base::<f32>(name)).is_ok(), "{name}");
     }
 }
 
-/// D3.5 for every function with a quality argument (`x`, `x_in`, `x_out`).
-fn bad_quality_all<T: Float>() -> usize {
+/// Each scalar argument that `pick` keeps, set to each of `bads`, gives `InvalidInput` with
+/// its own name. Returns the number of arguments checked.
+fn named_rejects<T: Float>(pick: fn(&str) -> bool, bads: &[f64]) -> usize {
     let mut failures = Vec::new();
     let mut n = 0;
-    for (name, sig) in SIGNATURES {
-        for (slot, arg) in scalars(sig).into_iter().filter(|(_, a)| is_quality(a)) {
+    for (name, slots) in sigs() {
+        for (slot, arg) in scalars(&slots).into_iter().filter(|(_, a)| pick(a)) {
             n += 1;
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1, 1.1] {
+            for &bad in bads {
                 let mut a = base::<T>(name);
                 a[slot] = T::from_f64(bad);
                 let got = run(name, &a);
@@ -691,47 +620,34 @@ fn bad_quality_all<T: Float>() -> usize {
             }
         }
     }
-    common::finish("bad_quality_all", &failures);
+    common::finish("named_rejects", &failures);
     n
 }
 
+const NON_FINITE: [f64; 3] = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+
+/// D3.5 for every function with a quality argument (`x`, `x_in`, `x_out`).
 #[test]
 fn d3_5_bad_quality_all_functions_f64_f32() {
-    let n = bad_quality_all::<f64>();
-    assert_eq!(n, bad_quality_all::<f32>());
+    let bads = [NON_FINITE.as_slice(), &[-0.1, 1.1]].concat();
+    let n = named_rejects::<f64>(is_quality, &bads);
+    assert_eq!(n, named_rejects::<f32>(is_quality, &bads));
     assert!(n >= 34, "only {n} quality arguments");
 }
 
 /// D3.6: every scalar input rejects NaN and both infinities with its own name.
-fn non_finite_named<T: Float>() {
-    let mut failures = Vec::new();
-    for (name, sig) in SIGNATURES {
-        for (slot, arg) in scalars(sig) {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                let mut a = base::<T>(name);
-                a[slot] = T::from_f64(bad);
-                let got = run(name, &a);
-                if invalid_name(got) != Some(arg) {
-                    failures.push(format!("{name} {arg}={bad}: {got:?}"));
-                }
-            }
-        }
-    }
-    common::finish("non_finite_named", &failures);
-}
-
 #[test]
 fn d3_6_non_finite_inputs_named_f64_f32() {
-    non_finite_named::<f64>();
-    non_finite_named::<f32>();
+    named_rejects::<f64>(|_| true, &NON_FINITE);
+    named_rejects::<f32>(|_| true, &NON_FINITE);
 }
 
 /// D3.7: with every scalar argument NaN the first one is named; with the last two NaN the
 /// first of the two is named.
 fn first_bad_named<T: Float>() {
     let mut failures = Vec::new();
-    for (name, sig) in SIGNATURES {
-        let sc = scalars(sig);
+    for (name, slots) in sigs() {
+        let sc = scalars(&slots);
         let mut a = base::<T>(name);
         for (slot, _) in &sc {
             a[*slot] = T::from_f64(f64::NAN);
@@ -767,8 +683,7 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
     let mut failures = Vec::new();
     let mut n = 0;
     let mut known = 0_usize;
-    for (name, sig) in SIGNATURES {
-        let names = slot_names(sig);
+    for (name, names) in sigs() {
         let b = base::<T>(name);
         for slot in 0..b.len() {
             if b[slot].to_f64() <= 0.0 {
@@ -788,7 +703,7 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
                     // tiny rho_gas overflows its internal slip ratio and names `slip`, an
                     // argument the caller did not pass, where D3.14 asks for NoValue.
                     Err(Error::InvalidInput { name: "slip", .. })
-                        if names[slot] == "rho_gas" && F5.contains(name) =>
+                        if names[slot] == "rho_gas" && F5.contains(&name) =>
                     {
                         known += 1;
                     }
@@ -820,8 +735,8 @@ fn rel(a: f64, b: f64) -> f64 {
 fn quality_ends<T: Float>() -> usize {
     let mut failures = Vec::new();
     let mut n = 0;
-    for (name, sig) in SIGNATURES {
-        for (slot, arg) in scalars(sig).into_iter().filter(|(_, a)| is_quality(a)) {
+    for (name, sig) in sigs() {
+        for (slot, arg) in scalars(&sig).into_iter().filter(|(_, a)| is_quality(a)) {
             for end in [0.0, 1.0] {
                 let mut a = base::<T>(name);
                 a[slot] = T::from_f64(end);
@@ -833,7 +748,7 @@ fn quality_ends<T: Float>() -> usize {
                         let single = |i: usize| a[if end == 0.0 { i } else { i + 1 }].to_f64();
                         let tol = 16.0 * common::eps::<T>();
                         y.is_finite()
-                            && match *name {
+                            && match name {
                                 "homogeneous_density" => rel(y, single(1)) <= tol,
                                 "mcadams_viscosity" => rel(y, single(3)) <= tol,
                                 // Armand (0.833 beta) and Gregory-Scott (drift) do not reach 1.
@@ -846,7 +761,7 @@ fn quality_ends<T: Float>() -> usize {
                     }
                     Err(Error::NoValue { .. }) => true,
                     // slip_ratio divides by x and 1 - x: the open interval (D3.2).
-                    Err(Error::InvalidInput { name: "x", .. }) => *name == "slip_ratio",
+                    Err(Error::InvalidInput { name: "x", .. }) => name == "slip_ratio",
                     Err(_) => false,
                 };
                 if !ok {
@@ -879,7 +794,6 @@ fn alpha_ends<T: Float>() {
     let inside = [T::from_f64(common::eps::<T>()), T::from_f64(0.5)];
     for (name, at0, at1) in cases {
         let slot = 1;
-        assert_eq!(scalars(sig_of(name))[1], (slot, "alpha"));
         for (end, rejects) in [(0.0, at0), (1.0, at1)] {
             let mut a = base::<T>(name);
             a[slot] = T::from_f64(end);
@@ -901,10 +815,6 @@ fn alpha_ends<T: Float>() {
         }
     }
     common::finish("alpha_ends", &failures);
-}
-
-fn sig_of(name: &str) -> &'static [&'static str] {
-    SIGNATURES.iter().find(|(n, _)| *n == name).unwrap().1
 }
 
 #[test]
@@ -973,18 +883,9 @@ fn d3_17_branch_values_are_limits() {
 }
 
 #[test]
-fn d3_9_10_18_19_extreme_positive_inputs_f64() {
+fn d3_9_10_18_19_extreme_positive_inputs_f64_f32() {
     let v = [f64::MIN_POSITIVE / 2.0, f64::MIN_POSITIVE, 1e-300, f64::MAX];
     assert!(extremes::<f64>(&v) > 100);
-}
-
-#[test]
-fn d3_9_10_18_19_extreme_positive_inputs_f32() {
-    let v = [
-        f64::from(f32::MIN_POSITIVE) / 2.0,
-        f64::from(f32::MIN_POSITIVE),
-        1e-30,
-        f64::from(f32::MAX),
-    ];
-    assert!(extremes::<f32>(&v) > 100);
+    let m = f64::from(f32::MIN_POSITIVE);
+    assert!(extremes::<f32>(&[m / 2.0, m, 1e-30, f64::from(f32::MAX)]) > 100);
 }
