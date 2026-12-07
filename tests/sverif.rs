@@ -1339,9 +1339,9 @@ fn lacking(fns: &[PubFn], words: &[&str], module_fallback: bool) -> Vec<String> 
         .collect()
 }
 
-/// Recheck 2 finding F6 (docs/sverif/report.md): function docs that state no unit word. The fix is
+/// Recheck 2 finding F7 (docs/sverif/report.md): function docs that state no unit word. The fix is
 /// a doc edit in `src/`, outside this tests-only row; the list may only shrink.
-const F6_NO_UNITS: [&str; 9] = [
+const F7_NO_UNITS: [&str; 9] = [
     "homogeneous_density",
     "lockhart_martinelli_xtt",
     "chisholm_liquid_multiplier",
@@ -1353,9 +1353,9 @@ const F6_NO_UNITS: [&str; 9] = [
     "gregory_scott_void_fraction",
 ];
 
-/// Recheck 2 finding F7: modules whose function docs state no f32 rule (D6.2); for the first five
+/// Recheck 2 finding F8: modules whose function docs state no f32 rule (D6.2); for the first five
 /// the module doc states it (`T::from_f64` of each coefficient, or the caller's type).
-const F7_NO_RULE_MODULES: [&str; 7] = [
+const F8_NO_RULE_MODULES: [&str; 7] = [
     "chisholm",
     "flow",
     "gradient",
@@ -1364,11 +1364,11 @@ const F7_NO_RULE_MODULES: [&str; 7] = [
     "phases",
     "separated",
 ];
-/// Recheck 2 finding F7: modules whose module doc states no f32 rule either.
-const F7_NO_RULE_AT_ALL: [&str; 2] = ["phases", "separated"];
+/// Recheck 2 finding F8: modules whose module doc states no f32 rule either.
+const F8_NO_RULE_AT_ALL: [&str; 2] = ["phases", "separated"];
 
 // D6.1, D6.2: each of the 52 public functions states its units and the f32 rule. The test lists
-// what is missing and fails on any doc that is not in the recorded findings F6 and F7.
+// what is missing and fails on any doc that is not in the recorded findings F7 and F8.
 #[test]
 fn d6_1_d6_2_docs_state_units_and_f32_rule() {
     let fns = pub_fns();
@@ -1376,7 +1376,7 @@ fn d6_1_d6_2_docs_state_units_and_f32_rule() {
     let no_units = lacking(&fns, &UNIT_WORDS, false);
     let new_units: Vec<_> = no_units
         .iter()
-        .filter(|n| !F6_NO_UNITS.contains(&n.as_str()))
+        .filter(|n| !F7_NO_UNITS.contains(&n.as_str()))
         .collect();
     assert!(
         new_units.is_empty(),
@@ -1388,14 +1388,14 @@ fn d6_1_d6_2_docs_state_units_and_f32_rule() {
         if !has_any(&f.doc, &F32_RULE_WORDS) {
             no_rule.push(f.name.clone());
             assert!(
-                F7_NO_RULE_MODULES.contains(&f.module),
+                F8_NO_RULE_MODULES.contains(&f.module),
                 "{}: no f32 rule in its doc",
                 f.name
             );
             if !has_any(&f.module_doc, &F32_RULE_WORDS) {
                 no_rule_at_all.push(f.name.clone());
                 assert!(
-                    F7_NO_RULE_AT_ALL.contains(&f.module),
+                    F8_NO_RULE_AT_ALL.contains(&f.module),
                     "{}: no f32 rule",
                     f.name
                 );
@@ -1444,7 +1444,7 @@ fn d6_4_docs_and_specs_name_the_same_functions() {
     }
 }
 
-/// Recheck 2 finding F9: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
+/// Recheck 2 finding F10: correlation docs with no "no range is checked" sentence (PLAN.md C4). The
 /// fix is a doc edit in `src/`, outside this tests-only row; the list may only shrink.
 const F10_NO_RANGE_NOTE: [&str; 8] = [
     "martinelli_parameter",
@@ -1523,7 +1523,7 @@ fn d6_6_readme_and_plan_match_the_base() {
     }
 }
 
-/// Recheck 2 finding F8: tests/data/acceleration*.tsv hold one smoke row per function with no
+/// Recheck 2 finding F9: tests/data/acceleration*.tsv hold one smoke row per function with no
 /// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
 /// outside this tests-only row.
 const F9_FILES: [&str; 2] = ["acceleration.tsv", "acceleration_f32.tsv"];
