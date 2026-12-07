@@ -492,3 +492,339 @@ fn cgo_exposes_every_function() {
         missing.len()
     );
 }
+
+/// Every void fraction correlation of D4.1 at quality `x` (drift forms at G = 400, D = 0.02).
+fn voids(x: f64, p: Phases<f64>) -> Vec<(&'static str, R<f64>)> {
+    let (g, sigma, d, gm) = (9.80665, 0.0589, 0.02, 400.0);
+    vec![
+        ("homogeneous", basic::homogeneous_void_fraction(x, p)),
+        ("zivi", void_slip::zivi_void_fraction(x, p)),
+        ("chisholm", void_slip::chisholm_void_fraction(x, p)),
+        ("smith", void_slip::smith_void_fraction(x, p)),
+        ("armand", void_slip::armand_void_fraction(x, p)),
+        ("lm", void_slip::lockhart_martinelli_void_fraction(x, p)),
+        ("fauske", void_slip::fauske_void_fraction(x, p)),
+        ("huq_loth", void_slip::huq_loth_void_fraction(x, p)),
+        ("baroczy", void_slip::baroczy_void_fraction(x, p)),
+        ("drift_flux", void_drift::drift_flux_void_fraction(x, p, gm, 1.13, 0.2)),
+        (
+            "rouhani_axelsson",
+            void_drift::rouhani_axelsson_void_fraction(x, p, sigma, gm, g),
+        ),
+        ("gregory_scott", void_drift::gregory_scott_void_fraction(x, p)),
+        (
+            "nwd",
+            void_drift::nicklin_wilkes_davidson_void_fraction(x, p, gm, d, g),
+        ),
+        ("dix", void_drift::dix_void_fraction(x, p, sigma, gm, g)),
+        (
+            "rouhani_axelsson_2",
+            void_drift::rouhani_axelsson_2_void_fraction(x, p, sigma, gm, d, g),
+        ),
+    ]
+}
+
+/// The two density ratios of the D4 grids: 1600 (water and steam) and 9.6 (high pressure).
+fn two_phases() -> [Phases<f64>; 2] {
+    [ph(), Phases::new(958.0_f64, 100.0, 2.8e-4, 1.2e-5).unwrap()]
+}
+
+// D4.1 and D4.12: every void fraction rises with x on 200 points inside (0, 1) and stays in
+// [0, 1]; alpha + (1 - alpha) = 1.
+#[test]
+fn void_fractions_rise_and_stay_in_unit_range() {
+    let mut failures = Vec::new();
+    for p in two_phases() {
+        let mut last: Vec<f64> = vec![f64::NEG_INFINITY; voids(0.5, p).len()];
+        for i in 1..=200 {
+            let x = f64::from(i) / 201.0;
+            for (k, (n, r)) in voids(x, p).into_iter().enumerate() {
+                let Ok(a) = r else {
+                    failures.push(format!("{n} at {x}: {r:?}"));
+                    continue;
+                };
+                if !(0.0..=1.0).contains(&a) || a + (1.0 - a) != 1.0 {
+                    failures.push(format!("{n} at {x}: {a} not in [0, 1]"));
+                }
+                if a < last[k] {
+                    failures.push(format!("{n} falls at {x}: {} -> {a}", last[k]));
+                }
+                last[k] = a;
+            }
+        }
+    }
+    common::finish("D4.1", &failures);
+}
+
+// D4.2: the Chisholm liquid multiplier falls with X, the gas multiplier rises; Friedel >= 1.
+#[test]
+fn multipliers_monotone_and_friedel_at_least_one() {
+    for c in [20.0_f64, 12.0, 10.0, 5.0] {
+        let (mut l0, mut g0) = (f64::INFINITY, f64::NEG_INFINITY);
+        for i in 1..=200 {
+            let xm = 10f64.powf(-3.0 + 6.0 * f64::from(i) / 200.0);
+            let l = chisholm::chisholm_liquid_multiplier(xm, c).unwrap();
+            let g = chisholm::chisholm_gas_multiplier(xm, c).unwrap();
+            assert!(l < l0 && g > g0, "C {c} X {xm}: {l} {g}");
+            (l0, g0) = (l, g);
+        }
+    }
+    for p in two_phases() {
+        for i in 1..=200 {
+            let x = f64::from(i) / 201.0;
+            for gm in [50.0, 400.0, 2000.0] {
+                let phi = friedel::friedel_multiplier(x, p, 0.0589, gm, 0.02, 0.02, 0.018, 9.80665)
+                    .unwrap();
+                assert!(phi >= 1.0, "Friedel {phi} at x {x}, G {gm}");
+            }
+        }
+    }
+}
+
+// D4.3: the homogeneous density falls with x (so with alpha) and equals the void weighted
+// density at the homogeneous void fraction within 4 eps.
+#[test]
+fn homogeneous_density_matches_void_weighted() {
+    for p in two_phases() {
+        let mut last = f64::INFINITY;
+        for i in 1..=200 {
+            let x = f64::from(i) / 201.0;
+            let rho = basic::homogeneous_density(x, p).unwrap();
+            let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
+            let rv = separated::void_weighted_density(alpha, p).unwrap();
+            assert!(rho < last, "density rises at {x}");
+            assert!(common::close(rv, rho, 4.0), "x {x}: {rv} vs {rho}");
+            last = rho;
+        }
+    }
+}
+
+// D4.5: drift_flux_quality inverts drift_flux_void_fraction within 16 eps.
+#[test]
+fn drift_flux_quality_inverts_void_fraction() {
+    for p in two_phases() {
+        for i in 1..=100 {
+            let x = f64::from(i) / 101.0;
+            let (c0, v) = (1.0 + f64::from(i % 7) * 0.05, 0.05 * f64::from(i % 5));
+            for gm in [100.0, 1500.0] {
+                let alpha = void_drift::drift_flux_void_fraction(x, p, gm, c0, v).unwrap();
+                let back = flow::drift_flux_quality(alpha, p, gm, c0, v).unwrap();
+                assert!(common::close(back, x, 16.0), "x {x} c0 {c0} v {v}: {back}");
+            }
+        }
+    }
+}
+
+// D4.6: the limits at the single-phase ends.
+#[test]
+fn single_phase_limits() {
+    let p = ph::<f64>();
+    let slip_forms = [
+        "homogeneous", "zivi", "chisholm", "smith", "lm", "fauske", "huq_loth", "baroczy",
+    ];
+    for (n, r) in voids(0.0, p) {
+        assert_eq!(r, Ok(0.0), "{n} at x = 0");
+    }
+    for (n, r) in voids(1.0, p) {
+        if slip_forms.contains(&n) {
+            assert!(common::close(r.unwrap(), 1.0, 4.0), "{n} at x = 1: {r:?}");
+        }
+    }
+    // Multipliers at the single-phase ends.
+    assert_eq!(
+        friedel::friedel_multiplier(0.0, p, 0.0589, 400.0, 0.02, 0.02, 0.018, 9.80665),
+        Ok(1.0)
+    );
+    assert_eq!(gradient::gronnerud_multiplier(0.0, p, 400.0, 0.02, 9.80665), Ok(1.0));
+    assert_eq!(gradient::muller_steinhagen_heck_gradient(0.0, 3.0, 7.0), Ok(3.0));
+    assert!(common::close(
+        gradient::muller_steinhagen_heck_gradient(1.0, 3.0, 7.0).unwrap(),
+        7.0,
+        4.0
+    ));
+    // The Lockhart-Martinelli gradient with dp_g = 0 is dp_l.
+    for dpl in [1.0e-3, 2.5, 4.0e4] {
+        assert_eq!(chisholm::lockhart_martinelli_gradient(dpl, 0.0, 20.0), Ok(dpl));
+    }
+}
+
+// D4.8: Zivi and Smith equal the slip form with their slip ratio within 16 eps.
+#[test]
+fn zivi_and_smith_are_slip_forms() {
+    let k = void_slip::SMITH_K;
+    for p in two_phases() {
+        let r = p.rho_liquid() / p.rho_gas();
+        for i in 1..=100 {
+            let x = f64::from(i) / 101.0;
+            let s_zivi = r.cbrt();
+            let e = k * (1.0 - x) / x;
+            let s_smith = k + (1.0 - k) * ((r + e) / (1.0 + e)).sqrt();
+            let z = void_slip::zivi_void_fraction(x, p).unwrap();
+            let s = void_slip::smith_void_fraction(x, p).unwrap();
+            let zs = basic::slip_void_fraction(x, p, s_zivi).unwrap();
+            let ss = basic::slip_void_fraction(x, p, s_smith).unwrap();
+            assert!(common::close(z, zs, 16.0), "Zivi at {x}: {z} vs {zs}");
+            assert!(common::close(s, ss, 16.0), "Smith at {x}: {s} vs {ss}");
+        }
+    }
+}
+
+// D4.9 and D4.11: superficial velocities and mass conservation of the phase velocities.
+#[test]
+fn superficial_velocities_and_mass_conservation() {
+    for p in two_phases() {
+        let (rg, rl) = (p.rho_gas(), p.rho_liquid());
+        for i in 1..=100 {
+            let x = f64::from(i) / 101.0;
+            for gm in [50.0, 400.0, 3000.0] {
+                let jg = flow::superficial_gas_velocity(x, p, gm).unwrap();
+                let jl = flow::superficial_liquid_velocity(x, p, gm).unwrap();
+                let total = flow::total_superficial_velocity(x, p, gm).unwrap();
+                assert!(common::close(jg + jl, total, 4.0), "sum at {x}");
+                assert!(common::close(jg, x * gm / rg, 4.0), "j_g at {x}");
+                assert!(common::close(jl, (1.0 - x) * gm / rl, 4.0), "j_l at {x}");
+                let alpha = basic::slip_void_fraction(x, p, 1.0 + f64::from(i) / 10.0).unwrap();
+                let ug = separated::gas_velocity(x, alpha, p, gm).unwrap();
+                let ul = separated::liquid_velocity(x, alpha, p, gm).unwrap();
+                assert!(common::close(alpha * rg * ug, x * gm, 8.0), "gas mass at {x}");
+                assert!(
+                    common::close((1.0 - alpha) * rl * ul, (1.0 - x) * gm, 8.0),
+                    "liquid mass at {x}"
+                );
+            }
+        }
+    }
+}
+
+// D4.13: scaling the length unit by k (G by 1/k^2, rho by 1/k^3, g and D by k) keeps Fr, We and
+// X; the gradient scales by 1/k^2. Scaling the mass unit by m (G, rho, sigma, dp by m) keeps the
+// dimensionless outputs; the gradient scales by m.
+#[test]
+fn units_invariance() {
+    let (gm, rho, d, g, sigma, f) = (400.0_f64, 50.0, 0.02, 9.80665, 0.0589, 0.03);
+    let fr = friedel::two_phase_froude_number(gm, rho, d, g).unwrap();
+    let we = friedel::two_phase_weber_number(gm, rho, d, sigma).unwrap();
+    let grad = gradient::friction_gradient(f, gm, d, rho).unwrap();
+    for k in [3.0_f64, 0.1, 1000.0] {
+        let fr2 = friedel::two_phase_froude_number(gm / k / k, rho / k.powi(3), d * k, g * k);
+        let we2 = friedel::two_phase_weber_number(gm / k / k, rho / k.powi(3), d * k, sigma);
+        let grad2 = gradient::friction_gradient(f, gm / k / k, d * k, rho / k.powi(3));
+        assert!(common::close(fr2.unwrap(), fr, 8.0), "Fr, length {k}");
+        assert!(common::close(we2.unwrap(), we, 8.0), "We, length {k}");
+        assert!(common::close(grad2.unwrap(), grad / k / k, 8.0), "gradient, length {k}");
+        let m = k;
+        let fr3 = friedel::two_phase_froude_number(gm * m, rho * m, d, g).unwrap();
+        let we3 = friedel::two_phase_weber_number(gm * m, rho * m, d, sigma * m).unwrap();
+        let grad3 = gradient::friction_gradient(f, gm * m, d, rho * m).unwrap();
+        assert!(common::close(fr3, fr, 8.0), "Fr, mass {m}");
+        assert!(common::close(we3, we, 8.0), "We, mass {m}");
+        assert!(common::close(grad3, grad * m, 8.0), "gradient, mass {m}");
+        let xm = chisholm::martinelli_parameter(120.0, 7.0).unwrap();
+        let xm3 = chisholm::martinelli_parameter(120.0 * m, 7.0 * m).unwrap();
+        assert!(common::close(xm3, xm, 8.0), "X, pressure {m}");
+        let lm = chisholm::lockhart_martinelli_gradient(120.0, 7.0, 20.0).unwrap();
+        let lm3 = chisholm::lockhart_martinelli_gradient(120.0 * m, 7.0 * m, 20.0).unwrap();
+        assert!(common::close(lm3, lm * m, 8.0), "LM gradient, pressure {m}");
+        // Mass scaling of the phases (rho and mu by m) keeps quality-based outputs.
+        let p = ph::<f64>();
+        let pm = Phases::new(958.0 * m, 0.6 * m, 2.8e-4 * m, 1.2e-5 * m).unwrap();
+        for i in 1..10 {
+            let x = f64::from(i) / 10.0;
+            let pairs = [
+                (
+                    basic::homogeneous_void_fraction(x, p),
+                    basic::homogeneous_void_fraction(x, pm),
+                ),
+                (basic::lockhart_martinelli_xtt(x, p), basic::lockhart_martinelli_xtt(x, pm)),
+                (void_slip::zivi_void_fraction(x, p), void_slip::zivi_void_fraction(x, pm)),
+                (
+                    friedel::friedel_multiplier(x, p, sigma, gm, d, 0.02, 0.018, g),
+                    friedel::friedel_multiplier(x, pm, sigma * m, gm * m, d, 0.02, 0.018, g),
+                ),
+                (
+                    flow::slip_quality(x, p, 2.0),
+                    flow::slip_quality(x, pm, 2.0),
+                ),
+            ];
+            for (j, (a, b)) in pairs.into_iter().enumerate() {
+                assert!(common::close(b.unwrap(), a.unwrap(), 8.0), "pair {j} x {x} m {m}");
+            }
+        }
+    }
+}
+
+// D4.14: phi_g^2 = X^2 phi_l^2 within 16 eps at 79 points.
+#[test]
+fn gas_liquid_multiplier_relation() {
+    for i in 1..80 {
+        let (a, b) = (f64::from(i), 1.0 + f64::from(i) * 3.0);
+        let xm = chisholm::martinelli_parameter(a, b).unwrap();
+        for c in [20.0, 12.0, 10.0, 5.0] {
+            let phil = chisholm::chisholm_liquid_multiplier(xm, c).unwrap();
+            let phig = chisholm::chisholm_gas_multiplier(xm, c).unwrap();
+            assert!(
+                common::close(xm * xm * phil, phig, 16.0),
+                "X {xm} C {c}: {phig} vs {}",
+                xm * xm * phil
+            );
+        }
+    }
+}
+
+// D4.15: the hydrostatic gradient follows sin_angle, is 0 at sin_angle = 0 and rho_mix g at 1.
+#[test]
+fn hydrostatic_sign_and_ends() {
+    let p = ph::<f64>();
+    let g = 9.80665;
+    for alpha in [0.0, 0.1, 0.5, 0.97, 1.0] {
+        let rho = separated::void_weighted_density(alpha, p).unwrap();
+        assert_eq!(separated::hydrostatic_gradient(alpha, p, g, 0.0), Ok(0.0));
+        let up = separated::hydrostatic_gradient(alpha, p, g, 1.0).unwrap();
+        assert!(common::close(up, rho * g, 4.0), "alpha {alpha}");
+        let down = separated::hydrostatic_gradient(alpha, p, g, -0.5).unwrap();
+        assert!(down < 0.0 && up > 0.0, "sign at alpha {alpha}");
+    }
+}
+
+// D4.16: the momentum density at the homogeneous void fraction is not smaller than the
+// homogeneous density (it equals it within 16 eps, as the separated.yaml formula gives).
+#[test]
+fn momentum_density_at_homogeneous_alpha() {
+    for p in two_phases() {
+        for i in 1..=100 {
+            let x = f64::from(i) / 101.0;
+            let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
+            let rm = separated::momentum_density(x, alpha, p).unwrap();
+            let rh = basic::homogeneous_density(x, p).unwrap();
+            assert!(common::close(rm, rh, 16.0), "x {x}: {rm} vs {rh}");
+            assert!(rm >= rh * (1.0 - 16.0 * f64::EPSILON), "x {x}");
+        }
+        for x in [0.0, 1.0] {
+            let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
+            let rh = basic::homogeneous_density(x, p).unwrap();
+            let rm = separated::momentum_density(x, alpha, p);
+            assert!(common::close(rm.unwrap(), rh, 4.0), "end x {x}: {rm:?} vs {rh}");
+        }
+    }
+}
+
+/// Calls every fresh row twice in `T` and compares the bit patterns of the two results.
+fn repeat_bits<T: Float>() -> usize {
+    let mut n = 0;
+    for r in rows() {
+        let a: Vec<T> = r[1].split(' ').map(|f| T::from_f64(common::num(f))).collect();
+        let first = call::<T>(&r[0], &a).unwrap().map(|y| y.to_f64().to_bits());
+        let second = call::<T>(&r[0], &a).unwrap().map(|y| y.to_f64().to_bits());
+        assert_eq!(first, second, "{} {}", r[0], r[1]);
+        n += 1;
+    }
+    n
+}
+
+// D4.17: the same call in the same type gives bit-identical results on repeat (f64 and f32).
+// Bit equality across platforms needs a second platform; this test runs on one.
+#[test]
+fn determinism_bit_identical_on_repeat() {
+    assert_eq!(repeat_bits::<f64>(), 47 * 6);
+    assert_eq!(repeat_bits::<f32>(), 47 * 6);
+}
