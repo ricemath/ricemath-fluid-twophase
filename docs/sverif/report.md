@@ -51,13 +51,13 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 | D3.10 | yes | R2-3: the same tests with f64::MAX and f32::MAX: no Ok result is infinite or NaN. |
 | D3.11 | yes (fixed) | Finding F2 fixed: dod.md D3.11 now names the real overflows; the gradient at 1e30 in f32 (2.2e31) is no longer an example. Real overflows (`chisholm_liquid_multiplier` at X=1e-30, Froude and Weber at G=1e20 in f32) return NoValue (test `f32_overflow_is_no_value_and_small_gradient_is_kept`). |
 | D3.12 | yes | Same test: f32 gradient at dp=1e-30 equals 22e-30 within 16 eps. |
-| D3.13 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.14 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.13 | yes (part) | R2-3: `d3_13_friedel_equal_viscosities`: Friedel at mu_g = mu_l and at mu_l (1 - 1e-6) is finite, and the two values agree within 1e-3. Reason for the part: a route O comparison needs two new oracle points from tools/oracle; this tests-only row did not make them. |
+| D3.14 | yes | `xtt_no_value_at_zero_quality` and `f32_overflow_is_no_value_and_small_gradient_is_kept` (D3.3, D3.11). R2-3 found one exception: finding F5. |
 | D3.15 | yes | Recheck 1: `error_display_names_input` checks Display of both variants; src/error.rs line 44 has `impl core::error::Error for Error {}`; public calls reach `InvalidInput` (`bad_quality_names_x`) and `NoValue` (`xtt_no_value_at_zero_quality`). |
-| D3.16 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.17 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.18 | SKIPPED | Not checked in this row (40 minute limit). |
-| D3.19 | SKIPPED | Not checked in this row (40 minute limit). |
+| D3.16 | yes (part) | R2-3: `d3_16_chisholm_b_switches`: at Gamma 28 the value equals the value one float step below (middle band) and differs from the value one step above; at 9.5 the value equals one neighbor. Reason for the part: no route O comparison and no gap check of the Chisholm B gradient (they need oracle points). |
+| D3.17 | yes | R2-3: `d3_17_branch_values_are_limits`: drift_velocity = 0 and c0 = 1 (drift-flux void fraction and quality), sin_angle = -1, 0, 1 (hydrostatic gradient) and slip = 1 (slip void fraction, slip quality) agree with the values 1e-9 away within 1e-6; slip_void_fraction at slip 1 equals homogeneous_void_fraction within 8 eps. |
+| D3.18 | yes | R2-3: the extreme-input tests of D3.9 include 1e-300 in f64 and 1e-30 in f32 for each positive input. |
+| D3.19 | yes | R2-3: the tables of D3.5 to D3.10 run without a panic in debug (`cargo test --offline --test sverif`) and in release (`cargo test --offline --release --test sverif`): 26 passed in each. |
 | D4.1 | SKIPPED | Not checked in this row (40 minute limit). |
 | D4.2 | SKIPPED | Not checked in this row (40 minute limit). |
 | D4.3 | SKIPPED | Not checked in this row (40 minute limit). |
@@ -111,7 +111,8 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 - **F1 (grade C), D5.8**: go/cgo lacks 16 of the 47 functions: ChisholmB (3), GregoryScott, NicklinWilkesDavidson, Dix, RouhaniAxelsson2, DriftFluxQuality, TotalSuperficialVelocity, AccelerationPressureChange, HomogeneousAccelerationPressureChange, Fauske, HuqLoth, Baroczy, Gronnerud (2). Proof: ignored test `cgo_exposes_every_function`. Fixed by TWOPH-SVERIF-FIX-1: go/cgo now has all 47 functions in float64 and float32 (replay in go/cgo/data_replay_test.go), and the test is no longer ignored. **Closed (recheck 1)**: at d1ee985 the gate run prints `test cgo_exposes_every_function ... ok` and `ok` for `go test` of go/cgo.
 - **F2 (grade B), D1.4, D3.11, closed**: PLAN.md lists Chisholm B, Gronnerud and acceleration as not in 0.1 while the specs say implemented; dod.md counts 15 specs (the base has 14); the D3.11 example at 1e30 in f32 does not overflow. Fixed by TWOPH-SVERIF-FIX-2 (rows D1.4 and D3.11 above).
 - **F3 (grade B), D1.5, closed**: the 16 functions are now re-exported at the crate root; `all_47_functions_at_crate_root` passes at d1ee985.
-- **F4 (grade B), SKIPPED statements, open**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions; recheck 1 closes D1.2, D3.15 and D7.8. The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`). Follow-up rows: docs/sverif/followups.md.
+- **F4 (grade B), SKIPPED statements, open**: partly fixed. D1.9 and the fresh-point part of D2.1 to D2.17 now cover all 47 functions; recheck 1 closes D1.2, D3.15 and D7.8; TWOPH-SVERIF-FIX-R2-3 closes D3.1, D3.2, D3.5, D3.7, D3.9, D3.10, D3.14 and D3.17 to D3.19, and checks D3.6, D3.13 and D3.16 in part, with a reason. The statements still marked SKIPPED above lack a check or need a tool or network (route X, `cargo public-api`). Follow-up rows: docs/sverif/followups.md.
+- **F5 (grade B), D3.9, D3.14, open**: `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction` and `fauske_void_fraction` at rho_gas = MIN_POSITIVE/2 or MIN_POSITIVE (f64 and f32) return `InvalidInput` named `slip`, an argument that the caller does not pass. The internal slip ratio overflows, and D3.14 asks for NoValue. The test lists these four functions as known cases (`F5` in tests/sverif.rs). The fix is in src, outside this tests-only row.
 
 ## Ignored tests (`cargo test --offline --test sverif -- --ignored`)
 
