@@ -63,6 +63,8 @@ use crate::phases::Phases;
 /// Use total mass flux, not mass flow rate; zero flux is rejected even at `x = 0`.
 /// At `x = 1`, arbitrary drift parameters need not give a void fraction of 1.
 ///
+/// No range is checked: the function gives a value outside the range of the source data.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first input outside the Usage domain, checked
@@ -178,6 +180,8 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// the value of [`drift_flux_void_fraction`] with `c0 = 1.19` and drift velocity 0.
 /// Dimensionless mass quality `x` is finite in `[0, 1]`; the densities follow [`Phases::new`].
 /// No correlation validity range is checked.
+///
+/// Units: `x` and the result are dimensionless.
 ///
 /// # Errors
 ///
