@@ -124,6 +124,8 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// the result has that unit.
 /// Common mistake: to pass a void fraction as `x`.
 ///
+/// Units: the result has the density unit of `phases` (for example kg/m^3).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"x"` when `x` is not finite or is outside `[0, 1]`.
@@ -208,6 +210,8 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// In `f32`, a value above the largest `f32` gives `NoValue`; the powers also amplify
 /// rounding, so prefer `f64` when accuracy matters.
 /// Common mistakes: `x = 0` (no finite value), or use for laminar flow.
+///
+/// Units: the result is dimensionless.
 ///
 /// # Errors
 ///
