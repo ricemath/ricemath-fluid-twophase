@@ -318,6 +318,30 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
 ) || fail "the installed wheel failed the replay test"
 step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
+step "Python: pyo3 package python/pyo3 (fmt, clippy, maturin build, tests)"
+require_tool maturin
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+rm -rf target/pyo3/wheels target/pyo3/pkg
+mkdir -p target/pyo3/wheels target/pyo3/pkg
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -m python/pyo3/Cargo.toml -o target/pyo3/wheels
+python3 -I - <<'PY'
+import pathlib
+import sys
+import zipfile
+
+wheels = sorted(pathlib.Path("target/pyo3/wheels").glob("pyrmfluidtwophase_pyo3-*-abi3-*.whl"))
+if len(wheels) != 1:
+    sys.exit(f"gate: ERROR: pyo3: expected one abi3 wheel, found {wheels}")
+with zipfile.ZipFile(wheels[0]) as wheel:
+    names = [n for n in wheel.namelist() if n.startswith("pyrmfluidtwophase/_native_pyo3.")]
+    if len(names) != 1:
+        sys.exit(f"gate: ERROR: pyo3: expected one compiled module in {wheels[0]}, found {names}")
+    target = pathlib.Path("target/pyo3/pkg") / pathlib.Path(names[0]).name
+    target.write_bytes(wheel.read(names[0]))
+print(f"pyo3: {wheels[0].name} -> {target}")
+PY
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
