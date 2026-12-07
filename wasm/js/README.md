@@ -26,7 +26,7 @@ console.log(module.f64.homogeneousVoidFraction(0.3, phases));
 
 ## Documentation
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-twophase-rust/blob/main/docs/wasm.md)
+See [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-twophase-rust/blob/HEAD/docs/wasm.md)
 for the functions, the status codes and the errors.
 
 ## Licence
