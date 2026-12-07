@@ -648,22 +648,14 @@ fn first_bad_named<T: Float>() {
     let mut failures = Vec::new();
     for (name, slots) in sigs() {
         let sc = scalars(&slots);
-        let mut a = base::<T>(name);
-        for (slot, _) in &sc {
-            a[*slot] = T::from_f64(f64::NAN);
-        }
-        let got = run(name, &a);
-        if invalid_name(got) != Some(sc[0].1) {
-            failures.push(format!("{name}: {got:?}, want {}", sc[0].1));
-        }
-        if sc.len() >= 2 {
+        for from in [0, sc.len().saturating_sub(2)] {
             let mut a = base::<T>(name);
-            let (s1, n1) = sc[sc.len() - 2];
-            a[s1] = T::from_f64(f64::NAN);
-            a[sc[sc.len() - 1].0] = T::from_f64(f64::NAN);
-            let got = run(name, &a);
-            if invalid_name(got) != Some(n1) {
-                failures.push(format!("{name} last two: {got:?}, want {n1}"));
+            sc[from..]
+                .iter()
+                .for_each(|(s, _)| a[*s] = T::from_f64(f64::NAN));
+            let (got, want) = (run(name, &a), sc[from].1);
+            if invalid_name(got) != Some(want) {
+                failures.push(format!("{name} NaN from {want}: {got:?}"));
             }
         }
     }
@@ -685,10 +677,7 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
     let mut known = 0_usize;
     for (name, names) in sigs() {
         let b = base::<T>(name);
-        for slot in 0..b.len() {
-            if b[slot].to_f64() <= 0.0 {
-                continue;
-            }
+        for slot in (0..b.len()).filter(|&s| b[s].to_f64() > 0.0) {
             for &v in values {
                 let mut a = b.clone();
                 a[slot] = T::from_f64(v);
