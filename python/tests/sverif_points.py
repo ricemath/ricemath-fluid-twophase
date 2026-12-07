@@ -48,8 +48,10 @@ def cancel_scale(name: str, a: list[float]) -> float:
     Bounds of spec/gradient.yaml and spec/chisholm_b.yaml; 0 (bound k eps |o|) otherwise.
     """
     msh = name == "muller_steinhagen_heck_gradient"
+    if not msh and name not in ("chisholm_b_multiplier", "chisholm_b_gradient"):
+        return 0.0
     x, dl, dg = a[0], a[1], a[2]
-    if (not msh and name not in ("chisholm_b_multiplier", "chisholm_b_gradient")) or dg >= dl:
+    if dg >= dl:
         return 0.0
     if msh:
         return (dl + 2.0 * (dl - dg) * x) * (1.0 - x) ** (1.0 / 3.0) + dg * x**3
