@@ -5,3 +5,4 @@ Plan: read AGENTS.md, report F4, sverif.rs fresh_points usage; add points via ge
 - generator edge_points added, 48 rows, committed
 - added sign table test + edge replays in tests/sverif.rs; running tests
 - 61 sverif tests pass; updating report
+- report updated; running gate
