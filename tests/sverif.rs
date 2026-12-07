@@ -755,6 +755,7 @@ fn d3_7_argument_order_f64_f32() {
 fn extremes<T: Float>(values: &[f64]) -> usize {
     let mut failures = Vec::new();
     let mut n = 0;
+    let mut known = 0_usize;
     for (name, sig) in SIGNATURES {
         let names = slot_names(sig);
         let b = base::<T>(name);
