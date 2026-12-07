@@ -115,6 +115,10 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "core snapshot matches vendor/generated/num-core/SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
