@@ -3,6 +3,7 @@ import enum
 from builtins import float as _r
 
 __version__: str
+__all__: list[str]
 
 class ErrorKind(enum.IntEnum):
     INVALID_INPUT = 1
