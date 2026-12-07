@@ -15,7 +15,7 @@ Fix R2-5 (TWOPH-SVERIF-FIX-R2-5-BINDING-CHECKS): tests/sverif.rs adds `wasm_func
 `cargo test --test sverif` on that branch alone: 20 passed, 0 failed, 0 ignored; `tools/gate.sh` exits 0 with
 `GATE GREEN`. Rows changed say "Fix R2-5".
 
-After the merge of both fixes, `cargo test --test sverif`: 32 passed, 0 failed, 0 ignored.
+After the merge of both fixes, `cargo test --test sverif`: 33 passed, 0 failed, 0 ignored.
 
 ## Statements
 
