@@ -2190,14 +2190,9 @@ fn d6_6_readme_and_plan_match_the_base() {
     }
 }
 
-/// Recheck 2 finding F9: tests/data/acceleration*.tsv hold one smoke row per function with no
-/// oracle value, no `k`, and a header without the versions. The fix is a generator row in `tools/`,
-/// outside this tests-only row.
-const F9_FUNCTIONS: &str = "acceleration_pressure_change|homogeneous_acceleration_pressure_change";
-
-fn is_f9(path: &str) -> bool {
-    path.ends_with("/acceleration.tsv") || path.ends_with("/acceleration_f32.tsv")
-}
+/// Recheck 2 finding F9 is fixed: `tools/oracle/gen_acceleration.py` writes the acceleration
+/// rows with the versions, the oracle value and k. No function is a known case.
+const F9_FUNCTIONS: &str = "";
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
 fn fixture_files() -> Vec<(String, String)> {
@@ -2238,7 +2233,7 @@ fn fixture_rows(text: &str) -> Vec<(&str, &str, &str)> {
 #[test]
 fn d7_1_fixture_headers_name_generator_and_versions() {
     let manifest = repo_file("tests/fixtures/MANIFEST");
-    for (path, text) in fixture_files().into_iter().filter(|(p, _)| !is_f9(p)) {
+    for (path, text) in fixture_files() {
         let head: Vec<&str> = text.lines().take_while(|l| l.starts_with('#')).collect();
         let head = head.join("\n");
         // The derivative fixture uses mpmath only (no numpy or fluids route) and states its digits.
@@ -2280,7 +2275,7 @@ fn d7_3_fixture_tolerance_within_c9() {
     // The derivative fixture has no k column (its tolerance rule is in its own test file).
     let files = fixture_files()
         .into_iter()
-        .filter(|(p, _)| !is_f9(p) && !p.contains("derivatives"));
+        .filter(|(p, _)| !p.contains("derivatives"));
     for (path, text) in files {
         for (name, args, k) in fixture_rows(&text).into_iter().filter(|r| r.2 != "-") {
             let ok = k
