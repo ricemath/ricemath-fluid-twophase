@@ -1148,13 +1148,18 @@ fn extremes<T: Float>(values: &[f64]) -> usize {
 /// The functions of finding F6 that still name `slip` (fixed: none).
 const F6: [&str; 0] = [];
 
-/// F6 (D3.9, D3.14): the slip correlations at rho_gas = MIN_POSITIVE / 2 and MIN_POSITIVE
-/// give NoValue or a finite Ok, never an error that names `slip`.
+/// F6 (D3.9, D3.14): the slip correlations at `rho_gas` = `MIN_POSITIVE / 2` and
+/// `MIN_POSITIVE` give `NoValue` or a finite Ok, never an error that names `slip`.
 fn slip_overflow_no_value<T: Float>(tiny: [T; 2]) {
     let mut failures = Vec::new();
     for rho_gas in tiny {
-        let p = Phases::new(T::from_f64(1000.0), rho_gas, T::from_f64(1e-3), T::from_f64(1e-5))
-            .unwrap();
+        let p = Phases::new(
+            T::from_f64(1000.0),
+            rho_gas,
+            T::from_f64(1e-3),
+            T::from_f64(1e-5),
+        )
+        .unwrap();
         for x in [0.0, 0.25, 0.5, 1.0].map(T::from_f64) {
             for (name, got) in [
                 ("zivi", void_slip::zivi_void_fraction(x, p)),
@@ -1165,7 +1170,9 @@ fn slip_overflow_no_value<T: Float>(tiny: [T; 2]) {
                 match got {
                     Ok(y) if y.to_f64().is_finite() => {}
                     Err(Error::NoValue { .. }) => {}
-                    other => failures.push(format!("{name} x={x:?} rho_gas={rho_gas:?}: {other:?}")),
+                    other => {
+                        failures.push(format!("{name} x={x:?} rho_gas={rho_gas:?}: {other:?}"));
+                    }
                 }
             }
         }
