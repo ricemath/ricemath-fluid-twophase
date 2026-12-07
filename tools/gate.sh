@@ -313,8 +313,8 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   (
     cd target/wheel-run
-    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmfluidtwophase._native as n; p = n.library_path(); sys.exit(0 if p.parent == n.BUNDLED and "wheel-venv" in str(p) else f"not the bundled library: {p}")'
-    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
+    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmfluidtwophase._native as n; p = n.library_path(); sys.exit(0 if p.parent == n.BUNDLED and "wheel-venv" in str(p) else f"not the bundled library: {p}")'
+    env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
   ) || fail "the installed wheel failed the replay test"
 else
   echo "SKIPPED: setuptools or wheel is not installed"
