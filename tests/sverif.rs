@@ -221,10 +221,36 @@ fn rows() -> Vec<Vec<String>> {
         .collect()
 }
 
+/// The absolute scale `S` of the bound `k eps (|o| + S)` of `spec/gradient.yaml` and
+/// `spec/chisholm_b.yaml` for `dp_gas_only < dp_liquid_only` (finding F5, D2.17): the sum of the
+/// magnitudes of the terms that cancel. `None` (bound `k eps |o|`) for other rows and functions.
+fn cancel_scale(name: &str, a: &[f64]) -> Option<f64> {
+    let msh = name == "muller_steinhagen_heck_gradient";
+    if !(msh || name == "chisholm_b_multiplier" || name == "chisholm_b_gradient") {
+        return None;
+    }
+    let (x, dl, dg) = (a[0], a[1], a[2]);
+    if dg >= dl {
+        return None;
+    }
+    if msh {
+        let c = (1.0 - x).cbrt();
+        return Some((dl + 2.0 * (dl - dg) * x) * c + dg * x * x * x);
+    }
+    let gamma = dg.sqrt() / dl.sqrt();
+    let b = chisholm::chisholm_b_coefficient(gamma, a[3]).ok()?;
+    let s = 1.0 + (1.0 - gamma * gamma) * (b * (x * (1.0 - x)).powf(0.875) + x.powf(1.75));
+    Some(if name == "chisholm_b_gradient" {
+        s * dl
+    } else {
+        s
+    })
+}
+
 /// Replays every fresh row in the type `T`; `o_col` is the oracle column, `k_col` its factor.
 fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
     let mut failures = Vec::new();
-    let mut count = 0;
+    let (mut count, mut cancel_rows) = (0, 0);
     for r in rows() {
         let a: Vec<T> = r[1]
             .split(' ')
@@ -236,12 +262,28 @@ fn replay_fresh<T: Float>(o_col: usize, k_col: usize) {
             continue;
         };
         count += 1;
+        let args: Vec<f64> = a.iter().map(|v| v.to_f64()).collect();
+        let scale = match cancel_scale(&r[0], &args) {
+            Some(s) => {
+                cancel_rows += 1;
+                s
+            }
+            None => 0.0,
+        };
         match got {
-            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {}
+            Ok(y)
+                if common::within(
+                    (y.to_f64() - o).abs(),
+                    k * common::eps::<T>() * (o.abs() + scale),
+                ) => {}
             other => failures.push(format!("{} {}: got {other:?}, oracle {o}", r[0], r[1])),
         }
     }
     assert_eq!(count, 47 * 20, "fresh rows");
+    assert!(
+        cancel_rows >= 15,
+        "{cancel_rows} rows with dp_gas < dp_liquid"
+    );
     common::finish("fresh_points.tsv", &failures);
 }
 
