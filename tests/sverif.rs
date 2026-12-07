@@ -216,9 +216,44 @@ fn fresh_points_route_s_agrees() {
 fn rows() -> Vec<Vec<String>> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("d3_"))
         .map(|l| l.split('\t').map(str::to_string).collect())
         .collect()
+}
+
+/// The edge rows of the oracle script with the tag `tag` (`d3_13`, `d3_16`); the first column
+/// is the function name without the tag.
+fn edge_rows(tag: &str) -> Vec<Vec<String>> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let prefix = format!("{tag}:");
+    text.lines()
+        .filter_map(|l| l.strip_prefix(prefix.as_str()))
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+/// Replays the edge rows `tag` in the type `T` against route O; returns the values.
+fn replay_edge<T: Float>(tag: &str, o_col: usize, k_col: usize) -> Vec<(String, f64)> {
+    let mut failures = Vec::new();
+    let mut values = Vec::new();
+    for r in edge_rows(tag) {
+        assert_eq!(r.len(), 8, "{tag} {}: columns", r[0]);
+        let a: Vec<T> = r[1]
+            .split(' ')
+            .map(|f| T::from_f64(common::num(f)))
+            .collect();
+        let (o, k) = (common::num(&r[o_col]), common::num(&r[k_col]));
+        let rs = common::num(&r[7]);
+        assert!(rs < 1e-45, "{tag} {}: route S differs by {rs}", r[1]);
+        match run::<T>(&r[0], &a) {
+            Ok(y) if common::within((y.to_f64() - o).abs(), k * common::eps::<T>() * o.abs()) => {
+                values.push((r[0].clone(), y.to_f64()));
+            }
+            other => failures.push(format!("{tag} {} {}: got {other:?}, oracle {o}", r[0], r[1])),
+        }
+    }
+    common::finish(tag, &failures);
+    values
 }
 
 /// Replays every fresh row in the type `T`; `o_col` is the oracle column, `k_col` its factor.
