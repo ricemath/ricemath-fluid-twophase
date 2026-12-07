@@ -8,6 +8,7 @@
 use core::fmt;
 
 use crate::float::Float;
+use num_core::BaseFloat;
 
 /// Why a function gave no value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,7 +44,7 @@ impl fmt::Display for Error {
 impl core::error::Error for Error {}
 
 /// Checks that `v` is finite (name `name`, reason "must be finite").
-pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+pub(crate) fn check_finite<T: BaseFloat>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() {
         Ok(())
     } else {
@@ -55,7 +56,7 @@ pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Err
 }
 
 /// Checks that `v` is finite and at least 0.
-pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+pub(crate) fn check_non_negative<T: BaseFloat>(name: &'static str, v: T) -> Result<(), Error> {
     check_finite(name, v)?;
     if v >= T::ZERO {
         Ok(())
@@ -68,7 +69,7 @@ pub(crate) fn check_non_negative<T: Float>(name: &'static str, v: T) -> Result<(
 }
 
 /// Checks that `v` is finite and greater than 0.
-pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+pub(crate) fn check_positive<T: BaseFloat>(name: &'static str, v: T) -> Result<(), Error> {
     check_non_negative(name, v)?;
     if v > T::ZERO {
         Ok(())
@@ -83,7 +84,7 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 /// Checks that `v` is finite and in the closed interval `[lo, hi]` (the ends are converted
 /// with `T::from_f64`). Example: a sine in `[-1, 1]`; `C0` at least 1 is
 /// `check_between("c0", c0, 1.0, f64::MAX)`.
-pub(crate) fn check_between<T: Float>(
+pub(crate) fn check_between<T: BaseFloat>(
     name: &'static str,
     v: T,
     lo: f64,
@@ -102,7 +103,11 @@ pub(crate) fn check_between<T: Float>(
 
 /// Checks a fraction (a quality or a void fraction): finite and in `[0, 1]`; with
 /// `open == true` also greater than 0 and less than 1.
-pub(crate) fn check_fraction<T: Float>(name: &'static str, v: T, open: bool) -> Result<(), Error> {
+pub(crate) fn check_fraction<T: BaseFloat>(
+    name: &'static str,
+    v: T,
+    open: bool,
+) -> Result<(), Error> {
     check_between(name, v, 0.0, 1.0)?;
     if open && (v <= T::ZERO || v >= T::ONE) {
         Err(Error::InvalidInput {
