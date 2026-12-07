@@ -7,6 +7,8 @@ and TWOPH-SVERIF-FIX-2-ROOT-EXPORTS-AND-DOCS. Rows changed by the recheck say "R
 `#[ignore]` at this base; the gate run (`cargo test`, both feature sets) gives `tests/sverif.rs`: 15 passed, 0 failed,
 0 ignored.
 
+R2-1 (TWOPH-SVERIF-FIX-R2-1): three tests added to tests/sverif.rs for D1.3, D1.8 and D1.10 (18 tests now); rows say "R2-1".
+
 ## Statements
 
 | id | result | evidence |
