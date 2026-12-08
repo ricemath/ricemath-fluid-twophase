@@ -27,9 +27,15 @@ fn main_headings_are_in_order() {
     let example = heading_position("## Example").expect("## Example");
     let citations = heading_position("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "## Install must come before ## Example");
-    assert!(example < citations, "## Example must come before ## Citations and licence");
+    assert!(
+        example < citations,
+        "## Example must come before ## Citations and licence"
+    );
     if let Some(other) = heading_position("## Other languages") {
-        assert!(example < other, "## Other languages must come after ## Example");
+        assert!(
+            example < other,
+            "## Other languages must come after ## Example"
+        );
     }
 }
 
@@ -84,7 +90,8 @@ fn each_language_has_status_and_link() {
             .next()
             .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} has no status"
         );
         assert!(
