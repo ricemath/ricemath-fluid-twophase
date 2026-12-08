@@ -1,0 +1,3 @@
+- Plan: fix refurb lint-red finding (report-error ValueError) in tools/gate.sh/lint config, keep the pyrm->pyrmath rename already in the tree, verify gate.
+- Starting: read AGENTS.md, gate.sh, refurb config.
+- Rename already in HEAD (no pyrm left in git grep). refurb not in repo; checking refurb run on python files.
