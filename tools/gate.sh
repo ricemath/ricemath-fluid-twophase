@@ -112,7 +112,7 @@ if not re.search(r"^      url: https://pypi\.org/p/pyrmathfluidtwophase\s*$", pu
 
 # Only the publish job may ask for an OIDC token.
 for name, body in jobs.items():
-    has_id_token = re.search(r"id-token:\s*write", body) is not None
+    has_id_token = re.search(r"^\s+id-token:\s*write\s*$", body, re.MULTILINE) is not None
     if has_id_token != (name == "publish"):
         fail(f"id-token: write belongs only in the publish job (job {name})")
 
