@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Two-phase flow correlations: the compiled pyo3 module when present, else the ctypes layer.
 
-The wheel holds the compiled module `pyrmfluidtwophase._native_pyo3`, so an installed package
+The wheel holds the compiled module `pyrmathfluidtwophase._native_pyo3`, so an installed package
 uses it. A source checkout without that module uses the ctypes layer over the C library. Both
 routes give the same public names, signatures, error classes and bits.
 """
@@ -38,7 +38,7 @@ if _native_pyo3 is not None:
         if isinstance(value, types.BuiltinFunctionType) and name not in _OWN_FUNCTIONS
     }
     try:
-        __version__ = _metadata.version("pyrmfluidtwophase")
+        __version__ = _metadata.version("pyrmathfluidtwophase")
     except _metadata.PackageNotFoundError:
         __version__ = "0+unknown"
     BACKEND = "pyo3"

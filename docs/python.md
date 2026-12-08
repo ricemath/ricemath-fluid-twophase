@@ -2,26 +2,26 @@
 
 ## Status
 
-The package `pyrmfluidtwophase` lives in `python/`. The wheel uses the compiled module `pyrmfluidtwophase._native_pyo3`:
+The package `pyrmathfluidtwophase` lives in `python/`. The wheel uses the compiled module `pyrmathfluidtwophase._native_pyo3`:
 maturin builds it from `python/pyo3/` (pyo3, abi3, one `cp311-abi3-<platform>` wheel per platform
 for every CPython from 3.11). The wheel also holds the ctypes layer (`_native.py`, `_functions.py`,
-`_errors.py`). `import pyrmfluidtwophase` uses the compiled module when it can import it; otherwise
+`_errors.py`). `import pyrmathfluidtwophase` uses the compiled module when it can import it; otherwise
 (a source checkout with no built module) it uses the ctypes layer over the C library. Both routes
-have the same public names, signatures, error classes and bits; `pyrmfluidtwophase.BACKEND` is
+have the same public names, signatures, error classes and bits; `pyrmathfluidtwophase.BACKEND` is
 `"pyo3"` or `"ctypes"`. It uses only the Python standard library at runtime. Tests use pytest.
 
 ## Install
 
 ```sh
-pip install pyrmfluidtwophase
+pip install pyrmathfluidtwophase
 ```
 
 ```python
-import pyrmfluidtwophase
+import pyrmathfluidtwophase
 ```
 
 `python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
-`module-name = "pyrmfluidtwophase._native_pyo3"`, manifest `python/pyo3/Cargo.toml`).
+`module-name = "pyrmathfluidtwophase._native_pyo3"`, manifest `python/pyo3/Cargo.toml`).
 From a checkout: `cd python && maturin build --release --locked -o ../target/pyo3/wheels`.
 `python/setup.py` is no longer used by the build. The workflow `.github/workflows/wheels.yml`
 builds the wheels with maturin-action for Linux (x86_64, aarch64), macOS (x86_64, arm64) and
@@ -66,7 +66,7 @@ absolute path before importing the package (and keep `python/` on the import pat
 
 ## API
 
-Import with `import pyrmfluidtwophase as fluid`. Functions accept positional
+Import with `import pyrmathfluidtwophase as fluid`. Functions accept positional
 or keyword arguments in the order and with the names shown by
 `inspect.signature(fluid.function_name)`. The matching C argument order and units
 are documented in [c-api.md](c-api.md). Supply one consistent unit system.
@@ -219,10 +219,10 @@ invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside 
 
 ## The pyo3 module
 
-The folder `python/pyo3` builds the compiled module `pyrmfluidtwophase._native_pyo3` (maturin, one
+The folder `python/pyo3` builds the compiled module `pyrmathfluidtwophase._native_pyo3` (maturin, one
 abi3 wheel for Python 3.11 and later). It has every public function of the ctypes package, f64 and
 `_f32`, with the same names and parameters, and raises the same error classes and status numbers.
 A `phases` argument is any object with the fields `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas`;
 another object raises `TypeError`, as in the ctypes package. The math runs with the GIL released.
 The ctypes package has no slice input and no default, so the module has none. The stubs are in
-`python/pyrmfluidtwophase/_native_pyo3.pyi`; `python/tests/test_pyo3_functions.py` compares both layers.
+`python/pyrmathfluidtwophase/_native_pyo3.pyi`; `python/tests/test_pyo3_functions.py` compares both layers.

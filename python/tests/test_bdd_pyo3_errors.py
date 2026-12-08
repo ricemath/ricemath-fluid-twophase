@@ -11,18 +11,18 @@ import os
 import re
 from pathlib import Path
 
-import pyrmfluidtwophase
+import pyrmathfluidtwophase
 import pytest
-from pyrmfluidtwophase import _errors
-from pyrmfluidtwophase._native import Detail
+from pyrmathfluidtwophase import _errors
+from pyrmathfluidtwophase._native import Detail
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 PYO3_DIR = os.environ.get("RICEMATH_FLUID_TWOPHASE_PYO3_DIR")
 if not PYO3_DIR:
     pytest.skip("RICEMATH_FLUID_TWOPHASE_PYO3_DIR is not set", allow_module_level=True)
-pyrmfluidtwophase.__path__.append(PYO3_DIR)
-native = importlib.import_module("pyrmfluidtwophase._native_pyo3")
+pyrmathfluidtwophase.__path__.append(PYO3_DIR)
+native = importlib.import_module("pyrmathfluidtwophase._native_pyo3")
 
 CLASS_NAMES = (
     "FluidTwophaseError",
@@ -86,7 +86,7 @@ def test_pyo3_package_is_outside_the_root_workspace() -> None:
 
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
-    assert native.__name__ == "pyrmfluidtwophase._native_pyo3"
+    assert native.__name__ == "pyrmathfluidtwophase._native_pyo3"
     assert native.ABI3 == "abi3-py311"
     file_name = Path(native.__file__).name
     assert file_name.startswith("_native_pyo3.")
@@ -104,7 +104,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     for name in CLASS_NAMES:
         mine, theirs = getattr(native, name), getattr(_errors, name)
         assert mine.__name__ == theirs.__name__ == name
-        assert mine.__module__ == "pyrmfluidtwophase._native_pyo3"
+        assert mine.__module__ == "pyrmathfluidtwophase._native_pyo3"
         assert [b.__name__ for b in mine.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert [b.__name__ for b in mine.__mro__] == [b.__name__ for b in theirs.__mro__]
     for kind in _errors.ErrorKind:

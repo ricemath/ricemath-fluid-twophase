@@ -4,7 +4,7 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from pyrmfluidtwophase import FluidTwophaseError
+from pyrmathfluidtwophase import FluidTwophaseError
 
 from .test_replay import TABLE, ReplayRow, bits, call_function, load_rows
 

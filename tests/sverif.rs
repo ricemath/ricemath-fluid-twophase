@@ -2005,7 +2005,7 @@ fn wasm_functions_keys_equal_spec_names() {
 // kinds and classes exist; `__all__` takes every `FUNCTIONS` name.
 #[test]
 fn python_table_equals_spec_names() {
-    let text = repo_file("python/pyrmfluidtwophase/_functions.py");
+    let text = repo_file("python/pyrmathfluidtwophase/_functions.py");
     let start = text.find("TABLE: dict[str, str] = {").unwrap();
     let body = &text[start..];
     let body = &body[body.find('\n').unwrap()..body.find("\n}").unwrap()];
@@ -2026,7 +2026,7 @@ fn python_table_equals_spec_names() {
     for (name, args) in &table {
         assert_eq!(args, &rust_params(name), "{name}");
     }
-    let errors = repo_file("python/pyrmfluidtwophase/_errors.py");
+    let errors = repo_file("python/pyrmathfluidtwophase/_errors.py");
     for kind in [
         "INVALID_INPUT = 1",
         "NO_VALUE = 2",
@@ -2039,7 +2039,7 @@ fn python_table_equals_spec_names() {
     ] {
         assert!(errors.contains(kind), "{kind}");
     }
-    let init = repo_file("python/pyrmfluidtwophase/__init__.py");
+    let init = repo_file("python/pyrmathfluidtwophase/__init__.py");
     assert!(init.contains(r#"globals()["__all__"] = [*__all__, *FUNCTIONS]"#));
 }
 

@@ -1,9 +1,9 @@
 [package]
-name = "pyrmfluidtwophase-pyo3"
+name = "pyrmathfluidtwophase-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Python module pyrmfluidtwophase._native_pyo3: pyo3 binding of ricemath-fluid-twophase."
+description = "Python module pyrmathfluidtwophase._native_pyo3: pyo3 binding of ricemath-fluid-twophase."
 license = "MIT OR Apache-2.0"
 publish = false
 
