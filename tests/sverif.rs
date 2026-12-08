@@ -1842,7 +1842,7 @@ fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     let file = dir.join("snippet.rs");
     std::fs::write(&file, src).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
-    let mut cmd = std::process::Command::new(rustc);
+    let mut cmd = std::process::Command::new(&rustc);
     cmd.args([
         "--edition",
         "2024",
