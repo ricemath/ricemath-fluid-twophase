@@ -1867,3 +1867,13 @@ XLL C lint seconds: 29
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work/target/xll/wine'
+homogeneous_void_fraction: 0.99173553719
+zivi_void_fraction: 0.955062584889
+equilibrium_quality: 0.454545454545
+invalid x: #NUM!
+XLL docs: 0 failures
+XLL replay: 4273 f64 rows, 0 unregistered, 0 differences
+XLL harness: 94 registrations, 0 failures
+XLL harness seconds: 11
+
+GATE GREEN
