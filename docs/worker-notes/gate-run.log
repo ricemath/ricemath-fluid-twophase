@@ -1510,3 +1510,44 @@ python sverif: 940 fresh points in f64 and f32 within k; error kinds 1 to 5
     Finished `release` profile [optimized] target(s) in 29.91s
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work/target/pyo3/wheels/pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
 pyo3: pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl -> target/pyo3/pkg/_native_pyo3.abi3.so
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+................                                                         [100%]
+232 passed in 0.49s
+
+== Python: wheel build, install in a fresh virtual environment and replay through pyo3
+........                                                                 [100%]
+8 passed in 0.27s
+.......                                                                  [100%]
+7 passed in 0.12s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/FluidTwophase/Error.pm syntax OK
+perl/lib/Math/RiceMath/FluidTwophase/FFI.pm syntax OK
+perl/lib/Math/RiceMath/FluidTwophase.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/FluidTwophase/Error.pm source OK
+perl/lib/Math/RiceMath/FluidTwophase/FFI.pm source OK
+perl/lib/Math/RiceMath/FluidTwophase.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
