@@ -59,6 +59,76 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow: py-v* publish job with PyPI trusted publishing"
+python3 -I - <<'PY'
+import pathlib
+import re
+import sys
+
+WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+\S+@[0-9a-f]{40} # \S.*$")
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: wheels workflow: {message}")
+
+
+text = WORKFLOW.read_text(encoding="utf-8")
+lines = text.splitlines()
+
+# Trigger: py-v* tags and workflow_dispatch only; no v* tag trigger.
+tags = re.findall(r"^\s*tags:\s*\[(.*)\]\s*$", text, re.MULTILINE)
+if tags != ['"py-v*"']:
+    fail(f"tags must be only \"py-v*\", found {tags}")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
+    fail("workflow_dispatch trigger is missing")
+
+# Split the jobs: a job key is a two-space indented name ending in a colon under jobs:.
+jobs_at = lines.index("jobs:")
+starts = [i for i, line in enumerate(lines) if i > jobs_at and re.match(r"^  [A-Za-z][\w-]*:\s*$", line)]
+jobs = {}
+for position, start in enumerate(starts):
+    end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+    jobs[lines[start].strip().rstrip(":")] = "\n".join(lines[start:end])
+if "publish" not in jobs:
+    fail("the job publish is missing")
+publish = jobs["publish"]
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job before publish")
+
+needs = re.search(r"^    needs:\s*\[([^\]]*)\]", publish, re.MULTILINE)
+needed = {item.strip() for item in needs.group(1).split(",")} if needs else set()
+for name in build_jobs:
+    if name not in needed:
+        fail(f"publish must need the build job {name}")
+
+if not re.search(r"^    if:\s*startsWith\(github\.ref, 'refs/tags/py-v'\)\s*$", publish, re.MULTILINE):
+    fail("publish must run only when github.ref starts with refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", publish, re.MULTILINE):
+    fail("publish must use environment pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmathfluidtwophase\s*$", publish, re.MULTILINE):
+    fail("publish environment url must be https://pypi.org/p/pyrmathfluidtwophase")
+
+# Only the publish job may ask for an OIDC token.
+for name, body in jobs.items():
+    has_id_token = re.search(r"id-token:\s*write", body) is not None
+    if has_id_token != (name == "publish"):
+        fail(f"id-token: write belongs only in the publish job (job {name})")
+
+if "pyproject.toml" not in publish or "${TAG#py-v}" not in publish:
+    fail("publish must check the version of python/pyproject.toml against the tag")
+if not re.search(r"uses:\s+pypa/gh-action-pypi-publish@", publish):
+    fail("publish must publish with pypa/gh-action-pypi-publish")
+if not re.search(r"^          packages-dir: dist\s*$", publish, re.MULTILINE):
+    fail("publish must set packages-dir: dist")
+
+# Every uses: line is pinned to a full 40-hex commit with a version comment.
+for number, line in enumerate(lines, start=1):
+    if re.match(r"^\s*(?:-\s*)?uses:", line) and not PIN.match(line):
+        fail(f"line {number} is not pinned to a 40-hex commit with a version comment: {line}")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
