@@ -1733,11 +1733,7 @@ fn spec_files_have_14_fields() {
 fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     // The profile folder (target/debug) holds the rlibs in `deps/` or in `build/*/*/out/`.
     let exe = std::env::current_exe().unwrap();
-    let profile = exe
-        .ancestors()
-        .find(|a| a.join("build").is_dir() || a.join("deps").is_dir())
-        .expect("profile folder")
-        .to_path_buf();
+    let profile = profile_dir(&exe);
     let mut rlibs = Vec::new();
     let mut stack = vec![(profile, 0)];
     while let Some((d, depth)) = stack.pop() {
@@ -1790,6 +1786,11 @@ fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     ])
     .arg("--out-dir")
     .arg(&dir);
+    // A cross build (`cargo test --target T`) puts the rlibs under `<target-dir>/T/<profile>`;
+    // they are for T, so the snippet must be checked for T too (else rustc gives E0461).
+    if let Some(triple) = profile_target_triple(&profile_dir(&exe), &rustc_target_list(&rustc)) {
+        cmd.arg("--target").arg(triple);
+    }
     for d in &dirs {
         cmd.arg("-L").arg(format!("dependency={}", d.display()));
     }
