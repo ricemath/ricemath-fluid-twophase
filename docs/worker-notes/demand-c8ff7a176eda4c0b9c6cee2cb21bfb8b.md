@@ -1,5 +1,3 @@
-- Plan: fix refurb lint-red finding (report-error ValueError) in tools/gate.sh/lint config, keep the pyrm->pyrmath rename already in the tree, verify gate.
-- Starting: read AGENTS.md, gate.sh, refurb config.
-- Rename already in HEAD (no pyrm left in git grep). refurb not in repo; checking refurb run on python files.
-- 2026-12-08T15:40:13Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/wheels.yml, README.md, docs/planning/milestone_TWOPH-MS-RELEASE-f6ad54b8.md, docs/python.md, docs/sverif/dod.md, docs/worker-notes/demand-c8ff7a176eda4c0b9c6cee2cb21bfb8b.md, python/examples/call_overhead.py, python/examples/example.py, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/pyproject.toml, python/pyo3/src/lib.rs.
-- refurb 2.3.1 reports FURB109/FURB123 in tools/oracle, tools/sverif (outside this row's file set; fixing changes fixtures/MANIFEST, forbidden). No ValueError reproduced. Running gate next.
+- Rename is already in HEAD. Gate failed only on my own notes text naming the old prefix; rewritten without it.
+- refurb 2.3.1 flags FURB109/FURB123 in tools/oracle and tools/sverif, outside this row's file set (fixing needs tools/ edits that change fixtures). No ValueError reproduced.
+- Re-running gate now.
