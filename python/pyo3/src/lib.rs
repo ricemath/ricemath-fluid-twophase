@@ -1,7 +1,7 @@
-//! Python module `pyrmfluidtwophase._native_pyo3`: the pyo3 binding of the crate.
+//! Python module `pyrmathfluidtwophase._native_pyo3`: the pyo3 binding of the crate.
 //!
 //! The error classes have the names, bases, fields and status numbers of
-//! `pyrmfluidtwophase/_errors.py`. A status is kind + 256 * (argument position + 1), or the kind
+//! `pyrmathfluidtwophase/_errors.py`. A status is kind + 256 * (argument position + 1), or the kind
 //! alone without a named input, as in the C library.
 use core::ffi::CStr;
 use pyo3::exceptions::PyTypeError;
@@ -9,7 +9,7 @@ use pyo3::prelude::*;
 use ricemath_fluid_twophase::{self as tp, Error, Phases};
 
 /// The import name of this module.
-const MODULE: &str = "pyrmfluidtwophase._native_pyo3";
+const MODULE: &str = "pyrmathfluidtwophase._native_pyo3";
 /// The build that maturin makes: one stable-ABI module for Python 3.11 and later.
 const ABI3: &str = "abi3-py311";
 /// Kind of a core `Error::InvalidInput`.
@@ -96,7 +96,7 @@ CLASSES = {
 }
 
 for _cls in (ErrorKind, *CLASSES.values(), FluidTwophaseError):
-    _cls.__module__ = "pyrmfluidtwophase._native_pyo3"
+    _cls.__module__ = "pyrmathfluidtwophase._native_pyo3"
 "#;
 
 /// Returns the kind of a status, as `rm_fluidtwophase_error_kind` of the C library.
@@ -217,7 +217,7 @@ fn phases_type_error(phases: &Bound<'_, PyAny>) -> PyErr {
 }
 
 /// Reads the four properties of a phases object (an object with the fields of
-/// `pyrmfluidtwophase.Phases`) as the type `$t`, in the order of `Phases::new`.
+/// `pyrmathfluidtwophase.Phases`) as the type `$t`, in the order of `Phases::new`.
 macro_rules! phase_fields {
     ($phases:expr, $t:ty) => {{
         let phases: &Bound<'_, PyAny> = $phases;
@@ -389,7 +389,7 @@ functions! {
     with_phases baroczy_void_fraction baroczy_void_fraction_f32 tp::void_slip::baroczy_void_fraction, [x], [];
 }
 
-/// The module `pyrmfluidtwophase._native_pyo3`.
+/// The module `pyrmathfluidtwophase._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -397,7 +397,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.py(),
         ERRORS,
         c"_native_pyo3_errors.py",
-        c"pyrmfluidtwophase._native_pyo3_errors",
+        c"pyrmathfluidtwophase._native_pyo3_errors",
     )?;
     for name in EXPORTS {
         m.add(name, errors.getattr(name)?)?;

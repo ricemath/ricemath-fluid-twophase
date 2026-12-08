@@ -14,14 +14,14 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmfluidtwophase
+import pyrmathfluidtwophase
 import pytest
-from pyrmfluidtwophase import _errors
-from pyrmfluidtwophase._functions import FUNCTIONS, TABLE, Phases
+from pyrmathfluidtwophase import _errors
+from pyrmathfluidtwophase._functions import FUNCTIONS, TABLE, Phases
 
 from .test_bdd_pyo3_errors import native
 
-STUBS = Path(pyrmfluidtwophase.__file__).resolve().parent
+STUBS = Path(pyrmathfluidtwophase.__file__).resolve().parent
 # The names of the module that are not functions of the ctypes package (part a).
 OWN_FUNCTIONS = {"raise_for_status", "check_phases"}
 WATER_AIR = Phases(998.0, 1.2, 1.0e-3, 1.8e-5)

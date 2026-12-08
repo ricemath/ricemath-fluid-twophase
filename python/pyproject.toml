@@ -3,17 +3,17 @@ requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmfluidtwophase"
+name = "pyrmathfluidtwophase"
 version = "0.1.0"
 description = "Two-phase flow correlations: compiled pyo3 module of ricemath-fluid-twophase, with a ctypes fallback."
 readme = {content-type = "text/markdown", text = """
-# pyrmfluidtwophase
+# pyrmathfluidtwophase
 
 Python package for the two-phase flow correlations of `ricemath-fluid-twophase`.
-Each abi3 wheel holds the compiled pyo3 module `pyrmfluidtwophase._native_pyo3`, which calls the
+Each abi3 wheel holds the compiled pyo3 module `pyrmathfluidtwophase._native_pyo3`, which calls the
 Rust crate directly. The ctypes layer over the C library stays as the fallback of a source checkout.
 
-Install with `pip install pyrmfluidtwophase`, then `import pyrmfluidtwophase`.
+Install with `pip install pyrmathfluidtwophase`, then `import pyrmathfluidtwophase`.
 
 Licensed under MIT OR Apache-2.0.
 """}
@@ -38,9 +38,9 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-fluid-twophase-rust"
 
 [tool.maturin]
-# Mixed layout: python/pyrmfluidtwophase holds the ctypes layer and receives the compiled module.
+# Mixed layout: python/pyrmathfluidtwophase holds the ctypes layer and receives the compiled module.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmfluidtwophase._native_pyo3"
+module-name = "pyrmathfluidtwophase._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]

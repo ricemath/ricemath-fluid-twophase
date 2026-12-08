@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Stubs of the compiled module pyrmfluidtwophase._native_pyo3.
+# Stubs of the compiled module pyrmathfluidtwophase._native_pyo3.
 # The functions and the error classes have the stubs of the ctypes package in __init__.pyi (same
 # names, bases, parameters and defaults); a phases argument is any object with the fields of
-# pyrmfluidtwophase.Phases. The test test_stubs_match_the_module checks this.
+# pyrmathfluidtwophase.Phases. The test test_stubs_match_the_module checks this.
 
 from _typeshed import Incomplete
 
-from pyrmfluidtwophase import FluidTwophaseError as FluidTwophaseError
+from pyrmathfluidtwophase import FluidTwophaseError as FluidTwophaseError
 
 POSITION_BASE: int
 FIELDS: tuple[str, ...]

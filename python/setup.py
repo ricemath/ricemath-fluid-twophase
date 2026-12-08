@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Build the C library with cargo and put it in the platform wheel of pyrmfluidtwophase."""
+"""Build the C library with cargo and put it in the platform wheel of pyrmathfluidtwophase."""
 
 import os
 import shutil
@@ -34,7 +34,7 @@ def release_folder() -> Path:
 
 
 class BuildWithLibrary(build_py):
-    """Run cargo, then copy the C library into `pyrmfluidtwophase/_lib/` of the build copy."""
+    """Run cargo, then copy the C library into `pyrmathfluidtwophase/_lib/` of the build copy."""
 
     def run(self) -> None:
         """Build the Python files and add the C library."""
@@ -51,7 +51,7 @@ class BuildWithLibrary(build_py):
         if not source.is_file():
             message = f"cargo did not make {source}"
             raise FileNotFoundError(message)
-        folder = Path(self.build_lib) / "pyrmfluidtwophase" / "_lib"
+        folder = Path(self.build_lib) / "pyrmathfluidtwophase" / "_lib"
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, folder / library_name())
 

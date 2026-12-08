@@ -3,9 +3,9 @@
 
 import struct
 
-import pyrmfluidtwophase as package
+import pyrmathfluidtwophase as package
 import pytest
-from pyrmfluidtwophase import InvalidInputError, Phases
+from pyrmathfluidtwophase import InvalidInputError, Phases
 
 from .test_part1 import expect
 
