@@ -8,9 +8,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict
 
-import pyrmfluidtwophase as package
+import pyrmathfluidtwophase as package
 import pytest
-from pyrmfluidtwophase import FluidTwophaseError, Phases
+from pyrmathfluidtwophase import FluidTwophaseError, Phases
 
 VARIABLE = "RICEMATH_FLUID_TWOPHASE_RESULTS"
 MAX_REPORTED = 10

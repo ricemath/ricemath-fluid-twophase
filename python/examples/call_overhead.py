@@ -10,7 +10,7 @@ import importlib
 import sys
 import timeit
 
-import pyrmfluidtwophase as ctypes_layer
+import pyrmathfluidtwophase as ctypes_layer
 
 CALLS = 200_000
 REPEATS = 5
@@ -19,7 +19,7 @@ REPEATS = 5
 def main() -> None:
     """Print the best time per call of each route, in nanoseconds."""
     ctypes_layer.__path__.append(sys.argv[1])
-    pyo3 = importlib.import_module("pyrmfluidtwophase._native_pyo3")
+    pyo3 = importlib.import_module("pyrmathfluidtwophase._native_pyo3")
     phases = ctypes_layer.Phases(998.0, 1.2, 1.0e-3, 1.8e-5)
     routes = (
         ("ctypes f64", ctypes_layer.homogeneous_void_fraction),

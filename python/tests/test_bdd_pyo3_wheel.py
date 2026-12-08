@@ -22,7 +22,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 EXPECT_PYO3 = os.environ.get("RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3") == "1"
 WHEEL = os.environ.get("RICEMATH_FLUID_TWOPHASE_WHEEL")
-PACKAGE = "pyrmfluidtwophase"
+PACKAGE = "pyrmathfluidtwophase"
 
 
 def summary(package: types.ModuleType) -> dict:
@@ -66,17 +66,17 @@ def describe(route: str) -> dict:
 
 @pytest.mark.skipif(not EXPECT_PYO3, reason="needs the installed wheel (gate wheel step)")
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, `import pyrmfluidtwophase` uses `_native_pyo3`."""
+    """Given the installed wheel, `import pyrmathfluidtwophase` uses `_native_pyo3`."""
     seen = describe("default")
     assert seen["backend"] == "pyo3"
-    assert seen["module"] == "pyrmfluidtwophase._native_pyo3"
+    assert seen["module"] == "pyrmathfluidtwophase._native_pyo3"
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable `_native_pyo3`, the ctypes layer is in use."""
     seen = describe("ctypes")
     assert seen["backend"] == "ctypes"
-    assert seen["module"] != "pyrmfluidtwophase._native_pyo3"
+    assert seen["module"] != "pyrmathfluidtwophase._native_pyo3"
     assert "homogeneous_void_fraction" in seen["names"]
 
 
@@ -98,9 +98,9 @@ def test_wheel_contents() -> None:
     with zipfile.ZipFile(path) as wheel:
         names = wheel.namelist()
         tags = wheel.read(next(n for n in names if n.endswith(".dist-info/WHEEL"))).decode()
-    assert [n for n in names if re.fullmatch(r"pyrmfluidtwophase/_native_pyo3\..*(so|pyd)", n)]
+    assert [n for n in names if re.fullmatch(r"pyrmathfluidtwophase/_native_pyo3\..*(so|pyd)", n)]
     for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_phases.py"):
-        assert f"pyrmfluidtwophase/{layer}" in names
+        assert f"pyrmathfluidtwophase/{layer}" in names
     assert re.search(r"^Tag: cp311-abi3-", tags, re.MULTILINE)
 
 
@@ -124,7 +124,7 @@ def test_workflow_builds_without_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, it names the compiled module of the wheel and the call overhead."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "The wheel uses the compiled module `pyrmfluidtwophase._native_pyo3`" in text
+    assert "The wheel uses the compiled module `pyrmathfluidtwophase._native_pyo3`" in text
     assert "## Call overhead: ctypes vs pyo3" in text
 
 

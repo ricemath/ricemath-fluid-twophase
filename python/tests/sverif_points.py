@@ -6,8 +6,8 @@ import struct
 import sys
 from pathlib import Path
 
-import pyrmfluidtwophase as package
-from pyrmfluidtwophase import FluidTwophaseError, _errors, _native
+import pyrmathfluidtwophase as package
+from pyrmathfluidtwophase import FluidTwophaseError, _errors, _native
 
 from tests.test_replay import TABLE, package_arguments
 

@@ -10,11 +10,11 @@ Feature: pyo3 package python/pyo3 with the error classes of the ctypes layer
 
   Scenario: compiled module imports
     Given python/pyo3 built with maturin
-    When import pyrmfluidtwophase._native_pyo3 runs
+    When import pyrmathfluidtwophase._native_pyo3 runs
     Then the import succeeds and the module reports the abi3 build
 
   Scenario: error classes match the ctypes layer
-    Given python/pyrmfluidtwophase/_errors.py and the pyo3 module
+    Given python/pyrmathfluidtwophase/_errors.py and the pyo3 module
     When each exception class is compared
     Then the name, the base classes, the field names and the status number are equal in both
 

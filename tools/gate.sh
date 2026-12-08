@@ -210,6 +210,11 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+if [ -n "$OLD_PREFIX" ]; then echo "$OLD_PREFIX"; fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -312,8 +317,8 @@ mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
-WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmfluidtwophase-0.1.0-cp311-abi3-*.whl')
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmfluidtwophase wheel, found: $WHEELS"
+WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.0-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
 python3 -I - "$WHEELS" <<'PY'
 import pathlib
 import sys
@@ -322,12 +327,12 @@ import zipfile
 wheel_path = pathlib.Path(sys.argv[1])
 with zipfile.ZipFile(wheel_path) as wheel:
     listed = wheel.namelist()
-    names = [n for n in listed if n.startswith("pyrmfluidtwophase/_native_pyo3.")]
+    names = [n for n in listed if n.startswith("pyrmathfluidtwophase/_native_pyo3.")]
     names = [n for n in names if not n.endswith(".pyi")]
     if len(names) != 1:
         sys.exit(f"gate: ERROR: pyo3: expected one compiled module in {wheel_path}, found {names}")
     for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_phases.py"):
-        if f"pyrmfluidtwophase/{layer}" not in listed:
+        if f"pyrmathfluidtwophase/{layer}" not in listed:
             sys.exit(f"gate: ERROR: the wheel {wheel_path} holds no ctypes file {layer}")
     target = pathlib.Path("target/pyo3/pkg") / pathlib.Path(names[0]).name
     target.write_bytes(wheel.read(names[0]))
@@ -340,7 +345,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-rein
 (
   cd target/wheel-run
   # Without the C library, the import must use the compiled module.
-  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import sys, pyrmfluidtwophase as p; sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in p._native_pyo3.__file__ else f"not the pyo3 module of the wheel: {p.BACKEND}")'
+  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import sys, pyrmathfluidtwophase as p; sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in p._native_pyo3.__file__ else f"not the pyo3 module of the wheel: {p.BACKEND}")'
   env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
   env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$TOP/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_WHEEL="$TOP/$WHEELS" RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3=1 "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_bdd_pyo3_wheel.py"
 ) || fail "the installed wheel failed the pyo3 import, replay or wheel test"
