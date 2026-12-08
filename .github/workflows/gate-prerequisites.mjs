@@ -323,7 +323,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     assert.ok(commands.includes('sudo apt-get update'));
     for (const packageName of [
       'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-      'libffi-platypus-perl', 'liboctave-dev', 'libperl-critic-perl',
+      'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
       'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64',
     ]) {
       assert.ok(apt?.split(' ').includes(packageName), packageName);
