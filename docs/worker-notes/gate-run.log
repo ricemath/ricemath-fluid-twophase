@@ -1494,3 +1494,19 @@ python sverif: 940 fresh points in f64 and f32 within k; error kinds 1 to 5
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling libm v0.2.16
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-core v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work/vendor/generated/num-core)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-twophase v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathfluidtwophase-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 29.91s
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-109072-cc177075282e4641b22d09a5d72cf0b6/demand-a753ccc44399414f8ab2129c0f64bb18-20261208-131306/work/target/pyo3/wheels/pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3: pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl -> target/pyo3/pkg/_native_pyo3.abi3.so
