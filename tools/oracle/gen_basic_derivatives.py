@@ -1,7 +1,7 @@
 """Generate the derivative fixture of the five basic functions (mpmath, 50 digits).
 
 Run exactly as:
-/home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_basic_derivatives.py
+<oracle-venv>/bin/python -I tools/oracle/gen_basic_derivatives.py
 
 The file tests/fixtures/basic_derivatives.tsv holds, for slip_void_fraction,
 homogeneous_void_fraction, homogeneous_density, mcadams_viscosity and
