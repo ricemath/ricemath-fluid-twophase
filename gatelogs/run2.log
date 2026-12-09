@@ -1448,3 +1448,39 @@ C replay: 8546 fixture rows with equal bits; 940 fresh points in f64 and f32 wit
 ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go	3.904s
 ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo	1.803s
 ?   	github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go	0.012s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDriftFluxVoidFractionGo-88     	       1	      2951 ns/op
+BenchmarkDriftFluxVoidFractionCgo-88    	       1	     28909 ns/op
+BenchmarkSlipVoidFractionGo-88          	       1	      1888 ns/op
+BenchmarkSlipVoidFractionCgo-88         	       1	     12452 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo	0.075s
+?   	github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.05s
+types check: 3 value exports, 47 Functions members
+wasm replay: 8546 fixture rows with equal bits
+wasm sverif: 940 fresh points in f64 and f32 within k; error kinds 1 and 2
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (117 > 100)
+   --> python/tests/test_bdd_pyo3_wheel.py:108:101
+    |
+107 | def test_workflow_builds_without_publish() -> None:
+108 |     """Given wheels.yml, it builds with maturin-action, on the five platforms, and only the publish job publishes."""
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+109 |     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+110 |     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    |
+
+Found 1 error.
