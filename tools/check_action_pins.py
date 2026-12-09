@@ -1,4 +1,4 @@
-"""Gate check of GitHub Actions pins (standard library only): python3 -I tools/check_action_pins.py
+"""Gate check of GitHub Actions pins (standard library only): python3 -I tools/check_action_pins.py.
 
 Every `uses: owner/repo@ref` line in .github/workflows/*.yml and .github/actions/*/action.yml
 must pin a sha that is 40 lowercase hex characters when the ref looks like a sha (all hex,
