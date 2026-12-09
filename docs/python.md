@@ -20,13 +20,22 @@ pip install pyrmathfluidtwophase
 import pyrmathfluidtwophase
 ```
 
+Python versions: 3.11 and later (one abi3 wheel for each platform).
+Wheel platforms: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+
+Build from source:
+
+```sh
+cd python && maturin build --release --locked -o ../target/pyo3/wheels
+```
+
 `python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
 `module-name = "pyrmathfluidtwophase._native_pyo3"`, manifest `python/pyo3/Cargo.toml`).
 From a checkout: `cd python && maturin build --release --locked -o ../target/pyo3/wheels`.
 `python/setup.py` is no longer used by the build. The workflow `.github/workflows/wheels.yml`
 builds the wheels with maturin-action for Linux (x86_64, aarch64), macOS (x86_64, arm64) and
 Windows (AMD64), runs the replay against each installed wheel and keeps the wheels as an artifact;
-it does not publish. The gate step "Python: wheel build" installs the wheel in a fresh virtual
+it makes no release. The gate step "Python: wheel build" installs the wheel in a fresh virtual
 environment, checks that the import uses `_native_pyo3`, and runs the fixture replay through it
 with no C library present.
 
