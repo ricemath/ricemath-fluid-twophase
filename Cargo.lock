@@ -17,7 +17,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-fluid-twophase"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "ricemath-core",
@@ -25,14 +25,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-fluid-twophase-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-fluid-twophase",
 ]
 
 [[package]]
 name = "ricemath-fluid-twophase-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-fluid-twophase",
  "ricemath-fluid-twophase-capi",

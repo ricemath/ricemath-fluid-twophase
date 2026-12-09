@@ -4,7 +4,7 @@ Add `ricemath-fluid-twophase` to a Rust project and compute the homogeneous void
 
 ## Add the dependency from a local checkout
 
-Release 0.1.0 is not published on crates.io. Use a path to your checkout:
+Release 0.1.1 is not published on crates.io. Use a path to your checkout:
 
 ```toml
 [dependencies]

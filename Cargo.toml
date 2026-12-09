@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-twophase"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Gas-liquid two-phase pipe flow: void fraction, mixture density and viscosity, Lockhart-Martinelli, Chisholm, Friedel and Muller-Steinhagen-Heck pressure gradients; f32, f64, no_std."
