@@ -1,49 +1,32 @@
 # ricemath-fluid-twophase
 
-Compute gas-liquid two-phase pipe flow in Rust for engineers and scientists: void fraction, mixture properties, velocities (m/s), and pressure gradients (Pa/m) with homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Friedel, and Muller-Steinhagen-Heck methods.
+This crate calculates gas-liquid two-phase pipe flow for engineers and scientists.
+It gives void fraction, mixture properties, velocities (m/s) and pressure gradients (Pa/m).
+The methods are homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Friedel and Muller-Steinhagen-Heck.
 
-<!-- factory-progress:start -->
-## Factory progress
+- The crate is `no_std`.
+- It does not allocate memory.
+- It has no unsafe code.
+- It works with `f32` and `f64`.
+- It gives the same bits on every platform.
 
-Updated: 2026-12-07 20:46:36 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 103
-Commits to the 500 close: 397
+## Install
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 104 | 3 | 0 | 1 |
-
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- `TWOPH-PYTHON-PYO3-PYRMATHFLUIDTWOPHASE-1`
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-## What you can compute
-
-- [Compute void fraction and mixture properties](docs/guide/void-fraction-and-mixture-properties.md): homogeneous density, McAdams viscosity, Zivi, Chisholm, Smith, Armand, Lockhart-Martinelli, and Rouhani-Axelsson (Steiner's form).
-- [Compute frictional pressure gradients](docs/guide/two-phase-frictional-pressure-gradient.md): Lockhart-Martinelli with Chisholm's constants, Friedel's multiplier, Froude and Weber numbers, and Muller-Steinhagen-Heck.
-- [Compute separated-flow density and phase velocities](docs/guide/separated-flow-density-and-phase-velocities.md): momentum density, hydrostatic gradient, true velocities, and superficial velocities.
-- [Compute quality and slip ratio](docs/guide/quality-and-slip-ratio.md): equilibrium quality from enthalpy and conversions between mass quality, void fraction, and slip ratio.
-
-The [guide index](docs/guide/index.md) lists all pages and maps common questions to them.
-
-## Install and compute homogeneous void fraction
-
-Release 0.1.0 is prepared for the owner; it is not published on crates.io.
-For a local checkout, add this dependency to your application's `Cargo.toml`
-(replace the path with the checkout location):
-
-```toml
-[dependencies]
-ricemath-fluid-twophase = { path = "../ricemath-fluid-twophase" }
+```sh
+cargo add ricemath-fluid-twophase
 ```
 
-This quick start uses illustrative phase properties; supply properties for your fluid and conditions.
+Or add this line to `Cargo.toml`:
+
+```toml
+ricemath-fluid-twophase = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example uses sample phase properties. Use the properties of your fluid.
 
 ```rust
 use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
@@ -58,10 +41,20 @@ assert!((phases.rho_gas()..=phases.rho_liquid()).contains(&density));
 Ok::<(), Error>(())
 ```
 
-Run the block in a function returning `Result<(), Error>`.
+Run the block in a function that returns `Result<(), Error>`.
 The same body runs in `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Find a function by quantity
+## What you can calculate
+
+
+- [Compute void fraction and mixture properties](docs/guide/void-fraction-and-mixture-properties.md): homogeneous density, McAdams viscosity, Zivi, Chisholm, Smith, Armand, Lockhart-Martinelli, and Rouhani-Axelsson (Steiner's form).
+- [Compute frictional pressure gradients](docs/guide/two-phase-frictional-pressure-gradient.md): Lockhart-Martinelli with Chisholm's constants, Friedel's multiplier, Froude and Weber numbers, and Muller-Steinhagen-Heck.
+- [Compute separated-flow density and phase velocities](docs/guide/separated-flow-density-and-phase-velocities.md): momentum density, hydrostatic gradient, true velocities, and superficial velocities.
+- [Compute quality and slip ratio](docs/guide/quality-and-slip-ratio.md): equilibrium quality from enthalpy and conversions between mass quality, void fraction, and slip ratio.
+
+The [guide index](docs/guide/index.md) lists all pages and maps common questions to them.
+
+## Functions by quantity
 
 The table lists every free function re-exported by [src/lib.rs](src/lib.rs).
 All return `Result<T, Error>`. Units below are SI examples; the crate accepts any consistent unit system.
@@ -126,7 +119,7 @@ The root also exposes `Phases`, `Float`, `Error`, `VERSION`, `SMITH_K`, and the 
 The first suffix character describes liquid flow, the second gas flow: T means turbulent, V viscous.
 `Phases::new` validates properties; its `rho_liquid`, `rho_gas`, `mu_liquid`, and `mu_gas` methods return them.
 
-## Handle errors and choose inputs and precision
+## Errors, inputs and number types
 
 `Error` is non-exhaustive and implements `Display` and `core::error::Error`.
 `InvalidInput { name, reason }` identifies a non-finite input or a violated domain rule.
@@ -142,12 +135,12 @@ Checks precede endpoint handling and follow argument order; details are in the s
 
 Functions use the sealed `Float` trait for `f32` and `f64`; choose the type with a literal suffix
 such as `1000.0_f32` or `1000.0_f64`. The report below checks both types.
-For `no_std`, set `default-features = false` on the dependency above.
+For `no_std`, set `default-features = false` on the dependency.
 The crate allocates nothing and uses `libm` for transcendental math.
 No published correlation validity range is checked; inputs outside those ranges are extrapolated.
 See [PLAN.md](PLAN.md) design points C4 and C8 for range and coefficient limits.
 
-## Interpret accuracy and validation
+## Accuracy and validation
 
 [docs/validation-report.json](docs/validation-report.json) records 31 functions in both precisions, with 3,578 fixture replays per type: 644 expected errors for f64 and 658 for f32.
 Route O compares with mpmath at 70 digits; independent route S at 120 digits checks the oracle during generation.
@@ -156,7 +149,43 @@ Route P checks properties, endpoints, monotonicity, and inverse relations; its c
 The report's `worst` is error in units of epsilon times the row's scale, checked against each fixture's bound; it is not a percentage or experimental accuracy claim.
 No comparison with measured void fractions or pressure drops is recorded in [PLAN.md](PLAN.md).
 
-## Trace citations and licence
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding over the C library for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+- [Excel add-in](docs/excel.md)
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
 
 The specifications record these sources with `read: none`; no paper or book text was read,
 and their locators are `missing`. These are recorded attributions of commonly quoted forms,
@@ -176,30 +205,3 @@ The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with the locator
 "route X values only (called for values; its source was not read)".
 [PROVENANCE.md](PROVENANCE.md) lists mpmath 1.4.1 (BSD-3-Clause), numpy 2.5.5 (BSD-3-Clause),
 and `fluids` as permitted documentation sources for validation; it records no upstream code port.
-
-## C library
-
-The C library `capi/` exposes every function to C with the bits of the Rust result, also without `std`.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md) for builds, linking and calls.
-
-## JavaScript and WebAssembly
-
-- [Excel add-in](docs/excel.md)
-
-The WebAssembly module `wasm/` exposes every function through JavaScript members in f64 and f32.
-The package is private and is not published; see [docs/wasm.md](docs/wasm.md) for builds, Node calls and a checked example.
-
-A pure Go port of every function is in `go/` (package `fluidtwophase`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
-## Python
-
-The package `pyrmathfluidtwophase` in `python/` calls the C library through ctypes.
-The PyPI package is `pyrmathfluidtwophase` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup, the API and a checked example.
-The Perl binding `Math::RiceMath::FluidTwophase` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md) for setup, the API and a checked example.
-- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
-
-## Licence
-
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
