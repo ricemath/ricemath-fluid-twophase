@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check python/README.md: the example runs, its output matches, links and text are clean."""
 
-import contextlib
-import io
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -11,12 +11,16 @@ README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_example_output_matches():
-    match = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.S)
+    match = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.DOTALL)
     assert match
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        exec(compile(match.group(1), "README.md", "exec"), {})
-    assert out.getvalue() == match.group(2)
+    run = subprocess.run(
+        [sys.executable, "-c", match.group(1)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    assert run.stdout == match.group(2)
 
 
 def test_pyproject_readme():
