@@ -1614,3 +1614,12 @@ warning: called from
     test_pkg at line 44 column 5
 
 test_pkg.m: 2/2 tests passed
+Octave replay: 8546 rows, 47 functions, 0 differences
+test_replay.m: 2/2 tests passed
+MATLAB build/tests seconds: 37
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
