@@ -738,3 +738,573 @@ test signatures_cover_47_functions_and_base_rows_are_ok ... ok
 test d3_5_bad_quality_all_functions_f64_f32 ... ok
 test d3_6_non_finite_inputs_named_f64_f32 ... ok
 test d3_6_zero_and_negative_inputs_by_sign_table_f64_f32 ... ok
+test fresh_points_header_and_no_fixture_rows ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.85s
+
+     Running tests/void_drift.rs (target/debug/build/ricemath-fluid-twophase/3692a59394316c87/out/void_drift-3692a59394316c87)
+
+running 8 tests
+test f32_agrees_with_f64 ... ok
+test invalid_inputs_and_check_order ... ok
+test larger_drift_velocity_reduces_void_fraction ... ok
+test homogeneous_limit ... ok
+test rouhani_axelsson_limits_and_mass_flux ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/void_slip.rs (target/debug/build/ricemath-fluid-twophase/e365bd9c5328b02d/out/void_slip-e365bd9c5328b02d)
+
+running 8 tests
+test route_p_smith_stable_at_zero ... ok
+test route_p_zivi_matches_slip ... ok
+test route_p_rejects_quality_above_one ... ok
+test route_p_range_ends_and_homogeneous_bound ... ok
+test route_p_armand_factor ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/void_slip_2.rs (target/debug/build/ricemath-fluid-twophase/6bbbd25ac6e56d0d/out/void_slip_2-6bbbd25ac6e56d0d)
+
+running 6 tests
+test rejects_bad_quality ... ok
+test route_p_monotone_in_x ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_ends_and_range ... ok
+test route_p_fauske_matches_slip ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-twophase-capi/b1b4e797255808ab/out/ricemath_fluid_twophase_capi-b1b4e797255808ab)
+
+running 13 tests
+test tests::details_f32 ... ok
+test tests::panic_details ... ok
+test tests::bits_and_errors_f32 ... ok
+test tests::faults_and_utf8 ... ok
+test tests::details_f64 ... ok
+test tests::remaining_bits_f32 ... ok
+test tests::bits_and_errors_f64 ... ok
+test tests::detail_layout ... ok
+test tests::independent_threads ... ok
+test tests::remaining_bits_f64 ... ok
+test tests::remaining_errors_f32 ... ok
+test tests::remaining_errors_f64 ... ok
+test tests::status_and_version ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay.rs (target/debug/build/ricemath-fluid-twophase-capi/97d946692f61e243/out/replay-97d946692f61e243)
+
+running 3 tests
+input checks: 2336 calls, 0.011890 seconds
+test tests::input_checks ... ok
+values_f32.tsv: 3578 rows, 658 errors, 396 phase errors, 31 functions, 0.127085 seconds
+values.tsv: 3578 rows, 644 errors, 396 phase errors, 31 functions, 0.136020 seconds
+test tests::replay_values_f32 ... ok
+test tests::replay_values_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/threads.rs (target/debug/build/ricemath-fluid-twophase-capi/7b9f7027ace77a5b/out/threads-7b9f7027ace77a5b)
+
+running 1 test
+threads: 915 f64 rows, 915 f32 rows, 23790 calls
+test tests::independent_threads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-twophase-wasm/2c36dd5399c9f170/out/ricemath_fluid_twophase_wasm-2c36dd5399c9f170)
+
+running 5 tests
+test tests::a_bad_call_gives_100_and_an_empty_result ... ok
+test tests::each_function_gives_the_core_bits_f64 ... ok
+test tests::function_names_count ... ok
+test tests::core_errors_give_the_c_code_and_field ... ok
+test tests::each_function_gives_the_core_bits_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_fluid_twophase
+
+running 54 tests
+test src/chisholm.rs - chisholm::chisholm_b_coefficient (line 250) ... ok
+test src/chisholm.rs - chisholm::chisholm_b_gradient (line 337) ... ok
+test src/chisholm.rs - chisholm::chisholm_gas_multiplier (line 173) ... ok
+test src/chisholm.rs - chisholm::chisholm_b_multiplier (line 295) ... ok
+test src/chisholm.rs - chisholm::chisholm_liquid_multiplier (line 131) ... ok
+test src/basic.rs - basic::slip_void_fraction (line 53) ... ok
+test src/basic.rs - basic::homogeneous_void_fraction (line 94) ... ok
+test src/basic.rs - basic::lockhart_martinelli_xtt (line 224) ... ok
+test src/basic.rs - basic::mcadams_viscosity (line 175) ... ok
+test src/flow.rs - flow::drift_flux_quality (line 72) ... ok
+test src/flow.rs - flow::slip_ratio (line 355) ... ok
+test src/flow.rs - flow::equilibrium_quality (line 264) ... ok
+test src/flow.rs - flow::slip_quality (line 313) ... ok
+test src/chisholm.rs - chisholm::martinelli_parameter (line 90) ... ok
+test src/chisholm.rs - chisholm::lockhart_martinelli_gradient (line 215) ... ok
+test src/flow.rs - flow::superficial_gas_velocity (line 179) ... ok
+test src/flow.rs - flow::superficial_liquid_velocity (line 221) ... ok
+test src/flow.rs - flow::total_superficial_velocity (line 135) ... ok
+test src/friedel.rs - friedel::friedel_multiplier (line 77) ... ok
+test src/friedel.rs - friedel::two_phase_froude_number (line 154) ... ok
+test src/gradient.rs - gradient::friction_gradient (line 42) ... ok
+test src/friedel.rs - friedel::two_phase_weber_number (line 201) ... ok
+test src/gradient.rs - gradient::gronnerud_gradient (line 170) ... ok
+test src/phases.rs - phases::Phases<T>::mu_gas (line 201) ... ok
+test src/gradient.rs - gradient::muller_steinhagen_heck_gradient (line 89) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/gradient.rs - gradient::gronnerud_multiplier (line 126) ... ok
+test src/lib.rs - (line 33) ... ok
+test src/phases.rs - phases::Phases<T>::new (line 51) ... ok
+test src/phases.rs - phases::Phases<T>::rho_liquid (line 105) ... ok
+test src/separated.rs - separated::acceleration_pressure_change (line 120) ... ok
+test src/phases.rs - phases::Phases<T>::mu_liquid (line 169) ... ok
+test src/phases.rs - phases::Phases<T>::rho_gas (line 137) ... ok
+test src/basic.rs - basic::homogeneous_density (line 135) ... ok
+test src/separated.rs - separated::homogeneous_acceleration_pressure_change (line 168) ... ok
+test src/separated.rs - separated::gas_velocity (line 266) ... ok
+test src/void_drift.rs - void_drift::gregory_scott_void_fraction (line 193) ... ok
+test src/void_drift.rs - void_drift::nicklin_wilkes_davidson_void_fraction (line 233) ... ok
+test src/void_drift.rs - void_drift::drift_flux_void_fraction (line 76) ... ok
+test src/separated.rs - separated::liquid_velocity (line 311) ... ok
+test src/separated.rs - separated::void_weighted_density (line 33) ... ok
+test src/separated.rs - separated::momentum_density (line 75) ... ok
+test src/void_drift.rs - void_drift::dix_void_fraction (line 288) ... ok
+test src/void_drift.rs - void_drift::rouhani_axelsson_2_void_fraction (line 350) ... ok
+test src/void_slip.rs - void_slip::fauske_void_fraction (line 256) ... ok
+test src/void_slip.rs - void_slip::baroczy_void_fraction (line 332) ... ok
+test src/void_slip.rs - void_slip::armand_void_fraction (line 174) ... ok
+test src/void_slip.rs - void_slip::huq_loth_void_fraction (line 293) ... ok
+test src/void_drift.rs - void_drift::rouhani_axelsson_void_fraction (line 132) ... ok
+test src/void_slip.rs - void_slip::smith_void_fraction (line 133) ... ok
+test src/void_slip.rs - void_slip::zivi_void_fraction (line 54) ... ok
+test src/void_slip.rs - void_slip::chisholm_void_fraction (line 93) ... ok
+test src/separated.rs - separated::hydrostatic_gradient (line 216) ... ok
+test src/void_slip.rs - void_slip::lockhart_martinelli_void_fraction (line 214) ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.85s; merged doctests compilation took 0.81s
+   Doc-tests ricemath_fluid_twophase_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_fluid_twophase_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+values.tsv homogeneous_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.6291865161557582 }
+values.tsv homogeneous_density: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.8928478395159569 }
+values.tsv mcadams_viscosity: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.9151370933903453 }
+values.tsv lockhart_martinelli_xtt: Report { rows: 81, error_rows: 25, x_rows: 56, mono_steps: 52, worst: 7.183355202227732 }
+values.tsv slip_void_fraction: Report { rows: 205, error_rows: 25, x_rows: 180, mono_steps: 168, worst: 1.451623203133524 }
+values.tsv zivi_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 0.9701681552511666 }
+values.tsv chisholm_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.6797401166298915 }
+values.tsv smith_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.6617773828815712 }
+values.tsv armand_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.2766892471274223 }
+values.tsv lockhart_martinelli_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 5.227534197401017 }
+values.tsv drift_flux_void_fraction: Report { rows: 211, error_rows: 31, x_rows: 180, mono_steps: 168, worst: 0.9785601806640625 }
+values.tsv rouhani_axelsson_void_fraction: Report { rows: 213, error_rows: 33, x_rows: 180, mono_steps: 168, worst: 1.655499569434225 }
+values.tsv martinelli_parameter: Report { rows: 35, error_rows: 7, x_rows: 28, mono_steps: 24, worst: 0.8777083671441752 }
+values.tsv chisholm_liquid_multiplier: Report { rows: 72, error_rows: 7, x_rows: 65, mono_steps: 60, worst: 0.7378697625794473 }
+values.tsv chisholm_gas_multiplier: Report { rows: 76, error_rows: 6, x_rows: 70, mono_steps: 65, worst: 0.9950248756218905 }
+values.tsv lockhart_martinelli_gradient: Report { rows: 79, error_rows: 9, x_rows: 60, mono_steps: 60, worst: 0.921927709256894 }
+values.tsv friedel_multiplier: Report { rows: 585, error_rows: 45, x_rows: 540, mono_steps: 56, worst: 1.7750159562159966 }
+values.tsv two_phase_froude_number: Report { rows: 51, error_rows: 15, x_rows: 36, mono_steps: 30, worst: 0.9476829232496639 }
+values.tsv two_phase_weber_number: Report { rows: 51, error_rows: 15, x_rows: 36, mono_steps: 30, worst: 0.948650901504 }
+values.tsv friction_gradient: Report { rows: 45, error_rows: 15, x_rows: 30, mono_steps: 16, worst: 0.6646139978924579 }
+values.tsv muller_steinhagen_heck_gradient: Report { rows: 104, error_rows: 9, x_rows: 95, mono_steps: 16, worst: 0.9094947017732316 }
+values.tsv void_weighted_density: Report { rows: 49, error_rows: 21, x_rows: 28, mono_steps: 24, worst: 0.9261604138779349 }
+values.tsv momentum_density: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 0, worst: 1.609504498330524 }
+values.tsv hydrostatic_gradient: Report { rows: 168, error_rows: 28, x_rows: 140, mono_steps: 96, worst: 0.8370264088371174 }
+values.tsv gas_velocity: Report { rows: 147, error_rows: 27, x_rows: 120, mono_steps: 112, worst: 0.9653133125008476 }
+values.tsv liquid_velocity: Report { rows: 147, error_rows: 27, x_rows: 120, mono_steps: 112, worst: 0.8458777858829097 }
+values.tsv superficial_gas_velocity: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 56, worst: 0.9274420638879142 }
+values.tsv superficial_liquid_velocity: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 56, worst: 0.7994244244244244 }
+values.tsv equilibrium_quality: Report { rows: 34, error_rows: 10, x_rows: 24, mono_steps: 21, worst: 0.0 }
+values.tsv slip_quality: Report { rows: 81, error_rows: 25, x_rows: 56, mono_steps: 48, worst: 1.1749997956982217 }
+values.tsv slip_ratio: Report { rows: 64, error_rows: 24, x_rows: 40, mono_steps: 32, worst: 1.9787755102040814 }
+values_f32.tsv homogeneous_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.8251477607168424 }
+values_f32.tsv homogeneous_density: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.8132132742639149 }
+values_f32.tsv mcadams_viscosity: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 0.8108179428687117 }
+values_f32.tsv lockhart_martinelli_xtt: Report { rows: 81, error_rows: 25, x_rows: 56, mono_steps: 52, worst: 13.778403738586402 }
+values_f32.tsv slip_void_fraction: Report { rows: 205, error_rows: 25, x_rows: 180, mono_steps: 168, worst: 1.444634369571569 }
+values_f32.tsv zivi_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.4867383218276549 }
+values_f32.tsv chisholm_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.3035031019633803 }
+values_f32.tsv smith_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 1.5863038495451884 }
+values_f32.tsv armand_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 52, mono_steps: 56, worst: 0.9595957691342338 }
+values_f32.tsv lockhart_martinelli_void_fraction: Report { rows: 81, error_rows: 21, x_rows: 60, mono_steps: 56, worst: 20.862285589402816 }
+values_f32.tsv drift_flux_void_fraction: Report { rows: 211, error_rows: 31, x_rows: 180, mono_steps: 168, worst: 1.093242081967249 }
+values_f32.tsv rouhani_axelsson_void_fraction: Report { rows: 213, error_rows: 33, x_rows: 180, mono_steps: 168, worst: 1.198883200932596 }
+values_f32.tsv martinelli_parameter: Report { rows: 35, error_rows: 7, x_rows: 28, mono_steps: 24, worst: 0.9343302595564866 }
+values_f32.tsv chisholm_liquid_multiplier: Report { rows: 72, error_rows: 12, x_rows: 60, mono_steps: 55, worst: 0.9552238814866366 }
+values_f32.tsv chisholm_gas_multiplier: Report { rows: 76, error_rows: 11, x_rows: 65, mono_steps: 60, worst: 0.8917910382549943 }
+values_f32.tsv lockhart_martinelli_gradient: Report { rows: 79, error_rows: 9, x_rows: 60, mono_steps: 60, worst: 0.806686733461191 }
+values_f32.tsv friedel_multiplier: Report { rows: 585, error_rows: 45, x_rows: 540, mono_steps: 56, worst: 4.649730233956207 }
+values_f32.tsv two_phase_froude_number: Report { rows: 51, error_rows: 17, x_rows: 34, mono_steps: 28, worst: 0.8232599730141968 }
+values_f32.tsv two_phase_weber_number: Report { rows: 51, error_rows: 17, x_rows: 34, mono_steps: 28, worst: 0.8901694640353353 }
+values_f32.tsv friction_gradient: Report { rows: 45, error_rows: 15, x_rows: 30, mono_steps: 16, worst: 0.43192125491307687 }
+values_f32.tsv muller_steinhagen_heck_gradient: Report { rows: 104, error_rows: 9, x_rows: 95, mono_steps: 16, worst: 1.0035668599040215 }
+values_f32.tsv void_weighted_density: Report { rows: 49, error_rows: 21, x_rows: 28, mono_steps: 24, worst: 0.7989309373919409 }
+values_f32.tsv momentum_density: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 0, worst: 1.204255659514613 }
+values_f32.tsv hydrostatic_gradient: Report { rows: 168, error_rows: 28, x_rows: 140, mono_steps: 96, worst: 0.7116565219300105 }
+values_f32.tsv gas_velocity: Report { rows: 147, error_rows: 27, x_rows: 120, mono_steps: 112, worst: 1.0835386763036405 }
+values_f32.tsv liquid_velocity: Report { rows: 147, error_rows: 27, x_rows: 120, mono_steps: 112, worst: 0.6542496665118428 }
+values_f32.tsv superficial_gas_velocity: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 56, worst: 0.529331696052773 }
+values_f32.tsv superficial_liquid_velocity: Report { rows: 144, error_rows: 24, x_rows: 120, mono_steps: 56, worst: 0.7474792502401488 }
+values_f32.tsv equilibrium_quality: Report { rows: 34, error_rows: 10, x_rows: 24, mono_steps: 21, worst: 0.07407407414306093 }
+values_f32.tsv slip_quality: Report { rows: 81, error_rows: 25, x_rows: 56, mono_steps: 48, worst: 1.3233982279409375 }
+values_f32.tsv slip_ratio: Report { rows: 64, error_rows: 24, x_rows: 40, mono_steps: 32, worst: 0.758006535523475 }
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-twophase/e942d280533ed4d9/out/ricemath_fluid_twophase-e942d280533ed4d9)
+
+running 6 tests
+test basic::tests::ends_of_the_quality ... ok
+test basic::tests::slip_one_is_homogeneous ... ok
+test error::tests::interval_checks ... ok
+test phases::tests::rules_in_order ... ok
+test error::tests::checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceleration.rs (target/debug/build/ricemath-fluid-twophase/60577570eeb4b846/out/acceleration-60577570eeb4b846)
+
+running 5 tests
+test homogeneous_identity ... ok
+test ordered_errors ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test separated_idempotence_and_reversal ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-fluid-twophase/50fb141eeb8d0d4d/out/basic-50fb141eeb8d0d4d)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test viscosity_bounds_and_xtt ... ok
+test homogeneous_relations ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/basic_derivative_fixtures.rs (target/debug/build/ricemath-fluid-twophase/732a037eedec5923/out/basic_derivative_fixtures-732a037eedec5923)
+
+running 3 tests
+test derivative_fixture_marks_domain_ends_correctly ... ok
+test derivative_rows_cover_five_functions_and_both_types ... ok
+test derivative_fixture_matches_manifest ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/basic_derivatives.rs (target/debug/build/ricemath-fluid-twophase/24423a30119e3720/out/basic_derivatives-24423a30119e3720)
+
+running 6 tests
+test float_bounded_callers_still_compile ... ok
+test nonfinite_derivatives_preserve_finite_values_and_phase_fields ... ok
+test dual_value_bits_equal_plain_function_bits ... ok
+test undefined_xtt_derivative_is_not_zero ... ok
+test dual_inputs_keep_error_order_and_names ... ok
+test basic_derivatives_match_the_independent_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/chisholm.rs (target/debug/build/ricemath-fluid-twophase/9c2551d4579204e2/out/chisholm-9c2551d4579204e2)
+
+running 8 tests
+test invalid_inputs_name_the_argument ... ok
+test gas_multiplier_equals_scaled_liquid_multiplier ... ok
+test constants_follow_liquid_then_gas_regimes ... ok
+test gradient_equals_each_phase_multiplier ... ok
+test gradient_avoids_product_overflow_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/chisholm_b.rs (target/debug/build/ricemath-fluid-twophase/84b1d2a08713d568/out/chisholm_b-84b1d2a08713d568)
+
+running 2 tests
+test routes_o_x_p_precisions ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/core_bits.rs (target/debug/build/ricemath-fluid-twophase/5e120c546e54bdba/out/core_bits-5e120c546e54bdba)
+
+running 4 tests
+test manifest_uses_one_core_package_and_the_root_patch ... ok
+test package_excludes_core_snapshot ... ok
+test core_snapshot_check_rejects_changed_files ... ok
+test core_operations_keep_all_existing_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.74s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-twophase/b48604ee7fd0ef59/out/doc_examples-b48604ee7fd0ef59)
+
+running 13 tests
+test accuracy_and_validation_block_1 ... ok
+test quality_and_slip_ratio_block_1 ... ok
+test package_and_repository_metadata_fit_discovery_limits ... ok
+test install_and_homogeneous_void_fraction_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test separated_flow_density_and_phase_velocities_block_1 ... ok
+test void_fraction_and_mixture_properties_block_1 ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test guide_rust_blocks_match_executable_tests ... ok
+test two_phase_frictional_pressure_gradient_block_1 ... ok
+test readme_indexes_all_root_functions ... ok
+test handle_errors_inputs_and_precision_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/drift_2.rs (target/debug/build/ricemath-fluid-twophase/be874a260dcfea09/out/drift_2-be874a260dcfea09)
+
+running 4 tests
+test route_p_f64 ... ok
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-twophase/51593f62cdb432e4/out/fixtures-51593f62cdb432e4)
+
+running 4 tests
+test common::helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test both_files_hold_the_plan ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/flow.rs (target/debug/build/ricemath-fluid-twophase/edf2142964d6c104/out/flow-edf2142964d6c104)
+
+running 8 tests
+test atmospheric_slip_round_trip ... ok
+test mass_flux_balance ... ok
+test input_errors ... ok
+test slip_round_trip ... ok
+test equilibrium_limits ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/flow_2.rs (target/debug/build/ricemath-fluid-twophase/f22a65a1b20a19f7/out/flow_2-f22a65a1b20a19f7)
+
+running 4 tests
+test route_p_f64 ... ok
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-twophase/7dc83c29ff6729fe/out/fn_docs-7dc83c29ff6729fe)
+
+running 8 tests
+test given_inline_function_when_undocumented_then_fails_without_borrowing_docs ... ok
+test given_crate_when_documentation_checked_then_passes ... ok
+test given_result_argument_when_return_is_plain_then_errors_not_required ... ok
+test given_comments_strings_and_private_functions_when_checked_then_ignored ... ok
+test given_headings_only_in_example_when_checked_then_missing_sections_fail ... ok
+test given_attributes_and_non_result_when_checked_then_passes ... ok
+test given_multiline_result_when_errors_missing_then_fails ... ok
+test given_missing_sections_when_checked_then_reports_each_section_and_line ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/friedel.rs (target/debug/build/ricemath-fluid-twophase/fd59ba9cfa6d188f/out/friedel-fd59ba9cfa6d188f)
+
+running 8 tests
+test multiplier_rises_to_half_quality ... ok
+test equal_viscosities_remove_interaction ... ok
+test dimensionless_number_definitions ... ok
+test single_phase_limits ... ok
+test invalid_geometry_and_flux ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/gradient.rs (target/debug/build/ricemath-fluid-twophase/c8fe7550271da420/out/gradient-c8fe7550271da420)
+
+running 8 tests
+test friction_f32_large_mass_flux_is_finite ... ok
+test msh_equal_single_phase_gradients ... ok
+test rejected_inputs_name_the_argument ... ok
+test friction_darcy_form_and_zero_flux ... ok
+test msh_single_phase_ends ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/gronnerud.rs (target/debug/build/ricemath-fluid-twophase/cb8e00a55acac98f/out/gronnerud-cb8e00a55acac98f)
+
+running 1 test
+test oracle_and_fluids_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-fluid-twophase/37a1fab78f777f84/out/lint_standard-37a1fab78f777f84)
+
+running 4 tests
+test given_malformed_ruff_baseline_when_checked_then_rejected ... ok
+test given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected ... ok
+test given_ruff_process_failure_when_checked_then_not_accepted_as_clean ... ok
+test given_repository_when_self_test_runs_then_three_mutations_rejected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/mutants_1_float.rs (target/debug/build/ricemath-fluid-twophase/492acded23fb6cce/out/mutants_1_float-492acded23fb6cce)
+
+running 6 tests
+test f32_max_selects_larger_value_and_second_signed_zero ... ok
+test f32_min_selects_smaller_value_and_second_signed_zero ... ok
+test f64_is_nan_distinguishes_numbers_and_infinities ... ok
+test f64_min_selects_second_signed_zero ... ok
+test f64_max_selects_second_signed_zero ... ok
+test f64_abs_preserves_exact_nonzero_magnitude ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_chisholm_flow.rs (target/debug/build/ricemath-fluid-twophase/1cbd4c8e1a3aa502/out/mutants_2_chisholm_flow-1cbd4c8e1a3aa502)
+
+running 6 tests
+test gronnerud_reciprocal_overflow_f64 ... ok
+test drift_flux_gas_limit_f64 ... ok
+test chisholm_liquid_limit_f32 ... ok
+test chisholm_liquid_limit_f64 ... ok
+test gronnerud_reciprocal_overflow_f32 ... ok
+test drift_flux_gas_limit_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_progress.rs (target/debug/build/ricemath-fluid-twophase/1dbc16054f06d628/out/project_progress-1dbc16054f06d628)
+
+running 1 test
+test readme_has_one_progress_block_between_markers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-twophase/d030cd6c0ba46e81/out/replay_guard-d030cd6c0ba46e81)
+
+running 10 tests
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_the_product_form_of_the_gradient_in_f32 - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_published_friedel_viscosity_factor - should panic ... ok
+test replay_rejects_the_published_smith_form - should panic ... ok
+test common::helpers_are_used ... ok
+test helpers_accept_the_f64_oracle ... ok
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+
+     Running tests/separated.rs (target/debug/build/ricemath-fluid-twophase/116c241bdcbaf321/out/separated-116c241bdcbaf321)
+
+running 6 tests
+test density_limits_and_hydrostatic_symmetry ... ok
+test homogeneous_relations ... ok
+test invalid_inputs ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-twophase/941f2b29d92a2f96/out/sverif-941f2b29d92a2f96)
+
+running 63 tests
+test all_47_functions_at_crate_root ... ok
+test bad_quality_names_x ... ok
+test cgo_exposes_every_function ... ok
+test d3_13_friedel_equal_viscosities_route_o_f64_f32 ... ok
+test d3_16_chisholm_b_band_edges_route_o_f64_f32 ... ok
+test binding_docs_name_47_functions ... ok
+test c_header_items ... ok
+test d3_16_chisholm_b_switches ... ok
+test d3_13_friedel_equal_viscosities ... ok
+test d3_17_branch_values_are_limits ... ok
+test common::helpers_are_used ... ok
+test d6_1_d6_2_docs_state_units_and_f32_rule ... ok
+test d6_3_each_public_function_has_an_example ... ok
+test d6_4_docs_and_specs_name_the_same_functions ... ok
+test d6_5_no_read_claim_and_no_range_check_stated ... ok
+test d6_6_readme_and_plan_match_the_base ... ok
+test d7_10_no_std_no_unsafe_libm_only ... ok
+test d7_1_fixture_headers_name_generator_and_versions ... ok
+test d7_2_tests_replay_fixtures ... ok
+test d7_3_fixture_tolerance_within_c9 ... ok
+test d7_5_hard_cases_in_the_fixtures ... ok
+test d3_2_alpha_ends_f64_f32 ... ok
+test d7_7_mutants_reports_have_no_survivor ... ok
+test determinism_bit_identical_on_repeat ... ok
+test drift_flux_quality_inverts_void_fraction ... ok
+test error_display_names_input ... ok
+test f32_overflow_is_no_value_and_small_gradient_is_kept ... ok
+test f6_slip_overflow_gives_no_value_f64_f32 ... ok
+test d3_9_10_18_19_extreme_positive_inputs_f64_f32 ... ok
+test fresh_points_cover_47_functions ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test float_is_sealed_compile_fail ... ok
+test fresh_points_route_s_agrees ... ok
+test gas_liquid_multiplier_relation ... ok
+test d3_7_argument_order_f64_f32 ... ok
+test homogeneous_density_matches_void_weighted ... ok
+test hydrostatic_sign_and_ends ... ok
+test momentum_density_at_homogeneous_alpha ... ok
+test multipliers_monotone_and_friedel_at_least_one ... ok
+test phases_new_checks ... ok
+test properties ... ok
+test python_table_equals_spec_names ... ok
+test rustc_check_target_triple_from_profile_path ... ok
+test d3_1_quality_ends_f64_f32 ... ok
+test single_phase_limits ... ok
+test slip_ratio_rejects_closed_alpha_ends ... ok
+test smith_ends_f64_f32 ... ok
+test spec_files_have_14_fields ... ok
+test superficial_velocities_and_mass_conservation ... ok
+test units_invariance ... ok
+test upstream_names_map_to_crate_or_reason ... ok
+test void_fractions_rise_and_stay_in_unit_range ... ok
+test wasm_functions_keys_equal_spec_names ... ok
+test xtt_no_value_at_zero_quality ... ok
+test zivi_and_smith_are_slip_forms ... ok
+test go_errors_is_each_error ... ok
+test d7_6_fixture_rows_per_function ... ok
+test d3_5_bad_quality_all_functions_f64_f32 ... ok
+test signatures_cover_47_functions_and_base_rows_are_ok ... ok
+test d3_6_non_finite_inputs_named_f64_f32 ... ok
+test d3_6_zero_and_negative_inputs_by_sign_table_f64_f32 ... ok
