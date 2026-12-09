@@ -56,21 +56,16 @@ def test_forbidden_text() -> None:
             assert word not in text
 
 
-def test_python_blocks_run() -> None:
+def test_python_blocks_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given the install and notes documents, when their python blocks run, then none fails."""
-    env = os.environ.copy()
     spec = importlib.util.find_spec("pyrmathfluidtwophase")
     if spec is None or Path(spec.origin or "").is_relative_to(ROOT):
-        env["PYTHONPATH"] = os.pathsep.join([str(ROOT), env.get("PYTHONPATH", "")])
+        monkeypatch.syspath_prepend(str(ROOT))
     for key in ("install", "notes"):
         text = DOCS[key].read_text(encoding="utf-8")
-        for block in re.findall(r"```python\n(.*?)```", text, re.DOTALL):
+        for index, block in enumerate(re.findall(r"```python\n(.*?)```", text, re.DOTALL)):
             if block.startswith("# not run"):
                 continue
-            subprocess.run(
-                [sys.executable, "-c", block],
-                check=True,
-                timeout=30,
-                capture_output=True,
-                env=env,
-            )
+            script = tmp_path / f"{key}_{index}.py"
+            script.write_text(block, encoding="utf-8")
+            runpy.run_path(str(script))
