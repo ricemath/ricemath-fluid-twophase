@@ -103,3 +103,493 @@ ok 17 - Given missing node, when the gate runs, then it fails before cargo
   duration_ms: 31.605007
   type: 'test'
   ...
+# Subtest: Given missing octave, when the gate runs, then it fails before cargo
+ok 18 - Given missing octave, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.273772
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when the gate runs, then it fails before cargo
+ok 19 - Given missing perl, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.163215
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when the gate runs, then it fails before cargo
+ok 20 - Given missing perlcritic, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.482945
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when the gate runs, then it fails before cargo
+ok 21 - Given missing perltidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.875371
+  type: 'test'
+  ...
+# Subtest: Given missing podchecker, when the gate runs, then it fails before cargo
+ok 22 - Given missing podchecker, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 20.826627
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when the gate runs, then it fails before cargo
+ok 23 - Given missing prove, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.76614
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when the gate runs, then it fails before cargo
+ok 24 - Given missing python3, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 19.943885
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when the gate runs, then it fails before cargo
+ok 25 - Given missing ruff, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.270892
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when the gate runs, then it fails before cargo
+ok 26 - Given missing rustup, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 23.684455
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when the gate runs, then it fails before cargo
+ok 27 - Given missing staticcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.562156
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when the gate runs, then it fails before cargo
+ok 28 - Given missing tsc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 20.85644
+  type: 'test'
+  ...
+# Subtest: Given missing wine, when the gate runs, then it fails before cargo
+ok 29 - Given missing wine, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 24.505749
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+ok 30 - Given missing x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 18.111041
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+ok 31 - Given missing thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.435944
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+ok 32 - Given missing wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 33.16455
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+ok 33 - Given missing x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 37.382597
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when the gate runs, then it reports the failure
+ok 34 - Given failing rustup, when the gate runs, then it reports the failure
+  ---
+  duration_ms: 34.957258
+  type: 'test'
+  ...
+# Subtest: Given missing FFI::Platypus, when the gate runs, then it reports the module
+ok 35 - Given missing FFI::Platypus, when the gate runs, then it reports the module
+  ---
+  duration_ms: 36.008118
+  type: 'test'
+  ...
+# Subtest: Given missing Test2::V0, when the gate runs, then it reports the module
+ok 36 - Given missing Test2::V0, when the gate runs, then it reports the module
+  ---
+  duration_ms: 39.676038
+  type: 'test'
+  ...
+# Subtest: Given missing pytest, when the gate runs, then it reports the module
+ok 37 - Given missing pytest, when the gate runs, then it reports the module
+  ---
+  duration_ms: 69.134651
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when the gate runs, then it reports the component
+ok 38 - Given missing rustfmt, when the gate runs, then it reports the component
+  ---
+  duration_ms: 162.83804
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when the gate runs, then it reports the component
+ok 39 - Given missing clippy, when the gate runs, then it reports the component
+  ---
+  duration_ms: 81.987416
+  type: 'test'
+  ...
+# Subtest: Given missing eslint, when the gate runs, then it reports the required tool
+ok 40 - Given missing eslint, when the gate runs, then it reports the required tool
+  ---
+  duration_ms: 86.132075
+  type: 'test'
+  ...
+# Subtest: Given missing prettier, when the gate runs, then it reports the required tool
+ok 41 - Given missing prettier, when the gate runs, then it reports the required tool
+  ---
+  duration_ms: 72.87095
+  type: 'test'
+  ...
+# Subtest: Given missing @types/node, when the gate runs, then it reports the package
+ok 42 - Given missing @types/node, when the gate runs, then it reports the package
+  ---
+  duration_ms: 74.543569
+  type: 'test'
+  ...
+# Subtest: Given missing typescript-eslint, when the gate runs, then it reports the package
+ok 43 - Given missing typescript-eslint, when the gate runs, then it reports the package
+  ---
+  duration_ms: 62.510641
+  type: 'test'
+  ...
+# Subtest: Given no workflows, when checked, then it passes
+ok 44 - Given no workflows, when checked, then it passes
+  ---
+  duration_ms: 9.784631
+  type: 'test'
+  ...
+# Subtest: Given a pinned action, when checked, then it passes
+ok 45 - Given a pinned action, when checked, then it passes
+  ---
+  duration_ms: 10.562934
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@v4, when checked, then it fails
+ok 46 - Given invalid action actions/checkout@v4, when checked, then it fails
+  ---
+  duration_ms: 9.114943
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then it fails
+ok 47 - Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then it fails
+  ---
+  duration_ms: 7.516135
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when checked, then it fails
+ok 48 - Given invalid action actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when checked, then it fails
+  ---
+  duration_ms: 7.905054
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when checked, then it fails
+ok 49 - Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when checked, then it fails
+  ---
+  duration_ms: 7.427374
+  type: 'test'
+  ...
+# Subtest: Given the gate source, when inspected, then only repository-file skips remain
+ok 50 - Given the gate source, when inspected, then only repository-file skips remain
+  ---
+  duration_ms: 1.209748
+  type: 'test'
+  ...
+# Subtest: Given the real release files, when the release gate step runs, then it passes with empty owner fields
+ok 51 - Given the real release files, when the release gate step runs, then it passes with empty owner fields
+  ---
+  duration_ms: 143.725022
+  type: 'test'
+  ...
+# Subtest: Given invalid release metadata, when the release gate step runs, then it rejects each violation
+ok 52 - Given invalid release metadata, when the release gate step runs, then it rejects each violation
+  ---
+  duration_ms: 1275.468115
+  type: 'test'
+  ...
+# Subtest: Given the repository package list, when the crates.io package step runs, then it passes and prints the count and size
+ok 53 - Given the repository package list, when the crates.io package step runs, then it passes and prints the count and size
+  ---
+  duration_ms: 152.958522
+  type: 'test'
+  ...
+# Subtest: Given a bad package list or a failing cargo, when the crates.io package step runs, then it fails with a clear message
+ok 54 - Given a bad package list or a failing cargo, when the crates.io package step runs, then it fails with a clear message
+  ---
+  duration_ms: 393.765777
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when inspected, then it publishes only from a v tag through trusted publishing
+ok 55 - Given the release workflow, when inspected, then it publishes only from a v tag through trusted publishing
+  ---
+  duration_ms: 1.622305
+  type: 'test'
+  ...
+# Subtest: Given the CI workflow, when inspected, then it installs prerequisites and runs the gate on pushes and pull requests
+ok 56 - Given the CI workflow, when inspected, then it installs prerequisites and runs the gate on pushes and pull requests
+  ---
+  duration_ms: 12.392385
+  type: 'test'
+  ...
+# Subtest: Given the runner setup, when executed with mocked installers, then it prepares every gate prerequisite without running the gate
+ok 57 - Given the runner setup, when executed with mocked installers, then it prepares every gate prerequisite without running the gate
+  ---
+  duration_ms: 66.077533
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3838.637082
+
+== workflow actions are pinned by full commit hash
+
+== wheels workflow: py-v* publish job with PyPI trusted publishing
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 76 files, archive 450193 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 14 specs, 47 functions, 47 implemented, all consistent
+
+== public functions have Usage, Examples, See also and Result Errors sections
+function rustdoc sections: ok, 52 public functions
+
+== core snapshot matches vendor/generated/num-core/SNAPSHOT (standard-library check)
+self-test ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok, 3 mutations rejected
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi/examples/example.c.
+1478 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi/tests/smoke.c.
+5577 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi/tests/sverif_replay.c.
+9889 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-twophase/d276a301bdc64e71/out/ricemath_fluid_twophase-d276a301bdc64e71)
+
+running 7 tests
+test phases::tests::rules_in_order ... ok
+test tests::version_is_set ... ok
+test basic::tests::ends_of_the_quality ... ok
+test error::tests::errors_display ... ok
+test error::tests::checks ... ok
+test basic::tests::slip_one_is_homogeneous ... ok
+test error::tests::interval_checks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceleration.rs (target/debug/build/ricemath-fluid-twophase/2a028578ece7e439/out/acceleration-2a028578ece7e439)
+
+running 5 tests
+test homogeneous_identity ... ok
+test replay_f32 ... ok
+test separated_idempotence_and_reversal ... ok
+test replay_f64 ... ok
+test ordered_errors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-fluid-twophase/a426989cf74328e3/out/basic-a426989cf74328e3)
+
+running 6 tests
+test homogeneous_relations ... ok
+test viscosity_bounds_and_xtt ... ok
+test f32_agrees_with_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/basic_derivative_fixtures.rs (target/debug/build/ricemath-fluid-twophase/f65ec7101feb0ebf/out/basic_derivative_fixtures-f65ec7101feb0ebf)
+
+running 3 tests
+test derivative_fixture_marks_domain_ends_correctly ... ok
+test derivative_rows_cover_five_functions_and_both_types ... ok
+test derivative_fixture_matches_manifest ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/basic_derivatives.rs (target/debug/build/ricemath-fluid-twophase/10a711b457de3a3d/out/basic_derivatives-10a711b457de3a3d)
+
+running 6 tests
+test float_bounded_callers_still_compile ... ok
+test nonfinite_derivatives_preserve_finite_values_and_phase_fields ... ok
+test undefined_xtt_derivative_is_not_zero ... ok
+test dual_inputs_keep_error_order_and_names ... ok
+test dual_value_bits_equal_plain_function_bits ... ok
+test basic_derivatives_match_the_independent_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/chisholm.rs (target/debug/build/ricemath-fluid-twophase/531d4d57421d15b5/out/chisholm-531d4d57421d15b5)
+
+running 8 tests
+test constants_follow_liquid_then_gas_regimes ... ok
+test gas_multiplier_equals_scaled_liquid_multiplier ... ok
+test invalid_inputs_name_the_argument ... ok
+test gradient_equals_each_phase_multiplier ... ok
+test gradient_avoids_product_overflow_f32 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/chisholm_b.rs (target/debug/build/ricemath-fluid-twophase/b30baceb02d9b7fb/out/chisholm_b-b30baceb02d9b7fb)
+
+running 2 tests
+test routes_o_x_p_precisions ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/core_bits.rs (target/debug/build/ricemath-fluid-twophase/1fd83d9180a97164/out/core_bits-1fd83d9180a97164)
+
+running 4 tests
+test manifest_uses_one_core_package_and_the_root_patch ... ok
+test package_excludes_core_snapshot ... ok
+test core_snapshot_check_rejects_changed_files ... ok
+test core_operations_keep_all_existing_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.33s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-twophase/83231baf2f9aa913/out/doc_examples-83231baf2f9aa913)
+
+running 13 tests
+test accuracy_and_validation_block_1 ... ok
+test install_and_homogeneous_void_fraction_block_1 ... ok
+test quality_and_slip_ratio_block_1 ... ok
+test package_and_repository_metadata_fit_discovery_limits ... ok
+test handle_errors_inputs_and_precision_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test guide_rust_blocks_match_executable_tests ... ok
+test void_fraction_and_mixture_properties_block_1 ... ok
+test readme_indexes_all_root_functions ... ok
+test readme_and_guide_links_resolve ... ok
+test separated_flow_density_and_phase_velocities_block_1 ... ok
+test two_phase_frictional_pressure_gradient_block_1 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/drift_2.rs (target/debug/build/ricemath-fluid-twophase/94b8f28614b6d74e/out/drift_2-94b8f28614b6d74e)
+
+running 4 tests
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-twophase/2bfb9bea0f14b663/out/fixtures-2bfb9bea0f14b663)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test common::helpers_are_used ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/flow.rs (target/debug/build/ricemath-fluid-twophase/09b8ae0f707a25c9/out/flow-09b8ae0f707a25c9)
+
+running 8 tests
+test atmospheric_slip_round_trip ... ok
+test input_errors ... ok
+test slip_round_trip ... ok
+test mass_flux_balance ... ok
+test equilibrium_limits ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/flow_2.rs (target/debug/build/ricemath-fluid-twophase/34c72b6aeba23ca0/out/flow_2-34c72b6aeba23ca0)
+
+running 4 tests
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-twophase/26a1ae3f4b88f861/out/fn_docs-26a1ae3f4b88f861)
+
+running 8 tests
+test given_headings_only_in_example_when_checked_then_missing_sections_fail ... ok
+test given_attributes_and_non_result_when_checked_then_passes ... ok
+test given_result_argument_when_return_is_plain_then_errors_not_required ... ok
+test given_inline_function_when_undocumented_then_fails_without_borrowing_docs ... ok
+test given_comments_strings_and_private_functions_when_checked_then_ignored ... ok
+test given_crate_when_documentation_checked_then_passes ... ok
+test given_multiline_result_when_errors_missing_then_fails ... ok
+test given_missing_sections_when_checked_then_reports_each_section_and_line ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/friedel.rs (target/debug/build/ricemath-fluid-twophase/187f12b3c75fc2e7/out/friedel-187f12b3c75fc2e7)
+
+running 8 tests
+test dimensionless_number_definitions ... ok
+test equal_viscosities_remove_interaction ... ok
+test invalid_geometry_and_flux ... ok
+test single_phase_limits ... ok
+test multiplier_rises_to_half_quality ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/gradient.rs (target/debug/build/ricemath-fluid-twophase/0bf64e5c9edb1d6b/out/gradient-0bf64e5c9edb1d6b)
+
+running 8 tests
+test msh_single_phase_ends ... ok
+test friction_f32_large_mass_flux_is_finite ... ok
+test rejected_inputs_name_the_argument ... ok
+test msh_equal_single_phase_gradients ... ok
+test friction_darcy_form_and_zero_flux ... ok
+test replay_f32 ... ok
+test common::helpers_are_used ... ok
