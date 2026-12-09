@@ -13,7 +13,9 @@ fn first_line_is_crate_name() {
 fn headings_are_in_order() {
     let install = README.find("\n## Install\n").expect("Install heading");
     let example = README.find("\n## Example\n").expect("Example heading");
-    let cite = README.find("\n## Citations and licence\n").expect("Citations heading");
+    let cite = README
+        .find("\n## Citations and licence\n")
+        .expect("Citations heading");
     assert!(install < example && example < cite);
     if let Some(other) = README.find("\n## Other languages\n") {
         assert!(other > example);
