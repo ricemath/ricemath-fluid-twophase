@@ -15,7 +15,8 @@ def test_example_output_matches() -> None:
     match = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.DOTALL)
     assert match
     run = subprocess.run(
-        args=[sys.executable, "-c", match.group(1)],
+        args=[sys.executable, "-"],
+        input=match.group(1),
         capture_output=True,
         text=True,
         check=True,
