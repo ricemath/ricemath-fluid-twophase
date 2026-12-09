@@ -19,7 +19,7 @@ HEX = re.compile(r"^[0-9a-f]+$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def problems(name, text):
+def problems(name: str, text: str) -> list[str]:
     """Return a list of 'name:line: message' strings for one file's text."""
     found = []
     for number, line in enumerate(text.splitlines(), 1):
@@ -35,13 +35,15 @@ def problems(name, text):
     return found
 
 
-def workflow_files(root):
+def workflow_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Return the workflow and composite action files of the repository."""
     files = sorted((root / ".github" / "workflows").glob("*.yml"))
     files += sorted((root / ".github").glob("actions/*/action.yml"))
     return files
 
 
-def self_test():
+def self_test() -> int:
+    """Run the three self-test cases and return the exit status."""
     bad = "jobs:\n  p:\n    steps:\n      - uses: " + BAD_PIN + " # v1.14.3\n"
     short = "jobs:\n  p:\n    steps:\n      - uses: actions/checkout@deadbee\n"
     good = ("jobs:\n  p:\n    steps:\n"
@@ -61,7 +63,8 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
+    """Check every workflow file and return the exit status."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
     found = []
