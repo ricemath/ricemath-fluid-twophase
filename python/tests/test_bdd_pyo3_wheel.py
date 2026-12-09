@@ -112,8 +112,8 @@ def test_workflow_builds_without_publish() -> None:
     assert platforms == [
         ("linux-x86_64", "ubuntu-24.04"),
         ("linux-aarch64", "ubuntu-24.04-arm"),
-        ("macos-x86_64", "macos-13"),
-        ("macos-arm64", "macos-14"),
+        ("macos-x86_64", "macos-15-intel"),
+        ("macos-arm64", "macos-15"),
         ("windows-amd64", "windows-2022"),
     ]
     code = "\n".join(line.split("#")[0] for line in text.splitlines())
