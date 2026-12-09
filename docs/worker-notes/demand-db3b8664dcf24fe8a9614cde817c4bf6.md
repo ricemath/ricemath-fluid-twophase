@@ -1,0 +1,2 @@
+- Plan: fix npm.yml triggers/jobs, add tools/check_npm_workflow.py with --self-test, call from tools/gate.sh.
+- Run actionlint on npm.yml, run gate.
