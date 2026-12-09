@@ -44,7 +44,7 @@ await test("Given invalid inputs, When checked, Then diagnostics identify the er
     ["excel/src/functions.html", "excel/src/missing.html", "check-manifest", /manifest/],
     ["</OfficeApp>", "</Broken>", "check-manifest", /manifest/],
     ["</OfficeApp>", "</OfficeApp><", "check-manifest", /manifest/],
-    ["0.1.0.0", "0.2.0.0", "check-manifest", /manifest/],
+    ["0.1.1.0", "0.2.0.0", "check-manifest", /manifest/],
     ["excel/src/functions.html", "excel/src/missing.html", "build unused", /manifest/],
   ] as const) {
     assert.match(

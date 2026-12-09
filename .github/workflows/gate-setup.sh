@@ -7,7 +7,7 @@ export GOMAXPROCS=2
 
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
-  libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl \
+  libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave perltidy wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
@@ -25,3 +25,4 @@ go install -p 2 github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml

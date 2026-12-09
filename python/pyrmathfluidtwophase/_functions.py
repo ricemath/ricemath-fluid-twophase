@@ -2,12 +2,12 @@
 """The public functions, made from one table."""
 
 import ctypes
-import dataclasses
 import inspect
 from collections.abc import Callable
 
 from ._errors import check
 from ._native import PHASES, PREFIX, PROTOTYPES, REAL, Detail, load
+from ._phases import Phases
 
 # name -> parameter names in C order (the names of the Rust functions).
 TABLE: dict[str, str] = {
@@ -68,21 +68,14 @@ PROTOTYPES.update(
 )
 
 
-@dataclasses.dataclass(frozen=True)
-class Phases:
-    """Liquid and gas properties (SI: kg/m³ and Pa s); each call checks them."""
-
-    rho_liquid: float
-    rho_gas: float
-    mu_liquid: float
-    mu_gas: float
-
-
 def _argument(kind: str, value: object, suffix: str) -> object:
     """Convert one Python argument to the C value of its kind."""
     if kind == "d":
         return REAL[suffix](value)
-    fields = dataclasses.astuple(value)
+    if not isinstance(value, Phases):
+        message = f"expected Phases, got {type(value).__name__}"
+        raise TypeError(message)
+    fields = (value.rho_liquid, value.rho_gas, value.mu_liquid, value.mu_gas)
     return ctypes.byref(PHASES[suffix](*fields))
 
 
@@ -110,10 +103,15 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
         check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
         return out.value
 
-    call.__name__ = call.__qualname__ = name + suffix
     precision = "32-bit" if suffix else "64-bit"
-    call.__doc__ = f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`."
-    call.__signature__ = signature
+    attributes = {
+        "__name__": name + suffix,
+        "__qualname__": name + suffix,
+        "__doc__": f"Call `{PREFIX}{name}{suffix}` ({precision}); raise `FluidTwophaseError`.",
+        "__signature__": signature,
+    }
+    for key, value in attributes.items():
+        setattr(call, key, value)
     return call
 
 

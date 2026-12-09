@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_fluid_twophase as fluid
+import pyrmathfluidtwophase as fluid
 
 phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
 sys.stdout.write(

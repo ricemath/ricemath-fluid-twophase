@@ -1,8 +1,7 @@
 {
   "name": "@ricemath/fluid-twophase",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the fluid-twophase WebAssembly module",
-  "private": true,
   "type": "module",
   "main": "./fluid-twophase.js",
   "types": "./fluid-twophase.d.ts",
@@ -11,6 +10,26 @@
       "types": "./fluid-twophase.d.ts",
       "default": "./fluid-twophase.js"
     }
+  },
+  "files": [
+    "fluid-twophase.js",
+    "fluid-twophase.d.ts",
+    "fluid-twophase.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-twophase-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

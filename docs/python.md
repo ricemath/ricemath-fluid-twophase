@@ -2,9 +2,51 @@
 
 ## Status
 
-The package `ricemath_fluid_twophase` lives in `python/`. It is not published,
-and no wheel is provided. It uses only the Python standard library at runtime.
-Tests use pytest. The C library must be built separately.
+The package `pyrmathfluidtwophase` lives in `python/`. The wheel uses the compiled module `pyrmathfluidtwophase._native_pyo3`:
+maturin builds it from `python/pyo3/` (pyo3, abi3, one `cp311-abi3-<platform>` wheel per platform
+for every CPython from 3.11). The wheel also holds the ctypes layer (`_native.py`, `_functions.py`,
+`_errors.py`). `import pyrmathfluidtwophase` uses the compiled module when it can import it; otherwise
+(a source checkout with no built module) it uses the ctypes layer over the C library. Both routes
+have the same public names, signatures, error classes and bits; `pyrmathfluidtwophase.BACKEND` is
+`"pyo3"` or `"ctypes"`. It uses only the Python standard library at runtime. Tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmathfluidtwophase
+```
+
+```python
+import pyrmathfluidtwophase
+```
+
+Python versions: 3.11 and later (one abi3 wheel for each platform).
+Wheel platforms: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+
+Build from source:
+
+```sh
+cd python && maturin build --release --locked -o ../target/pyo3/wheels
+```
+
+`python/pyproject.toml` builds the wheel with maturin (`bindings = "pyo3"`,
+`module-name = "pyrmathfluidtwophase._native_pyo3"`, manifest `python/pyo3/Cargo.toml`).
+From a checkout: `cd python && maturin build --release --locked -o ../target/pyo3/wheels`.
+`python/setup.py` is no longer used by the build. The workflow `.github/workflows/wheels.yml`
+builds the wheels with maturin-action for Linux (x86_64, aarch64), macOS (x86_64, arm64) and
+Windows (AMD64), runs the replay against each installed wheel and keeps the wheels as an artifact;
+it makes no release. The gate step "Python: wheel build" installs the wheel in a fresh virtual
+environment, checks that the import uses `_native_pyo3`, and runs the fixture replay through it
+with no C library present.
+
+## Call overhead: ctypes vs pyo3
+
+A ctypes call converts each argument to a ctypes value, builds a `Phases` struct, crosses the
+C ABI through libffi and reads a status and a detail struct back. A pyo3 call reads the Python
+floats directly and calls the Rust function, with no struct copy and no libffi step. Expect the
+pyo3 route to cost less per call; the correlation itself costs the same on both routes.
+`python/examples/call_overhead.py` prints the best time per call of each route (f64 and f32)
+after the gate step "Python: pyo3" has extracted the module to `target/pyo3/pkg`.
 
 ## Why ctypes
 
@@ -21,7 +63,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-twoph
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the local package importable. By default it loads
+`PYTHONPATH=python` makes the local package importable. The package looks for the
+library in this order: the path in `RICEMATH_FLUID_TWOPHASE_LIB`, then
+`_lib/` next to `_native.py` (an installed wheel), then the build folder. In a checkout it loads
 `target/release/libricemath_fluid_twophase_capi.so` on Linux,
 `target/release/libricemath_fluid_twophase_capi.dylib` on macOS, or
 `target/release/ricemath_fluid_twophase_capi.dll` on Windows, relative to the
@@ -31,7 +75,7 @@ absolute path before importing the package (and keep `python/` on the import pat
 
 ## API
 
-Import with `import ricemath_fluid_twophase as fluid`. Functions accept positional
+Import with `import pyrmathfluidtwophase as fluid`. Functions accept positional
 or keyword arguments in the order and with the names shown by
 `inspect.signature(fluid.function_name)`. The matching C argument order and units
 are documented in [c-api.md](c-api.md). Supply one consistent unit system.
@@ -181,3 +225,13 @@ hydrostatic_gradient: 584.751671174028 Pa/m
 zivi_void_fraction_f32: 0.938366
 invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
 ```
+
+## The pyo3 module
+
+The folder `python/pyo3` builds the compiled module `pyrmathfluidtwophase._native_pyo3` (maturin, one
+abi3 wheel for Python 3.11 and later). It has every public function of the ctypes package, f64 and
+`_f32`, with the same names and parameters, and raises the same error classes and status numbers.
+A `phases` argument is any object with the fields `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas`;
+another object raises `TypeError`, as in the ctypes package. The math runs with the GIL released.
+The ctypes package has no slice input and no default, so the module has none. The stubs are in
+`python/pyrmathfluidtwophase/_native_pyo3.pyi`; `python/tests/test_pyo3_functions.py` compares both layers.

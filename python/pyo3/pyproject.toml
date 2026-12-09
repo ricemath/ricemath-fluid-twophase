@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathfluidtwophase-pyo3"
+version = "0.1.1"
+requires-python = ">=3.11"
+license = "MIT OR Apache-2.0"
+
+[tool.maturin]
+module-name = "pyrmathfluidtwophase._native_pyo3"
+# Mixed layout: the package python/pyrmathfluidtwophase holds the compiled module.
+python-source = ".."
+features = ["pyo3/extension-module"]

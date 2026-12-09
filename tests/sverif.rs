@@ -1730,14 +1730,77 @@ fn spec_files_have_14_fields() {
     assert!(missing.is_empty(), "{missing:?}");
 }
 
+/// The profile folder (for example `target/debug`) above the test executable.
+fn profile_dir(exe: &std::path::Path) -> std::path::PathBuf {
+    exe.ancestors()
+        .find(|a| a.join("build").is_dir() || a.join("deps").is_dir())
+        .expect("profile folder")
+        .to_path_buf()
+}
+
+/// The target triples that `rustc` knows.
+fn rustc_target_list(rustc: &str) -> Vec<String> {
+    std::process::Command::new(rustc)
+        .args(["--print", "target-list"])
+        .output()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .map(|l| l.trim().to_owned())
+                .filter(|l| !l.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The target triple of a cross build: the name of the folder above the profile folder when it
+/// is a known triple (`<target-dir>/<triple>/<profile>`); `None` for a host build
+/// (`<target-dir>/<profile>`).
+fn profile_target_triple(profile: &std::path::Path, known: &[String]) -> Option<String> {
+    let name = profile.parent()?.file_name()?.to_str()?;
+    known.iter().any(|t| t == name).then(|| name.to_owned())
+}
+
+// Regression for the cross run (aarch64, riscv64gc, s390x under qemu-user): the snippet check
+// must take the triple from the profile path, and a host build must give no triple.
+#[test]
+fn rustc_check_target_triple_from_profile_path() {
+    let known: Vec<String> = [
+        "aarch64-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "s390x-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    for t in [
+        "aarch64-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "s390x-unknown-linux-gnu",
+    ] {
+        let p = std::path::Path::new("/w/target").join(t).join("debug");
+        assert_eq!(profile_target_triple(&p, &known).as_deref(), Some(t));
+    }
+    let host = std::path::Path::new("/w/target/debug");
+    assert_eq!(profile_target_triple(host, &known), None);
+    let release = std::path::Path::new("/w/target/release");
+    assert_eq!(profile_target_triple(release, &known), None);
+    let root = std::path::Path::new("/");
+    assert_eq!(profile_target_triple(root, &known), None);
+    // The real list of rustc holds the triples of the cross run.
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
+    let real = rustc_target_list(&rustc);
+    assert!(
+        real.iter().any(|t| t == "s390x-unknown-linux-gnu"),
+        "{real:?}"
+    );
+}
+
 fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     // The profile folder (target/debug) holds the rlibs in `deps/` or in `build/*/*/out/`.
     let exe = std::env::current_exe().unwrap();
-    let profile = exe
-        .ancestors()
-        .find(|a| a.join("build").is_dir() || a.join("deps").is_dir())
-        .expect("profile folder")
-        .to_path_buf();
+    let profile = profile_dir(&exe);
     let mut rlibs = Vec::new();
     let mut stack = vec![(profile, 0)];
     while let Some((d, depth)) = stack.pop() {
@@ -1779,7 +1842,7 @@ fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     let file = dir.join("snippet.rs");
     std::fs::write(&file, src).unwrap();
     let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned());
-    let mut cmd = std::process::Command::new(rustc);
+    let mut cmd = std::process::Command::new(&rustc);
     cmd.args([
         "--edition",
         "2024",
@@ -1790,6 +1853,11 @@ fn rustc_check(src: &str, tag: &str, externs: &[&str]) -> std::process::Output {
     ])
     .arg("--out-dir")
     .arg(&dir);
+    // A cross build (`cargo test --target T`) puts the rlibs under `<target-dir>/T/<profile>`;
+    // they are for T, so the snippet must be checked for T too (else rustc gives E0461).
+    if let Some(triple) = profile_target_triple(&profile_dir(&exe), &rustc_target_list(&rustc)) {
+        cmd.arg("--target").arg(triple);
+    }
     for d in &dirs {
         cmd.arg("-L").arg(format!("dependency={}", d.display()));
     }
@@ -1937,7 +2005,7 @@ fn wasm_functions_keys_equal_spec_names() {
 // kinds and classes exist; `__all__` takes every `FUNCTIONS` name.
 #[test]
 fn python_table_equals_spec_names() {
-    let text = repo_file("python/ricemath_fluid_twophase/_functions.py");
+    let text = repo_file("python/pyrmathfluidtwophase/_functions.py");
     let start = text.find("TABLE: dict[str, str] = {").unwrap();
     let body = &text[start..];
     let body = &body[body.find('\n').unwrap()..body.find("\n}").unwrap()];
@@ -1958,7 +2026,7 @@ fn python_table_equals_spec_names() {
     for (name, args) in &table {
         assert_eq!(args, &rust_params(name), "{name}");
     }
-    let errors = repo_file("python/ricemath_fluid_twophase/_errors.py");
+    let errors = repo_file("python/pyrmathfluidtwophase/_errors.py");
     for kind in [
         "INVALID_INPUT = 1",
         "NO_VALUE = 2",
@@ -1971,8 +2039,8 @@ fn python_table_equals_spec_names() {
     ] {
         assert!(errors.contains(kind), "{kind}");
     }
-    let init = repo_file("python/ricemath_fluid_twophase/__init__.py");
-    assert!(init.contains("__all__ += list(FUNCTIONS)"));
+    let init = repo_file("python/pyrmathfluidtwophase/__init__.py");
+    assert!(init.contains(r#"globals()["__all__"] = [*__all__, *FUNCTIONS]"#));
 }
 
 /// The value text of `#define RM_FLUIDTWOPHASE_<item> <value>` in the C header.

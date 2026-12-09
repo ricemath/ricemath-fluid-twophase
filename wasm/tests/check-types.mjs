@@ -21,7 +21,7 @@ const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/rice
 for (const precision of [m.f64, m.f32]) {
   assert.deepEqual([...members, 'call'].sort(), Object.keys(precision).sort());
 }
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'the package is published, not private');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.deepEqual(Object.keys(pkg[key] ?? {}), [], key);
 }

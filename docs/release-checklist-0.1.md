@@ -93,6 +93,45 @@ session and was not run. The list below was made by hand from `git ls-files` (`C
 By this list, `tests/fixtures/` and `tools/` are both in the package (to be confirmed by step 4). The
 fixture files are about 1.3 MB on disk (uncompressed). The owner decides if the package holds them.
 
+## crates.io package
+
+`Cargo.toml` now has an `include` list (owner fix 2026-12-07). It replaces the file list of the section
+above: `tools/`, `spec/`, the other `docs/` files and the Go, Perl and Python folders are not in the
+package. `Cargo.toml` still has `exclude = ["vendor/"]`; Cargo ignores it when `include` is set and
+prints a warning.
+
+Gate step `crates.io package: file list and size` (`tools/gate.sh`), output line on this repository:
+
+    crates.io package: 75 files, archive 448818 bytes
+
+Extra paths in `include` (the tuple `EXTRA` of the gate step), each read by `include_str!` in
+`tests/doc_examples.rs`:
+
+- `docs/metadata.toml`: test that reads `docs/metadata.toml` (line 74).
+- `docs/guide/accuracy-and-validation.md`, `docs/guide/handle-errors-inputs-and-precision.md`,
+  `docs/guide/install-and-homogeneous-void-fraction.md`, `docs/guide/quality-and-slip-ratio.md`,
+  `docs/guide/separated-flow-density-and-phase-velocities.md`,
+  `docs/guide/two-phase-frictional-pressure-gradient.md`,
+  `docs/guide/void-fraction-and-mixture-properties.md`: the guide examples test (lines 281 to 287).
+
+Some tests read repository files at run time (for example `tests/sverif.rs` reads `spec/` and `go/`,
+`tests/lint_standard.rs` runs `tools/lint/check_lints.py`, and `readme_and_guide_links_resolve` reads
+`docs/guide/`). These are repository checks; they do not pass from the unpacked package, and their files
+are not added.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: crate settings of `ricemath-fluid-twophase`, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-fluid-twophase-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Remove `publish = false` from `Cargo.toml` before the first publish.
+4. Later versions: set the version in `Cargo.toml` and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` publishes nothing for a version that is on crates.io.
+
+Package build: this row ran only `cargo package --list`, not `cargo package`. `Cargo.toml` has a
+`[patch.crates-io]` table for `ricemath-core`; a package does not use that table. The build of the
+package runs after `ricemath-core` is published on crates.io.
+
 ## Owner decisions
 
 - Unchecked ranges (`PLAN.md`, design point C4): no correlation range is checked in 0.1. The published

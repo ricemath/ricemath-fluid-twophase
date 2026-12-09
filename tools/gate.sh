@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 for tool in eslint prettier; do require_tool "$tool"; done
@@ -45,6 +46,12 @@ done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "python/pyproject.toml version equals the root Cargo.toml version"
+CRATE_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_CARGO_TOML:-Cargo.toml}" | head -n 1)
+PY_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_PYPROJECT:-python/pyproject.toml}" | head -n 1)
+[ -n "$CRATE_VERSION" ] && [ "$CRATE_VERSION" = "$PY_VERSION" ] ||
+  fail "python/pyproject.toml version '$PY_VERSION' differs from Cargo.toml version '$CRATE_VERSION'"
 
 step "workflow actions are pinned by full commit hash"
 ACTION_LINE='^[[:space:]]*(-[[:space:]]*)?uses:'
@@ -57,6 +64,93 @@ for workflow in .github/workflows/*.yml; do
     fi
   done < "$workflow"
 done
+
+step "workflows do not name retired macOS runners (macos-13, macos-14)"
+python3 -I - <<'PY'
+import pathlib
+import re
+import sys
+
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if RETIRED.search(line):
+            sys.exit(f"gate: ERROR: {path}:{number}: retired runner macos-13 or macos-14: {line.strip()}")
+PY
+
+step "npm workflow: tag npm-v* publishes from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow check self-test failed"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow check failed"
+
+step "wheels workflow: py-v* publish job with PyPI trusted publishing"
+python3 -I - <<'PY'
+import pathlib
+import re
+import sys
+
+WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
+PIN = re.compile(r"^\s*(?:-\s*)?uses:\s+\S+@[0-9a-f]{40} # \S.*$")
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: wheels workflow: {message}")
+
+
+text = WORKFLOW.read_text(encoding="utf-8")
+lines = text.splitlines()
+
+# Trigger: py-v* tags and workflow_dispatch only; no v* tag trigger.
+tags = re.findall(r"^\s*tags:\s*\[(.*)\]\s*$", text, re.MULTILINE)
+if tags != ['"py-v*"']:
+    fail(f"tags must be only \"py-v*\", found {tags}")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
+    fail("workflow_dispatch trigger is missing")
+
+# Split the jobs: a job key is a two-space indented name ending in a colon under jobs:.
+jobs_at = lines.index("jobs:")
+starts = [i for i, line in enumerate(lines) if i > jobs_at and re.match(r"^  [A-Za-z][\w-]*:\s*$", line)]
+jobs = {}
+for position, start in enumerate(starts):
+    end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+    jobs[lines[start].strip().rstrip(":")] = "\n".join(lines[start:end])
+if "publish" not in jobs:
+    fail("the job publish is missing")
+publish = jobs["publish"]
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job before publish")
+
+needs = re.search(r"^    needs:\s*\[([^\]]*)\]", publish, re.MULTILINE)
+needed = {item.strip() for item in needs.group(1).split(",")} if needs else set()
+for name in build_jobs:
+    if name not in needed:
+        fail(f"publish must need the build job {name}")
+
+if not re.search(r"^    if:\s*startsWith\(github\.ref, 'refs/tags/py-v'\)\s*$", publish, re.MULTILINE):
+    fail("publish must run only when github.ref starts with refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", publish, re.MULTILINE):
+    fail("publish must use environment pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmathfluidtwophase\s*$", publish, re.MULTILINE):
+    fail("publish environment url must be https://pypi.org/p/pyrmathfluidtwophase")
+
+# Only the publish job may ask for an OIDC token.
+for name, body in jobs.items():
+    has_id_token = re.search(r"^\s+id-token:\s*write\s*$", body, re.MULTILINE) is not None
+    if has_id_token != (name == "publish"):
+        fail(f"id-token: write belongs only in the publish job (job {name})")
+
+if "pyproject.toml" not in publish or "${TAG#py-v}" not in publish:
+    fail("publish must check the version of python/pyproject.toml against the tag")
+if not re.search(r"uses:\s+pypa/gh-action-pypi-publish@", publish):
+    fail("publish must publish with pypa/gh-action-pypi-publish")
+if not re.search(r"^          packages-dir: dist\s*$", publish, re.MULTILINE):
+    fail("publish must set packages-dir: dist")
+
+# Every uses: line is pinned to a full 40-hex commit with a version comment.
+for number, line in enumerate(lines, start=1):
+    if re.match(r"^\s*(?:-\s*)?uses:", line) and not PIN.match(line):
+        fail(f"line {number} is not pinned to a 40-hex commit with a version comment: {line}")
+PY
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
@@ -106,6 +200,68 @@ for creator in creators:
             ".zenodo.json creator orcid must be an empty string")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Paths outside src/, tests/ and examples/ that Cargo.toml `include` adds: tests read them.
+EXTRA = (
+    "docs/metadata.toml",
+    "docs/guide/accuracy-and-validation.md",
+    "docs/guide/handle-errors-inputs-and-precision.md",
+    "docs/guide/install-and-homogeneous-void-fraction.md",
+    "docs/guide/quality-and-slip-ratio.md",
+    "docs/guide/separated-flow-density-and-phase-velocities.md",
+    "docs/guide/two-phase-frictional-pressure-gradient.md",
+    "docs/guide/void-fraction-and-mixture-properties.md",
+)
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in FILES or path in EXTRA
+               or path.startswith(("src/", "tests/", "examples/")))
+    if not allowed:
+        fail(f"path not allowed in the package: {path} (change Cargo.toml include)")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -114,6 +270,10 @@ python3 -I tools/check_specs.py
 
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
+
+step "GitHub Actions pins are full 40-hex shas (standard-library check)"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
 
 step "core snapshot matches vendor/generated/num-core/SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py
@@ -147,6 +307,11 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+if [ -n "$OLD_PREFIX" ]; then echo "$OLD_PREFIX"; fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -240,6 +405,47 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --exampl
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
+step "Python: pyo3 package python/pyo3 (fmt, clippy, maturin build of the abi3 wheel, tests)"
+require_tool maturin
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+rm -rf target/pyo3/wheels target/pyo3/pkg target/wheel-run
+mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
+cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
+TOP="$PWD"
+(cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
+WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.1-cp311-abi3-*.whl')
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
+python3 -I - "$WHEELS" <<'PY'
+import pathlib
+import sys
+import zipfile
+
+wheel_path = pathlib.Path(sys.argv[1])
+with zipfile.ZipFile(wheel_path) as wheel:
+    listed = wheel.namelist()
+    names = [n for n in listed if n.startswith("pyrmathfluidtwophase/_native_pyo3.")]
+    names = [n for n in names if not n.endswith(".pyi")]
+    if len(names) != 1:
+        sys.exit(f"gate: ERROR: pyo3: expected one compiled module in {wheel_path}, found {names}")
+    for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "_phases.py"):
+        if f"pyrmathfluidtwophase/{layer}" not in listed:
+            sys.exit(f"gate: ERROR: the wheel {wheel_path} holds no ctypes file {layer}")
+    target = pathlib.Path("target/pyo3/pkg") / pathlib.Path(names[0]).name
+    target.write_bytes(wheel.read(names[0]))
+print(f"pyo3: {wheel_path.name} -> {target}")
+PY
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_pyo3_functions.py
+step "Python: wheel build, install in a fresh virtual environment and replay through pyo3"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "$WHEELS"
+(
+  cd target/wheel-run
+  # Without the C library, the import must use the compiled module.
+  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$TOP/target/wheel-venv/bin/python" -c 'import sys, pyrmathfluidtwophase as p; sys.exit(0 if p.BACKEND == "pyo3" and "wheel-venv" in p._native_pyo3.__file__ else f"not the pyo3 module of the wheel: {p.BACKEND}")'
+  env -u RICEMATH_FLUID_TWOPHASE_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_RESULTS="$TOP/target/python/fixture_results.tsv" "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_replay.py"
+  env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$TOP/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_WHEEL="$TOP/$WHEELS" RICEMATH_FLUID_TWOPHASE_EXPECT_PYO3=1 "$TOP/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$TOP/python/tests/test_bdd_pyo3_wheel.py"
+) || fail "the installed wheel failed the pyo3 import, replay or wheel test"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
