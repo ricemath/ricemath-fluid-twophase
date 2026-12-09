@@ -58,7 +58,7 @@ def test_forbidden_text() -> None:
 
 def test_python_blocks_run() -> None:
     """Given the install and notes documents, when their python blocks run, then none fails."""
-    env = dict(os.environ)
+    env = os.environ.copy()
     spec = importlib.util.find_spec("pyrmathfluidtwophase")
     if spec is None or Path(spec.origin or "").is_relative_to(ROOT):
         env["PYTHONPATH"] = os.pathsep.join([str(ROOT), env.get("PYTHONPATH", "")])
