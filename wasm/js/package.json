@@ -23,9 +23,14 @@
   "publishConfig": {
     "access": "public"
   },
+  "homepage": "https://github.com/ricemath/ricemath-fluid-twophase/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-fluid-twophase/issues"
+  },
+  "keywords": ["two-phase", "void-fraction", "pressure-drop", "multiphase", "no-std", "webassembly", "wasm"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-twophase-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-twophase.git",
     "directory": "wasm/js"
   },
   "engines": {

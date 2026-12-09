@@ -26,6 +26,56 @@ async function fixtureRow() {
   throw new Error('no f64 row with status 0 in the fixture results');
 }
 
+const OLD_REPOSITORY_NAME = 'ricemath-fluid-twophase-rust';
+
+/** The root Cargo.toml fields that the package metadata must match. */
+async function rootCargo() {
+  const text = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const [, repository] = text.match(/^repository = "([^"]+)"/m) ?? [];
+  const [, version] = text.match(/^version = "([^"]+)"/m) ?? [];
+  return { repository, version };
+}
+
+/** Returns one message per wrong field, each naming the field. Empty when the metadata is right. */
+function metadataProblems(pkg, cargo) {
+  const problems = [];
+  const repo = cargo.repository ?? '';
+  if (pkg.repository?.url !== 'git+' + repo + '.git') problems.push(`repository.url must be "git+" + Cargo.toml repository + ".git"`);
+  if (pkg.repository?.directory !== 'wasm/js') problems.push('repository.directory must be "wasm/js"');
+  if (!String(pkg.homepage ?? '').startsWith(repo)) problems.push('homepage must start with the Cargo.toml repository');
+  if (!String(pkg.bugs?.url ?? '').startsWith(repo)) problems.push('bugs.url must start with the Cargo.toml repository');
+  if (!Array.isArray(pkg.keywords) || pkg.keywords.length === 0) problems.push('keywords must be a non-empty list');
+  if (pkg.version !== cargo.version) problems.push('version must equal the Cargo.toml version');
+  return problems;
+}
+
+test('package.json repository.url is git+ repository.git with directory wasm/js', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await rootCargo();
+  assert.equal(pkg.repository.url, 'git+' + cargo.repository + '.git', 'repository.url');
+  assert.equal(pkg.repository.directory, 'wasm/js', 'repository.directory');
+});
+
+test('a repository.url that names the old repository name fails the metadata check', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await rootCargo();
+  pkg.repository.url = 'git+https://github.com/ricemath/' + OLD_REPOSITORY_NAME + '.git';
+  const problems = metadataProblems(pkg, cargo);
+  assert.ok(problems.some((p) => p.startsWith('repository.url')), `repository.url not reported: ${problems}`);
+});
+
+test('homepage, bugs.url, keywords and version are present and version equals Cargo.toml', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await rootCargo();
+  assert.deepEqual(metadataProblems(pkg, cargo), []);
+  assert.equal(pkg.version, cargo.version, 'version equals the root Cargo.toml version');
+});
+
+test('the root Cargo.toml repository is the renamed repository', async () => {
+  const cargo = await rootCargo();
+  assert.equal(cargo.repository, 'https://github.com/ricemath/ricemath-fluid-twophase');
+});
+
 // Runs inside the install folder: imports the package by its name, as a user does.
 const CHILD = `
 import { readFile } from 'node:fs/promises';
@@ -62,6 +112,13 @@ test('npm pack tarball installs, and load() with no argument and load(bytes) giv
     await writeFile(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
     run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', join(work, packed.filename)], app);
     await writeFile(join(app, 'check.mjs'), CHILD);
+
+    const installed = join(app, 'node_modules', '@ricemath', 'fluid-twophase');
+    for (const file of listed) {
+      const text = await readFile(join(installed, file), 'utf8').catch(() => '');
+      assert.ok(!text.includes(OLD_REPOSITORY_NAME), `installed file names the old repository: ${file}`);
+    }
+    assert.deepEqual(metadataProblems(pkg, await rootCargo()), [], 'package.json metadata');
 
     const row = await fixtureRow();
     const out = JSON.parse(run(process.execPath, ['check.mjs', JSON.stringify([row.id, row.input])], app));
