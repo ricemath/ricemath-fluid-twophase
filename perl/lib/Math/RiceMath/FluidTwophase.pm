@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::FluidTwophase::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my $ffi       = Math::RiceMath::FluidTwophase::FFI::load();
 my @functions = map { [ split /\s+/x ] } split /\n/x, <<'FUNCTIONS';

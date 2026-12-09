@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::FluidTwophase` lives in `perl/`, version 0.1.0.
+`Math::RiceMath::FluidTwophase` lives in `perl/`, version 0.1.1.
 It is not on CPAN. No CPAN upload or published distribution is provided.
 The runtime dependency is FFI::Platypus 2.00 or later; tests use Test2::V0.
 Perl 5.20 or later and a separately built shared C library are required.

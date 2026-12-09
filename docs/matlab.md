@@ -43,7 +43,7 @@ pkg('load', 'ricemath-fluidtwophase');
 an INDEX made from `python3 -I tools/matlab/gen_mex.py --list`, and both licence
 files under `out_dir`. Octave also requires COPYING; it contains the MIT licence.
 The staging folder is removed on success or failure. The archive is named
-`ricemath-fluidtwophase-0.1.0.tar.gz`. Output inside the checkout is rejected.
+`ricemath-fluidtwophase-0.1.1.tar.gz`. Output inside the checkout is rejected.
 Python 3 is needed to build the archive, but not to use the installed package.
 The metadata follows the installed Octave manual, sections 37.4.1 (DESCRIPTION)
 and 37.4.2 (INDEX); `help pkg` documents install, load, prefix and local_list.

@@ -47,6 +47,12 @@ done
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "python/pyproject.toml version equals the root Cargo.toml version"
+CRATE_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_CARGO_TOML:-Cargo.toml}" | head -n 1)
+PY_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_PYPROJECT:-python/pyproject.toml}" | head -n 1)
+[ -n "$CRATE_VERSION" ] && [ "$CRATE_VERSION" = "$PY_VERSION" ] ||
+  fail "python/pyproject.toml version '$PY_VERSION' differs from Cargo.toml version '$CRATE_VERSION'"
+
 step "workflow actions are pinned by full commit hash"
 ACTION_LINE='^[[:space:]]*(-[[:space:]]*)?uses:'
 PINNED_ACTION='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]+[[:alnum:]_.-]+/[[:alnum:]_.-]+(/[[:alnum:]_./-]+)?@[[:xdigit:]]{40} # [^[:space:]].*$'
@@ -408,7 +414,7 @@ mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
-WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.0-cp311-abi3-*.whl')
+WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.1-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
 python3 -I - "$WHEELS" <<'PY'
 import pathlib
