@@ -2,12 +2,12 @@
 """Check the PyPI page documents: files, links, URLs, forbidden text and the Python examples."""
 
 import importlib.util
-import os
+import runpy
 import re
-import subprocess
-import sys
 import tomllib
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent
