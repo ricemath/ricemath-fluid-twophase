@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check the PyPI page documents: files, links, URLs, forbidden text and the Python examples."""
 
+import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -56,6 +58,10 @@ def test_forbidden_text() -> None:
 
 def test_python_blocks_run() -> None:
     """Given the install and notes documents, when their python blocks run, then none fails."""
+    env = dict(os.environ)
+    spec = importlib.util.find_spec("pyrmathfluidtwophase")
+    if spec is None or Path(spec.origin or "").is_relative_to(ROOT):
+        env["PYTHONPATH"] = os.pathsep.join([str(ROOT), env.get("PYTHONPATH", "")])
     for key in ("install", "notes"):
         text = DOCS[key].read_text(encoding="utf-8")
         for block in re.findall(r"```python\n(.*?)```", text, re.DOTALL):
@@ -66,4 +72,5 @@ def test_python_blocks_run() -> None:
                 check=True,
                 timeout=30,
                 capture_output=True,
+                env=env,
             )
