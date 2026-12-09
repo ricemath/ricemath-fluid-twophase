@@ -105,7 +105,7 @@ def test_wheel_contents() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, it builds with maturin-action, on the five platforms, with no publish."""
+    """Given wheels.yml, it builds with maturin-action on five platforms; only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     platforms = re.findall(r"\{ name: ([a-z0-9_-]+), os: ([a-z0-9.-]+),", text)
@@ -117,7 +117,9 @@ def test_workflow_builds_without_publish() -> None:
         ("windows-amd64", "windows-2022"),
     ]
     code = "\n".join(line.split("#")[0] for line in text.splitlines())
-    assert "publish" not in code.lower()
+    build_part = code.split("\n  publish:")[0]
+    assert "publish" not in build_part.lower()
+    assert "id-token" not in build_part
     assert "secrets" not in code
 
 
