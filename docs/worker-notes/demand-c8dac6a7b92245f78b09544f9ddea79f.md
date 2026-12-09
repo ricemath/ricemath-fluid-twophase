@@ -1,0 +1,2 @@
+- Plan: replace old pypa action pin in wheels.yml with 7245906 v1.14.3 sha.
+- Plan: add tools/check_action_pins.py (old pin + non-40-hex sha checks, --self-test), call from tools/gate.sh.
