@@ -59,6 +59,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "npm workflow: tag npm-v* publishes from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow check self-test failed"
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow check failed"
+
 step "wheels workflow: py-v* publish job with PyPI trusted publishing"
 python3 -I - <<'PY'
 import pathlib
