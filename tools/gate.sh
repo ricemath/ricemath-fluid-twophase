@@ -59,6 +59,19 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflows do not name retired macOS runners (macos-13, macos-14)"
+python3 -I - <<'PY'
+import pathlib
+import re
+import sys
+
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if RETIRED.search(line):
+            sys.exit(f"gate: ERROR: {path}:{number}: retired runner macos-13 or macos-14: {line.strip()}")
+PY
+
 step "npm workflow: tag npm-v* publishes from environment npm; a manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test || fail "npm workflow check self-test failed"
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml || fail "npm workflow check failed"
