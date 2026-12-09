@@ -1288,3 +1288,163 @@ test momentum_density_at_homogeneous_alpha ... ok
 test multipliers_monotone_and_friedel_at_least_one ... ok
 test phases_new_checks ... ok
 test properties ... ok
+test python_table_equals_spec_names ... ok
+test rustc_check_target_triple_from_profile_path ... ok
+test d3_7_argument_order_f64_f32 ... ok
+test single_phase_limits ... ok
+test slip_ratio_rejects_closed_alpha_ends ... ok
+test smith_ends_f64_f32 ... ok
+test spec_files_have_14_fields ... ok
+test superficial_velocities_and_mass_conservation ... ok
+test units_invariance ... ok
+test upstream_names_map_to_crate_or_reason ... ok
+test void_fractions_rise_and_stay_in_unit_range ... ok
+test wasm_functions_keys_equal_spec_names ... ok
+test xtt_no_value_at_zero_quality ... ok
+test zivi_and_smith_are_slip_forms ... ok
+test go_errors_is_each_error ... ok
+test signatures_cover_47_functions_and_base_rows_are_ok ... ok
+test d3_5_bad_quality_all_functions_f64_f32 ... ok
+test d7_6_fixture_rows_per_function ... ok
+test d3_6_non_finite_inputs_named_f64_f32 ... ok
+test d3_6_zero_and_negative_inputs_by_sign_table_f64_f32 ... ok
+test fresh_points_header_and_no_fixture_rows ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.67s
+
+     Running tests/void_drift.rs (target/debug/build/ricemath-fluid-twophase/ad3f0ffed83a1101/out/void_drift-ad3f0ffed83a1101)
+
+running 8 tests
+test homogeneous_limit ... ok
+test f32_agrees_with_f64 ... ok
+test invalid_inputs_and_check_order ... ok
+test larger_drift_velocity_reduces_void_fraction ... ok
+test rouhani_axelsson_limits_and_mass_flux ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/void_slip.rs (target/debug/build/ricemath-fluid-twophase/9f6c45b092091b3b/out/void_slip-9f6c45b092091b3b)
+
+running 8 tests
+test route_p_range_ends_and_homogeneous_bound ... ok
+test route_p_zivi_matches_slip ... ok
+test route_p_rejects_quality_above_one ... ok
+test route_p_armand_factor ... ok
+test route_p_smith_stable_at_zero ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/void_slip_2.rs (target/debug/build/ricemath-fluid-twophase/96c69e99aa6d0aff/out/void_slip_2-96c69e99aa6d0aff)
+
+running 6 tests
+test route_p_fauske_matches_slip ... ok
+test route_p_monotone_in_x ... ok
+test replay_f64 ... ok
+test route_p_ends_and_range ... ok
+test replay_f32 ... ok
+test rejects_bad_quality ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_fluid_twophase
+
+running 54 tests
+test src/basic.rs - basic::slip_void_fraction (line 53) ... ok
+test src/basic.rs - basic::mcadams_viscosity (line 175) ... ok
+test src/chisholm.rs - chisholm::chisholm_b_gradient (line 337) ... ok
+test src/basic.rs - basic::homogeneous_density (line 135) ... ok
+test src/chisholm.rs - chisholm::chisholm_gas_multiplier (line 173) ... ok
+test src/basic.rs - basic::lockhart_martinelli_xtt (line 224) ... ok
+test src/chisholm.rs - chisholm::chisholm_b_multiplier (line 295) ... ok
+test src/basic.rs - basic::homogeneous_void_fraction (line 94) ... ok
+test src/chisholm.rs - chisholm::chisholm_liquid_multiplier (line 131) ... ok
+test src/chisholm.rs - chisholm::lockhart_martinelli_gradient (line 215) ... ok
+test src/flow.rs - flow::superficial_liquid_velocity (line 221) ... ok
+test src/flow.rs - flow::slip_ratio (line 355) ... ok
+test src/chisholm.rs - chisholm::martinelli_parameter (line 90) ... ok
+test src/friedel.rs - friedel::friedel_multiplier (line 77) ... ok
+test src/friedel.rs - friedel::two_phase_froude_number (line 154) ... ok
+test src/flow.rs - flow::total_superficial_velocity (line 135) ... ok
+test src/flow.rs - flow::equilibrium_quality (line 264) ... ok
+test src/flow.rs - flow::superficial_gas_velocity (line 179) ... ok
+test src/friedel.rs - friedel::two_phase_weber_number (line 201) ... ok
+test src/gradient.rs - gradient::friction_gradient (line 42) ... ok
+test src/gradient.rs - gradient::gronnerud_gradient (line 170) ... ok
+test src/gradient.rs - gradient::gronnerud_multiplier (line 126) ... ok
+test src/lib.rs - (line 23) ... ok
+test src/chisholm.rs - chisholm::chisholm_b_coefficient (line 250) ... ok
+test src/phases.rs - phases::Phases<T>::mu_gas (line 201) ... ok
+test src/phases.rs - phases::Phases<T>::new (line 51) ... ok
+test src/phases.rs - phases::Phases<T>::rho_liquid (line 105) ... ok
+test src/flow.rs - flow::drift_flux_quality (line 72) ... ok
+test src/gradient.rs - gradient::muller_steinhagen_heck_gradient (line 89) ... ok
+test src/lib.rs - (line 33) ... ok
+test src/separated.rs - separated::acceleration_pressure_change (line 120) ... ok
+test src/phases.rs - phases::Phases<T>::mu_liquid (line 169) ... ok
+test src/separated.rs - separated::gas_velocity (line 266) ... ok
+test src/separated.rs - separated::hydrostatic_gradient (line 216) ... ok
+test src/separated.rs - separated::homogeneous_acceleration_pressure_change (line 168) ... ok
+test src/phases.rs - phases::Phases<T>::rho_gas (line 137) ... ok
+test src/flow.rs - flow::slip_quality (line 313) ... ok
+test src/void_drift.rs - void_drift::dix_void_fraction (line 288) ... ok
+test src/separated.rs - separated::void_weighted_density (line 33) ... ok
+test src/void_drift.rs - void_drift::rouhani_axelsson_void_fraction (line 132) ... ok
+test src/void_drift.rs - void_drift::gregory_scott_void_fraction (line 193) ... ok
+test src/separated.rs - separated::momentum_density (line 75) ... ok
+test src/separated.rs - separated::liquid_velocity (line 311) ... ok
+test src/void_drift.rs - void_drift::nicklin_wilkes_davidson_void_fraction (line 233) ... ok
+test src/void_drift.rs - void_drift::rouhani_axelsson_2_void_fraction (line 350) ... ok
+test src/void_drift.rs - void_drift::drift_flux_void_fraction (line 76) ... ok
+test src/void_slip.rs - void_slip::armand_void_fraction (line 174) ... ok
+test src/void_slip.rs - void_slip::zivi_void_fraction (line 54) ... ok
+test src/void_slip.rs - void_slip::lockhart_martinelli_void_fraction (line 214) ... ok
+test src/void_slip.rs - void_slip::smith_void_fraction (line 133) ... ok
+test src/void_slip.rs - void_slip::huq_loth_void_fraction (line 293) ... ok
+test src/void_slip.rs - void_slip::baroczy_void_fraction (line 332) ... ok
+test src/void_slip.rs - void_slip::chisholm_void_fraction (line 93) ... ok
+test src/void_slip.rs - void_slip::fauske_void_fraction (line 256) ... ok
+
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+all doctests ran in 0.89s; merged doctests compilation took 0.78s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/target/doc/ricemath_fluid_twophase/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.14s
+
+== C library: C99 smoke test
+560 checks
+
+== C library: SVERIF replay of the fixture stream, fresh points and error calls (D5.2, D5.4, D5.5, D5.10, D5.13)
+C replay: 8546 fixture rows with equal bits; 940 fresh points in f64 and f32 within k; error codes 0 to 5 with the *out rule
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go	3.904s
+ok  	github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo	1.803s
+?   	github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture	[no test files]
