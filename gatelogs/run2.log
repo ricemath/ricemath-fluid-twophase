@@ -1,0 +1,105 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation
+ok 1 - Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation
+  ---
+  duration_ms: 7.960053
+  type: 'test'
+  ...
+# Subtest: Given missing c++, when the gate runs, then it fails before cargo
+ok 2 - Given missing c++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 37.230998
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when the gate runs, then it fails before cargo
+ok 3 - Given missing cargo, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 57.40844
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when the gate runs, then it fails before cargo
+ok 4 - Given missing cc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 30.256058
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when the gate runs, then it fails before cargo
+ok 5 - Given missing clang-tidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 31.151529
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when the gate runs, then it fails before cargo
+ok 6 - Given missing cppcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 19.902404
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when the gate runs, then it fails before cargo
+ok 7 - Given missing g++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.170102
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when the gate runs, then it fails before cargo
+ok 8 - Given missing gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.464152
+  type: 'test'
+  ...
+# Subtest: Given missing go, when the gate runs, then it fails before cargo
+ok 9 - Given missing go, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.276209
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when the gate runs, then it fails before cargo
+ok 10 - Given missing gofumpt, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 20.167227
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when the gate runs, then it fails before cargo
+ok 11 - Given missing goimports, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 27.847116
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when the gate runs, then it fails before cargo
+ok 12 - Given missing golangci-lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.870969
+  type: 'test'
+  ...
+# Subtest: Given missing mh_lint, when the gate runs, then it fails before cargo
+ok 13 - Given missing mh_lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 27.05135
+  type: 'test'
+  ...
+# Subtest: Given missing mh_metric, when the gate runs, then it fails before cargo
+ok 14 - Given missing mh_metric, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.366258
+  type: 'test'
+  ...
+# Subtest: Given missing mh_style, when the gate runs, then it fails before cargo
+ok 15 - Given missing mh_style, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 17.860846
+  type: 'test'
+  ...
+# Subtest: Given missing mkoctfile, when the gate runs, then it fails before cargo
+ok 16 - Given missing mkoctfile, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 19.514396
+  type: 'test'
+  ...
+# Subtest: Given missing node, when the gate runs, then it fails before cargo
+ok 17 - Given missing node, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 31.605007
+  type: 'test'
+  ...
