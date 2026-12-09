@@ -390,3 +390,351 @@ lint standard v1: self-test ok, 3 mutations rejected
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi/tests/smoke.c.
 5577 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi/tests/sverif_replay.c.
+9889 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-twophase/d276a301bdc64e71/out/ricemath_fluid_twophase-d276a301bdc64e71)
+
+running 7 tests
+test phases::tests::rules_in_order ... ok
+test error::tests::errors_display ... ok
+test basic::tests::slip_one_is_homogeneous ... ok
+test basic::tests::ends_of_the_quality ... ok
+test error::tests::checks ... ok
+test error::tests::interval_checks ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acceleration.rs (target/debug/build/ricemath-fluid-twophase/2a028578ece7e439/out/acceleration-2a028578ece7e439)
+
+running 5 tests
+test homogeneous_identity ... ok
+test ordered_errors ... ok
+test separated_idempotence_and_reversal ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/basic.rs (target/debug/build/ricemath-fluid-twophase/a426989cf74328e3/out/basic-a426989cf74328e3)
+
+running 6 tests
+test homogeneous_relations ... ok
+test f32_agrees_with_f64 ... ok
+test viscosity_bounds_and_xtt ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/basic_derivative_fixtures.rs (target/debug/build/ricemath-fluid-twophase/f65ec7101feb0ebf/out/basic_derivative_fixtures-f65ec7101feb0ebf)
+
+running 3 tests
+test derivative_rows_cover_five_functions_and_both_types ... ok
+test derivative_fixture_marks_domain_ends_correctly ... ok
+test derivative_fixture_matches_manifest ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/basic_derivatives.rs (target/debug/build/ricemath-fluid-twophase/10a711b457de3a3d/out/basic_derivatives-10a711b457de3a3d)
+
+running 6 tests
+test float_bounded_callers_still_compile ... ok
+test nonfinite_derivatives_preserve_finite_values_and_phase_fields ... ok
+test undefined_xtt_derivative_is_not_zero ... ok
+test dual_inputs_keep_error_order_and_names ... ok
+test dual_value_bits_equal_plain_function_bits ... ok
+test basic_derivatives_match_the_independent_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/chisholm.rs (target/debug/build/ricemath-fluid-twophase/531d4d57421d15b5/out/chisholm-531d4d57421d15b5)
+
+running 8 tests
+test constants_follow_liquid_then_gas_regimes ... ok
+test gas_multiplier_equals_scaled_liquid_multiplier ... ok
+test gradient_equals_each_phase_multiplier ... ok
+test invalid_inputs_name_the_argument ... ok
+test gradient_avoids_product_overflow_f32 ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/chisholm_b.rs (target/debug/build/ricemath-fluid-twophase/b30baceb02d9b7fb/out/chisholm_b-b30baceb02d9b7fb)
+
+running 2 tests
+test routes_o_x_p_precisions ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/core_bits.rs (target/debug/build/ricemath-fluid-twophase/1fd83d9180a97164/out/core_bits-1fd83d9180a97164)
+
+running 4 tests
+test manifest_uses_one_core_package_and_the_root_patch ... ok
+test package_excludes_core_snapshot ... ok
+test core_snapshot_check_rejects_changed_files ... ok
+test core_operations_keep_all_existing_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.62s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-twophase/83231baf2f9aa913/out/doc_examples-83231baf2f9aa913)
+
+running 13 tests
+test guide_rust_blocks_match_executable_tests ... ok
+test readme_quick_start_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_all_root_functions ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test install_and_homogeneous_void_fraction_block_1 ... ok
+test quality_and_slip_ratio_block_1 ... ok
+test handle_errors_inputs_and_precision_block_1 ... ok
+test package_and_repository_metadata_fit_discovery_limits ... ok
+test two_phase_frictional_pressure_gradient_block_1 ... ok
+test separated_flow_density_and_phase_velocities_block_1 ... ok
+test void_fraction_and_mixture_properties_block_1 ... ok
+test accuracy_and_validation_block_1 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/drift_2.rs (target/debug/build/ricemath-fluid-twophase/94b8f28614b6d74e/out/drift_2-94b8f28614b6d74e)
+
+running 4 tests
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-twophase/2bfb9bea0f14b663/out/fixtures-2bfb9bea0f14b663)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test common::helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/flow.rs (target/debug/build/ricemath-fluid-twophase/09b8ae0f707a25c9/out/flow-09b8ae0f707a25c9)
+
+running 8 tests
+test atmospheric_slip_round_trip ... ok
+test equilibrium_limits ... ok
+test input_errors ... ok
+test mass_flux_balance ... ok
+test slip_round_trip ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/flow_2.rs (target/debug/build/ricemath-fluid-twophase/34c72b6aeba23ca0/out/flow_2-34c72b6aeba23ca0)
+
+running 4 tests
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-twophase/26a1ae3f4b88f861/out/fn_docs-26a1ae3f4b88f861)
+
+running 8 tests
+test given_headings_only_in_example_when_checked_then_missing_sections_fail ... ok
+test given_attributes_and_non_result_when_checked_then_passes ... ok
+test given_crate_when_documentation_checked_then_passes ... ok
+test given_result_argument_when_return_is_plain_then_errors_not_required ... ok
+test given_multiline_result_when_errors_missing_then_fails ... ok
+test given_comments_strings_and_private_functions_when_checked_then_ignored ... ok
+test given_inline_function_when_undocumented_then_fails_without_borrowing_docs ... ok
+test given_missing_sections_when_checked_then_reports_each_section_and_line ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/friedel.rs (target/debug/build/ricemath-fluid-twophase/187f12b3c75fc2e7/out/friedel-187f12b3c75fc2e7)
+
+running 8 tests
+test dimensionless_number_definitions ... ok
+test multiplier_rises_to_half_quality ... ok
+test invalid_geometry_and_flux ... ok
+test equal_viscosities_remove_interaction ... ok
+test single_phase_limits ... ok
+test replay_f32 ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/gradient.rs (target/debug/build/ricemath-fluid-twophase/0bf64e5c9edb1d6b/out/gradient-0bf64e5c9edb1d6b)
+
+running 8 tests
+test friction_darcy_form_and_zero_flux ... ok
+test msh_equal_single_phase_gradients ... ok
+test friction_f32_large_mass_flux_is_finite ... ok
+test rejected_inputs_name_the_argument ... ok
+test msh_single_phase_ends ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/gronnerud.rs (target/debug/build/ricemath-fluid-twophase/3f6c3ce02badd610/out/gronnerud-3f6c3ce02badd610)
+
+running 1 test
+test oracle_and_fluids_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-fluid-twophase/db5d87dbc58338ab/out/lint_standard-db5d87dbc58338ab)
+
+running 4 tests
+test given_malformed_ruff_baseline_when_checked_then_rejected ... ok
+test given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected ... ok
+test given_ruff_process_failure_when_checked_then_not_accepted_as_clean ... ok
+test given_repository_when_self_test_runs_then_three_mutations_rejected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/mutants_1_float.rs (target/debug/build/ricemath-fluid-twophase/d1f3013488b6cb9f/out/mutants_1_float-d1f3013488b6cb9f)
+
+running 6 tests
+test f32_max_selects_larger_value_and_second_signed_zero ... ok
+test f32_min_selects_smaller_value_and_second_signed_zero ... ok
+test f64_abs_preserves_exact_nonzero_magnitude ... ok
+test f64_max_selects_second_signed_zero ... ok
+test f64_is_nan_distinguishes_numbers_and_infinities ... ok
+test f64_min_selects_second_signed_zero ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_chisholm_flow.rs (target/debug/build/ricemath-fluid-twophase/7b0d9c5e4319843b/out/mutants_2_chisholm_flow-7b0d9c5e4319843b)
+
+running 6 tests
+test chisholm_liquid_limit_f32 ... ok
+test chisholm_liquid_limit_f64 ... ok
+test drift_flux_gas_limit_f32 ... ok
+test drift_flux_gas_limit_f64 ... ok
+test gronnerud_reciprocal_overflow_f32 ... ok
+test gronnerud_reciprocal_overflow_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_progress.rs (target/debug/build/ricemath-fluid-twophase/85e8a98d6f380cd8/out/project_progress-85e8a98d6f380cd8)
+
+running 1 test
+test readme_has_one_progress_block_between_markers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-twophase/6f1c8a586cfa09f8/out/replay_guard-6f1c8a586cfa09f8)
+
+running 10 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_product_form_of_the_gradient_in_f32 - should panic ... ok
+test replay_rejects_the_published_friedel_viscosity_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test common::helpers_are_used ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_published_smith_form - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/separated.rs (target/debug/build/ricemath-fluid-twophase/8d360c88038fd5bf/out/separated-8d360c88038fd5bf)
+
+running 6 tests
+test density_limits_and_hydrostatic_symmetry ... ok
+test invalid_inputs ... ok
+test homogeneous_relations ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-twophase/bac83e7652882ec6/out/sverif-bac83e7652882ec6)
+
+running 63 tests
+test all_47_functions_at_crate_root ... ok
+test bad_quality_names_x ... ok
+test c_header_items ... ok
+test d3_13_friedel_equal_viscosities_route_o_f64_f32 ... ok
+test d3_16_chisholm_b_band_edges_route_o_f64_f32 ... ok
+test binding_docs_name_47_functions ... ok
+test cgo_exposes_every_function ... ok
+test d3_16_chisholm_b_switches ... ok
+test d3_13_friedel_equal_viscosities ... ok
+test d3_17_branch_values_are_limits ... ok
+test common::helpers_are_used ... ok
+test d6_1_d6_2_docs_state_units_and_f32_rule ... ok
+test d6_3_each_public_function_has_an_example ... ok
+test d6_4_docs_and_specs_name_the_same_functions ... ok
+test d6_5_no_read_claim_and_no_range_check_stated ... ok
+test d6_6_readme_and_plan_match_the_base ... ok
+test d7_10_no_std_no_unsafe_libm_only ... ok
+test d7_1_fixture_headers_name_generator_and_versions ... ok
+test d7_2_tests_replay_fixtures ... ok
+test d7_3_fixture_tolerance_within_c9 ... ok
+test d7_5_hard_cases_in_the_fixtures ... ok
+test d3_2_alpha_ends_f64_f32 ... ok
+test d7_7_mutants_reports_have_no_survivor ... ok
+test determinism_bit_identical_on_repeat ... ok
+test drift_flux_quality_inverts_void_fraction ... ok
+test error_display_names_input ... ok
+test f32_overflow_is_no_value_and_small_gradient_is_kept ... ok
+test f6_slip_overflow_gives_no_value_f64_f32 ... ok
+test d3_9_10_18_19_extreme_positive_inputs_f64_f32 ... ok
+test fresh_points_cover_47_functions ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test d3_1_quality_ends_f64_f32 ... ok
+test fresh_points_route_s_agrees ... ok
+test gas_liquid_multiplier_relation ... ok
+test d3_7_argument_order_f64_f32 ... ok
+test homogeneous_density_matches_void_weighted ... ok
+test hydrostatic_sign_and_ends ... ok
+test momentum_density_at_homogeneous_alpha ... ok
+test multipliers_monotone_and_friedel_at_least_one ... ok
+test phases_new_checks ... ok
+test properties ... ok
+test float_is_sealed_compile_fail ... ok
+test python_table_equals_spec_names ... ok
+test rustc_check_target_triple_from_profile_path ... ok
+test single_phase_limits ... ok
+test slip_ratio_rejects_closed_alpha_ends ... ok
+test smith_ends_f64_f32 ... ok
+test spec_files_have_14_fields ... ok
+test superficial_velocities_and_mass_conservation ... ok
+test units_invariance ... ok
+test upstream_names_map_to_crate_or_reason ... ok
+test void_fractions_rise_and_stay_in_unit_range ... ok
+test wasm_functions_keys_equal_spec_names ... ok
+test xtt_no_value_at_zero_quality ... ok
+test zivi_and_smith_are_slip_forms ... ok
+test go_errors_is_each_error ... ok
+test d7_6_fixture_rows_per_function ... ok
+test signatures_cover_47_functions_and_base_rows_are_ok ... ok
+test d3_5_bad_quality_all_functions_f64_f32 ... ok
+test d3_6_non_finite_inputs_named_f64_f32 ... ok
+test d3_6_zero_and_negative_inputs_by_sign_table_f64_f32 ... ok
