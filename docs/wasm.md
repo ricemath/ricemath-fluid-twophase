@@ -5,7 +5,16 @@ The crate `wasm/` builds a module with a plain C ABI and no import.
 Part status: done (parts 1 and 2: module; part 3: JavaScript wrapper; part 4: gate replay;
 part 5: documentation and example).
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/fluid-twophase
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/fluid-twophase.
+The package has the wrapper and the .wasm file. It has no dependencies.
+
+## Build from source
 
 Run from the repository root. Installing the Rust target is an owner step:
 
@@ -49,8 +58,7 @@ The wrapper does not read files or fetch URLs itself.
   requires the exact argument count in the ABI table.
 - Input and computation errors throw `FluidTwophaseError` with `status`, `code`, `input` and `reason`.
   A panic traps as `WebAssembly.RuntimeError`; it is not converted into a returned status.
-- The package `@ricemath/fluid-twophase` is private and is not published. Use the local wrapper and
-  built module together. The wrapper has no package dependencies.
+- The package `@ricemath/fluid-twophase` is published on npm. The wrapper has no package dependencies.
 
 ## Module ABI
 
@@ -113,7 +121,7 @@ count or unknown number), other values are C library codes.
 
 `wasm/js/fluid-twophase.js` is an ES module for Node 22 and browsers (no import, no network).
 `wasm/js/fluid-twophase.d.ts` holds the hand-written declarations; `wasm/js/package.json` names the
-package `@ricemath/fluid-twophase` (private).
+package `@ricemath/fluid-twophase`.
 
 Exports:
 
