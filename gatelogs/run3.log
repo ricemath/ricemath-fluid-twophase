@@ -1623,3 +1623,255 @@ MATLAB build/tests seconds: 37
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given invalid inputs, When checked, Then diagnostics identify the error
+ok 1 - Given invalid inputs, When checked, Then diagnostics identify the error
+  ---
+  duration_ms: 733.055051
+  type: 'test'
+  ...
+# Subtest: Given metadata, When registration ids are compared, Then all 47 match
+ok 2 - Given metadata, When registration ids are compared, Then all 47 match
+  ---
+  duration_ms: 172.845125
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 3 - engine requires initialization
+  ---
+  duration_ms: 1.993594
+  type: 'test'
+  ...
+# Subtest: four Excel functions match f64 bits including quality endpoints
+ok 4 - four Excel functions match f64 bits including quality endpoints
+  ---
+  duration_ms: 4.603955
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to \#NUM! with the input name
+ok 5 - invalid inputs map to \#NUM! with the input name
+  ---
+  duration_ms: 1.909703
+  type: 'test'
+  ...
+# Subtest: error kinds map through the supplied Excel error factory
+ok 6 - error kinds map through the supplied Excel error factory
+  ---
+  duration_ms: 3.086882
+  type: 'test'
+  ...
+# Subtest: missing required tools fail the gate without changing the package
+ok 7 - missing required tools fail the gate without changing the package
+  ---
+  duration_ms: 3022.865566
+  type: 'test'
+  ...
+# Subtest: lint exceptions require a named rule and a reason with file and line
+ok 8 - lint exceptions require a named rule and a reason with file and line
+  ---
+  duration_ms: 28.251623
+  type: 'test'
+  ...
+# Subtest: Given the document, When the example runs, Then the output matches
+ok 9 - Given the document, When the example runs, Then the output matches
+  ---
+  duration_ms: 210.184577
+  type: 'test'
+  ...
+# Subtest: Given the document, When its example source is read, Then it matches the source file
+ok 10 - Given the document, When its example source is read, Then it matches the source file
+  ---
+  duration_ms: 8.183301
+  type: 'test'
+  ...
+# Subtest: Given a changed document output line, When compared, Then the diagnostic names that line
+ok 11 - Given a changed document output line, When compared, Then the diagnostic names that line
+  ---
+  duration_ms: 18.938222
+  type: 'test'
+  ...
+# Subtest: Given the document, When inspected, Then every id and required section is present
+ok 12 - Given the document, When inspected, Then every id and required section is present
+  ---
+  duration_ms: 9.687541
+  type: 'test'
+  ...
+# Subtest: Given the part 3 API, When exports load, Then all 21 functions exist
+ok 13 - Given the part 3 API, When exports load, Then all 21 functions exist
+  ---
+  duration_ms: 3.155193
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When void_weighted_density runs, Then wrapper bits match
+ok 14 - Given two valid inputs, When void_weighted_density runs, Then wrapper bits match
+  ---
+  duration_ms: 4.852016
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When momentum_density runs, Then wrapper bits match
+ok 15 - Given two valid inputs, When momentum_density runs, Then wrapper bits match
+  ---
+  duration_ms: 1.318144
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When acceleration_pressure_change runs, Then wrapper bits match
+ok 16 - Given two valid inputs, When acceleration_pressure_change runs, Then wrapper bits match
+  ---
+  duration_ms: 0.887981
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When homogeneous_acceleration_pressure_change runs, Then wrapper bits match
+ok 17 - Given two valid inputs, When homogeneous_acceleration_pressure_change runs, Then wrapper bits match
+  ---
+  duration_ms: 1.255001
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When hydrostatic_gradient runs, Then wrapper bits match
+ok 18 - Given two valid inputs, When hydrostatic_gradient runs, Then wrapper bits match
+  ---
+  duration_ms: 1.326885
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When gas_velocity runs, Then wrapper bits match
+ok 19 - Given two valid inputs, When gas_velocity runs, Then wrapper bits match
+  ---
+  duration_ms: 0.589954
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When liquid_velocity runs, Then wrapper bits match
+ok 20 - Given two valid inputs, When liquid_velocity runs, Then wrapper bits match
+  ---
+  duration_ms: 0.517771
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When drift_flux_void_fraction runs, Then wrapper bits match
+ok 21 - Given two valid inputs, When drift_flux_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.928682
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rouhani_axelsson_void_fraction runs, Then wrapper bits match
+ok 22 - Given two valid inputs, When rouhani_axelsson_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.854459
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When gregory_scott_void_fraction runs, Then wrapper bits match
+ok 23 - Given two valid inputs, When gregory_scott_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.508346
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When nicklin_wilkes_davidson_void_fraction runs, Then wrapper bits match
+ok 24 - Given two valid inputs, When nicklin_wilkes_davidson_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.564788
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When dix_void_fraction runs, Then wrapper bits match
+ok 25 - Given two valid inputs, When dix_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.8743
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rouhani_axelsson_2_void_fraction runs, Then wrapper bits match
+ok 26 - Given two valid inputs, When rouhani_axelsson_2_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.579966
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When zivi_void_fraction runs, Then wrapper bits match
+ok 27 - Given two valid inputs, When zivi_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 2.897845
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When chisholm_void_fraction runs, Then wrapper bits match
+ok 28 - Given two valid inputs, When chisholm_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.56684
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When smith_void_fraction runs, Then wrapper bits match
+ok 29 - Given two valid inputs, When smith_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.509452
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When armand_void_fraction runs, Then wrapper bits match
+ok 30 - Given two valid inputs, When armand_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.473629
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When lockhart_martinelli_void_fraction runs, Then wrapper bits match
+ok 31 - Given two valid inputs, When lockhart_martinelli_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.499247
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When fauske_void_fraction runs, Then wrapper bits match
+ok 32 - Given two valid inputs, When fauske_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.414243
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When huq_loth_void_fraction runs, Then wrapper bits match
+ok 33 - Given two valid inputs, When huq_loth_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.39131
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When baroczy_void_fraction runs, Then wrapper bits match
+ok 34 - Given two valid inputs, When baroczy_void_fraction runs, Then wrapper bits match
+  ---
+  duration_ms: 0.337802
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, When called, Then Excel reports \#NUM! and the field
+ok 35 - Given invalid inputs in each module, When called, Then Excel reports \#NUM! and the field
+  ---
+  duration_ms: 1.566621
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, When coverage runs, Then it fails naming the wrapper member
+ok 36 - Given a missing custom function, When coverage runs, Then it fails naming the wrapper member
+  ---
+  duration_ms: 3.124847
+  type: 'test'
+  ...
+# Subtest: Given native results, When Excel functions replay fixtures, Then bits and errors match
+ok 37 - Given native results, When Excel functions replay fixtures, Then bits and errors match
+  ---
+  duration_ms: 343.310724
+  type: 'test'
+  ...
+# Replayed 4273 f64 lines across 47 custom functions
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3469.104388
+
+== Excel: add-in build
+Excel steps seconds: 29
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-core v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/vendor/generated/num-core)
+   Compiling ricemath-fluid-twophase v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work)
+   Compiling ricemath-fluid-twophase-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.51s
+XLL static library seconds: 7
+
+== XLL: cross build with -Werror
