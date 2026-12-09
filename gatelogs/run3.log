@@ -1520,3 +1520,12 @@ python sverif: 940 fresh points in f64 and f32 within k; error kinds 1 to 5
    Compiling libm v0.2.16
    Compiling syn v3.0.10
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-core v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/vendor/generated/num-core)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-twophase v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathfluidtwophase-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 35.23s
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-116216-291d934156174c8bb1dfd75a7ce12d7a/demand-91cd84089ce14e6ab74e97a88b664ed8-20261208-183504/work/target/pyo3/wheels/pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+pyo3: pyrmathfluidtwophase-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl -> target/pyo3/pkg/_native_pyo3.abi3.so
