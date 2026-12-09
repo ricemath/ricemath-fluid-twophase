@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Check python/README.md: the example runs, its output matches, links and text are clean."""
+
+import contextlib
+import io
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_example_output_matches():
+    match = re.search(r"```python\n(.*?)```\s*```text\n(.*?)```", README, re.S)
+    assert match
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(compile(match.group(1), "README.md", "exec"), {})
+    assert out.getvalue() == match.group(2)
+
+
+def test_pyproject_readme():
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'readme = "README.md"' in text
+
+
+def test_links_absolute():
+    links = re.findall(r"\]\(([^)]*)\)|<(\S+?)>", README)
+    assert links
+    for a, b in links:
+        assert (a or b).startswith("https://")
+
+
+def test_forbidden_text():
+    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
+        assert word not in README

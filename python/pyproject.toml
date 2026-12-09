@@ -5,18 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidtwophase"
 version = "0.1.0"
-description = "Two-phase flow correlations: compiled pyo3 module of ricemath-fluid-twophase, with a ctypes fallback."
-readme = {content-type = "text/markdown", text = """
-# pyrmathfluidtwophase
-
-Python package for the two-phase flow correlations of `ricemath-fluid-twophase`.
-Each abi3 wheel holds the compiled pyo3 module `pyrmathfluidtwophase._native_pyo3`, which calls the
-Rust crate directly. The ctypes layer over the C library stays as the fallback of a source checkout.
-
-Install with `pip install pyrmathfluidtwophase`, then `import pyrmathfluidtwophase`.
-
-Licensed under MIT OR Apache-2.0.
-"""}
+description = "Two-phase gas and liquid pipe flow: void fraction, slip and pressure gradient correlations."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -35,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-fluid-twophase-rust"
+Homepage = "https://github.com/ricemath/ricemath-fluid-twophase"
+Documentation = "https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-fluid-twophase"
+Issues = "https://github.com/ricemath/ricemath-fluid-twophase/issues"
 
 [tool.maturin]
 # Mixed layout: python/pyrmathfluidtwophase holds the ctypes layer and receives the compiled module.
