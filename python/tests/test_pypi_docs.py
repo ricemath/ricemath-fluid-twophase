@@ -2,8 +2,8 @@
 """Check the PyPI page documents: files, links, URLs, forbidden text and the Python examples."""
 
 import importlib.util
-import runpy
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
