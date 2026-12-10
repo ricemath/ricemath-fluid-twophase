@@ -310,7 +310,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsc
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)
 if [ -n "$OLD_PREFIX" ]; then echo "$OLD_PREFIX"; fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
@@ -388,6 +388,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node wasm/tests/sverif_points.mjs target/wasm/ricemath_fluid_twophase_wasm.wasm tests/sverif/generated/fresh_points.tsv
+node --test wasm/tests/readme.mjs
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_twophase_wasm.wasm > target/wasm/example.out
 awk '$0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }

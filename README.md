@@ -24,6 +24,12 @@ ricemath-fluid-twophase = "0.1"
 
 For `no_std`, set `default-features = false` on the dependency.
 
+For JavaScript, install the npm package. It uses the WebAssembly module. See [docs/wasm.md](docs/wasm.md).
+
+```sh
+npm install @ricemath/fluid-twophase
+```
+
 ## Example
 
 This example uses sample phase properties. Use the properties of your fluid.
@@ -161,7 +167,7 @@ The repository of this crate also contains a binding over the C library for C. S
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete. Install with `npm install @ricemath/fluid-twophase`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
