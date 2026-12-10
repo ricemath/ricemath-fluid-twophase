@@ -3,3 +3,4 @@
 - Edited npm.yml (2 lines to bash wasm/build-npm.sh). Gate running in background; check its output.
 - 2026-12-10T04:08:36Z launcher: no commit for 61 s; 213 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-2b884bfaf61e4d3e866e9c181e2aab0e.md.
 - 2026-12-10T04:09:37Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-2b884bfaf61e4d3e866e9c181e2aab0e.md.
+- 2026-12-10T04:10:40Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-2b884bfaf61e4d3e866e9c181e2aab0e.md.
