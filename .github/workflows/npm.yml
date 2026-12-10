@@ -34,7 +34,7 @@ jobs:
             echo "error: tag ${GITHUB_REF_NAME} does not match npm-v${v} from wasm/js/package.json" >&2
             exit 1
           fi
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - name: Replay the fixture results through the wrapper
         run: |
           mkdir -p target/wasm
@@ -76,7 +76,7 @@ jobs:
             echo "error: tag ${GITHUB_REF_NAME} does not match npm-v${v} from wasm/js/package.json" >&2
             exit 1
           fi
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - name: Publish
         working-directory: wasm/js
         run: npm publish --provenance --access public

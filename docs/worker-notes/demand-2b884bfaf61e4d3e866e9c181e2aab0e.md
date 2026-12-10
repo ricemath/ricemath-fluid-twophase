@@ -1,0 +1,1 @@
+- Plan: change each 'run: wasm/build-npm.sh' in .github/workflows/npm.yml to 'bash wasm/build-npm.sh'. Keep file mode. Check tools/check_npm_workflow.py only if it refuses.
