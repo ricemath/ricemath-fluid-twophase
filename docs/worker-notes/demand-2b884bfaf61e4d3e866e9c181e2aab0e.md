@@ -1,1 +1,2 @@
 - Plan: change each 'run: wasm/build-npm.sh' in .github/workflows/npm.yml to 'bash wasm/build-npm.sh'. Keep file mode. Check tools/check_npm_workflow.py only if it refuses.
+- 2026-12-10T04:06:33Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-2b884bfaf61e4d3e866e9c181e2aab0e.md.
