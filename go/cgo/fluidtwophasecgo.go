@@ -61,7 +61,8 @@ func NewPhases(rhoLiquid, rhoGas, muLiquid, muGas float64) (pure.Phases[float64]
 	var out C.rm_fluidtwophase_phases
 	var detail C.rm_fluidtwophase_error_detail
 	code := C.rm_fluidtwophase_phases_new(C.double(rhoLiquid), C.double(rhoGas), C.double(muLiquid), C.double(muGas), &out, &detail)
-	if err := statusError(code, &detail, "rho_liquid rho_gas mu_liquid mu_gas"); err != nil {
+	err := statusError(code, &detail, "rho_liquid rho_gas mu_liquid mu_gas")
+	if err != nil {
 		return pure.Phases[float64]{}, err
 	}
 	return pure.NewPhases(float64(out.rho_liquid), float64(out.rho_gas), float64(out.mu_liquid), float64(out.mu_gas))
