@@ -24,8 +24,6 @@ include = [
     "/docs/guide/two-phase-frictional-pressure-gradient.md",
     "/docs/guide/void-fraction-and-mixture-properties.md",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 exclude = ["vendor/"]
 
 [lib]
