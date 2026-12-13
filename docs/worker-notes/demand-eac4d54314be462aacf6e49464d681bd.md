@@ -1,0 +1,1 @@
+Plan: generate README.md from docs/pages/functions.md + src signatures with a throwaway script in /tmp; examples run by generated tests in tests/doc_examples.rs; outputs from a real run. Then update readme_for_users.rs, PROVENANCE.md (citation table).
