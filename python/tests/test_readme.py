@@ -9,7 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
-PAIRS = re.findall(r"```python\n((?:(?!```).)*)```\s*```text\n((?:(?!```).)*)```", README, re.DOTALL)
+PAIR = r"```python\n((?:(?!```).)*)```\s*```text\n((?:(?!```).)*)```"
+PAIRS = re.findall(PAIR, README, re.DOTALL)
 SECTIONS = [
     "Install",
     "Quick start",
