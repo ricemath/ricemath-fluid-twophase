@@ -1019,13 +1019,6 @@ console.log(f32.liquidVelocity(0.3, 0.5, [1000, 1.2, 0.001, 0.00001], 300));
 
 - **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `driftFluxVoidFraction`
 
 - **In plain words:** Tells you how much of the pipe the gas fills, when you know how the gas spreads over the cross-section and how fast it rises through the liquid. Use it when you have values for these two effects.
