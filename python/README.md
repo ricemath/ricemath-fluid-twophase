@@ -1,10 +1,8 @@
 # pyrmathfluidtwophase
 
-This package calculates two-phase flow of a gas and a liquid in a pipe.
-It is for engineers and scientists who write Python code.
-It has void fraction, slip, quality, friction pressure gradient and pressure change functions.
-The correlations are those of Lockhart and Martinelli, Chisholm, Friedel, Zivi and others.
-You give the phase properties as inputs. No property package is necessary.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+
+This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass. This package is for people who write Python. You do not need to know Rust.
 
 ## Install
 
@@ -15,10 +13,19 @@ pip install pyrmathfluidtwophase
 - Python 3.11 and later. One wheel works with every CPython from 3.11.
 - Wheel platforms: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
+- The release on PyPI is 0.1.1 (2026-12-13).
+
+Import the package in your program:
+
+```python
+import pyrmathfluidtwophase as fluid
+```
 
 Read the [install guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python-notes.md).
 
-## Example
+## Quick start
+
+This program makes a `Phases` object and prints three results. It uses SI units: kg/m³ for density and Pa s for viscosity.
 
 ```python
 import pyrmathfluidtwophase as fluid
@@ -35,60 +42,1708 @@ print(f"{fluid.lockhart_martinelli_xtt(0.1, phases):.6g}")
 0.246812
 ```
 
-## What you can calculate
+This program gives a wrong quality. The quality must be from 0 to 1. The package raises `InvalidInputError`, and the program prints the details.
 
-Each function has an f64 version and an `_f32` version. Use one consistent unit system.
+```python
+import pyrmathfluidtwophase as fluid
 
-- Void fraction: `slip_void_fraction`, `homogeneous_void_fraction`, `drift_flux_void_fraction`,
-  `rouhani_axelsson_void_fraction`, `gregory_scott_void_fraction`,
-  `nicklin_wilkes_davidson_void_fraction`, `dix_void_fraction`, `rouhani_axelsson_2_void_fraction`,
-  `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction`, `armand_void_fraction`,
-  `lockhart_martinelli_void_fraction`, `fauske_void_fraction`, `huq_loth_void_fraction`,
-  `baroczy_void_fraction`.
-- Density and viscosity: `homogeneous_density`, `mcadams_viscosity`, `void_weighted_density`,
-  `momentum_density`.
-- Quality and slip: `drift_flux_quality`, `equilibrium_quality`, `slip_quality`, `slip_ratio`.
-- Velocity: `total_superficial_velocity`, `superficial_gas_velocity`,
-  `superficial_liquid_velocity`, `gas_velocity`, `liquid_velocity`.
-- Friction multipliers and gradients: `lockhart_martinelli_xtt`, `martinelli_parameter`,
-  `chisholm_liquid_multiplier`, `chisholm_gas_multiplier`, `lockhart_martinelli_gradient`,
-  `chisholm_b_coefficient`, `chisholm_b_multiplier`, `chisholm_b_gradient`, `friedel_multiplier`,
-  `friction_gradient`, `muller_steinhagen_heck_gradient`, `gronnerud_multiplier`,
-  `gronnerud_gradient`.
-- Dimensionless numbers: `two_phase_froude_number`, `two_phase_weber_number`.
-- Pressure change: `acceleration_pressure_change`, `homogeneous_acceleration_pressure_change`,
-  `hydrostatic_gradient`.
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+try:
+    fluid.homogeneous_void_fraction(1.5, phases)
+except fluid.InvalidInputError as error:
+    print(type(error).__name__, error.kind_name, error.name, error.position)
+    print(error.reason)
+```
 
-## Errors and number types
+```text
+InvalidInputError invalid_input x 0
+outside its interval
+```
 
-Every function returns a Python `float`. The `Phases` class holds `rho_liquid`, `rho_gas`,
-`mu_liquid` and `mu_gas` as floats.
+## Functions
 
-- `FluidTwophaseError` is the base class of all errors from a calculation.
-- `InvalidInputError` (also a `ValueError`): an input is outside its domain.
-- `NoValueError` (also an `ArithmeticError`): no finite result exists.
+Each function has an f64 version and an `_f32` version. Use one consistent unit system. The [function guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/functions.md) explains the technical words, such as quality and void fraction.
+
+- [`Phases`](#phases)
+- [`slip_void_fraction`](#slip_void_fraction)
+- [`homogeneous_void_fraction`](#homogeneous_void_fraction)
+- [`homogeneous_density`](#homogeneous_density)
+- [`mcadams_viscosity`](#mcadams_viscosity)
+- [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt)
+- [`martinelli_parameter`](#martinelli_parameter)
+- [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier)
+- [`chisholm_gas_multiplier`](#chisholm_gas_multiplier)
+- [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient)
+- [`chisholm_b_coefficient`](#chisholm_b_coefficient)
+- [`chisholm_b_multiplier`](#chisholm_b_multiplier)
+- [`chisholm_b_gradient`](#chisholm_b_gradient)
+- [`drift_flux_quality`](#drift_flux_quality)
+- [`total_superficial_velocity`](#total_superficial_velocity)
+- [`superficial_gas_velocity`](#superficial_gas_velocity)
+- [`superficial_liquid_velocity`](#superficial_liquid_velocity)
+- [`equilibrium_quality`](#equilibrium_quality)
+- [`slip_quality`](#slip_quality)
+- [`slip_ratio`](#slip_ratio)
+- [`friedel_multiplier`](#friedel_multiplier)
+- [`two_phase_froude_number`](#two_phase_froude_number)
+- [`two_phase_weber_number`](#two_phase_weber_number)
+- [`friction_gradient`](#friction_gradient)
+- [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient)
+- [`gronnerud_multiplier`](#gronnerud_multiplier)
+- [`gronnerud_gradient`](#gronnerud_gradient)
+- [`void_weighted_density`](#void_weighted_density)
+- [`momentum_density`](#momentum_density)
+- [`acceleration_pressure_change`](#acceleration_pressure_change)
+- [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change)
+- [`hydrostatic_gradient`](#hydrostatic_gradient)
+- [`gas_velocity`](#gas_velocity)
+- [`liquid_velocity`](#liquid_velocity)
+- [`drift_flux_void_fraction`](#drift_flux_void_fraction)
+- [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction)
+- [`gregory_scott_void_fraction`](#gregory_scott_void_fraction)
+- [`nicklin_wilkes_davidson_void_fraction`](#nicklin_wilkes_davidson_void_fraction)
+- [`dix_void_fraction`](#dix_void_fraction)
+- [`rouhani_axelsson_2_void_fraction`](#rouhani_axelsson_2_void_fraction)
+- [`zivi_void_fraction`](#zivi_void_fraction)
+- [`chisholm_void_fraction`](#chisholm_void_fraction)
+- [`smith_void_fraction`](#smith_void_fraction)
+- [`armand_void_fraction`](#armand_void_fraction)
+- [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction)
+- [`fauske_void_fraction`](#fauske_void_fraction)
+- [`huq_loth_void_fraction`](#huq_loth_void_fraction)
+- [`baroczy_void_fraction`](#baroczy_void_fraction)
+
+### `Phases`
+
+- **In plain words:** Packs the density and the viscosity of the liquid and of the gas into one checked value. You make it once and pass it to most other functions. Those functions then do not check these four numbers again.
+
+- **Call:** `Phases(rho_liquid: float, rho_gas: float, mu_liquid: float, mu_gas: float)`. Both the f64 and the f32 functions use it.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho_liquid` | `float` | kg/m³ | the density of the liquid | More than 0 |
+| `rho_gas` | `float` | kg/m³ | the density of the gas | More than 0 and less than `rho_liquid` |
+| `mu_liquid` | `float` | Pa s | the dynamic viscosity of the liquid | More than 0 |
+| `mu_gas` | `float` | Pa s | the dynamic viscosity of the gas | More than 0 and not more than `mu_liquid` |
+
+- **Result:** a `Phases` object. It has four fields that you can read: `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas`. Each field is a `float` with the unit of its input.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: a number is not finite or is 0 or less, the gas density is not less than the liquid density, or the gas viscosity is more than the liquid viscosity. Correct it: give values inside the limits of the Inputs table.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(phases.rho_liquid, phases.mu_gas)
+```
+
+```text
+958.35 1.227e-05
+```
+
+- **Method:** It checks each number and stores it without change.
+
+### `slip_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
+
+- **Call:** `slip_void_fraction(x: float, phases: Phases, slip: float) -> float`. The f32 form is `slip_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `slip` | `float` | none | the slip ratio | More than 0 |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above (`Error::InvalidInput`, with the name of the first bad input). The result is too big for the number type (`Error::NoValue`). Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.slip_void_fraction(0.1, phases, 2.0):.6g}")
+```
+
+```text
+0.988902
+```
+
+- **Method:** It balances the mass flow of each phase with the area that each phase fills.
+
+### `homogeneous_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
+
+- **Call:** `homogeneous_void_fraction(x: float, phases: Phases) -> float`. The f32 form is `homogeneous_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.homogeneous_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.99442
+```
+
+- **Method:** It is the slip formula with a slip ratio of 1.
+
+### `homogeneous_density`
+
+- **In plain words:** Tells you the density of the gas-liquid mixture, when gas and liquid move at the same speed. Use it when you need the weight of the mixture in the pipe.
+
+- **Call:** `homogeneous_density(x: float, phases: Phases) -> float`. The f32 form is `homogeneous_density_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The mixture density, in the density unit of `phases` (for example kg/m³).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.homogeneous_density(0.1, phases):.6g}")
+```
+
+```text
+5.94166
+```
+
+- **Method:** It adds the volume of the gas and the volume of the liquid for one kilogram of mixture.
+
+### `mcadams_viscosity`
+
+- **In plain words:** Tells you the viscosity of the gas-liquid mixture, when you treat it as one fluid. Use it when you need one viscosity for the whole flow.
+
+- **Call:** `mcadams_viscosity(x: float, phases: Phases) -> float`. The f32 form is `mcadams_viscosity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The mixture viscosity, in the viscosity unit of `phases` (for example Pa s).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.mcadams_viscosity(0.1, phases):.6g}")
+```
+
+```text
+8.81722e-05
+```
+
+- **Method:** It uses the average of McAdams, which weights the viscosities by the mass shares.
+
+### `lockhart_martinelli_xtt`
+
+- **In plain words:** Tells you how much the liquid dominates the flow, as one number. A small number means mostly gas. A large number means mostly liquid. Use it with the Lockhart-Martinelli methods, when both phases flow fast and in a rough, swirling way (turbulent).
+
+- **Call:** `lockhart_martinelli_xtt(x: float, phases: Phases) -> float`. The f32 form is `lockhart_martinelli_xtt_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | More than 0 and not more than 1 |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The Lockhart-Martinelli parameter `Xtt`, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.lockhart_martinelli_xtt(0.1, phases):.6g}")
+```
+
+```text
+0.246812
+```
+
+- **Method:** It uses the power-law form of Lockhart and Martinelli for turbulent liquid and turbulent gas.
+
+### `zivi_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a simple guess for how much faster the gas moves. The guess uses only the densities. Use it for a quick estimate.
+
+- **Call:** `zivi_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `zivi_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.zivi_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.938366
+```
+
+- **Method:** It uses the slip ratio of Zivi, the cube root of the density ratio.
+
+### `chisholm_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a guess for the speed difference that also depends on the quality. Use it when you want a result that goes to the right limits at quality 0 and 1.
+
+- **Call:** `chisholm_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `chisholm_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.933478
+```
+
+- **Method:** It uses the slip ratio of Chisholm, which depends on the quality and the density ratio.
+
+### `smith_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a model in which part of the liquid moves with the gas. Use it for a comparison with other estimates.
+
+- **Call:** `smith_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `smith_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.smith_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.938807
+```
+
+- **Method:** It uses the slip ratio of Smith, with the constant `SMITH_K` (0.4).
+
+### `armand_void_fraction`
+
+- **In plain words:** Tells you the void fraction as a fixed share of the well mixed value. Use it for a quick estimate that is lower than the well mixed one.
+
+- **Call:** `armand_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `armand_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.armand_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.828352
+```
+
+- **Method:** It multiplies the homogeneous void fraction by 0.833.
+
+### `lockhart_martinelli_void_fraction`
+
+- **In plain words:** Tells you the void fraction from the Lockhart-Martinelli parameter, which compares the liquid and the gas. Use it when you already work with the Lockhart-Martinelli method.
+
+- **Call:** `lockhart_martinelli_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `lockhart_martinelli_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.lockhart_martinelli_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.906051
+```
+
+- **Method:** It uses a power-law fit of the Lockhart-Martinelli parameter.
+
+### `fauske_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a simple guess for the speed difference. The guess uses the square root of the density ratio. Use it for a quick estimate.
+
+- **Call:** `fauske_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `fauske_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.fauske_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.816511
+```
+
+- **Method:** It uses the slip ratio of Fauske, the square root of the density ratio.
+
+### `huq_loth_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a formula that uses only the quality and the density ratio. Use it when you do not know the speeds.
+
+- **Call:** `huq_loth_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `huq_loth_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.huq_loth_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.93479
+```
+
+- **Method:** It uses the formula of Huq and Loth.
+
+### `baroczy_void_fraction`
+
+- **In plain words:** Tells you the void fraction from the quality, the densities and the viscosities. Use it when the viscosity of the liquid is important.
+
+- **Call:** `baroczy_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `baroczy_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.baroczy_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.940681
+```
+
+- **Method:** It uses the power-law formula of Baroczy.
+
+### `drift_flux_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe the gas fills, when you know how the gas spreads over the cross-section and how fast it rises through the liquid. Use it when you have values for these two effects.
+
+- **Call:** `drift_flux_void_fraction(x: _r, phases: Phases, mass_flux: _r, c0: _r, drift_velocity: _r) -> float`. The f32 form is `drift_flux_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `c0` | `float` | — | the distribution parameter | It tells how the gas spreads over the cross-section. No unit. 1 or more |
+| `drift_velocity` | `float` | m/s | the speed at which the gas rises through the liquid | 0 or more |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.drift_flux_void_fraction(0.1, phases, 300.0, 1.2, 0.2):.6g}")
+```
+
+```text
+0.825957
+```
+
+- **Method:** It uses the drift-flux relation of Zuber and Findlay.
+
+### `rouhani_axelsson_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate that needs no fitted constant from you. Use it when you know the surface tension.
+
+- **Call:** `rouhani_axelsson_void_fraction(x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r) -> float`. The f32 form is `rouhani_axelsson_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `sigma` | `float` | N/m | the surface tension of the liquid | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 (9.81 on Earth) |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.rouhani_axelsson_void_fraction(0.1, phases, 0.059, 300.0, 9.81):.6g}")
+```
+
+```text
+0.894829
+```
+
+- **Method:** It uses the drift-flux relation with the spread and the drift speed of Rouhani and Axelsson, in the form of Steiner.
+
+### `gregory_scott_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate that needs only the quality and the phase properties. Use it for a quick estimate.
+
+- **Call:** `gregory_scott_void_fraction(x: _r, phases: Phases) -> float`. The f32 form is `gregory_scott_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.gregory_scott_void_fraction(0.1, phases):.6g}")
+```
+
+```text
+0.835647
+```
+
+- **Method:** It uses the drift-flux relation with a distribution parameter of 1.19 and no drift.
+
+### `nicklin_wilkes_davidson_void_fraction`
+
+- **In plain words:** Tells you the void fraction for a pipe in which the gas moves as big bubbles. You need the pipe diameter.
+
+- **Call:** `nicklin_wilkes_davidson_void_fraction(x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r) -> float`. The f32 form is `nicklin_wilkes_davidson_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.nicklin_wilkes_davidson_void_fraction(0.1, phases, 300.0, 0.05, 9.81):.6g}")
+```
+
+```text
+0.825344
+```
+
+- **Method:** It uses the drift-flux relation with a distribution parameter of 1.2 and a drift speed that comes from the pipe diameter.
+
+### `dix_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate in which the spread of the gas depends on the density ratio. Use it for a vertical pipe.
+
+- **Call:** `dix_void_fraction(x: _r, phases: Phases, sigma: _r, mass_flux: _r, g: _r) -> float`. The f32 form is `dix_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `sigma` | `float` | N/m | the surface tension of the liquid | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.dix_void_fraction(0.1, phases, 0.059, 300.0, 9.81):.6g}")
+```
+
+```text
+0.914927
+```
+
+- **Method:** It uses the drift-flux relation of Dix.
+
+### `rouhani_axelsson_2_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a second form of the Rouhani-Axelsson estimate. This form also uses the pipe diameter. Use it when you know the diameter.
+
+- **Call:** `rouhani_axelsson_2_void_fraction(x: _r, phases: Phases, sigma: _r, mass_flux: _r, diameter: _r, g: _r) -> float`. The f32 form is `rouhani_axelsson_2_void_fraction_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `sigma` | `float` | N/m | the surface tension of the liquid | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.rouhani_axelsson_2_void_fraction(0.1, phases, 0.059, 300.0, 0.05, 9.81):.6g}")
+```
+
+```text
+0.781449
+```
+
+- **Method:** It uses the drift-flux relation of Rouhani and Axelsson, form II.
+
+### `drift_flux_quality`
+
+- **In plain words:** Tells you the quality that gives a void fraction that you know, in the drift-flux model. It is the reverse of `drift_flux_void_fraction`. Use it when you measured the void fraction.
+
+- **Call:** `drift_flux_quality(alpha: float, phases: Phases, mass_flux: float, c0: float, drift_velocity: float) -> float`. The f32 form is `drift_flux_quality_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `float` | none | the void fraction | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `c0` | `float` | none | the distribution parameter | 1 or more |
+| `drift_velocity` | `float` | m/s | the speed at which the gas rises through the liquid | 0 or more |
+
+- **Result:** `float`. The quality, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.drift_flux_quality(0.5, phases, 300.0, 1.2, 0.2):.6g}")
+```
+
+```text
+0.00143178
+```
+
+- **Method:** It solves the drift-flux relation for the quality.
+
+### `total_superficial_velocity`
+
+- **In plain words:** Tells you the speed that the whole flow would have in the pipe. It is the gas part and the liquid part added. Use it for a flow map or a drift-flux model.
+
+- **Call:** `total_superficial_velocity(x: float, phases: Phases, mass_flux: float) -> float`. The f32 form is `total_superficial_velocity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+
+- **Result:** `float`. The total superficial velocity, in m/s.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.total_superficial_velocity(0.1, phases, 300.0):.6g}")
+```
+
+```text
+50.4909
+```
+
+- **Method:** It adds the two superficial velocities.
+
+### `superficial_gas_velocity`
+
+- **In plain words:** Tells you how fast the gas would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
+- **Call:** `superficial_gas_velocity(x: float, phases: Phases, mass_flux: float) -> float`. The f32 form is `superficial_gas_velocity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+
+- **Result:** `float`. The superficial gas velocity, in m/s.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.superficial_gas_velocity(0.1, phases, 300.0):.6g}")
+```
+
+```text
+50.2092
+```
+
+- **Method:** It divides the gas mass flux by the gas density.
+
+### `superficial_liquid_velocity`
+
+- **In plain words:** Tells you how fast the liquid would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
+- **Call:** `superficial_liquid_velocity(x: float, phases: Phases, mass_flux: float) -> float`. The f32 form is `superficial_liquid_velocity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+
+- **Result:** `float`. The superficial liquid velocity, in m/s.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.superficial_liquid_velocity(0.1, phases, 300.0):.6g}")
+```
+
+```text
+0.281734
+```
+
+- **Method:** It divides the liquid mass flux by the liquid density.
+
+### `equilibrium_quality`
+
+- **In plain words:** Tells you the quality from the heat content of the fluid. Use it for a boiling flow, when you know the enthalpy of the mixture and of each phase.
+
+- **Call:** `equilibrium_quality(enthalpy: float, h_liquid: float, h_gas: float) -> float`. The f32 form is `equilibrium_quality_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `enthalpy` | `float` | J/kg | the enthalpy of the mixture | Any finite number |
+| `h_liquid` | `float` | J/kg | the enthalpy of the liquid | Any finite number |
+| `h_gas` | `float` | J/kg | the enthalpy of the gas | It must be more than `h_liquid` |
+
+- **Result:** `float`. The quality, no unit. It is not limited to the range 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.equilibrium_quality(1.2e6, 1.0e6, 2.8e6):.6g}")
+```
+
+```text
+0.111111
+```
+
+- **Method:** It places the enthalpy between the liquid value and the gas value.
+
+### `slip_quality`
+
+- **In plain words:** Tells you the quality from the void fraction and the slip ratio. It is the reverse of `slip_void_fraction`. Use it when you measured the void fraction.
+
+- **Call:** `slip_quality(alpha: float, phases: Phases, slip: float) -> float`. The f32 form is `slip_quality_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `float` | none | the void fraction | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `slip` | `float` | none | the slip ratio | More than 0 |
+
+- **Result:** `float`. The quality, no unit, from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.slip_quality(0.5, phases, 2.0):.6g}")
+```
+
+```text
+0.00124538
+```
+
+- **Method:** It solves the slip formula for the quality.
+
+### `slip_ratio`
+
+- **In plain words:** Tells you how much faster the gas moves than the liquid, when you know the quality and the void fraction. Use it to check a void fraction that you measured.
+
+- **Call:** `slip_ratio(x: float, alpha: float, phases: Phases) -> float`. The f32 form is `slip_ratio_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | More than 0 and less than 1 |
+| `alpha` | `float` | none | the void fraction | More than 0 and less than 1 |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The slip ratio, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.slip_ratio(0.1, 0.5, phases):.6g}")
+```
+
+```text
+178.215
+```
+
+- **Method:** It compares the mass flows and the areas of the two phases.
+
+### `friction_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for one fluid. Use it to get the liquid-only and gas-only values that the two-phase methods need.
+
+- **Call:** `friction_gradient(darcy_f: _r, mass_flux: _r, diameter: _r, density: _r) -> float`. The f32 form is `friction_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `darcy_f` | `float` | none | the Darcy friction factor | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the mass flow for each unit of pipe cross-section | 0 or more |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `density` | `float` | kg/m³ | the density of the fluid | More than 0 |
+
+- **Result:** `float`. The friction pressure gradient, in Pa/m.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.friction_gradient(0.02, 300.0, 0.05, 500.0):.6g}")
+```
+
+```text
+36
+```
+
+- **Method:** It uses the Darcy-Weisbach equation.
+
+### `martinelli_parameter`
+
+- **In plain words:** Tells you how much the liquid dominates the pressure loss. Use it when you have the pressure loss of each phase alone.
+
+- **Call:** `martinelli_parameter(dp_liquid: float, dp_gas: float) -> float`. The f32 form is `martinelli_parameter_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dp_liquid` | `float` | Pa/m | the friction pressure gradient of the liquid alone | 0 or more |
+| `dp_gas` | `float` | the same unit | the friction pressure gradient of the gas alone | More than 0 |
+
+- **Result:** `float`. The Martinelli parameter, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.martinelli_parameter(1000.0, 500.0):.6g}")
+```
+
+```text
+1.41421
+```
+
+- **Method:** It divides the square root of the liquid gradient by the square root of the gas gradient.
+
+### `chisholm_liquid_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone. Use it with the Martinelli parameter.
+
+- **Call:** `chisholm_liquid_multiplier(martinelli: float, c: float) -> float`. The f32 form is `chisholm_liquid_multiplier_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `martinelli` | `float` | none | the Martinelli parameter | More than 0 |
+| `c` | `float` | none | the Chisholm constant | 0 or more. Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5) |
+
+- **Result:** `float`. The liquid multiplier, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_liquid_multiplier(1.5, 20.0):.6g}")
+```
+
+```text
+14.7778
+```
+
+- **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
+
+### `chisholm_gas_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the gas alone. Use it with the Martinelli parameter.
+
+- **Call:** `chisholm_gas_multiplier(martinelli: float, c: float) -> float`. The f32 form is `chisholm_gas_multiplier_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `martinelli` | `float` | none | the Martinelli parameter | 0 or more |
+| `c` | `float` | none | the Chisholm constant | 0 or more. Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV` |
+
+- **Result:** `float`. The gas multiplier, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_gas_multiplier(1.5, 20.0):.6g}")
+```
+
+```text
+33.25
+```
+
+- **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
+
+### `lockhart_martinelli_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, when you know the loss of each phase alone. Use it for a first design estimate.
+
+- **Call:** `lockhart_martinelli_gradient(dp_liquid: float, dp_gas: float, c: float) -> float`. The f32 form is `lockhart_martinelli_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `dp_liquid` | `float` | Pa/m | the friction pressure gradient of the liquid alone | 0 or more |
+| `dp_gas` | `float` | the same unit | the friction pressure gradient of the gas alone | 0 or more |
+| `c` | `float` | none | the Chisholm constant | 0 or more |
+
+- **Result:** `float`. The two-phase friction pressure gradient, in the unit of the inputs.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.lockhart_martinelli_gradient(1000.0, 500.0, 20.0):.6g}")
+```
+
+```text
+15642.1
+```
+
+- **Method:** It uses the Lockhart-Martinelli method with the constant of Chisholm.
+
+### `chisholm_b_coefficient`
+
+- **In plain words:** Tells you the B coefficient that the Chisholm B method needs. It depends on the ratio of the two phase-alone losses and on the mass flux. Use it only when you want to see this number.
+
+- **Call:** `chisholm_b_coefficient(gamma: float, mass_flux: float) -> float`. The f32 form is `chisholm_b_coefficient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `float` | none | the square root of the gas-only gradient divided by the square root of the liquid-only gradient | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+
+- **Result:** `float`. The coefficient B, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_b_coefficient(5.0, 300.0):.6g}")
+```
+
+```text
+4.8
+```
+
+- **Method:** It picks a formula from ranges of `gamma` and of the mass flux.
+
+### `chisholm_b_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone, with the Chisholm B method. Use it for a design estimate.
+
+- **Call:** `chisholm_b_multiplier(x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float) -> float`. The f32 form is `chisholm_b_multiplier_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `dp_liquid_only` | `float` | Pa/m | the friction pressure gradient when all the flow is liquid | More than 0 |
+| `dp_gas_only` | `float` | the same unit | the friction pressure gradient when all the flow is gas | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+
+- **Result:** `float`. The multiplier, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_b_multiplier(0.1, 1000.0, 500.0, 300.0):.6g}")
+```
+
+```text
+0.699249
+```
+
+- **Method:** It uses the B method of Chisholm with an exponent of 0.25.
+
+### `chisholm_b_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Chisholm B method. Use it for a design estimate.
+
+- **Call:** `chisholm_b_gradient(x: float, dp_liquid_only: float, dp_gas_only: float, mass_flux: float) -> float`. The f32 form is `chisholm_b_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `dp_liquid_only` | `float` | Pa/m | the friction pressure gradient when all the flow is liquid | More than 0 |
+| `dp_gas_only` | `float` | the same unit | the friction pressure gradient when all the flow is gas | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+
+- **Result:** `float`. The two-phase friction pressure gradient, in the unit of the inputs.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.chisholm_b_gradient(0.1, 1000.0, 500.0, 300.0):.6g}")
+```
+
+```text
+699.249
+```
+
+- **Method:** It multiplies the liquid-only gradient by the Chisholm B multiplier.
+
+### `friedel_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it when you know the friction factors of the two single-phase flows.
+
+- **Call:** `friedel_multiplier(x: float, phases: Phases, sigma: float, mass_flux: float, diameter: float, f_liquid_only: float, f_gas_only: float, g: float) -> float`. The f32 form is `friedel_multiplier_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `sigma` | `float` | N/m | the surface tension of the liquid | More than 0 |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `f_liquid_only` | `float` | none | the friction factor when all the flow is liquid | More than 0 |
+| `f_gas_only` | `float` | none | the friction factor when all the flow is gas | More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The multiplier, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.friedel_multiplier(0.1, phases, 0.059, 300.0, 0.05, 0.02, 0.02, 9.81):.6g}")
+```
+
+```text
+130.042
+```
+
+- **Method:** It uses the correlation of Friedel.
+
+### `two_phase_froude_number`
+
+- **In plain words:** Tells you how strong the push of the flow is compared to gravity, for the mixture. Use it when a correlation asks for a Froude number.
+
+- **Call:** `two_phase_froude_number(mass_flux: float, density: float, diameter: float, g: float) -> float`. The f32 form is `two_phase_froude_number_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+| `density` | `float` | kg/m³ | the density of the mixture | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The Froude number, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.two_phase_froude_number(300.0, 500.0, 0.05, 9.81):.6g}")
+```
+
+```text
+0.733945
+```
+
+- **Method:** It divides the square of the mass flux by gravity, diameter and the square of the density.
+
+### `two_phase_weber_number`
+
+- **In plain words:** Tells you how strong the push of the flow is compared to surface tension, for the mixture. Use it when a correlation asks for a Weber number.
+
+- **Call:** `two_phase_weber_number(mass_flux: float, density: float, diameter: float, sigma: float) -> float`. The f32 form is `two_phase_weber_number_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+| `density` | `float` | kg/m³ | the density of the mixture | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `sigma` | `float` | N/m | the surface tension of the liquid | More than 0 |
+
+- **Result:** `float`. The Weber number, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.two_phase_weber_number(300.0, 500.0, 0.05, 0.059):.6g}")
+```
+
+```text
+152.542
+```
+
+- **Method:** It divides the square of the mass flux times the diameter by surface tension and density.
+
+### `muller_steinhagen_heck_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from the loss of each phase alone and the quality. Use it for a quick estimate over the whole range of the quality.
+
+- **Call:** `muller_steinhagen_heck_gradient(x: _r, dp_liquid_only: _r, dp_gas_only: _r) -> float`. The f32 form is `muller_steinhagen_heck_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `dp_liquid_only` | `float` | Pa/m | the friction pressure gradient when all the flow is liquid | 0 or more |
+| `dp_gas_only` | `float` | the same unit | the friction pressure gradient when all the flow is gas | 0 or more |
+
+- **Result:** `float`. The two-phase friction pressure gradient, in the unit of the inputs.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.muller_steinhagen_heck_gradient(0.1, 1000.0, 500.0):.6g}")
+```
+
+```text
+869.44
+```
+
+- **Method:** It uses the interpolation of Muller-Steinhagen and Heck.
+
+### `gronnerud_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it for refrigerant in a pipe.
+
+- **Call:** `gronnerud_multiplier(x: _r, phases: Phases, mass_flux: _r, diameter: _r, g: _r) -> float`. The f32 form is `gronnerud_multiplier_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The multiplier, no unit.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.gronnerud_multiplier(0.1, phases, 300.0, 0.05, 9.81):.6g}")
+```
+
+```text
+76.4361
+```
+
+- **Method:** It uses the correlation of Gronnerud. The function does not check the range of the source data.
+
+### `gronnerud_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Gronnerud method. Use it for refrigerant when you know the liquid-only loss.
+
+- **Call:** `gronnerud_gradient(x: _r, phases: Phases, dp_liquid_only: _r, mass_flux: _r, diameter: _r, g: _r) -> float`. The f32 form is `gronnerud_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `dp_liquid_only` | `float` | Pa/m | the friction pressure gradient when all the flow is liquid | 0 or more |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `diameter` | `float` | m | the inside diameter of the pipe | More than 0 |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+
+- **Result:** `float`. The two-phase friction pressure gradient, in the unit of `dp_liquid_only`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.gronnerud_gradient(0.1, phases, 1000.0, 300.0, 0.05, 9.81):.6g}")
+```
+
+```text
+76436.1
+```
+
+- **Method:** It multiplies the liquid-only gradient by the Gronnerud multiplier.
+
+### `void_weighted_density`
+
+- **In plain words:** Tells you the average density of the gas-liquid mixture in a piece of pipe. Use it to find the weight of the contents.
+
+- **Call:** `void_weighted_density(alpha: _r, phases: Phases) -> float`. The f32 form is `void_weighted_density_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `float` | none | the void fraction | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The density, in the density unit of `phases`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.void_weighted_density(0.5, phases):.6g}")
+```
+
+```text
+479.474
+```
+
+- **Method:** It weights the two densities by the area share of each phase.
+
+### `momentum_density`
+
+- **In plain words:** Tells you the density that gives the right momentum (the push) of the flow. Use it for the pressure change that comes from a change of speed.
+
+- **Call:** `momentum_density(x: _r, alpha: _r, phases: Phases) -> float`. The f32 form is `momentum_density_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `alpha` | `float` | none | the void fraction | More than 0 and less than 1 |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+
+- **Result:** `float`. The density, in the density unit of `phases`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.momentum_density(0.1, 0.5, phases):.6g}")
+```
+
+```text
+28.4388
+```
+
+- **Method:** It uses the momentum balance of the separated-flow model.
+
+### `acceleration_pressure_change`
+
+- **In plain words:** Tells you the pressure change that comes from the flow speeding up, for example when liquid boils along the pipe. Add it to the friction and gravity terms.
+
+- **Call:** `acceleration_pressure_change(mass_flux: _r, x_in: _r, alpha_in: _r, phases_in: Phases, x_out: _r, alpha_out: _r, phases_out: Phases) -> float`. The f32 form is `acceleration_pressure_change_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `x_in` | `float` | none | the quality at the inlet | From 0 to 1, both included |
+| `alpha_in` | `float` | none | the void fraction at the inlet | More than 0 and less than 1 |
+| `phases_in` | `Phases` | — | the phase properties at the inlet | — |
+| `x_out` | `float` | none | the quality at the outlet | From 0 to 1, both included |
+| `alpha_out` | `float` | none | the void fraction at the outlet | More than 0 and less than 1 |
+| `phases_out` | `Phases` | — | the phase properties at the outlet | — |
+
+- **Result:** `float`. The pressure change, in Pa.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.acceleration_pressure_change(300.0, 0.1, 0.5, phases, 0.3, 0.7, phases):.6g}")
+```
+
+```text
+16355.1
+```
+
+- **Method:** It takes the change of the momentum flux between the outlet and the inlet.
+
+### `homogeneous_acceleration_pressure_change`
+
+- **In plain words:** Tells you the pressure change that comes from the flow speeding up, when gas and liquid move at the same speed. Use it for a simple estimate.
+
+- **Call:** `homogeneous_acceleration_pressure_change(mass_flux: _r, x_in: _r, phases_in: Phases, x_out: _r, phases_out: Phases) -> float`. The f32 form is `homogeneous_acceleration_pressure_change_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+| `x_in` | `float` | none | the quality at the inlet | From 0 to 1, both included |
+| `phases_in` | `Phases` | — | the phase properties at the inlet | — |
+| `x_out` | `float` | none | the quality at the outlet | From 0 to 1, both included |
+| `phases_out` | `Phases` | — | the phase properties at the outlet | — |
+
+- **Result:** `float`. The pressure change, in Pa.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.homogeneous_acceleration_pressure_change(300.0, 0.1, phases, 0.3, phases):.6g}")
+```
+
+```text
+30106.7
+```
+
+- **Method:** It takes the change of the momentum flux with the homogeneous density.
+
+### `hydrostatic_gradient`
+
+- **In plain words:** Tells you the pressure change for each metre of pipe that comes from the weight of the fluid. Use it for a pipe that goes up or down.
+
+- **Call:** `hydrostatic_gradient(alpha: _r, phases: Phases, g: _r, sin_angle: _r) -> float`. The f32 form is `hydrostatic_gradient_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | `float` | none | the void fraction | From 0 to 1, both included |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `g` | `float` | m/s² | the acceleration of gravity | More than 0 |
+| `sin_angle` | `float` | none | the sine of the angle of the pipe above horizontal | From -1 (straight down) to 1 (straight up) |
+
+- **Result:** `float`. The pressure gradient, in Pa/m.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.hydrostatic_gradient(0.5, phases, 9.81, 1.0):.6g}")
+```
+
+```text
+4703.64
+```
+
+- **Method:** It multiplies the mixture density by gravity and by the sine of the angle.
+
+### `gas_velocity`
+
+- **In plain words:** Tells you how fast the gas really moves in the pipe. Use it when you know the void fraction.
+
+- **Call:** `gas_velocity(x: _r, alpha: _r, phases: Phases, mass_flux: _r) -> float`. The f32 form is `gas_velocity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `alpha` | `float` | none | the void fraction | More than 0 and less than 1 |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+
+- **Result:** `float`. The gas speed, in m/s.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.gas_velocity(0.1, 0.5, phases, 300.0):.6g}")
+```
+
+```text
+100.418
+```
+
+- **Method:** It divides the gas mass flux by the gas density and by the area share of the gas.
+
+### `liquid_velocity`
+
+- **In plain words:** Tells you how fast the liquid really moves in the pipe. Use it when you know the void fraction.
+
+- **Call:** `liquid_velocity(x: _r, alpha: _r, phases: Phases, mass_flux: _r) -> float`. The f32 form is `liquid_velocity_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | none | the quality | From 0 to 1, both included |
+| `alpha` | `float` | none | the void fraction | More than 0 and less than 1 |
+| `phases` | `Phases` | — | the densities and viscosities of the two phases | — |
+| `mass_flux` | `float` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+
+- **Result:** `float`. The liquid speed, in m/s.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is outside the range above. Correct it: give a finite value inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`). Cause: the inputs are good, but the result is too big for the number type. Correct it: use inputs of a smaller size.
+- **Example:**
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+print(f"{fluid.liquid_velocity(0.1, 0.5, phases, 300.0):.6g}")
+```
+
+```text
+0.563468
+```
+
+- **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+
+## Errors
+
+Every calculation can raise `FluidTwophaseError` or one of its subclasses.
+
+- `FluidTwophaseError`: the base class of all errors from a calculation.
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits.
+- `NoValueError` (also an `ArithmeticError`): the inputs are good, but no finite result exists.
 - `NullPointerError` (also a `ValueError`): a required pointer is null.
 - `PanicError`: the core library caught a panic.
-- `UnknownError`: the core library gave an unknown error variant.
-- `LibraryNotFoundError` (an `OSError`): the C library file is missing. This applies to the fallback layer only.
+- `UnknownError`: the core library gave an error that this package does not know.
+- `LibraryNotFoundError` (also an `OSError`): the compiled library file is missing.
 
-An error has the fields `status`, `kind`, `kind_name`, `position`, `name` and `reason`.
-A wrong argument binding raises `TypeError`. The `_f32` functions round all real inputs to f32,
-calculate in f32 and return the result as a Python `float`.
-See the [Python guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python.md).
+An error has these attributes: `status`, `kind`, `kind_name`, `position`, `name` and `reason`. `position` is the number of the wrong argument. `name` is the name of that argument. `reason` is a short text. A wrong type of argument raises `TypeError`.
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+try:
+    value = fluid.zivi_void_fraction(0.1, phases)
+except fluid.InvalidInputError as error:
+    print("Input", error.position, "is wrong:", error.reason)
+except fluid.NoValueError as error:
+    print("No finite result:", error.reason)
+except fluid.FluidTwophaseError as error:
+    print("Calculation error", error.status, error.kind_name)
+else:
+    print(f"{value:.6g}")
+```
+
+```text
+0.938366
+```
+
+The [Python guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/python.md) has the technical details.
+
+## Number types
+
+- Every function returns a Python `float`.
+- The unsuffixed functions calculate in f64 (double precision).
+- The `_f32` functions round all real inputs to f32 (single precision), calculate in f32 and return the result as a Python `float`.
+- `Phases` holds `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas` as floats. Both precisions use it.
 
 ## Accuracy
 
-The results are checked against mpmath at 70 digits and against independent numpy and `fluids`
-calculations, with 3,578 replays for each number type. The report states the error in units of
-epsilon times a row scale. It is not a percentage and not an accuracy claim against measured data.
-Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
+The results are checked against independent calculations in high precision and against other numerical libraries. The check has 3,578 replays for each number type. The report states the error in units of the machine epsilon times a scale for each case. It is not a percentage. It is not a comparison with measured data. The largest error in the report is 7.183 for f64 and 20.86 for f32 in those units. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate `ricemath-fluid-twophase`
-(<https://crates.io/crates/ricemath-fluid-twophase>).
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
 
-## Licence
+### Unreleased
 
-`MIT OR Apache-2.0`
+- Plain-language text for the library and for every function.
+
+### 0.1.1 (2026-12-13)
+
+- First release of the Python package on PyPI. It has f64 and f32 calls and the `Phases` class.
+- Error classes with the attributes `status`, `kind`, `kind_name`, `position`, `name` and `reason`.
+- More functions than in the first Rust release: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-twophase/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -112,7 +112,7 @@ def func_section(name):
     code, out = example(name, params)
     return "\n".join([
         "### `" + name + "`", "",
-        "- **In plain words:** " + plain(sec),
+        "- **In plain words:** " + plain(sec), "",
         "- **Call:** `" + name + "(" + args + ") -> float`. The f32 form is `" + name
         + "_f32`. It has the same arguments. It rounds the inputs to f32, calculates in f32 and returns a Python `float`.",
         "- **Inputs:**", "", table(sec), "",
@@ -130,7 +130,7 @@ def phases_section():
     assert out
     return "\n".join([
         "### `Phases`", "",
-        "- **In plain words:** " + plain(sec),
+        "- **In plain words:** " + plain(sec), "",
         "- **Call:** `Phases(rho_liquid: float, rho_gas: float, mu_liquid: float, mu_gas: float)`. Both the f64 and the f32 functions use it.",
         "- **Inputs:**", "", table(sec), "",
         "- **Result:** a `Phases` object. It has four fields that you can read: `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas`. Each field is a `float` with the unit of its input.",

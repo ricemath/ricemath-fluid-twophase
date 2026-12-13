@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidtwophase"
 version = "0.1.1"
-description = "Two-phase gas and liquid pipe flow: void fraction, slip and pressure gradient correlations."
+description = "Calculate gas and liquid flow in a pipe: void fraction, slip and pressure loss."
+keywords = ["two-phase flow", "void fraction", "pressure drop", "pipe flow", "Lockhart-Martinelli", "multiphase", "fluid mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -19,6 +20,9 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
