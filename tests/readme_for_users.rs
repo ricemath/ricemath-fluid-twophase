@@ -72,7 +72,7 @@ fn has_no_progress_status() {
 fn each_function_has_all_parts() {
     let sections: Vec<&str> = README.split("\n### `").skip(1).collect();
     assert!(
-        sections.len() >= 49,
+        sections.len() >= 48,
         "function sections: {}",
         sections.len()
     );

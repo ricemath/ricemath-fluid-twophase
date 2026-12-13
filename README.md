@@ -2269,13 +2269,6 @@ Guides with more detail:
 
 - **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Errors
 
 `Error` is non-exhaustive and implements `Display` and `core::error::Error`. It has two cases:
