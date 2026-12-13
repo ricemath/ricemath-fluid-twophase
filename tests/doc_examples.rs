@@ -1,9 +1,9 @@
 //! Executable README examples and checks for the documented public function index.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 
 thread_local! {
-    static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
 
 // In this file, `println!` writes into a buffer of the running test. The README examples print
@@ -20,7 +20,11 @@ macro_rules! println {
 }
 
 fn take_output() -> String {
-    OUT.with(|out| std::mem::take(&mut *out.borrow_mut()).trim_end().to_owned())
+    OUT.with(|out| {
+        core::mem::take(&mut *out.borrow_mut())
+            .trim_end()
+            .to_owned()
+    })
 }
 
 /// The printed text that the README shows after the example of `name`.
