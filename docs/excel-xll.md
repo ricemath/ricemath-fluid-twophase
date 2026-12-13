@@ -1,5 +1,9 @@
 # Excel XLL
 
+The main Excel page, with a plain-language section for every function, is
+[the Excel page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md).
+This page keeps the install steps and the technical text of the XLL route.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed (owner decision D55); builds contain no signing step or certificate placeholder. The library and these original interface declarations use the repository licence, MIT OR Apache-2.0.
