@@ -1,8 +1,8 @@
 # ricemath-fluid-twophase
 
-This crate calculates gas-liquid two-phase pipe flow for engineers and scientists.
-It gives void fraction, mixture properties, velocities (m/s) and pressure gradients (Pa/m).
-The methods are homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Friedel and Muller-Steinhagen-Heck.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+
+This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
 - The crate is `no_std`.
 - It does not allocate memory.
@@ -11,6 +11,8 @@ The methods are homogeneous, slip, drift-flux, Lockhart-Martinelli, Chisholm, Fr
 - It gives the same bits on every platform.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-fluid-twophase
@@ -22,47 +24,66 @@ Or add this line to `Cargo.toml`:
 ricemath-fluid-twophase = "0.1"
 ```
 
-For `no_std`, set `default-features = false` on the dependency.
+- The crate needs Rust 1.85 or newer (edition 2024).
+- It works on every platform that Rust supports. It also works on targets without the standard library.
+- For `no_std`, set `default-features = false` on the dependency. The crate then needs no allocator and no operating system.
+- The crate uses `libm` for the transcendental functions (for example `exp` and `ln`). It has no other dependency.
 
-For JavaScript, install the npm package. It uses the WebAssembly module. See [docs/wasm.md](docs/wasm.md).
+Import what you need at the top of your file:
 
-```sh
-npm install @ricemath/fluid-twophase
+```rust
+use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
 ```
 
-## Example
+## Quick start
 
-This example uses sample phase properties. Use the properties of your fluid.
+This program gets a result. It uses sample phase properties (water and air). Use the properties of your fluid.
 
 ```rust
 use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
 
-// Supply phase properties in one consistent unit system.
-let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-let x = 0.01; // Gas mass fraction; phase densities in kg/m^3, viscosities in Pa s.
-let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, unitless.
-let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
-assert!((0.0..=1.0).contains(&alpha));
-assert!((phases.rho_gas()..=phases.rho_liquid()).contains(&density));
-Ok::<(), Error>(())
+fn main() -> Result<(), Error> {
+    // Phase properties in SI units: kg/m^3 and Pa s.
+    let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+    let x = 0.01; // Gas mass fraction, no unit.
+    let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, no unit.
+    let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
+    println!("void fraction {alpha:.4}");
+    println!("density {density:.3} kg/m^3");
+    Ok(())
+}
 ```
 
-Run the block in a function that returns `Result<(), Error>`.
-The same body runs in `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+It prints:
 
-## What you can calculate
+```text
+PENDING
+```
 
+This program shows an error. The quality `x` must be from 0 to 1, and the program gives 1.5.
 
-- [Compute void fraction and mixture properties](docs/guide/void-fraction-and-mixture-properties.md): homogeneous density, McAdams viscosity, Zivi, Chisholm, Smith, Armand, Lockhart-Martinelli, and Rouhani-Axelsson (Steiner's form).
-- [Compute frictional pressure gradients](docs/guide/two-phase-frictional-pressure-gradient.md): Lockhart-Martinelli with Chisholm's constants, Friedel's multiplier, Froude and Weber numbers, and Muller-Steinhagen-Heck.
-- [Compute separated-flow density and phase velocities](docs/guide/separated-flow-density-and-phase-velocities.md): momentum density, hydrostatic gradient, true velocities, and superficial velocities.
-- [Compute quality and slip ratio](docs/guide/quality-and-slip-ratio.md): equilibrium quality from enthalpy and conversions between mass quality, void fraction, and slip ratio.
+```rust
+use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction};
 
-The [guide index](docs/guide/index.md) lists all pages and maps common questions to them.
+fn main() {
+    let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
+    // The quality must be from 0 to 1. This value is wrong.
+    match homogeneous_void_fraction(1.5, phases) {
+        Ok(alpha) => println!("void fraction {alpha}"),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
 
-## Functions by quantity
+It prints:
 
-The table lists every free function re-exported by [src/lib.rs](src/lib.rs).
+```text
+PENDING
+```
+
+## Functions
+
+The table is the index of all free functions of the crate. Each name links to its section below.
 All return `Result<T, Error>`. Units below are SI examples; the crate accepts any consistent unit system.
 `x` is gas mass quality, `alpha` is gas volume fraction, and slip is gas velocity / liquid velocity.
 These quantities, friction factors, `c`, `c0`, and all multipliers are unitless.
@@ -72,65 +93,2195 @@ and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient 
 
 | Function | Returns (SI units) | Main inputs (SI units as defined above) | Note |
 |---|---|---|---|
-| `homogeneous_void_fraction` | Gas void fraction (unitless) | x, phases | Equal phase velocities. |
-| `homogeneous_density` | Mixture density (kg/m³) | x, phases | Homogeneous model. |
-| `mcadams_viscosity` | Mixture dynamic viscosity (Pa s) | x, phases | McAdams harmonic mixture. |
-| `lockhart_martinelli_xtt` | Xtt (unitless) | x, phases | Turbulent-turbulent parameter; `NoValue` at x = 0. |
-| `slip_void_fraction` | Gas void fraction (unitless) | x, phases, slip | Converts mass quality using a specified velocity ratio. |
-| `zivi_void_fraction` | Gas void fraction (unitless) | x, phases | Zivi slip correlation. |
-| `chisholm_void_fraction` | Gas void fraction (unitless) | x, phases | Chisholm slip correlation. |
-| `smith_void_fraction` | Gas void fraction (unitless) | x, phases | Smith with `SMITH_K = 0.4`. |
-| `armand_void_fraction` | Gas void fraction (unitless) | x, phases | Armand factor; single-phase endpoints are handled explicitly. |
-| `lockhart_martinelli_void_fraction` | Gas void fraction (unitless) | x, phases | Uses Xtt with the Butterworth-cited void relation. |
-| `drift_flux_void_fraction` | Gas void fraction (unitless) | x, phases, G, c0, drift_velocity (m/s) | Zuber-Findlay form with supplied distribution and drift. |
-| `rouhani_axelsson_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, g | Rouhani-Axelsson in Steiner's form. |
-| `martinelli_parameter` | X (unitless) | dp_liquid, dp_gas | Square root of the phase gradient ratio. |
-| `chisholm_liquid_multiplier` | Liquid multiplier phi_l² (unitless) | martinelli, c | Multiply the liquid-phase gradient. |
-| `chisholm_gas_multiplier` | Gas multiplier phi_g² (unitless) | martinelli, c | Multiply the gas-phase gradient. |
-| `lockhart_martinelli_gradient` | Frictional gradient (Pa/m) | dp_liquid, dp_gas, c | Phase gradients use each phase's own mass flux. |
-| `friedel_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, phases, sigma, G, D, f_liquid_only, f_gas_only, g | Multiply the liquid-only gradient at total mass flux; use one friction-factor convention. |
-| `two_phase_froude_number` | Froude number (unitless) | G, density (kg/m³), D, g | Supply homogeneous mixture density. |
-| `two_phase_weber_number` | Weber number (unitless) | G, density (kg/m³), D, sigma | Supply homogeneous mixture density. |
-| `friction_gradient` | Single-phase frictional gradient (Pa/m) | darcy_f, G, D, density (kg/m³) | Uses a Darcy friction factor. |
-| `muller_steinhagen_heck_gradient` | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only | Both input gradients use total mass flux. |
-| `void_weighted_density` | Mixture density (kg/m³) | alpha, phases | Volume-weighted phase densities. |
-| `momentum_density` | Momentum density (kg/m³) | x, alpha, phases | Separated-flow momentum definition. |
-| `hydrostatic_gradient` | Signed hydrostatic gradient (Pa/m) | alpha, phases, g, sin_angle (unitless) | Sign follows the inclination sine. |
-| `gas_velocity` | True gas velocity (m/s) | x, alpha, phases, G | Uses the gas area fraction. |
-| `liquid_velocity` | True liquid velocity (m/s) | x, alpha, phases, G | Uses the liquid area fraction. |
-| `superficial_gas_velocity` | Superficial gas velocity (m/s) | x, phases, G | Gas flow divided by full pipe area. |
-| `superficial_liquid_velocity` | Superficial liquid velocity (m/s) | x, phases, G | Liquid flow divided by full pipe area. |
-| `equilibrium_quality` | Equilibrium quality (unitless) | enthalpy, h_liquid, h_gas (J/kg) | Result is not clamped to [0, 1]. |
-| `slip_quality` | Gas mass quality (unitless) | alpha, phases, slip | Inverts `slip_void_fraction`. |
-| `slip_ratio` | Gas/liquid velocity ratio (unitless) | x, alpha, phases | Requires both fractions strictly between 0 and 1. |
-| `fauske_void_fraction` | Gas void fraction (unitless) | x, phases | Slip ratio sqrt(rho_l / rho_g). |
-| `huq_loth_void_fraction` | Gas void fraction (unitless) | x, phases | Huq-Loth form; 1 at x = 1. |
-| `baroczy_void_fraction` | Gas void fraction (unitless) | x, phases | Baroczy form with density and viscosity ratios. |
-| `gregory_scott_void_fraction` | Gas void fraction (unitless) | x, phases | Drift-flux form with c0 = 1.19 and no drift velocity. |
-| `nicklin_wilkes_davidson_void_fraction` | Gas void fraction (unitless) | x, phases, G, D, g | Drift-flux form with c0 = 1.2. |
-| `dix_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, g | Drift-flux form with Dix's c0. |
-| `rouhani_axelsson_2_void_fraction` | Gas void fraction (unitless) | x, phases, sigma, G, D, g | Rouhani-Axelsson second form. |
-| `chisholm_b_coefficient` | Chisholm B (unitless) | gamma (unitless), G | Banded in gamma and G. |
-| `chisholm_b_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, dp_liquid_only, dp_gas_only, G | Chisholm B-coefficient method. |
-| `chisholm_b_gradient` | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only, G | Multiplier times the liquid-only gradient. |
-| `gronnerud_multiplier` | Liquid-only multiplier phi_lo² (unitless) | x, phases, G, D, g | Gronnerud correlation. |
-| `gronnerud_gradient` | Frictional gradient (Pa/m) | x, phases, dp_liquid_only, G, D, g | Multiplier times the liquid-only gradient. |
-| `acceleration_pressure_change` | Accelerational pressure change (Pa) | G, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Separated-flow momentum densities at inlet and outlet. |
-| `homogeneous_acceleration_pressure_change` | Accelerational pressure change (Pa) | G, x_in, phases_in, x_out, phases_out | Homogeneous densities at inlet and outlet. |
-| `total_superficial_velocity` | Total superficial velocity (m/s) | x, phases, G | Sum of the gas and liquid superficial velocities. |
-| `drift_flux_quality` | Gas mass quality (unitless) | alpha, phases, G, c0, drift_velocity (m/s) | Inverts `drift_flux_void_fraction`. |
+| [`homogeneous_void_fraction`](#homogeneous_void_fraction) | Gas void fraction (unitless) | x, phases | Equal phase velocities. |
+| [`homogeneous_density`](#homogeneous_density) | Mixture density (kg/m³) | x, phases | Homogeneous model. |
+| [`mcadams_viscosity`](#mcadams_viscosity) | Mixture dynamic viscosity (Pa s) | x, phases | McAdams harmonic mixture. |
+| [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt) | Xtt (unitless) | x, phases | Turbulent-turbulent parameter; `NoValue` at x = 0. |
+| [`slip_void_fraction`](#slip_void_fraction) | Gas void fraction (unitless) | x, phases, slip | Converts mass quality using a specified velocity ratio. |
+| [`zivi_void_fraction`](#zivi_void_fraction) | Gas void fraction (unitless) | x, phases | Zivi slip correlation. |
+| [`chisholm_void_fraction`](#chisholm_void_fraction) | Gas void fraction (unitless) | x, phases | Chisholm slip correlation. |
+| [`smith_void_fraction`](#smith_void_fraction) | Gas void fraction (unitless) | x, phases | Smith with `SMITH_K = 0.4`. |
+| [`armand_void_fraction`](#armand_void_fraction) | Gas void fraction (unitless) | x, phases | Armand factor; single-phase endpoints are handled explicitly. |
+| [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction) | Gas void fraction (unitless) | x, phases | Uses Xtt with the Butterworth-cited void relation. |
+| [`drift_flux_void_fraction`](#drift_flux_void_fraction) | Gas void fraction (unitless) | x, phases, G, c0, drift_velocity (m/s) | Zuber-Findlay form with supplied distribution and drift. |
+| [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, g | Rouhani-Axelsson in Steiner's form. |
+| [`martinelli_parameter`](#martinelli_parameter) | X (unitless) | dp_liquid, dp_gas | Square root of the phase gradient ratio. |
+| [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier) | Liquid multiplier phi_l² (unitless) | martinelli, c | Multiply the liquid-phase gradient. |
+| [`chisholm_gas_multiplier`](#chisholm_gas_multiplier) | Gas multiplier phi_g² (unitless) | martinelli, c | Multiply the gas-phase gradient. |
+| [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) | Frictional gradient (Pa/m) | dp_liquid, dp_gas, c | Phase gradients use each phase's own mass flux. |
+| [`friedel_multiplier`](#friedel_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, phases, sigma, G, D, f_liquid_only, f_gas_only, g | Multiply the liquid-only gradient at total mass flux; use one friction-factor convention. |
+| [`two_phase_froude_number`](#two_phase_froude_number) | Froude number (unitless) | G, density (kg/m³), D, g | Supply homogeneous mixture density. |
+| [`two_phase_weber_number`](#two_phase_weber_number) | Weber number (unitless) | G, density (kg/m³), D, sigma | Supply homogeneous mixture density. |
+| [`friction_gradient`](#friction_gradient) | Single-phase frictional gradient (Pa/m) | darcy_f, G, D, density (kg/m³) | Uses a Darcy friction factor. |
+| [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient) | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only | Both input gradients use total mass flux. |
+| [`void_weighted_density`](#void_weighted_density) | Mixture density (kg/m³) | alpha, phases | Volume-weighted phase densities. |
+| [`momentum_density`](#momentum_density) | Momentum density (kg/m³) | x, alpha, phases | Separated-flow momentum definition. |
+| [`hydrostatic_gradient`](#hydrostatic_gradient) | Signed hydrostatic gradient (Pa/m) | alpha, phases, g, sin_angle (unitless) | Sign follows the inclination sine. |
+| [`gas_velocity`](#gas_velocity) | True gas velocity (m/s) | x, alpha, phases, G | Uses the gas area fraction. |
+| [`liquid_velocity`](#liquid_velocity) | True liquid velocity (m/s) | x, alpha, phases, G | Uses the liquid area fraction. |
+| [`superficial_gas_velocity`](#superficial_gas_velocity) | Superficial gas velocity (m/s) | x, phases, G | Gas flow divided by full pipe area. |
+| [`superficial_liquid_velocity`](#superficial_liquid_velocity) | Superficial liquid velocity (m/s) | x, phases, G | Liquid flow divided by full pipe area. |
+| [`equilibrium_quality`](#equilibrium_quality) | Equilibrium quality (unitless) | enthalpy, h_liquid, h_gas (J/kg) | Result is not clamped to [0, 1]. |
+| [`slip_quality`](#slip_quality) | Gas mass quality (unitless) | alpha, phases, slip | Inverts `slip_void_fraction`. |
+| [`slip_ratio`](#slip_ratio) | Gas/liquid velocity ratio (unitless) | x, alpha, phases | Requires both fractions strictly between 0 and 1. |
+| [`fauske_void_fraction`](#fauske_void_fraction) | Gas void fraction (unitless) | x, phases | Slip ratio sqrt(rho_l / rho_g). |
+| [`huq_loth_void_fraction`](#huq_loth_void_fraction) | Gas void fraction (unitless) | x, phases | Huq-Loth form; 1 at x = 1. |
+| [`baroczy_void_fraction`](#baroczy_void_fraction) | Gas void fraction (unitless) | x, phases | Baroczy form with density and viscosity ratios. |
+| [`gregory_scott_void_fraction`](#gregory_scott_void_fraction) | Gas void fraction (unitless) | x, phases | Drift-flux form with c0 = 1.19 and no drift velocity. |
+| [`nicklin_wilkes_davidson_void_fraction`](#nicklin_wilkes_davidson_void_fraction) | Gas void fraction (unitless) | x, phases, G, D, g | Drift-flux form with c0 = 1.2. |
+| [`dix_void_fraction`](#dix_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, g | Drift-flux form with Dix's c0. |
+| [`rouhani_axelsson_2_void_fraction`](#rouhani_axelsson_2_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, D, g | Rouhani-Axelsson second form. |
+| [`chisholm_b_coefficient`](#chisholm_b_coefficient) | Chisholm B (unitless) | gamma (unitless), G | Banded in gamma and G. |
+| [`chisholm_b_multiplier`](#chisholm_b_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, dp_liquid_only, dp_gas_only, G | Chisholm B-coefficient method. |
+| [`chisholm_b_gradient`](#chisholm_b_gradient) | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only, G | Multiplier times the liquid-only gradient. |
+| [`gronnerud_multiplier`](#gronnerud_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, phases, G, D, g | Gronnerud correlation. |
+| [`gronnerud_gradient`](#gronnerud_gradient) | Frictional gradient (Pa/m) | x, phases, dp_liquid_only, G, D, g | Multiplier times the liquid-only gradient. |
+| [`acceleration_pressure_change`](#acceleration_pressure_change) | Accelerational pressure change (Pa) | G, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Separated-flow momentum densities at inlet and outlet. |
+| [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change) | Accelerational pressure change (Pa) | G, x_in, phases_in, x_out, phases_out | Homogeneous densities at inlet and outlet. |
+| [`total_superficial_velocity`](#total_superficial_velocity) | Total superficial velocity (m/s) | x, phases, G | Sum of the gas and liquid superficial velocities. |
+| [`drift_flux_quality`](#drift_flux_quality) | Gas mass quality (unitless) | alpha, phases, G, c0, drift_velocity (m/s) | Inverts `drift_flux_void_fraction`. |
 
 The root also exposes `Phases`, `Float`, `Error`, `VERSION`, `SMITH_K`, and the Chisholm constants:
 `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5`.
 The first suffix character describes liquid flow, the second gas flow: T means turbulent, V viscous.
 `Phases::new` validates properties; its `rho_liquid`, `rho_gas`, `mu_liquid`, and `mu_gas` methods return them.
 
-## Errors, inputs and number types
+In each section below, `T` is `f32` or `f64`. Each function works with both types, and the example uses `f64`.
+`Phases<T>` is the checked value that `Phases::new` makes. It holds the four numbers of the two phases.
 
-`Error` is non-exhaustive and implements `Display` and `core::error::Error`.
-`InvalidInput { name, reason }` identifies a non-finite input or a violated domain rule.
-`NoValue { reason }` indicates a quantity without a finite result, such as Xtt at x = 0 or overflow.
-Checks precede endpoint handling and follow argument order; details are in the spec files, such as [spec/basic.yaml](spec/basic.yaml).
+Guides with more detail:
+
+- [Compute void fraction and mixture properties](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/void-fraction-and-mixture-properties.md)
+- [Compute frictional pressure gradients](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/two-phase-frictional-pressure-gradient.md)
+- [Compute separated-flow density and phase velocities](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/separated-flow-density-and-phase-velocities.md)
+- [Compute quality and slip ratio](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/quality-and-slip-ratio.md)
+- [Guide index](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/index.md)
+
+#### Phases and the homogeneous model
+
+### `Phases::new`
+
+- **In plain words:** Packs the density and the viscosity of the liquid and of the gas into one checked value. You make it once and pass it to most other functions. Those functions then do not check these four numbers again.
+
+- **Call:**
+
+  ```rust
+  impl<T: Float> Phases<T> {
+      pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error>
+  }
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho_liquid` | `T` | kg/m³ | The density of the liquid. | More than 0. |
+  | `rho_gas` | `T` | kg/m³ | The density of the gas. | More than 0 and less than `rho_liquid`. |
+  | `mu_liquid` | `T` | Pa s | The dynamic viscosity of the liquid. | More than 0. |
+  | `mu_gas` | `T` | Pa s | The dynamic viscosity of the gas. | More than 0 and not more than `mu_liquid`. |
+
+- **Result:** `Result<Phases<T>, Error>`. On success: A `Phases` value. The methods `rho_liquid()`, `rho_gas()`, `mu_liquid()` and `mu_gas()` give the four numbers back.
+
+- **Errors:** A number is not finite or is 0 or less (`Error::InvalidInput`). The gas density is not less than the liquid density. The gas viscosity is more than the liquid viscosity. To correct it: change the input that the error names, so that it is in the limits of the table above.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  println!("{} {}", phases.rho_liquid(), phases.rho_gas());
+  println!("{} {}", phases.mu_liquid(), phases.mu_gas());
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It checks each number and stores it without change.
+
+### `slip_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
+
+- **Call:**
+
+  ```rust
+  pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `slip` | `T` | none | The slip ratio. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`, with the name of the first bad input). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, slip_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = slip_void_fraction(0.1, phases, 2.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It balances the mass flow of each phase with the area that each phase fills.
+
+### `homogeneous_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
+
+- **Call:**
+
+  ```rust
+  pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = homogeneous_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It is the slip formula with a slip ratio of 1.
+
+### `homogeneous_density`
+
+- **In plain words:** Tells you the density of the gas-liquid mixture, when gas and liquid move at the same speed. Use it when you need the weight of the mixture in the pipe.
+
+- **Call:**
+
+  ```rust
+  pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The mixture density, in the density unit of `phases` (for example kg/m³).
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, homogeneous_density};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = homogeneous_density(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It adds the volume of the gas and the volume of the liquid for one kilogram of mixture.
+
+### `mcadams_viscosity`
+
+- **In plain words:** Tells you the viscosity of the gas-liquid mixture, when you treat it as one fluid. Use it when you need one viscosity for the whole flow.
+
+- **Call:**
+
+  ```rust
+  pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The mixture viscosity, in the viscosity unit of `phases` (for example Pa s).
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, mcadams_viscosity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = mcadams_viscosity(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the average of McAdams, which weights the viscosities by the mass shares.
+
+### `lockhart_martinelli_xtt`
+
+- **In plain words:** Tells you how much the liquid dominates the flow, as one number. A small number means mostly gas. A large number means mostly liquid. Use it with the Lockhart-Martinelli methods, when both phases flow fast and in a rough, swirling way (turbulent).
+
+- **Call:**
+
+  ```rust
+  pub fn lockhart_martinelli_xtt<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | More than 0 and not more than 1. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Lockhart-Martinelli parameter `Xtt`, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The quality is 0, or the result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_xtt};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = lockhart_martinelli_xtt(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the power-law form of Lockhart and Martinelli for turbulent liquid and turbulent gas.
+
+#### Void fraction from a slip correlation
+
+### `zivi_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a simple guess for how much faster the gas moves. The guess uses only the densities. Use it for a quick estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, zivi_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = zivi_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the slip ratio of Zivi, the cube root of the density ratio.
+
+### `chisholm_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a guess for the speed difference that also depends on the quality. Use it when you want a result that goes to the right limits at quality 0 and 1.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, chisholm_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = chisholm_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the slip ratio of Chisholm, which depends on the quality and the density ratio.
+
+### `smith_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a model in which part of the liquid moves with the gas. Use it for a comparison with other estimates.
+
+- **Call:**
+
+  ```rust
+  pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, smith_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = smith_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the slip ratio of Smith, with the constant `SMITH_K` (0.4).
+
+### `armand_void_fraction`
+
+- **In plain words:** Tells you the void fraction as a fixed share of the well mixed value. Use it for a quick estimate that is lower than the well mixed one.
+
+- **Call:**
+
+  ```rust
+  pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, armand_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = armand_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies the homogeneous void fraction by 0.833.
+
+### `lockhart_martinelli_void_fraction`
+
+- **In plain words:** Tells you the void fraction from the Lockhart-Martinelli parameter, which compares the liquid and the gas. Use it when you already work with the Lockhart-Martinelli method.
+
+- **Call:**
+
+  ```rust
+  pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type, for example at quality 0 (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = lockhart_martinelli_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses a power-law fit of the Lockhart-Martinelli parameter.
+
+### `fauske_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a simple guess for the speed difference. The guess uses the square root of the density ratio. Use it for a quick estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, fauske_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = fauske_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the slip ratio of Fauske, the square root of the density ratio.
+
+### `huq_loth_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a formula that uses only the quality and the density ratio. Use it when you do not know the speeds.
+
+- **Call:**
+
+  ```rust
+  pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, huq_loth_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = huq_loth_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the formula of Huq and Loth.
+
+### `baroczy_void_fraction`
+
+- **In plain words:** Tells you the void fraction from the quality, the densities and the viscosities. Use it when the viscosity of the liquid is important.
+
+- **Call:**
+
+  ```rust
+  pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type, for example at quality 0 (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, baroczy_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = baroczy_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the power-law formula of Baroczy.
+
+#### Void fraction from the drift-flux model
+
+### `drift_flux_void_fraction`
+
+- **In plain words:** Tells you how much of the pipe the gas fills, when you know how the gas spreads over the cross-section and how fast it rises through the liquid. Use it when you have values for these two effects.
+
+- **Call:**
+
+  ```rust
+  pub fn drift_flux_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      mass_flux: T,
+      c0: T,
+      drift_velocity: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `c0` | `T` | none | The distribution parameter. | It tells how the gas spreads over the cross-section. No unit. 1 or more. |
+  | `drift_velocity` | `T` | m/s | The speed at which the gas rises through the liquid. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, drift_flux_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = drift_flux_void_fraction(0.1, phases, 500.0, 1.2, 0.2)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation of Zuber and Findlay.
+
+### `rouhani_axelsson_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate that needs no fitted constant from you. Use it when you know the surface tension.
+
+- **Call:**
+
+  ```rust
+  pub fn rouhani_axelsson_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      sigma: T,
+      mass_flux: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0 (9.81 on Earth). |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = rouhani_axelsson_void_fraction(0.1, phases, 0.07, 500.0, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation with the spread and the drift speed of Rouhani and Axelsson, in the form of Steiner.
+
+### `gregory_scott_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate that needs only the quality and the phase properties. Use it for a quick estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, gregory_scott_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = gregory_scott_void_fraction(0.1, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation with a distribution parameter of 1.19 and no drift.
+
+### `nicklin_wilkes_davidson_void_fraction`
+
+- **In plain words:** Tells you the void fraction for a pipe in which the gas moves as big bubbles. You need the pipe diameter.
+
+- **Call:**
+
+  ```rust
+  pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      mass_flux: T,
+      diameter: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, nicklin_wilkes_davidson_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = nicklin_wilkes_davidson_void_fraction(0.1, phases, 500.0, 0.05, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation with a distribution parameter of 1.2 and a drift speed that comes from the pipe diameter.
+
+### `dix_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a drift-flux estimate in which the spread of the gas depends on the density ratio. Use it for a vertical pipe.
+
+- **Call:**
+
+  ```rust
+  pub fn dix_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      sigma: T,
+      mass_flux: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, dix_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = dix_void_fraction(0.1, phases, 0.07, 500.0, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation of Dix.
+
+### `rouhani_axelsson_2_void_fraction`
+
+- **In plain words:** Tells you the void fraction with a second form of the Rouhani-Axelsson estimate. This form also uses the pipe diameter. Use it when you know the diameter.
+
+- **Call:**
+
+  ```rust
+  pub fn rouhani_axelsson_2_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      sigma: T,
+      mass_flux: T,
+      diameter: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_2_void_fraction};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = rouhani_axelsson_2_void_fraction(0.1, phases, 0.07, 500.0, 0.05, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the drift-flux relation of Rouhani and Axelsson, form II.
+
+### `drift_flux_quality`
+
+- **In plain words:** Tells you the quality that gives a void fraction that you know, in the drift-flux model. It is the reverse of `drift_flux_void_fraction`. Use it when you measured the void fraction.
+
+- **Call:**
+
+  ```rust
+  pub fn drift_flux_quality<T: Float>(
+      alpha: T,
+      phases: Phases<T>,
+      mass_flux: T,
+      c0: T,
+      drift_velocity: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `c0` | `T` | none | The distribution parameter. | 1 or more. |
+  | `drift_velocity` | `T` | m/s | The speed at which the gas rises through the liquid. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). No quality gives that void fraction, or the quality would be more than 1 (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, drift_flux_quality};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = drift_flux_quality(0.5, phases, 500.0, 1.2, 0.2)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It solves the drift-flux relation for the quality.
+
+#### Flow quantities
+
+### `total_superficial_velocity`
+
+- **In plain words:** Tells you the speed that the whole flow would have in the pipe. It is the gas part and the liquid part added. Use it for a flow map or a drift-flux model.
+
+- **Call:**
+
+  ```rust
+  pub fn total_superficial_velocity<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      mass_flux: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The total superficial velocity, in m/s.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, total_superficial_velocity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = total_superficial_velocity(0.1, phases, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It adds the two superficial velocities.
+
+### `superficial_gas_velocity`
+
+- **In plain words:** Tells you how fast the gas would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
+- **Call:**
+
+  ```rust
+  pub fn superficial_gas_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The superficial gas velocity, in m/s.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, superficial_gas_velocity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = superficial_gas_velocity(0.1, phases, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the gas mass flux by the gas density.
+
+### `superficial_liquid_velocity`
+
+- **In plain words:** Tells you how fast the liquid would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
+- **Call:**
+
+  ```rust
+  pub fn superficial_liquid_velocity<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      mass_flux: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The superficial liquid velocity, in m/s.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, superficial_liquid_velocity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = superficial_liquid_velocity(0.1, phases, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the liquid mass flux by the liquid density.
+
+### `equilibrium_quality`
+
+- **In plain words:** Tells you the quality from the heat content of the fluid. Use it for a boiling flow, when you know the enthalpy of the mixture and of each phase.
+
+- **Call:**
+
+  ```rust
+  pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `enthalpy` | `T` | J/kg | The enthalpy of the mixture. | Any finite number. |
+  | `h_liquid` | `T` | J/kg | The enthalpy of the liquid. | Any finite number. |
+  | `h_gas` | `T` | J/kg | The enthalpy of the gas. | It must be more than `h_liquid`. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit. It is not limited to the range 0 to 1.
+
+- **Errors:** An input is not finite (`Error::InvalidInput`). `h_gas` is not more than `h_liquid`, or the result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, equilibrium_quality};
+
+  let result = equilibrium_quality(1.0e6_f64, 4.0e5, 2.7e6)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It places the enthalpy between the liquid value and the gas value.
+
+### `slip_quality`
+
+- **In plain words:** Tells you the quality from the void fraction and the slip ratio. It is the reverse of `slip_void_fraction`. Use it when you measured the void fraction.
+
+- **Call:**
+
+  ```rust
+  pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `slip` | `T` | none | The slip ratio. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, slip_quality};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = slip_quality(0.5, phases, 2.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It solves the slip formula for the quality.
+
+### `slip_ratio`
+
+- **In plain words:** Tells you how much faster the gas moves than the liquid, when you know the quality and the void fraction. Use it to check a void fraction that you measured.
+
+- **Call:**
+
+  ```rust
+  pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | More than 0 and less than 1. |
+  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The slip ratio, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, slip_ratio};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = slip_ratio(0.1, 0.5, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It compares the mass flows and the areas of the two phases.
+
+#### Pressure loss from friction
+
+### `friction_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for one fluid. Use it to get the liquid-only and gas-only values that the two-phase methods need.
+
+- **Call:**
+
+  ```rust
+  pub fn friction_gradient<T: Float>(
+      darcy_f: T,
+      mass_flux: T,
+      diameter: T,
+      density: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `darcy_f` | `T` | none | The Darcy friction factor. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `density` | `T` | kg/m³ | The density of the fluid. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The friction pressure gradient, in Pa/m.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, friction_gradient};
+
+  let result = friction_gradient(0.02_f64, 500.0, 0.05, 50.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the Darcy-Weisbach equation.
+
+### `martinelli_parameter`
+
+- **In plain words:** Tells you how much the liquid dominates the pressure loss. Use it when you have the pressure loss of each phase alone.
+
+- **Call:**
+
+  ```rust
+  pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dp_liquid` | `T` | Pa/m | The friction pressure gradient of the liquid alone. | 0 or more. |
+  | `dp_gas` | `T` | the same unit | The friction pressure gradient of the gas alone. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Martinelli parameter, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, martinelli_parameter};
+
+  let result = martinelli_parameter(1000.0_f64, 400.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the square root of the liquid gradient by the square root of the gas gradient.
+
+### `chisholm_liquid_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone. Use it with the Martinelli parameter.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `martinelli` | `T` | none | The Martinelli parameter. | More than 0. |
+  | `c` | `T` | none | The Chisholm constant. | 0 or more. Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5). |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The liquid multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, chisholm_liquid_multiplier};
+
+  let result = chisholm_liquid_multiplier(1.5_f64, 20.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
+
+### `chisholm_gas_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the gas alone. Use it with the Martinelli parameter.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `martinelli` | `T` | none | The Martinelli parameter. | 0 or more. |
+  | `c` | `T` | none | The Chisholm constant. | 0 or more. Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV`. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The gas multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, chisholm_gas_multiplier};
+
+  let result = chisholm_gas_multiplier(1.5_f64, 20.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
+
+### `lockhart_martinelli_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, when you know the loss of each phase alone. Use it for a first design estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dp_liquid` | `T` | Pa/m | The friction pressure gradient of the liquid alone. | 0 or more. |
+  | `dp_gas` | `T` | the same unit | The friction pressure gradient of the gas alone. | 0 or more. |
+  | `c` | `T` | none | The Chisholm constant. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, lockhart_martinelli_gradient};
+
+  let result = lockhart_martinelli_gradient(1000.0_f64, 400.0, 20.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the Lockhart-Martinelli method with the constant of Chisholm.
+
+### `chisholm_b_coefficient`
+
+- **In plain words:** Tells you the B coefficient that the Chisholm B method needs. It depends on the ratio of the two phase-alone losses and on the mass flux. Use it only when you want to see this number.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `T` | none | The square root of the gas-only gradient divided by the square root of the liquid-only gradient. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The coefficient B, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, chisholm_b_coefficient};
+
+  let result = chisholm_b_coefficient(5.0_f64, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It picks a formula from ranges of `gamma` and of the mass flux.
+
+### `chisholm_b_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone, with the Chisholm B method. Use it for a design estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_b_multiplier<T: Float>(
+      x: T,
+      dp_liquid_only: T,
+      dp_gas_only: T,
+      mass_flux: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | More than 0. |
+  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, chisholm_b_multiplier};
+
+  let result = chisholm_b_multiplier(0.1_f64, 2000.0, 800.0, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the B method of Chisholm with an exponent of 0.25.
+
+### `chisholm_b_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Chisholm B method. Use it for a design estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn chisholm_b_gradient<T: Float>(
+      x: T,
+      dp_liquid_only: T,
+      dp_gas_only: T,
+      mass_flux: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | More than 0. |
+  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, chisholm_b_gradient};
+
+  let result = chisholm_b_gradient(0.1_f64, 2000.0, 800.0, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies the liquid-only gradient by the Chisholm B multiplier.
+
+### `friedel_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it when you know the friction factors of the two single-phase flows.
+
+- **Call:**
+
+  ```rust
+  pub fn friedel_multiplier<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      sigma: T,
+      mass_flux: T,
+      diameter: T,
+      f_liquid_only: T,
+      f_gas_only: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `f_liquid_only` | `T` | none | The friction factor when all the flow is liquid. | More than 0. |
+  | `f_gas_only` | `T` | none | The friction factor when all the flow is gas. | More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, friedel_multiplier};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = friedel_multiplier(0.1, phases, 0.07, 500.0, 0.05, 0.02, 0.03, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the correlation of Friedel.
+
+### `two_phase_froude_number`
+
+- **In plain words:** Tells you how strong the push of the flow is compared to gravity, for the mixture. Use it when a correlation asks for a Froude number.
+
+- **Call:**
+
+  ```rust
+  pub fn two_phase_froude_number<T: Float>(
+      mass_flux: T,
+      density: T,
+      diameter: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `density` | `T` | kg/m³ | The density of the mixture. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Froude number, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, two_phase_froude_number};
+
+  let result = two_phase_froude_number(500.0_f64, 50.0, 0.05, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the square of the mass flux by gravity, diameter and the square of the density.
+
+### `two_phase_weber_number`
+
+- **In plain words:** Tells you how strong the push of the flow is compared to surface tension, for the mixture. Use it when a correlation asks for a Weber number.
+
+- **Call:**
+
+  ```rust
+  pub fn two_phase_weber_number<T: Float>(
+      mass_flux: T,
+      density: T,
+      diameter: T,
+      sigma: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `density` | `T` | kg/m³ | The density of the mixture. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Weber number, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, two_phase_weber_number};
+
+  let result = two_phase_weber_number(500.0_f64, 50.0, 0.05, 0.07)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the square of the mass flux times the diameter by surface tension and density.
+
+### `muller_steinhagen_heck_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from the loss of each phase alone and the quality. Use it for a quick estimate over the whole range of the quality.
+
+- **Call:**
+
+  ```rust
+  pub fn muller_steinhagen_heck_gradient<T: Float>(
+      x: T,
+      dp_liquid_only: T,
+      dp_gas_only: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | 0 or more. |
+  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, muller_steinhagen_heck_gradient};
+
+  let result = muller_steinhagen_heck_gradient(0.1_f64, 2000.0, 800.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the interpolation of Muller-Steinhagen and Heck.
+
+### `gronnerud_multiplier`
+
+- **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it for refrigerant in a pipe.
+
+- **Call:**
+
+  ```rust
+  pub fn gronnerud_multiplier<T: Float>(
+      x: T,
+      phases: crate::Phases<T>,
+      mass_flux: T,
+      diameter: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `crate::Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, gronnerud_multiplier};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = gronnerud_multiplier(0.1, phases, 500.0, 0.05, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the correlation of Gronnerud. The function does not check the range of the source data.
+
+### `gronnerud_gradient`
+
+- **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Gronnerud method. Use it for refrigerant when you know the liquid-only loss.
+
+- **Call:**
+
+  ```rust
+  pub fn gronnerud_gradient<T: Float>(
+      x: T,
+      phases: crate::Phases<T>,
+      dp_liquid_only: T,
+      mass_flux: T,
+      diameter: T,
+      g: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `phases` | `crate::Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | 0 or more. |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of `dp_liquid_only`.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, gronnerud_gradient};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = gronnerud_gradient(0.1, phases, 2000.0, 500.0, 0.05, 9.81)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies the liquid-only gradient by the Gronnerud multiplier.
+
+#### Separated-flow quantities
+
+### `void_weighted_density`
+
+- **In plain words:** Tells you the average density of the gas-liquid mixture in a piece of pipe. Use it to find the weight of the contents.
+
+- **Call:**
+
+  ```rust
+  pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The density, in the density unit of `phases`.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, void_weighted_density};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = void_weighted_density(0.5, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It weights the two densities by the area share of each phase.
+
+### `momentum_density`
+
+- **In plain words:** Tells you the density that gives the right momentum (the push) of the flow. Use it for the pressure change that comes from a change of speed.
+
+- **Call:**
+
+  ```rust
+  pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The density, in the density unit of `phases`.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, momentum_density};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = momentum_density(0.1, 0.5, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It uses the momentum balance of the separated-flow model.
+
+### `acceleration_pressure_change`
+
+- **In plain words:** Tells you the pressure change that comes from the flow speeding up, for example when liquid boils along the pipe. Add it to the friction and gravity terms.
+
+- **Call:**
+
+  ```rust
+  pub fn acceleration_pressure_change<T: Float>(
+      mass_flux: T,
+      x_in: T,
+      alpha_in: T,
+      phases_in: Phases<T>,
+      x_out: T,
+      alpha_out: T,
+      phases_out: Phases<T>,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `x_in` | `T` | none | The quality at the inlet. | From 0 to 1, both included. |
+  | `alpha_in` | `T` | none | The void fraction at the inlet. | More than 0 and less than 1. |
+  | `phases_in` | `Phases<T>` | none | The phase properties at the inlet. | none |
+  | `x_out` | `T` | none | The quality at the outlet. | From 0 to 1, both included. |
+  | `alpha_out` | `T` | none | The void fraction at the outlet. | More than 0 and less than 1. |
+  | `phases_out` | `Phases<T>` | none | The phase properties at the outlet. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure change, in Pa.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, acceleration_pressure_change};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = acceleration_pressure_change(500.0, 0.05, 0.4, phases, 0.2, 0.7, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes the change of the momentum flux between the outlet and the inlet.
+
+### `homogeneous_acceleration_pressure_change`
+
+- **In plain words:** Tells you the pressure change that comes from the flow speeding up, when gas and liquid move at the same speed. Use it for a simple estimate.
+
+- **Call:**
+
+  ```rust
+  pub fn homogeneous_acceleration_pressure_change<T: Float>(
+      mass_flux: T,
+      x_in: T,
+      phases_in: Phases<T>,
+      x_out: T,
+      phases_out: Phases<T>,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `x_in` | `T` | none | The quality at the inlet. | From 0 to 1, both included. |
+  | `phases_in` | `Phases<T>` | none | The phase properties at the inlet. | none |
+  | `x_out` | `T` | none | The quality at the outlet. | From 0 to 1, both included. |
+  | `phases_out` | `Phases<T>` | none | The phase properties at the outlet. | none |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure change, in Pa.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, homogeneous_acceleration_pressure_change};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = homogeneous_acceleration_pressure_change(500.0, 0.05, phases, 0.2, phases)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It takes the change of the momentum flux with the homogeneous density.
+
+### `hydrostatic_gradient`
+
+- **In plain words:** Tells you the pressure change for each metre of pipe that comes from the weight of the fluid. Use it for a pipe that goes up or down.
+
+- **Call:**
+
+  ```rust
+  pub fn hydrostatic_gradient<T: Float>(
+      alpha: T,
+      phases: Phases<T>,
+      g: T,
+      sin_angle: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  | `sin_angle` | `T` | none | The sine of the angle of the pipe above horizontal. | From -1 (straight down) to 1 (straight up). |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure gradient, in Pa/m.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, hydrostatic_gradient};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = hydrostatic_gradient(0.5, phases, 9.81, 0.5)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It multiplies the mixture density by gravity and by the sine of the angle.
+
+### `gas_velocity`
+
+- **In plain words:** Tells you how fast the gas really moves in the pipe. Use it when you know the void fraction.
+
+- **Call:**
+
+  ```rust
+  pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The gas speed, in m/s.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, gas_velocity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = gas_velocity(0.1, 0.5, phases, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the gas mass flux by the gas density and by the area share of the gas.
+
+### `liquid_velocity`
+
+- **In plain words:** Tells you how fast the liquid really moves in the pipe. Use it when you know the void fraction.
+
+- **Call:**
+
+  ```rust
+  pub fn liquid_velocity<T: Float>(
+      x: T,
+      alpha: T,
+      phases: Phases<T>,
+      mass_flux: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
+  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
+  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+
+- **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The liquid speed, in m/s.
+
+- **Errors:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`). To correct it: change the input that the error names, so that it is in the limits of the table above. For `NoValue`, use inputs that give a smaller result.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_twophase::{Error, Phases, liquid_velocity};
+
+  let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
+  let result = liquid_velocity(0.1, 0.5, phases, 500.0)?;
+  println!("{result}");
+  Ok::<(), Error>(())
+  ```
+
+  It prints:
+
+  ```text
+  PENDING
+  ```
+
+- **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+## Errors
+
+`Error` is non-exhaustive and implements `Display` and `core::error::Error`. It has two cases:
+
+- `InvalidInput { name, reason }`: an input is not finite, or it breaks a rule of its domain. `name` is the first input that is wrong.
+- `NoValue { reason }`: the quantity has no finite result. Examples are Xtt at x = 0 and an overflow.
+
+Checks come before the handling of endpoints, and they follow the order of the arguments. Details are in the spec files, such as [spec/basic.yaml](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/spec/basic.yaml).
 
 - `Phases::new` requires positive finite densities and viscosities, `rho_gas < rho_liquid`, and `mu_gas <= mu_liquid`.
 - Quality and void fraction inputs accept [0, 1], except `slip_ratio` requires both in (0, 1), and `momentum_density`, `gas_velocity`, and `liquid_velocity` require alpha in (0, 1).
@@ -139,75 +2290,65 @@ Checks precede endpoint handling and follow argument order; details are in the s
 - `martinelli_parameter` requires nonnegative dp_liquid and positive dp_gas. The liquid Chisholm multiplier requires positive X; the gas multiplier accepts zero X. Lockhart-Martinelli and Muller-Steinhagen-Heck gradients accept nonnegative gradient inputs.
 - `hydrostatic_gradient` requires positive g and sin_angle in [-1, 1]. Phase velocities and superficial velocities accept nonnegative G. Equilibrium quality requires finite enthalpies and h_gas > h_liquid; its output can lie outside [0, 1].
 
-Functions use the sealed `Float` trait for `f32` and `f64`; choose the type with a literal suffix
-such as `1000.0_f32` or `1000.0_f64`. The report below checks both types.
-For `no_std`, set `default-features = false` on the dependency.
+## Number types
+
+Functions use the sealed `Float` trait for `f32` and `f64`. Choose the type with a literal suffix
+such as `1000.0_f32` or `1000.0_f64`. The accuracy report below checks both types.
 The crate allocates nothing and uses `libm` for transcendental math.
 No published correlation validity range is checked; inputs outside those ranges are extrapolated.
-See [PLAN.md](PLAN.md) design points C4 and C8 for range and coefficient limits.
+The Sources section and [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/PROVENANCE.md) explain the limits of the coefficients.
 
-## Accuracy and validation
+## Accuracy
 
-[docs/validation-report.json](docs/validation-report.json) records 31 functions in both precisions, with 3,578 fixture replays per type: 644 expected errors for f64 and 658 for f32.
-Route O compares with mpmath at 70 digits; independent route S at 120 digits checks the oracle during generation.
-Route X uses called `fluids` values or numpy forms: 2,892 comparisons for f64 and 2,878 for f32; Friedel uses numpy because its `fluids` result differs (see [PROVENANCE.md](PROVENANCE.md)).
-Route P checks properties, endpoints, monotonicity, and inverse relations; its counts are not in the report.
-The report's `worst` is error in units of epsilon times the row's scale, checked against each fixture's bound; it is not a percentage or experimental accuracy claim.
-No comparison with measured void fractions or pressure drops is recorded in [PLAN.md](PLAN.md).
+The [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json) records 31 functions in both precisions.
+Each function is replayed on 3,578 recorded cases per type. 644 cases for `f64` and 658 for `f32` expect an error.
+These checks were made:
 
-## Other languages
+- The results were compared with reference values from mpmath at 70 digits. A second calculation at 120 digits checked these reference values.
+- The results were also compared with the Python package `fluids` and with numpy: 2,892 comparisons for `f64` and 2,878 for `f32`. For Friedel, numpy is the reference, because `fluids` gives a value that is about 0.3 % different ([PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/PROVENANCE.md)).
+- Other checks look at properties: endpoints, monotonic change and inverse relations. The report does not count them.
 
-### Python
+The report gives the error in units of machine epsilon times the scale of the case. It is not a percentage.
+The largest error is 7.2 for `f64` (`lockhart_martinelli_xtt`) and 20.9 for `f32` (`lockhart_martinelli_void_fraction`).
+These numbers measure the error of the arithmetic against the reference values of the same formulas.
+They do not say how well a formula agrees with an experiment. No comparison with measured void fractions or pressure drops is recorded.
 
-The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md).
+## Sources
 
-### C
+The code is new. It is written from the commonly quoted mathematical forms of these methods: the homogeneous model, slip and drift-flux void fraction, Lockhart and Martinelli with Chisholm, Friedel, and Muller-Steinhagen and Heck.
+The methods come from these authors and years: Lockhart and Martinelli (1949), McAdams and others (1942), Zivi (1964), Chisholm (1967 and 1973), Smith (1969), Armand (1946), Butterworth (1975), Zuber and Findlay (1965), Rouhani and Axelsson (1970), Steiner (1993), Friedel (1979), Muller-Steinhagen and Heck (1986), and Collier and Thome.
+The coefficients are the commonly quoted forms. They were not checked against the original papers.
+No code of another library was copied.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/PROVENANCE.md) has the table of the sources with the status of each one, and the rules for the sources.
 
-The repository of this crate also contains a binding over the C library for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+## Release notes
 
-### WebAssembly and JavaScript
+Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has the full list, with the other languages.
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript. Status: complete. Install with `npm install @ricemath/fluid-twophase`. See [docs/wasm.md](docs/wasm.md).
+### 0.1.1 (2026-12-12)
 
-### Go
+- Release 0.1.1 on crates.io.
+- More functions than in 0.1.0: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
-The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
+### 0.1.0 (2026-12-08)
 
-### Perl
+- First release of the crate, for `f32` and `f64`.
+- Homogeneous model: `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`, `slip_void_fraction`.
+- Void fraction: `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction`, `armand_void_fraction`, `lockhart_martinelli_void_fraction`, `drift_flux_void_fraction`, `rouhani_axelsson_void_fraction`.
+- Friction: `martinelli_parameter`, `chisholm_liquid_multiplier`, `chisholm_gas_multiplier`, `lockhart_martinelli_gradient`, `friedel_multiplier`, `two_phase_froude_number`, `two_phase_weber_number`, `friction_gradient`, `muller_steinhagen_heck_gradient`.
+- Separated flow: `void_weighted_density`, `momentum_density`, `hydrostatic_gradient`, `gas_velocity`, `liquid_velocity`.
+- Flow quantities: `superficial_gas_velocity`, `superficial_liquid_velocity`, `equilibrium_quality`, `slip_quality`, `slip_ratio`.
+- The `Float` trait, the `Error` type with checks of the inputs, and the `Phases` type.
+- All functions and the correlation constants are available at the crate root.
+- A validation report, `docs/validation-report.json`, that replays every function in both precisions.
 
-The repository of this crate also contains a binding over the C library for Perl. Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+## Help
 
-### Excel (Office add-in)
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-twophase/issues).
 
-The repository of this crate also contains a binding over the C library for Excel (Office add-in). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-- [Excel add-in](docs/excel.md)
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The specifications record these sources with `read: none`; no paper or book text was read,
-and their locators are `missing`. These are recorded attributions of commonly quoted forms,
-not claims that the original publications were verified.
-
-| Recorded source | Relation | Spec |
-|---|---|---|
-| Lockhart and Martinelli (1949); McAdams and others (1942) | Xtt, frictional gradient; mixture viscosity | [basic](spec/basic.yaml), [chisholm](spec/chisholm.yaml) |
-| Zivi (1964); Chisholm (1973); Smith (1969); Armand (1946); Butterworth (1975) | Slip and void fraction correlations | [void_slip](spec/void_slip.yaml) |
-| Zuber and Findlay (1965); Rouhani and Axelsson (1970); Steiner, VDI Heat Atlas (1993) | Drift-flux and Rouhani-Axelsson forms | [void_drift](spec/void_drift.yaml) |
-| Chisholm (1967) | Lockhart-Martinelli multipliers | [chisholm](spec/chisholm.yaml) |
-| Friedel (1979) | Liquid-only friction multiplier | [friedel](spec/friedel.yaml) |
-| Muller-Steinhagen and Heck (1986) | Frictional pressure gradient | [gradient](spec/gradient.yaml) |
-| Collier and Thome, Convective Boiling and Condensation | Separated-flow and flow definitions | [separated](spec/separated.yaml), [flow](spec/flow.yaml) |
-
-The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with the locator
-"route X values only (called for values; its source was not read)".
-[PROVENANCE.md](PROVENANCE.md) lists mpmath 1.4.1 (BSD-3-Clause), numpy 2.5.5 (BSD-3-Clause),
-and `fluids` as permitted documentation sources for validation; it records no upstream code port.
+<!-- user-page -->
