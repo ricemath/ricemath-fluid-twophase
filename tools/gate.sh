@@ -271,6 +271,10 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: function sections, plain words, languages line and footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "GitHub Actions pins are full 40-hex shas (standard-library check)"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
