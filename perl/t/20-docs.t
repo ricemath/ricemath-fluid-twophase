@@ -35,7 +35,7 @@ for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
 }
 
 # Given each example block of the page, when run, then its output equals the text block after it.
-my @pairs = $page =~ / ^ [ ]* ```perl \n (.*?) ^ [ ]* ``` \n \n (?: <!-- [^\n]* --> \n )? [ ]* ```text \n (.*?) ^ [ ]* ``` $ /msgx;
+my @pairs = $page =~ / ^ [ ]* ```perl \n ( (?: (?! [ ]* ``` ) [^\n]* \n )* ) [ ]* ``` \n \n (?: <!-- [^\n]* --> \n )? [ ]* ```text \n ( (?: (?! [ ]* ``` ) [^\n]* \n )* ) [ ]* ``` $ /msgx;
 ok( @pairs >= 100, 'the page has more than 50 runnable example pairs' );
 my $tmp = File::Temp->newdir;
 for ( my $i = 0 ; $i < @pairs ; $i += 2 ) {
