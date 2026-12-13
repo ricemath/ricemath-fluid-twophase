@@ -18,7 +18,7 @@ PRE = """#include <stdio.h>
 #include "ricemath_fluidtwophase.h"
 int main(void) {
     rm_fluidtwophase_phases phases;
-    if (rm_fluidtwophase_phases_new(998.0, 1.2, 1.0e-3, 1.8e-5, &phases, NULL) != 0) { return 2; }
+    if (rm_fluidtwophase_phases_new(958.35, 0.5975, 2.82e-4, 1.227e-5, &phases, NULL) != 0) { return 2; }
     (void)phases;
 """
 
