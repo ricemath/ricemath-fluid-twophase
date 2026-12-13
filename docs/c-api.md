@@ -175,6 +175,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `phases_new`
 
 - **In plain words:** Packs the density and the viscosity of the liquid and of the gas into one checked value. You make it once and pass it to most other functions. Those functions then do not check these four numbers again.
+
 - **Call:**
 
   ```c
@@ -217,6 +218,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `homogeneous_void_fraction`
 
 - **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
+
 - **Call:**
 
   ```c
@@ -256,6 +258,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `homogeneous_density`
 
 - **In plain words:** Tells you the density of the gas-liquid mixture, when gas and liquid move at the same speed. Use it when you need the weight of the mixture in the pipe.
+
 - **Call:**
 
   ```c
@@ -295,6 +298,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `mcadams_viscosity`
 
 - **In plain words:** Tells you the viscosity of the gas-liquid mixture, when you treat it as one fluid. Use it when you need one viscosity for the whole flow.
+
 - **Call:**
 
   ```c
@@ -334,6 +338,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `lockhart_martinelli_xtt`
 
 - **In plain words:** Tells you how much the liquid dominates the flow, as one number. A small number means mostly gas. A large number means mostly liquid. Use it with the Lockhart-Martinelli methods, when both phases flow fast and in a rough, swirling way (turbulent).
+
 - **Call:**
 
   ```c
@@ -373,6 +378,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `slip_void_fraction`
 
 - **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
+
 - **Call:**
 
   ```c
@@ -413,6 +419,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `zivi_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a simple guess for how much faster the gas moves. The guess uses only the densities. Use it for a quick estimate.
+
 - **Call:**
 
   ```c
@@ -452,6 +459,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a guess for the speed difference that also depends on the quality. Use it when you want a result that goes to the right limits at quality 0 and 1.
+
 - **Call:**
 
   ```c
@@ -491,6 +499,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `smith_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a model in which part of the liquid moves with the gas. Use it for a comparison with other estimates.
+
 - **Call:**
 
   ```c
@@ -530,6 +539,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `armand_void_fraction`
 
 - **In plain words:** Tells you the void fraction as a fixed share of the well mixed value. Use it for a quick estimate that is lower than the well mixed one.
+
 - **Call:**
 
   ```c
@@ -569,6 +579,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `lockhart_martinelli_void_fraction`
 
 - **In plain words:** Tells you the void fraction from the Lockhart-Martinelli parameter, which compares the liquid and the gas. Use it when you already work with the Lockhart-Martinelli method.
+
 - **Call:**
 
   ```c
@@ -608,6 +619,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `martinelli_parameter`
 
 - **In plain words:** Tells you how much the liquid dominates the pressure loss. Use it when you have the pressure loss of each phase alone.
+
 - **Call:**
 
   ```c
@@ -647,6 +659,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_liquid_multiplier`
 
 - **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone. Use it with the Martinelli parameter.
+
 - **Call:**
 
   ```c
@@ -686,6 +699,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_gas_multiplier`
 
 - **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the gas alone. Use it with the Martinelli parameter.
+
 - **Call:**
 
   ```c
@@ -725,6 +739,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `lockhart_martinelli_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, when you know the loss of each phase alone. Use it for a first design estimate.
+
 - **Call:**
 
   ```c
@@ -765,6 +780,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `equilibrium_quality`
 
 - **In plain words:** Tells you the quality from the heat content of the fluid. Use it for a boiling flow, when you know the enthalpy of the mixture and of each phase.
+
 - **Call:**
 
   ```c
@@ -805,6 +821,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `two_phase_froude_number`
 
 - **In plain words:** Tells you how strong the push of the flow is compared to gravity, for the mixture. Use it when a correlation asks for a Froude number.
+
 - **Call:**
 
   ```c
@@ -846,6 +863,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `two_phase_weber_number`
 
 - **In plain words:** Tells you how strong the push of the flow is compared to surface tension, for the mixture. Use it when a correlation asks for a Weber number.
+
 - **Call:**
 
   ```c
@@ -887,6 +905,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `friction_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of pipe for one fluid. Use it to get the liquid-only and gas-only values that the two-phase methods need.
+
 - **Call:**
 
   ```c
@@ -928,6 +947,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `muller_steinhagen_heck_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from the loss of each phase alone and the quality. Use it for a quick estimate over the whole range of the quality.
+
 - **Call:**
 
   ```c
@@ -968,6 +988,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `superficial_gas_velocity`
 
 - **In plain words:** Tells you how fast the gas would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
 - **Call:**
 
   ```c
@@ -1008,6 +1029,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `superficial_liquid_velocity`
 
 - **In plain words:** Tells you how fast the liquid would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
 - **Call:**
 
   ```c
@@ -1048,6 +1070,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `slip_quality`
 
 - **In plain words:** Tells you the quality from the void fraction and the slip ratio. It is the reverse of `slip_void_fraction`. Use it when you measured the void fraction.
+
 - **Call:**
 
   ```c
@@ -1088,6 +1111,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `slip_ratio`
 
 - **In plain words:** Tells you how much faster the gas moves than the liquid, when you know the quality and the void fraction. Use it to check a void fraction that you measured.
+
 - **Call:**
 
   ```c
@@ -1128,6 +1152,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `friedel_multiplier`
 
 - **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it when you know the friction factors of the two single-phase flows.
+
 - **Call:**
 
   ```c
@@ -1173,6 +1198,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `void_weighted_density`
 
 - **In plain words:** Tells you the average density of the gas-liquid mixture in a piece of pipe. Use it to find the weight of the contents.
+
 - **Call:**
 
   ```c
@@ -1212,6 +1238,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `momentum_density`
 
 - **In plain words:** Tells you the density that gives the right momentum (the push) of the flow. Use it for the pressure change that comes from a change of speed.
+
 - **Call:**
 
   ```c
@@ -1252,6 +1279,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `hydrostatic_gradient`
 
 - **In plain words:** Tells you the pressure change for each metre of pipe that comes from the weight of the fluid. Use it for a pipe that goes up or down.
+
 - **Call:**
 
   ```c
@@ -1293,6 +1321,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `gas_velocity`
 
 - **In plain words:** Tells you how fast the gas really moves in the pipe. Use it when you know the void fraction.
+
 - **Call:**
 
   ```c
@@ -1334,6 +1363,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `liquid_velocity`
 
 - **In plain words:** Tells you how fast the liquid really moves in the pipe. Use it when you know the void fraction.
+
 - **Call:**
 
   ```c
@@ -1375,6 +1405,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `drift_flux_void_fraction`
 
 - **In plain words:** Tells you how much of the pipe the gas fills, when you know how the gas spreads over the cross-section and how fast it rises through the liquid. Use it when you have values for these two effects.
+
 - **Call:**
 
   ```c
@@ -1417,6 +1448,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `rouhani_axelsson_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a drift-flux estimate that needs no fitted constant from you. Use it when you know the surface tension.
+
 - **Call:**
 
   ```c
@@ -1459,6 +1491,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_b_coefficient`
 
 - **In plain words:** Tells you the B coefficient that the Chisholm B method needs. It depends on the ratio of the two phase-alone losses and on the mass flux. Use it only when you want to see this number.
+
 - **Call:**
 
   ```c
@@ -1498,6 +1531,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_b_multiplier`
 
 - **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone, with the Chisholm B method. Use it for a design estimate.
+
 - **Call:**
 
   ```c
@@ -1539,6 +1573,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `chisholm_b_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Chisholm B method. Use it for a design estimate.
+
 - **Call:**
 
   ```c
@@ -1580,6 +1615,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `drift_flux_quality`
 
 - **In plain words:** Tells you the quality that gives a void fraction that you know, in the drift-flux model. It is the reverse of `drift_flux_void_fraction`. Use it when you measured the void fraction.
+
 - **Call:**
 
   ```c
@@ -1622,6 +1658,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `total_superficial_velocity`
 
 - **In plain words:** Tells you the speed that the whole flow would have in the pipe. It is the gas part and the liquid part added. Use it for a flow map or a drift-flux model.
+
 - **Call:**
 
   ```c
@@ -1662,6 +1699,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `gronnerud_multiplier`
 
 - **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it for refrigerant in a pipe.
+
 - **Call:**
 
   ```c
@@ -1704,6 +1742,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `gronnerud_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Gronnerud method. Use it for refrigerant when you know the liquid-only loss.
+
 - **Call:**
 
   ```c
@@ -1747,6 +1786,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `acceleration_pressure_change`
 
 - **In plain words:** Tells you the pressure change that comes from the flow speeding up, for example when liquid boils along the pipe. Add it to the friction and gravity terms.
+
 - **Call:**
 
   ```c
@@ -1791,6 +1831,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `homogeneous_acceleration_pressure_change`
 
 - **In plain words:** Tells you the pressure change that comes from the flow speeding up, when gas and liquid move at the same speed. Use it for a simple estimate.
+
 - **Call:**
 
   ```c
@@ -1833,6 +1874,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `gregory_scott_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a drift-flux estimate that needs only the quality and the phase properties. Use it for a quick estimate.
+
 - **Call:**
 
   ```c
@@ -1872,6 +1914,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `nicklin_wilkes_davidson_void_fraction`
 
 - **In plain words:** Tells you the void fraction for a pipe in which the gas moves as big bubbles. You need the pipe diameter.
+
 - **Call:**
 
   ```c
@@ -1914,6 +1957,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `dix_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a drift-flux estimate in which the spread of the gas depends on the density ratio. Use it for a vertical pipe.
+
 - **Call:**
 
   ```c
@@ -1956,6 +2000,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `rouhani_axelsson_2_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a second form of the Rouhani-Axelsson estimate. This form also uses the pipe diameter. Use it when you know the diameter.
+
 - **Call:**
 
   ```c
@@ -1999,6 +2044,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `fauske_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a simple guess for the speed difference. The guess uses the square root of the density ratio. Use it for a quick estimate.
+
 - **Call:**
 
   ```c
@@ -2038,6 +2084,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `huq_loth_void_fraction`
 
 - **In plain words:** Tells you the void fraction with a formula that uses only the quality and the density ratio. Use it when you do not know the speeds.
+
 - **Call:**
 
   ```c
@@ -2077,6 +2124,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 ### `baroczy_void_fraction`
 
 - **In plain words:** Tells you the void fraction from the quality, the densities and the viscosities. Use it when the viscosity of the liquid is important.
+
 - **Call:**
 
   ```c
