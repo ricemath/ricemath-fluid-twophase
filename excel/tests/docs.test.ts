@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { load } from "../../wasm/js/fluid-twophase.js";
+import type { Phases } from "../../wasm/js/fluid-twophase.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -81,16 +85,22 @@ await test("Given the document, When inspected, Then every id and required secti
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) {
-    assert.ok(document.includes(`| \`FLUIDTWOPHASE.${fn.id}\` |`), `missing function ${fn.id}`);
+    assert.ok(
+      document.includes(`| [\`FLUIDTWOPHASE.${fn.id}\`](#`) &&
+        document.includes(`### \`${fn.id}\`\n`),
+      `missing function ${fn.id}`,
+    );
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
