@@ -10,9 +10,12 @@ thread_local! {
 // with `println!`, and each test compares the buffer with the printed text in the README.
 macro_rules! println {
     ($($arg:tt)*) => {
-        OUT.with(|out| {
-            let _ = writeln!(out.borrow_mut(), $($arg)*);
-        })
+        {
+            let line = format!($($arg)*);
+            OUT.with(|out| {
+                let _ = writeln!(out.borrow_mut(), "{line}");
+            });
+        }
     };
 }
 
