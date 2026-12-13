@@ -18,10 +18,15 @@ type readmeExample struct{ code, want string }
 func readmeExamples(t *testing.T) []readmeExample {
 	t.Helper()
 	doc := readGoDocFile(t, "README.md")
-	pattern := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
+	fence := regexp.MustCompile("(?s)```(\\w+)\n(.*?)\n```")
+	blocks := fence.FindAllStringSubmatchIndex(doc, -1)
 	var out []readmeExample
-	for _, m := range pattern.FindAllStringSubmatch(doc, -1) {
-		out = append(out, readmeExample{m[1], m[2]})
+	for i := 0; i+1 < len(blocks); i++ {
+		first, second := blocks[i], blocks[i+1]
+		if doc[first[2]:first[3]] != "go" || doc[second[2]:second[3]] != "text" || doc[first[1]:second[0]] != "\n\n" {
+			continue
+		}
+		out = append(out, readmeExample{doc[first[4]:first[5]], doc[second[4]:second[5]]})
 	}
 	return out
 }
