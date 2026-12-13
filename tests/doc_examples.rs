@@ -1,24 +1,71 @@
 //! Executable README examples and checks for the documented public function index.
 
-// Given the README quick start, when it runs, then it computes a finite void fraction and density.
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_twophase::Error> {
-    use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
+use std::fmt::Write as _;
 
-    // Supply phase properties in one consistent unit system.
-    let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-    let x = 0.01; // Gas mass fraction; phase densities in kg/m^3, viscosities in Pa s.
-    let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, unitless.
-    let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
-    assert!((0.0..=1.0).contains(&alpha));
-    assert!((phases.rho_gas()..=phases.rho_liquid()).contains(&density));
-    Ok::<(), Error>(())
+thread_local! {
+    static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
 
-// Given a README Rust block, when checked, then its complete body is in its own test above.
+// In this file, `println!` writes into a buffer of the running test. The README examples print
+// with `println!`, and each test compares the buffer with the printed text in the README.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        OUT.with(|out| {
+            let _ = writeln!(out.borrow_mut(), $($arg)*);
+        })
+    };
+}
+
+fn take_output() -> String {
+    OUT.with(|out| std::mem::take(&mut *out.borrow_mut()).trim_end().to_owned())
+}
+
+/// The printed text that the README shows after the example of `name`.
+fn readme_printed(name: &str) -> String {
+    let readme = include_str!("../README.md");
+    let (start, skip) = match name {
+        "quick-start-result" => (readme.find("\n## Quick start\n"), 0),
+        "quick-start-error" => (readme.find("\n## Quick start\n"), 1),
+        _ => (readme.find(&format!("\n### `{name}`\n")), 0),
+    };
+    let rest = &readme[start.expect("README section")..];
+    let block = rest
+        .split("```text\n")
+        .nth(skip + 1)
+        .and_then(|part| part.split("```").next())
+        .expect("printed block");
+    block.lines().map(str::trim).collect::<Vec<_>>().join("\n").trim_end().to_owned()
+}
+
+fn normalized(text: &str) -> String {
+    text.lines().map(str::trim).filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n")
+}
+
+// Given the Rust examples of the README, when the page is read, then each example is the body of
+// a test in this file. The 50 tests below run them and compare their output with the README.
 #[test]
 fn readme_rust_blocks_match_executable_tests() {
-    assert_one_tested_block(include_str!("../README.md"));
+    let tests = normalized(include_str!("doc_examples.rs"));
+    let mut count = 0;
+    for block in include_str!("../README.md").split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        if body.contains("println!") {
+            assert!(tests.contains(&normalized(body)), "Rust block must match its test: {body}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 50, "the README has 48 function examples, Phases::new and two programs");
+}
+
+// Given the README, when read, then each example block is followed by the text that it prints.
+#[test]
+fn readme_example_blocks_have_printed_output() {
+    for block in include_str!("../README.md").split("```rust\n").skip(1) {
+        let (code, after) = block.split_once("```").unwrap_or_default();
+        if code.contains("println!") {
+            assert!(after.trim_start().starts_with("It prints:"), "no printed text after: {code}");
+        }
+    }
 }
 
 fn assert_one_tested_block(page: &str) {
@@ -50,7 +97,7 @@ fn readme_indexes_all_root_functions() {
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             if !name.is_empty() && name.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
                 assert!(
-                    readme.contains(&format!("| `{name}` |")),
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
                     "missing function index entry: {name}"
                 );
             }
