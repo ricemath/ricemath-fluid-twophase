@@ -83,7 +83,7 @@ for name, c, *args in funcs:
     ex.append('printf "%%.6f\\n", %s(%s);' % (name, callargs))
     sig = ", ".join(args)
     r = ["### `%s`" % name, "",
-         "- **In plain words:** " + plain,
+         "- **In plain words:** " + plain, "",
          "- **Call:** `Math::RiceMath::FluidTwophase::%s(%s)`. "
          "The `%s_f32` partner rounds the inputs to single precision, calculates in single "
          "precision and widens the result to a Perl number." % (name, sig, name),
@@ -101,7 +101,7 @@ for name, c, *args in funcs:
     r.append("- **Errors:** " + errtext(fails) + " " + " ".join(fix)
              + " The exception is an object. See [Errors](#errors).")
     r += ["- **Example:**", "", "  ```perl", *["  " + line for line in ex], "  ```", "",
-          "  ```text", "  %.6f" % v, "  ```", "- **Method:** " + meth, ""]
+          "  ```text", "  %.6f" % v, "  ```", "", "- **Method:** " + meth, ""]
     secs.append("\n".join(r))
     fnidx.append("| [`%s`](#%s) | %s |" % (name, name, sig))
 pathlib.Path("docs/worker-notes/secs.md").write_text("\n".join(secs))
