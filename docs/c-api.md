@@ -108,6 +108,7 @@ Each function returns an `int32_t` status. 0 means success. Any other value is a
 
 - `x` is the gas mass quality, `alpha` the gas volume fraction and `slip` the gas to liquid velocity ratio. They have no unit, as have `martinelli`, `c`, `c0`, the friction factors and `sin_angle`.
 - `mass_flux` is in kg/(m² s), `diameter` in m, `sigma` in N/m, `g` in m/s², `density` in kg/m³, `drift_velocity` in m/s, all `dp_*` in Pa/m and all enthalpies in J/kg.
+- Each example uses `phases` made by `rm_fluidtwophase_phases_new(958.35, 0.5975, 2.82e-4, 1.227e-5, &phases, NULL)`: water and steam at 1 atm.
 - The call `rm_fluidtwophase_<function>` takes `double`. The call `rm_fluidtwophase_<function>_f32` takes `float`.
 
 Memory and pointers:
