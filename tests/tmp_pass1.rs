@@ -649,7 +649,7 @@ fn readme_example_gronnerud_gradient() {
 }
 
 #[test]
-fn readme_example_phases__new() {
+fn readme_example_phases_new() {
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
         use ricemath_fluid_twophase::{Error, Phases};
 

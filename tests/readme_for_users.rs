@@ -11,21 +11,33 @@ fn first_line_is_crate_name() {
 // Given README.md, when read, then the main headings come in order.
 #[test]
 fn headings_are_in_order() {
-    let install = README.find("\n## Install\n").expect("Install heading");
-    let example = README.find("\n## Example\n").expect("Example heading");
-    let cite = README
-        .find("\n## Citations and licence\n")
-        .expect("Citations heading");
-    assert!(install < example && example < cite);
-    if let Some(other) = README.find("\n## Other languages\n") {
-        assert!(other > example);
+    let mut last = 0;
+    for heading in [
+        "\n**Languages:**",
+        "\n## Install\n",
+        "\n## Quick start\n",
+        "\n## Functions\n",
+        "\n## Errors\n",
+        "\n## Number types\n",
+        "\n## Accuracy\n",
+        "\n## Sources\n",
+        "\n## Release notes\n",
+        "\n## Help\n",
+        "\n<!-- user-page -->",
+    ] {
+        let at = README.find(heading).unwrap_or_else(|| panic!("missing: {heading}"));
+        assert!(at > last, "out of order: {heading}");
+        last = at;
     }
+    assert!(!README.contains("\n## Other languages\n"));
 }
 
-// Given README.md, when read, then it shows the install command.
+// Given README.md, when read, then it shows the install command and the release dates.
 #[test]
-fn has_cargo_add_line() {
+fn has_cargo_add_line_and_release_dates() {
     assert!(README.contains("cargo add ricemath-fluid-twophase"));
+    assert!(README.contains("### 0.1.1 (2026-12-12)"));
+    assert!(README.contains("### 0.1.0 (2026-12-08)"));
 }
 
 // Given README.md, when searched, then no text about repository work is found.
@@ -46,20 +58,58 @@ fn has_no_factory_text() {
     }
 }
 
-// Given README.md, when read, then each language has its own header.
+// Given README.md, when searched, then the status "not yet published" does not appear.
 #[test]
-fn each_language_has_header_and_link() {
-    for (head, doc) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        assert!(README.contains(&format!("\n{head}\n")), "{head}");
-        assert!(README.contains(&format!("]({doc})")), "{doc}");
+fn has_no_progress_status() {
+    assert!(!README.contains("not yet published"));
+    assert!(!README.contains("Status:"));
+}
+
+// Given README.md, when the public functions are compared, then each has a section with all parts.
+#[test]
+fn each_function_has_all_parts() {
+    let sections: Vec<&str> = README.split("\n### `").skip(1).collect();
+    assert!(sections.len() >= 49, "function sections: {}", sections.len());
+    for section in sections {
+        let name = section.split('`').next().unwrap_or_default();
+        for part in [
+            "- **In plain words:** ",
+            "- **Call:**",
+            "- **Inputs:**",
+            "| Name | Type | Unit | Meaning | Limits |",
+            "- **Result:** ",
+            "- **Errors:** ",
+            "- **Example:**",
+            "  It prints:",
+            "- **Method:** ",
+        ] {
+            assert!(section.contains(part), "{name}: missing {part}");
+        }
     }
+}
+
+// Given README.md, when every link is read, then each is absolute or a `#` link in the page.
+#[test]
+fn links_are_absolute_or_anchors() {
+    for link in README.split("](").skip(1) {
+        let target = link.split(')').next().unwrap_or_default();
+        assert!(
+            target.starts_with("https://github.com/ricemath/ricemath-fluid-twophase/")
+                || target.starts_with("https://justanyone.com")
+                || target.starts_with('#'),
+            "link: {target}"
+        );
+    }
+}
+
+// Given README.md, when the Sources section is read, then it does not say that a source was read.
+#[test]
+fn sources_do_not_claim_reading() {
+    let sources = README
+        .split("\n## Sources\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## ").next())
+        .expect("Sources section");
+    assert!(!sources.contains("was read"));
+    assert!(sources.contains("PROVENANCE.md"));
 }

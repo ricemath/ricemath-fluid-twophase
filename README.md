@@ -57,7 +57,8 @@ fn main() -> Result<(), Error> {
 It prints:
 
 ```text
-PENDING
+void fraction 0.9099
+density 90.992 kg/m^3
 ```
 
 This program shows an error. The quality `x` must be from 0 to 1, and the program gives 1.5.
@@ -78,7 +79,7 @@ fn main() {
 It prints:
 
 ```text
-PENDING
+error: invalid input x: outside its interval
 ```
 
 ## Functions
@@ -198,7 +199,8 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  1000 1
+  0.001 0.000018
   ```
 
 - **Method:** It checks each number and stores it without change.
@@ -239,7 +241,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9823182711198428
   ```
 
 - **Method:** It balances the mass flow of each phase with the area that each phase fills.
@@ -279,7 +281,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9910802775024776
   ```
 
 - **Method:** It is the slip formula with a slip ratio of 1.
@@ -319,7 +321,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  9.910802775024777
   ```
 
 - **Method:** It adds the volume of the gas and the volume of the liquid for one kilogram of mixture.
@@ -359,7 +361,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.0001549053356282272
   ```
 
 - **Method:** It uses the average of McAdams, which weights the viscosities by the mass shares.
@@ -399,7 +401,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.34142161159144124
   ```
 
 - **Method:** It uses the power-law form of Lockhart and Martinelli for turbulent liquid and turbulent gas.
@@ -441,7 +443,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9174311926605505
   ```
 
 - **Method:** It uses the slip ratio of Zivi, the cube root of the density ratio.
@@ -481,7 +483,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9170912018559452
   ```
 
 - **Method:** It uses the slip ratio of Chisholm, which depends on the quality and the density ratio.
@@ -521,7 +523,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9230526330282977
   ```
 
 - **Method:** It uses the slip ratio of Smith, with the constant `SMITH_K` (0.4).
@@ -561,7 +563,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8255698711595638
   ```
 
 - **Method:** It multiplies the homogeneous void fraction by 0.833.
@@ -601,7 +603,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.884521051545783
   ```
 
 - **Method:** It uses a power-law fit of the Lockhart-Martinelli parameter.
@@ -641,7 +643,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.7784494130411815
   ```
 
 - **Method:** It uses the slip ratio of Fauske, the square root of the density ratio.
@@ -681,7 +683,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9181426422126217
   ```
 
 - **Method:** It uses the formula of Huq and Loth.
@@ -721,7 +723,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9122830288602135
   ```
 
 - **Method:** It uses the power-law formula of Baroczy.
@@ -772,7 +774,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8231807704972013
   ```
 
 - **Method:** It uses the drift-flux relation of Zuber and Findlay.
@@ -821,7 +823,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8917349422472337
   ```
 
 - **Method:** It uses the drift-flux relation with the spread and the drift speed of Rouhani and Axelsson, in the form of Steiner.
@@ -861,7 +863,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8328405693298132
   ```
 
 - **Method:** It uses the drift-flux relation with a distribution parameter of 1.19 and no drift.
@@ -910,7 +912,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8225696669409914
   ```
 
 - **Method:** It uses the drift-flux relation with a distribution parameter of 1.2 and a drift speed that comes from the pipe diameter.
@@ -959,7 +961,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9060220310301556
   ```
 
 - **Method:** It uses the drift-flux relation of Dix.
@@ -1010,7 +1012,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.8147383286988942
   ```
 
 - **Method:** It uses the drift-flux relation of Rouhani and Axelsson, form II.
@@ -1059,7 +1061,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.001997004493260109
   ```
 
 - **Method:** It solves the drift-flux relation for the quality.
@@ -1106,7 +1108,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  50.45
   ```
 
 - **Method:** It adds the two superficial velocities.
@@ -1147,7 +1149,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  50
   ```
 
 - **Method:** It divides the gas mass flux by the gas density.
@@ -1192,7 +1194,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.45
   ```
 
 - **Method:** It divides the liquid mass flux by the liquid density.
@@ -1232,7 +1234,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.2608695652173913
   ```
 
 - **Method:** It places the enthalpy between the liquid value and the gas value.
@@ -1273,7 +1275,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.001996007984031936
   ```
 
 - **Method:** It solves the slip formula for the quality.
@@ -1314,7 +1316,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  111.11111111111111
   ```
 
 - **Method:** It compares the mass flows and the areas of the two phases.
@@ -1362,7 +1364,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  1000
   ```
 
 - **Method:** It uses the Darcy-Weisbach equation.
@@ -1401,7 +1403,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  1.5811388300841895
   ```
 
 - **Method:** It divides the square root of the liquid gradient by the square root of the gas gradient.
@@ -1440,7 +1442,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  14.777777777777779
   ```
 
 - **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
@@ -1479,7 +1481,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  33.25
   ```
 
 - **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
@@ -1519,7 +1521,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  14049.110640673516
   ```
 
 - **Method:** It uses the Lockhart-Martinelli method with the constant of Chisholm.
@@ -1558,7 +1560,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  4.8
   ```
 
 - **Method:** It picks a formula from ranges of `gamma` and of the mass flux.
@@ -1604,7 +1606,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.6390992434137832
   ```
 
 - **Method:** It uses the B method of Chisholm with an exponent of 0.25.
@@ -1650,7 +1652,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  1278.1984868275665
   ```
 
 - **Method:** It multiplies the liquid-only gradient by the Chisholm B multiplier.
@@ -1705,7 +1707,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  78.49256938043796
   ```
 
 - **Method:** It uses the correlation of Friedel.
@@ -1751,7 +1753,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  203.8735983690112
   ```
 
 - **Method:** It divides the square of the mass flux by gravity, diameter and the square of the density.
@@ -1797,7 +1799,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  3571.428571428571
   ```
 
 - **Method:** It divides the square of the mass flux times the diameter by surface tension and density.
@@ -1841,7 +1843,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  1700.0613169059084
   ```
 
 - **Method:** It uses the interpolation of Muller-Steinhagen and Heck.
@@ -1890,7 +1892,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  49.90890009500063
   ```
 
 - **Method:** It uses the correlation of Gronnerud. The function does not check the range of the source data.
@@ -1941,7 +1943,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  99817.80019000126
   ```
 
 - **Method:** It multiplies the liquid-only gradient by the Gronnerud multiplier.
@@ -1983,7 +1985,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  500.5
   ```
 
 - **Method:** It weights the two densities by the area share of each phase.
@@ -2024,7 +2026,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  46.253469010175756
   ```
 
 - **Method:** It uses the momentum balance of the separated-flow model.
@@ -2077,7 +2079,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  12880.505952380958
   ```
 
 - **Method:** It takes the change of the momentum flux between the outlet and the inlet.
@@ -2126,7 +2128,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  37462.5
   ```
 
 - **Method:** It takes the change of the momentum flux with the homogeneous density.
@@ -2173,7 +2175,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  2454.9525000000003
   ```
 
 - **Method:** It multiplies the mixture density by gravity and by the sine of the angle.
@@ -2215,7 +2217,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  100
   ```
 
 - **Method:** It divides the gas mass flux by the gas density and by the area share of the gas.
@@ -2262,7 +2264,7 @@ Guides with more detail:
   It prints:
 
   ```text
-  PENDING
+  0.9
   ```
 
 - **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
