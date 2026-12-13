@@ -109,3 +109,26 @@ await test("Given the document, When inspected, Then every id and required secti
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
 });
+
+await test("Given each function section, When its example is replayed, Then the printed result matches", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const path = process.env.RICEMATH_FLUID_TWOPHASE_WASM;
+  assert.ok(path, "RICEMATH_FLUID_TWOPHASE_WASM must name the wasm module");
+  setEngine(await load(await readFile(path)));
+  const phases: Phases = [1000, 1.2, 0.001, 0.00001];
+  const members = functions as unknown as Record<string, (...args: (number | Phases)[]) => number>;
+  const pattern = /^### `(\w+)`\n[\s\S]*?```text\n=FLUIDTWOPHASE\.(\w+)\(([^)]*)\)\n(.*)\n```/gm;
+  let count = 0;
+  for (const match of document.matchAll(pattern)) {
+    const [, heading, name, args, printed] = match;
+    assert.equal(name, heading, `example of ${String(heading)} names its own function`);
+    const values = (args ?? "")
+      .split(",")
+      .map((item): number | Phases => (item.includes(":") ? phases : Number(item)));
+    const fn = members[(name ?? "").toLowerCase()];
+    assert.ok(fn, `unknown function ${String(name)}`);
+    assert.equal(fn(...values).toPrecision(12), printed, `example of ${String(name)}`);
+    count += 1;
+  }
+  assert.equal(count, 47);
+});
