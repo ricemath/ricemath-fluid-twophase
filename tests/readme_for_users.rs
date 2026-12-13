@@ -25,7 +25,9 @@ fn headings_are_in_order() {
         "\n## Help\n",
         "\n<!-- user-page -->",
     ] {
-        let at = README.find(heading).unwrap_or_else(|| panic!("missing: {heading}"));
+        let at = README
+            .find(heading)
+            .unwrap_or_else(|| panic!("missing: {heading}"));
         assert!(at > last, "out of order: {heading}");
         last = at;
     }
@@ -69,7 +71,11 @@ fn has_no_progress_status() {
 #[test]
 fn each_function_has_all_parts() {
     let sections: Vec<&str> = README.split("\n### `").skip(1).collect();
-    assert!(sections.len() >= 49, "function sections: {}", sections.len());
+    assert!(
+        sections.len() >= 49,
+        "function sections: {}",
+        sections.len()
+    );
     for section in sections {
         let name = section.split('`').next().unwrap_or_default();
         for part in [

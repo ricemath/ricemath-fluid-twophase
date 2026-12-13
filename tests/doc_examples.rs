@@ -37,11 +37,21 @@ fn readme_printed(name: &str) -> String {
         .nth(skip + 1)
         .and_then(|part| part.split("```").next())
         .expect("printed block");
-    block.lines().map(str::trim).collect::<Vec<_>>().join("\n").trim_end().to_owned()
+    block
+        .lines()
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim_end()
+        .to_owned()
 }
 
 fn normalized(text: &str) -> String {
-    text.lines().map(str::trim).filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n")
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 // Given the Rust examples of the README, when the page is read, then each example is the body of
@@ -53,11 +63,17 @@ fn readme_rust_blocks_match_executable_tests() {
     for block in include_str!("../README.md").split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default();
         if body.contains("println!") {
-            assert!(tests.contains(&normalized(body)), "Rust block must match its test: {body}");
+            assert!(
+                tests.contains(&normalized(body)),
+                "Rust block must match its test: {body}"
+            );
             count += 1;
         }
     }
-    assert_eq!(count, 50, "the README has 48 function examples, Phases::new and two programs");
+    assert_eq!(
+        count, 50,
+        "the README has 48 function examples, Phases::new and two programs"
+    );
 }
 
 // Given the README, when read, then each example block is followed by the text that it prints.
@@ -66,7 +82,10 @@ fn readme_example_blocks_have_printed_output() {
     for block in include_str!("../README.md").split("```rust\n").skip(1) {
         let (code, after) = block.split_once("```").unwrap_or_default();
         if code.contains("println!") {
-            assert!(after.trim_start().starts_with("It prints:"), "no printed text after: {code}");
+            assert!(
+                after.trim_start().starts_with("It prints:"),
+                "no printed text after: {code}"
+            );
         }
     }
 }
@@ -457,7 +476,10 @@ fn readme_example_lockhart_martinelli_void_fraction() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("lockhart_martinelli_void_fraction"));
+    assert_eq!(
+        take_output(),
+        readme_printed("lockhart_martinelli_void_fraction")
+    );
 }
 
 // Given the README example of `fauske_void_fraction`, when it runs, then it prints the text of the README.
@@ -547,7 +569,10 @@ fn readme_example_acceleration_pressure_change() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("acceleration_pressure_change"));
+    assert_eq!(
+        take_output(),
+        readme_printed("acceleration_pressure_change")
+    );
 }
 
 // Given the README example of `homogeneous_acceleration_pressure_change`, when it runs, then it prints the text of the README.
@@ -562,7 +587,10 @@ fn readme_example_homogeneous_acceleration_pressure_change() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("homogeneous_acceleration_pressure_change"));
+    assert_eq!(
+        take_output(),
+        readme_printed("homogeneous_acceleration_pressure_change")
+    );
 }
 
 // Given the README example of `hydrostatic_gradient`, when it runs, then it prints the text of the README.
@@ -741,7 +769,10 @@ fn readme_example_rouhani_axelsson_void_fraction() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("rouhani_axelsson_void_fraction"));
+    assert_eq!(
+        take_output(),
+        readme_printed("rouhani_axelsson_void_fraction")
+    );
 }
 
 // Given the README example of `gregory_scott_void_fraction`, when it runs, then it prints the text of the README.
@@ -771,7 +802,10 @@ fn readme_example_nicklin_wilkes_davidson_void_fraction() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("nicklin_wilkes_davidson_void_fraction"));
+    assert_eq!(
+        take_output(),
+        readme_printed("nicklin_wilkes_davidson_void_fraction")
+    );
 }
 
 // Given the README example of `dix_void_fraction`, when it runs, then it prints the text of the README.
@@ -801,7 +835,10 @@ fn readme_example_rouhani_axelsson_2_void_fraction() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("rouhani_axelsson_2_void_fraction"));
+    assert_eq!(
+        take_output(),
+        readme_printed("rouhani_axelsson_2_void_fraction")
+    );
 }
 
 // Given the README example of `martinelli_parameter`, when it runs, then it prints the text of the README.
@@ -857,7 +894,10 @@ fn readme_example_lockhart_martinelli_gradient() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("lockhart_martinelli_gradient"));
+    assert_eq!(
+        take_output(),
+        readme_printed("lockhart_martinelli_gradient")
+    );
 }
 
 // Given the README example of `chisholm_b_coefficient`, when it runs, then it prints the text of the README.
@@ -1045,7 +1085,10 @@ fn readme_example_muller_steinhagen_heck_gradient() {
         Ok::<(), Error>(())
     }
     example().unwrap();
-    assert_eq!(take_output(), readme_printed("muller_steinhagen_heck_gradient"));
+    assert_eq!(
+        take_output(),
+        readme_printed("muller_steinhagen_heck_gradient")
+    );
 }
 
 // Given the README example of `gronnerud_multiplier`, when it runs, then it prints the text of the README.
