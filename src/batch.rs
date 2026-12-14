@@ -19,8 +19,8 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::phases::Phases;
 
-pub use kernel::batch_kernel;
 use kernel::CHUNK;
+pub use kernel::batch_kernel;
 
 /// A batch call with slices of different lengths. Nothing is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -199,7 +199,10 @@ pub fn slip_void_fraction_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same_len(x.len(), slip.len())?;
     same_len(x.len(), out.len())?;
-    let lanes = x.chunks(CHUNK).zip(slip.chunks(CHUNK)).zip(out.chunks_mut(CHUNK));
+    let lanes = x
+        .chunks(CHUNK)
+        .zip(slip.chunks(CHUNK))
+        .zip(out.chunks_mut(CHUNK));
     for ((x, slip), out) in lanes {
         kernel::slip_void_fraction(x, slip, phases.rho_liquid(), phases.rho_gas(), out);
     }

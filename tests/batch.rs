@@ -4,9 +4,9 @@
 mod common;
 
 use ricemath_fluid_twophase::{
-    BatchError, Error, Float, Phases, batch_kernel, homogeneous_density,
-    homogeneous_density_batch, homogeneous_void_fraction, homogeneous_void_fraction_batch,
-    mcadams_viscosity, mcadams_viscosity_batch, slip_void_fraction, slip_void_fraction_batch,
+    BatchError, Error, Float, Phases, batch_kernel, homogeneous_density, homogeneous_density_batch,
+    homogeneous_void_fraction, homogeneous_void_fraction_batch, mcadams_viscosity,
+    mcadams_viscosity_batch, slip_void_fraction, slip_void_fraction_batch,
 };
 
 type Out<T> = Vec<Result<T, Error>>;
@@ -21,22 +21,37 @@ fn bits<T: Float>(r: &Result<T, Error>) -> Result<u64, Error> {
 /// The four functions as (name, scalar, batch); the slip argument is ignored by three.
 fn functions<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 4] {
     [
-        ("homogeneous_void_fraction", |x, p, _| homogeneous_void_fraction(x, p), |x, p, _, o| {
-            homogeneous_void_fraction_batch(x, p, o)
-        }),
-        ("homogeneous_density", |x, p, _| homogeneous_density(x, p), |x, p, _, o| {
-            homogeneous_density_batch(x, p, o)
-        }),
-        ("mcadams_viscosity", |x, p, _| mcadams_viscosity(x, p), |x, p, _, o| {
-            mcadams_viscosity_batch(x, p, o)
-        }),
-        ("slip_void_fraction", |x, p, s| slip_void_fraction(x, p, s), slip_void_fraction_batch),
+        (
+            "homogeneous_void_fraction",
+            |x, p, _| homogeneous_void_fraction(x, p),
+            |x, p, _, o| homogeneous_void_fraction_batch(x, p, o),
+        ),
+        (
+            "homogeneous_density",
+            |x, p, _| homogeneous_density(x, p),
+            |x, p, _, o| homogeneous_density_batch(x, p, o),
+        ),
+        (
+            "mcadams_viscosity",
+            |x, p, _| mcadams_viscosity(x, p),
+            |x, p, _, o| mcadams_viscosity_batch(x, p, o),
+        ),
+        (
+            "slip_void_fraction",
+            |x, p, s| slip_void_fraction(x, p, s),
+            slip_void_fraction_batch,
+        ),
     ]
 }
 
 fn phases<T: Float>() -> Phases<T> {
-    Phases::new(T::from_f64(958.35), T::from_f64(0.5975), T::from_f64(2.82e-4), T::from_f64(1.227e-5))
-        .unwrap()
+    Phases::new(
+        T::from_f64(958.35),
+        T::from_f64(0.5975),
+        T::from_f64(2.82e-4),
+        T::from_f64(1.227e-5),
+    )
+    .unwrap()
 }
 
 /// Runs the batch on `x` and `slip` and checks each lane against the scalar function.
@@ -46,7 +61,11 @@ fn check_lanes<T: Float>(x: &[T], slip: &[T]) {
         let mut out: Out<T> = vec![Ok(T::ZERO); x.len()];
         batch(x, p, slip, &mut out).unwrap();
         for i in 0..x.len() {
-            assert_eq!(bits(&out[i]), bits(&scalar(x[i], p, slip[i])), "{name} lane {i}");
+            assert_eq!(
+                bits(&out[i]),
+                bits(&scalar(x[i], p, slip[i])),
+                "{name} lane {i}"
+            );
         }
     }
 }
@@ -65,11 +84,18 @@ fn fixture_rows<T: Float>() {
     for (name, scalar, batch) in functions::<T>() {
         for r in t.rows.iter().filter(|r| r[cf] == name) {
             let a = common::args::<T>(&t, r);
-            let Ok(p) = common::phases(&a, 1) else { continue };
+            let Ok(p) = common::phases(&a, 1) else {
+                continue;
+            };
             let slip = a.get(5).copied().unwrap_or(T::ONE);
             let mut out: Out<T> = vec![Ok(T::ZERO)];
             batch(&a[..1], p, &[slip], &mut out).unwrap();
-            assert_eq!(bits(&out[0]), bits(&scalar(a[0], p, slip)), "{name} {:?}", r[ce]);
+            assert_eq!(
+                bits(&out[0]),
+                bits(&scalar(a[0], p, slip)),
+                "{name} {:?}",
+                r[ce]
+            );
             rows += 1;
         }
     }
@@ -109,8 +135,12 @@ fn one_bad_lane() {
             check_lanes(&x, &s);
             let p = phases::<f64>();
             let mut out: Out<f64> = vec![Ok(0.0); n];
-            homogeneous_density_batch(&x.iter().map(|v| f64::from(*v)).collect::<Vec<_>>(), p, &mut out)
-                .unwrap();
+            homogeneous_density_batch(
+                &x.iter().map(|v| f64::from(*v)).collect::<Vec<_>>(),
+                p,
+                &mut out,
+            )
+            .unwrap();
             let errors = out.iter().filter(|r| r.is_err()).count();
             assert_eq!(errors, 1, "only the bad lane fails");
         }
@@ -123,18 +153,27 @@ fn length_errors_write_nothing() {
     let x = [0.1, 0.2, 0.3];
     let mark = Err(Error::NoValue { reason: "mark" });
     let mut short = [mark; 2];
-    let want = Err(BatchError::LengthMismatch { expected: 3, got: 2 });
+    let want = Err(BatchError::LengthMismatch {
+        expected: 3,
+        got: 2,
+    });
     assert_eq!(homogeneous_void_fraction_batch(&x, p, &mut short), want);
     assert_eq!(homogeneous_density_batch(&x, p, &mut short), want);
     assert_eq!(mcadams_viscosity_batch(&x, p, &mut short), want);
     assert_eq!(slip_void_fraction_batch(&x, p, &[1.0; 3], &mut short), want);
     assert_eq!(short, [mark; 2]);
     let mut long = [mark; 4];
-    let want = Err(BatchError::LengthMismatch { expected: 3, got: 4 });
+    let want = Err(BatchError::LengthMismatch {
+        expected: 3,
+        got: 4,
+    });
     assert_eq!(homogeneous_density_batch(&x, p, &mut long), want);
     assert_eq!(long, [mark; 4]);
     let mut out = [mark; 3];
-    let want = Err(BatchError::LengthMismatch { expected: 3, got: 1 });
+    let want = Err(BatchError::LengthMismatch {
+        expected: 3,
+        got: 1,
+    });
     assert_eq!(slip_void_fraction_batch(&x, p, &[1.0], &mut out), want);
     assert_eq!(out, [mark; 3]);
     assert!(want.unwrap_err().to_string().contains("length mismatch"));
