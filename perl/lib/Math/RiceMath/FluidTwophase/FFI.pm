@@ -60,30 +60,25 @@ sub _first_library {
 }
 
 sub alien_library {
-    return _provider_library('Alien::RiceMath');
-}
-
-sub checklib_library {
-    return _provider_library('FFI::CheckLib');
-}
-
-sub _provider_library {
-    my ($provider) = @_;
     my $path;
     my $available = eval {
-        my @libraries;
-        if ( $provider eq 'Alien::RiceMath' ) {
-            require Alien::RiceMath;
-            @libraries = Alien::RiceMath->dynamic_libs;
-        }
-        else {
-            require FFI::CheckLib;
-            @libraries = FFI::CheckLib::find_lib( lib => 'ricemath_fluid_twophase_capi' );
-        }
+        require Alien::RiceMath;
+        my @libraries = Alien::RiceMath->dynamic_libs;
         ($path) = grep { defined && !ref && -f } @libraries;
         1;
     };
     return $path if $available && defined $path;
+    return;
+}
+
+sub checklib_library {
+    my $path;
+    my $available = eval {
+        require FFI::CheckLib;
+        $path = FFI::CheckLib::find_lib( lib => 'ricemath_fluid_twophase_capi' );
+        1;
+    };
+    return $path if $available && defined $path && -f $path;
     return;
 }
 

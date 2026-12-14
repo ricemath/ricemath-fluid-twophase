@@ -30,28 +30,6 @@ for my $case (
     like( "$error", qr/\Q$releases\E/x, 'prebuilt archive location is named' );
 }
 
-# Given optional providers, when present or broken, then only existing files are used.
-{
-    my $temp    = tempdir( CLEANUP => 1 );
-    my $library = "$temp/native-library";
-    open my $file, '>', $library or croak "cannot create library: $!";
-    close $file or croak "cannot close library: $!";
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return ( 'missing-alien-library', $library ) };
-    local *FFI::CheckLib::find_lib       = sub { return $library };
-    is( Math::RiceMath::FluidTwophase::FFI::alien_library(),    $library, 'Alien dynamic library' );
-    is( Math::RiceMath::FluidTwophase::FFI::checklib_library(), $library, 'CheckLib library' );
-    {
-        local *Alien::RiceMath::dynamic_libs = sub { croak 'provider unavailable' };
-        local *FFI::CheckLib::find_lib       = sub { return 'missing-checklib-library' };
-        is( Math::RiceMath::FluidTwophase::FFI::alien_library(),
-            undef, 'broken Alien falls through' );
-        is( Math::RiceMath::FluidTwophase::FFI::checklib_library(),
-            undef, 'missing CheckLib file falls through' );
-    }
-}
-
 # Given competing installed locations, when resolved, then the documented order wins.
 {
     my $temp = tempdir( CLEANUP => 1 );
@@ -60,8 +38,10 @@ for my $case (
     local $ENV{DYLD_LIBRARY_PATH}           = q{};
     local @INC                              = ($temp);
     my ( $alien, $checklib );
-    local *Math::RiceMath::FluidTwophase::FFI::alien_library    = sub { return $alien };
-    local *Math::RiceMath::FluidTwophase::FFI::checklib_library = sub { return $checklib };
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return ( 'missing-alien-library', $alien ) };
+    local *FFI::CheckLib::find_lib = sub { return $checklib };
 
     for my $platform (qw(linux darwin MSWin32)) {
         my ($name) = Math::RiceMath::FluidTwophase::FFI::library_names($platform);
