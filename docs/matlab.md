@@ -1639,6 +1639,8 @@ fprintf('%s\n', ricemath.fluidtwophase.version());
 
 The results are the same as the results of the Rust library, bit for bit, for both number types. Tests replay every checked case through the MEX file in `double` and in `single`, and they also check the error cases. The Rust results were checked against mpmath at 70 digits and against independent numpy and `fluids` calculations, with 3,578 replays for each number type. The report states the error in units of epsilon (the smallest relative step of the number type) times a scale for each case. The largest error in the report is 7.183 for `double` and 20.86 for `single`. This is not a percentage. It is not a claim about accuracy against measured data. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
 
+Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
+
 ## Release notes
 
 Newest first. This list holds only what a MATLAB or Octave user can see.
