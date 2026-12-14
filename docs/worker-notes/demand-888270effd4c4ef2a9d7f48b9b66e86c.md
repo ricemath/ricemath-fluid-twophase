@@ -31,3 +31,4 @@ Final gate has cleared core, no_std, C, and Go lint again. Continuing through th
 Gate passed npm packaging, WebAssembly replay, and Python ctypes validation after the cache correction. It is building the Python wheel before reaching the Perl and standalone CPAN stages.
 Python wheel, installed-wheel replay, and all Python native tests passed. Gate has reached Perl syntax, POD, lint, formatting, replay, and the new standalone tarball smoke stage.
 Full gate passed every Perl check and the exact standalone v0.1.1 tarball build/unpack/make-test step (47 assertions). Remaining stages are MATLAB and Excel/XLL; requested behavior is fully verified inside the gate.
+MATLAB lint, MEX build, package tests, and 8,546-row replay passed. Gate is now in Excel checks before the final XLL harness.
