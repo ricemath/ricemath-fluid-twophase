@@ -10,3 +10,4 @@ Lint self-test now passes with no new lint exceptions. The launcher git shim cor
 Focused helper tests and tagged golangci-lint pass without exceptions. The full gate has passed Rust tests and reached no_std checks; standalone archive verification is running.
 The module-only archive passes list/build/vet/tidy and all tests: 62 passed, 12 repository-only skips. It also builds with cgo enabled without the C API tag. Full gate verification continues.
 - 2026-12-14T17:44:12Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-8b6e9b776c444fdab169f2cb140b44cd.md, go/README.md, go/cgo/data_replay_test.go, go/cgo/doc.go, go/cgo/fluidtwophasecgo.go, go/cgo/fluidtwophasecgo_test.go, go/cgo/repo_test.go, go/chisholm_test.go, go/docs_test.go, go/example_test.go, go/flow_test.go.
+Full gate passed Rust, no_std, C builds and C replay; it is now entering the Go and remaining binding steps. No code changes remain pending.
