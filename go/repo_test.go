@@ -82,6 +82,7 @@ func TestRepositoryInputsMissing(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				//nolint:gosec // The executable is this test binary, returned by os.Executable.
 				cmd := exec.Command(executable, "-test.run=^TestRepositoryInputsMissing$", "-test.v")
 				cmd.Env = append(os.Environ(), "RICEMATH_REPO_PROBE="+kind, "RICEMATH_REPO_TESTS="+strict)
 				out, err := cmd.CombinedOutput()
@@ -124,7 +125,8 @@ func TestGateFixtureCopies(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command("bash", "-c", "fail() { echo \"$*\"; exit 1; }; copy="+copied+"\n"+check)
+		cmd := exec.Command("bash")
+		cmd.Stdin = strings.NewReader("fail() { echo \"$*\"; exit 1; }; copy=" + copied + "\n" + check)
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
 		if mismatch {
