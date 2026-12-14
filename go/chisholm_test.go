@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 var maxF64, minF64 = math.MaxFloat64, 2.2250738585072014e-308
@@ -42,7 +42,7 @@ func TestChisholmReplay(t *testing.T) {
 // Given chisholm_b.tsv, replay the three B functions by function name.
 func replayChisholmB[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.ReadFS(repoDir(t, "tests/data"), file)
 	if err != nil {
 		t.Fatal(err)
 	}

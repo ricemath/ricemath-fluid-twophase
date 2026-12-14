@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidtwophasecgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	pure "github.com/ricemath/ricemath-fluid-twophase-rust/go"
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	pure "ricemath.com/fluid-twophase"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 var agreementCases = []struct {
@@ -127,7 +127,7 @@ func TestFixtureAgreement(t *testing.T) {
 		{"values.tsv", 0x1p-52, false}, {"values_f32.tsv", 0x1p-23, true},
 	} {
 		t.Run(precision.file, func(t *testing.T) {
-			table, err := fixture.Read("../../tests/fixtures/" + precision.file)
+			table, err := fixture.Read("../testdata/fixtures/" + precision.file)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -230,7 +230,7 @@ func TestConcurrentCalls(t *testing.T) {
 // firstGood reads benchmark arguments from the shared oracle, outside timing.
 func firstGood(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

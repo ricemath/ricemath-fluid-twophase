@@ -4,6 +4,7 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,7 +20,12 @@ type Table struct {
 
 // Read reads a table, skipping comment lines and rejecting mismatched row widths.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(filepath.Clean(path))
+	return ReadFS(os.DirFS(filepath.Dir(path)), filepath.Base(path))
+}
+
+// ReadFS reads a table from the supplied filesystem.
+func ReadFS(files fs.FS, name string) (*Table, error) {
+	data, err := fs.ReadFile(files, name)
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}

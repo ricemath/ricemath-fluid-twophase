@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 func requirePhaseError(t *testing.T, err error, name, reason string) {
@@ -69,7 +69,7 @@ func TestPhasesFixtureReplay(t *testing.T) {
 
 func replayPhases[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

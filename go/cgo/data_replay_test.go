@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidtwophasecgo
 
@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	pure "github.com/ricemath/ricemath-fluid-twophase-rust/go"
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	pure "ricemath.com/fluid-twophase"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 // dataCases are the 16 functions whose oracle rows are in tests/data/.
@@ -47,7 +47,7 @@ func dataRows(t *testing.T, f32 bool) []*fixture.Table {
 		if f32 {
 			file = base + "_f32.tsv"
 		}
-		table, err := fixture.Read("../../tests/data/" + file)
+		table, err := fixture.ReadFS(repoDir(t, "tests/data"), file)
 		if err != nil {
 			t.Fatal(err)
 		}

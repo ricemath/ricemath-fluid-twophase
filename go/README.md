@@ -19,14 +19,14 @@ go build ./...
 To use the package in your program, add it to the `go.mod` of your program with a local `replace`. Change the path to your checkout:
 
 ```go
-require github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0
-replace github.com/ricemath/ricemath-fluid-twophase-rust/go => ../ricemath-fluid-twophase/go
+require ricemath.com/fluid-twophase v0.0.0
+replace ricemath.com/fluid-twophase => ../ricemath-fluid-twophase/go
 ```
 
 Then write the import line:
 
 ```go
-import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+import fluidtwophase "ricemath.com/fluid-twophase"
 ```
 
 - **Go version:** 1.24 or newer.
@@ -43,7 +43,7 @@ package main
 import (
 	"fmt"
 
-	fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+	fluidtwophase "ricemath.com/fluid-twophase"
 )
 
 func main() {
@@ -72,7 +72,7 @@ import (
 	"errors"
 	"fmt"
 
-	fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+	fluidtwophase "ricemath.com/fluid-twophase"
 )
 
 func main() {
@@ -2141,7 +2141,7 @@ error: invalid input x: outside its interval
 The optional package `fluidtwophasecgo` returns the Rust results through the C library:
 
 ```go
-import fluidtwophasecgo "github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo"
+import fluidtwophasecgo "ricemath.com/fluid-twophase/cgo"
 ```
 
 Build the static library from the repository root before building or testing a cgo caller:

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidtwophasecgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	pure "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+	pure "ricemath.com/fluid-twophase"
 )
 
 // statusError copies caller-owned detail strings before the call storage expires.

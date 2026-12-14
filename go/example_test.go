@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+	fluidtwophase "ricemath.com/fluid-twophase"
 )
 
 func ExampleSlipVoidFraction() {

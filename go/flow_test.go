@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 type flowCase struct {
@@ -50,7 +50,7 @@ func TestSuperficialGasVelocityReplayF32(t *testing.T) { replayFlow[float32](t, 
 
 func replayFlow2[T Float](t *testing.T, file string, driftErrors int) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.ReadFS(repoDir(t, "tests/data"), file)
 	if err != nil {
 		t.Fatal(err)
 	}
