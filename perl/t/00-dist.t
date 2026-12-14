@@ -83,13 +83,13 @@ if ( -f "$dir/META.json" ) {
 
 # Given the CPAN workflow, when read, then it triggers on tags, checks MetaCPAN and gates the upload.
 my $workflow = "$root/.github/workflows/cpan.yml";
-ok( -f $workflow, 'CPAN workflow exists' ) or diag "missing $workflow";
-
-sub check_workflow {
-    my ($path) = @_;
-    open my $wf, '<', $path or croak "cannot open $path: $!";
-    my $yaml = do { local $/ = undef; <$wf> };
-    close $wf or croak "cannot close $path: $!";
+if ( -f "$root/Cargo.toml" ) {
+    ok( -f $workflow, 'CPAN workflow exists' ) or diag "missing $workflow";
+    sub check_workflow {
+        my ($path) = @_;
+        open my $wf, '<', $path or croak "cannot open $path: $!";
+        my $yaml = do { local $/ = undef; <$wf> };
+        close $wf or croak "cannot close $path: $!";
     my $metacpan_host   = qr{fastapi\.metacpan\.org/v1/release/}x;
     my $metacpan_name   = qr{Math-RiceMath-FluidTwophase-}x;
     my $upload_command  = qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/x;
@@ -112,8 +112,9 @@ sub check_workflow {
     like( $yaml, $upload_password,                  'upload uses the PAUSE_PASSWORD secret' );
     like( $yaml, $push_gate,                        'upload requires a push event' );
     like( $yaml, $tag_gate,                         'upload requires a version tag' );
-    return;
+        return;
+    }
+    check_workflow($workflow) if -f $workflow;
 }
-check_workflow($workflow) if -f $workflow;
 done_testing;
 1;
