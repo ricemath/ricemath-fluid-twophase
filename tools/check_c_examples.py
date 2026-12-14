@@ -35,7 +35,7 @@ def main() -> int:
     text = pathlib.Path("docs/c-api.md").read_text(encoding="utf-8")
     body = text.split("\n## Functions", 1)[1].split("\n## Errors", 1)[0]
     count = 0
-    for sec in re.split(r"^### ", body, flags=re.M)[1:]:
+    for sec in re.split(r"^### ", body, flags=re.MULTILINE)[1:]:
         name = sec.split("`")[1]
         ex = sec.split("**Example:**", 1)
         if len(ex) < 2:
