@@ -6,3 +6,4 @@ Full gate started; discovery-order tests now exercise the real optional provider
 Gate is in progress; focused checks pass and the task diff is being kept below the line budget.
 Gate stopped at staticcheck because its default cache is read-only; rerun uses writable workspace caches and a temporary runtime directory.
 License text matches LICENSE-MIT, LICENSE-APACHE, and NOTICE exactly after whitespace normalization; task net growth is 376 lines.
+All seven Perl test files pass (34,735 assertions in 11 seconds); the full gate rerun continues with writable caches.
