@@ -16,3 +16,4 @@ Standalone tarball validation has finished; checking its result before final han
 Confirmed standalone tarball PASS with the native library (47 assertions) and without it (48 assertions, live calls skipped with diagnostic). Waiting for the declared gate; no further code changes planned.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG/staticcheck/golangci cache paths under writable target/; this is an environment fix only.
 Final review found the legacy-override regression could inherit the new override from its caller. Isolated both variables in that test and running the full Perl suite with the new override spelling; the gate rerun continues with writable caches.
+Gate rerun has again passed core/no_std/C checks. The focused full Perl suite is running with the canonical override, including the isolated compatibility regression; waiting on final output.
