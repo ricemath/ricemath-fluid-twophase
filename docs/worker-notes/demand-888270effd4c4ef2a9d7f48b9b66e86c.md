@@ -9,3 +9,4 @@ License text matches LICENSE-MIT, LICENSE-APACHE, and NOTICE exactly after white
 All seven Perl test files pass (34,735 assertions in 11 seconds); the full gate rerun continues with writable caches.
 Gate rerun is still passing the Rust and cross-language prerequisites; no code changes are needed after the focused tests.
 Gate passed Rust, C, and Go lint checks with writable caches; cross-language tests continue.
+Gate passed Go tests but the Git shim emitted invalid archive data; rerun uses system Git only for the read-only archive operation.
