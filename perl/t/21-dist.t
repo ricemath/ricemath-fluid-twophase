@@ -18,7 +18,6 @@ BEGIN {
     skip_all('repository checkout required') if !-e File::Spec->catfile( $root, '.git' );
 }
 
-
 my $make       = $Config{make} || 'make';
 my @make_paths = map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 skip_all('make is missing; distribution checks need make') if !grep { -f && -x } @make_paths;
