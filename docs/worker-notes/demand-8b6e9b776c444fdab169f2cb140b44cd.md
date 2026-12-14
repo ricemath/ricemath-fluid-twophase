@@ -23,3 +23,5 @@ Final verification is rerunning with writable cache and Wine runtime directories
 Final gate rerun passed Rust and C checks again and continues with the writable Wine runtime directory configured.
 Final gate rerun passed Go, module-only, WebAssembly and Python checks; it is finishing Perl, MATLAB and Excel checks.
 The final gate is at the XLL checks; all previous project checks passed. Waiting for the Wine harness outcome.
+Wine still selects /run/user/1000 despite the runtime override. All Go and other project checks pass; checking the gate harness setup for a safe environment-only remedy.
+Finished: module path, standalone fixture replay, repository helpers, C API tag and Go gate steps are complete and pass. Full gate passes every step before the XLL Wine harness; that final test cannot start because wineserver must create /run/user/1000/wine on a read-only filesystem, even with XDG_RUNTIME_DIR overridden. GATE GREEN was not reached. No protected paths were changed.
