@@ -20,3 +20,4 @@ Full gate now passes the Go standalone archive and npm package examples; Python 
 Tarball metadata includes a repeated MIT entry from MakeMaker; restored license-set comparison so duplicate entries do not cause a false failure.
 License metadata comparison is corrected; full gate has reached Perl distribution checks after Python tests passed.
 The first metadata edit missed perltidy-aligned whitespace; the actual assertion now uses license-set comparison and passes critic.
+Standalone tarball test passes outside the repository (44 assertions); complete gate rerun is underway and task growth is 392 net lines.
