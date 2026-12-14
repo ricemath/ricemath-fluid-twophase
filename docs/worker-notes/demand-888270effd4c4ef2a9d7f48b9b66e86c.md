@@ -10,3 +10,4 @@ All seven Perl test files pass (34,735 assertions in 11 seconds); the full gate 
 Gate rerun is still passing the Rust and cross-language prerequisites; no code changes are needed after the focused tests.
 Gate passed Rust, C, and Go lint checks with writable caches; cross-language tests continue.
 Gate passed Go tests but the Git shim emitted invalid archive data; rerun uses system Git only for the read-only archive operation.
+Final gate rerun is in progress with writable cache and runtime directories and system Git for archives; source files remain unchanged.
