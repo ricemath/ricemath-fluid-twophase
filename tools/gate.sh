@@ -364,6 +364,16 @@ target/capi/example > target/capi/example.out
 diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
+step "C library: each example of docs/c-api.md runs and prints the shown output"
+rm -rf target/capi/ex
+mkdir -p target/capi/ex
+python3 -I tools/check_c_examples.py target/capi/ex
+for src in target/capi/ex/*.c; do
+  cc -std=c99 -Wall -I capi/include "$src" target/release/libricemath_fluid_twophase_capi.a \
+    -ldl -lpthread -lm -o "${src%.c}"
+  "${src%.c}" > "${src%.c}.out"
+  diff -u "${src%.c}.want" "${src%.c}.out"
+done
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
