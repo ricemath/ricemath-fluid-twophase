@@ -13,3 +13,4 @@ Gate passed Go tests but the Git shim emitted invalid archive data; rerun uses s
 Final gate rerun is in progress with writable cache and runtime directories and system Git for archives; source files remain unchanged.
 Final rerun continues through the gate; Perl checks and the reduced diff remain green.
 The Git archive issue is resolved; npm pack then hit its read-only cache. Final rerun also sets npm_config_cache to the workspace.
+The isolated Perl gate section is running syntax, POD, critic, tidy, replay, and standalone tarball checks; total task growth is 384 net lines.
