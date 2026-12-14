@@ -33,3 +33,4 @@ Python wheel, installed-wheel replay, and all Python native tests passed. Gate h
 Full gate passed every Perl check and the exact standalone v0.1.1 tarball build/unpack/make-test step (47 assertions). Remaining stages are MATLAB and Excel/XLL; requested behavior is fully verified inside the gate.
 MATLAB lint, MEX build, package tests, and 8,546-row replay passed. Gate is now in Excel checks before the final XLL harness.
 Excel type checks, lint, formatting, build, and 37 Node tests passed. Windows XLL cross build passed; waiting only for XLL C lint and the Wine harness before final handoff.
+All gate stages passed until Wine startup, which tried to create its server directory in read-only /run/user/1000. Pointing XDG_RUNTIME_DIR at a mode-700 target/ directory, then checking the exact harness before the final complete gate run.
