@@ -16,3 +16,4 @@ All Go gate steps passed, including cross builds and the module-only archive. Th
 The final full-gate run uses writable Go and npm caches. Implementation and focused validation are complete; waiting for the remaining project checks.
 The final gate run again passed Rust and C checks. The writable npm cache is set for the remaining WebAssembly package tests.
 The final gate passed the archived module step, WebAssembly README tests and Python ctypes tests. It is building the Python extension and will continue through the remaining bindings.
+Python extension and wheel tests and all Perl tests passed. MATLAB/Octave and Excel checks remain in the full gate.
