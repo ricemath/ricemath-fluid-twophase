@@ -14,3 +14,4 @@ All modified Perl files pass perlcritic without new exceptions. Fixed the format
 Raw metadata validation used the wrong CPAN::Meta::Validator method; corrected it to is_valid. Standalone checks now exercise both a native-enabled install and a bare host; no implementation changes were needed.
 Standalone tarball validation has finished; checking its result before final handoff. The full gate has passed core tests, documentation, and C replay and is moving through binding checks.
 Confirmed standalone tarball PASS with the native library (47 assertions) and without it (48 assertions, live calls skipped with diagnostic). Waiting for the declared gate; no further code changes planned.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG/staticcheck/golangci cache paths under writable target/; this is an environment fix only.
