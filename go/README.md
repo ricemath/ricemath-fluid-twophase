@@ -184,10 +184,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `rhoLiquid` | `T` | kg/m³ | the density of the liquid. | More than 0. |
-  | `rhoGas` | `T` | kg/m³ | the density of the gas. | More than 0 and less than `rhoLiquid`. |
-  | `muLiquid` | `T` | Pa s | the dynamic viscosity of the liquid. | More than 0. |
-  | `muGas` | `T` | Pa s | the dynamic viscosity of the gas. | More than 0 and not more than `muLiquid`. |
+  | `rhoLiquid` | `T` | kg/m³ | the density of the liquid | More than 0 |
+  | `rhoGas` | `T` | kg/m³ | the density of the gas | More than 0 and less than `rhoLiquid` |
+  | `muLiquid` | `T` | Pa s | the dynamic viscosity of the liquid | More than 0 |
+  | `muGas` | `T` | Pa s | the dynamic viscosity of the gas | More than 0 and not more than `muLiquid` |
 
 - **Result:** A `Phases[T]` value. The methods `RhoLiquid()`, `RhoGas()`, `MuLiquid()` and `MuGas()` give the four numbers back.
 
@@ -225,9 +225,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `slip` | `T` | none | the slip ratio. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `slip` | `T` | none | the slip ratio | More than 0 |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -263,8 +263,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -300,8 +300,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: kg/m³. The mixture density, in the density unit of `phases` (for example kg/m³).
 
@@ -337,8 +337,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: Pa s. The mixture viscosity, in the viscosity unit of `phases` (for example Pa s).
 
@@ -374,8 +374,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | More than 0 and not more than 1. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | More than 0 and not more than 1 |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The Lockhart-Martinelli parameter `Xtt`, no unit.
 
@@ -411,8 +411,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -448,8 +448,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -485,8 +485,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -522,8 +522,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -559,8 +559,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -596,8 +596,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -633,8 +633,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -670,8 +670,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -707,11 +707,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `c0` | `T` | none | the distribution parameter. It tells how the gas spreads over the cross-section. | 1 or more. |
-  | `driftVelocity` | `T` | m/s | the speed at which the gas rises through the liquid. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `c0` | `T` | none | the distribution parameter. It tells how the gas spreads over the cross-section | 1 or more |
+  | `driftVelocity` | `T` | m/s | the speed at which the gas rises through the liquid | 0 or more |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -747,11 +747,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | the surface tension of the liquid. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0 (9.81 on Earth). |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `sigma` | `T` | N/m | the surface tension of the liquid | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 (9.81 on Earth) |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -787,8 +787,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -824,11 +824,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -864,11 +864,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | the surface tension of the liquid. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `sigma` | `T` | N/m | the surface tension of the liquid | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -904,12 +904,12 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | the surface tension of the liquid. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `sigma` | `T` | N/m | the surface tension of the liquid | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The void fraction, no unit, from 0 to 1.
 
@@ -945,11 +945,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `T` | none | the void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `c0` | `T` | none | the distribution parameter. | 1 or more. |
-  | `driftVelocity` | `T` | m/s | the speed at which the gas rises through the liquid. | 0 or more. |
+  | `alpha` | `T` | none | the void fraction | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `c0` | `T` | none | the distribution parameter | 1 or more |
+  | `driftVelocity` | `T` | m/s | the speed at which the gas rises through the liquid | 0 or more |
 
 - **Result:** type `T`, unit: 1. The quality, no unit, from 0 to 1.
 
@@ -985,9 +985,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
 
 - **Result:** type `T`, unit: m/s. The total superficial velocity, in m/s.
 
@@ -1023,9 +1023,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
 
 - **Result:** type `T`, unit: m/s. The superficial gas velocity, in m/s.
 
@@ -1061,9 +1061,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
 
 - **Result:** type `T`, unit: m/s. The superficial liquid velocity, in m/s.
 
@@ -1099,9 +1099,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `enthalpy` | `T` | J/kg | the enthalpy of the mixture. | Any finite number. |
-  | `hLiquid` | `T` | J/kg | the enthalpy of the liquid. | Any finite number. |
-  | `hGas` | `T` | J/kg | the enthalpy of the gas. | It must be more than `hLiquid`. |
+  | `enthalpy` | `T` | J/kg | the enthalpy of the mixture | Any finite number |
+  | `hLiquid` | `T` | J/kg | the enthalpy of the liquid | Any finite number |
+  | `hGas` | `T` | J/kg | the enthalpy of the gas | It must be more than `hLiquid` |
 
 - **Result:** type `T`, unit: 1. The quality, no unit. It is not limited to the range 0 to 1.
 
@@ -1133,9 +1133,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `T` | none | the void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `slip` | `T` | none | the slip ratio. | More than 0. |
+  | `alpha` | `T` | none | the void fraction | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `slip` | `T` | none | the slip ratio | More than 0 |
 
 - **Result:** type `T`, unit: 1. The quality, no unit, from 0 to 1.
 
@@ -1171,9 +1171,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | More than 0 and less than 1. |
-  | `alpha` | `T` | none | the void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | More than 0 and less than 1 |
+  | `alpha` | `T` | none | the void fraction | More than 0 and less than 1 |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: 1. The slip ratio, no unit.
 
@@ -1209,10 +1209,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `darcyF` | `T` | none | the Darcy friction factor. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `density` | `T` | kg/m³ | the density of the fluid. | More than 0. |
+  | `darcyF` | `T` | none | the Darcy friction factor | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the mass flow for each unit of pipe cross-section | 0 or more |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `density` | `T` | kg/m³ | the density of the fluid | More than 0 |
 
 - **Result:** type `T`, unit: Pa/m. The friction pressure gradient, in Pa/m.
 
@@ -1244,8 +1244,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dpLiquid` | `T` | Pa/m | the friction pressure gradient of the liquid alone. | 0 or more. |
-  | `dpGas` | `T` | the same unit | the friction pressure gradient of the gas alone. | More than 0. |
+  | `dpLiquid` | `T` | Pa/m | the friction pressure gradient of the liquid alone | 0 or more |
+  | `dpGas` | `T` | the same unit | the friction pressure gradient of the gas alone | More than 0 |
 
 - **Result:** type `T`, unit: 1. The Martinelli parameter, no unit.
 
@@ -1277,8 +1277,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `martinelli` | `T` | none | the Martinelli parameter. | More than 0. |
-  | `c` | `T` | none | the Chisholm constant. 0 or more. | Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5). |
+  | `martinelli` | `T` | none | the Martinelli parameter | More than 0 |
+  | `c` | `T` | none | the Chisholm constant. 0 or more | Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5) |
 
 - **Result:** type `T`, unit: 1. The liquid multiplier, no unit.
 
@@ -1310,8 +1310,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `martinelli` | `T` | none | the Martinelli parameter. | 0 or more. |
-  | `c` | `T` | none | the Chisholm constant. 0 or more. | Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV`. |
+  | `martinelli` | `T` | none | the Martinelli parameter | 0 or more |
+  | `c` | `T` | none | the Chisholm constant. 0 or more | Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV` |
 
 - **Result:** type `T`, unit: 1. The gas multiplier, no unit.
 
@@ -1343,9 +1343,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dpLiquid` | `T` | Pa/m | the friction pressure gradient of the liquid alone. | 0 or more. |
-  | `dpGas` | `T` | the same unit | the friction pressure gradient of the gas alone. | 0 or more. |
-  | `c` | `T` | none | the Chisholm constant. | 0 or more. |
+  | `dpLiquid` | `T` | Pa/m | the friction pressure gradient of the liquid alone | 0 or more |
+  | `dpGas` | `T` | the same unit | the friction pressure gradient of the gas alone | 0 or more |
+  | `c` | `T` | none | the Chisholm constant | 0 or more |
 
 - **Result:** type `T`, unit: Pa/m. The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1377,8 +1377,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `gamma` | `T` | none | the square root of the gas-only gradient divided by the square root of the liquid-only gradient. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `gamma` | `T` | none | the square root of the gas-only gradient divided by the square root of the liquid-only gradient | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
 
 - **Result:** type `T`, unit: 1. The coefficient B, no unit.
 
@@ -1410,10 +1410,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid. | More than 0. |
-  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid | More than 0 |
+  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
 
 - **Result:** type `T`, unit: 1. The multiplier, no unit.
 
@@ -1445,10 +1445,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid. | More than 0. |
-  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid | More than 0 |
+  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
 
 - **Result:** type `T`, unit: Pa/m. The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1480,14 +1480,14 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | the surface tension of the liquid. | More than 0. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `fLiquidOnly` | `T` | none | the friction factor when all the flow is liquid. | More than 0. |
-  | `fGasOnly` | `T` | none | the friction factor when all the flow is gas. More than 0. | Use the same type of factor (Darcy or Fanning) as for the liquid. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `sigma` | `T` | N/m | the surface tension of the liquid | More than 0 |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `fLiquidOnly` | `T` | none | the friction factor when all the flow is liquid | More than 0 |
+  | `fGasOnly` | `T` | none | the friction factor when all the flow is gas. More than 0 | Use the same type of factor (Darcy or Fanning) as for the liquid |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The multiplier, no unit.
 
@@ -1523,10 +1523,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `density` | `T` | kg/m³ | the density of the mixture. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+  | `density` | `T` | kg/m³ | the density of the mixture | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The Froude number, no unit.
 
@@ -1558,10 +1558,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `density` | `T` | kg/m³ | the density of the mixture. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `sigma` | `T` | N/m | the surface tension of the liquid. | More than 0. |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
+  | `density` | `T` | kg/m³ | the density of the mixture | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `sigma` | `T` | N/m | the surface tension of the liquid | More than 0 |
 
 - **Result:** type `T`, unit: 1. The Weber number, no unit.
 
@@ -1593,9 +1593,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid. | 0 or more. |
-  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid | 0 or more |
+  | `dpGasOnly` | `T` | the same unit | the friction pressure gradient when all the flow is gas | 0 or more |
 
 - **Result:** type `T`, unit: Pa/m. The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1627,11 +1627,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: 1. The multiplier, no unit.
 
@@ -1667,12 +1667,12 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid. | 0 or more. |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | the inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `dpLiquidOnly` | `T` | Pa/m | the friction pressure gradient when all the flow is liquid | 0 or more |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `diameter` | `T` | m | the inside diameter of the pipe | More than 0 |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
 
 - **Result:** type `T`, unit: Pa/m. The two-phase friction pressure gradient, in the unit of `dpLiquidOnly`.
 
@@ -1708,8 +1708,8 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `T` | none | the void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `alpha` | `T` | none | the void fraction | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: kg/m³. The density, in the density unit of `phases`.
 
@@ -1745,9 +1745,9 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | the void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `alpha` | `T` | none | the void fraction | More than 0 and less than 1 |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
 
 - **Result:** type `T`, unit: kg/m³. The density, in the density unit of `phases`.
 
@@ -1783,13 +1783,13 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `xIn` | `T` | none | the quality at the inlet. | From 0 to 1, both included. |
-  | `alphaIn` | `T` | none | the void fraction at the inlet. | More than 0 and less than 1. |
-  | `phasesIn` | `Phases[T]` | none | the phase properties at the inlet. | none |
-  | `xOut` | `T` | none | the quality at the outlet. | From 0 to 1, both included. |
-  | `alphaOut` | `T` | none | the void fraction at the outlet. | More than 0 and less than 1. |
-  | `phasesOut` | `Phases[T]` | none | the phase properties at the outlet. | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `xIn` | `T` | none | the quality at the inlet | From 0 to 1, both included |
+  | `alphaIn` | `T` | none | the void fraction at the inlet | More than 0 and less than 1 |
+  | `phasesIn` | `Phases[T]` | none | the phase properties at the inlet | none |
+  | `xOut` | `T` | none | the quality at the outlet | From 0 to 1, both included |
+  | `alphaOut` | `T` | none | the void fraction at the outlet | More than 0 and less than 1 |
+  | `phasesOut` | `Phases[T]` | none | the phase properties at the outlet | none |
 
 - **Result:** type `T`, unit: Pa. The pressure change, in Pa.
 
@@ -1825,11 +1825,11 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `xIn` | `T` | none | the quality at the inlet. | From 0 to 1, both included. |
-  | `phasesIn` | `Phases[T]` | none | the phase properties at the inlet. | none |
-  | `xOut` | `T` | none | the quality at the outlet. | From 0 to 1, both included. |
-  | `phasesOut` | `Phases[T]` | none | the phase properties at the outlet. | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | More than 0 |
+  | `xIn` | `T` | none | the quality at the inlet | From 0 to 1, both included |
+  | `phasesIn` | `Phases[T]` | none | the phase properties at the inlet | none |
+  | `xOut` | `T` | none | the quality at the outlet | From 0 to 1, both included |
+  | `phasesOut` | `Phases[T]` | none | the phase properties at the outlet | none |
 
 - **Result:** type `T`, unit: Pa. The pressure change, in Pa.
 
@@ -1865,10 +1865,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `alpha` | `T` | none | the void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `g` | `T` | m/s² | the acceleration of gravity. | More than 0. |
-  | `sinAngle` | `T` | none | the sine of the angle of the pipe above horizontal. | From -1 (straight down) to 1 (straight up). |
+  | `alpha` | `T` | none | the void fraction | From 0 to 1, both included |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `g` | `T` | m/s² | the acceleration of gravity | More than 0 |
+  | `sinAngle` | `T` | none | the sine of the angle of the pipe above horizontal | From -1 (straight down) to 1 (straight up) |
 
 - **Result:** type `T`, unit: Pa/m. The pressure gradient, in Pa/m.
 
@@ -1904,10 +1904,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | the void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `alpha` | `T` | none | the void fraction | More than 0 and less than 1 |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
 
 - **Result:** type `T`, unit: m/s. The gas speed, in m/s.
 
@@ -1943,10 +1943,10 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `T` | none | the quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | the void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases. | none |
-  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section. | 0 or more. |
+  | `x` | `T` | none | the quality | From 0 to 1, both included |
+  | `alpha` | `T` | none | the void fraction | More than 0 and less than 1 |
+  | `phases` | `Phases[T]` | none | the densities and viscosities of the two phases | none |
+  | `massFlux` | `T` | kg/(m² s) | the total mass flow for each unit of pipe cross-section | 0 or more |
 
 - **Result:** type `T`, unit: m/s. The liquid speed, in m/s.
 
@@ -2052,14 +2052,14 @@ The full maintainer document is [docs/go.md](https://github.com/ricemath/ricemat
 The Go functions take the steps of the Rust code. The transcendental functions in Go's `math` package use different
 algorithms from Rust's `libm`, and Go computes the `float32` transcendental operations in `float64` before converting
 back. Results can differ from Rust in the last bits: they are not guaranteed bit-identical. The Go tests hold every
-successful reference-table result within the tolerance of its reference-table row, with the same bounds as the Rust tests.
+successful fixture result within the tolerance of its fixture row, with the same bounds as the Rust tests.
 
 Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product to T, so no architecture
 fuses the product and sum into an FMA (fused multiply-add). NaN payloads are not generally preserved.
 
 ### Tests
 
-The Go tests replay `tests/reference-tables/values.tsv` and `values_f32.tsv` and the additional tables in `tests/data/`:
+The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the additional tables in `tests/data/`:
 `chisholm_b.tsv`, `flow_2.tsv`, `gronnerud.tsv`, `drift_2.tsv`, `void_slip_2.tsv` and each matching `_f32.tsv` table.
 Tests check row tolerances, error kinds, argument names, endpoints, monotonicity and inverses. Never hand-edit the tables.
 
