@@ -17,8 +17,8 @@ jobs:
         include:
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04, shared: libricemath_fluid_twophase_capi.so, static: libricemath_fluid_twophase_capi.a }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, shared: libricemath_fluid_twophase_capi.so, static: libricemath_fluid_twophase_capi.a }
-          - { target: x86_64-apple-darwin, os: macos-14, shared: libricemath_fluid_twophase_capi.dylib, static: libricemath_fluid_twophase_capi.a }
-          - { target: aarch64-apple-darwin, os: macos-14, shared: libricemath_fluid_twophase_capi.dylib, static: libricemath_fluid_twophase_capi.a }
+          - { target: x86_64-apple-darwin, os: macos-15-intel, shared: libricemath_fluid_twophase_capi.dylib, static: libricemath_fluid_twophase_capi.a }
+          - { target: aarch64-apple-darwin, os: macos-15, shared: libricemath_fluid_twophase_capi.dylib, static: libricemath_fluid_twophase_capi.a }
           - { target: x86_64-pc-windows-msvc, os: windows-latest, shared: ricemath_fluid_twophase_capi.dll, static: ricemath_fluid_twophase_capi.dll.lib }
     env:
       RUSTUP_TOOLCHAIN: 1.100.1
