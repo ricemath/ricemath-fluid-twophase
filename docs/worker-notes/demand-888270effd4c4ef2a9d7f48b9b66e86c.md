@@ -24,3 +24,4 @@ Standalone tarball test passes outside the repository (44 assertions); complete 
 Gate rerun continues through Rust validation with the corrected metadata test; no additional source changes.
 Gate passed Rust, C, Go, and WebAssembly; Python checks and the remaining bindings are running.
 Python validation passed; full gate passed Perl syntax, POD, critic, and tidy checks and started Perl tests.
+Full gate passed Perl tests and the standalone tarball smoke check; remaining MATLAB, Excel, and XLL checks are running.
