@@ -4,6 +4,7 @@ use warnings;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
+use File::Temp;
 use Test2::V0;
 use Math::RiceMath::FluidTwophase ();
 
@@ -16,16 +17,42 @@ sub read_text {
 }
 
 # Given the document, when checked, then its source and all exports match the binding.
-my $root    = File::Spec->rel2abs( dirname(__FILE__) . '/../..' );
-my $page    = read_text("$root/docs/perl.md");
-my $script  = read_text("$root/perl/examples/example.pl");
-my @sources = $page =~ / ^ ```perl \n (.*?) ^ ``` $ /msgx;
-is( \@sources, [$script], 'the Perl block equals the complete example script' );
-my ($api) = $page =~ / ^ \#\# \s API \n (.*?) ^ \#\# \s Errors /msgx;
-ok( defined $api, 'API table precedes Errors' );
+my $root   = File::Spec->rel2abs( dirname(__FILE__) . '/../..' );
+my $page   = read_text("$root/docs/perl.md");
+my $script = read_text("$root/perl/examples/example.pl");
+my ($full) = $page =~ / ^ \#\# \s Full \s example \n (.*?) ^ \#\# \s Release /msx;
+ok( defined $full, 'the page has a Full example section' );
+my @sources = ( $full // q{} ) =~ / ^ ```perl \n (.*?) ^ ``` $ /msgx;
+is( \@sources, [$script], 'the Full example block equals the complete example script' );
+my ($api) = $page =~ / ^ \#\# \s Functions \n (.*?) ^ \#\# \s Errors /msx;
+ok( defined $api, 'Functions section precedes Errors' );
 
 for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
-    like( $api // q{}, qr/ ^ \| [^\n]* ` \Q$name\E ` /mx, "$name has an API table row" );
+    next if $name =~ / _f32 \z /x;
+    like( $api // q{}, qr/ ^ \| \s \[ ` \Q$name\E ` \] /mx, "$name has an index row" );
+    like( $api // q{}, qr/ ^ \#\#\# \s ` \Q$name\E ` $ /mx, "$name has its own section" );
+    like( $api // q{}, qr/ `\Q$name\E_f32` /x,              "$name names its f32 partner" );
+}
+
+# Given each example block of the page, when run, then its output equals the text block after it.
+my $body  = qr/ (?: (?! [ ]* ``` ) [^\n]* \n )* /x;
+my $gap   = qr/ [ ]* ``` \n \n (?: <!-- [^\n]* --> \n )? [ ]* ```text \n /x;
+my @pairs = $page =~ / ^ [ ]* ```perl \n ( $body ) $gap ( $body ) [ ]* ``` $ /msgx;
+ok( @pairs >= 100, 'the page has more than 50 runnable example pairs' );
+my $tmp = File::Temp->newdir;
+for ( my $i = 0; $i < @pairs; $i += 2 ) {
+    my ( $code, $want ) = @pairs[ $i, $i + 1 ];
+    $code =~ s/ ^ [ ]{2} //msgx if $code =~ / \A [ ]{2} /x;
+    $want =~ s/ ^ [ ]{2} //msgx if $want =~ / \A [ ]{2} /x;
+    my $file = "$tmp/example_$i.pl";
+    open my $out, '>', $file or croak "cannot write $file: $!";
+    print {$out} $code;
+    close $out or croak "cannot close $file: $!";
+    open my $run, '-|', $^X, '-I', "$root/perl/lib", $file or croak "cannot run $file: $!";
+    my $got = do { local $/ = undef; <$run> };
+    close $run;
+    is( $?,   0,     'page example ' . ( $i / 2 + 1 ) . ' exits successfully' );
+    is( $got, $want, 'page example ' . ( $i / 2 + 1 ) . ' output equals the page' );
 }
 
 # Given the example, when run, then every output line equals the marked document block.

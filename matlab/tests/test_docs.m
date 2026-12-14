@@ -21,6 +21,15 @@ function test_docs(document)
                sprintf('Example output line %d differs: expected "%s", got "%s"', ...
                        index, wanted{index}, found{index}));
     end
+    pairs = regexp(document, ...
+                   '```matlab\n((?:(?!```).)*)```\s*```text\n((?:(?!```).)*)```', 'tokens');
+    assert(numel(pairs) >= 40, 'Too few example and output pairs in the document');
+    for index = 1:numel(pairs)
+        shown = evalc(pairs{index}{1});
+        assert(strcmp(shown, pairs{index}{2}), ...
+               sprintf('Example %d differs: expected "%s", got "%s"', ...
+                       index, pairs{index}{2}, shown));
+    end
     old = pwd();
     restore = onCleanup(@() cd(old));
     cd(root);
