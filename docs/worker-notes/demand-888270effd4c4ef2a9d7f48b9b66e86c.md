@@ -10,3 +10,4 @@ Standalone run exposed MakeMaker MANIFEST comments and duplicate default MIT met
 Kept the exact requested MakeMaker license configuration: META_MERGE appends to LICENSE, so metadata tests compare the license set. Clearing the default introduced an unknown license and was removed.
 The tarball rerun still hit the old license assertion because formatting changed its spacing. Correcting that assertion directly, then rerunning standalone validation; full gate continues through no_std tests.
 The unpacked v0.1.1 tarball now passes all standalone tests with the C library; repository-only tests skip cleanly. Strengthened the metadata test to validate raw META.json instead of an upgraded metadata object.
+All modified Perl files pass perlcritic without new exceptions. Fixed the formatted license assertion directly and added a second standalone validation without any native override to check bare CPAN behavior.

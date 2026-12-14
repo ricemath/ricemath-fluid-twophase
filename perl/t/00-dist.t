@@ -66,10 +66,11 @@ if ( -f "$dir/META.json" ) {
     my $data = decode_json( do { local $/ = undef; <$meta> } );
     close $meta or croak "cannot close META.json: $!";
     my $validator = CPAN::Meta::Validator->new($data);
-    ok( $validator->validate, 'valid distribution metadata' ) or diag $validator->errors;
+    ok( $validator->is_valid, 'valid distribution metadata' ) or diag $validator->errors;
     is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
     my $base = 'https://github.com/ricemath/ricemath-fluid-twophase';
     is( $data->{resources},
         {   homepage   => "$base/blob/HEAD/docs/perl.md",
