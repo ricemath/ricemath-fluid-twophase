@@ -15,3 +15,4 @@ Final rerun continues through the gate; Perl checks and the reduced diff remain 
 The Git archive issue is resolved; npm pack then hit its read-only cache. Final rerun also sets npm_config_cache to the workspace.
 The isolated Perl gate section is running syntax, POD, critic, tidy, replay, and standalone tarball checks; total task growth is 384 net lines.
 Changed Perl files pass critic and tidy; investigating the direct Perl gate return while the full gate runs.
+- 2026-12-14T22:01:13Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-888270effd4c4ef2a9d7f48b9b66e86c.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/FluidTwophase.pm, perl/lib/Math/RiceMath/FluidTwophase/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
