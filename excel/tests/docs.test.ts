@@ -81,7 +81,7 @@ await test("Given the document, When inspected, Then every id and required secti
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) {
-    assert.ok(document.includes(`| \`FLUIDTWOPHASE.${fn.id}\` |`), `missing function ${fn.id}`);
+    assert.ok(document.includes(`| [\`FLUIDTWOPHASE.${fn.id}\`](#${fn.id.toLowerCase()}) |`), `missing function ${fn.id}`);
   }
   for (const section of [
     "Status",
