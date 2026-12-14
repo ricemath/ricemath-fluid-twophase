@@ -54,6 +54,7 @@ mod float;
 mod phases;
 
 pub mod basic;
+pub mod batch;
 pub mod chisholm;
 pub mod flow;
 pub mod friedel;

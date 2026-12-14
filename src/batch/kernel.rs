@@ -1,0 +1,67 @@
+//! Scalar lane kernels of the batch functions. Each lane does the operations of the scalar
+//! function in the same order (no fused multiply-add, no reordered sum). A kernel works on one
+//! chunk of at most [`CHUNK`] lanes: a plain arithmetic loop into a stack buffer, then a check
+//! loop that writes the result or the error of the scalar function.
+
+use crate::error::{Error, check_fraction, check_positive};
+use crate::float::Float;
+
+/// The most lanes of one chunk.
+pub(crate) const CHUNK: usize = 64;
+
+/// The name of the kernel that runs the lanes: `"scalar"`.
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    "scalar"
+}
+
+/// `a / (a + (1 - x) * rho_gas)` with `a = x * rho_liquid`, per lane (void fraction).
+pub(crate) fn void_fraction<T: Float>(
+    x: &[T],
+    rho_liquid: T,
+    rho_gas: T,
+    out: &mut [Result<T, Error>],
+) {
+    let mut v = [T::ZERO; CHUNK];
+    for (v, &x) in v.iter_mut().zip(x) {
+        let a = x * rho_liquid;
+        *v = a / (a + (T::ONE - x) * rho_gas);
+    }
+    finish(x, &v, out);
+}
+
+/// `rho_gas / (x + (1 - x) * (rho_gas / rho_liquid))` per lane (density and viscosity).
+pub(crate) fn mixture<T: Float>(x: &[T], light: T, heavy: T, out: &mut [Result<T, Error>]) {
+    let mut v = [T::ZERO; CHUNK];
+    for (v, &x) in v.iter_mut().zip(x) {
+        *v = light / (x + (T::ONE - x) * (light / heavy));
+    }
+    finish(x, &v, out);
+}
+
+/// `a / (a + slip * (1 - x) * rho_gas)` with `a = x * rho_liquid`, per lane.
+pub(crate) fn slip_void_fraction<T: Float>(
+    x: &[T],
+    slip: &[T],
+    rho_liquid: T,
+    rho_gas: T,
+    out: &mut [Result<T, Error>],
+) {
+    let mut v = [T::ZERO; CHUNK];
+    for ((v, &x), &s) in v.iter_mut().zip(x).zip(slip) {
+        let a = x * rho_liquid;
+        *v = a / (a + s * (T::ONE - x) * rho_gas);
+    }
+    for (((o, &x), &s), &v) in out.iter_mut().zip(x).zip(slip).zip(&v) {
+        *o = check_fraction("x", x, false)
+            .and_then(|()| check_positive("slip", s))
+            .map(|()| v);
+    }
+}
+
+/// Writes `v` or the error of the check of `x` for each lane.
+fn finish<T: Float>(x: &[T], v: &[T; CHUNK], out: &mut [Result<T, Error>]) {
+    for ((o, &x), &v) in out.iter_mut().zip(x).zip(v) {
+        *o = check_fraction("x", x, false).map(|()| v);
+    }
+}
