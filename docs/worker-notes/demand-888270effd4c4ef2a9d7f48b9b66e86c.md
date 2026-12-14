@@ -3,3 +3,4 @@ Read the plan, provenance, gate, and Perl package before changing behavior.
 Start with loader and distribution regression tests, then implement discovery and metadata.
 Validate focused Perl checks and the declared full gate without network or publishing.
 Found discovery in FFI.pm and the legacy override spelling; preserve that spelling while adding the requested name. Replay tests 02 and 03 also need standalone skips before module loading.
+Added failing discovery regression first, then deterministic platform discovery, strict version, metadata, licenses, README, and standalone skips. Running focused tests before full formatting and gate validation.

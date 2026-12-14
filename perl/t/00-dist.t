@@ -6,7 +6,10 @@ use warnings;
 use Carp qw(croak);
 
 use Test2::V0;
-use File::Find ();
+use File::Find   ();
+use ExtUtils::MM ();
+use CPAN::Meta;
+use version ();
 
 # The test runs from the repository root (prove -I perl/lib -r perl/t).
 my $dir  = -d 'perl'      ? 'perl' : '.';
@@ -16,8 +19,17 @@ my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
         wanted   => sub {
+            if ( -d $File::Find::name
+                && $File::Find::name =~ m{/(?:blib|Math-RiceMath-FluidTwophase-[^/]+)\z}x )
+            {
+                $File::Find::prune = 1;
+                return;
+            }
             return if !-f $File::Find::name;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$dir\E/}{}x;
+            return
+                if $rel
+                =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|MANIFEST[.]bak|.*[.]tar[.]gz)\z}x;
             $on_disk{$rel} = 1;
         },
     },
@@ -32,17 +44,37 @@ my %listed = map { $_ => 1 } @listed;
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-f "$dir/$_" } @listed ],           [], 'every MANIFEST line exists' );
 
-open my $cargo, '<', "$root/Cargo.toml" or croak "cannot open Cargo.toml: $!";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}x ) { $version = $1; last }
+# Given the package version, when parsed without loading FFI, then it is strict.
+my $version = MM->parse_version("$dir/lib/Math/RiceMath/FluidTwophase.pm");
+ok( version::is_strict($version), 'strict CPAN version' );
+is( $version, 'v0.1.1', 'release version' );
+if ( -f "$root/Cargo.toml" ) {
+    open my $cargo, '<', "$root/Cargo.toml" or croak "cannot open Cargo.toml: $!";
+    my $cargo_version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}x ) { $cargo_version = $1; last }
+    }
+    close $cargo;
+    ( my $plain = $version ) =~ s/\Av//x;
+    is( $plain, $cargo_version, 'VERSION equals Cargo.toml version' );
 }
-close $cargo;
 
-require Math::RiceMath::FluidTwophase;
-is( $Math::RiceMath::FluidTwophase::VERSION, $version, 'VERSION equals Cargo.toml version' );
-ok( Math::RiceMath::FluidTwophase->can('import'), 'the module loads' );
-
+# Given a built tarball, when its metadata is loaded, then meta-spec 2 fields survive.
+if ( -f "$dir/META.json" ) {
+    my $meta = CPAN::Meta->load_file("$dir/META.json");
+    ok( $meta, 'valid distribution metadata' );
+    my $data = $meta->as_struct;
+    is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    my $base = 'https://github.com/ricemath/ricemath-fluid-twophase';
+    is( $data->{resources},
+        {   homepage   => "$base/blob/HEAD/docs/perl.md",
+            repository => { type => 'git', url => "$base.git", web => $base },
+            bugtracker => { web  => "$base/issues" },
+        },
+        'distribution resources'
+    );
+}
 done_testing;
-
 1;

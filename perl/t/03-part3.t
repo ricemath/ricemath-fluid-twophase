@@ -13,7 +13,6 @@ BEGIN {
         && !length( $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // q{} );
 }
 
-
 BEGIN {
     my $have = eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
     skip_all('FFI::Platypus 2.00 is not installed') if !$have;

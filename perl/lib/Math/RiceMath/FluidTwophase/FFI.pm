@@ -89,29 +89,30 @@ sub _find_library {
         $root = File::Spec->rel2abs( dirname(__FILE__) );
         $root = dirname($root) for 1 .. 5;
     }
-    my @names = _library_names($platform);
+    my @names   = _library_names($platform);
     my $default = File::Spec->catfile( $root, 'target', 'release', $names[0] );
+
     # The old spelling remains supported for existing applications.
     for my $variable (qw(RICEMATH_FLUIDTWOPHASE_LIB RICEMATH_FLUID_TWOPHASE_LIB)) {
         my $override = $ENV{$variable};
-        next if !defined $override || !length $override;
+        next                                  if !defined $override || !length $override;
         return File::Spec->rel2abs($override) if -f $override;
         Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
             message => "Library not found: $variable=$override; repository default=$default; "
                 . 'get prebuilt archives at https://github.com/ricemath/ricemath-fluid-twophase/releases'
         );
     }
-    my $path = _alien_library(\@names);
+    my $path = _alien_library( \@names );
     return $path if defined $path;
-    my @shares = map {
-        File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidTwophase' )
-    } grep { !ref } @INC;
+    my @shares
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidTwophase' ) }
+        grep { !ref } @INC;
     $path = _first_library( \@shares, \@names );
     return $path if defined $path;
     $path = _checklib_library();
     return $path if defined $path;
-    my @variables = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator = $platform eq 'MSWin32' ? qr/;/x : qr/:/x;
+    my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $platform eq 'MSWin32' ? qr/;/x   : qr/:/x;
     my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     $path = _first_library( \@directories, \@names );
@@ -119,7 +120,8 @@ sub _find_library {
     $path = _first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
     Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
-        message => 'Library not found: set RICEMATH_FLUIDTWOPHASE_LIB to ' . join( ' or ', @names )
+              message => 'Library not found: set RICEMATH_FLUIDTWOPHASE_LIB to '
+            . join( ' or ', @names )
             . "; repository default=$default; "
             . 'get prebuilt archives at https://github.com/ricemath/ricemath-fluid-twophase/releases'
     );

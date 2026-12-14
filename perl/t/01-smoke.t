@@ -1,7 +1,7 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -10,13 +10,20 @@ use Math::RiceMath::FluidTwophase::FFI;
 use version ();
 
 my $loader = 'Math::RiceMath::FluidTwophase::FFI';
+
 # Given a platform, when filenames are selected, then its native suffix is used.
 is( [ $loader->can('_library_names')->('MSWin32') ],
-    [qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)], 'Windows names' );
+    [qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)],
+    'Windows names'
+);
 is( [ $loader->can('_library_names')->('darwin') ],
-    ['libricemath_fluid_twophase_capi.dylib'], 'macOS name' );
+    ['libricemath_fluid_twophase_capi.dylib'],
+    'macOS name'
+);
 is( [ $loader->can('_library_names')->('linux') ],
-    ['libricemath_fluid_twophase_capi.so'], 'Linux name' );
+    ['libricemath_fluid_twophase_capi.so'],
+    'Linux name'
+);
 
 # Given an explicit missing override, when resolved, then no fallback masks the error.
 {
@@ -24,8 +31,56 @@ is( [ $loader->can('_library_names')->('linux') ],
     my $error = dies { Math::RiceMath::FluidTwophase::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_FLUIDTWOPHASE_LIB=missing-smoke-library/x, 'override is named' );
-    like( "$error", qr{https://github[.]com/ricemath/ricemath-fluid-twophase/releases}x,
-        'prebuilt archive location is named' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-fluid-twophase/releases}x,
+        'prebuilt archive location is named'
+    );
+}
+
+# Given competing installed locations, when resolved, then the documented order wins.
+{
+    my $temp = tempdir( CLEANUP => 1 );
+    local $ENV{RICEMATH_FLUIDTWOPHASE_LIB}  = q{};
+    local $ENV{RICEMATH_FLUID_TWOPHASE_LIB} = q{};
+    local $ENV{DYLD_LIBRARY_PATH}           = q{};
+    local @INC                              = ($temp);
+    my ( $alien, $checklib );
+    local *Math::RiceMath::FluidTwophase::FFI::_alien_library    = sub { return $alien };
+    local *Math::RiceMath::FluidTwophase::FFI::_checklib_library = sub { return $checklib };
+
+    for my $platform (qw(linux darwin MSWin32)) {
+        my ($name) = Math::RiceMath::FluidTwophase::FFI::_library_names($platform);
+        my @directories = (
+            "$temp/alien",    "$temp/auto/share/dist/Math-RiceMath-FluidTwophase",
+            "$temp/checklib", "$temp/system",
+            "$temp/target/release"
+        );
+        for my $directory (@directories) {
+            make_path($directory);
+            open my $file, '>', "$directory/$name" or croak "cannot create library: $!";
+            close $file or croak "cannot close library: $!";
+        }
+        local $ENV{LD_LIBRARY_PATH} = "$temp/system";
+        local $ENV{PATH}            = "$temp/system";
+        my @paths = map { File::Spec->catfile( $_, $name ) } @directories;
+        ( $alien, $checklib ) = @paths[ 0, 2 ];
+        local $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = $paths[4];
+        is( Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ),
+            $paths[4], "$platform explicit override first" );
+        $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = q{};
+
+        for my $index ( 0 .. 4 ) {
+            is( Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ),
+                $paths[$index], "$platform discovery stage $index" );
+            unlink $paths[$index] or croak "cannot remove temporary library: $!";
+            $alien    = undef if $index == 0;
+            $checklib = undef if $index == 2;
+        }
+        my $error = dies { Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ) };
+        like( "$error", qr/\Q$name\E/x, "$platform absent library names its filename" );
+        like( "$error", qr/RICEMATH_FLUIDTWOPHASE_LIB/x, 'absent library names override' );
+    }
 }
 
 # Given a bare CPAN host, when the native library is absent, then only live calls skip.
@@ -40,11 +95,11 @@ SKIP: {
     require Math::RiceMath::FluidTwophase;
     ok( version::is_strict($Math::RiceMath::FluidTwophase::VERSION), 'strict v-string version' );
     my $phases = { rho_liquid => 1000, rho_gas => 1, mu_liquid => 0.001, mu_gas => 0.00001 };
-    is( Math::RiceMath::FluidTwophase::homogeneous_density(0, $phases),
+    is( Math::RiceMath::FluidTwophase::homogeneous_density( 0, $phases ),
         $phases->{rho_liquid}, 'liquid endpoint density' );
-    is( Math::RiceMath::FluidTwophase::homogeneous_void_fraction(1, $phases),
+    is( Math::RiceMath::FluidTwophase::homogeneous_void_fraction( 1, $phases ),
         1, 'gas endpoint void fraction' );
-    is( Math::RiceMath::FluidTwophase::equilibrium_quality(10, 10, 20),
+    is( Math::RiceMath::FluidTwophase::equilibrium_quality( 10, 10, 20 ),
         0, 'liquid endpoint quality' );
 }
 done_testing;
