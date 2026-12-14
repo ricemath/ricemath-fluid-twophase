@@ -83,6 +83,7 @@ if ( -f "$dir/META.json" ) {
 
 # Given the CPAN workflow, when read, then it triggers on tags, checks MetaCPAN and gates the upload.
 my $workflow = "$root/.github/workflows/cpan.yml";
+ok( -f $workflow, 'CPAN workflow exists' ) or diag "missing $workflow";
 if ( -f $workflow ) {
     open my $wf, '<', $workflow or croak "cannot open $workflow: $!";
     my $yaml = do { local $/ = undef; <$wf> };
@@ -91,12 +92,13 @@ if ( -f $workflow ) {
     like( $yaml, qr/^\s*workflow_dispatch:/mx,            'workflow has a manual trigger' );
     like( $yaml, qr/ricemath-fluid-twophase-capi/x,       'workflow builds the C library' );
     like( $yaml, qr/make\s+dist\b/x,                      'workflow builds the tarball' );
+    like( $yaml, qr/make\s+test\b/x,                      'workflow tests the unpacked tarball' );
     like( $yaml, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-FluidTwophase-}x, 'workflow checks MetaCPAN for duplicates' );
     like( $yaml, qr/environment:\s*cpan\b/x,              'publish job uses environment cpan' );
-    like( $yaml, qr/cpan-upload\s+-u\s+"\$\{\{\s*secrets\.PAUSE_USER\s*\}\}"/x, 'upload uses the PAUSE_USER secret' );
+    like( $yaml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/x, 'upload uses the PAUSE_USER and PAUSE_PASSWORD secrets' );
     like(
         $yaml,
-        qr/if:\s*github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\)/x,
+        qr/if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs\/tags\/v'\)/x,
         'upload is gated on tag pushes'
     );
 }

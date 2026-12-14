@@ -90,10 +90,13 @@ jobs:
       - name: Install CPAN::Uploader
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
         run: |
           set -euo pipefail
           code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidTwophase-${VERSION}")"
           if [ "$code" = "200" ]; then
             exit 0
           fi
-          cpan-upload -u "${{ secrets.PAUSE_USER }}" -p "${{ secrets.PAUSE_PASSWORD }}" dist/Math-RiceMath-FluidTwophase-*.tar.gz
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-FluidTwophase-*.tar.gz
