@@ -17,3 +17,4 @@ Confirmed standalone tarball PASS with the native library (47 assertions) and wi
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG/staticcheck/golangci cache paths under writable target/; this is an environment fix only.
 Final review found the legacy-override regression could inherit the new override from its caller. Isolated both variables in that test and running the full Perl suite with the new override spelling; the gate rerun continues with writable caches.
 Gate rerun has again passed core/no_std/C checks. The focused full Perl suite is running with the canonical override, including the isolated compatibility regression; waiting on final output.
+The full Perl suite passed: 34,738 assertions in 18 seconds. Writable cache overrides resolved Go static analysis (zero issues); the gate is continuing through binding and distribution checks.
