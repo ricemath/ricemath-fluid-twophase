@@ -78,12 +78,7 @@ func TestRepositoryInputsMissing(t *testing.T) {
 	for _, kind := range []string{"file", "directory"} {
 		for _, strict := range []string{"0", "1"} {
 			t.Run(kind+strict, func(t *testing.T) {
-				executable, err := os.Executable()
-				if err != nil {
-					t.Fatal(err)
-				}
-				//nolint:gosec // The executable is this test binary, returned by os.Executable.
-				cmd := exec.Command(executable, "-test.run=^TestRepositoryInputsMissing$", "-test.v")
+				cmd := exec.Command("go", "test", "-run=^TestRepositoryInputsMissing$", "-v", ".")
 				cmd.Env = append(os.Environ(), "RICEMATH_REPO_PROBE="+kind, "RICEMATH_REPO_TESTS="+strict)
 				out, err := cmd.CombinedOutput()
 				if strict == "1" {
