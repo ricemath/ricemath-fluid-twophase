@@ -1,0 +1,39 @@
+package fluidtwophase
+
+import (
+	"bytes"
+	"os"
+	"testing"
+)
+
+var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
+
+// Given the module folder, each licence file exists and is not empty.
+func TestLicenceFilesPresent(t *testing.T) {
+	for _, name := range licenceNames {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if len(data) == 0 {
+			t.Errorf("%s: empty file", name)
+		}
+	}
+}
+
+// Given a clone, each licence copy equals the root file; outside a clone the test skips.
+func TestLicenceFilesEqualRoot(t *testing.T) {
+	for _, name := range licenceNames {
+		t.Run(name, func(t *testing.T) {
+			root := repoFile(t, name)
+			copied, err := os.ReadFile(name)
+			if err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			if !bytes.Equal(root, copied) {
+				t.Errorf("%s: go/%s differs from the root file", name, name)
+			}
+		})
+	}
+}
