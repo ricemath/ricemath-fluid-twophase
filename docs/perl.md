@@ -1614,7 +1614,7 @@ Newest first. These notes list what a Perl user can see. The full list is in the
 
 ### 0.1.1 (2026-12-12)
 
-- The Perl module `Math::RiceMath::FluidTwophase` is in this repository. Build it from a checkout, as shown in [Install](#install). It is not on CPAN.
+- The Perl module `Math::RiceMath::FluidTwophase` is on CPAN. Install it with `cpanm Math::RiceMath::FluidTwophase`, as shown in [Install](#install). You can also build it from a checkout.
 - More functions than in 0.1.0: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)

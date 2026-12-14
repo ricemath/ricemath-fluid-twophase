@@ -80,5 +80,25 @@ if ( -f "$dir/META.json" ) {
         'distribution resources'
     );
 }
+
+# Given the CPAN workflow, when read, then it triggers on tags, checks MetaCPAN and gates the upload.
+my $workflow = "$root/.github/workflows/cpan.yml";
+if ( -f $workflow ) {
+    open my $wf, '<', $workflow or croak "cannot open $workflow: $!";
+    my $yaml = do { local $/ = undef; <$wf> };
+    close $wf or croak "cannot close $workflow: $!";
+    like( $yaml, qr/tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]/x, 'workflow triggers on v* and perl-v* tags' );
+    like( $yaml, qr/^\s*workflow_dispatch:/mx,            'workflow has a manual trigger' );
+    like( $yaml, qr/ricemath-fluid-twophase-capi/x,       'workflow builds the C library' );
+    like( $yaml, qr/make\s+dist\b/x,                      'workflow builds the tarball' );
+    like( $yaml, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-FluidTwophase-}x, 'workflow checks MetaCPAN for duplicates' );
+    like( $yaml, qr/environment:\s*cpan\b/x,              'publish job uses environment cpan' );
+    like( $yaml, qr/cpan-upload\s+-u\s+"\$\{\{\s*secrets\.PAUSE_USER\s*\}\}"/x, 'upload uses the PAUSE_USER secret' );
+    like(
+        $yaml,
+        qr/if:\s*github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\)/x,
+        'upload is gated on tag pushes'
+    );
+}
 done_testing;
 1;
