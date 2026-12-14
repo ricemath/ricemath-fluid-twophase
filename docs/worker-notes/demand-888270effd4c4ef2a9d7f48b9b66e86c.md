@@ -21,3 +21,4 @@ Tarball metadata includes a repeated MIT entry from MakeMaker; restored license-
 License metadata comparison is corrected; full gate has reached Perl distribution checks after Python tests passed.
 The first metadata edit missed perltidy-aligned whitespace; the actual assertion now uses license-set comparison and passes critic.
 Standalone tarball test passes outside the repository (44 assertions); complete gate rerun is underway and task growth is 392 net lines.
+Gate rerun continues through Rust validation with the corrected metadata test; no additional source changes.
