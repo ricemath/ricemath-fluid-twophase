@@ -7,3 +7,5 @@ Gate is in progress; focused checks pass and the task diff is being kept below t
 Gate stopped at staticcheck because its default cache is read-only; rerun uses writable workspace caches and a temporary runtime directory.
 License text matches LICENSE-MIT, LICENSE-APACHE, and NOTICE exactly after whitespace normalization; task net growth is 376 lines.
 All seven Perl test files pass (34,735 assertions in 11 seconds); the full gate rerun continues with writable caches.
+Gate rerun is still passing the Rust and cross-language prerequisites; no code changes are needed after the focused tests.
+Gate passed Rust, C, and Go lint checks with writable caches; cross-language tests continue.
