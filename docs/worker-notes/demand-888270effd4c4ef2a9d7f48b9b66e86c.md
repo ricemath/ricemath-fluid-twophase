@@ -22,3 +22,4 @@ License metadata comparison is corrected; full gate has reached Perl distributio
 The first metadata edit missed perltidy-aligned whitespace; the actual assertion now uses license-set comparison and passes critic.
 Standalone tarball test passes outside the repository (44 assertions); complete gate rerun is underway and task growth is 392 net lines.
 Gate rerun continues through Rust validation with the corrected metadata test; no additional source changes.
+Gate passed Rust, C, Go, and WebAssembly; Python checks and the remaining bindings are running.
