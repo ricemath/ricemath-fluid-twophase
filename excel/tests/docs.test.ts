@@ -81,18 +81,25 @@ await test("Given the document, When inspected, Then every id and required secti
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) {
-    assert.ok(document.includes(`| \`FLUIDTWOPHASE.${fn.id}\` |`), `missing function ${fn.id}`);
+    assert.ok(
+      document.includes(`| [\`FLUIDTWOPHASE.${fn.id}\`](#${fn.id.toLowerCase()}) |`),
+      `missing function ${fn.id}`,
+    );
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+  }
+  for (const section of ["Status", "How it works", "Build checks", "Example program"]) {
+    assert.ok(document.includes(`### ${section}\n`), `missing section ${section}`);
   }
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
