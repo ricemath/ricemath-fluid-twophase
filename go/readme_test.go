@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -42,8 +41,8 @@ func readmeExamples(t *testing.T) (programs, snippets []readmeExample) {
 
 func runReadmeProgram(t *testing.T, source string) string {
 	t.Helper()
-	goTool := filepath.Join(runtime.GOROOT(), "bin", "go")
-	if _, err := os.Stat(goTool); err != nil {
+	goTool, err := exec.LookPath("go")
+	if err != nil {
 		t.Skip("no go tool available")
 	}
 	absGo, err := filepath.Abs(".")
