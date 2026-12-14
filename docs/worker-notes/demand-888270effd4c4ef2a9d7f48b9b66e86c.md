@@ -25,3 +25,4 @@ Gate is repeating core checks with cached builds and the corrected command envir
 The system-Git rerun passed the standalone Go archive test. Gate now builds WebAssembly and continues toward Python, Perl, MATLAB, and Excel checks; no repository fixes needed for the environment issues.
 Gate next stopped in existing npm pack tests because ~/.npm is read-only. Adding a writable npm cache and offline mode to the process environment, plus a writable pip cache for subsequent wheel checks; no source changes.
 Final rerun now includes writable npm/pip caches and npm offline mode. Inspected the remaining gate stages: Wine already uses a writable target/ prefix; no further environmental changes appear necessary.
+All requested behavior remains verified by focused tests; waiting through the final full-gate repetition. No code or package metadata changes since the passing standalone and full Perl runs.
