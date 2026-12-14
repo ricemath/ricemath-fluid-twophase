@@ -132,7 +132,7 @@ fn one_bad_lane() {
             s[n / 2] = f64::NAN;
             check_lanes(&x, &s);
             let (mut x, s) = lanes::<f32>(n);
-            x[n / 2] = <f32 as Float>::from_f64(bad);
+            x[n / 2] = conv::<f32>(bad);
             check_lanes(&x, &s);
             let p = phases::<f64>();
             let mut out: Out<f64> = vec![Ok(0.0); n];
@@ -190,4 +190,8 @@ fn length_errors_write_nothing() {
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+fn conv<T: Float>(v: f64) -> T {
+    T::from_f64(v)
 }
