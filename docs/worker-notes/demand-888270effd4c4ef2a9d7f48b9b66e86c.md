@@ -15,3 +15,4 @@ Raw metadata validation used the wrong CPAN::Meta::Validator method; corrected i
 Standalone tarball validation has finished; checking its result before final handoff. The full gate has passed core tests, documentation, and C replay and is moving through binding checks.
 Confirmed standalone tarball PASS with the native library (47 assertions) and without it (48 assertions, live calls skipped with diagnostic). Waiting for the declared gate; no further code changes planned.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG/staticcheck/golangci cache paths under writable target/; this is an environment fix only.
+Final review found the legacy-override regression could inherit the new override from its caller. Isolated both variables in that test and running the full Perl suite with the new override spelling; the gate rerun continues with writable caches.
