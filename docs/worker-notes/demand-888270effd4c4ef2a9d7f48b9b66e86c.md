@@ -26,3 +26,4 @@ Gate passed Rust, C, Go, and WebAssembly; Python checks and the remaining bindin
 Python validation passed; full gate passed Perl syntax, POD, critic, and tidy checks and started Perl tests.
 Full gate passed Perl tests and the standalone tarball smoke check; remaining MATLAB, Excel, and XLL checks are running.
 MATLAB and Excel checks passed; gate is cross-building and linting the Windows XLL before the Wine harness.
+Finished: CPAN standalone test and all checks through XLL lint pass; final Wine harness cannot create /run/user/1000/wine on this read-only machine. GATE GREEN remains unverified.
