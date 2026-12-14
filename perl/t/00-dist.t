@@ -9,8 +9,9 @@ use Test2::V0;
 use File::Find         ();
 use ExtUtils::MM       ();
 use ExtUtils::Manifest qw(maniread);
-use CPAN::Meta;
-use version ();
+use CPAN::Meta::Validator;
+use JSON::PP qw(decode_json);
+use version  ();
 
 # The test runs from the repository root (prove -I perl/lib -r perl/t).
 my $dir  = -d 'perl'      ? 'perl' : '.';
@@ -61,9 +62,11 @@ if ( -f "$root/Cargo.toml" ) {
 
 # Given a built tarball, when its metadata is loaded, then meta-spec 2 fields survive.
 if ( -f "$dir/META.json" ) {
-    my $meta = CPAN::Meta->load_file("$dir/META.json");
-    ok( $meta, 'valid distribution metadata' );
-    my $data = $meta->as_struct;
+    open my $meta, '<', "$dir/META.json" or croak "cannot open META.json: $!";
+    my $data = decode_json( do { local $/ = undef; <$meta> } );
+    close $meta or croak "cannot close META.json: $!";
+    my $validator = CPAN::Meta::Validator->new($data);
+    ok( $validator->validate, 'valid distribution metadata' ) or diag $validator->errors;
     is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
     is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
