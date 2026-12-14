@@ -15,21 +15,22 @@ use version ();
 my $dir  = -d 'perl'      ? 'perl' : '.';
 my $root = $dir eq 'perl' ? '.'    : '..';
 
+my %generated = map { $_ => 1 }
+    qw(META.yml META.json MYMETA.yml MYMETA.json Makefile Makefile.old pm_to_blib MANIFEST.bak);
 my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
         wanted   => sub {
-            if ( -d $File::Find::name
-                && $File::Find::name =~ m{/(?:blib|Math-RiceMath-FluidTwophase-[^/]+)\z}x )
-            {
-                $File::Find::prune = 1;
+            if ( -d $File::Find::name ) {
+                my $base = $File::Find::name;
+                $base =~ s{.*/}{}x;
+                $File::Find::prune = 1
+                    if $base eq 'blib' || $base =~ /\AMath-RiceMath-FluidTwophase-/x;
                 return;
             }
             return if !-f $File::Find::name;
             ( my $rel = $File::Find::name ) =~ s{\A\Q$dir\E/}{}x;
-            return
-                if $rel
-                =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib|MANIFEST[.]bak|.*[.]tar[.]gz)\z}x;
+            return if $generated{$rel} || $rel =~ /[.]tar[.]gz\z/x;
             $on_disk{$rel} = 1;
         },
     },

@@ -39,7 +39,7 @@ sub _define_records {
     return;
 }
 
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)
         if $platform eq 'MSWin32';
@@ -59,7 +59,7 @@ sub _first_library {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
     my $path;
     my $available = eval {
         require Alien::RiceMath;
@@ -71,7 +71,7 @@ sub _alien_library {
     return;
 }
 
-sub _checklib_library {
+sub checklib_library {
     my $path;
     my $available = eval {
         require FFI::CheckLib;
@@ -82,14 +82,14 @@ sub _checklib_library {
     return;
 }
 
-sub _find_library {
+sub find_library {
     my ( $platform, $root ) = @_;
     $platform //= $^O;
     if ( !defined $root ) {
         $root = File::Spec->rel2abs( dirname(__FILE__) );
         $root = dirname($root) for 1 .. 5;
     }
-    my @names   = _library_names($platform);
+    my @names   = library_names($platform);
     my $default = File::Spec->catfile( $root, 'target', 'release', $names[0] );
 
     # The old spelling remains supported for existing applications.
@@ -102,14 +102,14 @@ sub _find_library {
                 . 'get prebuilt archives at https://github.com/ricemath/ricemath-fluid-twophase/releases'
         );
     }
-    my $path = _alien_library( \@names );
+    my $path = alien_library();
     return $path if defined $path;
     my @shares
         = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidTwophase' ) }
         grep { !ref } @INC;
     $path = _first_library( \@shares, \@names );
     return $path if defined $path;
-    $path = _checklib_library();
+    $path = checklib_library();
     return $path if defined $path;
     my @variables   = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $platform eq 'MSWin32' ? qr/;/x   : qr/:/x;
@@ -119,7 +119,7 @@ sub _find_library {
     return $path if defined $path;
     $path = _first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
-    Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
+    return Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
               message => 'Library not found: set RICEMATH_FLUIDTWOPHASE_LIB to '
             . join( ' or ', @names )
             . "; repository default=$default; "
@@ -128,7 +128,7 @@ sub _find_library {
 }
 
 sub load {
-    my $path = _find_library();
+    my $path = find_library();
     _define_records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);

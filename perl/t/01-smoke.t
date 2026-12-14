@@ -12,15 +12,15 @@ use version ();
 my $loader = 'Math::RiceMath::FluidTwophase::FFI';
 
 # Given a platform, when filenames are selected, then its native suffix is used.
-is( [ $loader->can('_library_names')->('MSWin32') ],
+is( [ $loader->can('library_names')->('MSWin32') ],
     [qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)],
     'Windows names'
 );
-is( [ $loader->can('_library_names')->('darwin') ],
+is( [ $loader->can('library_names')->('darwin') ],
     ['libricemath_fluid_twophase_capi.dylib'],
     'macOS name'
 );
-is( [ $loader->can('_library_names')->('linux') ],
+is( [ $loader->can('library_names')->('linux') ],
     ['libricemath_fluid_twophase_capi.so'],
     'Linux name'
 );
@@ -46,11 +46,11 @@ is( [ $loader->can('_library_names')->('linux') ],
     local $ENV{DYLD_LIBRARY_PATH}           = q{};
     local @INC                              = ($temp);
     my ( $alien, $checklib );
-    local *Math::RiceMath::FluidTwophase::FFI::_alien_library    = sub { return $alien };
-    local *Math::RiceMath::FluidTwophase::FFI::_checklib_library = sub { return $checklib };
+    local *Math::RiceMath::FluidTwophase::FFI::alien_library    = sub { return $alien };
+    local *Math::RiceMath::FluidTwophase::FFI::checklib_library = sub { return $checklib };
 
     for my $platform (qw(linux darwin MSWin32)) {
-        my ($name) = Math::RiceMath::FluidTwophase::FFI::_library_names($platform);
+        my ($name) = Math::RiceMath::FluidTwophase::FFI::library_names($platform);
         my @directories = (
             "$temp/alien",    "$temp/auto/share/dist/Math-RiceMath-FluidTwophase",
             "$temp/checklib", "$temp/system",
@@ -66,18 +66,18 @@ is( [ $loader->can('_library_names')->('linux') ],
         my @paths = map { File::Spec->catfile( $_, $name ) } @directories;
         ( $alien, $checklib ) = @paths[ 0, 2 ];
         local $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = $paths[4];
-        is( Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ),
+        is( Math::RiceMath::FluidTwophase::FFI::find_library( $platform, $temp ),
             $paths[4], "$platform explicit override first" );
-        $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = q{};
+        local $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = q{};
 
         for my $index ( 0 .. 4 ) {
-            is( Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ),
+            is( Math::RiceMath::FluidTwophase::FFI::find_library( $platform, $temp ),
                 $paths[$index], "$platform discovery stage $index" );
             unlink $paths[$index] or croak "cannot remove temporary library: $!";
             $alien    = undef if $index == 0;
             $checklib = undef if $index == 2;
         }
-        my $error = dies { Math::RiceMath::FluidTwophase::FFI::_find_library( $platform, $temp ) };
+        my $error = dies { Math::RiceMath::FluidTwophase::FFI::find_library( $platform, $temp ) };
         like( "$error", qr/\Q$name\E/x, "$platform absent library names its filename" );
         like( "$error", qr/RICEMATH_FLUIDTWOPHASE_LIB/x, 'absent library names override' );
     }
@@ -85,7 +85,7 @@ is( [ $loader->can('_library_names')->('linux') ],
 
 # Given a bare CPAN host, when the native library is absent, then only live calls skip.
 my $path;
-my $missing = dies { $path = Math::RiceMath::FluidTwophase::FFI::_find_library() };
+my $missing = dies { $path = Math::RiceMath::FluidTwophase::FFI::find_library() };
 SKIP: {
     if ($missing) {
         isa_ok( $missing, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
