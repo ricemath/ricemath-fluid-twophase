@@ -14,3 +14,4 @@ Full gate passed Rust, no_std, C builds and C replay; it is now entering the Go 
 The gate passed all Go lint, race tests and benchmarks; cross builds are running before the archived module step and remaining bindings.
 All Go gate steps passed, including cross builds and the module-only archive. The gate later stopped because npm used a read-only cache; rerunning with npm_config_cache under target/.
 The final full-gate run uses writable Go and npm caches. Implementation and focused validation are complete; waiting for the remaining project checks.
+The final gate run again passed Rust and C checks. The writable npm cache is set for the remaining WebAssembly package tests.
