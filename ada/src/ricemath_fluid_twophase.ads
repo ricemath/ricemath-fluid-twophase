@@ -48,4 +48,30 @@ package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
    --  The Rust Display text of an error.
    function Message (E : Error) return String;
 
+   --  The public constants of src/ for one float type.
+   --  SPARK_Mode is Off: float constants. Each value is built from the
+   --  Long_Float constant, as Rust builds it from an f64.
+   generic
+      type Real is digits <>;
+   package Constants with SPARK_Mode => Off is
+      CHISHOLM_C_TT : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TT);
+      CHISHOLM_C_VT : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VT);
+      CHISHOLM_C_TV : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TV);
+      CHISHOLM_C_VV : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VV);
+      SMITH_K       : constant Real := Real (Ricemath_Fluid_Twophase.SMITH_K);
+   end Constants;
+
+   --  The densities and viscosities of a liquid and its gas phase
+   --  (struct Phases of src/). SPARK_Mode is Off: float fields.
+   generic
+      type Real is digits <>;
+   package Phases with SPARK_Mode => Off is
+      type Phases is record
+         Rho_Liquid : Real;
+         Rho_Gas    : Real;
+         Mu_Liquid  : Real;
+         Mu_Gas     : Real;
+      end record;
+   end Phases;
+
 end Ricemath_Fluid_Twophase;
