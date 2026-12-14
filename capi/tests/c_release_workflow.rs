@@ -11,9 +11,8 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn read_repo(path: &str) -> String {
+fn read_repo(path: &str) -> std::io::Result<String> {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
-        .unwrap_or_else(|error| panic!("cannot read {path}: {error}"))
 }
 
 fn pins_are_valid(workflow: &str) -> bool {
@@ -42,19 +41,23 @@ fn release_is_guarded(workflow: &str) -> bool {
     let Some((settings, _)) = release.split_once("    steps:\n") else {
         return false;
     };
-    let guards: Vec<_> = settings.lines().filter(|line| line.trim().starts_with("if:")).collect();
+    let guards: Vec<_> = settings
+        .lines()
+        .filter(|line| line.trim().starts_with("if:"))
+        .collect();
     guards == [RELEASE_GUARD]
         && settings.contains("    needs: build\n")
         && settings.contains("      contents: write\n")
         && !build.contains("gh release")
-        && !release.contains("\n  ") .then_some(()).is_some_and(|()| {
-            release.lines().any(|line| line.starts_with("  ") && !line.starts_with("    "))
-        })
+        && !release
+            .lines()
+            .any(|line| line.starts_with("  ") && !line.starts_with("    "))
 }
 
 #[test]
-fn workflow_builds_five_targets_and_publishes_only_tag_pushes() {
-    let workflow = read_repo(".github/workflows/c-release.yml");
+fn workflow_builds_five_targets_and_publishes_only_tag_pushes()
+-> Result<(), Box<dyn std::error::Error>> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(workflow.contains("    tags: ['v*', 'c-v*']\n"));
     assert!(workflow.contains("  workflow_dispatch:\n"));
     assert!(workflow.contains("permissions:\n  contents: read\n"));
@@ -65,37 +68,66 @@ fn workflow_builds_five_targets_and_publishes_only_tag_pushes() {
         assert!(workflow.contains(target), "missing target {target}");
     }
     for required in [
-        "--locked --release --target", "ricemath_fluidtwophase.h",
-        "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "sha256sum -c SHA256SUMS.txt",
-        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt", "gh release view",
-        "gh release create", "gh release upload", "--clobber",
+        "--locked --release --target",
+        "ricemath_fluidtwophase.h",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "sha256sum -c SHA256SUMS.txt",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
         "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
     ] {
         assert!(workflow.contains(required), "missing {required}");
     }
+    Ok(())
 }
 
 #[test]
-fn workflow_check_rejects_manual_release_and_unpinned_actions() {
-    let workflow = read_repo(".github/workflows/c-release.yml");
+fn workflow_check_rejects_manual_release_and_unpinned_actions()
+-> Result<(), Box<dyn std::error::Error>> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(release_is_guarded(&workflow));
-    assert!(!release_is_guarded(&workflow.replace(RELEASE_GUARD, "    if: always()")));
-    assert!(!release_is_guarded(&workflow.replace("github.event_name == 'push' && ", "")));
-    assert!(!release_is_guarded(&workflow.replace("github.event_name == 'push'", "github.event_name == 'workflow_dispatch'")));
+    assert!(!release_is_guarded(
+        &workflow.replace(RELEASE_GUARD, "    if: always()")
+    ));
+    assert!(!release_is_guarded(
+        &workflow.replace("github.event_name == 'push' && ", "")
+    ));
+    assert!(!release_is_guarded(&workflow.replace(
+        "github.event_name == 'push'",
+        "github.event_name == 'workflow_dispatch'"
+    )));
     assert!(!release_is_guarded(&workflow.replace(RELEASE_GUARD, "")));
     assert!(pins_are_valid(&workflow));
-    assert!(!pins_are_valid(&workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")));
-    assert!(!pins_are_valid(&workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")));
+    assert!(!pins_are_valid(
+        &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
+    ));
+    assert!(!pins_are_valid(
+        &workflow.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "")
+    ));
+    Ok(())
 }
 
 #[test]
-fn prebuilt_documentation_names_archives_targets_and_verification() {
-    let docs = read_repo("docs/c-api.md");
+fn prebuilt_documentation_names_archives_targets_and_verification()
+-> Result<(), Box<dyn std::error::Error>> {
+    let docs = read_repo("docs/c-api.md")?;
     for required in [
-        "## Prebuilt archives", "https://github.com/ricemath/ricemath-fluid-twophase/releases",
-        "ricemath-fluid-twophase-capi-<version>-<target>", "sha256sum -c SHA256SUMS.txt",
-        ".tar.gz", ".zip",
-    ].into_iter().chain(TARGETS) {
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-fluid-twophase/releases",
+        "ricemath-fluid-twophase-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+        ".tar.gz",
+        ".zip",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(docs.contains(required), "missing {required}");
     }
+    Ok(())
 }

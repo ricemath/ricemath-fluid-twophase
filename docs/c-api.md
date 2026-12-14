@@ -39,6 +39,46 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_twophase_c
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-twophase/releases).
+The workflow builds archives for these targets:
+
+| Target | Archive type |
+|---|---|
+| `x86_64-unknown-linux-gnu` | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | `.tar.gz` |
+| `x86_64-apple-darwin` | `.tar.gz` |
+| `aarch64-apple-darwin` | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | `.zip` |
+
+The archive name is `ricemath-fluid-twophase-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-fluid-twophase-capi-<version>-<target>.zip`.
+Each archive has a folder with the same name, without the archive extension.
+The folder has `include/ricemath_fluidtwophase.h`, shared and static libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+On Windows, `lib/` also has the DLL import library (`.dll.lib`).
+
+Download `SHA256SUMS.txt` and all five archives from the same release into one folder.
+Run this command in that folder with a SHA256 tool:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each file must show `OK`.
+Extract the archive for your target after the check passes.
+Use its `include/` and `lib/` folders to compile and link your program.
+A Rust toolchain is not needed to use an archive.
+Linux GNU archives need a compatible glibc system.
+The Linux builds use Ubuntu 24.04.
+The macOS builds use macOS 14.
+The Windows builds use the MSVC toolchain.
+
+Tag pushes with `v<version>` or `c-v<version>` attach the archives and checksums to a release.
+The tag version must match both Rust package versions.
+A manual workflow run builds test artifacts only.
+It does not create or change a release.
+
 ## Quick start
 
 This setup makes the phase properties of water and steam at 1 bar. Every example in the function sections uses it: the example code replaces the comment line.
