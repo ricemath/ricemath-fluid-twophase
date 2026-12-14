@@ -38,10 +38,10 @@ for my $case (
     local $ENV{DYLD_LIBRARY_PATH}           = q{};
     local @INC                              = ($temp);
     my ( $alien, $checklib );
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return ( 'missing-alien-library', $alien ) };
-    local *FFI::CheckLib::find_lib = sub { return $checklib };
+    local *FFI::CheckLib::find_lib       = sub { return $checklib };
 
     for my $platform (qw(linux darwin MSWin32)) {
         my ($name) = Math::RiceMath::FluidTwophase::FFI::library_names($platform);
