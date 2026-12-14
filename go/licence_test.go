@@ -3,6 +3,7 @@ package fluidtwophase
 import (
 	"bytes"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -11,7 +12,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // Given the module folder, each licence file exists and is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := os.ReadFile(filepath.Clean(name))
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -27,7 +28,7 @@ func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		t.Run(name, func(t *testing.T) {
 			root := repoFile(t, name)
-			copied, err := os.ReadFile(name)
+			copied, err := os.ReadFile(filepath.Clean(name))
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
