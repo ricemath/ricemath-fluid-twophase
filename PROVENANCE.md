@@ -27,3 +27,20 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes, or the source of `fluids`, while writing this repository. Nothing was downloaded.
+
+## Citation table
+
+The specifications record these sources with `read: none`. No paper or book text was read, and the locators are
+`missing`. They are recorded attributions of commonly quoted forms, not claims that the original publications
+were checked. The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with the locator "route X values only
+(called for values; its source was not read)".
+
+| Recorded source | Relation | Spec | Read |
+|---|---|---|---|
+| Lockhart and Martinelli (1949); McAdams and others (1942) | Xtt, frictional gradient; mixture viscosity | [basic](spec/basic.yaml), [chisholm](spec/chisholm.yaml) | none |
+| Zivi (1964); Chisholm (1973); Smith (1969); Armand (1946); Butterworth (1975) | Slip and void fraction correlations | [void_slip](spec/void_slip.yaml) | none |
+| Zuber and Findlay (1965); Rouhani and Axelsson (1970); Steiner, VDI Heat Atlas (1993) | Drift-flux and Rouhani-Axelsson forms | [void_drift](spec/void_drift.yaml) | none |
+| Chisholm (1967) | Lockhart-Martinelli multipliers | [chisholm](spec/chisholm.yaml) | none |
+| Friedel (1979) | Liquid-only friction multiplier | [friedel](spec/friedel.yaml) | none |
+| Muller-Steinhagen and Heck (1986) | Frictional pressure gradient | [gradient](spec/gradient.yaml) | none |
+| Collier and Thome, Convective Boiling and Condensation | Separated-flow and flow definitions | [separated](spec/separated.yaml), [flow](spec/flow.yaml) | none |
