@@ -22,3 +22,4 @@ Gate cleared Go lint, race tests, benchmarks, and cross builds, then its existin
 Confirmed the worker git shim truncates archive output (12,288 bytes), while /usr/bin/git emits the full archive (1,648,640 bytes). Rerunning with a process-local git function that uses /usr/bin/git, plus writable caches; no repository workaround added.
 Final gate run is in progress with both environment issues isolated. All requested code and tests are written; standalone/native/bare-host and full Perl validation are green.
 Gate is repeating core checks with cached builds and the corrected command environment. No new failures or source changes; preserving the full declared gate rather than skipping unrelated stages.
+The system-Git rerun passed the standalone Go archive test. Gate now builds WebAssembly and continues toward Python, Perl, MATLAB, and Excel checks; no repository fixes needed for the environment issues.
