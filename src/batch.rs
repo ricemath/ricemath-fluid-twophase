@@ -58,6 +58,14 @@ fn same_len(expected: usize, got: usize) -> Result<(), BatchError> {
 /// The homogeneous void fraction of each quality in `x`, as
 /// [`homogeneous_void_fraction`](crate::homogeneous_void_fraction).
 ///
+/// # Usage
+///
+/// Use it for many qualities with one [`Phases`] value. `x` has no unit and is in `[0, 1]`.
+///
+/// # See also
+///
+/// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `out.len() != x.len()`; nothing is written. A lane with
@@ -86,6 +94,14 @@ pub fn homogeneous_void_fraction_batch<T: Float>(
 
 /// The homogeneous density of each quality in `x`, as
 /// [`homogeneous_density`](crate::homogeneous_density).
+///
+/// # Usage
+///
+/// Use it for many qualities with one [`Phases`] value. The result has the density unit.
+///
+/// # See also
+///
+/// - [`homogeneous_density`](crate::homogeneous_density): the scalar function.
 ///
 /// # Errors
 ///
@@ -116,6 +132,14 @@ pub fn homogeneous_density_batch<T: Float>(
 /// The `McAdams` viscosity of each quality in `x`, as
 /// [`mcadams_viscosity`](crate::mcadams_viscosity).
 ///
+/// # Usage
+///
+/// Use it for many qualities with one [`Phases`] value. The result has the viscosity unit.
+///
+/// # See also
+///
+/// - [`mcadams_viscosity`](crate::mcadams_viscosity): the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `out.len() != x.len()`; nothing is written. A lane with
@@ -144,6 +168,14 @@ pub fn mcadams_viscosity_batch<T: Float>(
 
 /// The void fraction of each pair of quality `x` and slip ratio `slip`, as
 /// [`slip_void_fraction`](crate::slip_void_fraction).
+///
+/// # Usage
+///
+/// Use it for many pairs of quality and slip ratio with one [`Phases`] value.
+///
+/// # See also
+///
+/// - [`slip_void_fraction`](crate::slip_void_fraction): the scalar function.
 ///
 /// # Errors
 ///
