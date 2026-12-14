@@ -18,3 +18,4 @@ Changed Perl files pass critic and tidy; investigating the direct Perl gate retu
 - 2026-12-14T22:01:13Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-888270effd4c4ef2a9d7f48b9b66e86c.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/FluidTwophase.pm, perl/lib/Math/RiceMath/FluidTwophase/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
 Full gate now passes the Go standalone archive and npm package examples; Python and Perl stages follow.
 Tarball metadata includes a repeated MIT entry from MakeMaker; restored license-set comparison so duplicate entries do not cause a false failure.
+License metadata comparison is corrected; full gate has reached Perl distribution checks after Python tests passed.
