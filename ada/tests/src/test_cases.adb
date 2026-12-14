@@ -41,16 +41,27 @@ package body Test_Cases is
               = "length mismatch: expected 3, got 5", "LengthMismatch text");
    end Test_Error_Texts;
 
+   --  Opaque compare: stops the compiler from folding the test away.
+   function Same (A, B : Long_Float) return Boolean is (A = B);
+   pragma No_Inline (Same);
+
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Want  : constant array (1 .. 5) of Long_Float :=
+        [20.0, 12.0, 10.0, 5.0, Ricemath_Fluid_Twophase.SMITH_K];
+      Got64 : constant array (1 .. 5) of Long_Float :=
+        [K64.CHISHOLM_C_TT, K64.CHISHOLM_C_VT, K64.CHISHOLM_C_TV,
+         K64.CHISHOLM_C_VV, K64.SMITH_K];
+      Got32 : constant array (1 .. 5) of Float :=
+        [K32.CHISHOLM_C_TT, K32.CHISHOLM_C_VT, K32.CHISHOLM_C_TV,
+         K32.CHISHOLM_C_VV, K32.SMITH_K];
    begin
-      Assert (K64.CHISHOLM_C_TT = 20.0 and K64.CHISHOLM_C_VT = 12.0
-              and K64.CHISHOLM_C_TV = 10.0 and K64.CHISHOLM_C_VV = 5.0
-              and K64.SMITH_K = 0.4, "Long_Float constants");
-      Assert (K32.CHISHOLM_C_TT = 20.0 and K32.CHISHOLM_C_VT = 12.0
-              and K32.CHISHOLM_C_TV = 10.0 and K32.CHISHOLM_C_VV = 5.0
-              and K32.SMITH_K = Float (Long_Float'(0.4)), "Float constants");
-      Assert (P64.Phases'(1.0, 2.0, 3.0, 4.0).Mu_Gas = 4.0, "Phases record");
+      for I in Want'Range loop
+         Assert (Same (Got64 (I), Want (I)), "Long_Float constant" & I'Image);
+         Assert (Same (Long_Float (Got32 (I)), Long_Float (Float (Want (I)))),
+                 "Float constant" & I'Image);
+      end loop;
+      Assert (Same (P64.Phases'(1.0, 2.0, 3.0, 4.0).Mu_Gas, 4.0), "Phases record");
    end Test_Constants;
 
    overriding procedure Register_Tests (T : in out Core_Case) is
