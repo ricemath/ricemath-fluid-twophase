@@ -2,6 +2,16 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+
+BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository results required')
+        if !-e File::Spec->catfile( $root, '.git' )
+        && !length( $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // q{} );
+}
+
 use File::Basename qw(dirname);
 use File::Spec;
 use lib File::Spec->catdir( dirname(__FILE__), q{lib} );

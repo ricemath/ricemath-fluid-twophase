@@ -511,6 +511,28 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball smoke test"
+(
+  CPAN_ROOT="$PWD"
+  CPAN_TMP=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$CPAN_TMP"' EXIT
+  python3 - "$CPAN_ROOT/perl" "$CPAN_TMP/source" <<'PYCPAN'
+import shutil
+import sys
+shutil.copytree(sys.argv[1], sys.argv[2])
+PYCPAN
+  cd "$CPAN_TMP/source"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  mkdir "$CPAN_TMP/unpacked"
+  tar -xzf Math-RiceMath-FluidTwophase-v0.1.1.tar.gz -C "$CPAN_TMP/unpacked"
+  cd "$CPAN_TMP/unpacked/Math-RiceMath-FluidTwophase-v0.1.1"
+  perl Makefile.PL
+  env -u RICEMATH_FLUID_TWOPHASE_RESULTS -u RICEMATH_FLUIDTWOPHASE_RESULTS \
+    RICEMATH_FLUIDTWOPHASE_LIB="$CPAN_ROOT/target/release/libricemath_fluid_twophase_capi.so" \
+    make test
+)
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

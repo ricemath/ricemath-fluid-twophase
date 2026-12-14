@@ -5,6 +5,15 @@ use Carp qw(croak);
 use Test2::V0;
 
 BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository results required')
+        if !-e File::Spec->catfile( $root, '.git' )
+        && !length( $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // q{} );
+}
+
+BEGIN {
     my $have = eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
     skip_all('FFI::Platypus 2.00 is not installed') if !$have;
 }
@@ -65,7 +74,7 @@ for my $line (@lines) {
         $errors{$id}++;
     }
 }
-my $module = 'perl/lib/Math/RiceMath/FluidTwophase.pm';
+my $module = $INC{'Math/RiceMath/FluidTwophase.pm'};
 open my $pod, '<', $module or croak "cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
@@ -78,12 +87,15 @@ for my $id ( 0, 10, 14, 15 ) {
     ok( $errors{$id}, "module error exercised for $id" );
 }
 {
+    local $ENV{RICEMATH_FLUIDTWOPHASE_LIB}  = q{};
     local $ENV{RICEMATH_FLUID_TWOPHASE_LIB} = 'missing-part2-library';
     my $error = dies { Math::RiceMath::FluidTwophase::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
     like( "$error", qr/missing-part2-library.*target.release/x, 'both locations in message' );
-    delete $ENV{RICEMATH_FLUID_TWOPHASE_LIB};
-    ok( Math::RiceMath::FluidTwophase::FFI::load(), 'repository default library loads' );
+    if ( -e '.git' || -e '../.git' ) {
+        delete $ENV{RICEMATH_FLUID_TWOPHASE_LIB};
+        ok( Math::RiceMath::FluidTwophase::FFI::load(), 'repository default library loads' );
+    }
 }
 for my $kind ( 1 .. 5 ) {
     my @classes = qw(InvalidInput NoValue NullPointer Panic UnknownError);
