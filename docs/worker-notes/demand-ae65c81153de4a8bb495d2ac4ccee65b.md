@@ -1,1 +1,2 @@
 Plan: fix lint findings in tools/check_c_examples.py (D103,E501,FURB167,S603,S607) without allow attrs/baseline changes; run gate.
+- 2026-12-14T00:25:11Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/matlab.md, docs/perl.md, docs/worker-notes/demand-ae65c81153de4a8bb495d2ac4ccee65b.md, matlab/tests/test_docs.m, perl/t/20-docs.t, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tools/check_c_examples.py, tools/gate.sh.
