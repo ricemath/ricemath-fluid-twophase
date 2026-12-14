@@ -84,29 +84,34 @@ if ( -f "$dir/META.json" ) {
 # Given the CPAN workflow, when read, then it triggers on tags, checks MetaCPAN and gates the upload.
 my $workflow = "$root/.github/workflows/cpan.yml";
 ok( -f $workflow, 'CPAN workflow exists' ) or diag "missing $workflow";
+
 sub check_workflow {
     my ($path) = @_;
     open my $wf, '<', $path or croak "cannot open $path: $!";
     my $yaml = do { local $/ = undef; <$wf> };
     close $wf or croak "cannot close $path: $!";
-    my $metacpan_host = qr{fastapi\.metacpan\.org/v1/release/}x;
-    my $metacpan_name = qr{Math-RiceMath-FluidTwophase-}x;
-    my $upload_command = qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/x;
+    my $metacpan_host   = qr{fastapi\.metacpan\.org/v1/release/}x;
+    my $metacpan_name   = qr{Math-RiceMath-FluidTwophase-}x;
+    my $upload_command  = qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/x;
     my $upload_password = qr/-p\s+"\$PAUSE_PASSWORD"/x;
-    my $push_gate = qr/if:\s*github\.event_name\s*==\s*'push'/x;
-    my $tag_gate = qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/x;
-    like( $yaml, qr/tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]/x, 'workflow triggers on v* and perl-v* tags' );
-    like( $yaml, qr/^\s*workflow_dispatch:/mx,               'workflow has a manual trigger' );
-    like( $yaml, qr/ricemath-fluid-twophase-capi/x,          'workflow builds the C library' );
-    like( $yaml, qr/make\s+dist\b/x,                         'workflow builds the tarball' );
-    like( $yaml, qr/make\s+test\b/x,                         'workflow tests the unpacked tarball' );
-    like( $yaml, $metacpan_host, 'workflow checks MetaCPAN releases' );
-    like( $yaml, $metacpan_name, 'workflow checks this distribution' );
-    like( $yaml, qr/environment:\s*cpan\b/x,                 'publish job uses environment cpan' );
-    like( $yaml, $upload_command, 'upload uses the PAUSE_USER secret' );
-    like( $yaml, $upload_password, 'upload uses the PAUSE_PASSWORD secret' );
-    like( $yaml, $push_gate, 'upload requires a push event' );
-    like( $yaml, $tag_gate, 'upload requires a version tag' );
+    my $push_gate       = qr/if:\s*github\.event_name\s*==\s*'push'/x;
+    my $tag_gate        = qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/x;
+    like(
+        $yaml,
+        qr/tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]/x,
+        'workflow triggers on v* and perl-v* tags'
+    );
+    like( $yaml, qr/^\s*workflow_dispatch:/mx,      'workflow has a manual trigger' );
+    like( $yaml, qr/ricemath-fluid-twophase-capi/x, 'workflow builds the C library' );
+    like( $yaml, qr/make\s+dist\b/x,                'workflow builds the tarball' );
+    like( $yaml, qr/make\s+test\b/x,                'workflow tests the unpacked tarball' );
+    like( $yaml, $metacpan_host,                    'workflow checks MetaCPAN releases' );
+    like( $yaml, $metacpan_name,                    'workflow checks this distribution' );
+    like( $yaml, qr/environment:\s*cpan\b/x,        'publish job uses environment cpan' );
+    like( $yaml, $upload_command,                   'upload uses the PAUSE_USER secret' );
+    like( $yaml, $upload_password,                  'upload uses the PAUSE_PASSWORD secret' );
+    like( $yaml, $push_gate,                        'upload requires a push event' );
+    like( $yaml, $tag_gate,                         'upload requires a version tag' );
     return;
 }
 check_workflow($workflow) if -f $workflow;
