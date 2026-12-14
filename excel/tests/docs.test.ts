@@ -87,15 +87,19 @@ await test("Given the document, When inspected, Then every id and required secti
     );
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+  }
+  for (const section of ["Status", "How it works", "Build checks", "Example program"]) {
+    assert.ok(document.includes(`### ${section}\n`), `missing section ${section}`);
   }
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
