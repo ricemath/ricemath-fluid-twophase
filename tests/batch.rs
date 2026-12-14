@@ -71,9 +71,10 @@ fn check_lanes<T: Float>(x: &[T], slip: &[T]) {
 }
 
 fn lanes<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
-    let d = n.max(1) as f64;
-    let x = (0..n).map(|i| T::from_f64((i as f64 + 0.5) / d)).collect();
-    let s = (0..n).map(|i| T::from_f64(1.0 + i as f64 * 0.37)).collect();
+    let f = |i: usize| f64::from(u32::try_from(i).unwrap());
+    let d = f(n.max(1));
+    let x = (0..n).map(|i| T::from_f64((f(i) + 0.5) / d)).collect();
+    let s = (0..n).map(|i| T::from_f64(1.0 + f(i) * 0.37)).collect();
     (x, s)
 }
 
@@ -131,7 +132,7 @@ fn one_bad_lane() {
             s[n / 2] = f64::NAN;
             check_lanes(&x, &s);
             let (mut x, s) = lanes::<f32>(n);
-            x[n / 2] = bad as f32;
+            x[n / 2] = <f32 as Float>::from_f64(bad);
             check_lanes(&x, &s);
             let p = phases::<f64>();
             let mut out: Out<f64> = vec![Ok(0.0); n];
@@ -176,7 +177,14 @@ fn length_errors_write_nothing() {
     });
     assert_eq!(slip_void_fraction_batch(&x, p, &[1.0], &mut out), want);
     assert_eq!(out, [mark; 3]);
-    assert!(want.unwrap_err().to_string().contains("length mismatch"));
+    assert!(
+        BatchError::LengthMismatch {
+            expected: 3,
+            got: 1,
+        }
+        .to_string()
+        .contains("length mismatch")
+    );
 }
 
 #[test]
