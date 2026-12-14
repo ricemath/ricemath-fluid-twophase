@@ -352,3 +352,28 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('Given every tool that the gate requires, when the setup is read, then each tool is installed there or part of the runner image', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'python3', 'perl', 'prove', 'podchecker']);
+  const provider = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt', goimports: 'cmd/goimports',
+    'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
+    mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
+    perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
+  };
+  const needed = new Set();
+  for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
+    for (const t of list.replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean)) needed.add(t);
+  }
+  for (const [, t] of gate.matchAll(/require_tool (\w+)/g)) needed.add(t);
+  for (const tool of needed) {
+    if (image.has(tool)) continue;
+    assert.ok(provider[tool], `no setup entry known for tool ${tool}`);
+    assert.ok(setup.includes(provider[tool]), `setup does not install tool ${tool}`);
+  }
+  for (const module of ['setuptools', 'wheel']) {
+    assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
+  }
+});
