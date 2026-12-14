@@ -87,6 +87,7 @@ for my $id ( 0, 10, 14, 15 ) {
     ok( $errors{$id}, "module error exercised for $id" );
 }
 {
+    local $ENV{RICEMATH_FLUIDTWOPHASE_LIB} = q{};
     local $ENV{RICEMATH_FLUID_TWOPHASE_LIB} = 'missing-part2-library';
     my $error = dies { Math::RiceMath::FluidTwophase::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
