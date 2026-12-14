@@ -23,3 +23,5 @@ Confirmed the worker git shim truncates archive output (12,288 bytes), while /us
 Final gate run is in progress with both environment issues isolated. All requested code and tests are written; standalone/native/bare-host and full Perl validation are green.
 Gate is repeating core checks with cached builds and the corrected command environment. No new failures or source changes; preserving the full declared gate rather than skipping unrelated stages.
 The system-Git rerun passed the standalone Go archive test. Gate now builds WebAssembly and continues toward Python, Perl, MATLAB, and Excel checks; no repository fixes needed for the environment issues.
+Gate next stopped in existing npm pack tests because ~/.npm is read-only. Adding a writable npm cache and offline mode to the process environment, plus a writable pip cache for subsequent wheel checks; no source changes.
+Final rerun now includes writable npm/pip caches and npm offline mode. Inspected the remaining gate stages: Wine already uses a writable target/ prefix; no further environmental changes appear necessary.
