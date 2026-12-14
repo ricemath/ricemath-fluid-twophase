@@ -1723,6 +1723,8 @@ The [Python guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main
 
 The results are checked against independent calculations in high precision and against other numerical libraries. The check has 3,578 replays for each number type. The report states the error in units of the machine epsilon times a scale for each case. It is not a percentage. It is not a comparison with measured data. The largest error in the report is 7.183 for f64 and 20.86 for f32 in those units. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
 
+Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
