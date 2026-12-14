@@ -6,3 +6,4 @@ Found discovery in FFI.pm and the legacy override spelling; preserve that spelli
 Added failing discovery regression first, then deterministic platform discovery, strict version, metadata, licenses, README, and standalone skips. Running focused tests before full formatting and gate validation.
 Focused tests pass; full gate started. Perl lint found private-helper access and complex test regexes; refactoring helper names and manifest filters without adding lint exceptions.
 Live loader tests pass with the release C library. Added direct optional-provider adapter coverage; the gate and exact standalone gate block are running concurrently to expose packaging failures early.
+Standalone run exposed MakeMaker MANIFEST comments and duplicate default MIT metadata. Switched manifest parsing to the core parser and clear the default license before merging the required dual-license list; rerunning the tarball check.

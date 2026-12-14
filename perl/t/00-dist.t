@@ -6,8 +6,9 @@ use warnings;
 use Carp qw(croak);
 
 use Test2::V0;
-use File::Find   ();
-use ExtUtils::MM ();
+use File::Find         ();
+use ExtUtils::MM       ();
+use ExtUtils::Manifest qw(maniread);
 use CPAN::Meta;
 use version ();
 
@@ -37,9 +38,7 @@ File::Find::find(
     $dir,
 );
 
-open my $fh, '<', "$dir/MANIFEST" or croak "cannot open MANIFEST: $!";
-my @listed = grep {length} map {s/\s+\z//rx} <$fh>;
-close $fh;
+my @listed = sort keys %{ maniread("$dir/MANIFEST") };
 my %listed = map { $_ => 1 } @listed;
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
