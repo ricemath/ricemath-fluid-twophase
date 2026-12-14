@@ -70,11 +70,13 @@ jobs:
           tarball="$(ls dist/Math-RiceMath-FluidTwophase-*.tar.gz)"
           tar_ver="$(basename "$tarball" .tar.gz)"
           tar_ver="${tar_ver#Math-RiceMath-FluidTwophase-}"
-          if [ "$ver" != "$tar_ver" ]; then
+          plain_tar_ver="${tar_ver#v}"
+          if [ "$ver" != "$plain_tar_ver" ]; then
             echo "tag version $ver does not match tarball version $tar_ver" >&2
             exit 1
           fi
-          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          # Keep the tarball's own spelling (for example v0.1.1) for the MetaCPAN name.
+          echo "VERSION=$tar_ver" >> "$GITHUB_ENV"
       - name: Skip when MetaCPAN already has this release
         run: |
           set -euo pipefail
