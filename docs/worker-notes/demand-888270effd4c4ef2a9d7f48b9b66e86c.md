@@ -19,3 +19,4 @@ Changed Perl files pass critic and tidy; investigating the direct Perl gate retu
 Full gate now passes the Go standalone archive and npm package examples; Python and Perl stages follow.
 Tarball metadata includes a repeated MIT entry from MakeMaker; restored license-set comparison so duplicate entries do not cause a false failure.
 License metadata comparison is corrected; full gate has reached Perl distribution checks after Python tests passed.
+The first metadata edit missed perltidy-aligned whitespace; the actual assertion now uses license-set comparison and passes critic.
