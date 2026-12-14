@@ -56,7 +56,7 @@ fn release_is_guarded(workflow: &str) -> bool {
 
 #[test]
 fn workflow_builds_five_targets_and_publishes_only_tag_pushes()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(workflow.contains("    tags: ['v*', 'c-v*']\n"));
     assert!(workflow.contains("  workflow_dispatch:\n"));
@@ -88,7 +88,7 @@ fn workflow_builds_five_targets_and_publishes_only_tag_pushes()
 
 #[test]
 fn workflow_check_rejects_manual_release_and_unpinned_actions()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(release_is_guarded(&workflow));
     assert!(!release_is_guarded(
@@ -114,7 +114,7 @@ fn workflow_check_rejects_manual_release_and_unpinned_actions()
 
 #[test]
 fn prebuilt_documentation_names_archives_targets_and_verification()
--> Result<(), Box<dyn std::error::Error>> {
+-> Result<(), Box<dyn core::error::Error>> {
     let docs = read_repo("docs/c-api.md")?;
     for required in [
         "## Prebuilt archives",
