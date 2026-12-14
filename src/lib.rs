@@ -63,6 +63,10 @@ pub mod separated;
 pub mod void_drift;
 pub mod void_slip;
 
+pub use batch::{
+    BatchError, batch_kernel, homogeneous_density_batch, homogeneous_void_fraction_batch,
+    mcadams_viscosity_batch, slip_void_fraction_batch,
+};
 pub use error::Error;
 pub use float::Float;
 pub use phases::Phases;
