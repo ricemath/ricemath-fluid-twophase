@@ -5,3 +5,4 @@ Validate focused Perl checks and the declared full gate without network or publi
 Found discovery in FFI.pm and the legacy override spelling; preserve that spelling while adding the requested name. Replay tests 02 and 03 also need standalone skips before module loading.
 Added failing discovery regression first, then deterministic platform discovery, strict version, metadata, licenses, README, and standalone skips. Running focused tests before full formatting and gate validation.
 Focused tests pass; full gate started. Perl lint found private-helper access and complex test regexes; refactoring helper names and manifest filters without adding lint exceptions.
+Live loader tests pass with the release C library. Added direct optional-provider adapter coverage; the gate and exact standalone gate block are running concurrently to expose packaging failures early.

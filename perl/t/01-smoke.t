@@ -9,7 +9,8 @@ use Test2::V0;
 use Math::RiceMath::FluidTwophase::FFI;
 use version ();
 
-my $loader = 'Math::RiceMath::FluidTwophase::FFI';
+my $loader   = 'Math::RiceMath::FluidTwophase::FFI';
+my $releases = 'https://github.com/ricemath/ricemath-fluid-twophase/releases';
 
 # Given a platform, when filenames are selected, then its native suffix is used.
 is( [ $loader->can('library_names')->('MSWin32') ],
@@ -31,11 +32,29 @@ is( [ $loader->can('library_names')->('linux') ],
     my $error = dies { Math::RiceMath::FluidTwophase::FFI::load() };
     isa_ok( $error, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_FLUIDTWOPHASE_LIB=missing-smoke-library/x, 'override is named' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-fluid-twophase/releases}x,
-        'prebuilt archive location is named'
-    );
+    like( "$error", qr/\Q$releases\E/x, 'prebuilt archive location is named' );
+}
+
+# Given optional providers, when present or broken, then only existing files are used.
+{
+    my $temp    = tempdir( CLEANUP => 1 );
+    my $library = "$temp/native-library";
+    open my $file, '>', $library or croak "cannot create library: $!";
+    close $file or croak "cannot close library: $!";
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return ( 'missing-alien-library', $library ) };
+    local *FFI::CheckLib::find_lib       = sub { return $library };
+    is( Math::RiceMath::FluidTwophase::FFI::alien_library(),    $library, 'Alien dynamic library' );
+    is( Math::RiceMath::FluidTwophase::FFI::checklib_library(), $library, 'CheckLib library' );
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { croak 'provider unavailable' };
+        local *FFI::CheckLib::find_lib       = sub { return 'missing-checklib-library' };
+        is( Math::RiceMath::FluidTwophase::FFI::alien_library(),
+            undef, 'broken Alien falls through' );
+        is( Math::RiceMath::FluidTwophase::FFI::checklib_library(),
+            undef, 'missing CheckLib file falls through' );
+    }
 }
 
 # Given competing installed locations, when resolved, then the documented order wins.
