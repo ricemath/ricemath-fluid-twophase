@@ -1625,6 +1625,8 @@ The validation report records the error for 31 functions in both precisions. The
 
 No published validity range of a correlation is checked. Inputs outside those ranges are extrapolated.
 
+Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md).

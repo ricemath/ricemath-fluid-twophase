@@ -114,6 +114,11 @@ and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient 
 | [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) | Frictional gradient (Pa/m) | dp_liquid, dp_gas, c | Phase gradients use each phase's own mass flux. |
 | [`friedel_multiplier`](#friedel_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, phases, sigma, G, D, f_liquid_only, f_gas_only, g | Multiply the liquid-only gradient at total mass flux; use one friction-factor convention. |
 | [`two_phase_froude_number`](#two_phase_froude_number) | Froude number (unitless) | G, density (kg/m³), D, g | Supply homogeneous mixture density. |
+| [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch) | Gas void fractions (unitless) | x slice, phases, out | Batch form; same bits as the single call. |
+| [`homogeneous_density_batch`](#homogeneous_density_batch) | Mixture densities (kg/m³) | x slice, phases, out | Batch form; same bits as the single call. |
+| [`mcadams_viscosity_batch`](#mcadams_viscosity_batch) | Mixture viscosities (Pa s) | x slice, phases, out | Batch form; same bits as the single call. |
+| [`slip_void_fraction_batch`](#slip_void_fraction_batch) | Gas void fractions (unitless) | x slice, phases, slip slice, out | Batch form; same bits as the single call. |
+| [`batch_kernel`](#batch_kernel) | Kernel name | none | Batch form; same bits as the single call. |
 | [`two_phase_weber_number`](#two_phase_weber_number) | Weber number (unitless) | G, density (kg/m³), D, sigma | Supply homogeneous mixture density. |
 | [`friction_gradient`](#friction_gradient) | Single-phase frictional gradient (Pa/m) | darcy_f, G, D, density (kg/m³) | Uses a Darcy friction factor. |
 | [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient) | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only | Both input gradients use total mass flux. |
@@ -2270,6 +2275,34 @@ Guides with more detail:
   ```
 
 - **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
+
+#### `homogeneous_void_fraction_batch`
+
+**In plain words:** Does `homogeneous_void_fraction` for a whole slice of qualities in one call. Each result has the same bits as the single call.
+
+**Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
+
+#### `homogeneous_density_batch`
+
+**In plain words:** Does `homogeneous_density` for a whole slice of qualities in one call. Each result has the same bits as the single call.
+
+**Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
+
+#### `mcadams_viscosity_batch`
+
+**In plain words:** Does `mcadams_viscosity` for a whole slice of qualities in one call. Each result has the same bits as the single call.
+
+**Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
+
+#### `slip_void_fraction_batch`
+
+**In plain words:** Does `slip_void_fraction` for a whole slice of qualities and slip ratios in one call. Each result has the same bits as the single call.
+
+**Inputs:** slices `x` and `slip` of the same length, `phases`, and an output slice of that length. A wrong length gives `BatchError`, and nothing is written.
+
+#### `batch_kernel`
+
+**In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
 
 ## Errors
 

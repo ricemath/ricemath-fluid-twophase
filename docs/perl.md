@@ -1604,6 +1604,8 @@ superficial gas velocity (f32): 1.000000 m/s
 caught invalid_input: field=x position=0
 ```
 
+Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
+
 ## Release notes
 
 Newest first. These notes list what a Perl user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md).
