@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::FluidTwophase::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $ffi       = Math::RiceMath::FluidTwophase::FFI::load();
 my @functions = map { [ split /\s+/x ] } split /\n/x, <<'FUNCTIONS';
@@ -197,7 +197,9 @@ A nonzero C status throws a Math::RiceMath::FluidTwophase::Error subclass:
 InvalidInput, NoValue, NullPointer, Panic or UnknownError. Each object provides
 status, kind, kind_name, field, reason and position; optional numeric details
 are present only when set by C. Stringification returns a readable message.
-LibraryNotFound names the environment override and repository library path.
+LibraryNotFound names RICEMATH_FLUIDTWOPHASE_LIB, the platform filename,
+and the prebuilt archive URL. The legacy RICEMATH_FLUID_TWOPHASE_LIB override
+is also accepted.
 Each invocation uses a separate caller-owned detail record.
 
 =head1 LICENSE

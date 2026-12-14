@@ -5,6 +5,16 @@ use Carp qw(croak);
 use Test2::V0;
 
 BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository results required')
+        if !-e File::Spec->catfile( $root, '.git' )
+        && !length( $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // q{} );
+}
+
+
+BEGIN {
     my $have = eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
     skip_all('FFI::Platypus 2.00 is not installed') if !$have;
 }
@@ -83,7 +93,7 @@ for my $line (@lines) {
         $errors{$id}++;
     }
 }
-my $module = 'perl/lib/Math/RiceMath/FluidTwophase.pm';
+my $module = $INC{'Math/RiceMath/FluidTwophase.pm'};
 open my $pod, '<', $module or croak "cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod;

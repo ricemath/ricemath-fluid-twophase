@@ -39,21 +39,95 @@ sub _define_records {
     return;
 }
 
-sub load {
-    _define_records();
-    my $root = File::Spec->rel2abs( dirname(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
-    my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_fluid_twophase_capi.$suffix" );
-    my $override = $ENV{RICEMATH_FLUID_TWOPHASE_LIB};
-    my $path     = defined $override ? $override : $default;
-    if ( !-f $path ) {
-        Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
-                  message => 'Library not found: RICEMATH_FLUID_TWOPHASE_LIB='
-                . ( $override // '(unset)' )
-                . "; repository default=$default" );
+sub _library_names {
+    my ($platform) = @_;
+    return qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)
+        if $platform eq 'MSWin32';
+    return ('libricemath_fluid_twophase_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_fluid_twophase_capi.so');
+}
+
+sub _first_library {
+    my ( $directories, $names ) = @_;
+    for my $directory ( @{$directories} ) {
+        next if ref $directory || !defined $directory || !length $directory;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return File::Spec->rel2abs($path) if -f $path;
+        }
     }
+    return;
+}
+
+sub _alien_library {
+    my $path;
+    my $available = eval {
+        require Alien::RiceMath;
+        my @libraries = Alien::RiceMath->dynamic_libs;
+        ($path) = grep { defined && !ref && -f } @libraries;
+        1;
+    };
+    return $path if $available && defined $path;
+    return;
+}
+
+sub _checklib_library {
+    my $path;
+    my $available = eval {
+        require FFI::CheckLib;
+        $path = FFI::CheckLib::find_lib( lib => 'ricemath_fluid_twophase_capi' );
+        1;
+    };
+    return $path if $available && defined $path && -f $path;
+    return;
+}
+
+sub _find_library {
+    my ( $platform, $root ) = @_;
+    $platform //= $^O;
+    if ( !defined $root ) {
+        $root = File::Spec->rel2abs( dirname(__FILE__) );
+        $root = dirname($root) for 1 .. 5;
+    }
+    my @names = _library_names($platform);
+    my $default = File::Spec->catfile( $root, 'target', 'release', $names[0] );
+    # The old spelling remains supported for existing applications.
+    for my $variable (qw(RICEMATH_FLUIDTWOPHASE_LIB RICEMATH_FLUID_TWOPHASE_LIB)) {
+        my $override = $ENV{$variable};
+        next if !defined $override || !length $override;
+        return File::Spec->rel2abs($override) if -f $override;
+        Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
+            message => "Library not found: $variable=$override; repository default=$default; "
+                . 'get prebuilt archives at https://github.com/ricemath/ricemath-fluid-twophase/releases'
+        );
+    }
+    my $path = _alien_library(\@names);
+    return $path if defined $path;
+    my @shares = map {
+        File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidTwophase' )
+    } grep { !ref } @INC;
+    $path = _first_library( \@shares, \@names );
+    return $path if defined $path;
+    $path = _checklib_library();
+    return $path if defined $path;
+    my @variables = $platform eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator = $platform eq 'MSWin32' ? qr/;/x : qr/:/x;
+    my @directories = map { split $separator, $ENV{$_} // q{} } @variables;
+    push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    $path = _first_library( \@directories, \@names );
+    return $path if defined $path;
+    $path = _first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $path if defined $path;
+    Math::RiceMath::FluidTwophase::Error::LibraryNotFound->throw(
+        message => 'Library not found: set RICEMATH_FLUIDTWOPHASE_LIB to ' . join( ' or ', @names )
+            . "; repository default=$default; "
+            . 'get prebuilt archives at https://github.com/ricemath/ricemath-fluid-twophase/releases'
+    );
+}
+
+sub load {
+    my $path = _find_library();
+    _define_records();
     my $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;
@@ -91,8 +165,10 @@ Math::RiceMath::FluidTwophase::FFI - Internal Platypus loader and C records
 
 =head1 DESCRIPTION
 
-Loads RICEMATH_FLUID_TWOPHASE_LIB when set, otherwise the shared library under
-target/release at the repository root. Each call owns its phase and detail records.
+Loads RICEMATH_FLUIDTWOPHASE_LIB when set. The legacy spelling
+RICEMATH_FLUID_TWOPHASE_LIB is also accepted. Then searches Alien::RiceMath,
+installed share directories, FFI::CheckLib, system paths and target/release.
+Supports Linux .so, macOS .dylib and Windows .dll libraries. Each call owns its phase and detail records.
 The phase records follow the C header; the shared error detail is 208 bytes.
 
 =cut

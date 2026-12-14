@@ -6,6 +6,14 @@ use File::Basename qw(dirname);
 use File::Spec;
 use File::Temp;
 use Test2::V0;
+
+BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository checkout required') if !-e File::Spec->catfile( $root, '.git' );
+}
+
 use Math::RiceMath::FluidTwophase ();
 
 sub read_text {
