@@ -97,5 +97,5 @@ await test("Given the document, When inspected, Then every id and required secti
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.equal(readme.split("[Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md)").length, 2);
 });
