@@ -8,3 +8,5 @@ Focused tests pass; full gate started. Perl lint found private-helper access and
 Live loader tests pass with the release C library. Added direct optional-provider adapter coverage; the gate and exact standalone gate block are running concurrently to expose packaging failures early.
 Standalone run exposed MakeMaker MANIFEST comments and duplicate default MIT metadata. Switched manifest parsing to the core parser and clear the default license before merging the required dual-license list; rerunning the tarball check.
 Kept the exact requested MakeMaker license configuration: META_MERGE appends to LICENSE, so metadata tests compare the license set. Clearing the default introduced an unknown license and was removed.
+The tarball rerun still hit the old license assertion because formatting changed its spacing. Correcting that assertion directly, then rerunning standalone validation; full gate continues through no_std tests.
+The unpacked v0.1.1 tarball now passes all standalone tests with the C library; repository-only tests skip cleanly. Strengthened the metadata test to validate raw META.json instead of an upgraded metadata object.
