@@ -75,6 +75,11 @@ for my $case (
         like( "$error", qr/\Q$name\E/x, "$platform absent library names its filename" );
         like( "$error", qr/RICEMATH_FLUIDTWOPHASE_LIB/x, 'absent library names override' );
     }
+    local *Alien::RiceMath::dynamic_libs = sub { croak 'provider unavailable' };
+    local *FFI::CheckLib::find_lib       = sub { return 'missing-checklib-library' };
+    is( Math::RiceMath::FluidTwophase::FFI::alien_library(), undef, 'broken Alien falls through' );
+    is( Math::RiceMath::FluidTwophase::FFI::checklib_library(),
+        undef, 'missing CheckLib falls through' );
 }
 
 # Given a bare CPAN host, when the native library is absent, then only live calls skip.
