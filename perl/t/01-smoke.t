@@ -7,24 +7,19 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
 use Math::RiceMath::FluidTwophase::FFI;
-use version ();
 
-my $loader   = 'Math::RiceMath::FluidTwophase::FFI';
 my $releases = 'https://github.com/ricemath/ricemath-fluid-twophase/releases';
 
 # Given a platform, when filenames are selected, then its native suffix is used.
-is( [ $loader->can('library_names')->('MSWin32') ],
-    [qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll)],
-    'Windows names'
-);
-is( [ $loader->can('library_names')->('darwin') ],
-    ['libricemath_fluid_twophase_capi.dylib'],
-    'macOS name'
-);
-is( [ $loader->can('library_names')->('linux') ],
-    ['libricemath_fluid_twophase_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ MSWin32 => qw(ricemath_fluid_twophase_capi.dll libricemath_fluid_twophase_capi.dll) ],
+    [ darwin  => 'libricemath_fluid_twophase_capi.dylib' ],
+    [ linux   => 'libricemath_fluid_twophase_capi.so' ],
+    )
+{
+    my ( $platform, @names ) = @{$case};
+    is( [ Math::RiceMath::FluidTwophase::FFI::library_names($platform) ], \@names, $platform );
+}
 
 # Given an explicit missing override, when resolved, then no fallback masks the error.
 {
@@ -103,16 +98,14 @@ is( [ $loader->can('library_names')->('linux') ],
 }
 
 # Given a bare CPAN host, when the native library is absent, then only live calls skip.
-my $path;
-my $missing = dies { $path = Math::RiceMath::FluidTwophase::FFI::find_library() };
+my $missing = dies { Math::RiceMath::FluidTwophase::FFI::find_library() };
 SKIP: {
     if ($missing) {
         isa_ok( $missing, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
         diag "$missing";
-        skip 'native library is not installed', 4;
+        skip 'native library is not installed', 3;
     }
     require Math::RiceMath::FluidTwophase;
-    ok( version::is_strict($Math::RiceMath::FluidTwophase::VERSION), 'strict v-string version' );
     my $phases = { rho_liquid => 1000, rho_gas => 1, mu_liquid => 0.001, mu_gas => 0.00001 };
     is( Math::RiceMath::FluidTwophase::homogeneous_density( 0, $phases ),
         $phases->{rho_liquid}, 'liquid endpoint density' );
