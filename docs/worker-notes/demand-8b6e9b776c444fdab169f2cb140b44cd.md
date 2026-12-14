@@ -20,3 +20,4 @@ Python extension and wheel tests and all Perl tests passed. MATLAB/Octave and Ex
 The gate reached final XLL checks after passing Go, module-only, Python, Perl, MATLAB and Excel add-in checks; waiting for the final outcome.
 The gate reached the final Wine harness but Wine could not write /run/user/1000. Rerunning with a temporary XDG_RUNTIME_DIR; all earlier checks passed.
 Final verification is rerunning with writable cache and Wine runtime directories. No source changes were needed for the sandbox-only failures.
+Final gate rerun passed Rust and C checks again and continues with the writable Wine runtime directory configured.
