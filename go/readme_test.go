@@ -41,7 +41,7 @@ func readmeExamples(t *testing.T) (programs, snippets []readmeExample) {
 
 func runReadmeProgram(t *testing.T, source string) string {
 	t.Helper()
-	goTool, err := exec.LookPath("go")
+	_, err := exec.LookPath("go")
 	if err != nil {
 		t.Skip("no go tool available")
 	}
@@ -56,7 +56,7 @@ func runReadmeProgram(t *testing.T, source string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(goTool, "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOPROXY=off", "GOWORK=off", "GOFLAGS=-mod=mod")
 	out, err := cmd.CombinedOutput()
