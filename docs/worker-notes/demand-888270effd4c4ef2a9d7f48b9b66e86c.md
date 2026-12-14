@@ -5,3 +5,4 @@ Focused distribution and loader checks pass; license reflow preserves every word
 Full gate started; discovery-order tests now exercise the real optional provider adapters through mocked external packages.
 Gate is in progress; focused checks pass and the task diff is being kept below the line budget.
 Gate stopped at staticcheck because its default cache is read-only; rerun uses writable workspace caches and a temporary runtime directory.
+License text matches LICENSE-MIT, LICENSE-APACHE, and NOTICE exactly after whitespace normalization; task net growth is 376 lines.
