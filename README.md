@@ -2274,31 +2274,31 @@ Guides with more detail:
 
 - **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
 
-### `homogeneous_void_fraction_batch`
+#### `homogeneous_void_fraction_batch`
 
 **In plain words:** Does `homogeneous_void_fraction` for a whole slice of qualities in one call. Each result has the same bits as the single call.
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
-### `homogeneous_density_batch`
+#### `homogeneous_density_batch`
 
 **In plain words:** Does `homogeneous_density` for a whole slice of qualities in one call. Each result has the same bits as the single call.
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
-### `mcadams_viscosity_batch`
+#### `mcadams_viscosity_batch`
 
 **In plain words:** Does `mcadams_viscosity` for a whole slice of qualities in one call. Each result has the same bits as the single call.
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
-### `slip_void_fraction_batch`
+#### `slip_void_fraction_batch`
 
 **In plain words:** Does `slip_void_fraction` for a whole slice of qualities and slip ratios in one call. Each result has the same bits as the single call.
 
 **Inputs:** slices `x` and `slip` of the same length, `phases`, and an output slice of that length. A wrong length gives `BatchError`, and nothing is written.
 
-### `batch_kernel`
+#### `batch_kernel`
 
 **In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
 
