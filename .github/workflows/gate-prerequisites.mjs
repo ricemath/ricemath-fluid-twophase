@@ -330,7 +330,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     }
     assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
     assert.ok(commands.includes('sudo npm install --global typescript@5.9.3'));
-    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.4 setuptools==80.9.0 wheel==0.45.1'));
     const npm = commands.find((line) => line.startsWith(`npm install --prefix ${root}/.local/share/ricemath-js-tools `));
     for (const packageName of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
       assert.ok(npm?.split(' ').some((arg) => arg.startsWith(`${packageName}@`)), packageName);
