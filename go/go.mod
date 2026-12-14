@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-twophase-rust/go
+module ricemath.com/fluid-twophase
 
 go 1.24

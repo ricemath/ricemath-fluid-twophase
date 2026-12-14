@@ -1,8 +1,6 @@
 package fluidtwophase
 
 import (
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -41,10 +39,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	seen := make(map[string]bool)
 	for _, module := range strings.Fields("basic chisholm flow friedel gradient separated void_drift void_slip") {
-		source, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		source := repoFile(t, "src/"+module+".rs")
 		code, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range names.FindAllStringSubmatch(code, -1) {
 			name := match[1]

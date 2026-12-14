@@ -22,12 +22,12 @@ only the standard library, and requires Go 1.24 or newer. It is not published.
 Use a clone: add the module to your application's `go.mod` with a local `replace` (adjust the path):
 
 ```go
-require github.com/ricemath/ricemath-fluid-twophase-rust/go v0.0.0
-replace github.com/ricemath/ricemath-fluid-twophase-rust/go => ../ricemath-fluid-twophase-rust/go
+require ricemath.com/fluid-twophase v0.0.0
+replace ricemath.com/fluid-twophase => ../ricemath-fluid-twophase-rust/go
 ```
 
 ```go
-import fluidtwophase "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+import fluidtwophase "ricemath.com/fluid-twophase"
 ```
 
 ## API
@@ -219,7 +219,7 @@ error: invalid input x: outside its interval
 The optional package `fluidtwophasecgo` returns the Rust results through the C library:
 
 ```go
-import fluidtwophasecgo "github.com/ricemath/ricemath-fluid-twophase-rust/go/cgo"
+import fluidtwophasecgo "ricemath.com/fluid-twophase/cgo"
 ```
 
 Build the static library from the repository root before building or testing a cgo caller:

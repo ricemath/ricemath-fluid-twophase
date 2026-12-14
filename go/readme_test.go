@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const readmeModule = "github.com/ricemath/ricemath-fluid-twophase-rust/go"
+const readmeModule = "ricemath.com/fluid-twophase"
 
 // readmeExample is one code block of go/README.md and the output block after it.
 type readmeExample struct{ code, output string }
