@@ -268,7 +268,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(publishSteps.length, 1, 'exactly one cargo publish step exists');
   const publishStep = publishSteps[0];
   assert.match(publishStep, /^if: steps\.exists\.outputs\.found == 'false'$/m);
-  assert.match(publishStep, /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  assert.match(publishStep, /\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
