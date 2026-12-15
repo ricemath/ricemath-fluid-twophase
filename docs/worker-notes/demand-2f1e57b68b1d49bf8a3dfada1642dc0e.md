@@ -21,3 +21,4 @@ The gate rerun is progressing with a writable cache. No code changes are needed;
 The gate rerun is progressing with a writable cache. No code changes are needed; waiting for the remaining checks.
 The writable-cache gate passed Go lint, race tests and cross builds, then stopped because git archive did not produce a tar stream. I am checking the read-only Git invocation before rerunning the unchanged gate.
 The launcher Git wrapper truncates binary output to 12 KiB; system Git produces the full archive. Rerunning the unchanged gate with system Git only for the read-only archive subcommand and the writable cache.
+The full gate continues with the writable cache and complete read-only archive. The Ada implementation and focused tests are complete.
