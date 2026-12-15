@@ -8,7 +8,16 @@ This page is for Perl. The module `Math::RiceMath::FluidTwophase` calls the libr
 
 ## Install
 
-The module is in this repository. It is not on CPAN, so `cpan` and `cpanm` cannot fetch it. Build it from a checkout.
+The module is on CPAN: [Math::RiceMath::FluidTwophase](https://metacpan.org/pod/Math::RiceMath::FluidTwophase). Install it with `cpanm`. The module does not include the C library. Get the C library first, as shown in the first step below.
+
+```sh
+cpanm Math::RiceMath::FluidTwophase
+```
+
+1. Get the prebuilt C library. Download the archive for your platform from [the releases page](https://github.com/ricemath/ricemath-fluid-twophase/releases). Unpack it. Then set `RICEMATH_FLUIDTWOPHASE_LIB` to the absolute path of `libricemath_fluid_twophase_capi.so` (Linux) or `libricemath_fluid_twophase_capi.dylib` (macOS). You can also install the library in a system library directory instead.
+2. Run `cpanm Math::RiceMath::FluidTwophase`.
+
+To build the module from a checkout instead, follow the steps below.
 
 - **Supported versions:** Perl 5.20 or later, with FFI::Platypus 2.00 or later. Use a Perl with double-precision numbers.
 - **Supported platforms:** Linux and macOS. On Windows, set the library path yourself (see below).
@@ -1607,7 +1616,7 @@ Newest first. These notes list what a Perl user can see. The full list is in the
 
 ### 0.1.1 (2026-12-12)
 
-- The Perl module `Math::RiceMath::FluidTwophase` is in this repository. Build it from a checkout, as shown in [Install](#install). It is not on CPAN.
+- The Perl module `Math::RiceMath::FluidTwophase` is on CPAN. Install it with `cpanm Math::RiceMath::FluidTwophase`, as shown in [Install](#install). You can also build it from a checkout.
 - More functions than in 0.1.0: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)
