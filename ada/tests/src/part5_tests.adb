@@ -20,24 +20,15 @@ package body Part5_Tests with SPARK_Mode => Off is
       package F is new Flow (Real, P);
       package Fr is new Friedel (Real, P);
       package H is new Float_Helpers (Real);
-      type Out_Result (Success : Boolean := True) is record
-         Value : Real := 0.0;
-         Fault : Error;
-      end record;
-      type Id is (Drift_Flux_Quality, Total_Superficial_Velocity,
-                  Superficial_Gas_Velocity, Superficial_Liquid_Velocity,
-                  Equilibrium_Quality, Slip_Quality, Slip_Ratio,
-                  Friedel_Multiplier, Two_Phase_Froude_Number,
-                  Two_Phase_Weber_Number);
+      type Out_Result (Success : Boolean := True) is record Value : Real := 0.0; Fault : Error; end record;
+      type Id is (Drift_Flux_Quality, Total_Superficial_Velocity, Superficial_Gas_Velocity, Superficial_Liquid_Velocity, Equilibrium_Quality, Slip_Quality, Slip_Ratio, Friedel_Multiplier, Two_Phase_Froude_Number, Two_Phase_Weber_Number);
       function Of_Flow (R : F.Result) return Out_Result
       is ((if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault)));
       function Of_Friedel (R : Fr.Result) return Out_Result
       is ((if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault)));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 12) of Real := [others => 1.0];
-         First : Positive := Args'First;
-         Last : Natural;
-         Ph : P.Phases_Result;
+         First : Positive := Args'First;  Last : Natural;  Ph : P.Phases_Result;
          Start : constant Positive := (if K = Slip_Ratio then 3 else 2);
       begin
          for I in 1 .. (case K is when Drift_Flux_Quality => 8, when Equilibrium_Quality => 3,
