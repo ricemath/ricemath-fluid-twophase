@@ -89,14 +89,16 @@ fn fixture_rows<T: Float>() {
                 continue;
             };
             let slip = a.get(5).copied().unwrap_or(T::ONE);
-            let mut out: Out<T> = vec![Ok(T::ZERO)];
-            batch(&a[..1], p, &[slip], &mut out).unwrap();
-            assert_eq!(
-                bits(&out[0]),
-                bits(&scalar(a[0], p, slip)),
-                "{name} {:?}",
-                r[ce]
-            );
+            let mut out: Out<T> = vec![Ok(T::ZERO); 9];
+            batch(&[a[0]; 9], p, &[slip; 9], &mut out).unwrap();
+            for result in &out {
+                assert_eq!(
+                    bits(result),
+                    bits(&scalar(a[0], p, slip)),
+                    "{name} {:?}",
+                    r[ce]
+                );
+            }
             rows += 1;
         }
     }
@@ -115,7 +117,7 @@ fn fixture_rows_f32() {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (x, s) = lanes::<f64>(n);
         check_lanes(&x, &s);
         let (x, s) = lanes::<f32>(n);
@@ -188,8 +190,45 @@ fn length_errors_write_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_cpu() {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let avx2 =
+        option_env!("RICEMATH_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2");
+    #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+    let avx2 = false;
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+}
+
+#[test]
+fn vector_edge_lanes_and_unaligned_slices() {
+    for n in [9, 65] {
+        let (mut x, mut slip) = lanes::<f64>(n + 1);
+        for (lane, value) in x.iter_mut().skip(1).zip([
+            -0.0,
+            0.0,
+            1.0,
+            f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            f64::NAN,
+            -1.0,
+        ]) {
+            *lane = value;
+        }
+        for (lane, value) in slip.iter_mut().skip(1).zip([
+            0.0,
+            -0.0,
+            f64::INFINITY,
+            f64::NAN,
+            -1.0,
+            f64::MIN_POSITIVE,
+        ]) {
+            *lane = value;
+        }
+        check_lanes(&x[1..], &slip[1..]);
+        let x: Vec<f32> = x.into_iter().map(conv).collect();
+        let slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        check_lanes(&x[1..], &slip[1..]);
+    }
 }
 
 fn conv<T: Float>(v: f64) -> T {
