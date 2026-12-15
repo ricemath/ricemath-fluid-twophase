@@ -15,3 +15,4 @@ All 10 AUnit tests pass, including all fixture counts, both replay precisions, t
 The final focused AUnit run and formatting check pass. The complete gate has passed Rust and no_std suites and is running SIMD checks; no further code changes are planned.
 The full project gate is still running; focused Ada tests, formatting and proof checks have passed. Waiting for the remaining integration checks.
 The full gate stopped in staticcheck because its default cache is read-only in this sandbox. I will rerun the same gate with XDG_CACHE_HOME under target/cache; this changes no repository configuration.
+The gate rerun is progressing with a writable cache. No code changes are needed; waiting for the remaining checks.
