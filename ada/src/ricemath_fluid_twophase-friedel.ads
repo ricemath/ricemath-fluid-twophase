@@ -12,7 +12,9 @@ package Ricemath_Fluid_Twophase.Friedel with SPARK_Mode => Off is
    --  Invalid_Input: x, then sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g.
    --  No_Value: nonfinite result.
    function Friedel_Multiplier
-     (X : Real; Ph : Properties.Phases;
+     (X                                                        : Real;
+      Ph                                                       :
+        Properties.Phases;
       Sigma, Mass_Flux, Diameter, F_Liquid_Only, F_Gas_Only, G : Real)
       return Result;
    --  Fr = v*v/(g*D), v = G/rho, no unit. Invalid_Input: mass_flux (>= 0),

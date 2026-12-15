@@ -10,15 +10,17 @@ is
    Drift_Reason : constant String :=
      "no quality gives this drift-flux void fraction";
    --  Rust builds the bound from an f64; Float cannot hold f64::MAX.
-   C0_High : constant Real :=
-     (if Real'Digits < Long_Float'Digits then H.Infinity
+   C0_High      : constant Real :=
+     (if Real'Digits < Long_Float'Digits
+      then H.Infinity
       else Real (Long_Float'Last));
 
    function Drift_Flux_Quality
-     (Alpha : Real; Ph : Properties.Phases; Mass_Flux, C0, Drift_Velocity : Real)
-      return Result
+     (Alpha                         : Real;
+      Ph                            : Properties.Phases;
+      Mass_Flux, C0, Drift_Velocity : Real) return Result
    is
-      Check : Result := Validation.Fraction ("alpha", Alpha);
+      Check                   : Result := Validation.Fraction ("alpha", Alpha);
       Q, P, D, Denominator, X : Real;
    begin
       if Check.Success then
@@ -51,9 +53,10 @@ is
    function Velocity_Checks (X, Mass_Flux : Real) return Result is
       Check : constant Result := Validation.Fraction ("x", X);
    begin
-      return (if Check.Success
-              then Validation.Non_Negative ("mass_flux", Mass_Flux)
-              else Check);
+      return
+        (if Check.Success
+         then Validation.Non_Negative ("mass_flux", Mass_Flux)
+         else Check);
    end Velocity_Checks;
 
    function Total_Superficial_Velocity
@@ -61,10 +64,15 @@ is
    is
       Check : constant Result := Velocity_Checks (X, Mass_Flux);
    begin
-      return (if not Check.Success then Check
-              else Validation.Finite_Value
-                (Mass_Flux * X / Ph.Rho_Gas
-                 + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+      return
+        (if not Check.Success
+         then Check
+         else
+           Validation.Finite_Value
+             (Mass_Flux
+              * X
+              / Ph.Rho_Gas
+              + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
    end Total_Superficial_Velocity;
 
    function Superficial_Gas_Velocity
@@ -72,8 +80,10 @@ is
    is
       Check : constant Result := Velocity_Checks (X, Mass_Flux);
    begin
-      return (if not Check.Success then Check
-              else Validation.Finite_Value (Mass_Flux * X / Ph.Rho_Gas));
+      return
+        (if not Check.Success
+         then Check
+         else Validation.Finite_Value (Mass_Flux * X / Ph.Rho_Gas));
    end Superficial_Gas_Velocity;
 
    function Superficial_Liquid_Velocity
@@ -81,12 +91,14 @@ is
    is
       Check : constant Result := Velocity_Checks (X, Mass_Flux);
    begin
-      return (if not Check.Success then Check
-              else Validation.Finite_Value
-                (Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+      return
+        (if not Check.Success
+         then Check
+         else Validation.Finite_Value (Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
    end Superficial_Liquid_Velocity;
 
-   function Equilibrium_Quality (Enthalpy, H_Liquid, H_Gas : Real) return Result
+   function Equilibrium_Quality
+     (Enthalpy, H_Liquid, H_Gas : Real) return Result
    is
       Check : Result := Validation.Finite_Input ("enthalpy", Enthalpy);
    begin
@@ -100,12 +112,13 @@ is
          return Check;
       end if;
       if H_Gas <= H_Liquid then
-         return (Success => False,
-                 Fault => Invalid_Input_Error
-                   ("h_gas", "must be greater than h_liquid"));
+         return
+           (Success => False,
+            Fault   =>
+              Invalid_Input_Error ("h_gas", "must be greater than h_liquid"));
       end if;
-      return Validation.Finite_Value
-        ((Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
+      return
+        Validation.Finite_Value ((Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
    end Equilibrium_Quality;
 
    function Slip_Quality
@@ -124,8 +137,7 @@ is
       return Validation.Finite_Value (A / (A + (1.0 - Alpha) * Ph.Rho_Liquid));
    end Slip_Quality;
 
-   function Slip_Ratio
-     (X, Alpha : Real; Ph : Properties.Phases) return Result
+   function Slip_Ratio (X, Alpha : Real; Ph : Properties.Phases) return Result
    is
       Check : Result := Validation.Open_Fraction ("x", X);
    begin
@@ -135,8 +147,10 @@ is
       if not Check.Success then
          return Check;
       end if;
-      return Validation.Finite_Value
-        ((X * (1.0 - Alpha)) / ((1.0 - X) * Alpha)
-         * (Ph.Rho_Liquid / Ph.Rho_Gas));
+      return
+        Validation.Finite_Value
+          ((X * (1.0 - Alpha))
+           / ((1.0 - X) * Alpha)
+           * (Ph.Rho_Liquid / Ph.Rho_Gas));
    end Slip_Ratio;
 end Ricemath_Fluid_Twophase.Flow;
