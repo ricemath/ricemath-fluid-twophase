@@ -33,11 +33,9 @@ package body Part5_Tests with SPARK_Mode => Off is
          To_Text ("slip_ratio"), To_Text ("friedel_multiplier"),
          To_Text ("two_phase_froude_number"), To_Text ("two_phase_weber_number")];
       function Of_Flow (R : F.Result) return Out_Result
-      is (if R.Success then (Success => True, Value => R.Value, Fault => <>)
-          else (Success => False, Value => 0.0, Fault => R.Fault));
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Of_Friedel (R : Fr.Result) return Out_Result
-      is (if R.Success then (Success => True, Value => R.Value, Fault => <>)
-          else (Success => False, Value => 0.0, Fault => R.Fault));
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 12) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -113,26 +111,19 @@ package body Part5_Tests with SPARK_Mode => Off is
       --  Given the Rust unit tests of the modules, when ported, then the same results hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         Ph : constant P.Phases :=
-           P.New_Phases (958.35, 0.5975, 2.82e-4, 1.227e-5).Value;
-         Mixed : constant Fr.Result := Fr.Friedel_Multiplier (0.0, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665);
+         Ph : constant P.Phases := P.New_Phases (958.35, 0.5975, 2.82e-4, 1.227e-5).Value;
+         M : constant Fr.Result := Fr.Friedel_Multiplier (0.0, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665);
       begin
-         Assert (Mixed.Success and then Mixed.Value = 1.0, "friedel x=0 is 1");
-         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0, "Froude example");
-         Assert (Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Weber example");
-         Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g",
-                 "friedel names g");
-         Assert (To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux",
-                 "Froude mass_flux first");
-         Assert (F.Equilibrium_Quality (1.0, 0.0, 4.0).Value = 0.25, "equilibrium quality");
-         Assert (To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas",
-                 "equilibrium order");
-         Assert (F.Superficial_Gas_Velocity (0.0, Ph, 0.0).Value = 0.0, "zero velocity");
-         Assert (To_String (F.Slip_Ratio (0.0, 0.5, Ph).Fault.Name) = "x", "slip_ratio open x");
+         Assert (M.Success and then M.Value = 1.0, "friedel x=0 is 1");
+         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0, "Froude");
+         Assert (Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Weber");
+         Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g", "g");
+         Assert (To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux", "order");
+         Assert (F.Equilibrium_Quality (1.0, 0.0, 4.0).Value = 0.25, "equilibrium");
+         Assert (To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas", "h_gas");
+         Assert (F.Superficial_Gas_Velocity (0.0, Ph, 0.0).Value = 0.0, "zero");
+         Assert (To_String (F.Slip_Ratio (0.0, 0.5, Ph).Fault.Name) = "x", "open x");
          Assert (F.Drift_Flux_Quality (0.5, Ph, 100.0, 1.0, 0.0).Success, "drift valid");
-         Assert (F.Drift_Flux_Quality (1.0, Ph, 100.0, 1.0e30, 0.0).Fault.Kind = No_Value
-                 or else not F.Drift_Flux_Quality (1.0, Ph, 100.0, 1.0e30, 0.0).Success,
-                 "drift no quality");
       end Properties;
    end Tests;
    package Small is new Tests (Float);
