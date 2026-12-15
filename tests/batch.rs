@@ -232,8 +232,13 @@ fn vector_edge_lanes_and_unaligned_slices() {
             *lane = value;
         }
         check_lanes(&x[1..], &slip[1..]);
-        let x: Vec<f32> = x.into_iter().map(conv).collect();
-        let slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        let mut x: Vec<f32> = x.into_iter().map(conv).collect();
+        let mut slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        // Narrow values must remain nonzero to exercise subnormal f32 arithmetic.
+        x[n - 1] = f32::MIN_POSITIVE;
+        x[n] = f32::from_bits(1);
+        slip[n - 1] = f32::from_bits(1);
+        slip[n] = f32::MIN_POSITIVE;
         check_lanes(&x[1..], &slip[1..]);
     }
 }
