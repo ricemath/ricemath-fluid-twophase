@@ -28,13 +28,10 @@ my @modules;
 find( { wanted => sub { push @modules, $File::Find::name if / \.pm \z /x }, no_chdir => 1 }, $lib );
 
 for my $file ( sort @modules ) {
-    my $checker     = Pod::Checker->new( -warnings => 2 );
-    my $diagnostics = q{};
-    open my $sink, '>', \$diagnostics or croak "cannot capture POD diagnostics: $!";
-    $checker->parse_from_file( $file, $sink );
-    close $sink or croak "cannot close POD diagnostics: $!";
-    is( $checker->num_errors,   0, "$file has no POD errors" )   or diag $diagnostics;
-    is( $checker->num_warnings, 0, "$file has no POD warnings" ) or diag $diagnostics;
+    my $checker = Pod::Checker->new( -warnings => 2 );
+    $checker->parse_from_file($file);
+    is( $checker->num_errors,   0, "$file has no POD errors" );
+    is( $checker->num_warnings, 0, "$file has no POD warnings" );
 }
 my @required = (
     'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
