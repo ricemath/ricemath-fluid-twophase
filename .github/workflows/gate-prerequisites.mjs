@@ -6,15 +6,16 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 
 test('Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
   const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);
   assert.ok(declared, 'rust-toolchain.toml must install the gate cross targets');
-  for (const target of targets) {
+  for (const target of toolchainTargets) {
     assert.ok(declared[1].includes(`"${target}"`), `${target} must be installed by the project toolchain`);
   }
 });
@@ -379,7 +380,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     const apt = commands.find((line) => line.startsWith('sudo apt-get install -y '));
     assert.ok(commands.includes('sudo apt-get update'));
     for (const packageName of [
-      'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+      'gcc-aarch64-linux-gnu', 'qemu-user', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
       'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
       'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64',
     ]) {
@@ -414,6 +415,7 @@ test('Given every tool that the gate requires, when the setup is read, then each
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
   const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'python3', 'perl', 'prove', 'podchecker']);
   const provider = {
+    'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt', goimports: 'cmd/goimports',
     'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',

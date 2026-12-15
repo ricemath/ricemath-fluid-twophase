@@ -117,7 +117,7 @@ fn fixture_rows_f32() {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (x, s) = lanes::<f64>(n);
         check_lanes(&x, &s);
         let (x, s) = lanes::<f32>(n);
@@ -196,7 +196,14 @@ fn kernel_matches_cpu() {
         option_env!("RICEMATH_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2");
     #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
     let avx2 = false;
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    let expected = if avx2 { "avx2" } else { "scalar" };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = if option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        "neon"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
 }
 
 #[test]
@@ -225,8 +232,13 @@ fn vector_edge_lanes_and_unaligned_slices() {
             *lane = value;
         }
         check_lanes(&x[1..], &slip[1..]);
-        let x: Vec<f32> = x.into_iter().map(conv).collect();
-        let slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        let mut x: Vec<f32> = x.into_iter().map(conv).collect();
+        let mut slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        // Narrow values must remain nonzero to exercise subnormal f32 arithmetic.
+        x[n - 1] = f32::MIN_POSITIVE;
+        x[n] = f32::from_bits(1);
+        slip[n - 1] = f32::from_bits(1);
+        slip[n] = f32::MIN_POSITIVE;
         check_lanes(&x[1..], &slip[1..]);
     }
 }

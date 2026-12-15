@@ -9,7 +9,7 @@ use crate::float::Float;
 /// The most lanes of one chunk.
 pub(crate) const CHUNK: usize = 64;
 
-/// The active kernel: `"avx2"` with SIMD and CPU support, else `"scalar"`.
+/// The active kernel: `"neon"` on ARM64, `"avx2"` with CPU support, else `"scalar"`.
 ///
 /// # Usage
 ///
@@ -18,7 +18,7 @@ pub(crate) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_twophase::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_twophase::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -28,7 +28,11 @@ pub(crate) const CHUNK: usize = 64;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
