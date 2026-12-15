@@ -9,7 +9,6 @@ package body Part8_Tests with SPARK_Mode => Off is
    use AUnit.Assertions;
 
    package Line_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
-   use type Line_Vectors.Vector;
 
    --  The tests run from the repository root, as the gate does.
    Doc_Path : constant String := "docs/ada.md";
