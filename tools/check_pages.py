@@ -2,11 +2,12 @@
 
 Run: python3 -I tools/check_pages.py [--self-test]
 
-docs/pages/functions.md needs a "###" header and an "In plain words" paragraph for each public
-function of the crate root. Each page with the line "<!-- user-page -->" needs the Languages line,
-the footer, "## Release notes", no banned text outside a last "## Technical notes" section, and the
-exact paragraph of each function that it documents. Only a line "Not in this language: <names>"
-may leave a function out.
+docs/pages/functions.md needs a "###" header and an "In plain words"
+paragraph for each public function of the crate root. Each page with the
+line "<!-- user-page -->" needs the Languages line, the footer,
+"## Release notes", no banned text outside a last "## Technical notes"
+section, and the exact paragraph of each function that it documents.
+Only a line "Not in this language: <names>" may leave a function out.
 """
 
 import pathlib
