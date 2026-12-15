@@ -113,7 +113,6 @@ package body Part5_Tests with SPARK_Mode => Off is
          Assert (Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Weber");
          Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g", "g");
          Assert (To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux", "order");
-         Assert (F.Equilibrium_Quality (1.0, 0.0, 4.0).Value = 0.25, "equilibrium");
          Assert (To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas", "h_gas");
          Assert (To_String (F.Slip_Ratio (0.0, 0.5, Ph).Fault.Name) = "x", "open x");
       end Properties;

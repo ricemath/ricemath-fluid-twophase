@@ -52,19 +52,13 @@ is
       R := Ph.Rho_Liquid / Ph.Rho_Gas;
       E := W * W + X * X * (R * (F_Gas_Only / F_Liquid_Only));
       F := H.Powf (X, Real (0.78)) * H.Powf (W, Real (0.224));
-      Hh :=
-        H.Powf (R, Real (0.91))
-        * H.Powf (Ph.Mu_Gas / Ph.Mu_Liquid, Real (0.19))
+      Hh := H.Powf (R, Real (0.91)) * H.Powf (Ph.Mu_Gas / Ph.Mu_Liquid, Real (0.19))
         * H.Powf ((Ph.Mu_Liquid - Ph.Mu_Gas) / Ph.Mu_Liquid, Real (0.7));
       Fr := Froude_Unchecked (Mass_Flux, Rho.Value, Diameter, G);
       We := Weber_Unchecked (Mass_Flux, Rho.Value, Diameter, Sigma);
-      return
-        Validation.Finite_Value
-          (E
-           + Real (3.24)
-             * F
-             * Hh
-             / (H.Powf (Fr, Real (0.045)) * H.Powf (We, Real (0.035))));
+      return Validation.Finite_Value
+        (E + Real (3.24) * F * Hh
+         / (H.Powf (Fr, Real (0.045)) * H.Powf (We, Real (0.035))));
    end Friedel_Multiplier;
 
    function Two_Phase_Froude_Number
