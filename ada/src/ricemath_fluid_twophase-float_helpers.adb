@@ -10,19 +10,28 @@ is
    function Opaque (X : Real) return Real
    is (X);
    pragma No_Inline (Opaque);
-   function Not_A_Number return Real is (Opaque (0.0) / Opaque (0.0));
-   function Infinity return Real is (Opaque (1.0) / Opaque (0.0));
+   function Not_A_Number return Real
+   is (Opaque (0.0) / Opaque (0.0));
+   function Infinity return Real
+   is (Opaque (1.0) / Opaque (0.0));
    function Is_NaN (X : Real) return Boolean
    is (Opaque (X) /= Opaque (X));
    function Is_Finite (X : Real) return Boolean
    is (not Is_NaN (X) and then abs X <= Real'Last);
-   function Sqrt (X : Real) return Real is
-     (if Is_NaN (X) or else X < 0.0 then Not_A_Number
-      elsif not Is_Finite (X) then X else Fn.Sqrt (X));
-   function Ln (X : Real) return Real is
-     (if Is_NaN (X) or else X < 0.0 then Not_A_Number
-      elsif X = 0.0 then -Infinity
-      elsif not Is_Finite (X) then X else Fn.Log (X));
+   function Sqrt (X : Real) return Real
+   is (if Is_NaN (X) or else X < 0.0
+       then Not_A_Number
+       elsif not Is_Finite (X)
+       then X
+       else Fn.Sqrt (X));
+   function Ln (X : Real) return Real
+   is (if Is_NaN (X) or else X < 0.0
+       then Not_A_Number
+       elsif X = 0.0
+       then -Infinity
+       elsif not Is_Finite (X)
+       then X
+       else Fn.Log (X));
    function Cbrt (X : Real) return Real is
       A : constant Real := abs X;
       R : Real;
