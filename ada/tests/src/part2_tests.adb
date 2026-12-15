@@ -1,10 +1,5 @@
-with Ada.Directories;
-with Ada.Exceptions;
-with Ada.Text_IO;
-with Ada.Strings.Fixed;
-with AUnit.Assertions;
-with Fixture_Reader;
-with Fixture_Replay;
+with Ada.Directories, Ada.Exceptions, Ada.Text_IO, Ada.Strings.Fixed;
+with AUnit.Assertions, Fixture_Reader, Fixture_Replay;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 --  SPARK_Mode is Off: tests exercise IEEE floating-point operations.
 package body Part2_Tests with SPARK_Mode => Off is

@@ -1,6 +1,4 @@
-with Ada.Characters.Latin_1;
-with Ada.Containers;
-with Ada.Text_IO;
+with Ada.Characters.Latin_1, Ada.Containers, Ada.Text_IO;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 package body Fixture_Reader with SPARK_Mode => Off is
    pragma Suppress (Validity_Check);
@@ -41,7 +39,7 @@ package body Fixture_Reader with SPARK_Mode => Off is
                        & Fields.Length'Image & " fields, want" & Result.Columns.Length'Image;
                   else
                      Result.Rows.Append (Fields);
-                     Result.Lines.Append (Line_No);
+                     Result.Lines.Append (Positive (Line_No));
                   end if;
                end;
             end if;
@@ -64,11 +62,9 @@ package body Fixture_Reader with SPARK_Mode => Off is
       else raise Fixture_Error with "no column " & Name);
    function Num (Field : String) return Long_Float is
    begin
-      return (case Field is
-        when "nan" | "NaN" => H.Not_A_Number,
-        when "inf" | "+inf" => H.Infinity,
-        when "-inf" => -H.Infinity,
-        when others => Long_Float'Value (Field));
+      return (if Field = "nan" or else Field = "NaN" then H.Not_A_Number
+        elsif Field = "inf" or else Field = "+inf" then H.Infinity
+        elsif Field = "-inf" then -H.Infinity else Long_Float'Value (Field));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
