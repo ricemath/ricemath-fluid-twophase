@@ -471,13 +471,17 @@ fn readme_example_armand_void_fraction() {
 // Given the README example of `lockhart_martinelli_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_lockhart_martinelli_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, lockhart_martinelli_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = lockhart_martinelli_void_fraction(0.1, phases)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -564,13 +568,25 @@ fn readme_example_momentum_density() {
 // Given the README example of `acceleration_pressure_change`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_acceleration_pressure_change() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, acceleration_pressure_change};
+        use ricemath_fluid_twophase::{
+            Error, Phases, acceleration_pressure_change,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = acceleration_pressure_change(500.0, 0.05, 0.4, phases, 0.2, 0.7, phases)?;
+        let result = acceleration_pressure_change(
+            500.0,
+            0.05,
+            0.4,
+            phases,
+            0.2,
+            0.7,
+            phases,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -582,13 +598,23 @@ fn readme_example_acceleration_pressure_change() {
 // Given the README example of `homogeneous_acceleration_pressure_change`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_homogeneous_acceleration_pressure_change() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, homogeneous_acceleration_pressure_change};
+        use ricemath_fluid_twophase::{
+            Error, Phases, homogeneous_acceleration_pressure_change,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = homogeneous_acceleration_pressure_change(500.0, 0.05, phases, 0.2, phases)?;
+        let result = homogeneous_acceleration_pressure_change(
+            500.0,
+            0.05,
+            phases,
+            0.2,
+            phases,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -660,13 +686,17 @@ fn readme_example_drift_flux_quality() {
 // Given the README example of `total_superficial_velocity`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_total_superficial_velocity() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, total_superficial_velocity};
+        use ricemath_fluid_twophase::{
+            Error, Phases, total_superficial_velocity,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = total_superficial_velocity(0.1, phases, 500.0)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("total_superficial_velocity"));
@@ -675,13 +705,17 @@ fn readme_example_total_superficial_velocity() {
 // Given the README example of `superficial_gas_velocity`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_superficial_gas_velocity() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, superficial_gas_velocity};
+        use ricemath_fluid_twophase::{
+            Error, Phases, superficial_gas_velocity,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = superficial_gas_velocity(0.1, phases, 500.0)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("superficial_gas_velocity"));
@@ -690,13 +724,17 @@ fn readme_example_superficial_gas_velocity() {
 // Given the README example of `superficial_liquid_velocity`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_superficial_liquid_velocity() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, superficial_liquid_velocity};
+        use ricemath_fluid_twophase::{
+            Error, Phases, superficial_liquid_velocity,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = superficial_liquid_velocity(0.1, phases, 500.0)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("superficial_liquid_velocity"));
@@ -749,13 +787,17 @@ fn readme_example_slip_ratio() {
 // Given the README example of `drift_flux_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_drift_flux_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, drift_flux_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, drift_flux_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = drift_flux_void_fraction(0.1, phases, 500.0, 1.2, 0.2)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("drift_flux_void_fraction"));
@@ -764,13 +806,23 @@ fn readme_example_drift_flux_void_fraction() {
 // Given the README example of `rouhani_axelsson_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_rouhani_axelsson_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, rouhani_axelsson_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = rouhani_axelsson_void_fraction(0.1, phases, 0.07, 500.0, 9.81)?;
+        let result = rouhani_axelsson_void_fraction(
+            0.1,
+            phases,
+            0.07,
+            500.0,
+            9.81,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -782,13 +834,17 @@ fn readme_example_rouhani_axelsson_void_fraction() {
 // Given the README example of `gregory_scott_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_gregory_scott_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, gregory_scott_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, gregory_scott_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = gregory_scott_void_fraction(0.1, phases)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("gregory_scott_void_fraction"));
@@ -797,13 +853,23 @@ fn readme_example_gregory_scott_void_fraction() {
 // Given the README example of `nicklin_wilkes_davidson_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_nicklin_wilkes_davidson_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, nicklin_wilkes_davidson_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, nicklin_wilkes_davidson_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = nicklin_wilkes_davidson_void_fraction(0.1, phases, 500.0, 0.05, 9.81)?;
+        let result = nicklin_wilkes_davidson_void_fraction(
+            0.1,
+            phases,
+            500.0,
+            0.05,
+            9.81,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -830,13 +896,24 @@ fn readme_example_dix_void_fraction() {
 // Given the README example of `rouhani_axelsson_2_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_rouhani_axelsson_2_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_2_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, rouhani_axelsson_2_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = rouhani_axelsson_2_void_fraction(0.1, phases, 0.07, 500.0, 0.05, 9.81)?;
+        let result = rouhani_axelsson_2_void_fraction(
+            0.1,
+            phases,
+            0.07,
+            500.0,
+            0.05,
+            9.81,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(
@@ -949,13 +1026,24 @@ fn readme_example_chisholm_b_gradient() {
 // Given the README example of `friedel_multiplier`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_friedel_multiplier() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
         use ricemath_fluid_twophase::{Error, Phases, friedel_multiplier};
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = friedel_multiplier(0.1, phases, 0.07, 500.0, 0.05, 0.02, 0.03, 9.81)?;
+        let result = friedel_multiplier(
+            0.1,
+            phases,
+            0.07,
+            500.0,
+            0.05,
+            0.02,
+            0.03,
+            9.81,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("friedel_multiplier"));
@@ -1007,13 +1095,17 @@ fn readme_example_slip_void_fraction() {
 // Given the README example of `homogeneous_void_fraction`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_homogeneous_void_fraction() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
-        use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
+        use ricemath_fluid_twophase::{
+            Error, Phases, homogeneous_void_fraction,
+        };
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let result = homogeneous_void_fraction(0.1, phases)?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("homogeneous_void_fraction"));
@@ -1113,13 +1205,22 @@ fn readme_example_gronnerud_multiplier() {
 // Given the README example of `gronnerud_gradient`, when it runs, then it prints the text of the README.
 #[test]
 fn readme_example_gronnerud_gradient() {
+    #[rustfmt::skip]
     fn example() -> Result<(), ricemath_fluid_twophase::Error> {
         use ricemath_fluid_twophase::{Error, Phases, gronnerud_gradient};
 
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-        let result = gronnerud_gradient(0.1, phases, 2000.0, 500.0, 0.05, 9.81)?;
+        let result = gronnerud_gradient(
+            0.1,
+            phases,
+            2000.0,
+            500.0,
+            0.05,
+            9.81,
+        )?;
         println!("{result}");
         Ok::<(), Error>(())
+
     }
     example().unwrap();
     assert_eq!(take_output(), readme_printed("gronnerud_gradient"));
@@ -1141,16 +1242,21 @@ fn readme_example_phases_new() {
 }
 
 // Given the README example of `quick-start-result`, when it runs, then it prints the text of the README.
+#[rustfmt::skip]
 #[test]
 fn readme_example_quick_start_result() {
-    use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
+    use ricemath_fluid_twophase::{
+        Error, Phases, homogeneous_density, homogeneous_void_fraction,
+    };
 
     fn main() -> Result<(), Error> {
         // Phase properties in SI units: kg/m^3 and Pa s.
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
         let x = 0.01; // Gas mass fraction, no unit.
-        let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, no unit.
-        let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
+        // Gas volume fraction, no unit.
+        let alpha = homogeneous_void_fraction(x, phases)?;
+        // Mixture density in kg/m^3.
+        let density = homogeneous_density(x, phases)?;
         println!("void fraction {alpha:.4}");
         println!("density {density:.3} kg/m^3");
         Ok(())
