@@ -24,15 +24,30 @@ package body Part3_Tests with SPARK_Mode => Off is
         [To_Text ("homogeneous_void_fraction"), To_Text ("homogeneous_density"),
          To_Text ("mcadams_viscosity"), To_Text ("lockhart_martinelli_xtt"),
          To_Text ("slip_void_fraction")];
-      function Call (F : Function_Id; X : Real; Ph : P.Phases; S : Real := 1.0)
-        return B.Result is
+      function Call (F : Function_Id; Args : String) return B.Result is
+         A : array (1 .. 6) of Real := [others => 1.0];
+         First : Positive := Args'First;
+         Last : Natural;
+         Ph : P.Phases_Result;
       begin
+         for I in 1 .. (if F = Slip then 6 else 5) loop
+            Last := Ada.Strings.Fixed.Index (Args, " ", First);
+            if Last = 0 then
+               Last := Args'Last + 1;
+            end if;
+            A (I) := Real (Num (Args (First .. Last - 1)));
+            First := Last + 1;
+         end loop;
+         Ph := P.New_Phases (A (2), A (3), A (4), A (5));
+         if not Ph.Success then
+            return (Success => False, Fault => Ph.Fault);
+         end if;
          case F is
-            when Void_Fraction => return B.Homogeneous_Void_Fraction (X, Ph);
-            when Density => return B.Homogeneous_Density (X, Ph);
-            when Viscosity => return B.Mcadams_Viscosity (X, Ph);
-            when Xtt => return B.Lockhart_Martinelli_Xtt (X, Ph);
-            when Slip => return B.Slip_Void_Fraction (X, Ph, S);
+            when Void_Fraction => return B.Homogeneous_Void_Fraction (A (1), Ph.Value);
+            when Density => return B.Homogeneous_Density (A (1), Ph.Value);
+            when Viscosity => return B.Mcadams_Viscosity (A (1), Ph.Value);
+            when Xtt => return B.Lockhart_Martinelli_Xtt (A (1), Ph.Value);
+            when Slip => return B.Slip_Void_Fraction (A (1), Ph.Value, A (6));
          end case;
       end Call;
       --  Given both fixture types, when all basic rows run, then O/X/P and errors pass.
@@ -50,38 +65,15 @@ package body Part3_Tests with SPARK_Mode => Off is
             for F in Function_Id loop
                if Field (Tab, R, "function") = To_String (Names (F)) then
                   declare
-                     Args : constant String := Field (Tab, R, "args");
-                     A : array (1 .. 6) of Real := [others => 1.0];
-                     First : Positive := Args'First;
-                     Last : Natural;
+                     Got : constant B.Result := Call (F, Field (Tab, R, "args"));
+                     Why : constant String :=
+                       (if Got.Success then Fixture_Replay.Check_Value
+                          (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
+                        else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
                   begin
-                     for I in 1 .. (if F = Slip then 6 else 5) loop
-                        Last := Ada.Strings.Fixed.Index (Args, " ", First);
-                        if Last = 0 then
-                           Last := Args'Last + 1;
-                        end if;
-                        A (I) := Real (Num (Args (First .. Last - 1)));
-                        First := Last + 1;
-                     end loop;
-                     declare
-                        Ph : constant P.Phases_Result := P.New_Phases (A (2), A (3), A (4), A (5));
-                        Got : constant B.Result :=
-                          (if Ph.Success then Call (F, A (1), Ph.Value, A (6))
-                           else (Success => False, Fault => Ph.Fault));
-                     begin
-                        Rows (F) := Rows (F) + 1;
-                        if Field (Tab, R, "error") /= "-" then
-                           Bad (F) := Bad (F) + 1;
-                        end if;
-                        declare
-                           Why : constant String :=
-                             (if Got.Success then Fixture_Replay.Check_Value
-                                (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
-                              else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
-                        begin
-                           Assert (Why = "", To_String (Names (F)) & ": " & Why);
-                        end;
-                     end;
+                     Rows (F) := Rows (F) + 1;
+                     Bad (F) := Bad (F) + Boolean'Pos (Field (Tab, R, "error") /= "-");
+                     Assert (Why = "", To_String (Names (F)) & ": " & Why);
                   end;
                end if;
             end loop;
@@ -142,6 +134,13 @@ package body Part3_Tests with SPARK_Mode => Off is
               "slip one is homogeneous, including zero sign");
          end loop;
       end Properties;
+      function Call (F : Function_Id; X : Real; Ph : P.Phases) return B.Result is
+        (case F is
+           when Void_Fraction => B.Homogeneous_Void_Fraction (X, Ph),
+           when Density => B.Homogeneous_Density (X, Ph),
+           when Viscosity => B.Mcadams_Viscosity (X, Ph),
+           when Xtt => B.Lockhart_Martinelli_Xtt (X, Ph),
+           when Slip => B.Slip_Void_Fraction (X, Ph, 1.0));
       procedure Expect (Got : B.Result; Want : String) is
       begin
          Assert (not Got.Success and then Message (Got.Fault) = Want, Want);
