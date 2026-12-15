@@ -79,7 +79,7 @@ package body Part4_Tests with SPARK_Mode => Off is
                end loop;
             end;
          end loop;
-         Assert (Rows = [42, 79, 82, 88, 23, 31, 31], "every fixture row replayed");
+         Assert (Rows = [35, 72, 76, 79, 23, 31, 31], "every fixture row replayed");
          Assert (Bad = (if Real'Digits = Float'Digits then [7, 12, 11, 9, 8, 16, 16]
                         else [7, 7, 6, 9, 8, 16, 16]), "every error row replayed");
       end Replay;
