@@ -1,0 +1,109 @@
+with Ada.Characters.Handling, Ada.Strings.Fixed;
+with AUnit.Assertions, Fixture_Reader, Fixture_Replay;
+with Ricemath_Fluid_Twophase.Gradient;
+with Ricemath_Fluid_Twophase.Separated;
+with Ricemath_Fluid_Twophase.Float_Helpers;
+--  SPARK_Mode is Off: tests compare IEEE values with fixture bounds.
+package body Part6_Tests with SPARK_Mode => Off is
+   pragma Suppress (Validity_Check);
+   use AUnit.Assertions;
+   use Fixture_Reader;
+   use Ricemath_Fluid_Twophase;
+   generic
+      type Real is digits <>;
+   package Tests is
+      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Tests;
+   package body Tests is
+      package P is new Phases (Real);
+      package G is new Gradient (Real, P);
+      package S is new Separated (Real, P);
+      package H is new Float_Helpers (Real);
+      type Out_Result (Success : Boolean := True) is record Value : Real := 0.0; Fault : Error; end record;
+      type Id is (Friction_Gradient, Muller_Steinhagen_Heck_Gradient, Void_Weighted_Density, Momentum_Density, Acceleration_Pressure_Change, Homogeneous_Acceleration_Pressure_Change, Hydrostatic_Gradient, Gas_Velocity, Liquid_Velocity, Gronnerud_Multiplier, Gronnerud_Gradient);
+      function Of_G (R : G.Result) return Out_Result
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
+      function Of_S (R : S.Result) return Out_Result
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
+      function Call (K : Id; Args : String) return Out_Result is
+         A : array (1 .. 13) of Real := [others => 1.0];
+         First : Positive := Args'First;  Last : Natural;
+         N : constant Positive := (case K is when Friction_Gradient => 4, when Muller_Steinhagen_Heck_Gradient => 3,
+            when Void_Weighted_Density => 5, when Momentum_Density => 6, when Acceleration_Pressure_Change => 13,
+            when Homogeneous_Acceleration_Pressure_Change => 11, when Hydrostatic_Gradient | Gas_Velocity | Liquid_Velocity => 7,
+            when Gronnerud_Multiplier => 8, when Gronnerud_Gradient => 9);
+         P1 : constant Natural := (case K is when Friction_Gradient | Muller_Steinhagen_Heck_Gradient => 0,
+            when Void_Weighted_Density | Hydrostatic_Gradient | Gronnerud_Multiplier | Gronnerud_Gradient => 2,
+            when Acceleration_Pressure_Change => 4, when others => 3);
+         P2 : constant Natural := (case K is when Acceleration_Pressure_Change => 10, when Homogeneous_Acceleration_Pressure_Change => 8, when others => 0);
+         R1, R2 : P.Phases_Result;
+         Bad : Boolean;
+      begin
+         for I in 1 .. N loop
+            Last := Ada.Strings.Fixed.Index (Args & " ", " ", First);
+            A (I) := Real (Num (Args (First .. Last - 1)));
+            First := Last + 1;
+         end loop;
+         R1 := P.New_Phases (A (Integer'Max (P1, 1)), A (Integer'Max (P1, 1) + 1), A (Integer'Max (P1, 1) + 2), A (Integer'Max (P1, 1) + 3));
+         R2 := P.New_Phases (A (Integer'Max (P2, 1)), A (Integer'Max (P2, 1) + 1), A (Integer'Max (P2, 1) + 2), A (Integer'Max (P2, 1) + 3));
+         Bad := P1 > 0 and then not R1.Success;
+         if Bad or (P2 > 0 and then not R2.Success) then return (Success => False, Value => 0.0, Fault => (if Bad then R1.Fault else R2.Fault)); end if;
+         case K is
+            when Friction_Gradient => return Of_G (G.Friction_Gradient (A (1), A (2), A (3), A (4)));
+            when Muller_Steinhagen_Heck_Gradient => return Of_G (G.Muller_Steinhagen_Heck_Gradient (A (1), A (2), A (3)));
+            when Void_Weighted_Density => return Of_S (S.Void_Weighted_Density (A (1), R1.Value));
+            when Momentum_Density => return Of_S (S.Momentum_Density (A (1), A (2), R1.Value));
+            when Acceleration_Pressure_Change => return Of_S (S.Acceleration_Pressure_Change (A (1), A (2), A (3), R1.Value, A (8), A (9), R2.Value));
+            when Homogeneous_Acceleration_Pressure_Change => return Of_S (S.Homogeneous_Acceleration_Pressure_Change (A (1), A (2), R1.Value, A (7), R2.Value));
+            when Hydrostatic_Gradient => return Of_S (S.Hydrostatic_Gradient (A (1), R1.Value, A (6), A (7)));
+            when Gas_Velocity => return Of_S (S.Gas_Velocity (A (1), A (2), R1.Value, A (7)));
+            when Liquid_Velocity => return Of_S (S.Liquid_Velocity (A (1), A (2), R1.Value, A (7)));
+            when Gronnerud_Multiplier => return Of_G (G.Gronnerud_Multiplier (A (1), R1.Value, A (6), A (7), A (8)));
+            when Gronnerud_Gradient => return Of_G (G.Gronnerud_Gradient (A (1), R1.Value, A (6), A (7), A (8), A (9)));
+         end case;
+      end Call;
+      --  Given the fixture files, when the eleven functions run, then values and errors pass.
+      procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         Suffix : constant String := (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
+         Rows : Natural := 0;  State : Fixture_Replay.State;
+      begin
+         for File in 1 .. 3 loop declare
+               Tab : constant Table := Read ((case File is when 1 => "tests/fixtures/values", when 2 => "tests/data/acceleration", when others => "tests/data/gronnerud") & Suffix);
+            begin
+               for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
+                  for K in Id when Field (Tab, R, "function") = Ada.Characters.Handling.To_Lower (K'Image) loop
+                     declare  Got : constant Out_Result := Call (K, Field (Tab, R, "args"));
+                        Why : constant String := (if Got.Success then Fixture_Replay.Check_Value (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State) else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
+                     begin
+                        Rows := Rows + 1;
+                        Assert (Why = "", Ada.Characters.Handling.To_Lower (K'Image) & ": " & Why);
+                     end;
+                  end loop;
+               end loop;
+            end;  end loop;
+         Assert (Rows = 921, "every fixture row replayed");
+      end Replay;
+      --  Given the Rust unit tests of the modules, when ported, then the same results hold.
+      procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         Ph : constant P.Phases := P.New_Phases (1000.0, 1.0, 0.001, 0.00001).Value;
+      begin
+         Assert (S.Hydrostatic_Gradient (0.0, Ph, 10.0, 1.0).Value = 10000.0, "hydrostatic");
+         Assert (To_String (G.Friction_Gradient (0.02, -1.0, 0.0, 0.0).Fault.Name) = "mass_flux", "error order");
+      end Properties;
+   end Tests;
+   package Small is new Tests (Float);
+   package Wide is new Tests (Long_Float);
+   overriding procedure Register_Tests (T : in out Part6_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Small.Replay'Access, "Gradient and separated fixture replay: f32");
+      Register_Routine (T, Wide.Replay'Access, "Gradient and separated fixture replay: f64");
+      Register_Routine (T, Small.Properties'Access, "Gradient and separated properties: f32");
+      Register_Routine (T, Wide.Properties'Access, "Gradient and separated properties: f64");
+   end Register_Tests;
+   overriding function Name (T : Part6_Case) return AUnit.Message_String is
+     (AUnit.Format ("Gradient and separated"));
+end Part6_Tests;
