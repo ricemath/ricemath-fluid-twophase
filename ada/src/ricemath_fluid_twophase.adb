@@ -77,9 +77,11 @@ is
          Values : constant array (1 .. 4) of Real :=
            [Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas];
          Names  : constant array (1 .. 4) of Text :=
-           [To_Text ("rho_liquid"), To_Text ("rho_gas"),
-            To_Text ("mu_liquid"), To_Text ("mu_gas")];
-         Check : C.Check_Result;
+           [To_Text ("rho_liquid"),
+            To_Text ("rho_gas"),
+            To_Text ("mu_liquid"),
+            To_Text ("mu_gas")];
+         Check  : C.Check_Result;
       begin
          for I in Values'Range loop
             Check := C.Positive_Value (To_String (Names (I)), Values (I));
@@ -88,13 +90,20 @@ is
             end if;
          end loop;
          if Rho_Gas >= Rho_Liquid then
-            return (Success => False, Fault => Invalid_Input_Error
-              ("rho_gas", "must be less than rho_liquid"));
+            return
+              (Success => False,
+               Fault   =>
+                 Invalid_Input_Error
+                   ("rho_gas", "must be less than rho_liquid"));
          elsif Mu_Gas > Mu_Liquid then
-            return (Success => False, Fault => Invalid_Input_Error
-              ("mu_gas", "must be at most mu_liquid"));
+            return
+              (Success => False,
+               Fault   =>
+                 Invalid_Input_Error ("mu_gas", "must be at most mu_liquid"));
          end if;
-         return (Success => True, Value => (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas));
+         return
+           (Success => True,
+            Value   => (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas));
       end New_Phases;
    end Phases;
 end Ricemath_Fluid_Twophase;

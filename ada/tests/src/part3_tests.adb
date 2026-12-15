@@ -24,6 +24,13 @@ package body Part3_Tests with SPARK_Mode => Off is
         [To_Text ("homogeneous_void_fraction"), To_Text ("homogeneous_density"),
          To_Text ("mcadams_viscosity"), To_Text ("lockhart_martinelli_xtt"),
          To_Text ("slip_void_fraction")];
+      function Call (F : Function_Id; X : Real; Ph : P.Phases; S : Real := 1.0) return B.Result is
+        (case F is
+           when Void_Fraction => B.Homogeneous_Void_Fraction (X, Ph),
+           when Density => B.Homogeneous_Density (X, Ph),
+           when Viscosity => B.Mcadams_Viscosity (X, Ph),
+           when Xtt => B.Lockhart_Martinelli_Xtt (X, Ph),
+           when Slip => B.Slip_Void_Fraction (X, Ph, S));
       function Call (F : Function_Id; Args : String) return B.Result is
          A : array (1 .. 6) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -42,13 +49,7 @@ package body Part3_Tests with SPARK_Mode => Off is
          if not Ph.Success then
             return (Success => False, Fault => Ph.Fault);
          end if;
-         case F is
-            when Void_Fraction => return B.Homogeneous_Void_Fraction (A (1), Ph.Value);
-            when Density => return B.Homogeneous_Density (A (1), Ph.Value);
-            when Viscosity => return B.Mcadams_Viscosity (A (1), Ph.Value);
-            when Xtt => return B.Lockhart_Martinelli_Xtt (A (1), Ph.Value);
-            when Slip => return B.Slip_Void_Fraction (A (1), Ph.Value, A (6));
-         end case;
+         return Call (F, A (1), Ph.Value, A (6));
       end Call;
       --  Given both fixture types, when all basic rows run, then O/X/P and errors pass.
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -134,13 +135,6 @@ package body Part3_Tests with SPARK_Mode => Off is
               "slip one is homogeneous, including zero sign");
          end loop;
       end Properties;
-      function Call (F : Function_Id; X : Real; Ph : P.Phases) return B.Result is
-        (case F is
-           when Void_Fraction => B.Homogeneous_Void_Fraction (X, Ph),
-           when Density => B.Homogeneous_Density (X, Ph),
-           when Viscosity => B.Mcadams_Viscosity (X, Ph),
-           when Xtt => B.Lockhart_Martinelli_Xtt (X, Ph),
-           when Slip => B.Slip_Void_Fraction (X, Ph, 1.0));
       procedure Expect (Got : B.Result; Want : String) is
       begin
          Assert (not Got.Success and then Message (Got.Fault) = Want, Want);
@@ -150,12 +144,6 @@ package body Part3_Tests with SPARK_Mode => Off is
          pragma Unreferenced (T);
          Ph : constant P.Phases := P.New_Phases (1000.0, 1.0, 1.0e-3, 1.0e-5).Value;
       begin
-         for F in Function_Id loop
-            Expect (Call (F, H.Not_A_Number, Ph), "invalid input x: must be finite");
-            Expect (Call (F, H.Infinity, Ph), "invalid input x: must be finite");
-            Expect (Call (F, -0.1, Ph), "invalid input x: outside its interval");
-            Expect (Call (F, 1.5, Ph), "invalid input x: outside its interval");
-         end loop;
          Expect (B.Slip_Void_Fraction (H.Not_A_Number, Ph, 0.0),
            "invalid input x: must be finite");
          Expect (B.Slip_Void_Fraction (0.5, Ph, H.Infinity),

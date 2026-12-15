@@ -46,15 +46,16 @@ is
       if not Check.Success then
          return Check;
       end if;
-      return (Success => True, Value => Gas / (X + (1.0 - X) * (Gas / Liquid)));
+      return
+        (Success => True, Value => Gas / (X + (1.0 - X) * (Gas / Liquid)));
    end Mixture;
 
    function Homogeneous_Density
-     (X : Real; Ph : Properties.Phases) return Result is
-     (Mixture (X, Ph.Rho_Gas, Ph.Rho_Liquid));
+     (X : Real; Ph : Properties.Phases) return Result
+   is (Mixture (X, Ph.Rho_Gas, Ph.Rho_Liquid));
 
-   function Mcadams_Viscosity (X : Real; Ph : Properties.Phases) return Result is
-     (Mixture (X, Ph.Mu_Gas, Ph.Mu_Liquid));
+   function Mcadams_Viscosity (X : Real; Ph : Properties.Phases) return Result
+   is (Mixture (X, Ph.Mu_Gas, Ph.Mu_Liquid));
 
    function Lockhart_Martinelli_Xtt
      (X : Real; Ph : Properties.Phases) return Result
