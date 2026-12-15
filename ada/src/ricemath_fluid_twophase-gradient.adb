@@ -20,37 +20,29 @@ is
 
    function Friction_Gradient
      (Darcy_F, Mass_Flux, Diameter, Density : Real) return Result
-   is
-      C : Result := Validation.Positive_Value ("darcy_f", Darcy_F);
-   begin
-      C := Next (C, Validation.Non_Negative ("mass_flux", Mass_Flux));
-      C := Next (C, Validation.Positive_Value ("diameter", Diameter));
-      C := Next (C, Validation.Positive_Value ("density", Density));
-      if not C.Success then
-         return C;
-      end if;
-      return
-        Validation.Finite_Value
-          (Darcy_F * Mass_Flux * (Mass_Flux / Density) / (2.0 * Diameter));
-   end Friction_Gradient;
+   is (Next
+         (Next
+            (Next
+               (Validation.Positive_Value ("darcy_f", Darcy_F),
+                Validation.Non_Negative ("mass_flux", Mass_Flux)),
+             Next
+               (Validation.Positive_Value ("diameter", Diameter),
+                Validation.Positive_Value ("density", Density))),
+          Validation.Finite_Value
+            (Darcy_F * Mass_Flux * (Mass_Flux / Density) / (2.0 * Diameter))));
 
    function Muller_Steinhagen_Heck_Gradient
      (X, Dp_Liquid_Only, Dp_Gas_Only : Real) return Result
-   is
-      C : Result := Validation.Fraction ("x", X);
-   begin
-      C :=
-        Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
-      C := Next (C, Validation.Non_Negative ("dp_gas_only", Dp_Gas_Only));
-      if not C.Success then
-         return C;
-      end if;
-      return
-        Validation.Finite_Value
-          ((Dp_Liquid_Only + 2.0 * (Dp_Gas_Only - Dp_Liquid_Only) * X)
-           * H.Cbrt (1.0 - X)
-           + Dp_Gas_Only * (X * X * X));
-   end Muller_Steinhagen_Heck_Gradient;
+   is (Next
+         (Next
+            (Next
+               (Validation.Fraction ("x", X),
+                Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only)),
+             Validation.Non_Negative ("dp_gas_only", Dp_Gas_Only)),
+          Validation.Finite_Value
+            ((Dp_Liquid_Only + 2.0 * (Dp_Gas_Only - Dp_Liquid_Only) * X)
+             * H.Cbrt (1.0 - X)
+             + Dp_Gas_Only * (X * X * X))));
 
    function Gronnerud_Multiplier
      (X : Real; Ph : Properties.Phases; Mass_Flux, Diameter, G : Real)
@@ -94,17 +86,18 @@ is
       Ph                                     : Properties.Phases;
       Dp_Liquid_Only, Mass_Flux, Diameter, G : Real) return Result
    is
-      C : Result := Validation.Fraction ("x", X);
+      C : constant Result :=
+        Next
+          (Validation.Fraction ("x", X),
+           Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
+      M : constant Result :=
+        (if C.Success
+         then Gronnerud_Multiplier (X, Ph, Mass_Flux, Diameter, G)
+         else C);
    begin
-      C :=
-        Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
-      if not C.Success then
-         return C;
-      end if;
-      C := Gronnerud_Multiplier (X, Ph, Mass_Flux, Diameter, G);
-      if not C.Success then
-         return C;
-      end if;
-      return Validation.Finite_Value (C.Value * Dp_Liquid_Only);
+      return
+        (if M.Success
+         then Validation.Finite_Value (M.Value * Dp_Liquid_Only)
+         else M);
    end Gronnerud_Gradient;
 end Ricemath_Fluid_Twophase.Gradient;

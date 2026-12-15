@@ -31,6 +31,8 @@ package body Part6_Tests with SPARK_Mode => Off is
          Gas_Velocity, Liquid_Velocity, Gronnerud_Multiplier, Gronnerud_Gradient);
       function Of_G (R : G.Result) return Out_Result
       is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
+      function Of_S (R : S.Result) return Out_Result
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 13) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -72,15 +74,15 @@ package body Part6_Tests with SPARK_Mode => Off is
          case K is
             when Friction_Gradient => return Of_G (G.Friction_Gradient (A (1), A (2), A (3), A (4)));
             when Muller_Steinhagen_Heck_Gradient => return Of_G (G.Muller_Steinhagen_Heck_Gradient (A (1), A (2), A (3)));
-            when Void_Weighted_Density => return Of_G (S.Void_Weighted_Density (A (1), R1.Value));
-            when Momentum_Density => return Of_G (S.Momentum_Density (A (1), A (2), R1.Value));
+            when Void_Weighted_Density => return Of_S (S.Void_Weighted_Density (A (1), R1.Value));
+            when Momentum_Density => return Of_S (S.Momentum_Density (A (1), A (2), R1.Value));
             when Acceleration_Pressure_Change =>
-               return Of_G (S.Acceleration_Pressure_Change (A (1), A (2), A (3), R1.Value, A (8), A (9), R2.Value));
+               return Of_S (S.Acceleration_Pressure_Change (A (1), A (2), A (3), R1.Value, A (8), A (9), R2.Value));
             when Homogeneous_Acceleration_Pressure_Change =>
-               return Of_G (S.Homogeneous_Acceleration_Pressure_Change (A (1), A (2), R1.Value, A (7), R2.Value));
-            when Hydrostatic_Gradient => return Of_G (S.Hydrostatic_Gradient (A (1), R1.Value, A (6), A (7)));
-            when Gas_Velocity => return Of_G (S.Gas_Velocity (A (1), A (2), R1.Value, A (7)));
-            when Liquid_Velocity => return Of_G (S.Liquid_Velocity (A (1), A (2), R1.Value, A (7)));
+               return Of_S (S.Homogeneous_Acceleration_Pressure_Change (A (1), A (2), R1.Value, A (7), R2.Value));
+            when Hydrostatic_Gradient => return Of_S (S.Hydrostatic_Gradient (A (1), R1.Value, A (6), A (7)));
+            when Gas_Velocity => return Of_S (S.Gas_Velocity (A (1), A (2), R1.Value, A (7)));
+            when Liquid_Velocity => return Of_S (S.Liquid_Velocity (A (1), A (2), R1.Value, A (7)));
             when Gronnerud_Multiplier => return Of_G (G.Gronnerud_Multiplier (A (1), R1.Value, A (6), A (7), A (8)));
             when Gronnerud_Gradient => return Of_G (G.Gronnerud_Gradient (A (1), R1.Value, A (6), A (7), A (8), A (9)));
          end case;
