@@ -115,7 +115,7 @@ fn fixture_rows_f32() {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (x, s) = lanes::<f64>(n);
         check_lanes(&x, &s);
         let (x, s) = lanes::<f32>(n);
@@ -188,8 +188,14 @@ fn length_errors_write_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_cpu() {
+    let mut expected = "scalar";
+    if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
+        && std::is_x86_feature_detected!("avx2")
+    {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
 }
 
 fn conv<T: Float>(v: f64) -> T {
