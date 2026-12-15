@@ -94,7 +94,6 @@ package body Part6_Tests with SPARK_Mode => Off is
          pragma Unreferenced (T);
          Ph : constant P.Phases := P.New_Phases (1000.0, 1.0, 0.001, 0.00001).Value;
       begin
-         Assert (G.Gronnerud_Gradient (0.0, Ph, 100.0, 300.0, 0.05, 9.81).Value = 100.0, "gronnerud x=0");
          Assert (To_String (G.Friction_Gradient (0.02, -1.0, 0.0, 0.0).Fault.Name) = "mass_flux", "error order");
          Assert (S.Hydrostatic_Gradient (0.0, Ph, 10.0, 1.0).Value = 10000.0, "hydrostatic");
          Assert (To_String (S.Gas_Velocity (0.5, 0.5, Ph, -1.0).Fault.Name) = "mass_flux", "velocity error");

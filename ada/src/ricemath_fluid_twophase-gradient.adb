@@ -9,11 +9,6 @@ is
    package H is new Float_Helpers (Real);
    package HL is new Float_Helpers (Long_Float);
 
-   C_0_3    : constant Long_Float := 0.3;
-   C_0_0055 : constant Long_Float := 0.0055;
-   C_1_8    : constant Long_Float := 1.8;
-   C_0_25   : constant Long_Float := 0.25;
-
    --  Keep the first failure; else the next check.
    function Next (C, N : Result) return Result
    is (if C.Success then N else C);
@@ -71,12 +66,14 @@ is
          Factor : constant Real :=
            (if Froude >= 1.0
             then 1.0
-            else H.Powf (Froude, Real (C_0_3)) + Real (C_0_0055) * Ln * Ln);
+            else
+              H.Powf (Froude, Real (Long_Float'(0.3)))
+              + Real (Long_Float'(0.0055)) * Ln * Ln);
          Dp_Fr  : constant Real :=
            Factor
            * (X
               + 4.0
-                * (H.Powf (X, Real (C_1_8))
+                * (H.Powf (X, Real (Long_Float'(1.8)))
                    - H.Powf (X, 10.0) * H.Sqrt (Factor)));
       begin
          return
@@ -84,7 +81,8 @@ is
              (1.0
               + Dp_Fr
                 * ((Ph.Rho_Liquid / Ph.Rho_Gas)
-                   / H.Powf (Ph.Mu_Liquid / Ph.Mu_Gas, Real (C_0_25))
+                   / H.Powf
+                       (Ph.Mu_Liquid / Ph.Mu_Gas, Real (Long_Float'(0.25)))
                    - 1.0));
       end;
    end Gronnerud_Multiplier;
