@@ -1,5 +1,5 @@
-with Ada.Containers;
 with Ada.Environment_Variables;
+with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -12,19 +12,48 @@ package body Part2_Tests with SPARK_Mode => Off is
    pragma Suppress (Validity_Check);
    use AUnit.Assertions;
    use Fixture_Reader;
-   use type Ada.Containers.Count_Type;
    package H64 is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
    package H32 is new Ricemath_Fluid_Twophase.Float_Helpers (Float);
-   procedure Check_Rows (Name : String) is
+   --  Count physical data lines independently, as the Go reader does.
+   function Go_Row_Count (Path : String) return Natural is
+      File : Ada.Text_IO.File_Type;
+      Lines : Natural := 0;
    begin
-      Assert (Read ("go/testdata/fixtures/" & Name).Rows.Length
-              = Read ("tests/fixtures/" & Name).Rows.Length, "Go rows of " & Name);
-   end Check_Rows;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length = 0 or else Line (Line'First) /= '#' then
+               Lines := Lines + 1;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Lines - 1;
+   end Go_Row_Count;
+   --  Given every fixture, reading it preserves the Go row count and empty fields.
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      Search : Ada.Directories.Search_Type;
+      Entry_Info : Ada.Directories.Directory_Entry_Type;
    begin
-      Check_Rows ("values.tsv");
-      Check_Rows ("values_f32.tsv");
+      Ada.Directories.Start_Search (Search, "tests/fixtures", "*.tsv");
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Entry_Info);
+         declare
+            Path : constant String := Ada.Directories.Full_Name (Entry_Info);
+            Name : constant String := Ada.Directories.Simple_Name (Entry_Info);
+            Tab : constant Table := Read (Path);
+         begin
+            Assert (Natural (Tab.Rows.Length) = Go_Row_Count (Path), "Go rows: " & Name);
+            if Ada.Directories.Exists ("go/testdata/fixtures/" & Name) then
+               Assert (Natural (Tab.Rows.Length)
+                       = Go_Row_Count ("go/testdata/fixtures/" & Name), "Go copy: " & Name);
+            end if;
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
    end Test_Row_Counts;
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -62,28 +91,48 @@ package body Part2_Tests with SPARK_Mode => Off is
       end;
       Assert (Seen, "a bad number is an error");
    end Test_Numbers;
-   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Tab   : constant Table := Read ("tests/fixtures/values.tsv");
-      S     : Fixture_Replay.State;
-      Bad   : Natural := 0;
-      Fails : Natural := 0;
+   procedure Replay_File (Path : String; Eps : Long_Float) is
+      use Ricemath_Fluid_Twophase;
+      Tab : constant Table := Read (Path);
+      S : Fixture_Replay.State;
+      Count : Natural := 0;
    begin
       for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
-         if Tab.Rows (R) (Col (Tab, "error")) = "-" then
-            if Fixture_Replay.Check_Value
-              (Tab, R, Num (Tab.Rows (R) (Col (Tab, "o"))), H64.Epsilon, S) /= ""
-            then
-               Bad := Bad + 1;
+         declare
+            Expected : constant String := Tab.Rows (R) (Col (Tab, "error"));
+         begin
+            if Expected = "-" then
+               Assert (Fixture_Replay.Check_Value
+                 (Tab, R, Num (Tab.Rows (R) (Col (Tab, "o"))), Eps, S) = "",
+                 "oracle passes line" & Positive'Image (Tab.Lines (R)));
+               Assert (Fixture_Replay.Check_Value (Tab, R, H64.Not_A_Number, Eps, S) /= "",
+                       "NaN fails");
+            else
+               declare
+                  Got : constant Error :=
+                    (if Expected = "NoValue" then No_Value_Error ("") else
+                     Invalid_Input_Error (Expected (14 .. Expected'Last), ""));
+                  Wrong : constant Error :=
+                    (if Expected = "NoValue" then Invalid_Input_Error ("", "") else
+                     No_Value_Error (""));
+               begin
+                  Assert (Fixture_Replay.Check_Error (Tab, R, Got) = "", "expected error");
+                  Assert (Fixture_Replay.Check_Error (Tab, R, Wrong) /= "", "wrong error");
+                  Assert (Fixture_Replay.Check_Value (Tab, R, 0.0, Eps, S) /= "",
+                          "value cannot replace error");
+               end;
             end if;
-            if Fixture_Replay.Check_Value (Tab, R, H64.Not_A_Number, H64.Epsilon, S) /= ""
-            then
-               Fails := Fails + 1;
-            end if;
-         end if;
+            Count := Count + 1;
+         end;
       end loop;
-      Assert (Bad = 0, "oracle values pass the replay" & Bad'Image);
-      Assert (Fails > 0, "NaN fails the replay");
+      Assert (Count > 0, "replay needs rows");
+   end Replay_File;
+   --  Given each precision, oracle rows pass and wrong values or errors fail.
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Replay_File ("tests/fixtures/values.tsv", H64.Epsilon);
+      Replay_File ("tests/fixtures/values_f32.tsv", Long_Float (H32.Epsilon));
    end Test_Replay;
    procedure Test_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -99,6 +148,10 @@ package body Part2_Tests with SPARK_Mode => Off is
       Assert (H64.Fmin (H64.Not_A_Number, 2.0) = 2.0 and then H64.Fmax (1.0, 2.0) = 2.0,
               "fmin fmax");
       Assert (H32.Sqrt (2.25) = 1.5 and then H32.Cbrt (27.0) = 3.0, "Float");
+      Assert (H64.Powf (-0.0, -3.0) = -H64.Infinity, "negative zero pole");
+      Assert (H64.Powf (Long_Float'Last, 2.0) = H64.Infinity, "power overflow");
+      Assert (abs (H64.Cbrt (Long_Float'Last) / H64.Powf (Long_Float'Last, 1.0 / 3.0)
+                   - 1.0) <= 128.0 * H64.Epsilon, "cube root at maximum");
    end Test_Helpers;
    --  Given the Go helper inputs, both Ada precisions give the same exact results.
    generic
