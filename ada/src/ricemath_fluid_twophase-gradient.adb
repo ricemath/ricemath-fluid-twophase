@@ -8,7 +8,6 @@ is
    pragma Suppress (Division_Check);
    package H is new Float_Helpers (Real);
    package HL is new Float_Helpers (Long_Float);
-   --  Keep the first failure; else the next check.
    function Next (C, N : Result) return Result
    is (if C.Success then N else C);
    function Friction_Gradient

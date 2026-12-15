@@ -7,7 +7,6 @@ is
    pragma Suppress (Validity_Check);
    pragma Suppress (Division_Check);
    package B is new Basic (Real, Properties);
-   --  Keep the first failure; else the next check.
    function Next (C, N : Result) return Result
    is (if C.Success then N else C);
    function Density (Alpha : Real; Ph : Properties.Phases) return Real
@@ -19,28 +18,22 @@ is
           Validation.Finite_Value (Density (Alpha, Ph))));
    function Momentum_Density
      (X, Alpha : Real; Ph : Properties.Phases) return Result
-   is
-      W : constant Real := 1.0 - X;
-   begin
-      return
-        Next
-          (Next
-             (Validation.Fraction ("x", X),
-              Validation.Open_Fraction ("alpha", Alpha)),
-           Validation.Finite_Value
-             (1.0
-              / (X
-                 * X
-                 / (Alpha * Ph.Rho_Gas)
-                 + W * W / ((1.0 - Alpha) * Ph.Rho_Liquid))));
-   end Momentum_Density;
+   is (Next
+         (Next
+            (Validation.Fraction ("x", X),
+             Validation.Open_Fraction ("alpha", Alpha)),
+          Validation.Finite_Value
+            (1.0
+             / (X
+                * X
+                / (Alpha * Ph.Rho_Gas)
+                + (1.0 - X) * (1.0 - X) / ((1.0 - Alpha) * Ph.Rho_Liquid)))));
    function Conv (R : B.Result) return Result
    is (if R.Success
        then (Success => True, Value => R.Value)
        else (Success => False, Fault => R.Fault));
    function Safe (R : Result) return Real
    is (if R.Success then R.Value else 1.0);
-   --  Checks, then both densities, then dp = G*(G/rho_out)-G*(G/rho_in).
    function Pressure_Change
      (Mass_Flux : Real; C, In_Rho, Out_Rho : Result) return Result
    is (Next
