@@ -415,7 +415,7 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -P ada/tests/tests.gpr -p -q -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
+  gprbuild -P ada/tests/tests.gpr -p -q -j2 -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
 else
   echo "SKIPPED: gprbuild"
 fi
@@ -433,7 +433,7 @@ else
 fi
 step "Ada: gnatprove level 2 on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" --level=2 --warnings=error
+  gnatprove -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" --level=2 --warnings=error --checks-as-errors=on -j2
 else
   echo "SKIPPED: gnatprove"
 fi
