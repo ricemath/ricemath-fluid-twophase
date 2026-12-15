@@ -47,6 +47,9 @@ is( \@headings, \@required, 'all 13 CPAN sections appear in order' );
 like( $pod, qr{https://justanyone[.]com}x, 'copyright includes the required website' );
 my $missing = dies { Math::RiceMath::FluidTwophase::FFI::find_library() };
 if ($missing) {
+    croak $missing
+        if $ENV{RICEMATH_FLUIDTWOPHASE_LIB}
+        || $ENV{RICEMATH_FLUID_TWOPHASE_LIB};
     isa_ok( $missing, ['Math::RiceMath::FluidTwophase::Error::LibraryNotFound'] );
     local *Math::RiceMath::FluidTwophase::FFI::load   = sub {return};
     local *Math::RiceMath::FluidTwophase::FFI::attach = sub {return};

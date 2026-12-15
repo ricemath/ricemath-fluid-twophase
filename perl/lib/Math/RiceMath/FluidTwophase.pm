@@ -85,12 +85,11 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::FluidTwophase qw(homogeneous_void_fraction homogeneous_density equilibrium_quality);
+    use Math::RiceMath::FluidTwophase qw(homogeneous_void_fraction homogeneous_density);
     my $phases = { rho_liquid => 1000, rho_gas => 1,
         mu_liquid => 0.001, mu_gas => 0.000018 };
     printf "void fraction: %.6f\n", homogeneous_void_fraction(0.01, $phases);
     printf "density: %.6f\n", homogeneous_density(0.01, $phases);
-    printf "quality: %.6f\n", equilibrium_quality(15, 10, 20);
 
 =head1 DESCRIPTION
 
