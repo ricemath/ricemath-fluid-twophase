@@ -32,3 +32,4 @@ The npm cache fix worked. Ada and WebAssembly gate checks passed, as did Python 
 PyO3 wheel tests and Perl packaging passed. The gate is checking MATLAB and the remaining Excel bindings; no source issue has appeared.
 MATLAB and Excel checks passed. Wine failed on its read-only runtime socket directory; retry the unchanged gate with XDG_RUNTIME_DIR in target/ and mode 700.
 The Wine launcher still selects /run/user/1000 despite XDG_RUNTIME_DIR. Check installed executable locations without changing system files or the gate.
+Direct Wine execution also fails on read-only /run/user/1000; the override does not resolve it. All code is written and Ada validation passes; the XLL Wine harness is blocked by the sandbox. Do not change protected paths or weaken the gate.
