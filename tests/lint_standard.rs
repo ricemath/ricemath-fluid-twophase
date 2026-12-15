@@ -85,3 +85,33 @@ with tempfile.TemporaryDirectory() as temporary:
 "#,
     );
 }
+
+#[test]
+fn given_simd_policy_mutations_when_checked_then_each_is_rejected() {
+    check_python(
+        r#"
+import pathlib, tempfile
+policy, module = checker['UNSAFE_POLICY'], checker['SIMD_MODULE']
+check = checker['unsafe_policy']
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    (root / 'src').mkdir()
+    lib = root / 'src/lib.rs'
+    good = policy + '\n' + module
+    lib.write_text(good, encoding='utf-8')
+    assert not check(root)
+    for bad in [
+        good.replace(policy, '#![deny(unsafe_code)]'),
+        good.replace(module, module.split('\n', 1)[1]),
+        good.replace(policy, policy.split('\n', 1)[0]),
+    ]:
+        lib.write_text(bad, encoding='utf-8')
+        assert check(root), bad
+    lib.write_text(good, encoding='utf-8')
+    (root / 'src/other.rs').write_text(
+        '#[expect(unsafe_code, reason = "invalid")]\nmod other;',
+        encoding='utf-8')
+    assert check(root)
+"#,
+    );
+}

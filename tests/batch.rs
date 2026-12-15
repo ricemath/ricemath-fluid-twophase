@@ -191,16 +191,44 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_matches_cpu() {
-    let mut expected = "scalar";
-    if cfg!(all(
-        feature = "simd",
-        feature = "std",
-        target_arch = "x86_64"
-    )) && std::is_x86_feature_detected!("avx2")
-    {
-        expected = "avx2";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let avx2 =
+        option_env!("RICEMATH_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2");
+    #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+    let avx2 = false;
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+}
+
+#[test]
+fn vector_edge_lanes_and_unaligned_slices() {
+    for n in [9, 65] {
+        let (mut x, mut slip) = lanes::<f64>(n + 1);
+        for (lane, value) in x.iter_mut().skip(1).zip([
+            -0.0,
+            0.0,
+            1.0,
+            f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            f64::NAN,
+            -1.0,
+        ]) {
+            *lane = value;
+        }
+        for (lane, value) in slip.iter_mut().skip(1).zip([
+            0.0,
+            -0.0,
+            f64::INFINITY,
+            f64::NAN,
+            -1.0,
+            f64::MIN_POSITIVE,
+        ]) {
+            *lane = value;
+        }
+        check_lanes(&x[1..], &slip[1..]);
+        let x: Vec<f32> = x.into_iter().map(conv).collect();
+        let slip: Vec<f32> = slip.into_iter().map(conv).collect();
+        check_lanes(&x[1..], &slip[1..]);
     }
-    assert_eq!(batch_kernel(), expected);
 }
 
 fn conv<T: Float>(v: f64) -> T {
