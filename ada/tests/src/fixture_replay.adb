@@ -1,10 +1,7 @@
 package body Fixture_Replay is
-
    use Fixture_Reader;
-
    function At_Line (T : Table; Row : Positive) return String is
      ("fixture line" & Positive'Image (T.Lines (Row)) & ": ");
-
    function Check_Value
      (T   : Fixture_Reader.Table;
       Row : Positive;
@@ -20,7 +17,6 @@ package body Fixture_Replay is
       Args  : constant String := R (Col (T, "args"));
       Err   : constant Long_Float := abs (Y - O);
    begin
-      --  The test is written so that NaN fails, as in Rust.
       if not (Err <= Bound) then
          return At_Line (T, Row) & "route O: got" & Y'Image & ", oracle" & O'Image
            & ", error" & Err'Image & ", bound" & Bound'Image;
@@ -67,22 +63,4 @@ package body Fixture_Replay is
       end if;
       return "";
    end Check_Value;
-
-   function Check_Error
-     (T    : Fixture_Reader.Table;
-      Row  : Positive;
-      Kind : Got_Kind;
-      Name : String) return String
-   is
-      Want : constant String := T.Rows (Row) (Col (T, "error"));
-      Ok   : constant Boolean :=
-        (if Want = "NoValue" then Kind = Got_No_Value
-         elsif Want'Length > 13 and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
-         then Kind = Got_Invalid_Input
-           and then Name = Want (Want'First + 13 .. Want'Last)
-         else False);
-   begin
-      return (if Ok then "" else At_Line (T, Row) & "expected " & Want & ", got " & Kind'Image);
-   end Check_Error;
-
 end Fixture_Replay;

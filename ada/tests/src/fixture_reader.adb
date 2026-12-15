@@ -1,11 +1,8 @@
 with Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Text_IO;
-
 package body Fixture_Reader is
-
    use type Ada.Containers.Count_Type;
-
    function Split (Text : String; Sep : Character) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Text'First;
@@ -19,7 +16,6 @@ package body Fixture_Reader is
       Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -59,7 +55,6 @@ package body Fixture_Reader is
       end if;
       return Result;
    end Read;
-
    function Col (T : Table; Name : String) return Positive is
    begin
       for I in T.Columns.First_Index .. T.Columns.Last_Index loop
@@ -69,7 +64,6 @@ package body Fixture_Reader is
       end loop;
       raise Fixture_Error with "no column " & Name;
    end Col;
-
    function Num (Field : String) return Long_Float is
       Zero : constant Long_Float := Long_Float'Value ("0.0");
    begin
@@ -85,8 +79,6 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
    end Num;
-
    function Numbers (Field : String) return Field_Vectors.Vector is
      (Split (Field, ' '));
-
 end Fixture_Reader;
