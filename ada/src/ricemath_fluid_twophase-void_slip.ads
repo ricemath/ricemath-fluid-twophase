@@ -1,5 +1,4 @@
 with Ricemath_Fluid_Twophase.Basic;
-with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: slip correlations use IEEE floating-point arithmetic.
 
 generic
