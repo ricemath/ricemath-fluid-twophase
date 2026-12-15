@@ -73,20 +73,14 @@ package body Part3_Tests with SPARK_Mode => Off is
                         if Field (Tab, R, "error") /= "-" then
                            Bad (F) := Bad (F) + 1;
                         end if;
-                        if Got.Success then
-                           declare
-                              Why : constant String := Fixture_Replay.Check_Value
-                                (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State);
-                           begin
-                              Assert (Why = "", To_String (Names (F)) & ": " & Why);
-                           end;
-                        else
-                           declare
-                              Why : constant String := Fixture_Replay.Check_Error (Tab, R, Got.Fault);
-                           begin
-                              Assert (Why = "", Why);
-                           end;
-                        end if;
+                        declare
+                           Why : constant String :=
+                             (if Got.Success then Fixture_Replay.Check_Value
+                                (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
+                              else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
+                        begin
+                           Assert (Why = "", To_String (Names (F)) & ": " & Why);
+                        end;
                      end;
                   end;
                end if;
