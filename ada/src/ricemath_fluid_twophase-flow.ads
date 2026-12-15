@@ -33,7 +33,7 @@ package Ricemath_Fluid_Twophase.Flow with SPARK_Mode => Off is
    function Slip_Quality
      (Alpha : Real; Ph : Properties.Phases; Slip : Real) return Result;
    --  S = x*(1-alpha)/((1-x)*alpha)*(rho_l/rho_g), no unit.
-   --  Invalid_Input: x, alpha, each in [0,1]. No_Value: nonfinite result.
+   --  Invalid_Input: x, alpha, each in (0,1) (open). No_Value: nonfinite result.
    function Slip_Ratio
      (X, Alpha : Real; Ph : Properties.Phases) return Result;
 end Ricemath_Fluid_Twophase.Flow;

@@ -127,10 +127,10 @@ is
    function Slip_Ratio
      (X, Alpha : Real; Ph : Properties.Phases) return Result
    is
-      Check : Result := Validation.Fraction ("x", X);
+      Check : Result := Validation.Open_Fraction ("x", X);
    begin
       if Check.Success then
-         Check := Validation.Fraction ("alpha", Alpha);
+         Check := Validation.Open_Fraction ("alpha", Alpha);
       end if;
       if not Check.Success then
          return Check;
