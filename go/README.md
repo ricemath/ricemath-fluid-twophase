@@ -91,34 +91,6 @@ field: x; reason: outside its interval
 error: invalid input x: outside its interval
 ```
 
-A program that shows the slip void fraction. It is the first example of the package tests. The quality `0.0` gives the void fraction 0:
-
-```go
-package main
-
-import (
-	"fmt"
-
-	fluidtwophase "ricemath.com/fluid-twophase"
-)
-
-func main() {
-	phases, err := fluidtwophase.NewPhases(958.35, 0.5975, 0.000282, 1.227e-05)
-	if err != nil {
-		panic(err)
-	}
-	alpha, err := fluidtwophase.SlipVoidFraction(0.0, phases, 1.0)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("slip void fraction: %.10g\n", alpha)
-}
-```
-
-```text
-slip void fraction: 0
-```
-
 ## Functions
 
 Words that the sections use:
@@ -2073,6 +2045,36 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 The source of this page is built from the Go signatures and from the shared function text. The text below is for maintainers.
 
 The full maintainer document is [docs/go.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/go.md).
+
+### Example
+
+This program is the first example of the package tests in `example_test.go`. The quality `0.0` gives the void fraction 0:
+
+```go
+package main
+
+import (
+	"fmt"
+
+	fluidtwophase "ricemath.com/fluid-twophase"
+)
+
+func main() {
+	phases, err := fluidtwophase.NewPhases(958.35, 0.5975, 0.000282, 1.227e-05)
+	if err != nil {
+		panic(err)
+	}
+	alpha, err := fluidtwophase.SlipVoidFraction(0.0, phases, 1.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("slip void fraction: %.10g\n", alpha)
+}
+```
+
+```text
+slip void fraction: 0
+```
 
 ### Results and bits
 
