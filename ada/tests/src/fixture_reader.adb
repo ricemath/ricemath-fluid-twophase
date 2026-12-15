@@ -2,7 +2,6 @@ with Ada.Characters.Latin_1, Ada.Containers, Ada.Text_IO;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 package body Fixture_Reader with SPARK_Mode => Off is
    pragma Suppress (Validity_Check);
-   --  SPARK_Mode is Off: fixture numbers include IEEE nonfinite values.
    package H is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
    use type Ada.Containers.Count_Type;
    function Split (Text : String; Sep : Character) return Field_Vectors.Vector is
@@ -46,10 +45,8 @@ package body Fixture_Reader with SPARK_Mode => Off is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if Result.Columns.Is_Empty then
-         raise Fixture_Error with "fixture has no header";
-      end if;
-      return Result;
+      return (if Result.Columns.Is_Empty then raise Fixture_Error with "fixture has no header"
+              else Result);
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then

@@ -1,9 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Fluid_Twophase.Float_Helpers
-  with SPARK_Mode => Off
-is
-   --  IEEE nonfinite values are valid inputs and outputs of these helpers.
+package body Ricemath_Fluid_Twophase.Float_Helpers is
    pragma Suppress (Validity_Check);
    pragma Suppress (Division_Check);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);

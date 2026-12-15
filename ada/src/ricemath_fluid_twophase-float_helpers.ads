@@ -9,8 +9,7 @@ package Ricemath_Fluid_Twophase.Float_Helpers with SPARK_Mode => Off is
    function Infinity return Real;
    function Is_NaN (X : Real) return Boolean;
    function Is_Finite (X : Real) return Boolean;
-   function Epsilon return Real
-   is (Real'Model_Epsilon);
+   Epsilon : constant Real := Real'Model_Epsilon;
    function Abs_Value (X : Real) return Real
    is (abs X);
    function Sqrt (X : Real) return Real;

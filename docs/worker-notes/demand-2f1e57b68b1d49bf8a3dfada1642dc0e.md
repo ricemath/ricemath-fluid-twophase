@@ -7,3 +7,4 @@ Shared fixture field access and generic precision tests now compile; focused AUn
 All six consolidated AUnit tests pass, including both precisions and the new Float infinity guard. The full gate is running.
 The reader now closes files on errors. All seven AUnit tests pass; final formatting and line-budget checks remain while the gate continues.
 The gate reached Go lint but staticcheck tried a read-only cache. Retry the unchanged gate with XDG_CACHE_HOME in the writable checkout.
+Corrected the error-name extraction for strings with non-1 bounds. Rechecking the focused suite and final source budget.

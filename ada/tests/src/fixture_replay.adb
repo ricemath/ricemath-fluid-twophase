@@ -1,6 +1,5 @@
 with Ada.Strings.Fixed;
 package body Fixture_Replay with SPARK_Mode => Off is
-   --  Replay accepts IEEE nonfinite data.
    pragma Suppress (Validity_Check);
    use Fixture_Reader;
    function At_Line (T : Table; Row : Positive) return String is

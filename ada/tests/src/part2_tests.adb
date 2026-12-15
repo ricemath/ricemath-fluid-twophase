@@ -85,8 +85,8 @@ package body Part2_Tests with SPARK_Mode => Off is
                   else
                      Assert (Fixture_Replay.Check_Error (Tab, R,
                        (if Field (Tab, R, "error") = "NoValue" then No_Value_Error ("")
-                        else Invalid_Input_Error (Field (Tab, R, "error") (14 ..
-                          Field (Tab, R, "error")'Last), ""))) = "", "error matches");
+                        else Invalid_Input_Error (Ada.Strings.Fixed.Tail (Field (Tab, R, "error"),
+                          Field (Tab, R, "error")'Length - 13), ""))) = "", "error matches");
                      Assert (Fixture_Replay.Check_Value (Tab, R, 0.0, Eps, S) /= "", "error row");
                   end if;
                end loop;
