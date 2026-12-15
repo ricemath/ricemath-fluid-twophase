@@ -19,3 +19,5 @@ The Git shim corrupts binary archive output; system Git produces valid tar. Retr
 The final gate retry is running with writable caches and a valid read-only Git archive stream. No project gate or out-of-scope source was changed.
 The final gate retry continues through Rust and no_std validation. The focused Ada result remains seven passing tests.
 - 2026-12-15T05:29:48Z launcher: no commit for 60 s; 886 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_fluid_twophase-float_helpers.adb, ada/src/ricemath_fluid_twophase-float_helpers.ads, ada/tests/src/fixture_reader.adb, ada/tests/src/fixture_reader.ads, ada/tests/src/fixture_replay.adb, ada/tests/src/fixture_replay.ads, ada/tests/src/part2_tests.adb, ada/tests/src/part2_tests.ads.
+The final gate is still running and has reported no new failure. Keep the finished Ada changes unchanged while validation completes.
+The final gate has passed Go lint, race tests, and cross builds and reached the isolated module check. Continue waiting for Ada and the remaining bindings.
