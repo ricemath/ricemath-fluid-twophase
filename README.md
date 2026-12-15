@@ -194,18 +194,21 @@ Guides with more detail:
 
   ```rust
   impl<T: Float> Phases<T> {
-      pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error>
+      pub fn new(
+          rho_liquid: T,
+          rho_gas: T,
+          mu_liquid: T,
+          mu_gas: T,
+      ) -> Result<Self, Error>
   }
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `rho_liquid` | `T` | kg/m³ | The density of the liquid. | More than 0. |
-  | `rho_gas` | `T` | kg/m³ | The density of the gas. | More than 0 and less than `rho_liquid`. |
-  | `mu_liquid` | `T` | Pa s | The dynamic viscosity of the liquid. | More than 0. |
-  | `mu_gas` | `T` | Pa s | The dynamic viscosity of the gas. | More than 0 and not more than `mu_liquid`. |
+  - `rho_liquid` (`T`, unit kg/m³): The density of the liquid. Limits: More than 0.
+  - `rho_gas` (`T`, unit kg/m³): The density of the gas. Limits: More than 0 and less than `rho_liquid`.
+  - `mu_liquid` (`T`, unit Pa s): The dynamic viscosity of the liquid. Limits: More than 0.
+  - `mu_gas` (`T`, unit Pa s): The dynamic viscosity of the gas. Limits: More than 0 and not more than `mu_liquid`.
 
 - **Result:** `Result<Phases<T>, Error>`. On success: A `Phases` value. The methods `rho_liquid()`, `rho_gas()`, `mu_liquid()` and `mu_gas()` give the four numbers back.
 
@@ -238,16 +241,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn slip_void_fraction<T: Float>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+  pub fn slip_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      slip: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `slip` | `T` | none | The slip ratio. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `slip` (`T`, no unit): The slip ratio. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -279,15 +284,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn homogeneous_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn homogeneous_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -319,15 +325,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn homogeneous_density<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn homogeneous_density<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The mixture density, in the density unit of `phases` (for example kg/m³).
 
@@ -359,15 +366,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn mcadams_viscosity<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn mcadams_viscosity<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The mixture viscosity, in the viscosity unit of `phases` (for example Pa s).
 
@@ -399,15 +407,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn lockhart_martinelli_xtt<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn lockhart_martinelli_xtt<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | More than 0 and not more than 1. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: More than 0 and not more than 1.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Lockhart-Martinelli parameter `Xtt`, no unit.
 
@@ -441,15 +450,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn zivi_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -481,15 +491,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn chisholm_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -521,15 +532,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn smith_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -561,15 +573,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn armand_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -601,15 +614,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn lockhart_martinelli_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -641,15 +655,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn fauske_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -681,15 +696,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn huq_loth_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -721,15 +737,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn baroczy_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -774,13 +791,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `c0` | `T` | none | The distribution parameter. | It tells how the gas spreads over the cross-section. No unit. 1 or more. |
-  | `drift_velocity` | `T` | m/s | The speed at which the gas rises through the liquid. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `c0` (`T`, no unit): The distribution parameter. Limits: It tells how the gas spreads over the cross-section. No unit. 1 or more.
+  - `drift_velocity` (`T`, unit m/s): The speed at which the gas rises through the liquid. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -823,13 +838,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0 (9.81 on Earth). |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `sigma` (`T`, unit N/m): The surface tension of the liquid. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0 (9.81 on Earth).
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -861,15 +874,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn gregory_scott_void_fraction<T: Float>(
+      x: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -912,13 +926,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -961,13 +973,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `sigma` (`T`, unit N/m): The surface tension of the liquid. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -1011,14 +1021,12 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `sigma` (`T`, unit N/m): The surface tension of the liquid. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The void fraction, no unit, from 0 to 1.
 
@@ -1061,13 +1069,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `c0` | `T` | none | The distribution parameter. | 1 or more. |
-  | `drift_velocity` | `T` | m/s | The speed at which the gas rises through the liquid. | 0 or more. |
+  - `alpha` (`T`, no unit): The void fraction. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `c0` (`T`, no unit): The distribution parameter. Limits: 1 or more.
+  - `drift_velocity` (`T`, unit m/s): The speed at which the gas rises through the liquid. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit, from 0 to 1.
 
@@ -1110,11 +1116,9 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The total superficial velocity, in m/s.
 
@@ -1146,16 +1150,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn superficial_gas_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  pub fn superficial_gas_velocity<T: Float>(
+      x: T,
+      phases: Phases<T>,
+      mass_flux: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The superficial gas velocity, in m/s.
 
@@ -1196,11 +1202,9 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The superficial liquid velocity, in m/s.
 
@@ -1232,16 +1236,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error>
+  pub fn equilibrium_quality<T: Float>(
+      enthalpy: T,
+      h_liquid: T,
+      h_gas: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `enthalpy` | `T` | J/kg | The enthalpy of the mixture. | Any finite number. |
-  | `h_liquid` | `T` | J/kg | The enthalpy of the liquid. | Any finite number. |
-  | `h_gas` | `T` | J/kg | The enthalpy of the gas. | It must be more than `h_liquid`. |
+  - `enthalpy` (`T`, unit J/kg): The enthalpy of the mixture. Limits: Any finite number.
+  - `h_liquid` (`T`, unit J/kg): The enthalpy of the liquid. Limits: Any finite number.
+  - `h_gas` (`T`, unit J/kg): The enthalpy of the gas. Limits: It must be more than `h_liquid`.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit. It is not limited to the range 0 to 1.
 
@@ -1272,16 +1278,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+  pub fn slip_quality<T: Float>(
+      alpha: T,
+      phases: Phases<T>,
+      slip: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `slip` | `T` | none | The slip ratio. | More than 0. |
+  - `alpha` (`T`, no unit): The void fraction. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `slip` (`T`, no unit): The slip ratio. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The quality, no unit, from 0 to 1.
 
@@ -1313,16 +1321,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn slip_ratio<T: Float>(
+      x: T,
+      alpha: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | More than 0 and less than 1. |
-  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: More than 0 and less than 1.
+  - `alpha` (`T`, no unit): The void fraction. Limits: More than 0 and less than 1.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The slip ratio, no unit.
 
@@ -1366,12 +1376,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `darcy_f` | `T` | none | The Darcy friction factor. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `density` | `T` | kg/m³ | The density of the fluid. | More than 0. |
+  - `darcy_f` (`T`, no unit): The Darcy friction factor. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The mass flow for each unit of pipe cross-section. Limits: 0 or more.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `density` (`T`, unit kg/m³): The density of the fluid. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The friction pressure gradient, in Pa/m.
 
@@ -1402,15 +1410,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error>
+  pub fn martinelli_parameter<T: Float>(
+      dp_liquid: T,
+      dp_gas: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `dp_liquid` | `T` | Pa/m | The friction pressure gradient of the liquid alone. | 0 or more. |
-  | `dp_gas` | `T` | the same unit | The friction pressure gradient of the gas alone. | More than 0. |
+  - `dp_liquid` (`T`, unit Pa/m): The friction pressure gradient of the liquid alone. Limits: 0 or more.
+  - `dp_gas` (`T`, unit the same unit): The friction pressure gradient of the gas alone. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Martinelli parameter, no unit.
 
@@ -1441,15 +1450,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  pub fn chisholm_liquid_multiplier<T: Float>(
+      martinelli: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `martinelli` | `T` | none | The Martinelli parameter. | More than 0. |
-  | `c` | `T` | none | The Chisholm constant. | 0 or more. Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5). |
+  - `martinelli` (`T`, no unit): The Martinelli parameter. Limits: More than 0.
+  - `c` (`T`, no unit): The Chisholm constant. Limits: 0 or more. Use one of the constants `CHISHOLM_C_TT` (20), `CHISHOLM_C_VT` (12), `CHISHOLM_C_TV` (10) or `CHISHOLM_C_VV` (5).
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The liquid multiplier, no unit.
 
@@ -1480,15 +1490,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+  pub fn chisholm_gas_multiplier<T: Float>(
+      martinelli: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `martinelli` | `T` | none | The Martinelli parameter. | 0 or more. |
-  | `c` | `T` | none | The Chisholm constant. | 0 or more. Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV`. |
+  - `martinelli` (`T`, no unit): The Martinelli parameter. Limits: 0 or more.
+  - `c` (`T`, no unit): The Chisholm constant. Limits: 0 or more. Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV`.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The gas multiplier, no unit.
 
@@ -1519,16 +1530,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error>
+  pub fn lockhart_martinelli_gradient<T: Float>(
+      dp_liquid: T,
+      dp_gas: T,
+      c: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `dp_liquid` | `T` | Pa/m | The friction pressure gradient of the liquid alone. | 0 or more. |
-  | `dp_gas` | `T` | the same unit | The friction pressure gradient of the gas alone. | 0 or more. |
-  | `c` | `T` | none | The Chisholm constant. | 0 or more. |
+  - `dp_liquid` (`T`, unit Pa/m): The friction pressure gradient of the liquid alone. Limits: 0 or more.
+  - `dp_gas` (`T`, unit the same unit): The friction pressure gradient of the gas alone. Limits: 0 or more.
+  - `c` (`T`, no unit): The Chisholm constant. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1559,15 +1572,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error>
+  pub fn chisholm_b_coefficient<T: Float>(
+      gamma: T,
+      mass_flux: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `gamma` | `T` | none | The square root of the gas-only gradient divided by the square root of the liquid-only gradient. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  - `gamma` (`T`, no unit): The square root of the gas-only gradient divided by the square root of the liquid-only gradient. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The coefficient B, no unit.
 
@@ -1608,12 +1622,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | More than 0. |
-  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `dp_liquid_only` (`T`, unit Pa/m): The friction pressure gradient when all the flow is liquid. Limits: More than 0.
+  - `dp_gas_only` (`T`, unit the same unit): The friction pressure gradient when all the flow is gas. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
 
@@ -1654,12 +1666,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | More than 0. |
-  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `dp_liquid_only` (`T`, unit Pa/m): The friction pressure gradient when all the flow is liquid. Limits: More than 0.
+  - `dp_gas_only` (`T`, unit the same unit): The friction pressure gradient when all the flow is gas. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1704,16 +1714,14 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `f_liquid_only` | `T` | none | The friction factor when all the flow is liquid. | More than 0. |
-  | `f_gas_only` | `T` | none | The friction factor when all the flow is gas. | More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `sigma` (`T`, unit N/m): The surface tension of the liquid. Limits: More than 0.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `f_liquid_only` (`T`, no unit): The friction factor when all the flow is liquid. Limits: More than 0.
+  - `f_gas_only` (`T`, no unit): The friction factor when all the flow is gas. Limits: More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
 
@@ -1755,12 +1763,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `density` | `T` | kg/m³ | The density of the mixture. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
+  - `density` (`T`, unit kg/m³): The density of the mixture. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Froude number, no unit.
 
@@ -1801,12 +1807,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
-  | `density` | `T` | kg/m³ | The density of the mixture. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `sigma` | `T` | N/m | The surface tension of the liquid. | More than 0. |
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
+  - `density` (`T`, unit kg/m³): The density of the mixture. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `sigma` (`T`, unit N/m): The surface tension of the liquid. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The Weber number, no unit.
 
@@ -1846,11 +1850,9 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | 0 or more. |
-  | `dp_gas_only` | `T` | the same unit | The friction pressure gradient when all the flow is gas. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `dp_liquid_only` (`T`, unit Pa/m): The friction pressure gradient when all the flow is liquid. Limits: 0 or more.
+  - `dp_gas_only` (`T`, unit the same unit): The friction pressure gradient when all the flow is gas. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of the inputs.
 
@@ -1892,13 +1894,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `crate::Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`crate::Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The multiplier, no unit.
 
@@ -1942,14 +1942,12 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `phases` | `crate::Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `dp_liquid_only` | `T` | Pa/m | The friction pressure gradient when all the flow is liquid. | 0 or more. |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `diameter` | `T` | m | The inside diameter of the pipe. | More than 0. |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `phases` (`crate::Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `dp_liquid_only` (`T`, unit Pa/m): The friction pressure gradient when all the flow is liquid. Limits: 0 or more.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `diameter` (`T`, unit m): The inside diameter of the pipe. Limits: More than 0.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The two-phase friction pressure gradient, in the unit of `dp_liquid_only`.
 
@@ -1983,15 +1981,16 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn void_weighted_density<T: Float>(
+      alpha: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `alpha` (`T`, no unit): The void fraction. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The density, in the density unit of `phases`.
 
@@ -2023,16 +2022,18 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+  pub fn momentum_density<T: Float>(
+      x: T,
+      alpha: T,
+      phases: Phases<T>,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `alpha` (`T`, no unit): The void fraction. Limits: More than 0 and less than 1.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The density, in the density unit of `phases`.
 
@@ -2077,15 +2078,13 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `x_in` | `T` | none | The quality at the inlet. | From 0 to 1, both included. |
-  | `alpha_in` | `T` | none | The void fraction at the inlet. | More than 0 and less than 1. |
-  | `phases_in` | `Phases<T>` | none | The phase properties at the inlet. | none |
-  | `x_out` | `T` | none | The quality at the outlet. | From 0 to 1, both included. |
-  | `alpha_out` | `T` | none | The void fraction at the outlet. | More than 0 and less than 1. |
-  | `phases_out` | `Phases<T>` | none | The phase properties at the outlet. | none |
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `x_in` (`T`, no unit): The quality at the inlet. Limits: From 0 to 1, both included.
+  - `alpha_in` (`T`, no unit): The void fraction at the inlet. Limits: More than 0 and less than 1.
+  - `phases_in` (`Phases<T>`, no unit): The phase properties at the inlet. Limits: none.
+  - `x_out` (`T`, no unit): The quality at the outlet. Limits: From 0 to 1, both included.
+  - `alpha_out` (`T`, no unit): The void fraction at the outlet. Limits: More than 0 and less than 1.
+  - `phases_out` (`Phases<T>`, no unit): The phase properties at the outlet. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure change, in Pa.
 
@@ -2128,13 +2127,11 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | More than 0. |
-  | `x_in` | `T` | none | The quality at the inlet. | From 0 to 1, both included. |
-  | `phases_in` | `Phases<T>` | none | The phase properties at the inlet. | none |
-  | `x_out` | `T` | none | The quality at the outlet. | From 0 to 1, both included. |
-  | `phases_out` | `Phases<T>` | none | The phase properties at the outlet. | none |
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: More than 0.
+  - `x_in` (`T`, no unit): The quality at the inlet. Limits: From 0 to 1, both included.
+  - `phases_in` (`Phases<T>`, no unit): The phase properties at the inlet. Limits: none.
+  - `x_out` (`T`, no unit): The quality at the outlet. Limits: From 0 to 1, both included.
+  - `phases_out` (`Phases<T>`, no unit): The phase properties at the outlet. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure change, in Pa.
 
@@ -2176,12 +2173,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `alpha` | `T` | none | The void fraction. | From 0 to 1, both included. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `g` | `T` | m/s² | The acceleration of gravity. | More than 0. |
-  | `sin_angle` | `T` | none | The sine of the angle of the pipe above horizontal. | From -1 (straight down) to 1 (straight up). |
+  - `alpha` (`T`, no unit): The void fraction. Limits: From 0 to 1, both included.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `g` (`T`, unit m/s²): The acceleration of gravity. Limits: More than 0.
+  - `sin_angle` (`T`, no unit): The sine of the angle of the pipe above horizontal. Limits: From -1 (straight down) to 1 (straight up).
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The pressure gradient, in Pa/m.
 
@@ -2213,17 +2208,20 @@ Guides with more detail:
 - **Call:**
 
   ```rust
-  pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+  pub fn gas_velocity<T: Float>(
+      x: T,
+      alpha: T,
+      phases: Phases<T>,
+      mass_flux: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `alpha` (`T`, no unit): The void fraction. Limits: More than 0 and less than 1.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The gas speed, in m/s.
 
@@ -2265,12 +2263,10 @@ Guides with more detail:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `T` | none | The quality. | From 0 to 1, both included. |
-  | `alpha` | `T` | none | The void fraction. | More than 0 and less than 1. |
-  | `phases` | `Phases<T>` | none | The densities and viscosities of the two phases. | none |
-  | `mass_flux` | `T` | kg/(m² s) | The total mass flow for each unit of pipe cross-section. | 0 or more. |
+  - `x` (`T`, no unit): The quality. Limits: From 0 to 1, both included.
+  - `alpha` (`T`, no unit): The void fraction. Limits: More than 0 and less than 1.
+  - `phases` (`Phases<T>`, no unit): The densities and viscosities of the two phases. Limits: none.
+  - `mass_flux` (`T`, unit kg/(m² s)): The total mass flow for each unit of pipe cross-section. Limits: 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, a `T` (`f32` or `f64`). The liquid speed, in m/s.
 

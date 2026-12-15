@@ -82,7 +82,7 @@ fn each_function_has_all_parts() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "| Name | Type | Unit | Meaning | Limits |",
+            "  - `",
             "- **Result:** ",
             "- **Errors:** ",
             "- **Example:**",
