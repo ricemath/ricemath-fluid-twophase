@@ -100,6 +100,7 @@ package body Part3_Tests with SPARK_Mode => Off is
          Ph : constant P.Phases := P.New_Phases (958.35, 0.5975, 2.82e-4, 1.227e-5).Value;
          Samples : constant array (1 .. 5) of Real := [1.0e-6, 0.01, 0.3, 0.9, 0.999];
          Sweep : constant array (1 .. 6) of Real := [1.0e-9, 1.0e-3, 0.1, 0.5, 0.9, 1.0];
+         Slip_Samples : constant array (1 .. 6) of Real := [0.0, 1.0e-6, 0.1, 0.5, 0.9, 1.0];
          Last : Real := Real'Last;
       begin
          for X of Samples loop
@@ -136,9 +137,15 @@ package body Part3_Tests with SPARK_Mode => Off is
                      else abs (Rho - Ph.Rho_Liquid) <= H.Epsilon * Ph.Rho_Liquid),
               "liquid density endpoint");
          end;
-         for X of Sweep loop
+         Assert (Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (0.0, Ph).Value) = 1.0
+           and then Real'Copy_Sign (1.0, B.Lockhart_Martinelli_Xtt (1.0, Ph).Value) = 1.0,
+           "endpoint zeros have the Rust sign");
+         for X of Slip_Samples loop
             Assert (B.Slip_Void_Fraction (X, Ph, 1.0).Value
-              = B.Homogeneous_Void_Fraction (X, Ph).Value, "slip one is homogeneous");
+              = B.Homogeneous_Void_Fraction (X, Ph).Value
+              and then Real'Copy_Sign (1.0, B.Slip_Void_Fraction (X, Ph, 1.0).Value)
+                = Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (X, Ph).Value),
+              "slip one is homogeneous, including zero sign");
          end loop;
       end Properties;
       procedure Expect (Got : B.Result; Want : String) is
