@@ -1,5 +1,6 @@
 with Ricemath_Fluid_Twophase.Float_Helpers;
 --  SPARK_Mode is Off: flow functions use IEEE floating-point arithmetic.
+
 package body Ricemath_Fluid_Twophase.Flow
   with SPARK_Mode => Off
 is
@@ -59,16 +60,17 @@ is
    is (if C.Success then Validation.Finite_Value (V) else C);
    function Total_Superficial_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is (Fin_If (Velocity_Checks (X, Mass_Flux),
-               Mass_Flux * X / Ph.Rho_Gas
-               + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+   is (Fin_If
+         (Velocity_Checks (X, Mass_Flux),
+          Mass_Flux * X / Ph.Rho_Gas + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
    function Superficial_Gas_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
    is (Fin_If (Velocity_Checks (X, Mass_Flux), Mass_Flux * X / Ph.Rho_Gas));
    function Superficial_Liquid_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is (Fin_If (Velocity_Checks (X, Mass_Flux),
-               Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+   is (Fin_If
+         (Velocity_Checks (X, Mass_Flux),
+          Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
    function Equilibrium_Quality
      (Enthalpy, H_Liquid, H_Gas : Real) return Result
    is
@@ -77,8 +79,10 @@ is
       Check := Then_Fin (Check, "h_liquid", H_Liquid);
       Check := Then_Fin (Check, "h_gas", H_Gas);
       if Check.Success and then H_Gas <= H_Liquid then
-         return (Success => False, Fault => Invalid_Input_Error
-                   ("h_gas", "must be greater than h_liquid"));
+         return
+           (Success => False,
+            Fault   =>
+              Invalid_Input_Error ("h_gas", "must be greater than h_liquid"));
       end if;
       return Fin_If (Check, (Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
    end Equilibrium_Quality;
@@ -98,7 +102,11 @@ is
       if Check.Success then
          Check := Validation.Open_Fraction ("alpha", Alpha);
       end if;
-      return Fin_If (Check, (X * (1.0 - Alpha)) / ((1.0 - X) * Alpha)
-                            * (Ph.Rho_Liquid / Ph.Rho_Gas));
+      return
+        Fin_If
+          (Check,
+           (X * (1.0 - Alpha))
+           / ((1.0 - X) * Alpha)
+           * (Ph.Rho_Liquid / Ph.Rho_Gas));
    end Slip_Ratio;
 end Ricemath_Fluid_Twophase.Flow;

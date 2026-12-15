@@ -32,9 +32,9 @@ package body Part5_Tests with SPARK_Mode => Off is
       function Name_Of (K : Id) return String
       is (Ada.Characters.Handling.To_Lower (K'Image));
       function Of_Flow (R : F.Result) return Out_Result
-      is ((if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault)));
+      is ((if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault)));
       function Of_Friedel (R : Fr.Result) return Out_Result
-      is ((if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault)));
+      is ((if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault)));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 12) of Real := [others => 1.0];
          First : Positive := Args'First;
