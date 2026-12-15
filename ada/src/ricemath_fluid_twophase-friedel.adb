@@ -33,9 +33,9 @@ is
       Sigma, Mass_Flux, Diameter, F_Liquid_Only, F_Gas_Only, G : Real)
       return Result
    is
-      Check          : Result := Validation.Fraction ("x", X);
-      Rho            : B.Result;
-      W, R, E, F, Hh : Real;
+      Check                  : Result := Validation.Fraction ("x", X);
+      Rho                    : B.Result;
+      W, R, E, F, Hh, Fr, We : Real;
    begin
       Check := Pos (Check, "sigma", Sigma);
       Check := Pos (Check, "mass_flux", Mass_Flux);
@@ -58,18 +58,15 @@ is
         H.Powf (R, Real (0.91))
         * H.Powf (Ph.Mu_Gas / Ph.Mu_Liquid, Real (0.19))
         * H.Powf ((Ph.Mu_Liquid - Ph.Mu_Gas) / Ph.Mu_Liquid, Real (0.7));
+      Fr := Froude_Unchecked (Mass_Flux, Rho.Value, Diameter, G);
+      We := Weber_Unchecked (Mass_Flux, Rho.Value, Diameter, Sigma);
       return
         Validation.Finite_Value
           (E
            + Real (3.24)
              * F
              * Hh
-             / (H.Powf
-                  (Froude_Unchecked (Mass_Flux, Rho.Value, Diameter, G),
-                   Real (0.045))
-                * H.Powf
-                    (Weber_Unchecked (Mass_Flux, Rho.Value, Diameter, Sigma),
-                     Real (0.035))));
+             / (H.Powf (Fr, Real (0.045)) * H.Powf (We, Real (0.035))));
    end Friedel_Multiplier;
 
    function Two_Phase_Froude_Number

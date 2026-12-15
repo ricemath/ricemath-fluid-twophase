@@ -60,22 +60,17 @@ package body Part5_Tests with SPARK_Mode => Off is
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Suffix : constant String := (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
-         Rows : Natural := 0;
-         State : Fixture_Replay.State;
+         Rows : Natural := 0;  State : Fixture_Replay.State;
       begin
          for File in 1 .. 2 loop
             declare
-               Tab : constant Table := Read
-                 ((if File = 1 then "tests/fixtures/values" else "tests/data/flow_2") & Suffix);
+               Tab : constant Table := Read ((if File = 1 then "tests/fixtures/values" else "tests/data/flow_2") & Suffix);
             begin
                for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
                   for K in Id when Field (Tab, R, "function") = Ada.Characters.Handling.To_Lower (K'Image) loop
                      declare
                         Got : constant Out_Result := Call (K, Field (Tab, R, "args"));
-                        Why : constant String :=
-                          (if Got.Success then Fixture_Replay.Check_Value
-                             (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
-                           else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
+                        Why : constant String := (if Got.Success then Fixture_Replay.Check_Value (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State) else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
                      begin
                         Rows := Rows + 1;
                         Assert (Why = "", Ada.Characters.Handling.To_Lower (K'Image) & ": " & Why);
@@ -93,8 +88,7 @@ package body Part5_Tests with SPARK_Mode => Off is
          M : constant Fr.Result := Fr.Friedel_Multiplier (0.0, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665);
       begin
          Assert (M.Success and then M.Value = 1.0, "friedel x=0 is 1");
-         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0
-                 and Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Froude, Weber");
+         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0 and Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Froude, Weber");
          Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g"
            and To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux"
            and To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas"
