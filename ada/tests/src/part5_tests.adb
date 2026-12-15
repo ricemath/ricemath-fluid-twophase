@@ -32,9 +32,9 @@ package body Part5_Tests with SPARK_Mode => Off is
       function Name_Of (K : Id) return String
       is (Ada.Characters.Handling.To_Lower (K'Image));
       function Of_Flow (R : F.Result) return Out_Result
-      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
+      is ((if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault)));
       function Of_Friedel (R : Fr.Result) return Out_Result
-      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
+      is ((if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault)));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 12) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -109,8 +109,8 @@ package body Part5_Tests with SPARK_Mode => Off is
          M : constant Fr.Result := Fr.Friedel_Multiplier (0.0, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 9.80665);
       begin
          Assert (M.Success and then M.Value = 1.0, "friedel x=0 is 1");
-         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0, "Froude");
-         Assert (Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Weber");
+         Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0
+                 and Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Froude, Weber");
          Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g", "g");
          Assert (To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux", "order");
          Assert (To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas", "h_gas");
