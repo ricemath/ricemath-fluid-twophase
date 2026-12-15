@@ -7,7 +7,7 @@ generic
 package Ricemath_Fluid_Twophase.Friedel with SPARK_Mode => Off is
    package Validation is new Checks (Real);
    subtype Result is Validation.Result;
-   --  phi_lo^2 = E + 3.24*F*H/(Fr^0.045*We^0.035), no unit (formula of src/friedel.rs).
+   --  phi_lo^2 = E + 3.24*F*H/(Fr^0.045*We^0.035), no unit (src/friedel.rs).
    --  Sigma N/m, Mass_Flux kg/(m^2 s), Diameter m, G m/s^2; friction factors share a convention.
    --  Invalid_Input: x, then sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g.
    --  No_Value: nonfinite result.

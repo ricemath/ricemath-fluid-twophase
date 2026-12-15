@@ -23,15 +23,9 @@ is
       Check                   : Result := Validation.Fraction ("alpha", Alpha);
       Q, P, D, Denominator, X : Real;
    begin
-      if Check.Success then
-         Check := Validation.Positive_Value ("mass_flux", Mass_Flux);
-      end if;
-      if Check.Success then
-         Check := Validation.Between ("c0", C0, 1.0, C0_High);
-      end if;
-      if Check.Success then
-         Check := Validation.Non_Negative ("drift_velocity", Drift_Velocity);
-      end if;
+      Check := (if Check.Success then Validation.Positive_Value ("mass_flux", Mass_Flux) else Check);
+      Check := (if Check.Success then Validation.Between ("c0", C0, 1.0, C0_High) else Check);
+      Check := (if Check.Success then Validation.Non_Negative ("drift_velocity", Drift_Velocity) else Check);
       if not Check.Success then
          return Check;
       end if;

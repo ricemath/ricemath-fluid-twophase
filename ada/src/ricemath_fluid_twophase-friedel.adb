@@ -22,42 +22,25 @@ is
      (Mass_Flux, Density, Diameter, Sigma : Real) return Real
    is (Mass_Flux * (Mass_Flux / Density) * Diameter / Sigma);
 
+   --  Keep the first failure; else check that V > 0.
+   function Pos (C : Result; Name : String; V : Real) return Result
+   is (if C.Success then Validation.Positive_Value (Name, V) else C);
+
    function Friedel_Multiplier
-     (X                                                        : Real;
-      Ph                                                       :
-        Properties.Phases;
+     (X : Real; Ph : Properties.Phases;
       Sigma, Mass_Flux, Diameter, F_Liquid_Only, F_Gas_Only, G : Real)
       return Result
    is
-      Check                  : Result := Validation.Fraction ("x", X);
-      Names                  : constant array (1 .. 6) of Natural :=
-        [1, 2, 3, 4, 5, 6];
-      Rho                    : B.Result;
+      Check : Result := Validation.Fraction ("x", X);
+      Rho : B.Result;
       W, R, E, F, Hh, Fr, We : Real;
    begin
-      for I of Names loop
-         exit when not Check.Success;
-         case I is
-            when 1      =>
-               Check := Validation.Positive_Value ("sigma", Sigma);
-
-            when 2      =>
-               Check := Validation.Positive_Value ("mass_flux", Mass_Flux);
-
-            when 3      =>
-               Check := Validation.Positive_Value ("diameter", Diameter);
-
-            when 4      =>
-               Check :=
-                 Validation.Positive_Value ("f_liquid_only", F_Liquid_Only);
-
-            when 5      =>
-               Check := Validation.Positive_Value ("f_gas_only", F_Gas_Only);
-
-            when others =>
-               Check := Validation.Positive_Value ("g", G);
-         end case;
-      end loop;
+      Check := Pos (Check, "sigma", Sigma);
+      Check := Pos (Check, "mass_flux", Mass_Flux);
+      Check := Pos (Check, "diameter", Diameter);
+      Check := Pos (Check, "f_liquid_only", F_Liquid_Only);
+      Check := Pos (Check, "f_gas_only", F_Gas_Only);
+      Check := Pos (Check, "g", G);
       if not Check.Success then
          return Check;
       end if;
@@ -87,44 +70,24 @@ is
    function Two_Phase_Froude_Number
      (Mass_Flux, Density, Diameter, G : Real) return Result
    is
-      Check : Result := Validation.Non_Negative ("mass_flux", Mass_Flux);
+      C : Result := Validation.Non_Negative ("mass_flux", Mass_Flux);
    begin
-      if Check.Success then
-         Check := Validation.Positive_Value ("density", Density);
-      end if;
-      if Check.Success then
-         Check := Validation.Positive_Value ("diameter", Diameter);
-      end if;
-      if Check.Success then
-         Check := Validation.Positive_Value ("g", G);
-      end if;
-      return
-        (if Check.Success
-         then
-           Validation.Finite_Value
-             (Froude_Unchecked (Mass_Flux, Density, Diameter, G))
-         else Check);
+      C := Pos (C, "density", Density);
+      C := Pos (C, "diameter", Diameter);
+      C := Pos (C, "g", G);
+      return (if C.Success then Validation.Finite_Value
+              (Froude_Unchecked (Mass_Flux, Density, Diameter, G)) else C);
    end Two_Phase_Froude_Number;
 
    function Two_Phase_Weber_Number
      (Mass_Flux, Density, Diameter, Sigma : Real) return Result
    is
-      Check : Result := Validation.Non_Negative ("mass_flux", Mass_Flux);
+      C : Result := Validation.Non_Negative ("mass_flux", Mass_Flux);
    begin
-      if Check.Success then
-         Check := Validation.Positive_Value ("density", Density);
-      end if;
-      if Check.Success then
-         Check := Validation.Positive_Value ("diameter", Diameter);
-      end if;
-      if Check.Success then
-         Check := Validation.Positive_Value ("sigma", Sigma);
-      end if;
-      return
-        (if Check.Success
-         then
-           Validation.Finite_Value
-             (Weber_Unchecked (Mass_Flux, Density, Diameter, Sigma))
-         else Check);
+      C := Pos (C, "density", Density);
+      C := Pos (C, "diameter", Diameter);
+      C := Pos (C, "sigma", Sigma);
+      return (if C.Success then Validation.Finite_Value
+              (Weber_Unchecked (Mass_Flux, Density, Diameter, Sigma)) else C);
    end Two_Phase_Weber_Number;
 end Ricemath_Fluid_Twophase.Friedel;
