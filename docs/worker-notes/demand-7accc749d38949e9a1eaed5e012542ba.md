@@ -16,3 +16,4 @@ The third full-gate invocation is progressing through cached Rust tests with bot
 Both environment workarounds succeeded: Go standalone archive tests passed, and WebAssembly replay verified 8,546 rows and 940 fresh points. Continuing through the remaining bindings.
 The gate next stopped at npm pack because ~/.npm is read-only. Adding an invocation-local npm_config_cache under target/ and repeating the full gate; no source/test failure is involved.
 - 2026-12-15T02:27:01Z launcher: no commit for 60 s; 766 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-7accc749d38949e9a1eaed5e012542ba.md.
+The fourth full-gate run passed the repeated prerequisite/lint/Rust checks and reached C validation, now with writable npm and XDG caches and valid binary Git archive output.
