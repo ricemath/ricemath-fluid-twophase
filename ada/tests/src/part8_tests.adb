@@ -63,7 +63,7 @@ package body Part8_Tests with SPARK_Mode => Off is
             return "line" & I'Image & ": document has '" & Want (I) & "', program has '" & Got (I) & "'";
          end if;
       end loop;
-      if Want.Length /= Got.Length then
+      if Natural (Want.Length) /= Natural (Got.Length) then
          return "line" & Natural'Image (Count + 1) & ": the line counts differ";
       end if;
       return "";
