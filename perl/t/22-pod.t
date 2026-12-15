@@ -23,8 +23,7 @@ alarm 45;
 my $dist  = abs_path( File::Spec->catdir( dirname(__FILE__), '..' ) );
 my $lib   = File::Spec->catdir( $dist, 'lib' );
 my $main  = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'FluidTwophase.pm' );
-my $text  = read_text($main);
-my ($pod) = $text =~ / ^ __END__ \n (.*) /msx;
+my ($pod) = read_text($main) =~ / ^ __END__ \n (.*) /msx;
 my @modules;
 find( { wanted => sub { push @modules, $File::Find::name if / \.pm \z /x }, no_chdir => 1 }, $lib );
 
@@ -60,11 +59,7 @@ for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
 }
 my $version = $Math::RiceMath::FluidTwophase::VERSION;
 $version =~ s/ \A v //x;
-like(
-    read_text("$dist/Changes"),
-    qr/ (?<![\d.]) v? \Q$version\E (?![\d.]) /x,
-    'Changes names the current version'
-);
+like( read_text("$dist/Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/x, 'Changes version' );
 my ($synopsis) = $pod =~ / ^ =head1 [ ] SYNOPSIS \n (.*?) (?= ^ =head1 ) /msx;
 my @code       = ( $synopsis // q{} ) =~ / ^ [ ]{4} ([^\n]*) /mgx;
 my $code       = join "\n", @code;
