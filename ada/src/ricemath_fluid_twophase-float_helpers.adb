@@ -44,10 +44,9 @@ is
       R := (R + R + (A / R) / R) / 3.0;
       return (if X < 0.0 then -R else R);
    end Cbrt;
-   function Is_Integer (P : Real) return Boolean
-   is (Is_Finite (P) and then Real'Floor (P) = P);
+
    function Is_Odd (P : Real) return Boolean
-   is (Is_Integer (P) and then Real'Remainder (P, 2.0) /= 0.0);
+   is (Is_Finite (P) and then abs Real'Remainder (P, 2.0) = 1.0);
    function Powf (X, P : Real) return Real is
       A : constant Real := abs X;
       R : Real;
@@ -60,15 +59,11 @@ is
          return 1.0;
       elsif X = 0.0 then
          R := (if P < 0.0 then Infinity else 0.0);
-         return
-           (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P)
-            then -R
-            else R);
       elsif not Is_Finite (P) then
          return (if (A > 1.0) = (P > 0.0) then Infinity else 0.0);
       elsif not Is_Finite (X) then
          R := (if P > 0.0 then Infinity else 0.0);
-      elsif X < 0.0 and then not Is_Integer (P) then
+      elsif X < 0.0 and then Real'Floor (P) /= P then
          return Not_A_Number;
       else
          begin
@@ -78,7 +73,8 @@ is
                R := Infinity;
          end;
       end if;
-      return (if X < 0.0 and then Is_Odd (P) then -R else R);
+      return
+        (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P) then -R else R);
    end Powf;
    function Fmin (X, Other : Real) return Real
    is (if X < Other then X else Other);
