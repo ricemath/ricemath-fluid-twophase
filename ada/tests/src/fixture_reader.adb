@@ -3,6 +3,8 @@ with Ada.Containers;
 with Ada.Text_IO;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 package body Fixture_Reader with SPARK_Mode => Off is
+   --  These tests accept IEEE NaN and infinity as floating-point data.
+   pragma Suppress (Validity_Check);
    --  SPARK_Mode is Off: fixture numbers include IEEE nonfinite values.
    package H is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
    use type Ada.Containers.Count_Type;

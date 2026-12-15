@@ -2,7 +2,8 @@
 --  Lines that start with '#' are comments. The first other line holds the column names.
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-package Fixture_Reader is
+--  SPARK_Mode is Off: fixture numbers include IEEE nonfinite values.
+package Fixture_Reader with SPARK_Mode => Off is
    package Field_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
    package Row_Vectors is new Ada.Containers.Vectors
      (Positive, Field_Vectors.Vector, Field_Vectors."=");

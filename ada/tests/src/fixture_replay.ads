@@ -4,7 +4,9 @@
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
 with Fixture_Reader;
-package Fixture_Replay is
+with Ricemath_Fluid_Twophase;
+--  SPARK_Mode is Off: replay compares floating-point values.
+package Fixture_Replay with SPARK_Mode => Off is
    type Last_Value is record
       Y     : Long_Float;
       Bound : Long_Float;
@@ -14,6 +16,9 @@ package Fixture_Replay is
    type State is record
       Last : Last_Maps.Map;
    end record;
+   function Check_Error
+     (T : Fixture_Reader.Table; Row : Positive;
+      Got : Ricemath_Fluid_Twophase.Error) return String;
    function Check_Value
      (T   : Fixture_Reader.Table;
       Row : Positive;

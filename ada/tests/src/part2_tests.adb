@@ -6,7 +6,10 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Fluid_Twophase.Float_Helpers;
-package body Part2_Tests is
+--  SPARK_Mode is Off: tests exercise floating-point operations.
+package body Part2_Tests with SPARK_Mode => Off is
+   --  These tests accept IEEE NaN and infinity as floating-point data.
+   pragma Suppress (Validity_Check);
    use AUnit.Assertions;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;

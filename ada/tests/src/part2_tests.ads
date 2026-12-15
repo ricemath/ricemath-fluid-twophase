@@ -2,7 +2,8 @@
 
 with AUnit.Test_Cases;
 
-package Part2_Tests is
+--  SPARK_Mode is Off: tests exercise floating-point operations.
+package Part2_Tests with SPARK_Mode => Off is
 
    type Part2_Case is new AUnit.Test_Cases.Test_Case with null record;
 
