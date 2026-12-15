@@ -35,3 +35,4 @@ The gate passed all stages through XLL build and lint, then Wine could not creat
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
+The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
