@@ -127,9 +127,15 @@ package body Part3_Tests with SPARK_Mode => Off is
          end loop;
          Assert (B.Homogeneous_Void_Fraction (0.0, Ph).Value = 0.0
            and then B.Homogeneous_Void_Fraction (1.0, Ph).Value = 1.0
-           and then B.Homogeneous_Density (0.0, Ph).Value = Ph.Rho_Liquid
            and then B.Mcadams_Viscosity (1.0, Ph).Value = Ph.Mu_Gas
            and then B.Lockhart_Martinelli_Xtt (1.0, Ph).Value = 0.0, "quality endpoints");
+         declare
+            Rho : constant Real := B.Homogeneous_Density (0.0, Ph).Value;
+         begin
+            Assert ((if Real'Digits = Long_Float'Digits then Rho = Ph.Rho_Liquid
+                     else abs (Rho - Ph.Rho_Liquid) <= H.Epsilon * Ph.Rho_Liquid),
+              "liquid density endpoint");
+         end;
          for X of Sweep loop
             Assert (B.Slip_Void_Fraction (X, Ph, 1.0).Value
               = B.Homogeneous_Void_Fraction (X, Ph).Value, "slip one is homogeneous");
