@@ -81,6 +81,19 @@ is
          Mu_Liquid  : Real;
          Mu_Gas     : Real;
       end record;
+      type Phases_Result (Success : Boolean := True) is record
+         case Success is
+            when True =>
+               Value : Phases;
+
+            when False =>
+               Fault : Error;
+         end case;
+      end record;
+      --  Density/viscosity units pass through. Invalid_Input: nonpositive/nonfinite
+      --  inputs in order, then rho_gas >= rho_liquid, then mu_gas > mu_liquid.
+      function New_Phases
+        (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas : Real) return Phases_Result;
    end Phases;
 
 end Ricemath_Fluid_Twophase;
