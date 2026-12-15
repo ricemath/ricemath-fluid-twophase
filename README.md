@@ -6,7 +6,7 @@ This library does calculations for a gas and a liquid that flow together in a pi
 
 - The crate is `no_std`.
 - It does not allocate memory.
-- It has no unsafe code.
+- With default features, it has no unsafe code.
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform.
 
@@ -38,6 +38,23 @@ Import what you need at the top of your file:
 ```rust
 use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
 ```
+
+## SIMD batches
+
+The `simd` feature is off by default. Turn it on in `Cargo.toml`:
+
+```toml
+ricemath-fluid-twophase = { version = "0.1", features = ["simd"] }
+```
+
+It adds AVX2 kernels on x86-64 with CPU support and NEON kernels on ARM64.
+They serve `homogeneous_void_fraction_batch`, `homogeneous_density_batch`,
+`mcadams_viscosity_batch`, and `slip_void_fraction_batch`, for `f32` and `f64`.
+Other targets use scalar kernels. On x86-64, AVX2 detection needs the `std` feature.
+Call `batch_kernel()` to check the active kernel.
+Each batch result has the same bits as its scalar function. Errors also stay the same.
+The SIMD kernels use unsafe intrinsics. Without `simd`, the crate forbids unsafe code.
+Speed depends on the workload. See the [measured benchmarks](docs/benchmarks.md).
 
 ## Quick start
 
