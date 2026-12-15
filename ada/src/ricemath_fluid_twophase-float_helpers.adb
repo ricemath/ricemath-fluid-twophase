@@ -59,9 +59,7 @@ is
    function Is_Integer (P : Real) return Boolean
    is (Is_Finite (P) and then Real'Floor (P) = P);
    function Is_Odd (P : Real) return Boolean
-   is (Is_Integer (P)
-       and then abs P < 9.0E15
-       and then Real'Remainder (P, 2.0) /= 0.0);
+   is (Is_Integer (P) and then Real'Remainder (P, 2.0) /= 0.0);
    function Powf (X, P : Real) return Real is
       A : constant Real := abs X;
       R : Real;

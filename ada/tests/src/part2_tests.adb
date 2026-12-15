@@ -174,6 +174,8 @@ package body Part2_Tests with SPARK_Mode => Off is
       Assert (H64.Is_NaN (H64.Powf (-2.0, 0.5)) and then H64.Powf (0.0, 0.0) = 1.0,
               "powf special");
       Assert (H64.Powf (0.0, -1.0) = H64.Infinity, "powf pole");
+      Assert (H64.Powf (-1.0, 9_000_000_000_000_001.0) = -1.0,
+              "largest odd exponents keep the sign");
       Assert (H64.Fmin (H64.Not_A_Number, 2.0) = 2.0 and then H64.Fmax (1.0, 2.0) = 2.0,
               "fmin fmax");
       Assert (H32.Sqrt (2.25) = 1.5 and then H32.Cbrt (27.0) = 3.0, "Float");

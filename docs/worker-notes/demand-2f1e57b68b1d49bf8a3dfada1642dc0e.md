@@ -11,3 +11,4 @@ The full gate is running. Expanded tests exercise overflow and signed zero; the 
 The added cases caught signed-zero power handling and a test slice that assumed strings start at index one. Fixed both, added natural log, and refined cube roots without overflowing the cube near type limits.
 Added finite-result, exact-zero-scale and reversed-monotonic-step replay guards. All helpers use Ada elementary functions, including the natural log used directly by Gronnerud; formatting and SPARK proof checks are running.
 SPARK proved all 38 checks, and the library formatting check passed. Added explicit preservation of a trailing empty TSV field before the malformed-row check; the full gate has reached no_std tests.
+All 10 AUnit tests pass, including all fixture counts, both replay precisions, trailing empty fields, malformed rows, and replay rejection guards. Reviewed the full additions (under 600 lines) and removed an unnecessary large-exponent parity cutoff.
