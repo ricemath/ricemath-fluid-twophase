@@ -17,3 +17,4 @@ The gate is still running; Go lint now uses a writable cache. The final Ada unit
 Go lint and tests now pass. The gate stops at its isolated-module tar copy; inspect that environment failure without changing the gate or other project code.
 The Git shim corrupts binary archive output; system Git produces valid tar. Retry the unmodified gate with only the read-only archive command routed to system Git.
 The final gate retry is running with writable caches and a valid read-only Git archive stream. No project gate or out-of-scope source was changed.
+The final gate retry continues through Rust and no_std validation. The focused Ada result remains seven passing tests.
