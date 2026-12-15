@@ -48,37 +48,45 @@ is
      (X : Real; Ph : Properties.Phases; Mass_Flux, Diameter, G : Real)
       return Result
    is
-      C                                                 : Result :=
-        Validation.Fraction ("x", X);
-      Velocity, Froude, Factor, Logarithm, Dp_Fr, Ratio : Real;
+      C : constant Result :=
+        Next
+          (Next
+             (Next
+                (Validation.Fraction ("x", X),
+                 Validation.Positive_Value ("mass_flux", Mass_Flux)),
+              Validation.Positive_Value ("diameter", Diameter)),
+           Validation.Positive_Value ("g", G));
    begin
-      C := Next (C, Validation.Positive_Value ("mass_flux", Mass_Flux));
-      C := Next (C, Validation.Positive_Value ("diameter", Diameter));
-      C := Next (C, Validation.Positive_Value ("g", G));
       if not C.Success then
          return C;
       end if;
-      Velocity := Mass_Flux / Ph.Rho_Liquid;
-      Froude := Velocity * Velocity / (G * Diameter);
-      if Froude >= 1.0 then
-         Factor := 1.0;
-      else
+      declare
+         V      : constant Real := Mass_Flux / Ph.Rho_Liquid;
+         Froude : constant Real := V * V / (G * Diameter);
          --  Rust takes the logarithm in f64, then rounds to the type.
-         Logarithm := Real (HL.Ln (Long_Float (1.0 / Froude)));
-         Factor :=
-           H.Powf (Froude, Real (C_0_3))
-           + Real (C_0_0055) * Logarithm * Logarithm;
-      end if;
-      Dp_Fr :=
-        Factor
-        * (X
-           + 4.0
-             * (H.Powf (X, Real (C_1_8))
-                - H.Powf (X, 10.0) * H.Sqrt (Factor)));
-      Ratio :=
-        (Ph.Rho_Liquid / Ph.Rho_Gas)
-        / H.Powf (Ph.Mu_Liquid / Ph.Mu_Gas, Real (C_0_25));
-      return Validation.Finite_Value (1.0 + Dp_Fr * (Ratio - 1.0));
+         Ln     : constant Real :=
+           (if Froude >= 1.0
+            then 0.0
+            else Real (HL.Ln (Long_Float (1.0 / Froude))));
+         Factor : constant Real :=
+           (if Froude >= 1.0
+            then 1.0
+            else H.Powf (Froude, Real (C_0_3)) + Real (C_0_0055) * Ln * Ln);
+         Dp_Fr  : constant Real :=
+           Factor
+           * (X
+              + 4.0
+                * (H.Powf (X, Real (C_1_8))
+                   - H.Powf (X, 10.0) * H.Sqrt (Factor)));
+      begin
+         return
+           Validation.Finite_Value
+             (1.0
+              + Dp_Fr
+                * ((Ph.Rho_Liquid / Ph.Rho_Gas)
+                   / H.Powf (Ph.Mu_Liquid / Ph.Mu_Gas, Real (C_0_25))
+                   - 1.0));
+      end;
    end Gronnerud_Multiplier;
 
    function Gronnerud_Gradient
