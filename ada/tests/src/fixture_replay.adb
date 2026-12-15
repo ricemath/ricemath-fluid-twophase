@@ -3,7 +3,7 @@ package body Fixture_Replay is
    use Fixture_Reader;
 
    function At_Line (T : Table; Row : Positive) return String is
-     ("fixture line" & T.Lines (Row)'Image & ": ");
+     ("fixture line" & Positive'Image (T.Lines (Row)) & ": ");
 
    function Check_Value
      (T   : Fixture_Reader.Table;

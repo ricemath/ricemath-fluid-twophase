@@ -1,9 +1,10 @@
 with Ada.Characters.Latin_1;
+with Ada.Containers;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
 
-   use Field_Vectors;
+   use type Ada.Containers.Count_Type;
 
    function Split (Text : String; Sep : Character) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;

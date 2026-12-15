@@ -1,3 +1,4 @@
+with Ada.Containers;
 with Ada.Environment_Variables;
 with Ada.Exceptions;
 with Ada.Text_IO;
@@ -10,22 +11,16 @@ package body Part2_Tests is
 
    use AUnit.Assertions;
    use Fixture_Reader;
+   use type Ada.Containers.Count_Type;
 
    package H64 is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
    package H32 is new Ricemath_Fluid_Twophase.Float_Helpers (Float);
 
-   Value_Files : constant array (1 .. 3) of String (1 .. 21) :=
-     ["values.tsv            ", "values_f32.tsv        ", "basic_derivatives.tsv "];
-
-   function Trim (S : String) return String is
-   begin
-      for I in reverse S'Range loop
-         if S (I) /= ' ' then
-            return S (S'First .. I);
-         end if;
-      end loop;
-      return "";
-   end Trim;
+   function File_Name (I : Positive) return String is
+     (case I is
+         when 1 => "values.tsv",
+         when 2 => "values_f32.tsv",
+         when others => "basic_derivatives.tsv");
 
    --  The rows counted by a plain line scan: not a comment line, not the header.
    function Raw_Rows (Path : String) return Natural is
@@ -49,15 +44,15 @@ package body Part2_Tests is
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      for F of Value_Files loop
-         Assert (Natural (Read ("tests/fixtures/" & Trim (F)).Rows.Length)
-                 = Raw_Rows ("tests/fixtures/" & Trim (F)), "rows of " & Trim (F));
+      for I in 1 .. 3 loop
+         Assert (Natural (Read ("tests/fixtures/" & File_Name (I)).Rows.Length)
+                 = Raw_Rows ("tests/fixtures/" & File_Name (I)), "rows of " & File_Name (I));
       end loop;
       --  The Go reader has the same rows of the two value files.
       for I in 1 .. 2 loop
-         Assert (Read ("go/testdata/fixtures/" & Trim (Value_Files (I))).Rows.Length
-                 = Read ("tests/fixtures/" & Trim (Value_Files (I))).Rows.Length,
-                 "rows equal the Go rows of " & Trim (Value_Files (I)));
+         Assert (Read ("go/testdata/fixtures/" & File_Name (I)).Rows.Length
+                 = Read ("tests/fixtures/" & File_Name (I)).Rows.Length,
+                 "rows equal the Go rows of " & File_Name (I));
       end loop;
    end Test_Row_Counts;
 
