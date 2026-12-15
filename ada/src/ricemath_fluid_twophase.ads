@@ -1,6 +1,8 @@
 --  Two-phase flow correlations. Errors are values, not exceptions.
---  SPARK_Mode is Off here: the message builder uses 'Image.
-package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
+
+package Ricemath_Fluid_Twophase
+  with SPARK_Mode => On
+is
 
    Version : constant String := "0.1.1";
 
@@ -20,7 +22,7 @@ package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
    end record;
 
    function To_Text (S : String) return Text
-     with Pre => S'Length <= Max_Text;
+   with Pre => S'Length <= Max_Text;
    function To_String (T : Text) return String;
 
    type Error_Kind is (Invalid_Input, No_Value, Length_Mismatch);
@@ -31,8 +33,10 @@ package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when No_Value =>
             Why : Text;
+
          when Length_Mismatch =>
             Expected : Natural;
             Got      : Natural;
@@ -40,9 +44,9 @@ package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
    end record;
 
    function Invalid_Input_Error (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and Reason'Length <= Max_Text;
+   with Pre => Name'Length <= Max_Text and Reason'Length <= Max_Text;
    function No_Value_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
    function Length_Mismatch_Error (Expected, Got : Natural) return Error;
 
    --  The Rust Display text of an error.
@@ -54,10 +58,14 @@ package Ricemath_Fluid_Twophase with SPARK_Mode => Off is
    generic
       type Real is digits <>;
    package Constants with SPARK_Mode => Off is
-      CHISHOLM_C_TT : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TT);
-      CHISHOLM_C_VT : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VT);
-      CHISHOLM_C_TV : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TV);
-      CHISHOLM_C_VV : constant Real := Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VV);
+      CHISHOLM_C_TT : constant Real :=
+        Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TT);
+      CHISHOLM_C_VT : constant Real :=
+        Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VT);
+      CHISHOLM_C_TV : constant Real :=
+        Real (Ricemath_Fluid_Twophase.CHISHOLM_C_TV);
+      CHISHOLM_C_VV : constant Real :=
+        Real (Ricemath_Fluid_Twophase.CHISHOLM_C_VV);
       SMITH_K       : constant Real := Real (Ricemath_Fluid_Twophase.SMITH_K);
    end Constants;
 

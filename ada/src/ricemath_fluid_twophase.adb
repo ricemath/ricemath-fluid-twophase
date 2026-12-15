@@ -1,4 +1,6 @@
-package body Ricemath_Fluid_Twophase with SPARK_Mode => Off is
+package body Ricemath_Fluid_Twophase
+  with SPARK_Mode => On
+is
 
    function To_Text (S : String) return Text is
       Result : Text;
@@ -15,8 +17,10 @@ package body Ricemath_Fluid_Twophase with SPARK_Mode => Off is
 
    function Invalid_Input_Error (Name, Reason : String) return Error is
    begin
-      return (Kind => Invalid_Input,
-              Name => To_Text (Name), Reason => To_Text (Reason));
+      return
+        (Kind   => Invalid_Input,
+         Name   => To_Text (Name),
+         Reason => To_Text (Reason));
    end Invalid_Input_Error;
 
    function No_Value_Error (Reason : String) return Error is
@@ -38,14 +42,22 @@ package body Ricemath_Fluid_Twophase with SPARK_Mode => Off is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
-            return "invalid input " & To_String (E.Name) & ": "
+         when Invalid_Input   =>
+            return
+              "invalid input "
+              & To_String (E.Name)
+              & ": "
               & To_String (E.Reason);
-         when No_Value =>
+
+         when No_Value        =>
             return "no value: " & To_String (E.Why);
+
          when Length_Mismatch =>
-            return "length mismatch: expected " & Img (E.Expected)
-              & ", got " & Img (E.Got);
+            return
+              "length mismatch: expected "
+              & Img (E.Expected)
+              & ", got "
+              & Img (E.Got);
       end case;
    end Message;
 
