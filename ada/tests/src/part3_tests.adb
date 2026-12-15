@@ -13,7 +13,6 @@ package body Part3_Tests with SPARK_Mode => Off is
    package Tests is
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
-      procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class);
    end Tests;
    package body Tests is
       package P is new Phases (Real);
@@ -24,13 +23,6 @@ package body Part3_Tests with SPARK_Mode => Off is
         [To_Text ("homogeneous_void_fraction"), To_Text ("homogeneous_density"),
          To_Text ("mcadams_viscosity"), To_Text ("lockhart_martinelli_xtt"),
          To_Text ("slip_void_fraction")];
-      function Call (F : Function_Id; X : Real; Ph : P.Phases; S : Real := 1.0) return B.Result is
-        (case F is
-           when Void_Fraction => B.Homogeneous_Void_Fraction (X, Ph),
-           when Density => B.Homogeneous_Density (X, Ph),
-           when Viscosity => B.Mcadams_Viscosity (X, Ph),
-           when Xtt => B.Lockhart_Martinelli_Xtt (X, Ph),
-           when Slip => B.Slip_Void_Fraction (X, Ph, S));
       function Call (F : Function_Id; Args : String) return B.Result is
          A : array (1 .. 6) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -49,7 +41,13 @@ package body Part3_Tests with SPARK_Mode => Off is
          if not Ph.Success then
             return (Success => False, Fault => Ph.Fault);
          end if;
-         return Call (F, A (1), Ph.Value, A (6));
+         case F is
+            when Void_Fraction => return B.Homogeneous_Void_Fraction (A (1), Ph.Value);
+            when Density => return B.Homogeneous_Density (A (1), Ph.Value);
+            when Viscosity => return B.Mcadams_Viscosity (A (1), Ph.Value);
+            when Xtt => return B.Lockhart_Martinelli_Xtt (A (1), Ph.Value);
+            when Slip => return B.Slip_Void_Fraction (A (1), Ph.Value, A (6));
+         end case;
       end Call;
       --  Given both fixture types, when all basic rows run, then O/X/P and errors pass.
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -127,6 +125,10 @@ package body Part3_Tests with SPARK_Mode => Off is
          Assert (Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (0.0, Ph).Value) = 1.0
            and then Real'Copy_Sign (1.0, B.Lockhart_Martinelli_Xtt (1.0, Ph).Value) = 1.0,
            "endpoint zeros have the Rust sign");
+         Assert (not B.Lockhart_Martinelli_Xtt (0.0, Ph).Success
+           and then not B.Slip_Void_Fraction (0.5, Ph, 0.0).Success
+           and then not B.Homogeneous_Density (1.5, Ph).Success,
+           "invalid inputs from the Rust endpoint and viscosity tests");
          for X of Slip_Samples loop
             Assert (B.Slip_Void_Fraction (X, Ph, 1.0).Value
               = B.Homogeneous_Void_Fraction (X, Ph).Value
@@ -135,36 +137,6 @@ package body Part3_Tests with SPARK_Mode => Off is
               "slip one is homogeneous, including zero sign");
          end loop;
       end Properties;
-      procedure Expect (Got : B.Result; Want : String) is
-      begin
-         Assert (not Got.Success and then Message (Got.Fault) = Want, Want);
-      end Expect;
-      --  Given invalid inputs, when checked, then the first error has the Rust text.
-      procedure Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         Ph : constant P.Phases := P.New_Phases (1000.0, 1.0, 1.0e-3, 1.0e-5).Value;
-      begin
-         Expect (B.Slip_Void_Fraction (H.Not_A_Number, Ph, 0.0),
-           "invalid input x: must be finite");
-         Expect (B.Slip_Void_Fraction (0.5, Ph, H.Infinity),
-           "invalid input slip: must be finite");
-         Expect (B.Slip_Void_Fraction (0.5, Ph, -1.0),
-           "invalid input slip: must be at least 0");
-         Expect (B.Slip_Void_Fraction (0.5, Ph, 0.0),
-           "invalid input slip: must be greater than 0");
-         Expect (B.Lockhart_Martinelli_Xtt (0.0, Ph),
-           "no value: the result is not a finite value of the type");
-         Assert (P.New_Phases (1000.0, 1.0, 1.0e-3, 1.0e-3).Success,
-           "equal viscosities are valid");
-         Assert (Message (P.New_Phases (H.Not_A_Number, 1.0, -1.0, 1.0e-5).Fault)
-           = "invalid input rho_liquid: must be finite", "phase order");
-         Assert (Message (P.New_Phases (1000.0, 1.0, 0.0, 1.0e-5).Fault)
-           = "invalid input mu_liquid: must be greater than 0", "phase positive");
-         Assert (Message (P.New_Phases (1000.0, 1000.0, 1.0e-3, 1.0e-5).Fault)
-           = "invalid input rho_gas: must be less than rho_liquid", "density order");
-         Assert (Message (P.New_Phases (1000.0, 1.0, 1.0e-3, 2.0e-3).Fault)
-           = "invalid input mu_gas: must be at most mu_liquid", "viscosity order");
-      end Errors;
    end Tests;
    package Small is new Tests (Float);
    package Wide is new Tests (Long_Float);
@@ -198,8 +170,6 @@ package body Part3_Tests with SPARK_Mode => Off is
       Register_Routine (T, Wide.Replay'Access, "Basic fixture replay: f64");
       Register_Routine (T, Small.Properties'Access, "Basic properties: f32");
       Register_Routine (T, Wide.Properties'Access, "Basic properties: f64");
-      Register_Routine (T, Small.Errors'Access, "Basic errors: f32");
-      Register_Routine (T, Wide.Errors'Access, "Basic errors: f64");
       Register_Routine (T, Agreement'Access, "Basic f32/f64 agreement");
    end Register_Tests;
    overriding function Name (T : Part3_Case) return AUnit.Message_String is
