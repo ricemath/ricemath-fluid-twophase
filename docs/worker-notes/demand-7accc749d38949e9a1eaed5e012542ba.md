@@ -25,3 +25,4 @@ The final retry is progressing through cached checks with a private Wine runtime
 - 2026-12-15T02:33:05Z launcher: no commit for 60 s; 1131 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-7accc749d38949e9a1eaed5e012542ba.md.
 The retry has passed Go, wasm, and ctypes validation again and reached cached pyo3 checks. Source edits remain limited to the release-workflow checker and its regression test.
 Pyo3 (232 tests), fresh wheel checks, and Perl (34,854 checks) passed again; waiting for MATLAB, Excel, and final Wine harness verification.
+MATLAB/Octave checks and the 8,546-row replay passed again; the gate reached Excel and will then exercise the Wine harness with the private runtime directory.
