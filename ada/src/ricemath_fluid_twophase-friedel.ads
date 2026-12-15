@@ -1,6 +1,5 @@
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
-
 generic
    type Real is digits <>;
    with package Properties is new Ricemath_Fluid_Twophase.Phases (Real);

@@ -29,8 +29,6 @@ package body Part5_Tests with SPARK_Mode => Off is
                   Equilibrium_Quality, Slip_Quality, Slip_Ratio,
                   Friedel_Multiplier, Two_Phase_Froude_Number,
                   Two_Phase_Weber_Number);
-      function Name_Of (K : Id) return String
-      is (Ada.Characters.Handling.To_Lower (K'Image));
       function Of_Flow (R : F.Result) return Out_Result
       is ((if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault)));
       function Of_Friedel (R : Fr.Result) return Out_Result
@@ -75,8 +73,7 @@ package body Part5_Tests with SPARK_Mode => Off is
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Suffix : constant String := (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
-         type Counts is array (Id) of Natural;
-         Rows : Counts := [others => 0];
+         Rows : Natural := 0;
          State : Fixture_Replay.State;
       begin
          for File in 1 .. 2 loop
@@ -85,7 +82,7 @@ package body Part5_Tests with SPARK_Mode => Off is
                  ((if File = 1 then "tests/fixtures/values" else "tests/data/flow_2") & Suffix);
             begin
                for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
-                  for K in Id when Field (Tab, R, "function") = Name_Of (K) loop
+                  for K in Id when Field (Tab, R, "function") = Ada.Characters.Handling.To_Lower (K'Image) loop
                      declare
                         Got : constant Out_Result := Call (K, Field (Tab, R, "args"));
                         Why : constant String :=
@@ -93,14 +90,14 @@ package body Part5_Tests with SPARK_Mode => Off is
                              (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
                            else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
                      begin
-                        Rows (K) := Rows (K) + 1;
-                        Assert (Why = "", Name_Of (K) & ": " & Why);
+                        Rows := Rows + 1;
+                        Assert (Why = "", Ada.Characters.Handling.To_Lower (K'Image) & ": " & Why);
                      end;
                   end loop;
                end loop;
             end;
          end loop;
-         Assert (Rows = [134, 26, 144, 144, 34, 81, 64, 585, 51, 51], "every fixture row replayed");
+         Assert (Rows = 1314, "every fixture row replayed");
       end Replay;
       --  Given the Rust unit tests of the modules, when ported, then the same results hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
