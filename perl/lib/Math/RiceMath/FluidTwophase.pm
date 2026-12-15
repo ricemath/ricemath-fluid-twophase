@@ -54,9 +54,7 @@ lockhart_martinelli_void_fraction rm_fluidtwophase_lockhart_martinelli_void_frac
 fauske_void_fraction rm_fluidtwophase_fauske_void_fraction x phases
 huq_loth_void_fraction rm_fluidtwophase_huq_loth_void_fraction x phases
 baroczy_void_fraction rm_fluidtwophase_baroczy_void_fraction x phases
-FUNCTIONS
-
-for my $row (@functions) {
+FUNCTIONS for my $row (@functions) {
     my ( $name, $c_name, @arguments ) = @{$row};
     for my $small ( 0, 1 ) {
         my $suffix = $small ? '_f32' : q{};
@@ -118,15 +116,13 @@ Each C<phases>, C<phases_in> or C<phases_out> argument is a hash reference. It h
 
 Input gradients C<dp_liquid> and C<dp_gas> use each phase's own mass flux. Gradients C<dp_liquid_only> and C<dp_gas_only> use the total mass flux. C<mass_flux> is in kg/(m² s). Diameters are in m. Surface tension is in N/m. Gravity is in m/s². The Chisholm values 20, 12, 10 and 5 correspond to TT, VT, TV and VV. The first letter is the liquid regime. T means turbulent. V means viscous. Pass the numeric value; these constant names are not Perl exports.
 
-=over 4
-
 =head2 slip_void_fraction
 
 Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio. B<Call:> C<slip_void_fraction(x, phases, slip)>. B<Inputs:> C<x>: the quality (none). From 0 to 1, both included. C<phases> uses the phase rules above. C<slip>: the slip ratio (none). More than 0. B<Result:> A Perl number. The void fraction, no unit, from 0 to 1. B<Errors:> An input is not finite or is outside the range above (C<InvalidInput>, with the name of the first bad input). The result is too big for the number (C<NoValue>). See L</ERRORS>. Example: C<printf "%.6f\n", slip_void_fraction(0.1, $phases, 2);>.
 
 =head2 slip_void_fraction_f32
 
-=item slip_void_fraction (x, phases, slip), slip_void_fraction_f32 (x, phases, slip). Single-precision form of L</slip_void_fraction>. B<Call:> C<slip_void_fraction_f32(x, phases, slip)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_void_fraction_f32(0.1, $phases, 2);>.
+Single-precision form of L</slip_void_fraction>. B<Call:> C<slip_void_fraction_f32(x, phases, slip)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_void_fraction_f32(0.1, $phases, 2);>.
 
 =head2 homogeneous_void_fraction
 
@@ -134,7 +130,7 @@ Tells you how much of the pipe cross-section the gas fills, when gas and liquid 
 
 =head2 homogeneous_void_fraction_f32
 
-=item homogeneous_void_fraction (x, phases), homogeneous_void_fraction_f32 (x, phases). Single-precision form of L</homogeneous_void_fraction>. B<Call:> C<homogeneous_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</homogeneous_void_fraction>. B<Call:> C<homogeneous_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_void_fraction_f32(0.1, $phases);>.
 
 =head2 homogeneous_density
 
@@ -142,7 +138,7 @@ Tells you the density of the gas-liquid mixture, when gas and liquid move at the
 
 =head2 homogeneous_density_f32
 
-=item homogeneous_density (x, phases), homogeneous_density_f32 (x, phases). Single-precision form of L</homogeneous_density>. B<Call:> C<homogeneous_density_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_density_f32(0.1, $phases);>.
+Single-precision form of L</homogeneous_density>. B<Call:> C<homogeneous_density_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_density_f32(0.1, $phases);>.
 
 =head2 mcadams_viscosity
 
@@ -150,7 +146,7 @@ Tells you the viscosity of the gas-liquid mixture, when you treat it as one flui
 
 =head2 mcadams_viscosity_f32
 
-=item mcadams_viscosity (x, phases), mcadams_viscosity_f32 (x, phases). Single-precision form of L</mcadams_viscosity>. B<Call:> C<mcadams_viscosity_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", mcadams_viscosity_f32(0.1, $phases);>.
+Single-precision form of L</mcadams_viscosity>. B<Call:> C<mcadams_viscosity_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", mcadams_viscosity_f32(0.1, $phases);>.
 
 =head2 lockhart_martinelli_xtt
 
@@ -158,7 +154,7 @@ Tells you how much the liquid dominates the flow, as one number. A small number 
 
 =head2 lockhart_martinelli_xtt_f32
 
-=item lockhart_martinelli_xtt (x, phases), lockhart_martinelli_xtt_f32 (x, phases). Single-precision form of L</lockhart_martinelli_xtt>. B<Call:> C<lockhart_martinelli_xtt_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_xtt_f32(0.1, $phases);>.
+Single-precision form of L</lockhart_martinelli_xtt>. B<Call:> C<lockhart_martinelli_xtt_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_xtt_f32(0.1, $phases);>.
 
 =head2 martinelli_parameter
 
@@ -166,7 +162,7 @@ Tells you how much the liquid dominates the pressure loss. Use it when you have 
 
 =head2 martinelli_parameter_f32
 
-=item martinelli_parameter (dp_liquid, dp_gas), martinelli_parameter_f32 (dp_liquid, dp_gas). Single-precision form of L</martinelli_parameter>. B<Call:> C<martinelli_parameter_f32(dp_liquid, dp_gas)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", martinelli_parameter_f32(100, 200);>.
+Single-precision form of L</martinelli_parameter>. B<Call:> C<martinelli_parameter_f32(dp_liquid, dp_gas)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", martinelli_parameter_f32(100, 200);>.
 
 =head2 chisholm_liquid_multiplier
 
@@ -174,7 +170,7 @@ Tells you how many times the two-phase pressure loss is bigger than the loss of 
 
 =head2 chisholm_liquid_multiplier_f32
 
-=item chisholm_liquid_multiplier (martinelli, c), chisholm_liquid_multiplier_f32 (martinelli, c). Single-precision form of L</chisholm_liquid_multiplier>. B<Call:> C<chisholm_liquid_multiplier_f32(martinelli, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_liquid_multiplier_f32(1.5, 20);>.
+Single-precision form of L</chisholm_liquid_multiplier>. B<Call:> C<chisholm_liquid_multiplier_f32(martinelli, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_liquid_multiplier_f32(1.5, 20);>.
 
 =head2 chisholm_gas_multiplier
 
@@ -182,7 +178,7 @@ Tells you how many times the two-phase pressure loss is bigger than the loss of 
 
 =head2 chisholm_gas_multiplier_f32
 
-=item chisholm_gas_multiplier (martinelli, c), chisholm_gas_multiplier_f32 (martinelli, c). Single-precision form of L</chisholm_gas_multiplier>. B<Call:> C<chisholm_gas_multiplier_f32(martinelli, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_gas_multiplier_f32(1.5, 20);>.
+Single-precision form of L</chisholm_gas_multiplier>. B<Call:> C<chisholm_gas_multiplier_f32(martinelli, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_gas_multiplier_f32(1.5, 20);>.
 
 =head2 lockhart_martinelli_gradient
 
@@ -190,7 +186,7 @@ Tells you the pressure loss for each metre of pipe for the gas-liquid flow, when
 
 =head2 lockhart_martinelli_gradient_f32
 
-=item lockhart_martinelli_gradient (dp_liquid, dp_gas, c), lockhart_martinelli_gradient_f32 (dp_liquid, dp_gas, c). Single-precision form of L</lockhart_martinelli_gradient>. B<Call:> C<lockhart_martinelli_gradient_f32(dp_liquid, dp_gas, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_gradient_f32(100, 200, 20);>.
+Single-precision form of L</lockhart_martinelli_gradient>. B<Call:> C<lockhart_martinelli_gradient_f32(dp_liquid, dp_gas, c)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_gradient_f32(100, 200, 20);>.
 
 =head2 chisholm_b_coefficient
 
@@ -198,7 +194,7 @@ Tells you the B coefficient that the Chisholm B method needs. It depends on the 
 
 =head2 chisholm_b_coefficient_f32
 
-=item chisholm_b_coefficient (gamma, mass_flux), chisholm_b_coefficient_f32 (gamma, mass_flux). Single-precision form of L</chisholm_b_coefficient>. B<Call:> C<chisholm_b_coefficient_f32(gamma, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_coefficient_f32(5, 100);>.
+Single-precision form of L</chisholm_b_coefficient>. B<Call:> C<chisholm_b_coefficient_f32(gamma, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_coefficient_f32(5, 100);>.
 
 =head2 chisholm_b_multiplier
 
@@ -206,7 +202,7 @@ Tells you how many times the two-phase pressure loss is bigger than the loss of 
 
 =head2 chisholm_b_multiplier_f32
 
-=item chisholm_b_multiplier (x, dp_liquid_only, dp_gas_only, mass_flux), chisholm_b_multiplier_f32 (x, dp_liquid_only, dp_gas_only, mass_flux). Single-precision form of L</chisholm_b_multiplier>. B<Call:> C<chisholm_b_multiplier_f32(x, dp_liquid_only, dp_gas_only, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_multiplier_f32(0.1, 100, 200, 100);>.
+Single-precision form of L</chisholm_b_multiplier>. B<Call:> C<chisholm_b_multiplier_f32(x, dp_liquid_only, dp_gas_only, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_multiplier_f32(0.1, 100, 200, 100);>.
 
 =head2 chisholm_b_gradient
 
@@ -214,7 +210,7 @@ Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with
 
 =head2 chisholm_b_gradient_f32
 
-=item chisholm_b_gradient (x, dp_liquid_only, dp_gas_only, mass_flux), chisholm_b_gradient_f32 (x, dp_liquid_only, dp_gas_only, mass_flux). Single-precision form of L</chisholm_b_gradient>. B<Call:> C<chisholm_b_gradient_f32(x, dp_liquid_only, dp_gas_only, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_gradient_f32(0.1, 100, 200, 100);>.
+Single-precision form of L</chisholm_b_gradient>. B<Call:> C<chisholm_b_gradient_f32(x, dp_liquid_only, dp_gas_only, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_b_gradient_f32(0.1, 100, 200, 100);>.
 
 =head2 drift_flux_quality
 
@@ -222,7 +218,7 @@ Tells you the quality that gives a void fraction that you know, in the drift-flu
 
 =head2 drift_flux_quality_f32
 
-=item drift_flux_quality (alpha, phases, mass_flux, c0, drift_velocity), drift_flux_quality_f32 (alpha, phases, mass_flux, c0, drift_velocity). Single-precision form of L</drift_flux_quality>. B<Call:> C<drift_flux_quality_f32(alpha, phases, mass_flux, c0, drift_velocity)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", drift_flux_quality_f32(0.5, $phases, 100, 1.2, 0.2);>.
+Single-precision form of L</drift_flux_quality>. B<Call:> C<drift_flux_quality_f32(alpha, phases, mass_flux, c0, drift_velocity)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", drift_flux_quality_f32(0.5, $phases, 100, 1.2, 0.2);>.
 
 =head2 total_superficial_velocity
 
@@ -230,7 +226,7 @@ Tells you the speed that the whole flow would have in the pipe. It is the gas pa
 
 =head2 total_superficial_velocity_f32
 
-=item total_superficial_velocity (x, phases, mass_flux), total_superficial_velocity_f32 (x, phases, mass_flux). Single-precision form of L</total_superficial_velocity>. B<Call:> C<total_superficial_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", total_superficial_velocity_f32(0.1, $phases, 100);>.
+Single-precision form of L</total_superficial_velocity>. B<Call:> C<total_superficial_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", total_superficial_velocity_f32(0.1, $phases, 100);>.
 
 =head2 superficial_gas_velocity
 
@@ -238,7 +234,7 @@ Tells you how fast the gas would move if it filled the whole pipe cross-section 
 
 =head2 superficial_gas_velocity_f32
 
-=item superficial_gas_velocity (x, phases, mass_flux), superficial_gas_velocity_f32 (x, phases, mass_flux). Single-precision form of L</superficial_gas_velocity>. B<Call:> C<superficial_gas_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", superficial_gas_velocity_f32(0.1, $phases, 100);>.
+Single-precision form of L</superficial_gas_velocity>. B<Call:> C<superficial_gas_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", superficial_gas_velocity_f32(0.1, $phases, 100);>.
 
 =head2 superficial_liquid_velocity
 
@@ -246,7 +242,7 @@ Tells you how fast the liquid would move if it filled the whole pipe cross-secti
 
 =head2 superficial_liquid_velocity_f32
 
-=item superficial_liquid_velocity (x, phases, mass_flux), superficial_liquid_velocity_f32 (x, phases, mass_flux). Single-precision form of L</superficial_liquid_velocity>. B<Call:> C<superficial_liquid_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", superficial_liquid_velocity_f32(0.1, $phases, 100);>.
+Single-precision form of L</superficial_liquid_velocity>. B<Call:> C<superficial_liquid_velocity_f32(x, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", superficial_liquid_velocity_f32(0.1, $phases, 100);>.
 
 =head2 equilibrium_quality
 
@@ -254,7 +250,7 @@ Tells you the quality from the heat content of the fluid. Use it for a boiling f
 
 =head2 equilibrium_quality_f32
 
-=item equilibrium_quality (enthalpy, h_liquid, h_gas), equilibrium_quality_f32 (enthalpy, h_liquid, h_gas). Single-precision form of L</equilibrium_quality>. B<Call:> C<equilibrium_quality_f32(enthalpy, h_liquid, h_gas)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", equilibrium_quality_f32(1500000.0, 1000000.0, 2500000.0);>.
+Single-precision form of L</equilibrium_quality>. B<Call:> C<equilibrium_quality_f32(enthalpy, h_liquid, h_gas)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", equilibrium_quality_f32(1500000.0, 1000000.0, 2500000.0);>.
 
 =head2 slip_quality
 
@@ -262,7 +258,7 @@ Tells you the quality from the void fraction and the slip ratio. It is the rever
 
 =head2 slip_quality_f32
 
-=item slip_quality (alpha, phases, slip), slip_quality_f32 (alpha, phases, slip). Single-precision form of L</slip_quality>. B<Call:> C<slip_quality_f32(alpha, phases, slip)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_quality_f32(0.5, $phases, 2);>.
+Single-precision form of L</slip_quality>. B<Call:> C<slip_quality_f32(alpha, phases, slip)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_quality_f32(0.5, $phases, 2);>.
 
 =head2 slip_ratio
 
@@ -270,7 +266,7 @@ Tells you how much faster the gas moves than the liquid, when you know the quali
 
 =head2 slip_ratio_f32
 
-=item slip_ratio (x, alpha, phases), slip_ratio_f32 (x, alpha, phases). Single-precision form of L</slip_ratio>. B<Call:> C<slip_ratio_f32(x, alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_ratio_f32(0.1, 0.5, $phases);>.
+Single-precision form of L</slip_ratio>. B<Call:> C<slip_ratio_f32(x, alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", slip_ratio_f32(0.1, 0.5, $phases);>.
 
 =head2 friedel_multiplier
 
@@ -278,7 +274,7 @@ Tells you how many times the two-phase pressure loss is bigger than the loss of 
 
 =head2 friedel_multiplier_f32
 
-=item friedel_multiplier (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g), friedel_multiplier_f32 (x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g). Single-precision form of L</friedel_multiplier>. B<Call:> C<friedel_multiplier_f32(x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", friedel_multiplier_f32(0.1, $phases, 0.07, 100, 0.05, 0.02, 0.03, 9.81);>.
+Single-precision form of L</friedel_multiplier>. B<Call:> C<friedel_multiplier_f32(x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", friedel_multiplier_f32(0.1, $phases, 0.07, 100, 0.05, 0.02, 0.03, 9.81);>.
 
 =head2 two_phase_froude_number
 
@@ -286,7 +282,7 @@ Tells you how strong the push of the flow is compared to gravity, for the mixtur
 
 =head2 two_phase_froude_number_f32
 
-=item two_phase_froude_number (mass_flux, density, diameter, g), two_phase_froude_number_f32 (mass_flux, density, diameter, g). Single-precision form of L</two_phase_froude_number>. B<Call:> C<two_phase_froude_number_f32(mass_flux, density, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", two_phase_froude_number_f32(100, 500, 0.05, 9.81);>.
+Single-precision form of L</two_phase_froude_number>. B<Call:> C<two_phase_froude_number_f32(mass_flux, density, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", two_phase_froude_number_f32(100, 500, 0.05, 9.81);>.
 
 =head2 two_phase_weber_number
 
@@ -294,7 +290,7 @@ Tells you how strong the push of the flow is compared to surface tension, for th
 
 =head2 two_phase_weber_number_f32
 
-=item two_phase_weber_number (mass_flux, density, diameter, sigma), two_phase_weber_number_f32 (mass_flux, density, diameter, sigma). Single-precision form of L</two_phase_weber_number>. B<Call:> C<two_phase_weber_number_f32(mass_flux, density, diameter, sigma)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", two_phase_weber_number_f32(100, 500, 0.05, 0.07);>.
+Single-precision form of L</two_phase_weber_number>. B<Call:> C<two_phase_weber_number_f32(mass_flux, density, diameter, sigma)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", two_phase_weber_number_f32(100, 500, 0.05, 0.07);>.
 
 =head2 friction_gradient
 
@@ -302,7 +298,7 @@ Tells you the pressure loss for each metre of pipe for one fluid. Use it to get 
 
 =head2 friction_gradient_f32
 
-=item friction_gradient (darcy_f, mass_flux, diameter, density), friction_gradient_f32 (darcy_f, mass_flux, diameter, density). Single-precision form of L</friction_gradient>. B<Call:> C<friction_gradient_f32(darcy_f, mass_flux, diameter, density)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", friction_gradient_f32(0.02, 100, 0.05, 500);>.
+Single-precision form of L</friction_gradient>. B<Call:> C<friction_gradient_f32(darcy_f, mass_flux, diameter, density)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", friction_gradient_f32(0.02, 100, 0.05, 500);>.
 
 =head2 muller_steinhagen_heck_gradient
 
@@ -310,7 +306,7 @@ Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from
 
 =head2 muller_steinhagen_heck_gradient_f32
 
-=item muller_steinhagen_heck_gradient (x, dp_liquid_only, dp_gas_only), muller_steinhagen_heck_gradient_f32 (x, dp_liquid_only, dp_gas_only). Single-precision form of L</muller_steinhagen_heck_gradient>. B<Call:> C<muller_steinhagen_heck_gradient_f32(x, dp_liquid_only, dp_gas_only)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", muller_steinhagen_heck_gradient_f32(0.1, 100, 200);>.
+Single-precision form of L</muller_steinhagen_heck_gradient>. B<Call:> C<muller_steinhagen_heck_gradient_f32(x, dp_liquid_only, dp_gas_only)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", muller_steinhagen_heck_gradient_f32(0.1, 100, 200);>.
 
 =head2 gronnerud_multiplier
 
@@ -318,7 +314,7 @@ Tells you how many times the two-phase pressure loss is bigger than the loss of 
 
 =head2 gronnerud_multiplier_f32
 
-=item gronnerud_multiplier (x, phases, mass_flux, diameter, g), gronnerud_multiplier_f32 (x, phases, mass_flux, diameter, g). Single-precision form of L</gronnerud_multiplier>. B<Call:> C<gronnerud_multiplier_f32(x, phases, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gronnerud_multiplier_f32(0.1, $phases, 100, 0.05, 9.81);>.
+Single-precision form of L</gronnerud_multiplier>. B<Call:> C<gronnerud_multiplier_f32(x, phases, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gronnerud_multiplier_f32(0.1, $phases, 100, 0.05, 9.81);>.
 
 =head2 gronnerud_gradient
 
@@ -326,7 +322,7 @@ Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with
 
 =head2 gronnerud_gradient_f32
 
-=item gronnerud_gradient (x, phases, dp_liquid_only, mass_flux, diameter, g), gronnerud_gradient_f32 (x, phases, dp_liquid_only, mass_flux, diameter, g). Single-precision form of L</gronnerud_gradient>. B<Call:> C<gronnerud_gradient_f32(x, phases, dp_liquid_only, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gronnerud_gradient_f32(0.1, $phases, 100, 100, 0.05, 9.81);>.
+Single-precision form of L</gronnerud_gradient>. B<Call:> C<gronnerud_gradient_f32(x, phases, dp_liquid_only, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gronnerud_gradient_f32(0.1, $phases, 100, 100, 0.05, 9.81);>.
 
 =head2 void_weighted_density
 
@@ -334,7 +330,7 @@ Tells you the average density of the gas-liquid mixture in a piece of pipe. Use 
 
 =head2 void_weighted_density_f32
 
-=item void_weighted_density (alpha, phases), void_weighted_density_f32 (alpha, phases). Single-precision form of L</void_weighted_density>. B<Call:> C<void_weighted_density_f32(alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", void_weighted_density_f32(0.5, $phases);>.
+Single-precision form of L</void_weighted_density>. B<Call:> C<void_weighted_density_f32(alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", void_weighted_density_f32(0.5, $phases);>.
 
 =head2 momentum_density
 
@@ -342,7 +338,7 @@ Tells you the density that gives the right momentum (the push) of the flow. Use 
 
 =head2 momentum_density_f32
 
-=item momentum_density (x, alpha, phases), momentum_density_f32 (x, alpha, phases). Single-precision form of L</momentum_density>. B<Call:> C<momentum_density_f32(x, alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", momentum_density_f32(0.1, 0.5, $phases);>.
+Single-precision form of L</momentum_density>. B<Call:> C<momentum_density_f32(x, alpha, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", momentum_density_f32(0.1, 0.5, $phases);>.
 
 =head2 acceleration_pressure_change
 
@@ -350,7 +346,7 @@ Tells you the pressure change that comes from the flow speeding up, for example 
 
 =head2 acceleration_pressure_change_f32
 
-=item acceleration_pressure_change (mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out), acceleration_pressure_change_f32 (mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out). Single-precision form of L</acceleration_pressure_change>. B<Call:> C<acceleration_pressure_change_f32(mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", acceleration_pressure_change_f32(100, 0.1, 0.4, $phases, 0.3, 0.6, $phases);>.
+Single-precision form of L</acceleration_pressure_change>. B<Call:> C<acceleration_pressure_change_f32(mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", acceleration_pressure_change_f32(100, 0.1, 0.4, $phases, 0.3, 0.6, $phases);>.
 
 =head2 homogeneous_acceleration_pressure_change
 
@@ -358,7 +354,7 @@ Tells you the pressure change that comes from the flow speeding up, when gas and
 
 =head2 homogeneous_acceleration_pressure_change_f32
 
-=item homogeneous_acceleration_pressure_change (mass_flux, x_in, phases_in, x_out, phases_out), homogeneous_acceleration_pressure_change_f32 (mass_flux, x_in, phases_in, x_out, phases_out). Single-precision form of L</homogeneous_acceleration_pressure_change>. B<Call:> C<homogeneous_acceleration_pressure_change_f32(mass_flux, x_in, phases_in, x_out, phases_out)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_acceleration_pressure_change_f32(100, 0.1, $phases, 0.3, $phases);>.
+Single-precision form of L</homogeneous_acceleration_pressure_change>. B<Call:> C<homogeneous_acceleration_pressure_change_f32(mass_flux, x_in, phases_in, x_out, phases_out)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", homogeneous_acceleration_pressure_change_f32(100, 0.1, $phases, 0.3, $phases);>.
 
 =head2 hydrostatic_gradient
 
@@ -366,7 +362,7 @@ Tells you the pressure change for each metre of pipe that comes from the weight 
 
 =head2 hydrostatic_gradient_f32
 
-=item hydrostatic_gradient (alpha, phases, g, sin_angle), hydrostatic_gradient_f32 (alpha, phases, g, sin_angle). Single-precision form of L</hydrostatic_gradient>. B<Call:> C<hydrostatic_gradient_f32(alpha, phases, g, sin_angle)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", hydrostatic_gradient_f32(0.5, $phases, 9.81, 1);>.
+Single-precision form of L</hydrostatic_gradient>. B<Call:> C<hydrostatic_gradient_f32(alpha, phases, g, sin_angle)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", hydrostatic_gradient_f32(0.5, $phases, 9.81, 1);>.
 
 =head2 gas_velocity
 
@@ -374,7 +370,7 @@ Tells you how fast the gas really moves in the pipe. Use it when you know the vo
 
 =head2 gas_velocity_f32
 
-=item gas_velocity (x, alpha, phases, mass_flux), gas_velocity_f32 (x, alpha, phases, mass_flux). Single-precision form of L</gas_velocity>. B<Call:> C<gas_velocity_f32(x, alpha, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gas_velocity_f32(0.1, 0.5, $phases, 100);>.
+Single-precision form of L</gas_velocity>. B<Call:> C<gas_velocity_f32(x, alpha, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gas_velocity_f32(0.1, 0.5, $phases, 100);>.
 
 =head2 liquid_velocity
 
@@ -382,7 +378,7 @@ Tells you how fast the liquid really moves in the pipe. Use it when you know the
 
 =head2 liquid_velocity_f32
 
-=item liquid_velocity (x, alpha, phases, mass_flux), liquid_velocity_f32 (x, alpha, phases, mass_flux). Single-precision form of L</liquid_velocity>. B<Call:> C<liquid_velocity_f32(x, alpha, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", liquid_velocity_f32(0.1, 0.5, $phases, 100);>.
+Single-precision form of L</liquid_velocity>. B<Call:> C<liquid_velocity_f32(x, alpha, phases, mass_flux)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", liquid_velocity_f32(0.1, 0.5, $phases, 100);>.
 
 =head2 drift_flux_void_fraction
 
@@ -390,7 +386,7 @@ Tells you how much of the pipe the gas fills, when you know how the gas spreads 
 
 =head2 drift_flux_void_fraction_f32
 
-=item drift_flux_void_fraction (x, phases, mass_flux, c0, drift_velocity), drift_flux_void_fraction_f32 (x, phases, mass_flux, c0, drift_velocity). Single-precision form of L</drift_flux_void_fraction>. B<Call:> C<drift_flux_void_fraction_f32(x, phases, mass_flux, c0, drift_velocity)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", drift_flux_void_fraction_f32(0.1, $phases, 100, 1.2, 0.2);>.
+Single-precision form of L</drift_flux_void_fraction>. B<Call:> C<drift_flux_void_fraction_f32(x, phases, mass_flux, c0, drift_velocity)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", drift_flux_void_fraction_f32(0.1, $phases, 100, 1.2, 0.2);>.
 
 =head2 rouhani_axelsson_void_fraction
 
@@ -398,7 +394,7 @@ Tells you the void fraction with a drift-flux estimate that needs no fitted cons
 
 =head2 rouhani_axelsson_void_fraction_f32
 
-=item rouhani_axelsson_void_fraction (x, phases, sigma, mass_flux, g), rouhani_axelsson_void_fraction_f32 (x, phases, sigma, mass_flux, g). Single-precision form of L</rouhani_axelsson_void_fraction>. B<Call:> C<rouhani_axelsson_void_fraction_f32(x, phases, sigma, mass_flux, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", rouhani_axelsson_void_fraction_f32(0.1, $phases, 0.07, 100, 9.81);>.
+Single-precision form of L</rouhani_axelsson_void_fraction>. B<Call:> C<rouhani_axelsson_void_fraction_f32(x, phases, sigma, mass_flux, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", rouhani_axelsson_void_fraction_f32(0.1, $phases, 0.07, 100, 9.81);>.
 
 =head2 gregory_scott_void_fraction
 
@@ -406,7 +402,7 @@ Tells you the void fraction with a drift-flux estimate that needs only the quali
 
 =head2 gregory_scott_void_fraction_f32
 
-=item gregory_scott_void_fraction (x, phases), gregory_scott_void_fraction_f32 (x, phases). Single-precision form of L</gregory_scott_void_fraction>. B<Call:> C<gregory_scott_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gregory_scott_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</gregory_scott_void_fraction>. B<Call:> C<gregory_scott_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", gregory_scott_void_fraction_f32(0.1, $phases);>.
 
 =head2 nicklin_wilkes_davidson_void_fraction
 
@@ -414,7 +410,7 @@ Tells you the void fraction for a pipe in which the gas moves as big bubbles. Yo
 
 =head2 nicklin_wilkes_davidson_void_fraction_f32
 
-=item nicklin_wilkes_davidson_void_fraction (x, phases, mass_flux, diameter, g), nicklin_wilkes_davidson_void_fraction_f32 (x, phases, mass_flux, diameter, g). Single-precision form of L</nicklin_wilkes_davidson_void_fraction>. B<Call:> C<nicklin_wilkes_davidson_void_fraction_f32(x, phases, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", nicklin_wilkes_davidson_void_fraction_f32(0.1, $phases, 100, 0.05, 9.81);>.
+Single-precision form of L</nicklin_wilkes_davidson_void_fraction>. B<Call:> C<nicklin_wilkes_davidson_void_fraction_f32(x, phases, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", nicklin_wilkes_davidson_void_fraction_f32(0.1, $phases, 100, 0.05, 9.81);>.
 
 =head2 dix_void_fraction
 
@@ -422,7 +418,7 @@ Tells you the void fraction with a drift-flux estimate in which the spread of th
 
 =head2 dix_void_fraction_f32
 
-=item dix_void_fraction (x, phases, sigma, mass_flux, g), dix_void_fraction_f32 (x, phases, sigma, mass_flux, g). Single-precision form of L</dix_void_fraction>. B<Call:> C<dix_void_fraction_f32(x, phases, sigma, mass_flux, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", dix_void_fraction_f32(0.1, $phases, 0.07, 100, 9.81);>.
+Single-precision form of L</dix_void_fraction>. B<Call:> C<dix_void_fraction_f32(x, phases, sigma, mass_flux, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", dix_void_fraction_f32(0.1, $phases, 0.07, 100, 9.81);>.
 
 =head2 rouhani_axelsson_2_void_fraction
 
@@ -430,7 +426,7 @@ Tells you the void fraction with a second form of the Rouhani-Axelsson estimate.
 
 =head2 rouhani_axelsson_2_void_fraction_f32
 
-=item rouhani_axelsson_2_void_fraction (x, phases, sigma, mass_flux, diameter, g), rouhani_axelsson_2_void_fraction_f32 (x, phases, sigma, mass_flux, diameter, g). Single-precision form of L</rouhani_axelsson_2_void_fraction>. B<Call:> C<rouhani_axelsson_2_void_fraction_f32(x, phases, sigma, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", rouhani_axelsson_2_void_fraction_f32(0.1, $phases, 0.07, 100, 0.05, 9.81);>.
+Single-precision form of L</rouhani_axelsson_2_void_fraction>. B<Call:> C<rouhani_axelsson_2_void_fraction_f32(x, phases, sigma, mass_flux, diameter, g)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", rouhani_axelsson_2_void_fraction_f32(0.1, $phases, 0.07, 100, 0.05, 9.81);>.
 
 =head2 zivi_void_fraction
 
@@ -438,7 +434,7 @@ Tells you the void fraction with a simple guess for how much faster the gas move
 
 =head2 zivi_void_fraction_f32
 
-=item zivi_void_fraction (x, phases), zivi_void_fraction_f32 (x, phases). Single-precision form of L</zivi_void_fraction>. B<Call:> C<zivi_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", zivi_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</zivi_void_fraction>. B<Call:> C<zivi_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", zivi_void_fraction_f32(0.1, $phases);>.
 
 =head2 chisholm_void_fraction
 
@@ -446,7 +442,7 @@ Tells you the void fraction with a guess for the speed difference that also depe
 
 =head2 chisholm_void_fraction_f32
 
-=item chisholm_void_fraction (x, phases), chisholm_void_fraction_f32 (x, phases). Single-precision form of L</chisholm_void_fraction>. B<Call:> C<chisholm_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</chisholm_void_fraction>. B<Call:> C<chisholm_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", chisholm_void_fraction_f32(0.1, $phases);>.
 
 =head2 smith_void_fraction
 
@@ -454,7 +450,7 @@ Tells you the void fraction with a model in which part of the liquid moves with 
 
 =head2 smith_void_fraction_f32
 
-=item smith_void_fraction (x, phases), smith_void_fraction_f32 (x, phases). Single-precision form of L</smith_void_fraction>. B<Call:> C<smith_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", smith_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</smith_void_fraction>. B<Call:> C<smith_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", smith_void_fraction_f32(0.1, $phases);>.
 
 =head2 armand_void_fraction
 
@@ -462,7 +458,7 @@ Tells you the void fraction as a fixed share of the well mixed value. Use it for
 
 =head2 armand_void_fraction_f32
 
-=item armand_void_fraction (x, phases), armand_void_fraction_f32 (x, phases). Single-precision form of L</armand_void_fraction>. B<Call:> C<armand_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", armand_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</armand_void_fraction>. B<Call:> C<armand_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", armand_void_fraction_f32(0.1, $phases);>.
 
 =head2 lockhart_martinelli_void_fraction
 
@@ -470,7 +466,7 @@ Tells you the void fraction from the Lockhart-Martinelli parameter, which compar
 
 =head2 lockhart_martinelli_void_fraction_f32
 
-=item lockhart_martinelli_void_fraction (x, phases), lockhart_martinelli_void_fraction_f32 (x, phases). Single-precision form of L</lockhart_martinelli_void_fraction>. B<Call:> C<lockhart_martinelli_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</lockhart_martinelli_void_fraction>. B<Call:> C<lockhart_martinelli_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", lockhart_martinelli_void_fraction_f32(0.1, $phases);>.
 
 =head2 fauske_void_fraction
 
@@ -478,7 +474,7 @@ Tells you the void fraction with a simple guess for the speed difference. The gu
 
 =head2 fauske_void_fraction_f32
 
-=item fauske_void_fraction (x, phases), fauske_void_fraction_f32 (x, phases). Single-precision form of L</fauske_void_fraction>. B<Call:> C<fauske_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", fauske_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</fauske_void_fraction>. B<Call:> C<fauske_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", fauske_void_fraction_f32(0.1, $phases);>.
 
 =head2 huq_loth_void_fraction
 
@@ -486,7 +482,7 @@ Tells you the void fraction with a formula that uses only the quality and the de
 
 =head2 huq_loth_void_fraction_f32
 
-=item huq_loth_void_fraction (x, phases), huq_loth_void_fraction_f32 (x, phases). Single-precision form of L</huq_loth_void_fraction>. B<Call:> C<huq_loth_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", huq_loth_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</huq_loth_void_fraction>. B<Call:> C<huq_loth_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", huq_loth_void_fraction_f32(0.1, $phases);>.
 
 =head2 baroczy_void_fraction
 
@@ -494,27 +490,15 @@ Tells you the void fraction from the quality, the densities and the viscosities.
 
 =head2 baroczy_void_fraction_f32
 
-=item baroczy_void_fraction (x, phases), baroczy_void_fraction_f32 (x, phases). Single-precision form of L</baroczy_void_fraction>. B<Call:> C<baroczy_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", baroczy_void_fraction_f32(0.1, $phases);>.
+Single-precision form of L</baroczy_void_fraction>. B<Call:> C<baroczy_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", baroczy_void_fraction_f32(0.1, $phases);>.
 
-=back
+=head1 ERRORS A failed C call throws an object under C<Math::RiceMath::FluidTwophase::Error::>. Each class derives from L<Math::RiceMath::FluidTwophase::Error>. Catch the object with C<eval>. Save C<$@> at once. Check C<ref> and C<< ->isa >> before you call an error method. Perl or FFI argument conversion can also fail before the C call.
 
-=head1 ERRORS
-
-A failed C call throws an object under C<Math::RiceMath::FluidTwophase::Error::>. Each class derives from L<Math::RiceMath::FluidTwophase::Error>. Catch the object with C<eval>. Save C<$@> at once. Check C<ref> and C<< ->isa >> before you call an error method. Perl or FFI argument conversion can also fail before the C call.
-
-C<InvalidInput>: An input is not finite or fails a domain check. Read C<field> and C<position> to find the first bad input. C<NoValue>: The inputs pass validation, but no finite result exists. Examples include overflow and C<lockhart_martinelli_xtt> at quality zero. Function notes give other cases. C<NullPointer>: A required C pointer is null. C<Panic>: The C library caught an internal panic. C<UnknownError>: The status code is not known. C<LibraryNotFound>: The shared library was not found at module load. The message gives attempted locations, the environment override and the prebuilt archive URL. This error has a message only.
-
-For errors from C, methods have the same names as their fields: C<status> is the full status code. C<kind> is its low eight bits. C<kind_name> is text such as C<invalid_input>. C<field> names the core input. C<reason> gives a short cause. C<position> is the zero-based argument index, or C<undef> when no argument is named. For a phase property, C<position> names the phases argument and C<field> names its key.
-
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are C<undef> unless the C detail marks them as set. C<message> returns readable text. String conversion returns the same text. Each call owns a separate detail record. The library stores no error state between calls.
+C<InvalidInput>: An input is not finite or fails a domain check. Read C<field> and C<position> to find the first bad input. C<NoValue>: The inputs pass validation, but no finite result exists. Examples include overflow and C<lockhart_martinelli_xtt> at quality zero. Function notes give other cases. C<NullPointer>: A required C pointer is null. C<Panic>: The C library caught an internal panic. C<UnknownError>: The status code is not known. C<LibraryNotFound>: The shared library was not found at module load. The message gives attempted locations, the environment override and the prebuilt archive URL. This error has a message only. For errors from C, methods have the same names as their fields: C<status> is the full status code. C<kind> is its low eight bits. C<kind_name> is text such as C<invalid_input>. C<field> names the core input. C<reason> gives a short cause. C<position> is the zero-based argument index, or C<undef> when no argument is named. For a phase property, C<position> names the phases argument and C<field> names its key. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are C<undef> unless the C detail marks them as set. C<message> returns readable text. String conversion returns the same text. Each call owns a separate detail record. The library stores no error state between calls.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Inputs and results are Perl numbers. No number object is needed. Functions without a suffix calculate in 64-bit floating point (f64). C<_f32> functions round real inputs and phase properties to 32-bit floating point. They calculate in f32 and widen the result to a Perl number. Expect about seven decimal digits for f32. Use a Perl with double-precision numbers to retain f64 results.
-
-All numeric arguments are real values, including integer literals. The API has no exact-integer or decimal-string number type. Perl and FFI convert scalar arguments to the selected floating-point type. A numeric string does not request exact decimal arithmetic. The wrapper does not provide a separate string validation contract.
-
-The validation report compares independent mpmath calculations at 70 digits with independent numpy and C<fluids> calculations. It covers 3,578 cases per number type for 31 functions. The largest measured error is 7.2 for f64 and 20.9 for f32, in units of machine epsilon times each case's scale. These are measured errors, not percentages or a bound against measured flow data. See L<https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json>.
+Inputs and results are Perl numbers. No number object is needed. Functions without a suffix calculate in 64-bit floating point (f64). C<_f32> functions round real inputs and phase properties to 32-bit floating point. They calculate in f32 and widen the result to a Perl number. Expect about seven decimal digits for f32. Use a Perl with double-precision numbers to retain f64 results. All numeric arguments are real values, including integer literals. The API has no exact-integer or decimal-string number type. Perl and FFI convert scalar arguments to the selected floating-point type. A numeric string does not request exact decimal arithmetic. The wrapper does not provide a separate string validation contract. The validation report compares independent mpmath calculations at 70 digits with independent numpy and C<fluids> calculations. It covers 3,578 cases per number type for 31 functions. The largest measured error is 7.2 for f64 and 20.9 for f32, in units of machine epsilon times each case's scale. These are measured errors, not percentages or a bound against measured flow data. See L<https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json>.
 
 =head1 SEE ALSO
 
