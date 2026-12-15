@@ -20,9 +20,6 @@ package Fixture_Replay with SPARK_Mode => Off is
      (T : Fixture_Reader.Table; Row : Positive;
       Got : Ricemath_Fluid_Twophase.Error) return String;
    function Check_Value
-     (T   : Fixture_Reader.Table;
-      Row : Positive;
-      Y   : Long_Float;
-      Eps : Long_Float;
-      S   : in out State) return String;
+     (T : Fixture_Reader.Table; Row : Positive;
+      Y, Eps : Long_Float; S : in out State) return String;
 end Fixture_Replay;

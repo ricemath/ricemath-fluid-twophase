@@ -16,7 +16,11 @@ package Fixture_Reader with SPARK_Mode => Off is
    end record;
    function Read (Path : String) return Table;
    function Col (T : Table; Name : String) return Positive;
+   function Field (T : Table; Row : Positive; Name : String) return String is
+     (T.Rows (Row) (Col (T, Name)));
    function Num (Field : String) return Long_Float;
    function Is_Absent (Field : String) return Boolean is (Field = "-");
+   function Field (T : Table; Row : Positive; Name : String) return String is
+     (T.Rows (Row) (Col (T, Name)));
    function Numbers (Field : String) return Field_Vectors.Vector;
 end Fixture_Reader;
