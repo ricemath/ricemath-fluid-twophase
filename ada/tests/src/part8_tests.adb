@@ -106,7 +106,7 @@ package body Part8_Tests with SPARK_Mode => Off is
       Changed : Line_Vectors.Vector := Doc;
    begin
       Assert (Natural (Doc.Length) >= 3, "the output block has lines");
-      Changed.Replace_Element (3, Doc (3) & " changed");
+      Changed.Replace_Element (3, Doc.Element (3) & " changed");
       declare
          Diff : constant String := First_Difference (Changed, Doc);
       begin
