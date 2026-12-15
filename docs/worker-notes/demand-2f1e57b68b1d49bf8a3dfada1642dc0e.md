@@ -22,3 +22,4 @@ The final gate retry continues through Rust and no_std validation. The focused A
 The final gate is still running and has reported no new failure. Keep the finished Ada changes unchanged while validation completes.
 The final gate has passed Go lint, race tests, and cross builds and reached the isolated module check. Continue waiting for Ada and the remaining bindings.
 Ada gate steps passed: build, format, 38 proof checks, and seven AUnit tests; gnatcheck is unavailable. The gate next hit a read-only npm cache, so rerun with npm_config_cache under target/.
+The gate retry includes writable npm and Go caches and read-only system Git archive. Ada validation has already passed; waiting for full completion.
