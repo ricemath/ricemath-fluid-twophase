@@ -111,7 +111,7 @@ package body Part2_Tests with SPARK_Mode => Off is
                declare
                   Got : constant Error :=
                     (if Expected = "NoValue" then No_Value_Error ("") else
-                     Invalid_Input_Error (Expected (14 .. Expected'Last), ""));
+                     Invalid_Input_Error (Expected (Expected'First + 13 .. Expected'Last), ""));
                   Wrong : constant Error :=
                     (if Expected = "NoValue" then Invalid_Input_Error ("", "") else
                      No_Value_Error (""));
@@ -148,7 +148,9 @@ package body Part2_Tests with SPARK_Mode => Off is
       Assert (H64.Fmin (H64.Not_A_Number, 2.0) = 2.0 and then H64.Fmax (1.0, 2.0) = 2.0,
               "fmin fmax");
       Assert (H32.Sqrt (2.25) = 1.5 and then H32.Cbrt (27.0) = 3.0, "Float");
-      Assert (H64.Powf (-0.0, -3.0) = -H64.Infinity, "negative zero pole");
+      Assert (H64.Powf (Long_Float'Copy_Sign (0.0, -1.0), -3.0) = -H64.Infinity, "negative zero pole");
+      Assert (H64.Ln (1.0) = 0.0 and then H64.Ln (0.0) = -H64.Infinity
+              and then H64.Is_NaN (H64.Ln (-1.0)), "natural log domains");
       Assert (H64.Powf (Long_Float'Last, 2.0) = H64.Infinity, "power overflow");
       Assert (abs (H64.Cbrt (Long_Float'Last) / H64.Powf (Long_Float'Last, 1.0 / 3.0)
                    - 1.0) <= 128.0 * H64.Epsilon, "cube root at maximum");

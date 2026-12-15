@@ -12,6 +12,7 @@ package Ricemath_Fluid_Twophase.Float_Helpers with SPARK_Mode => Off is
    function Epsilon return Real;
    function Abs_Value (X : Real) return Real;
    function Sqrt (X : Real) return Real;
+   function Ln (X : Real) return Real;
    function Cbrt (X : Real) return Real;
    function Powf (X, P : Real) return Real;
    function Fmin (X, Other : Real) return Real;

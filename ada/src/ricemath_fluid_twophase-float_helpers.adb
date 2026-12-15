@@ -35,6 +35,15 @@ is
       end if;
       return Fn.Sqrt (X);
    end Sqrt;
+   function Ln (X : Real) return Real is
+   begin
+      if Is_NaN (X) or else X < 0.0 then
+         return Not_A_Number;
+      elsif X = 0.0 then
+         return -Infinity;
+      end if;
+      return Fn.Log (X);
+   end Ln;
    function Cbrt (X : Real) return Real is
       A : constant Real := abs X;
       R : Real;
@@ -42,10 +51,9 @@ is
       if Is_NaN (X) or else X = 0.0 or else not Is_Finite (X) then
          return X;
       end if;
-      R := Fn."**" (A, Real (1.0 / 3.0));
-      if A >= 1.0E-30 and then A <= 1.0E30 then
-         R := R - (R * R * R - A) / (3.0 * R * R);
-      end if;
+      R := Fn."**" (A, Real (Long_Float'(1.0 / 3.0)));
+      --  Newton refinement avoids cubing a value near the range limits.
+      R := (R + R + (A / R) / R) / 3.0;
       return (if X < 0.0 then -R else R);
    end Cbrt;
    function Is_Integer (P : Real) return Boolean
@@ -65,7 +73,8 @@ is
       elsif A = 1.0 and then not Is_Finite (P) then
          return 1.0;
       elsif X = 0.0 then
-         return (if P < 0.0 then Infinity else 0.0);
+         R := (if P < 0.0 then Infinity else 0.0);
+         return (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P) then -R else R);
       elsif not Is_Finite (P) then
          return (if (A > 1.0) = (P > 0.0) then Infinity else 0.0);
       elsif not Is_Finite (X) then
@@ -73,7 +82,12 @@ is
       elsif X < 0.0 and then not Is_Integer (P) then
          return Not_A_Number;
       else
-         R := Fn."**" (A, P);
+         begin
+            R := Fn."**" (A, P);
+         exception
+            when Constraint_Error =>
+               R := Infinity;
+         end;
       end if;
       return (if X < 0.0 and then Is_Odd (P) then -R else R);
    end Powf;

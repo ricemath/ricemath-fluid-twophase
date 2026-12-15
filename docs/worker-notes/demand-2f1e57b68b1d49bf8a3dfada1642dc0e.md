@@ -8,3 +8,4 @@ Corrected the SPARK declaration placement after the compiler rejected a body-onl
 Expanded tests to all TSV fixtures with independent Go-style row counts. Replay now checks both precisions, accepts the expected error kind and argument name, and rejects values in error rows and wrong error kinds.
 The original nine AUnit checks now pass after local validity handling. The expanded build found an unused import, which I removed; I added overflow and negative-zero edge cases and started the full gate.
 The full gate is running. Expanded tests exercise overflow and signed zero; the Rust Gronnerud function also calls natural log directly, so the Ada helpers need its elementary-function wrapper.
+The added cases caught signed-zero power handling and a test slice that assumed strings start at index one. Fixed both, added natural log, and refined cube roots without overflowing the cube near type limits.
