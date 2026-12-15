@@ -4,3 +4,4 @@ Preserve the reader errors, fixture comparisons, and Ada math coverage.
 Run the focused Ada checks and the declared project gate.
 The merged work duplicates precision tests and column access; consolidate those while retaining edge and replay checks.
 Shared fixture field access and generic precision tests now compile; focused AUnit checks run next, followed by the gate.
+All six consolidated AUnit tests pass, including both precisions and the new Float infinity guard. The full gate is running.
