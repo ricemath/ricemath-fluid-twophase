@@ -27,3 +27,4 @@ The gate retry includes writable npm and Go caches and read-only system Git arch
 The cache-adjusted gate retry is progressing normally through the Rust suites. No source changes have been made after the passing Ada checks.
 - 2026-12-15T05:34:29Z launcher: no commit for 61 s; 1167 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_fluid_twophase-float_helpers.adb, ada/src/ricemath_fluid_twophase-float_helpers.ads, ada/tests/src/fixture_reader.adb, ada/tests/src/fixture_reader.ads, ada/tests/src/fixture_replay.adb, ada/tests/src/fixture_replay.ads, ada/tests/src/part2_tests.adb, ada/tests/src/part2_tests.ads.
 The latest full gate run has passed Rust and reached SIMD validation. All remaining work is final validation of the unchanged implementation.
+The npm cache fix worked. Ada and WebAssembly gate checks passed, as did Python ctypes tests; the gate continues through the PyO3 package and remaining bindings.
