@@ -256,9 +256,10 @@ function checkReleaseWorkflow(workflow) {
   assert.equal((workflow.match(/^on:/gm) || []).length, 1);
   assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
   assert.equal((workflow.match(/secrets\./g) || []).length, 1);
-  const publish = workflow.slice(workflow.indexOf('\n  publish-crate:\n'));
-  const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
-  assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate exist');
+  const jobs = workflow.split(/^  (?=[\w-]+:\n)/m).slice(1);
+  const publish = jobs.find((job) => job.startsWith('publish-crate:\n'));
+  const check = jobs.find((job) => job.startsWith('check:\n'));
+  assert.ok(check && publish, 'jobs check and publish-crate exist');
   assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
@@ -296,6 +297,17 @@ test('Given a token at job level or in a second step, when the release workflow 
   for (const changed of [atJobLevel, inSecondStep, workflow + '      - run: echo second step\n' + tokenEnv]) {
     assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
   }
+});
+
+test('Given the publish command and token in another job, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
+  const publishStep = "      - if: steps.exists.outputs.found == 'false'\n"
+    + '        run: cargo publish --locked\n'
+    + '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  assert.ok(workflow.includes(publishStep), 'publish step exists before mutation');
+  const changed = workflow.replace(publishStep, '')
+    + '  other-job:\n    runs-on: ubuntu-24.04\n    steps:\n' + publishStep;
+  assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
 });
 
 test('Given the CI workflow, when inspected, then it installs prerequisites and runs the gate on pushes and pull requests', () => {
