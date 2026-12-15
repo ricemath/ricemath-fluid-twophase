@@ -25,7 +25,6 @@ my $lib   = File::Spec->catdir( $dist, 'lib' );
 my $main  = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'FluidTwophase.pm' );
 my $text  = read_text($main);
 my ($pod) = $text =~ / ^ __END__ \n (.*) /msx;
-$pod //= q{};
 my @modules;
 find( { wanted => sub { push @modules, $File::Find::name if / \.pm \z /x }, no_chdir => 1 }, $lib );
 
@@ -54,9 +53,7 @@ if ($missing) {
     local *Math::RiceMath::FluidTwophase::FFI::attach = sub {return};
     require Math::RiceMath::FluidTwophase;
 }
-else {
-    require Math::RiceMath::FluidTwophase;
-}
+require Math::RiceMath::FluidTwophase;
 my %entries = $pod =~ / ^ =head2 [ ] (\w+) \n (.*?) (?= ^ =head[12] | ^ =cut | \z ) /msgx;
 for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
     like( $entries{$name} // q{}, qr/\S/x, "$name has nonempty head2 documentation" );

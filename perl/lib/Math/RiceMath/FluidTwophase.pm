@@ -54,7 +54,9 @@ lockhart_martinelli_void_fraction rm_fluidtwophase_lockhart_martinelli_void_frac
 fauske_void_fraction rm_fluidtwophase_fauske_void_fraction x phases
 huq_loth_void_fraction rm_fluidtwophase_huq_loth_void_fraction x phases
 baroczy_void_fraction rm_fluidtwophase_baroczy_void_fraction x phases
-FUNCTIONS for my $row (@functions) {
+FUNCTIONS
+
+for my $row (@functions) {
     my ( $name, $c_name, @arguments ) = @{$row};
     for my $small ( 0, 1 ) {
         my $suffix = $small ? '_f32' : q{};
@@ -492,7 +494,9 @@ Tells you the void fraction from the quality, the densities and the viscosities.
 
 Single-precision form of L</baroczy_void_fraction>. B<Call:> C<baroczy_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", baroczy_void_fraction_f32(0.1, $phases);>.
 
-=head1 ERRORS A failed C call throws an object under C<Math::RiceMath::FluidTwophase::Error::>. Each class derives from L<Math::RiceMath::FluidTwophase::Error>. Catch the object with C<eval>. Save C<$@> at once. Check C<ref> and C<< ->isa >> before you call an error method. Perl or FFI argument conversion can also fail before the C call.
+=head1 ERRORS
+
+A failed C call throws an object under C<Math::RiceMath::FluidTwophase::Error::>. Each class derives from L<Math::RiceMath::FluidTwophase::Error>. Catch the object with C<eval>. Save C<$@> at once. Check C<ref> and C<< ->isa >> before you call an error method. Perl or FFI argument conversion can also fail before the C call.
 
 C<InvalidInput>: An input is not finite or fails a domain check. Read C<field> and C<position> to find the first bad input. C<NoValue>: The inputs pass validation, but no finite result exists. Examples include overflow and C<lockhart_martinelli_xtt> at quality zero. Function notes give other cases. C<NullPointer>: A required C pointer is null. C<Panic>: The C library caught an internal panic. C<UnknownError>: The status code is not known. C<LibraryNotFound>: The shared library was not found at module load. The message gives attempted locations, the environment override and the prebuilt archive URL. This error has a message only. For errors from C, methods have the same names as their fields: C<status> is the full status code. C<kind> is its low eight bits. C<kind_name> is text such as C<invalid_input>. C<field> names the core input. C<reason> gives a short cause. C<position> is the zero-based argument index, or C<undef> when no argument is named. For a phase property, C<position> names the phases argument and C<field> names its key. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are C<undef> unless the C detail marks them as set. C<message> returns readable text. String conversion returns the same text. Each call owns a separate detail record. The library stores no error state between calls.
 
