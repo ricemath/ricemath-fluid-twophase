@@ -40,9 +40,9 @@ package body Fixture_Replay with SPARK_Mode => Off is
          return At_Line (T, Row) & "route X: outside tolerance";
       end if;
       if Mono = "up" or else Mono = "down" then
-         if S.Last.Contains (Key) then
+         if S.Contains (Key) then
             declare
-               Prev : constant Last_Value := S.Last.Element (Key);
+               Prev : constant Last_Value := S.Element (Key);
                Step : constant Long_Float := (if Mono = "up" then Prev.Y - Y else Y - Prev.Y);
             begin
                if not (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound)) then
@@ -50,7 +50,7 @@ package body Fixture_Replay with SPARK_Mode => Off is
                end if;
             end;
          end if;
-         S.Last.Include (Key, (Y => Y, Bound => Bound));
+         S.Include (Key, (Y => Y, Bound => Bound));
       end if;
       return "";
    end Check_Value;

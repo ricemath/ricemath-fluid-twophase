@@ -13,8 +13,9 @@ package body Part2_Tests with SPARK_Mode => Off is
    use Fixture_Reader;
    generic
       type Real is digits <>;
-   procedure Helpers;
-   procedure Helpers is
+   procedure Helpers (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       package H is new Ricemath_Fluid_Twophase.Float_Helpers (Real);
       Nan : constant Real := H.Not_A_Number;
       Neg_Zero : constant Real := Real'Copy_Sign (0.0, -1.0);
@@ -40,17 +41,8 @@ package body Part2_Tests with SPARK_Mode => Off is
         <= 6.0 * H.Epsilon and then H.Cbrt (-8.0) = -2.0, "cube roots");
       Assert (H.Powf (Real'Last, 2.0) = H.Infinity, "power overflow");
    end Helpers;
-   --  Given Go inputs, when both precisions run, then helper results agree.
-   procedure Test_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      procedure Small is new Helpers (Float);
-      procedure Wide is new Helpers (Long_Float);
-   begin
-      Small;
-      Wide;
-      Assert (Num ("-inf") < 0.0 and then Num ("inf") > Long_Float'Last
-        and then Num ("nan") /= Num ("nan") and then Num ("2.5e-3") = 0.0025, "numbers");
-   end Test_Helpers;
+   procedure Small is new Helpers (Float);
+   procedure Wide is new Helpers (Long_Float);
    --  Count noncomment lines independently using the Go reader's rule.
    function Go_Rows (Path : String) return Natural is
       File : Ada.Text_IO.File_Type;
@@ -107,7 +99,7 @@ package body Part2_Tests with SPARK_Mode => Off is
                   end if;
                end loop;
                Assert (Fixture_Replay.Check_Value (Tab, 1, 1.0, Eps, S) /= "", "zero scale");
-               S.Last.Clear;
+               S.Clear;
                Assert (Fixture_Replay.Check_Value (Tab, 1, 0.0, Eps, S) = "", "start group");
                Tab.Rows (2).Replace_Element (Col (Tab, "mono"), "down");
                Assert (Ada.Strings.Fixed.Index (Fixture_Replay.Check_Value
@@ -127,6 +119,8 @@ package body Part2_Tests with SPARK_Mode => Off is
       Ada.Text_IO.Put_Line (File, "# c" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF & "1" & ASCII.HT);
       Ada.Text_IO.Close (File);
       Assert (Field (Read (Path), 1, "b") = "", "empty field");
+      Assert (Num ("-inf") < 0.0 and then Num ("inf") > Long_Float'Last
+        and then Num ("nan") /= Num ("nan") and then Num ("2.5e-3") = 0.0025, "numbers");
       Ada.Text_IO.Open (File, Ada.Text_IO.Append_File, Path);
       Ada.Text_IO.Put_Line (File, "3");
       Ada.Text_IO.Close (File);
@@ -143,7 +137,8 @@ package body Part2_Tests with SPARK_Mode => Off is
    begin
       Register_Routine (T, Test_Fixtures'Access, "Fixture counts and replay");
       Register_Routine (T, Test_Bad_Row'Access, "Bad row line");
-      Register_Routine (T, Test_Helpers'Access, "Go helper inputs in both precisions");
+      Register_Routine (T, Small'Access, "Go helper inputs: Float");
+      Register_Routine (T, Wide'Access, "Go helper inputs: Long_Float");
    end Register_Tests;
    overriding function Name (T : Part2_Case) return AUnit.Message_String is
      (AUnit.Format ("Fixture reader, replay and float helpers"));

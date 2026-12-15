@@ -16,10 +16,6 @@ is
    is (Opaque (X) /= Opaque (X));
    function Is_Finite (X : Real) return Boolean
    is (not Is_NaN (X) and then abs X <= Real'Last);
-   function Epsilon return Real
-   is (Real'Model_Epsilon);
-   function Abs_Value (X : Real) return Real
-   is (abs X);
    function Sqrt (X : Real) return Real is
      (if Is_NaN (X) or else X < 0.0 then Not_A_Number
       elsif not Is_Finite (X) then X else Fn.Sqrt (X));
