@@ -155,13 +155,15 @@ UNSAFE_POLICY = (
     '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
     '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
 )
-SIMD_MODULE = (
-    '#[cfg(feature = "simd")]\n'
-    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
-    'scalar kernels are the reference"))]\n'
-    'mod simd;'
-)
+SIMD_MODULE = """#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;"""
 
 
 def unsafe_policy(root: pathlib.Path) -> list[str]:
@@ -171,7 +173,7 @@ def unsafe_policy(root: pathlib.Path) -> list[str]:
     faults = []
     if text.count(UNSAFE_POLICY) != 1 or text.count(SIMD_MODULE) != 1:
         faults.append("src/lib.rs: needs the exact SIMD unsafe policy and module")
-    for path in (root / "src").rglob("*.rs"):
+    for path in sorted((root / "src").rglob("*.rs")):
         body = path.read_text(encoding="utf-8")
         if path == lib:
             body = body.replace(UNSAFE_POLICY, "").replace(SIMD_MODULE, "")

@@ -4,6 +4,8 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Optional `simd` feature: AVX2 batch kernels on supported x86-64 CPUs with std. Results keep the scalar bits. Other builds use scalar kernels.
+
 - Plain-language pages for the library and for every function, in `docs/pages/`.
 
 ## 0.1.1 (2026-12-12)

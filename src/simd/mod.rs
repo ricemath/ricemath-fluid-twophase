@@ -1,7 +1,7 @@
 //! Runtime dispatch. Without std, all batch calls use scalar kernels.
 use crate::Float;
 
-#[cfg(all(target_arch = "x86_64", feature = "std"))]
+#[cfg(target_arch = "x86_64")]
 mod x86_64;
 
 pub(crate) fn available() -> bool {
@@ -27,7 +27,7 @@ pub(crate) fn compute<T: Float>(
     out: &mut [T],
     kind: u8,
 ) -> usize {
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    #[cfg(target_arch = "x86_64")]
     if available() {
         return x86_64::compute(x, slip, heavy, light, out, kind);
     }

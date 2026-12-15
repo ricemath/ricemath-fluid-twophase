@@ -89,14 +89,16 @@ fn fixture_rows<T: Float>() {
                 continue;
             };
             let slip = a.get(5).copied().unwrap_or(T::ONE);
-            let mut out: Out<T> = vec![Ok(T::ZERO)];
-            batch(&a[..1], p, &[slip], &mut out).unwrap();
-            assert_eq!(
-                bits(&out[0]),
-                bits(&scalar(a[0], p, slip)),
-                "{name} {:?}",
-                r[ce]
-            );
+            let mut out: Out<T> = vec![Ok(T::ZERO); 9];
+            batch(&[a[0]; 9], p, &[slip; 9], &mut out).unwrap();
+            for result in &out {
+                assert_eq!(
+                    bits(result),
+                    bits(&scalar(a[0], p, slip)),
+                    "{name} {:?}",
+                    r[ce]
+                );
+            }
             rows += 1;
         }
     }
