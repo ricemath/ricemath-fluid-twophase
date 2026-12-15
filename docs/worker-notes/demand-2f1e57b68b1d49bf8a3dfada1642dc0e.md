@@ -10,3 +10,4 @@ The original nine AUnit checks now pass after local validity handling. The expan
 The full gate is running. Expanded tests exercise overflow and signed zero; the Rust Gronnerud function also calls natural log directly, so the Ada helpers need its elementary-function wrapper.
 The added cases caught signed-zero power handling and a test slice that assumed strings start at index one. Fixed both, added natural log, and refined cube roots without overflowing the cube near type limits.
 Added finite-result, exact-zero-scale and reversed-monotonic-step replay guards. All helpers use Ada elementary functions, including the natural log used directly by Gronnerud; formatting and SPARK proof checks are running.
+SPARK proved all 38 checks, and the library formatting check passed. Added explicit preservation of a trailing empty TSV field before the malformed-row check; the full gate has reached no_std tests.

@@ -67,7 +67,15 @@ package body Part2_Tests with SPARK_Mode => Off is
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
       Ada.Text_IO.Put_Line (File, "# c" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF
-                            & "1" & ASCII.HT & "2" & ASCII.LF & "3");
+                            & "1" & ASCII.HT);
+      Ada.Text_IO.Close (File);
+      declare
+         Tab : constant Table := Read (Path);
+      begin
+         Assert (Tab.Rows (1) (Col (Tab, "b")) = "", "trailing empty field is kept");
+      end;
+      Ada.Text_IO.Open (File, Ada.Text_IO.Append_File, Path);
+      Ada.Text_IO.Put_Line (File, "3");
       Ada.Text_IO.Close (File);
       begin
          Assert (Read (Path).Rows.Is_Empty, "unreachable");
