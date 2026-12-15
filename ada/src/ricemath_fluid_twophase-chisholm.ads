@@ -1,5 +1,6 @@
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
+
 generic
    type Real is digits <>;
 package Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
@@ -19,7 +20,8 @@ package Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
    --  dp = dp_liquid + c*sqrt(dp_liquid)*sqrt(dp_gas) + dp_gas, gradient units.
    --  Invalid_Input: dp_liquid, dp_gas, c, in order, nonfinite/negative.
    --  No_Value: nonfinite result.
-   function Lockhart_Martinelli_Gradient (Dp_Liquid, Dp_Gas, C : Real) return Result;
+   function Lockhart_Martinelli_Gradient
+     (Dp_Liquid, Dp_Gas, C : Real) return Result;
    --  B: gamma<=9.5: 4.8, 2400/G, 55/sqrt(G) at G<=500, G<1900, else.
    --  9.5<gamma<=28: 520/gamma/sqrt(G) at G<=600, else 21/gamma.
    --  gamma>28: 15000/gamma/gamma/sqrt(G). B and gamma have no unit; G in kg/(m^2 s).

@@ -1,14 +1,21 @@
 with Ricemath_Fluid_Twophase.Float_Helpers;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
-package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
+
+package body Ricemath_Fluid_Twophase.Chisholm
+  with SPARK_Mode => Off
+is
    pragma Suppress (Validity_Check);
    pragma Suppress (Division_Check);
    package H is new Float_Helpers (Real);
    function Nonnegative (Name : String; X : Real) return Result
    is (if not H.Is_Finite (X)
-       then (Success => False, Fault => Invalid_Input_Error (Name, "must be finite"))
+       then
+         (Success => False,
+          Fault   => Invalid_Input_Error (Name, "must be finite"))
        elsif X < 0.0
-       then (Success => False, Fault => Invalid_Input_Error (Name, "must be at least 0"))
+       then
+         (Success => False,
+          Fault   => Invalid_Input_Error (Name, "must be at least 0"))
        else (Success => True, Value => X));
 
    function Martinelli_Parameter (Dp_Liquid, Dp_Gas : Real) return Result is
@@ -26,7 +33,7 @@ package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
 
    function Chisholm_Liquid_Multiplier (Martinelli, C : Real) return Result is
       Check : Result := Validation.Positive_Value ("martinelli", Martinelli);
-      R : Real;
+      R     : Real;
    begin
       if not Check.Success then
          return Check;
@@ -52,7 +59,9 @@ package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
       return Validation.Finite_Value (1.0 + Martinelli * (C + Martinelli));
    end Chisholm_Gas_Multiplier;
 
-   function Lockhart_Martinelli_Gradient (Dp_Liquid, Dp_Gas, C : Real) return Result is
+   function Lockhart_Martinelli_Gradient
+     (Dp_Liquid, Dp_Gas, C : Real) return Result
+   is
       Check : Result := Nonnegative ("dp_liquid", Dp_Liquid);
    begin
       if not Check.Success then
@@ -66,14 +75,15 @@ package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
       if not Check.Success then
          return Check;
       end if;
-      return Validation.Finite_Value
-        (Dp_Liquid + C * H.Sqrt (Dp_Liquid) * H.Sqrt (Dp_Gas) + Dp_Gas);
+      return
+        Validation.Finite_Value
+          (Dp_Liquid + C * H.Sqrt (Dp_Liquid) * H.Sqrt (Dp_Gas) + Dp_Gas);
    end Lockhart_Martinelli_Gradient;
 
    function Chisholm_B_Coefficient (Gamma, Mass_Flux : Real) return Result is
       Check : Result := Validation.Positive_Value ("gamma", Gamma);
       Low_B : constant Long_Float := 4.8;
-      B : Real;
+      B     : Real;
    begin
       if not Check.Success then
          return Check;
@@ -83,12 +93,17 @@ package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
          return Check;
       end if;
       if Gamma <= 9.5 then
-         B := (if Mass_Flux <= 500.0 then Real (Low_B)
-               elsif Mass_Flux < 1900.0 then 2400.0 / Mass_Flux
-               else 55.0 / H.Sqrt (Mass_Flux));
+         B :=
+           (if Mass_Flux <= 500.0
+            then Real (Low_B)
+            elsif Mass_Flux < 1900.0
+            then 2400.0 / Mass_Flux
+            else 55.0 / H.Sqrt (Mass_Flux));
       elsif Gamma <= 28.0 then
-         B := (if Mass_Flux <= 600.0 then 520.0 / Gamma / H.Sqrt (Mass_Flux)
-               else 21.0 / Gamma);
+         B :=
+           (if Mass_Flux <= 600.0
+            then 520.0 / Gamma / H.Sqrt (Mass_Flux)
+            else 21.0 / Gamma);
       else
          B := 15000.0 / Gamma / Gamma / H.Sqrt (Mass_Flux);
       end if;
@@ -128,15 +143,20 @@ package body Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
       if not Check.Success then
          return Check;
       end if;
-      return Validation.Finite_Value
-        (1.0 + (Gamma * Gamma - 1.0)
-         * (Check.Value * H.Powf (X * (1.0 - X), 0.875) + H.Powf (X, 1.75)));
+      return
+        Validation.Finite_Value
+          (1.0
+           + (Gamma * Gamma - 1.0)
+             * (Check.Value
+                * H.Powf (X * (1.0 - X), 0.875)
+                + H.Powf (X, 1.75)));
    end Chisholm_B_Multiplier;
 
    function Chisholm_B_Gradient
      (X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux : Real) return Result
    is
-      M : constant Result := Chisholm_B_Multiplier (X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux);
+      M : constant Result :=
+        Chisholm_B_Multiplier (X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux);
    begin
       if not M.Success then
          return M;
