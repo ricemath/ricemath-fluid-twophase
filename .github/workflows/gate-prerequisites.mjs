@@ -288,8 +288,10 @@ test('Given a token at job level or in a second step, when the release workflow 
   const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
   assert.ok(workflow.includes(tokenEnv), 'publish step token exists before mutation');
   const withoutToken = workflow.replace(tokenEnv, '');
-  const atJobLevel = withoutToken.replace('    environment: crates-io\n',
-    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const jobEnv = '    environment: crates-io\n    permissions:\n      contents: read\n    env:\n';
+  assert.ok(withoutToken.includes(jobEnv), 'publish job environment exists before mutation');
+  const atJobLevel = withoutToken.replace(jobEnv,
+    jobEnv + '      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
   const inSecondStep = withoutToken + '      - run: echo second step\n' + tokenEnv;
   for (const changed of [atJobLevel, inSecondStep, workflow + '      - run: echo second step\n' + tokenEnv]) {
     assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
