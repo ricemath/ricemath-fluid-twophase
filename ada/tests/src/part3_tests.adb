@@ -40,9 +40,10 @@ package body Part3_Tests with SPARK_Mode => Off is
          pragma Unreferenced (T);
          Tab : constant Table := Read ("tests/fixtures/values"
            & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv");
-         Rows, Bad : array (Function_Id) of Natural := [others => 0];
-         Want_Rows : constant array (Function_Id) of Natural := [81, 81, 81, 81, 205];
-         Want_Bad : constant array (Function_Id) of Natural := [21, 21, 21, 25, 25];
+         type Counts is array (Function_Id) of Natural;
+         Rows, Bad : Counts := [others => 0];
+         Want_Rows : constant Counts := [81, 81, 81, 81, 205];
+         Want_Bad : constant Counts := [21, 21, 21, 25, 25];
          State : Fixture_Replay.State;
       begin
          for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop

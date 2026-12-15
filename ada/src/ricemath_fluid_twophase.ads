@@ -81,6 +81,20 @@ is
          Mu_Liquid  : Real;
          Mu_Gas     : Real;
       end record;
+      type Phases_Result (Success : Boolean := True) is record
+         case Success is
+            when True =>
+               Value : Phases;
+
+            when False =>
+               Fault : Error;
+         end case;
+      end record;
+      --  Store densities (e.g. kg/m^3) and viscosities (e.g. Pa s) unchanged.
+      --  Invalid_Input: nonfinite or nonpositive properties, in argument order,
+      --  then rho_gas >= rho_liquid, then mu_gas > mu_liquid.
+      function New_Phases
+        (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas : Real) return Phases_Result;
    end Phases;
 
 end Ricemath_Fluid_Twophase;
