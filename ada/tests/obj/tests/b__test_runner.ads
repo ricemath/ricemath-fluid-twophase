@@ -610,11 +610,11 @@ package ada_main is
    pragma Export (C, u00284, "ricemath_fluid_twophase__chisholmB");
    u00285 : constant Version_32 := 16#41d178d9#;
    pragma Export (C, u00285, "ricemath_fluid_twophase__chisholmS");
-   u00286 : constant Version_32 := 16#bb14abc7#;
+   u00286 : constant Version_32 := 16#9d6ef425#;
    pragma Export (C, u00286, "part5_testsB");
    u00287 : constant Version_32 := 16#45702fe7#;
    pragma Export (C, u00287, "part5_testsS");
-   u00288 : constant Version_32 := 16#56bbf87c#;
+   u00288 : constant Version_32 := 16#b102f62e#;
    pragma Export (C, u00288, "ricemath_fluid_twophase__flowB");
    u00289 : constant Version_32 := 16#5cfb6d10#;
    pragma Export (C, u00289, "ricemath_fluid_twophase__flowS");

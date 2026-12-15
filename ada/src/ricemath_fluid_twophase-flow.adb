@@ -91,31 +91,24 @@ is
    begin
       Check := Then_Fin (Check, "h_liquid", H_Liquid);
       Check := Then_Fin (Check, "h_gas", H_Gas);
-      if not Check.Success then
-         return Check;
-      end if;
-      if H_Gas <= H_Liquid then
+      if Check.Success and then H_Gas <= H_Liquid then
          return
            (Success => False,
             Fault   =>
               Invalid_Input_Error ("h_gas", "must be greater than h_liquid"));
       end if;
       return
-        Validation.Finite_Value ((Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
+        Fin_If (Check, (Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
    end Equilibrium_Quality;
 
    function Slip_Quality
      (Alpha : Real; Ph : Properties.Phases; Slip : Real) return Result
    is
-      Check : Result := Validation.Fraction ("alpha", Alpha);
-      A     : Real;
+      Check : constant Result :=
+        Then_Pos (Validation.Fraction ("alpha", Alpha), "slip", Slip);
+      A     : constant Real := Alpha * Slip * Ph.Rho_Gas;
    begin
-      Check := Then_Pos (Check, "slip", Slip);
-      if not Check.Success then
-         return Check;
-      end if;
-      A := Alpha * Slip * Ph.Rho_Gas;
-      return Validation.Finite_Value (A / (A + (1.0 - Alpha) * Ph.Rho_Liquid));
+      return Fin_If (Check, A / (A + (1.0 - Alpha) * Ph.Rho_Liquid));
    end Slip_Quality;
 
    function Slip_Ratio (X, Alpha : Real; Ph : Properties.Phases) return Result
@@ -125,12 +118,10 @@ is
       if Check.Success then
          Check := Validation.Open_Fraction ("alpha", Alpha);
       end if;
-      if not Check.Success then
-         return Check;
-      end if;
       return
-        Validation.Finite_Value
-          ((X * (1.0 - Alpha))
+        Fin_If
+          (Check,
+           (X * (1.0 - Alpha))
            / ((1.0 - X) * Alpha)
            * (Ph.Rho_Liquid / Ph.Rho_Gas));
    end Slip_Ratio;
