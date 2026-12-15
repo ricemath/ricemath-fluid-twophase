@@ -126,6 +126,8 @@ package body Part4_Tests with SPARK_Mode => Off is
                Assert (V <= Previous, "B decreases with flux");
                Previous := V;
                Assert (C.Chisholm_B_Multiplier (0.0, 1.0, G, Flux).Value = 1.0, "liquid limit");
+               Assert (abs (C.Chisholm_B_Gradient (1.0, 1.0, G, Flux).Value - G)
+                 <= 16.0 * H.Epsilon * G, "B gradient gas limit");
                for Q of Qualities loop
                   Assert (C.Chisholm_B_Multiplier (Q, G, G, Flux).Value = 1.0
                     and then C.Chisholm_B_Gradient (Q, G, G, Flux).Value = G, "equal gradients");
