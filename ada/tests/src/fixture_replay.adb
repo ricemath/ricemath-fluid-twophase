@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 package body Fixture_Replay is
    use Fixture_Reader;
    function At_Line (T : Table; Row : Positive) return String is
@@ -32,33 +33,22 @@ package body Fixture_Replay is
       end if;
       if Mono = "up" or else Mono = "down" then
          declare
-            Cut  : Natural := 0;
+            Cut : constant Natural := Ada.Strings.Fixed.Index (Args, " ");
+            Key : constant String := (if Cut = 0 then "" else Args (Cut + 1 .. Args'Last));
+            Pos : constant Last_Maps.Cursor := S.Last.Find (Key);
          begin
-            for I in Args'Range loop
-               if Args (I) = ' ' then
-                  Cut := I;
-                  exit;
-               end if;
-            end loop;
-            declare
-               Key : constant String := (if Cut = 0 then "" else Args (Cut + 1 .. Args'Last));
-               Pos : constant Last_Maps.Cursor := S.Last.Find (Key);
-            begin
-               if Last_Maps.Has_Element (Pos) then
-                  declare
-                     Prev : constant Last_Value := Last_Maps.Element (Pos);
-                     Step : constant Long_Float :=
-                       (if Mono = "up" then Prev.Y - Y else Y - Prev.Y);
-                     Cap  : constant Long_Float := 2.0 * Long_Float'Max (Bound, Prev.Bound);
-                  begin
-                     if not (Step <= Cap) then
-                        return At_Line (T, Row) & "route P: not " & Mono & ":"
-                          & Prev.Y'Image & " then" & Y'Image;
-                     end if;
-                  end;
-               end if;
-               S.Last.Include (Key, (Y => Y, Bound => Bound));
-            end;
+            if Last_Maps.Has_Element (Pos) then
+               declare
+                  Prev : constant Last_Value := Last_Maps.Element (Pos);
+                  Step : constant Long_Float :=
+                    (if Mono = "up" then Prev.Y - Y else Y - Prev.Y);
+               begin
+                  if not (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound)) then
+                     return At_Line (T, Row) & "route P: not " & Mono;
+                  end if;
+               end;
+            end if;
+            S.Last.Include (Key, (Y => Y, Bound => Bound));
          end;
       end if;
       return "";

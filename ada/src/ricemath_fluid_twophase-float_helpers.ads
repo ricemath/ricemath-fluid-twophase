@@ -1,7 +1,5 @@
---  The float operations that src/ calls on the Float trait: abs, sqrt, cbrt, powf,
---  and the small helpers of the Go port (is_nan, is_finite, epsilon, fmin, fmax).
---  Math functions come from Ada.Numerics.Generic_Elementary_Functions, so a result
---  can differ from Rust in the last bits. Each fixture row has its own tolerance.
+--  Float operations of the Rust Float trait, on Ada.Numerics.Generic_Elementary_Functions.
+--  Results can differ from Rust in the last bits; each fixture row has its tolerance.
 generic
    type Real is digits <>;
 package Ricemath_Fluid_Twophase.Float_Helpers
