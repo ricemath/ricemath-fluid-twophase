@@ -8,3 +8,4 @@ Default-feature Rust tests and fixture validation completed successfully; the ga
 Rust tests continue to pass in no_std mode; waiting for the remaining cross-target and binding checks in the full gate.
 The gate passed Rust/no_std tests, rustdoc, microcontroller builds, and C smoke/replay checks (8,546 fixture rows); Go checks are next.
 The gate stopped in staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so tool caches are writable; no project setting is changed.
+The gate rerun passed prerequisite tests and lints again and is progressing through cached Rust tests, using only an invocation-local writable cache override.
