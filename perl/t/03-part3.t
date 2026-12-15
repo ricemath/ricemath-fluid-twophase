@@ -98,10 +98,10 @@ my $text = do { local $/ = undef; <$pod> };
 close $pod;
 for my $name ( map { ( $_->[1], $_->[1] . '_f32' ) } @rows ) {
     cmp_ok( $valid{$name} // 0, '>=', 2, "$name has two valid inputs" );
-    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name has POD" );
+    like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name has POD" );
 }
 for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
-    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name exported with POD" );
+    like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name exported with POD" );
 }
 for my $id ( 17, 24, 29, 5 ) {
     ok( $errors{$id}, "module error exercised for $id" );
