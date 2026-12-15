@@ -74,7 +74,10 @@ is
          return 1.0;
       elsif X = 0.0 then
          R := (if P < 0.0 then Infinity else 0.0);
-         return (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P) then -R else R);
+         return
+           (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P)
+            then -R
+            else R);
       elsif not Is_Finite (P) then
          return (if (A > 1.0) = (P > 0.0) then Infinity else 0.0);
       elsif not Is_Finite (X) then

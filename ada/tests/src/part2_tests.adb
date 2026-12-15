@@ -2,6 +2,7 @@ with Ada.Environment_Variables;
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
@@ -134,6 +135,26 @@ package body Part2_Tests with SPARK_Mode => Off is
       Replay_File ("tests/fixtures/values.tsv", H64.Epsilon);
       Replay_File ("tests/fixtures/values_f32.tsv", Long_Float (H32.Epsilon));
    end Test_Replay;
+   --  Given wrong finite values or a reversed step, replay reports the route.
+   procedure Test_Replay_Guards (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : Table := Read ("tests/fixtures/values.tsv");
+      S : Fixture_Replay.State;
+      Fields : Field_Vectors.Vector := Tab.Rows (2);
+      Y : constant Long_Float := Num (Fields (Col (Tab, "o")));
+   begin
+      Assert (Fixture_Replay.Check_Value (Tab, 1, 1.0, H64.Epsilon, S) /= "",
+              "scale zero requires exact equality");
+      Assert (Fixture_Replay.Check_Value (Tab, 2, Y * 2.0, H64.Epsilon, S) /= "",
+              "wrong finite value fails O");
+      Assert (Fixture_Replay.Check_Value (Tab, 1, 0.0, H64.Epsilon, S) = "",
+              "start monotonic group");
+      Fields.Replace_Element (Col (Tab, "mono"), "down");
+      Tab.Rows.Replace_Element (2, Fields);
+      Assert (Ada.Strings.Fixed.Index
+              (Fixture_Replay.Check_Value (Tab, 2, Y, H64.Epsilon, S), "route P") > 0,
+              "a reversed step fails P");
+   end Test_Replay_Guards;
    procedure Test_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -151,6 +172,9 @@ package body Part2_Tests with SPARK_Mode => Off is
       Assert (H64.Powf (Long_Float'Copy_Sign (0.0, -1.0), -3.0) = -H64.Infinity, "negative zero pole");
       Assert (H64.Ln (1.0) = 0.0 and then H64.Ln (0.0) = -H64.Infinity
               and then H64.Is_NaN (H64.Ln (-1.0)), "natural log domains");
+      Assert (H64.Sqrt (H64.Infinity) = H64.Infinity
+              and then H64.Ln (H64.Infinity) = H64.Infinity
+              and then H64.Cbrt (-H64.Infinity) = -H64.Infinity, "infinite math");
       Assert (H64.Powf (Long_Float'Last, 2.0) = H64.Infinity, "power overflow");
       Assert (abs (H64.Cbrt (Long_Float'Last) / H64.Powf (Long_Float'Last, 1.0 / 3.0)
                    - 1.0) <= 128.0 * H64.Epsilon, "cube root at maximum");
@@ -194,6 +218,7 @@ package body Part2_Tests with SPARK_Mode => Off is
       Register_Routine (T, Test_Bad_Row'Access, "A bad row names the line");
       Register_Routine (T, Test_Numbers'Access, "Number fields");
       Register_Routine (T, Test_Replay'Access, "Replay helper rules");
+      Register_Routine (T, Test_Replay_Guards'Access, "Replay rejects wrong results");
       Register_Routine (T, Test_Helpers'Access, "Float helpers");
       Register_Routine (T, Test_Go_Inputs'Access, "Go helper values in both precisions");
    end Register_Tests;
