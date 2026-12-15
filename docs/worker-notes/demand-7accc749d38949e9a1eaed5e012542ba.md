@@ -20,3 +20,4 @@ The fourth full-gate run passed the repeated prerequisite/lint/Rust checks and r
 Wasm package examples now pass with the npm cache override; Python ctypes checks passed (137 tests, 5 skipped) and 940 fresh-point checks passed. The gate is building pyo3 next.
 The pyo3 wheel built successfully; 232 pyo3 tests and both fresh-environment wheel suites passed. Perl syntax and lint checks are progressing.
 Perl passed 34,854 checks and its standalone package test; MATLAB/Octave passed generation, lint, package checks, and an 8,546-row replay. Excel and XLL remain.
+Excel passed all 37 tests and its build; XLL cross-build and lint passed. The final Wine harness could not create its server under read-only /run/user/1000. Retrying with a private writable XDG_RUNTIME_DIR under target/ in addition to the prior environment overrides.
