@@ -32,3 +32,4 @@ The complete gate is running with writable staticcheck and npm caches and a comp
 The complete gate is running with writable staticcheck and npm caches and a complete Git archive. Focused Ada validation remains green.
 The complete gate is running with writable staticcheck and npm caches and a complete Git archive. Focused Ada validation remains green.
 The gate passed all stages through XLL build and lint, then Wine could not create its runtime socket under read-only /run/user/1000. I will use a private short temporary runtime directory for the final rerun.
+The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
