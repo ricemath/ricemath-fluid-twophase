@@ -20,42 +20,24 @@ package body Part6_Tests with SPARK_Mode => Off is
       package G is new Gradient (Real, P);
       package S is new Separated (Real, P);
       package H is new Float_Helpers (Real);
-      type Out_Result (Success : Boolean := True) is record
-         Value : Real := 0.0;
-         Fault : Error;
-      end record;
-      type Id is
-        (Friction_Gradient, Muller_Steinhagen_Heck_Gradient, Void_Weighted_Density,
-         Momentum_Density, Acceleration_Pressure_Change,
-         Homogeneous_Acceleration_Pressure_Change, Hydrostatic_Gradient,
-         Gas_Velocity, Liquid_Velocity, Gronnerud_Multiplier, Gronnerud_Gradient);
+      type Out_Result (Success : Boolean := True) is record Value : Real := 0.0; Fault : Error; end record;
+      type Id is (Friction_Gradient, Muller_Steinhagen_Heck_Gradient, Void_Weighted_Density, Momentum_Density, Acceleration_Pressure_Change, Homogeneous_Acceleration_Pressure_Change, Hydrostatic_Gradient, Gas_Velocity, Liquid_Velocity, Gronnerud_Multiplier, Gronnerud_Gradient);
       function Of_G (R : G.Result) return Out_Result
       is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Of_S (R : S.Result) return Out_Result
       is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 13) of Real := [others => 1.0];
-         First : Positive := Args'First;
-         Last : Natural;
-         N : constant Positive :=
-           (case K is
-              when Friction_Gradient => 4, when Muller_Steinhagen_Heck_Gradient => 3,
-              when Void_Weighted_Density => 5, when Momentum_Density => 6,
-              when Acceleration_Pressure_Change => 13,
-              when Homogeneous_Acceleration_Pressure_Change => 11,
-              when Hydrostatic_Gradient | Gas_Velocity | Liquid_Velocity => 7,
-              when Gronnerud_Multiplier => 8, when Gronnerud_Gradient => 9);
-         --  A Phases argument starts at index I (four numbers).
-         function Ph (I : Positive) return P.Phases_Result
-         is (P.New_Phases (A (I), A (I + 1), A (I + 2), A (I + 3)));
-         P1 : constant Natural :=
-           (case K is when Friction_Gradient | Muller_Steinhagen_Heck_Gradient => 0,
-              when Void_Weighted_Density | Hydrostatic_Gradient | Gronnerud_Multiplier
-                 | Gronnerud_Gradient => 2,
-              when Acceleration_Pressure_Change => 4, when others => 3);
-         P2 : constant Natural :=
-           (case K is when Acceleration_Pressure_Change => 10,
-              when Homogeneous_Acceleration_Pressure_Change => 8, when others => 0);
+         First : Positive := Args'First;  Last : Natural;
+         --  Argument count, then the start index of the first and second Phases argument (0 = none).
+         N : constant Positive := (case K is when Friction_Gradient => 4, when Muller_Steinhagen_Heck_Gradient => 3,
+            when Void_Weighted_Density => 5, when Momentum_Density => 6, when Acceleration_Pressure_Change => 13,
+            when Homogeneous_Acceleration_Pressure_Change => 11, when Hydrostatic_Gradient | Gas_Velocity | Liquid_Velocity => 7,
+            when Gronnerud_Multiplier => 8, when Gronnerud_Gradient => 9);
+         P1 : constant Natural := (case K is when Friction_Gradient | Muller_Steinhagen_Heck_Gradient => 0,
+            when Void_Weighted_Density | Hydrostatic_Gradient | Gronnerud_Multiplier | Gronnerud_Gradient => 2,
+            when Acceleration_Pressure_Change => 4, when others => 3);
+         P2 : constant Natural := (case K is when Acceleration_Pressure_Change => 10, when Homogeneous_Acceleration_Pressure_Change => 8, when others => 0);
          R1, R2 : P.Phases_Result;
       begin
          for I in 1 .. N loop
@@ -63,23 +45,18 @@ package body Part6_Tests with SPARK_Mode => Off is
             A (I) := Real (Num (Args (First .. Last - 1)));
             First := Last + 1;
          end loop;
-         if P1 > 0 then
-            R1 := Ph (P1);
-            if not R1.Success then return (Success => False, Value => 0.0, Fault => R1.Fault); end if;
-         end if;
-         if P2 > 0 then
-            R2 := Ph (P2);
-            if not R2.Success then return (Success => False, Value => 0.0, Fault => R2.Fault); end if;
+         R1 := P.New_Phases (A (Integer'Max (P1, 1)), A (Integer'Max (P1, 1) + 1), A (Integer'Max (P1, 1) + 2), A (Integer'Max (P1, 1) + 3));
+         R2 := P.New_Phases (A (Integer'Max (P2, 1)), A (Integer'Max (P2, 1) + 1), A (Integer'Max (P2, 1) + 2), A (Integer'Max (P2, 1) + 3));
+         if (P1 > 0 and then not R1.Success) or (P2 > 0 and then not R2.Success) then
+            return (Success => False, Value => 0.0, Fault => (if P1 > 0 and then not R1.Success then R1.Fault else R2.Fault));
          end if;
          case K is
             when Friction_Gradient => return Of_G (G.Friction_Gradient (A (1), A (2), A (3), A (4)));
             when Muller_Steinhagen_Heck_Gradient => return Of_G (G.Muller_Steinhagen_Heck_Gradient (A (1), A (2), A (3)));
             when Void_Weighted_Density => return Of_S (S.Void_Weighted_Density (A (1), R1.Value));
             when Momentum_Density => return Of_S (S.Momentum_Density (A (1), A (2), R1.Value));
-            when Acceleration_Pressure_Change =>
-               return Of_S (S.Acceleration_Pressure_Change (A (1), A (2), A (3), R1.Value, A (8), A (9), R2.Value));
-            when Homogeneous_Acceleration_Pressure_Change =>
-               return Of_S (S.Homogeneous_Acceleration_Pressure_Change (A (1), A (2), R1.Value, A (7), R2.Value));
+            when Acceleration_Pressure_Change => return Of_S (S.Acceleration_Pressure_Change (A (1), A (2), A (3), R1.Value, A (8), A (9), R2.Value));
+            when Homogeneous_Acceleration_Pressure_Change => return Of_S (S.Homogeneous_Acceleration_Pressure_Change (A (1), A (2), R1.Value, A (7), R2.Value));
             when Hydrostatic_Gradient => return Of_S (S.Hydrostatic_Gradient (A (1), R1.Value, A (6), A (7)));
             when Gas_Velocity => return Of_S (S.Gas_Velocity (A (1), A (2), R1.Value, A (7)));
             when Liquid_Velocity => return Of_S (S.Liquid_Velocity (A (1), A (2), R1.Value, A (7)));

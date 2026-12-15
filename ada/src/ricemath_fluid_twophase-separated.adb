@@ -33,7 +33,9 @@ is
               Validation.Open_Fraction ("alpha", Alpha)),
            Validation.Finite_Value
              (1.0
-              / (X * X / (Alpha * Ph.Rho_Gas)
+              / (X
+                 * X
+                 / (Alpha * Ph.Rho_Gas)
                  + W * W / ((1.0 - Alpha) * Ph.Rho_Liquid))));
    end Momentum_Density;
 
