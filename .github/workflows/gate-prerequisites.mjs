@@ -8,6 +8,7 @@ import test from 'node:test';
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 
 test('Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
@@ -127,10 +128,34 @@ for (const action of [
     assert.match(result.stderr, /gate: ERROR:/);
   });
 }
-test('Given the gate source, when inspected, then only repository-file skips remain', () => {
+test('Given the gate source, when inspected, then only repository-file and optional Ada tool skips remain', () => {
   assert.doesNotMatch(gate, /(?:if|elif) (?:! )?have(?:_go|_xll)?\b|have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+    if (optionalAdaTools.some((tool) => line.trim() === `echo "SKIPPED: ${tool}"`)) continue;
     assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(manifest\.xml|tools\/addin\.mjs) is not present)/);
+  }
+});
+
+test('Given no Ada tools, when the Ada gate steps run, then each tool is skipped and the tree stays clean', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-ada-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, 'ada'));
+    symlinkSync('/usr/bin/find', join(bin, 'find'));
+    const start = gate.indexOf('export RICEMATH_ADA_OBJ=');
+    const end = gate.indexOf('\nstep "WebAssembly:', start);
+    assert.ok(start >= 0 && end > start, 'Ada gate block exists');
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nfail() { echo "$*" >&2; exit 1; }\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
+      cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trim().split('\n'), [
+      ...optionalAdaTools.map((tool) => `SKIPPED: ${tool}`), 'GATE GREEN',
+    ]);
+    assert.deepEqual(readdirSync(join(root, 'ada')), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 

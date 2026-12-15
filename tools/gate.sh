@@ -442,7 +442,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   "$RICEMATH_ADA_OBJ/tests/test_runner" | tee target/ada/test.out
   ! grep -Eq 'FAIL|ERROR' target/ada/test.out
 else
-  echo "SKIPPED: gprbuild (AUnit tests)"
+  echo "SKIPPED: AUnit"
 fi
 step "Ada: the build left no file under ada/"
 left=$(find ada \( -name obj -o -name alire -o -name config -o -name '*.ali' -o -name '*.o' -o -name gnatprove -o -name '*.cswi' \) -print)
