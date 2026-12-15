@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -98,8 +99,13 @@ procedure Test_Runner is
       return Result'Unrestricted_Access;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   use type AUnit.Status;
 begin
-   Run (Reporter);
+   if Run (Reporter) = AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Success);
+   else
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;
