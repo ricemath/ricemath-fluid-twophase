@@ -33,7 +33,9 @@ is
       return (Kind => Length_Mismatch, Expected => Expected, Got => Got);
    end Length_Mismatch_Error;
 
-   function Img (N : Natural) return String is
+   function Img (N : Natural) return String
+   with Post => Img'Result'Length <= Natural'Width
+   is
       Raw : constant String := Natural'Image (N);
    begin
       return Raw (Raw'First + 1 .. Raw'Last);

@@ -23,7 +23,8 @@ is
 
    function To_Text (S : String) return Text
    with Pre => S'Length <= Max_Text;
-   function To_String (T : Text) return String;
+   function To_String (T : Text) return String
+   with Post => To_String'Result'Length = T.Length;
 
    type Error_Kind is (Invalid_Input, No_Value, Length_Mismatch);
 
