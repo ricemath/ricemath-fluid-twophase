@@ -110,25 +110,14 @@ is
 
    function Gas_Velocity
      (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is
-      C : constant Result := Velocity_Checks (X, Alpha, Mass_Flux);
-   begin
-      return
-        (if C.Success
-         then Validation.Finite_Value (Mass_Flux * X / (Ph.Rho_Gas * Alpha))
-         else C);
-   end Gas_Velocity;
+   is (Next
+         (Velocity_Checks (X, Alpha, Mass_Flux),
+          Validation.Finite_Value (Mass_Flux * X / (Ph.Rho_Gas * Alpha))));
 
    function Liquid_Velocity
      (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is
-      C : constant Result := Velocity_Checks (X, Alpha, Mass_Flux);
-   begin
-      return
-        (if C.Success
-         then
-           Validation.Finite_Value
-             (Mass_Flux * (1.0 - X) / (Ph.Rho_Liquid * (1.0 - Alpha)))
-         else C);
-   end Liquid_Velocity;
+   is (Next
+         (Velocity_Checks (X, Alpha, Mass_Flux),
+          Validation.Finite_Value
+            (Mass_Flux * (1.0 - X) / (Ph.Rho_Liquid * (1.0 - Alpha)))));
 end Ricemath_Fluid_Twophase.Separated;

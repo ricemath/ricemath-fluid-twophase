@@ -68,23 +68,17 @@ package body Part6_Tests with SPARK_Mode => Off is
       procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Suffix : constant String := (if Real'Digits = Float'Digits then "_f32.tsv" else ".tsv");
-         Rows : Natural := 0;
-         State : Fixture_Replay.State;
+         Rows : Natural := 0;  State : Fixture_Replay.State;
       begin
          for File in 1 .. 3 loop
             declare
-               Tab : constant Table := Read
-                 ((case File is when 1 => "tests/fixtures/values", when 2 => "tests/data/acceleration",
-                     when others => "tests/data/gronnerud") & Suffix);
+               Tab : constant Table := Read ((case File is when 1 => "tests/fixtures/values", when 2 => "tests/data/acceleration", when others => "tests/data/gronnerud") & Suffix);
             begin
                for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
                   for K in Id when Field (Tab, R, "function") = Ada.Characters.Handling.To_Lower (K'Image) loop
                      declare
                         Got : constant Out_Result := Call (K, Field (Tab, R, "args"));
-                        Why : constant String :=
-                          (if Got.Success
-                           then Fixture_Replay.Check_Value (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State)
-                           else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
+                        Why : constant String := (if Got.Success then Fixture_Replay.Check_Value (Tab, R, Long_Float (Got.Value), Long_Float (H.Epsilon), State) else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
                      begin
                         Rows := Rows + 1;
                         Assert (Why = "", Ada.Characters.Handling.To_Lower (K'Image) & ": " & Why);
@@ -93,7 +87,7 @@ package body Part6_Tests with SPARK_Mode => Off is
                end loop;
             end;
          end loop;
-         Assert (Rows = 921, "every fixture row replayed:" & Rows'Image);
+         Assert (Rows = 921, "every fixture row replayed");
       end Replay;
       --  Given the Rust unit tests of the modules, when ported, then the same results hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
