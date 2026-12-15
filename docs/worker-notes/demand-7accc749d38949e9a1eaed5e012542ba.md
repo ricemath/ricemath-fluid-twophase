@@ -10,3 +10,4 @@ The gate passed Rust/no_std tests, rustdoc, microcontroller builds, and C smoke/
 The gate stopped in staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so tool caches are writable; no project setting is changed.
 The gate rerun passed prerequisite tests and lints again and is progressing through cached Rust tests, using only an invocation-local writable cache override.
 The rerun reached Go staticcheck with writable cache storage after repeating Rust, rustdoc, microcontroller, and C checks successfully.
+Go lint (0 issues), race tests, benchmarks, and cross builds passed. The gate then stopped at git archive piped into tar; investigating the sandbox Git archive capability without changing the gate.
