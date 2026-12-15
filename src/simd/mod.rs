@@ -9,19 +9,18 @@ mod x86_64;
 
 pub(crate) fn available() -> bool {
     // Build-time test hook: rerun the batch suite through the scalar kernels.
-    if option_env!("RICEMATH_FORCE_SCALAR").is_some() {
-        return false;
-    }
+    let enabled = option_env!("RICEMATH_FORCE_SCALAR").is_none();
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
-        std::is_x86_feature_detected!("avx2")
+        enabled && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(target_arch = "aarch64")]
     {
-        true
+        enabled
     }
     #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
     {
+        let _ = enabled;
         false
     }
 }
