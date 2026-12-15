@@ -117,7 +117,7 @@ fn fixture_rows_f32() {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (x, s) = lanes::<f64>(n);
         check_lanes(&x, &s);
         let (x, s) = lanes::<f32>(n);
@@ -196,7 +196,14 @@ fn kernel_matches_cpu() {
         option_env!("RICEMATH_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2");
     #[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
     let avx2 = false;
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    let expected = if avx2 { "avx2" } else { "scalar" };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = if option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        "neon"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
 }
 
 #[test]
