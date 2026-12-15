@@ -5,3 +5,4 @@ The merged change already supplies the requested token workflow and negative tes
 All 60 prerequisite tests pass, including existing job-level/second-step token rejection and the new different-job regression; the full offline gate is progressing through repository checks.
 The gate passed Rust clippy and C, JavaScript, Python, and shell lint checks; Rust tests are running, with no failures reported. The release workflow itself already matches the owner-required form.
 Default-feature Rust tests and fixture validation completed successfully; the gate is now testing no_std mode. No further source edits are needed.
+Rust tests continue to pass in no_std mode; waiting for the remaining cross-target and binding checks in the full gate.
