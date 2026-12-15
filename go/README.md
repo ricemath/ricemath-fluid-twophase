@@ -1,5 +1,7 @@
 # fluidtwophase, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-twophase.svg)](https://pkg.go.dev/ricemath.com/fluid-twophase)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
@@ -8,20 +10,13 @@ This page is for the Go package `fluidtwophase`. It has 47 flow functions and th
 
 ## Install
 
-The package is not released yet. `go get` does not work. Build from a checkout:
+Run this command in your module:
 
 ```sh
-git clone https://github.com/ricemath/ricemath-fluid-twophase.git
-cd ricemath-fluid-twophase/go
-go build ./...
+go get ricemath.com/fluid-twophase@latest
 ```
 
-To use the package in your program, add it to the `go.mod` of your program with a local `replace`. Change the path to your checkout:
-
-```go
-require ricemath.com/fluid-twophase v0.0.0
-replace ricemath.com/fluid-twophase => ../ricemath-fluid-twophase/go
-```
+To use one fixed version, write `@v0.1.1`. The tag of each release is `go/v` and the version, for example `go/v0.1.1`. The file [INSTALL.md](INSTALL.md) has more.
 
 Then write the import line:
 
@@ -31,7 +26,7 @@ import fluidtwophase "ricemath.com/fluid-twophase"
 
 - **Go version:** 1.24 or newer.
 - **Platforms:** any platform that Go supports. The checks build the package for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x (big-endian).
-- **Dependencies:** none. The package uses only the standard library.
+- **Dependencies:** none. The package uses only the standard library. It needs no cgo and no other module.
 
 ## Quick start
 
@@ -94,6 +89,34 @@ func main() {
 invalid input: true
 field: x; reason: outside its interval
 error: invalid input x: outside its interval
+```
+
+A program that shows the slip void fraction. It is the first example of the package tests. The quality `0.0` gives the void fraction 0:
+
+```go
+package main
+
+import (
+	"fmt"
+
+	fluidtwophase "ricemath.com/fluid-twophase"
+)
+
+func main() {
+	phases, err := fluidtwophase.NewPhases(958.35, 0.5975, 0.000282, 1.227e-05)
+	if err != nil {
+		panic(err)
+	}
+	alpha, err := fluidtwophase.SlipVoidFraction(0.0, phases, 1.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("slip void fraction: %.10g\n", alpha)
+}
+```
+
+```text
+slip void fraction: 0
 ```
 
 ## Functions
@@ -2024,7 +2047,7 @@ Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch
 
 ## Release notes
 
-Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
+Newest first. A release is the git tag `go/v` and the version, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no promise that the API stays the same. The [CHANGELOG.md of this folder](CHANGELOG.md) lists the Go releases. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
 
 ### Unreleased
 
@@ -2032,7 +2055,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### 0.1.1 (2026-12-12)
 
-- Go: the package `fluidtwophase` has all 47 flow functions, in `float32` and `float64`. Build it from a checkout. `go get` does not work yet.
+- Go: the package `fluidtwophase` has all 47 flow functions, in `float32` and `float64`. Install it with `go get ricemath.com/fluid-twophase@latest`.
 - The package has the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)
@@ -2040,6 +2063,8 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 - First release of the Rust crate. The Go package is not part of this release.
 
 ## Help
+
+Read the [package documentation](https://pkg.go.dev/ricemath.com/fluid-twophase) and the [maintainer document](https://github.com/ricemath/ricemath-fluid-twophase/blob/HEAD/docs/go.md). The licence is MIT OR Apache-2.0. Read [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE) in this folder.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-twophase/issues).
 
