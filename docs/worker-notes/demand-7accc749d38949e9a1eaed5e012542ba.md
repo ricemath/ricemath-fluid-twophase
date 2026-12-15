@@ -7,3 +7,4 @@ The gate passed Rust clippy and C, JavaScript, Python, and shell lint checks; Ru
 Default-feature Rust tests and fixture validation completed successfully; the gate is now testing no_std mode. No further source edits are needed.
 Rust tests continue to pass in no_std mode; waiting for the remaining cross-target and binding checks in the full gate.
 The gate passed Rust/no_std tests, rustdoc, microcontroller builds, and C smoke/replay checks (8,546 fixture rows); Go checks are next.
+The gate stopped in staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ so tool caches are writable; no project setting is changed.
