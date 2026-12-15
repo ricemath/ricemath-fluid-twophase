@@ -2,8 +2,7 @@ with Ada.Containers.Indefinite_Vectors, Ada.Containers.Vectors;
 --  SPARK_Mode is Off: fixture numbers include IEEE nonfinite values.
 package Fixture_Reader with SPARK_Mode => Off is
    package Field_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
-   package Row_Vectors is new Ada.Containers.Vectors
-     (Positive, Field_Vectors.Vector, Field_Vectors."=");
+   package Row_Vectors is new Ada.Containers.Vectors (Positive, Field_Vectors.Vector, Field_Vectors."=");
    package Line_Vectors is new Ada.Containers.Vectors (Positive, Positive);
    Fixture_Error : exception;
    type Table is record

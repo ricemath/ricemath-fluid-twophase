@@ -1,9 +1,8 @@
-with Ada.Characters.Latin_1, Ada.Containers, Ada.Text_IO;
+with Ada.Characters.Latin_1, Ada.Text_IO;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 package body Fixture_Reader with SPARK_Mode => Off is
    pragma Suppress (Validity_Check);
    package H is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
-   use type Ada.Containers.Count_Type;
    function Split (Text : String; Sep : Character) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       First  : Positive := Text'First;
@@ -33,7 +32,7 @@ package body Fixture_Reader with SPARK_Mode => Off is
                begin
                   if Result.Columns.Is_Empty then
                      Result.Columns := Fields;
-                  elsif Fields.Length /= Result.Columns.Length then
+                  elsif Natural (Fields.Length) /= Natural (Result.Columns.Length) then
                      raise Fixture_Error with "fixture line" & Line_No'Image & ": got"
                        & Fields.Length'Image & " fields, want" & Result.Columns.Length'Image;
                   else
