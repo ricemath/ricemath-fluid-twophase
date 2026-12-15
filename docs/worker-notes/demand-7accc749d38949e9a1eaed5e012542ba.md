@@ -12,3 +12,4 @@ The gate rerun passed prerequisite tests and lints again and is progressing thro
 The rerun reached Go staticcheck with writable cache storage after repeating Rust, rustdoc, microcontroller, and C checks successfully.
 Go lint (0 issues), race tests, benchmarks, and cross builds passed. The gate then stopped at git archive piped into tar; investigating the sandbox Git archive capability without changing the gate.
 Confirmed the Git shim alters binary archive output, while /usr/bin/git archive produces a valid tar. Rerunning the full gate with a shell-local function selecting /usr/bin/git for archive only, plus writable caches; repository configuration stays unchanged.
+The third full-gate invocation is progressing through cached Rust tests with both environment workarounds active; all focused tests remain green and no source changes followed them.
