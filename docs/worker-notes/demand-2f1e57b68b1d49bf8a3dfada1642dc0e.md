@@ -12,3 +12,4 @@ The added cases caught signed-zero power handling and a test slice that assumed 
 Added finite-result, exact-zero-scale and reversed-monotonic-step replay guards. All helpers use Ada elementary functions, including the natural log used directly by Gronnerud; formatting and SPARK proof checks are running.
 SPARK proved all 38 checks, and the library formatting check passed. Added explicit preservation of a trailing empty TSV field before the malformed-row check; the full gate has reached no_std tests.
 All 10 AUnit tests pass, including all fixture counts, both replay precisions, trailing empty fields, malformed rows, and replay rejection guards. Reviewed the full additions (under 600 lines) and removed an unnecessary large-exponent parity cutoff.
+The final focused AUnit run and formatting check pass. The complete gate has passed Rust and no_std suites and is running SIMD checks; no further code changes are planned.
