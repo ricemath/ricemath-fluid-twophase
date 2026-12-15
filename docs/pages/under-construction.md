@@ -16,12 +16,6 @@ Under construction. The R package will give you the functions of this library as
 
 Under construction. The Java package will give you the functions of this library as ordinary Java methods. Until then, use the JavaScript and TypeScript page or the Python page.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The Ada package will give you the functions of this library as ordinary Ada subprograms. Until then, use the C page, which an Ada program can call.
-
 <a id="kotlin"></a>
 
 ## Kotlin
