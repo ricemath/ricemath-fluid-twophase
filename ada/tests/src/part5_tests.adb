@@ -1,4 +1,4 @@
-with Ada.Strings.Fixed;
+with Ada.Characters.Handling, Ada.Strings.Fixed;
 with AUnit.Assertions, Fixture_Reader, Fixture_Replay;
 with Ricemath_Fluid_Twophase.Flow;
 with Ricemath_Fluid_Twophase.Friedel;
@@ -24,14 +24,13 @@ package body Part5_Tests with SPARK_Mode => Off is
          Value : Real := 0.0;
          Fault : Error;
       end record;
-      type Id is (Drift, Total, Gas, Liquid, Equilibrium, Slip_Q, Slip_R,
-                  Friedel_M, Froude, Weber);
-      Names : constant array (Id) of Text :=
-        [To_Text ("drift_flux_quality"), To_Text ("total_superficial_velocity"),
-         To_Text ("superficial_gas_velocity"), To_Text ("superficial_liquid_velocity"),
-         To_Text ("equilibrium_quality"), To_Text ("slip_quality"),
-         To_Text ("slip_ratio"), To_Text ("friedel_multiplier"),
-         To_Text ("two_phase_froude_number"), To_Text ("two_phase_weber_number")];
+      type Id is (Drift_Flux_Quality, Total_Superficial_Velocity,
+                  Superficial_Gas_Velocity, Superficial_Liquid_Velocity,
+                  Equilibrium_Quality, Slip_Quality, Slip_Ratio,
+                  Friedel_Multiplier, Two_Phase_Froude_Number,
+                  Two_Phase_Weber_Number);
+      function Name_Of (K : Id) return String
+      is (Ada.Characters.Handling.To_Lower (K'Image));
       function Of_Flow (R : F.Result) return Out_Result
       is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Of_Friedel (R : Fr.Result) return Out_Result
@@ -41,11 +40,11 @@ package body Part5_Tests with SPARK_Mode => Off is
          First : Positive := Args'First;
          Last : Natural;
          Ph : P.Phases_Result;
-         Start : constant Positive := (if K = Slip_R then 3 else 2);
+         Start : constant Positive := (if K = Slip_Ratio then 3 else 2);
       begin
-         for I in 1 .. (case K is when Drift => 8, when Total .. Gas | Liquid | Slip_Q => 6,
-                        when Equilibrium => 3, when Slip_R => 6,
-                        when Friedel_M => 11, when Froude | Weber => 4) loop
+         for I in 1 .. (case K is when Drift_Flux_Quality => 8, when Equilibrium_Quality => 3,
+                        when Friedel_Multiplierultiplier => 11, when Two_Phase_Froude_Number | Two_Phase_Weber_Number => 4,
+                        when others => 6) loop
             Last := Ada.Strings.Fixed.Index (Args, " ", First);
             if Last = 0 then
                Last := Args'Last + 1;
@@ -53,10 +52,10 @@ package body Part5_Tests with SPARK_Mode => Off is
             A (I) := Real (Num (Args (First .. Last - 1)));
             First := Last + 1;
          end loop;
-         if K in Equilibrium | Froude | Weber then
+         if K in Equilibrium_Quality | Two_Phase_Froude_Number | Two_Phase_Weber_Number then
             case K is
-               when Equilibrium => return Of_Flow (F.Equilibrium_Quality (A (1), A (2), A (3)));
-               when Froude => return Of_Friedel (Fr.Two_Phase_Froude_Number (A (1), A (2), A (3), A (4)));
+               when Equilibrium_Quality => return Of_Flow (F.Equilibrium_Quality (A (1), A (2), A (3)));
+               when Two_Phase_Froude_Number => return Of_Friedel (Fr.Two_Phase_Froude_Number (A (1), A (2), A (3), A (4)));
                when others => return Of_Friedel (Fr.Two_Phase_Weber_Number (A (1), A (2), A (3), A (4)));
             end case;
          end if;
@@ -65,12 +64,12 @@ package body Part5_Tests with SPARK_Mode => Off is
             return (Success => False, Value => 0.0, Fault => Ph.Fault);
          end if;
          case K is
-            when Drift => return Of_Flow (F.Drift_Flux_Quality (A (1), Ph.Value, A (6), A (7), A (8)));
-            when Total => return Of_Flow (F.Total_Superficial_Velocity (A (1), Ph.Value, A (6)));
-            when Gas => return Of_Flow (F.Superficial_Gas_Velocity (A (1), Ph.Value, A (6)));
-            when Liquid => return Of_Flow (F.Superficial_Liquid_Velocity (A (1), Ph.Value, A (6)));
-            when Slip_Q => return Of_Flow (F.Slip_Quality (A (1), Ph.Value, A (6)));
-            when Slip_R => return Of_Flow (F.Slip_Ratio (A (1), A (2), Ph.Value));
+            when Drift_Flux_Quality => return Of_Flow (F.Drift_Flux_Quality (A (1), Ph.Value, A (6), A (7), A (8)));
+            when Total_Superficial_Velocity => return Of_Flow (F.Total_Superficial_Velocity (A (1), Ph.Value, A (6)));
+            when Superficial_Gas_Velocity => return Of_Flow (F.Superficial_Gas_Velocity (A (1), Ph.Value, A (6)));
+            when Superficial_Liquid_Velocity => return Of_Flow (F.Superficial_Liquid_Velocity (A (1), Ph.Value, A (6)));
+            when Slip_Quality => return Of_Flow (F.Slip_Quality (A (1), Ph.Value, A (6)));
+            when Slip_Ratio => return Of_Flow (F.Slip_Ratio (A (1), A (2), Ph.Value));
             when others => return Of_Friedel (Fr.Friedel_Multiplier
               (A (1), Ph.Value, A (6), A (7), A (8), A (9), A (10), A (11)));
          end case;
@@ -90,7 +89,7 @@ package body Part5_Tests with SPARK_Mode => Off is
             begin
                for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
                   for K in Id loop
-                     if Field (Tab, R, "function") = To_String (Names (K)) then
+                     if Field (Tab, R, "function") = Name_Of (K) then
                         declare
                            Got : constant Out_Result := Call (K, Field (Tab, R, "args"));
                            Why : constant String :=
@@ -99,7 +98,7 @@ package body Part5_Tests with SPARK_Mode => Off is
                               else Fixture_Replay.Check_Error (Tab, R, Got.Fault));
                         begin
                            Rows (K) := Rows (K) + 1;
-                           Assert (Why = "", To_String (Names (K)) & ": " & Why);
+                           Assert (Why = "", Name_Of (K) & ": " & Why);
                         end;
                      end if;
                   end loop;

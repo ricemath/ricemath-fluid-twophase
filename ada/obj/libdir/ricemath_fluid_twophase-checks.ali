@@ -1,0 +1,123 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_fluid_twophase.checks%b  ricemath_fluid_twophase-checks.adb  043abbe1 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_fluid_twophase%s  ricemath_fluid_twophase.adb  ricemath_fluid_twophase.ali
+W ricemath_fluid_twophase.float_helpers%s  ricemath_fluid_twophase-float_helpers.adb  ricemath_fluid_twophase-float_helpers.ali
+
+U ricemath_fluid_twophase.checks%s  ricemath_fluid_twophase-checks.ads  4a74dafe BN EE NE OO PK GE
+W ricemath_fluid_twophase%s  ricemath_fluid_twophase.adb  ricemath_fluid_twophase.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_fluid_twophase.ads  20261215093751 98357873 ricemath_fluid_twophase%s
+D ricemath_fluid_twophase-checks.ads  20261215093752 d241a28d ricemath_fluid_twophase.checks%s
+D ricemath_fluid_twophase-checks.adb  20261215093752 c171df1a ricemath_fluid_twophase.checks%b
+D ricemath_fluid_twophase-float_helpers.ads  20261215093752 170ac676 ricemath_fluid_twophase.float_helpers%s
+D ricemath_fluid_twophase-float_helpers.adb  20261215093752 6b38e1bd ricemath_fluid_twophase.float_helpers%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [checks ricemath_fluid_twophase 5 33 none]
+X 12 ricemath_fluid_twophase.ads
+3K9*Ricemath_Fluid_Twophase 99e28 13|5r9 29r5 14|1r6 4r14 64r5
+32R9*Error 45e14 13|12r21
+47V13*Invalid_Input_Error{32R9} 14|11s35
+49V13*No_Value_Error{32R9} 14|63s13
+X 13 ricemath_fluid_twophase-checks.ads
+4F9 Real 9r21 16r48 18r46 20r46 22r52 24r47 26r42 28r31 14|8r36 13r48 22r42
+. 29r46 34r46 41r52 48r47 57r31
+5k33*Checks 12|3k9 13|4z9 29l29 29e35 14|4b38 64l29 64t35
+6R9*Result 6d17 14e14 16r61 18r59 20r59 22r65 24r60 26r55 28r44 14|10r52
+. 13r61 22r55 29r59 34r59 41r65 48r60 57r44
+6b17 Success{boolean} 7r12 14|11m8 20m14 27m14 31m14 39m14 45m14 55m14 59m14
+. 61m11
+9*13 Value{4F9} 14|20m31 27m31 31m31 39m31 45m31 55m31 59m31
+12r13 Fault{12|32R9} 14|11m26 62m11
+16V13*Positive_Value{6R9} 16>29 16>44 14|13b13
+16a29 Name{string} 14|15r22 17r22 19r22
+16*44 X{4F9} 14|14r28 16r14 18r14 20r40
+18V13*Finite_Input{6R9} 18>27 18>42 14|29b13
+18a27 Name{string} 14|32r22
+18*42 X{4F9} 14|30r24 31r40
+20V13*Non_Negative{6R9} 20>27 20>42 14|34b13
+20a27 Name{string} 14|36r22 38r22
+20*42 X{4F9} 14|35r28 37r14 39r40
+22V13*Between{6R9} 22>22 22>37 22>40 22>45 14|41b13
+22a22 Name{string} 14|43r22 46r22
+22*37 X{4F9} 14|42r28 44r14 44r32 45r40
+22*40 Low{4F9} 14|44r19
+22*45 High{4F9} 14|44r37
+24V13*Open_Fraction{6R9} 24>28 24>43 14|48b13
+24a28 Name{string} 14|50r22 52r22 54r22
+24*43 X{4F9} 14|49r28 51r14 51r30 53r14 53r31 55r40
+26V13*Fraction{6R9} 26>23 26>38 14|22b13
+26a23 Name{string} 14|24r22 26r22
+26*38 X{4F9} 14|23r28 25r14 25r30 27r40
+28V13*Finite_Value{6R9} 28>27 14|57b13
+28*27 X{4F9} 14|58r24 59r40
+X 14 ricemath_fluid_twophase-checks.adb
+8K12 H[15|5] 14r15 23r15 30r11 35r15 42r15 49r15 58r11
+10V13 Invalid{13|6R9} 10>22 10>28 15s13 17s13 19s13 24s13 26s13 32s13 36s13
+. 38s13 43s13 46s13 50s13 52s13 54s13
+10a22 Name{string} 11r56
+10a28 Reason{string} 11r62
+X 15 ricemath_fluid_twophase-float_helpers.ads
+5k33*Float_Helpers 14|1w30 8r21 15|22e42
+10V13 Is_Finite{boolean} 14|14s17[8] 23s17[8] 30s13[8] 35s17[8] 42s17[8]
+. 49s17[8] 58s13[8]
+

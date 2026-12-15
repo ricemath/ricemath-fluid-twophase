@@ -1,0 +1,184 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_fluid_twophase.flow%b  ricemath_fluid_twophase-flow.adb  37deea21 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_fluid_twophase%s  ricemath_fluid_twophase.adb  ricemath_fluid_twophase.ali
+W ricemath_fluid_twophase.float_helpers%s  ricemath_fluid_twophase-float_helpers.adb  ricemath_fluid_twophase-float_helpers.ali
+
+U ricemath_fluid_twophase.flow%s  ricemath_fluid_twophase-flow.ads  5cfb6d10 BN EE NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_fluid_twophase%s  ricemath_fluid_twophase.adb  ricemath_fluid_twophase.ali
+W ricemath_fluid_twophase.checks%s  ricemath_fluid_twophase-checks.adb  ricemath_fluid_twophase-checks.ali
+Z ricemath_fluid_twophase.float_helpers%s  ricemath_fluid_twophase-float_helpers.adb  ricemath_fluid_twophase-float_helpers.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_fluid_twophase.ads  20261215093751 98357873 ricemath_fluid_twophase%s
+D ricemath_fluid_twophase-checks.ads  20261215093752 d241a28d ricemath_fluid_twophase.checks%s
+D ricemath_fluid_twophase-checks.adb  20261215093752 c171df1a ricemath_fluid_twophase.checks%b
+D ricemath_fluid_twophase-float_helpers.ads  20261215093752 170ac676 ricemath_fluid_twophase.float_helpers%s
+D ricemath_fluid_twophase-float_helpers.adb  20261215093752 6b38e1bd ricemath_fluid_twophase.float_helpers%b
+D ricemath_fluid_twophase-flow.ads  20261215093752 168fb7ee ricemath_fluid_twophase.flow%s
+D ricemath_fluid_twophase-flow.adb  20261215094526 365b9bb9 ricemath_fluid_twophase.flow%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [flow ricemath_fluid_twophase 7 33 none]
+X 12 ricemath_fluid_twophase.ads
+3K9*Ricemath_Fluid_Twophase 99e28 17|1r6 6r35 7r9 40r5 18|1r6 4r14 159r5
+47V13*Invalid_Input_Error{32R9} 18|121s15
+49V13*No_Value_Error{32R9} 18|46s45 50s45
+77k12*Phases 97e14 17|6r59
+78R12 Phases 17|16r50[6] 21r33[6] 24r33[6] 27r33[6] 36r37[6] 39r58[6] 18|20r50[17|6]
+. 66r33[17|6] 82r33[17|6] 93r33[17|6] 128r37[17|6] 143r58[17|6]
+79*10 Rho_Liquid{17|5F9} 18|41r28[17|6] 42r16[17|6] 42r46[17|6] 78r44[17|6]
+. 100r67[17|6] 140r67[17|6] 157r18[17|6]
+80*10 Rho_Gas{17|5F9} 18|41r15[17|6] 42r32[17|6] 43r15[17|6] 77r20[17|6]
+. 89r59[17|6] 139r30[17|6] 157r34[17|6]
+X 13 ricemath_fluid_twophase-checks.ads
+5k33*Checks 29e35 17|1w30 8r30
+6R9 Result 17|9r33[8]
+6b17 Success{boolean} 18|27r19[17|8] 31r19[17|8] 35r19[17|8] 38r20[17|8]
+. 46m18[17|8] 50m18[17|8] 60r19[17|8] 71r23[17|8] 87r23[17|8] 98r23[17|8]
+. 108r16[17|8] 111r16[17|8] 114r20[17|8] 119m13[17|8] 133r16[17|8] 136r20[17|8]
+. 147r16[17|8] 150r20[17|8]
+12r13 Fault{12|32R9} 18|46m36[17|8] 50m36[17|8] 120m13[17|8]
+16V13 Positive_Value{6R9[17|8]} 18|28s26[17|8] 134s30[17|8]
+18V13 Finite_Input{6R9[17|8]} 18|106s36[17|8] 109s30[17|8] 112s30[17|8]
+20V13 Non_Negative{6R9[17|8]} 18|36s26[17|8] 61s26[17|8]
+22V13 Between{6R9[17|8]} 18|32s26[17|8]
+24V13 Open_Fraction{6R9[17|8]} 18|145s36[17|8] 148s30[17|8]
+26V13 Fraction{6R9[17|8]} 18|23s54[17|8] 57s45[17|8] 130s36[17|8]
+28V13 Finite_Value{6R9[17|8]} 18|52s25[17|8] 74s23[17|8] 89s26[17|8] 100s26[17|8]
+. 124s20[17|8] 140s25[17|8] 154s20[17|8]
+X 15 ricemath_fluid_twophase-float_helpers.ads
+5k33*Float_Helpers 22e42 18|1w30 9r21
+8V13 Infinity{17|5F9} 18|15s14[9]
+10V13 Is_Finite{boolean} 18|49s16[9]
+X 17 ricemath_fluid_twophase-flow.ads
+5F9 Real 6r67 8r38 15r39 17r39 21r11 21r53 24r11 24r53 27r11 27r53 32r35
+. 36r15 36r52 39r36 18|9r36 13r28 14r10 16r12 19r39 21r39 24r33 56r45 66r11
+. 66r53 82r11 82r53 93r11 93r53 104r35 128r15 128r52 131r15 143r36
+6K17 Properties[12|77] 16r39 21r22 24r22 27r22 36r26 39r47 18|20r39 66r22
+. 82r22 93r22 128r26 143r47
+7k33*Flow 12|3k9 17|5z9 6z17 40l29 40e33 18|4b38 159l29 159t33
+8K12*Validation[13|5] 9r22 18|23r43 28r15 32r15 36r15 52r14 57r34 61r15 74r12
+. 89r15 100r15 106r25 109r19 112r19 124r9 130r25 134r19 140r14 145r25 148r19
+. 154r9
+9R12*Result{13|6R9[8]} 17r52 21r66 24r66 27r66 32r48 36r65 39r73 18|21r52
+. 23r33 56r58 57r24 66r66 68r24 82r66 84r24 93r66 95r24 104r48 106r15 128r65
+. 130r15 143r73 145r15
+14V13*Drift_Flux_Quality{9R12} 15>7 16>7 17>7 17>18 17>22 18|18b13 53l8 53t26
+15*7 Alpha{5F9} 18|19b7 23r73 44r28 48r12
+16r7 Ph{12|78R12[6]} 18|20b7 41r12 41r25 42r13 42r29 42r43 43r12
+17*7 Mass_Flux{5F9} 18|21b7 28r55 43r42
+17*18 C0{5F9} 18|21b18 32r41 44r36 48r21
+17*22 Drift_Velocity{5F9} 18|21b22 36r58 43r25
+20V13*Total_Superficial_Velocity{9R12} 21>7 21>17 21>41 18|65b13 79l8 79t34
+21*7 X{5F9} 18|66b7 68r51 76r17 78r36
+21r17 Ph{12|78R12[6]} 18|66b17 77r17 78r41
+21*41 Mass_Flux{5F9} 18|66b41 68r54 75r15 78r17
+23V13*Superficial_Gas_Velocity{9R12} 24>7 24>17 24>41 18|81b13 90l8 90t32
+24*7 X{5F9} 18|82b7 84r51 89r52
+24r17 Ph{12|78R12[6]} 18|82b17 89r56
+24*41 Mass_Flux{5F9} 18|82b41 84r54 89r40
+26V13*Superficial_Liquid_Velocity{9R12} 27>7 27>17 27>41 18|92b13 101l8 101t35
+27*7 X{5F9} 18|93b7 95r51 100r59
+27r17 Ph{12|78R12[6]} 18|93b17 100r64
+27*41 Mass_Flux{5F9} 18|93b41 95r54 100r40
+31V13*Equilibrium_Quality{9R12} 32>7 32>17 32>27 18|103b13 125l8 125t27
+32*7 Enthalpy{5F9} 18|104b7 106r62 124r35
+32*17 H_Liquid{5F9} 18|104b17 109r56 117r19 124r46 124r67
+32*27 H_Gas{5F9} 18|104b27 112r53 117r10 124r59
+35V13*Slip_Quality{9R12} 36>7 36>21 36>45 18|127b13 141l8 141t20
+36*7 Alpha{5F9} 18|128b7 130r55 139r12 140r55
+36r21 Ph{12|78R12[6]} 18|128b21 139r27 140r64
+36*45 Slip{5F9} 18|128b45 134r54 139r20
+39V13*Slip_Ratio{9R12} 39>25 39>28 39>42 18|143b13 158l8 158t18
+39*25 X{5F9} 18|143b25 145r56 155r13 156r22
+39*28 Alpha{5F9} 18|143b28 148r54 155r24 156r27
+39r42 Ph{12|78R12[6]} 18|143b42 157r15 157r31
+X 18 ricemath_fluid_twophase-flow.adb
+9K12 H[15|5] 15r12 49r14
+10a4 Drift_Reason{string} 46r61 50r61
+13*4 C0_High{17|5F9} 32r50
+23r7 Check{17|9R12} 26m7 27r13 29r15 30m7 31r13 33r15 34m7 35r13 37r15 38r14
+. 39r17
+24*7 Q{17|5F9} 41m7 48r26
+24*10 P{17|5F9} 42m7 44r41
+24*13 D{17|5F9} 43m7 48r30
+24*16 Denominator{17|5F9} 44m7 45r10 48r35
+24*29 X{17|5F9} 48m7 49r27 49r38 52r39
+56V13 Velocity_Checks{17|9R12} 56b13 56>30 56>33 63l8 63t23 68s34 84s34 95s34
+56*30 X{17|5F9} 57r60
+56*33 Mass_Flux{17|5F9} 61r53
+57r7 Check{17|9R12} 60r13 62r15
+68r7 Check{17|9R12} 71r17 72r15
+84r7 Check{17|9R12} 87r17 88r15
+95r7 Check{17|9R12} 98r17 99r15
+106r7 Check{17|9R12} 108r10 109m10 111r10 112m10 114r14 115r17
+130r7 Check{17|9R12} 133r10 134m10 136r14 137r17
+131*7 A{17|5F9} 139m7 140r39 140r44
+145r7 Check{17|9R12} 147r10 148m10 150r14 151r17
+
