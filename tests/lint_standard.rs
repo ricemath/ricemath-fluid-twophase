@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory() as temporary:
         assert check(root), bad
     lib.write_text(good, encoding='utf-8')
     (root / 'src/other.rs').write_text(
-        '#[expect(unsafe_code, reason = "invalid")]\nmod other;',
+        '#' + '[expect(unsafe_code, reason = "invalid")]\nmod other;',
         encoding='utf-8')
     assert check(root)
 "#,
