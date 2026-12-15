@@ -38,7 +38,6 @@ package body Part2_Tests with SPARK_Mode => Off is
    end Helpers;
    procedure Small is new Helpers (Float);
    procedure Wide is new Helpers (Long_Float);
-   --  Count noncomment lines independently using the Go reader's rule.
    function Go_Rows (Path : String) return Natural is
       File : Ada.Text_IO.File_Type;
       Count : Natural := 0;
@@ -56,7 +55,6 @@ package body Part2_Tests with SPARK_Mode => Off is
       Ada.Text_IO.Close (File);
       return Count - 1;
    end Go_Rows;
-   --  Given every fixture, reading preserves Go counts; replay rejects wrong results.
    procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ada.Directories;
@@ -101,7 +99,6 @@ package body Part2_Tests with SPARK_Mode => Off is
       end loop;
       End_Search (Search);
    end Test_Fixtures;
-   --  Given a bad-width row, reading raises a diagnostic with its physical line.
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Path : constant String := "target/ada/bad_fixture.tsv";

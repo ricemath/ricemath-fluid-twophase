@@ -23,7 +23,6 @@ package body Fixture_Replay with SPARK_Mode => Off is
         (if Is_Absent (F (Name)) then 0.0 else Num (F (Name)));
       O : constant Long_Float := N ("o");
       Bound : constant Long_Float := N ("k") * (Eps * N ("scale"));
-      Mono : constant String := F ("mono");
       Args : constant String := F ("args");
       Cut : constant Natural := Ada.Strings.Fixed.Index (Args, " ");
       Key : constant String := F ("function") & ":"
@@ -38,14 +37,14 @@ package body Fixture_Replay with SPARK_Mode => Off is
       then
          return At_Line (T, Row) & "route X: outside tolerance";
       end if;
-      if Mono = "up" or else Mono = "down" then
+      if F ("mono") = "up" or else F ("mono") = "down" then
          if S.Contains (Key) then
             declare
                Prev : constant Last_Value := S.Element (Key);
-               Step : constant Long_Float := (if Mono = "up" then Prev.Y - Y else Y - Prev.Y);
+               Step : constant Long_Float := (if F ("mono") = "up" then Prev.Y - Y else Y - Prev.Y);
             begin
                if not (Step <= 2.0 * Long_Float'Max (Bound, Prev.Bound)) then
-                  return At_Line (T, Row) & "route P: not " & Mono;
+                  return At_Line (T, Row) & "route P: not " & F ("mono");
                end if;
             end;
          end if;

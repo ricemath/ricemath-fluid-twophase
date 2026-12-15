@@ -1,4 +1,3 @@
---  Math uses Ada elementary functions with fixture tolerances.
 --  SPARK_Mode is Off: IEEE floating-point arithmetic.
 
 generic
