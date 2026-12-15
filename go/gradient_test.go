@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 func TestFrictionGradientDarcyFormAndZeroFlux(t *testing.T) {
@@ -76,7 +76,7 @@ func TestFrictionGradientBoundaryErrors(t *testing.T) {
 
 func replayGronnerud[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.ReadFS(repoDir(t, "tests/data"), file)
 	if err != nil {
 		t.Fatal(err)
 	}

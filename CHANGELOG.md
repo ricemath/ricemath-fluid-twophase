@@ -1,33 +1,32 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new for a user in each release.
 
-- Python ctypes package `python/` with f64 and f32 calls, fixture replay, thread checks and a checked example in `docs/python.md` (not published, no wheel).
-- WebAssembly module `wasm/` with f64 and f32 JavaScript members, error details, fixture replay and a checked Node example in `docs/wasm.md` (private, not published).
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_fluidtwophase.h`, every function in f64 and f32, optional caller-owned error details, not published).
+## 0.1.2 (2026-12-14)
 
-## 0.1.0 (not yet published)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. They are in `docs/pages/` too.
+- Rust crate: new batch functions `homogeneous_density_batch`, `homogeneous_void_fraction_batch`, `mcadams_viscosity_batch` and `slip_void_fraction_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust crate: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- Python package `pyrmathfluidtwophase` 0.1.2: no change to its functions or their results.
 
-- Functions of release 0.1 (`f32` and `f64`):
-  - homogeneous model: `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`,
-    `lockhart_martinelli_xtt`, `slip_void_fraction`;
-  - void fraction: `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction`,
-    `armand_void_fraction`, `lockhart_martinelli_void_fraction`, `drift_flux_void_fraction`,
-    `rouhani_axelsson_void_fraction`;
-  - friction: `martinelli_parameter`, `chisholm_liquid_multiplier`, `chisholm_gas_multiplier`,
-    `lockhart_martinelli_gradient`, `friedel_multiplier`, `two_phase_froude_number`,
-    `two_phase_weber_number`, `friction_gradient`, `muller_steinhagen_heck_gradient`;
-  - separated flow: `void_weighted_density`, `momentum_density`, `hydrostatic_gradient`,
-    `gas_velocity`, `liquid_velocity`;
-  - flow quantities: `superficial_gas_velocity`, `superficial_liquid_velocity`, `equilibrium_quality`,
-    `slip_quality`, `slip_ratio`.
-- Root re-exports of the functions and correlation constants.
-- Validation report: `examples/validation_report.rs` replays every function in both precisions; the
-  gate compares its output with `docs/validation-report.json`.
-- Repository seeded from the ricemath-fluid-particles seed (gate, rules, licences) with lint standard v1.
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, and the
-  `Phases` type (densities and viscosities of the two phases, checked once).
-- `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`
-  and `slip_void_fraction`, with unit tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 26 functions; fixtures for all of them with an mpmath oracle, an
-  independent mpmath route and `fluids` or numpy values; fixture, spec and lint checks in the gate.
+## 0.1.1 (2026-12-12)
+
+- Rust crate `ricemath-fluid-twophase` on crates.io, version 0.1.1.
+- Python package `pyrmathfluidtwophase` on PyPI (released 2026-12-13, version 0.1.1). It has f64 and f32 calls and a checked example in `docs/python.md`.
+- JavaScript and TypeScript package `@ricemath/fluid-twophase` on npm (released 2026-12-10, version 0.1.1). It is a WebAssembly module with f64 and f32 members, error details and a checked Node example in `docs/wasm.md`.
+- C library in `capi/`: a static and a shared library, a static library without the standard library, a header file `capi/include/ricemath_fluidtwophase.h`, every function in f64 and f32, and optional error details that the caller owns. Build it from a checkout, as `docs/c-api.md` shows.
+- Perl, MATLAB and Octave, and Excel bindings in this repository. Build them from a checkout, as `docs/perl.md`, `docs/matlab.md` and `docs/excel.md` show.
+- Go: build from a checkout, as `docs/go.md` shows. `go get` does not work yet.
+- More functions than in 0.1.0: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
+
+## 0.1.0 (2026-12-08)
+
+- First release of the Rust crate `ricemath-fluid-twophase`, for `f32` and `f64`.
+- Homogeneous model: `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`, `slip_void_fraction`.
+- Void fraction: `zivi_void_fraction`, `chisholm_void_fraction`, `smith_void_fraction`, `armand_void_fraction`, `lockhart_martinelli_void_fraction`, `drift_flux_void_fraction`, `rouhani_axelsson_void_fraction`.
+- Friction: `martinelli_parameter`, `chisholm_liquid_multiplier`, `chisholm_gas_multiplier`, `lockhart_martinelli_gradient`, `friedel_multiplier`, `two_phase_froude_number`, `two_phase_weber_number`, `friction_gradient`, `muller_steinhagen_heck_gradient`.
+- Separated flow: `void_weighted_density`, `momentum_density`, `hydrostatic_gradient`, `gas_velocity`, `liquid_velocity`.
+- Flow quantities: `superficial_gas_velocity`, `superficial_liquid_velocity`, `equilibrium_quality`, `slip_quality`, `slip_ratio`.
+- The `Float` trait for `f32` and `f64`, the `Error` type with checks of the inputs, and the `Phases` type for the densities and viscosities of the two phases.
+- All functions and the correlation constants are available at the crate root.
+- A validation report, `docs/validation-report.json`, that replays every function in both precisions.

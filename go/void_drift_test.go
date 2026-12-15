@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 func driftCalls[T Float]() map[string]func(T, Phases[T], []T) (T, error) {
@@ -26,7 +26,7 @@ func driftCalls[T Float]() map[string]func(T, Phases[T], []T) (T, error) {
 // Each function has separate monotonic state, as fixture groups reuse arguments.
 func replayVoidData[T Float](t *testing.T, file string, calls map[string]func(T, Phases[T], []T) (T, error), counts map[string][2]int) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.ReadFS(repoDir(t, "tests/data"), file)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-twophase-rust/go/internal/fixture"
+	"ricemath.com/fluid-twophase/internal/fixture"
 )
 
 // num accepts nan, inf, -inf and round-trip decimal text; dash is not a number.
@@ -114,7 +114,7 @@ func collectReplay[T Float](t *testing.T, function string, f func([]T) (T, error
 	if is32[T]() {
 		file = "values_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

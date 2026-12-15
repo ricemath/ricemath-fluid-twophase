@@ -63,7 +63,7 @@ func docOutputDifference(doc, want string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readGoDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	examples := markedDocExamples(t, readGoDocFile(t, "example_test.go"))
 	outputs := make([]string, 0, len(examples))
 	for i, example := range examples {
@@ -78,7 +78,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	for rustName, function := range rustGoVoidPorts() {
 		name := runtime.FuncForPC(reflect.ValueOf(function).Pointer()).Name()
 		name, _, _ = strings.Cut(name, "[")

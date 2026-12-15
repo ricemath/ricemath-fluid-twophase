@@ -271,6 +271,10 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: function sections, plain words, languages line and footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "GitHub Actions pins are full 40-hex shas (standard-library check)"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
@@ -360,26 +364,54 @@ target/capi/example > target/capi/example.out
 diff -u target/capi/example.expected target/capi/example.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
 diff -u target/capi/example.expected target/capi/example-shared.out
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+step "C library: each example of docs/c-api.md runs and prints the shown output"
+rm -rf target/capi/ex
+mkdir -p target/capi/ex
+python3 -I tools/check_c_examples.py target/capi/ex
+for src in target/capi/ex/*.c; do
+  cc -std=c99 -Wall -I capi/include "$src" target/release/libricemath_fluid_twophase_capi.a \
+    -ldl -lpthread -lm -o "${src%.c}"
+  "${src%.c}" > "${src%.c}.out"
+  diff -u "${src%.c}.want" "${src%.c}.out"
+done
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/${copy##*/}"
+  cmp -s "$copy" "$original" || fail "$copy differs from $original"
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/fluid-twophase
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-fluid-twophase-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
@@ -415,7 +447,7 @@ mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
-WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
 python3 -I - "$WHEELS" <<'PY'
 import pathlib
@@ -479,6 +511,28 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball smoke test"
+(
+  CPAN_ROOT="$PWD"
+  CPAN_TMP=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$CPAN_TMP"' EXIT
+  python3 - "$CPAN_ROOT/perl" "$CPAN_TMP/source" <<'PYCPAN'
+import shutil
+import sys
+shutil.copytree(sys.argv[1], sys.argv[2])
+PYCPAN
+  cd "$CPAN_TMP/source"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  mkdir "$CPAN_TMP/unpacked"
+  tar -xzf Math-RiceMath-FluidTwophase-v0.1.2.tar.gz -C "$CPAN_TMP/unpacked"
+  cd "$CPAN_TMP/unpacked/Math-RiceMath-FluidTwophase-v0.1.2"
+  perl Makefile.PL
+  env -u RICEMATH_FLUID_TWOPHASE_RESULTS -u RICEMATH_FLUIDTWOPHASE_RESULTS \
+    RICEMATH_FLUIDTWOPHASE_LIB="$CPAN_ROOT/target/release/libricemath_fluid_twophase_capi.so" \
+    make test
+)
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

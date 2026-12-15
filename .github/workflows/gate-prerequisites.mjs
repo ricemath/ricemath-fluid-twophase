@@ -250,29 +250,29 @@ test('Given a bad package list or a failing cargo, when the crates.io package st
   assert.match(failing.stderr, /cargo package --list failed/);
 });
 
-test('Given the release workflow, when inspected, then it publishes only from a v tag through trusted publishing', () => {
+test('Given the release workflow, when inspected, then it publishes only from a v tag with the organization token', () => {
   const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.equal((workflow.match(/^on:/gm) || []).length, 1);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /never run/);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /never run/);
   const publish = workflow.slice(workflow.indexOf('\n  publish-crate:\n'));
   const check = workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  publish-crate:\n'));
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate exist');
-  assert.equal((workflow.match(/id-token: write/g) || []).length, 1);
-  assert.match(publish, /id-token: write/);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) || []).length, 2);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) || []).length, 1);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = workflow.match(/uses: .*/g);
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /^uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v[\d.]+$/, line);
   const ci = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
   for (const line of ci.match(/uses: .*/g)) assert.ok(check.includes(line), `check job pins ${line}`);
@@ -330,7 +330,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     }
     assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
     assert.ok(commands.includes('sudo npm install --global typescript@5.9.3'));
-    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.4 setuptools==80.9.0 wheel==0.45.1'));
     const npm = commands.find((line) => line.startsWith(`npm install --prefix ${root}/.local/share/ricemath-js-tools `));
     for (const packageName of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
       assert.ok(npm?.split(' ').some((arg) => arg.startsWith(`${packageName}@`)), packageName);
@@ -350,5 +350,30 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     assert.equal(commands.length, 13,'only installation and fetch commands run');
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Given every tool that the gate requires, when the setup is read, then each tool is installed there or part of the runner image', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'python3', 'perl', 'prove', 'podchecker']);
+  const provider = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt', goimports: 'cmd/goimports',
+    'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
+    mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
+    perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
+  };
+  const needed = new Set();
+  for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
+    for (const t of list.replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean)) needed.add(t);
+  }
+  for (const [, t] of gate.matchAll(/require_tool (\w+)/g)) needed.add(t);
+  for (const tool of needed) {
+    if (image.has(tool)) continue;
+    assert.ok(provider[tool], `no setup entry known for tool ${tool}`);
+    assert.ok(setup.includes(provider[tool]), `setup does not install tool ${tool}`);
+  }
+  for (const module of ['setuptools', 'wheel']) {
+    assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
   }
 });

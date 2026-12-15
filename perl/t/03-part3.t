@@ -5,6 +5,15 @@ use Carp qw(croak);
 use Test2::V0;
 
 BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository results required')
+        if !-e File::Spec->catfile( $root, '.git' )
+        && !length( $ENV{RICEMATH_FLUID_TWOPHASE_RESULTS} // q{} );
+}
+
+BEGIN {
     my $have = eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
     skip_all('FFI::Platypus 2.00 is not installed') if !$have;
 }
@@ -83,16 +92,16 @@ for my $line (@lines) {
         $errors{$id}++;
     }
 }
-my $module = 'perl/lib/Math/RiceMath/FluidTwophase.pm';
+my $module = $INC{'Math/RiceMath/FluidTwophase.pm'};
 open my $pod, '<', $module or croak "cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 for my $name ( map { ( $_->[1], $_->[1] . '_f32' ) } @rows ) {
     cmp_ok( $valid{$name} // 0, '>=', 2, "$name has two valid inputs" );
-    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name has POD" );
+    like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name has POD" );
 }
 for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
-    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name exported with POD" );
+    like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name exported with POD" );
 }
 for my $id ( 17, 24, 29, 5 ) {
     ok( $errors{$id}, "module error exercised for $id" );

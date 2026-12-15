@@ -1,0 +1,102 @@
+# CPAN distribution of Math::RiceMath::FluidTwophase.
+# The test job builds the C library, builds the tarball, unpacks it outside the repository,
+# and tests it against the built library. The publish job uploads the tarball to CPAN
+# only for a pushed `v*` or `perl-v*` tag. A manual run (workflow_dispatch) only tests.
+name: cpan
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build and test the CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fluid-twophase-capi
+      - name: Install the Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_FLUIDTWOPHASE_LIB: ${{ github.workspace }}/target/release/libricemath_fluid_twophase_capi.so
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-FluidTwophase-*.tar.gz -C "$tmp"
+          cd "$tmp"/Math-RiceMath-FluidTwophase-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-FluidTwophase-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: upload to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v4.3.0
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Check the tag version against the tarball
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#perl-}"
+          ver="${ver#v}"
+          tarball="$(ls dist/Math-RiceMath-FluidTwophase-*.tar.gz)"
+          tar_ver="$(basename "$tarball" .tar.gz)"
+          tar_ver="${tar_ver#Math-RiceMath-FluidTwophase-}"
+          plain_tar_ver="${tar_ver#v}"
+          if [ "$ver" != "$plain_tar_ver" ]; then
+            echo "tag version $ver does not match tarball version $tar_ver" >&2
+            exit 1
+          fi
+          # Keep the tarball's own spelling (for example v0.1.1) for the MetaCPAN name.
+          echo "VERSION=$tar_ver" >> "$GITHUB_ENV"
+      - name: Skip when MetaCPAN already has this release
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidTwophase-${VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-FluidTwophase-${VERSION} is already on MetaCPAN. Nothing to upload."
+            exit 0
+          fi
+          echo "MetaCPAN answered HTTP $code. Upload needed."
+      - name: Install CPAN::Uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidTwophase-${VERSION}")"
+          if [ "$code" = "200" ]; then
+            exit 0
+          fi
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-FluidTwophase-*.tar.gz

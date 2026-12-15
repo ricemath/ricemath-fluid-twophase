@@ -11,6 +11,13 @@ use File::Temp         qw(tempdir);
 use ExtUtils::Manifest qw(manicheck filecheck);
 use Test2::V0;
 
+BEGIN {
+    require File::Basename;
+    require File::Spec;
+    my $root = File::Spec->catdir( File::Basename::dirname(__FILE__), '..', '..' );
+    skip_all('repository checkout required') if !-e File::Spec->catfile( $root, '.git' );
+}
+
 my $make       = $Config{make} || 'make';
 my @make_paths = map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 skip_all('make is missing; distribution checks need make') if !grep { -f && -x } @make_paths;
@@ -56,7 +63,7 @@ chdir $previous or croak "cannot restore working directory: $!";
 run_in_copy( $^X,   'Makefile.PL' );
 run_in_copy( $make, 'distcheck' );
 run_in_copy( $make, 'dist' );
-my @tarballs = glob "$copy/Math-RiceMath-FluidTwophase-*.tar.gz";
+my @tarballs = glob "$copy/Math-RiceMath-FluidTwophase-v0.1.2.tar.gz";
 is( scalar @tarballs, 1, 'make dist creates one tarball outside the checkout' );
 ok( -s $tarballs[0], 'distribution tarball is nonempty' ) if @tarballs;
 alarm 0;
