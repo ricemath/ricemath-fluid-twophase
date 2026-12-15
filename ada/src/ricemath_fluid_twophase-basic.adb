@@ -15,11 +15,11 @@ is
       A     : Real;
    begin
       if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
+         return Check;
       end if;
       Check := Validation.Positive_Value ("slip", Slip);
       if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
+         return Check;
       end if;
       A := X * Ph.Rho_Liquid;
       return
@@ -33,40 +33,28 @@ is
       A     : Real;
    begin
       if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
+         return Check;
       end if;
       A := X * Ph.Rho_Liquid;
       return (Success => True, Value => A / (A + (1.0 - X) * Ph.Rho_Gas));
    end Homogeneous_Void_Fraction;
 
-   function Homogeneous_Density
-     (X : Real; Ph : Properties.Phases) return Result
-   is
-      Check   : constant Validation.Check_Result :=
-        Validation.Fraction ("x", X);
-      Rho_Gas : constant Real := Ph.Rho_Gas;
+   --  Both mixture properties use the same harmonic mean and quality check.
+   function Mixture (X, Gas, Liquid : Real) return Result is
+      Check : constant Validation.Check_Result := Validation.Fraction ("x", X);
    begin
       if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
+         return Check;
       end if;
-      return
-        (Success => True,
-         Value   => Rho_Gas / (X + (1.0 - X) * (Rho_Gas / Ph.Rho_Liquid)));
-   end Homogeneous_Density;
+      return (Success => True, Value => Gas / (X + (1.0 - X) * (Gas / Liquid)));
+   end Mixture;
 
-   function Mcadams_Viscosity (X : Real; Ph : Properties.Phases) return Result
-   is
-      Check  : constant Validation.Check_Result :=
-        Validation.Fraction ("x", X);
-      Mu_Gas : constant Real := Ph.Mu_Gas;
-   begin
-      if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
-      end if;
-      return
-        (Success => True,
-         Value   => Mu_Gas / (X + (1.0 - X) * (Mu_Gas / Ph.Mu_Liquid)));
-   end Mcadams_Viscosity;
+   function Homogeneous_Density
+     (X : Real; Ph : Properties.Phases) return Result is
+     (Mixture (X, Ph.Rho_Gas, Ph.Rho_Liquid));
+
+   function Mcadams_Viscosity (X : Real; Ph : Properties.Phases) return Result is
+     (Mixture (X, Ph.Mu_Gas, Ph.Mu_Liquid));
 
    function Lockhart_Martinelli_Xtt
      (X : Real; Ph : Properties.Phases) return Result
@@ -78,7 +66,7 @@ is
       Q, D, V         : Real;
    begin
       if not Check.Success then
-         return (Success => False, Fault => Check.Fault);
+         return Check;
       end if;
       Q := H.Powf ((1.0 - X) / X, Real (Power_Quality));
       D := H.Sqrt (Ph.Rho_Gas / Ph.Rho_Liquid);

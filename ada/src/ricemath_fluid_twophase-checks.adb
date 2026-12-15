@@ -7,36 +7,29 @@ is
    pragma Suppress (Validity_Check);
    package H is new Float_Helpers (Real);
 
+   function Invalid (Name, Reason : String) return Result is
+     (Success => False, Fault => Invalid_Input_Error (Name, Reason));
+
    function Positive_Value (Name : String; X : Real) return Check_Result is
    begin
       if not H.Is_Finite (X) then
-         return
-           (Success => False,
-            Fault   => Invalid_Input_Error (Name, "must be finite"));
+         return Invalid (Name, "must be finite");
       elsif X < 0.0 then
-         return
-           (Success => False,
-            Fault   => Invalid_Input_Error (Name, "must be at least 0"));
+         return Invalid (Name, "must be at least 0");
       elsif X = 0.0 then
-         return
-           (Success => False,
-            Fault   => Invalid_Input_Error (Name, "must be greater than 0"));
+         return Invalid (Name, "must be greater than 0");
       end if;
-      return (Success => True);
+      return (Success => True, Value => 0.0);
    end Positive_Value;
 
    function Fraction (Name : String; X : Real) return Check_Result is
    begin
       if not H.Is_Finite (X) then
-         return
-           (Success => False,
-            Fault   => Invalid_Input_Error (Name, "must be finite"));
+         return Invalid (Name, "must be finite");
       elsif X < 0.0 or else X > 1.0 then
-         return
-           (Success => False,
-            Fault   => Invalid_Input_Error (Name, "outside its interval"));
+         return Invalid (Name, "outside its interval");
       end if;
-      return (Success => True);
+      return (Success => True, Value => 0.0);
    end Fraction;
 
    function Finite_Value (X : Real) return Result is
