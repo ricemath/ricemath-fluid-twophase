@@ -39,3 +39,4 @@ The final gate rerun uses private writable caches and a private Wine runtime dir
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
+The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
