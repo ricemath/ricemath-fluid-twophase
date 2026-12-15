@@ -1,5 +1,6 @@
 --  Float operations of the Rust Float trait, on Ada.Numerics.Generic_Elementary_Functions.
 --  Results can differ from Rust in the last bits; each fixture row has its tolerance.
+--  SPARK_Mode is Off: IEEE floating-point arithmetic.
 generic
    type Real is digits <>;
 package Ricemath_Fluid_Twophase.Float_Helpers

@@ -2,6 +2,9 @@ with Ada.Numerics.Generic_Elementary_Functions;
 package body Ricemath_Fluid_Twophase.Float_Helpers
   with SPARK_Mode => Off
 is
+   --  IEEE nonfinite values are valid inputs and outputs of these helpers.
+   pragma Suppress (Validity_Check);
+   pragma Suppress (Division_Check);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Opaque (X : Real) return Real is (X);
    pragma No_Inline (Opaque);
@@ -18,7 +21,7 @@ is
    function Is_NaN (X : Real) return Boolean is (Opaque (X) /= Opaque (X));
    function Is_Finite (X : Real) return Boolean is
      (not Is_NaN (X) and then abs X <= Real'Last);
-   function Epsilon return Real is (Real'Epsilon);
+   function Epsilon return Real is (Real'Model_Epsilon);
    function Abs_Value (X : Real) return Real is (abs X);
    function Sqrt (X : Real) return Real is
    begin

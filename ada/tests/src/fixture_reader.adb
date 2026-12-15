@@ -1,7 +1,10 @@
 with Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Text_IO;
-package body Fixture_Reader is
+with Ricemath_Fluid_Twophase.Float_Helpers;
+package body Fixture_Reader with SPARK_Mode => Off is
+   --  SPARK_Mode is Off: fixture numbers include IEEE nonfinite values.
+   package H is new Ricemath_Fluid_Twophase.Float_Helpers (Long_Float);
    use type Ada.Containers.Count_Type;
    function Split (Text : String; Sep : Character) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -65,14 +68,13 @@ package body Fixture_Reader is
       raise Fixture_Error with "no column " & Name;
    end Col;
    function Num (Field : String) return Long_Float is
-      Zero : constant Long_Float := Long_Float'Value ("0.0");
    begin
       if Field = "nan" or else Field = "NaN" then
-         return Zero / Zero;
+         return H.Not_A_Number;
       elsif Field = "inf" or else Field = "+inf" then
-         return 1.0 / Zero;
+         return H.Infinity;
       elsif Field = "-inf" then
-         return -1.0 / Zero;
+         return -H.Infinity;
       end if;
       return Long_Float'Value (Field);
    exception
