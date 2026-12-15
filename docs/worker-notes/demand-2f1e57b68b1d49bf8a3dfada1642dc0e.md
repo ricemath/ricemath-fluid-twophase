@@ -13,3 +13,5 @@ The eight new Ada units total 400 physical lines. Seven AUnit tests pass; format
 No further implementation change is needed. The full gate continues with writable tool caches; focused Ada checks stay green.
 The gate has passed the Rust and SIMD checks so far. Waiting for the remaining language checks and GATE GREEN.
 Rust, SIMD, documentation, no_std, and C replay have passed in the cache-adjusted gate run. Remaining bindings and Ada gate steps are pending.
+The gate is still running; Go lint now uses a writable cache. The final Ada units remain at 400 physical lines with clean whitespace.
+Go lint and tests now pass. The gate stops at its isolated-module tar copy; inspect that environment failure without changing the gate or other project code.
