@@ -19,3 +19,4 @@ The gate next stopped at npm pack because ~/.npm is read-only. Adding an invocat
 The fourth full-gate run passed the repeated prerequisite/lint/Rust checks and reached C validation, now with writable npm and XDG caches and valid binary Git archive output.
 Wasm package examples now pass with the npm cache override; Python ctypes checks passed (137 tests, 5 skipped) and 940 fresh-point checks passed. The gate is building pyo3 next.
 The pyo3 wheel built successfully; 232 pyo3 tests and both fresh-environment wheel suites passed. Perl syntax and lint checks are progressing.
+Perl passed 34,854 checks and its standalone package test; MATLAB/Octave passed generation, lint, package checks, and an 8,546-row replay. Excel and XLL remain.
