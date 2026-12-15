@@ -18,13 +18,15 @@ is
       return Result
    is (Validation.Finite_Value
          (X
-          / (C0 * (X + (1.0 - X) * (Ph.Rho_Gas / Ph.Rho_Liquid))
+          / (C0
+             * (X + (1.0 - X) * (Ph.Rho_Gas / Ph.Rho_Liquid))
              + Ph.Rho_Gas * Vgj / Mass_Flux)));
-   function Drift_Scale
-     (Ph : Properties.Phases; Sigma, G : Real) return Real
+   function Drift_Scale (Ph : Properties.Phases; Sigma, G : Real) return Real
    is (H.Sqrt
          (H.Sqrt
-            (G * Sigma * ((Ph.Rho_Liquid - Ph.Rho_Gas) / Ph.Rho_Liquid)
+            (G
+             * Sigma
+             * ((Ph.Rho_Liquid - Ph.Rho_Gas) / Ph.Rho_Liquid)
              / Ph.Rho_Liquid)));
    function Drift_Flux_Void_Fraction
      (X : Real; Ph : Properties.Phases; Mass_Flux, C0, Drift_Velocity : Real)
@@ -49,9 +51,11 @@ is
       return
         Next
           (Pos
-             ("g", G,
+             ("g",
+              G,
               Pos
-                ("mass_flux", Mass_Flux,
+                ("mass_flux",
+                 Mass_Flux,
                  Pos ("sigma", Sigma, Validation.Fraction ("x", X)))),
            Drift_Fraction (X, Ph, Mass_Flux, C0, Vgj));
    end Rouhani_Axelsson_Void_Fraction;
@@ -65,12 +69,17 @@ is
       return Result
    is (Next
          (Pos
-            ("g", G,
+            ("g",
+             G,
              Pos
-               ("diameter", Diameter,
+               ("diameter",
+                Diameter,
                 Pos ("mass_flux", Mass_Flux, Validation.Fraction ("x", X)))),
           Drift_Fraction
-            (X, Ph, Mass_Flux, Const (1.2),
+            (X,
+             Ph,
+             Mass_Flux,
+             Const (1.2),
              Const (0.35) * H.Sqrt (G * Diameter))));
    function Dix_Void_Fraction
      (X : Real; Ph : Properties.Phases; Sigma, Mass_Flux, G : Real)
@@ -89,9 +98,11 @@ is
       return
         Next
           (Pos
-             ("g", G,
+             ("g",
+              G,
               Pos
-                ("mass_flux", Mass_Flux,
+                ("mass_flux",
+                 Mass_Flux,
                  Pos ("sigma", Sigma, Validation.Fraction ("x", X)))),
            Drift_Fraction (X, Ph, Mass_Flux, C0, Vgj));
    end Dix_Void_Fraction;
@@ -102,18 +113,23 @@ is
       W   : constant Real := 1.0 - X;
       C0  : constant Real :=
         1.0
-        + Const (0.2) * W * H.Sqrt (H.Sqrt (G * Diameter))
+        + Const (0.2)
+          * W
+          * H.Sqrt (H.Sqrt (G * Diameter))
           * H.Sqrt (Ph.Rho_Liquid / Mass_Flux);
       Vgj : constant Real := Const (1.18) * W * Drift_Scale (Ph, Sigma, G);
    begin
       return
         Next
           (Pos
-             ("g", G,
+             ("g",
+              G,
               Pos
-                ("diameter", Diameter,
+                ("diameter",
+                 Diameter,
                  Pos
-                   ("mass_flux", Mass_Flux,
+                   ("mass_flux",
+                    Mass_Flux,
                     Pos ("sigma", Sigma, Validation.Fraction ("x", X))))),
            Drift_Fraction (X, Ph, Mass_Flux, C0, Vgj));
    end Rouhani_Axelsson_2_Void_Fraction;

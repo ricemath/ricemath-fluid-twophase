@@ -16,17 +16,14 @@ is
    function With_Slip
      (X : Real; Ph : Properties.Phases; Slip : Real) return Result
    is (Next
-         (Next
-            (Validation.Fraction ("x", X), Validation.Finite_Value (Slip)),
+         (Next (Validation.Fraction ("x", X), Validation.Finite_Value (Slip)),
           B.Slip_Void_Fraction (X, Ph, Slip)));
-   function Zivi_Void_Fraction
-     (X : Real; Ph : Properties.Phases) return Result
+   function Zivi_Void_Fraction (X : Real; Ph : Properties.Phases) return Result
    is (With_Slip (X, Ph, H.Cbrt (Ph.Rho_Liquid / Ph.Rho_Gas)));
    function Chisholm_Void_Fraction
      (X : Real; Ph : Properties.Phases) return Result
    is (With_Slip
-         (X, Ph,
-          H.Sqrt (1.0 + X * (Ph.Rho_Liquid / Ph.Rho_Gas - 1.0))));
+         (X, Ph, H.Sqrt (1.0 + X * (Ph.Rho_Liquid / Ph.Rho_Gas - 1.0))));
    function Smith_Slip (X : Real; Ph : Properties.Phases) return Real is
       R : constant Real := Ph.Rho_Liquid / Ph.Rho_Gas;
       Q : constant Real := Smith_K * (1.0 - X);
