@@ -10,7 +10,7 @@ is
    function Invalid (Name, Reason : String) return Result
    is (Success => False, Fault => Invalid_Input_Error (Name, Reason));
 
-   function Positive_Value (Name : String; X : Real) return Check_Result
+   function Positive_Value (Name : String; X : Real) return Result
    is (if not H.Is_Finite (X)
        then Invalid (Name, "must be finite")
        elsif X < 0.0
@@ -19,7 +19,7 @@ is
        then Invalid (Name, "must be greater than 0")
        else (Success => True, Value => X));
 
-   function Fraction (Name : String; X : Real) return Check_Result
+   function Fraction (Name : String; X : Real) return Result
    is (if not H.Is_Finite (X)
        then Invalid (Name, "must be finite")
        elsif X < 0.0 or else X > 1.0

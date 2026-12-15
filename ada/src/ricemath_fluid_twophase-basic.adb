@@ -11,7 +11,7 @@ is
    function Slip_Void_Fraction
      (X : Real; Ph : Properties.Phases; Slip : Real) return Result
    is
-      Check : Validation.Check_Result := Validation.Fraction ("x", X);
+      Check : Validation.Result := Validation.Fraction ("x", X);
       A     : Real;
    begin
       if not Check.Success then
@@ -29,7 +29,7 @@ is
    function Homogeneous_Void_Fraction
      (X : Real; Ph : Properties.Phases) return Result
    is
-      Check : constant Validation.Check_Result := Validation.Fraction ("x", X);
+      Check : constant Validation.Result := Validation.Fraction ("x", X);
       A     : Real;
    begin
       if not Check.Success then
@@ -41,7 +41,7 @@ is
 
    --  Both mixture properties use the same harmonic mean and quality check.
    function Mixture (X, Gas, Liquid : Real) return Result is
-      Check : constant Validation.Check_Result := Validation.Fraction ("x", X);
+      Check : constant Validation.Result := Validation.Fraction ("x", X);
    begin
       if not Check.Success then
          return Check;
@@ -60,8 +60,7 @@ is
    function Lockhart_Martinelli_Xtt
      (X : Real; Ph : Properties.Phases) return Result
    is
-      Check           : constant Validation.Check_Result :=
-        Validation.Fraction ("x", X);
+      Check           : constant Result := Validation.Fraction ("x", X);
       Power_Quality   : constant Long_Float := 0.9;
       Power_Viscosity : constant Long_Float := 0.1;
       Q, D, V         : Real;

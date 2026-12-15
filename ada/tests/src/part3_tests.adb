@@ -56,8 +56,6 @@ package body Part3_Tests with SPARK_Mode => Off is
            & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv");
          type Counts is array (Function_Id) of Natural;
          Rows, Bad : Counts := [others => 0];
-         Want_Rows : constant Counts := [81, 81, 81, 81, 205];
-         Want_Bad : constant Counts := [21, 21, 21, 25, 25];
          State : Fixture_Replay.State;
       begin
          for R in Tab.Rows.First_Index .. Tab.Rows.Last_Index loop
@@ -77,7 +75,8 @@ package body Part3_Tests with SPARK_Mode => Off is
                end if;
             end loop;
          end loop;
-         Assert (Rows = Want_Rows and then Bad = Want_Bad, "all basic rows and error rows");
+         Assert (Rows = [81, 81, 81, 81, 205] and then Bad = [21, 21, 21, 25, 25],
+           "all basic rows and error rows");
       end Replay;
       --  Given valid phases, when quality varies, then the Rust relations hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -86,6 +85,7 @@ package body Part3_Tests with SPARK_Mode => Off is
          Samples : constant array (1 .. 5) of Real := [1.0e-6, 0.01, 0.3, 0.9, 0.999];
          Sweep : constant array (1 .. 6) of Real := [1.0e-9, 1.0e-3, 0.1, 0.5, 0.9, 1.0];
          Slip_Samples : constant array (1 .. 6) of Real := [0.0, 1.0e-6, 0.1, 0.5, 0.9, 1.0];
+         Rho_Liquid_End : constant Real := B.Homogeneous_Density (0.0, Ph).Value;
          Last : Real := Real'Last;
       begin
          for X of Samples loop
@@ -115,13 +115,9 @@ package body Part3_Tests with SPARK_Mode => Off is
            and then B.Homogeneous_Void_Fraction (1.0, Ph).Value = 1.0
            and then B.Mcadams_Viscosity (1.0, Ph).Value = Ph.Mu_Gas
            and then B.Lockhart_Martinelli_Xtt (1.0, Ph).Value = 0.0, "quality endpoints");
-         declare
-            Rho : constant Real := B.Homogeneous_Density (0.0, Ph).Value;
-         begin
-            Assert ((if Real'Digits = Long_Float'Digits then Rho = Ph.Rho_Liquid
-                     else abs (Rho - Ph.Rho_Liquid) <= H.Epsilon * Ph.Rho_Liquid),
-              "liquid density endpoint");
-         end;
+         Assert ((if Real'Digits = Long_Float'Digits then Rho_Liquid_End = Ph.Rho_Liquid
+                  else abs (Rho_Liquid_End - Ph.Rho_Liquid) <= H.Epsilon * Ph.Rho_Liquid),
+           "liquid density endpoint");
          Assert (Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (0.0, Ph).Value) = 1.0
            and then Real'Copy_Sign (1.0, B.Lockhart_Martinelli_Xtt (1.0, Ph).Value) = 1.0,
            "endpoint zeros have the Rust sign");
@@ -152,15 +148,14 @@ package body Part3_Tests with SPARK_Mode => Off is
         (Long_Float (Ph32.Rho_Liquid), Long_Float (Ph32.Rho_Gas),
          Long_Float (Ph32.Mu_Liquid), Long_Float (Ph32.Mu_Gas)).Value;
       Samples : constant array (1 .. 4) of Float := [1.0e-6, 0.05, 0.5, 0.95];
+      A : Float;
+      B : Long_Float;
    begin
       for X of Samples loop
-         declare
-            A : constant Float := B32.Lockhart_Martinelli_Xtt (X, Ph32).Value;
-            B : constant Long_Float := B64.Lockhart_Martinelli_Xtt (Long_Float (X), Ph64).Value;
-         begin
-            Assert (abs (Long_Float (A) - B) <= 64.0 * Long_Float (Float'Model_Epsilon) * B,
-              "f32 agrees with f64 at rounded inputs");
-         end;
+         A := B32.Lockhart_Martinelli_Xtt (X, Ph32).Value;
+         B := B64.Lockhart_Martinelli_Xtt (Long_Float (X), Ph64).Value;
+         Assert (abs (Long_Float (A) - B) <= 64.0 * Long_Float (Float'Model_Epsilon) * B,
+           "f32 agrees with f64 at rounded inputs");
       end loop;
    end Agreement;
    overriding procedure Register_Tests (T : in out Part3_Case) is

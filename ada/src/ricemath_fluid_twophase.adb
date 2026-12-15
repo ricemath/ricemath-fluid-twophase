@@ -81,7 +81,7 @@ is
             To_Text ("rho_gas"),
             To_Text ("mu_liquid"),
             To_Text ("mu_gas")];
-         Check  : C.Check_Result;
+         Check  : C.Result;
       begin
          for I in Values'Range loop
             Check := C.Positive_Value (To_String (Names (I)), Values (I));
