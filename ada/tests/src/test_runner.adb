@@ -10,6 +10,7 @@ with Part3_Tests;
 with Part4_Tests;
 with Part5_Tests;
 with Part6_Tests;
+with Part7_Tests;
 with Ricemath_Fluid_Twophase;
 
 procedure Test_Runner is
@@ -103,6 +104,7 @@ procedure Test_Runner is
    Case_4 : aliased Part4_Tests.Part4_Case;
    Case_5 : aliased Part5_Tests.Part5_Case;
    Case_6 : aliased Part6_Tests.Part6_Case;
+   Case_7 : aliased Part7_Tests.Part7_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
@@ -112,6 +114,7 @@ procedure Test_Runner is
       AUnit.Test_Suites.Add_Test (Result'Unrestricted_Access, Case_4'Unrestricted_Access);
       AUnit.Test_Suites.Add_Test (Result'Unrestricted_Access, Case_5'Unrestricted_Access);
       AUnit.Test_Suites.Add_Test (Result'Unrestricted_Access, Case_6'Unrestricted_Access);
+      AUnit.Test_Suites.Add_Test (Result'Unrestricted_Access, Case_7'Unrestricted_Access);
       return Result'Unrestricted_Access;
    end Suite;
 
