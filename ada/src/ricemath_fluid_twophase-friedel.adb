@@ -48,7 +48,7 @@ is
       end if;
       Rho := B.Homogeneous_Density (X, Ph);
       if not Rho.Success then
-         return Rho;
+         return (Success => False, Fault => Rho.Fault);
       end if;
       W := 1.0 - X;
       R := Ph.Rho_Liquid / Ph.Rho_Gas;
