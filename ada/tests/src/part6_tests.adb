@@ -30,9 +30,9 @@ package body Part6_Tests with SPARK_Mode => Off is
          Homogeneous_Acceleration_Pressure_Change, Hydrostatic_Gradient,
          Gas_Velocity, Liquid_Velocity, Gronnerud_Multiplier, Gronnerud_Gradient);
       function Of_G (R : G.Result) return Out_Result
-      is (if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault));
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Of_S (R : S.Result) return Out_Result
-      is (if R.Success then (True, R.Value, <>) else (False, 0.0, R.Fault));
+      is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Call (K : Id; Args : String) return Out_Result is
          A : array (1 .. 13) of Real := [others => 1.0];
          First : Positive := Args'First;
@@ -65,11 +65,11 @@ package body Part6_Tests with SPARK_Mode => Off is
          end loop;
          if P1 > 0 then
             R1 := Ph (P1);
-            if not R1.Success then return (False, 0.0, R1.Fault); end if;
+            if not R1.Success then return (Success => False, Value => 0.0, Fault => R1.Fault); end if;
          end if;
          if P2 > 0 then
             R2 := Ph (P2);
-            if not R2.Success then return (False, 0.0, R2.Fault); end if;
+            if not R2.Success then return (Success => False, Value => 0.0, Fault => R2.Fault); end if;
          end if;
          case K is
             when Friction_Gradient => return Of_G (G.Friction_Gradient (A (1), A (2), A (3), A (4)));

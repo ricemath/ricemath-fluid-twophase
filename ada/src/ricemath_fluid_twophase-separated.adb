@@ -44,6 +44,11 @@ is
          else C);
    end Momentum_Density;
 
+   function Conv (R : B.Result) return Result
+   is (if R.Success
+       then (Success => True, Value => R.Value)
+       else (Success => False, Fault => R.Fault));
+
    function Pressure_Change
      (Mass_Flux : Real; In_Rho, Out_Rho : Result) return Result is
    begin
@@ -95,14 +100,15 @@ is
          return C;
       end if;
       declare
-         Rho_In : constant Result := B.Homogeneous_Density (X_In, Ph_In);
+         Rho_In : constant Result :=
+           Conv (B.Homogeneous_Density (X_In, Ph_In));
       begin
          if not Rho_In.Success then
             return Rho_In;
          end if;
          return
            Pressure_Change
-             (Mass_Flux, Rho_In, B.Homogeneous_Density (X_Out, Ph_Out));
+             (Mass_Flux, Rho_In, Conv (B.Homogeneous_Density (X_Out, Ph_Out)));
       end;
    end Homogeneous_Acceleration_Pressure_Change;
 
