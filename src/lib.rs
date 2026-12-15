@@ -50,9 +50,6 @@
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
-#[cfg(all(test, feature = "simd"))]
-extern crate self as ricemath_fluid_twophase;
-
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),

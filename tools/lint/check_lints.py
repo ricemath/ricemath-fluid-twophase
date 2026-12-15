@@ -372,7 +372,7 @@ def self_test(root: pathlib.Path) -> list[str]:
          '#[expect(unsafe_code, reason = "invalid")]\nmod kernel;'),
         ("src/lib.rs", UNSAFE_POLICY, "#![deny(unsafe_code)]"),
         ("src/lib.rs", SIMD_MODULE, SIMD_MODULE.split("\n", 1)[1]),
-        ("src/lib.rs", UNSAFE_POLICY, UNSAFE_POLICY.split("\n")[0]),,
+        ("src/lib.rs", UNSAFE_POLICY, UNSAFE_POLICY.split("\n")[0]),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "copy"
