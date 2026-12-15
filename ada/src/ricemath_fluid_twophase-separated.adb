@@ -44,73 +44,52 @@ is
        then (Success => True, Value => R.Value)
        else (Success => False, Fault => R.Fault));
 
+   function Safe (R : Result) return Real
+   is (if R.Success then R.Value else 1.0);
+
+   --  Checks, then both densities, then dp = G*(G/rho_out)-G*(G/rho_in).
    function Pressure_Change
-     (Mass_Flux : Real; In_Rho, Out_Rho : Result) return Result is
-   begin
-      if not In_Rho.Success then
-         return In_Rho;
-      elsif not Out_Rho.Success then
-         return Out_Rho;
-      end if;
-      return
-        Validation.Finite_Value
-          (Mass_Flux
-           * (Mass_Flux / Out_Rho.Value)
-           - Mass_Flux * (Mass_Flux / In_Rho.Value));
-   end Pressure_Change;
+     (Mass_Flux : Real; C, In_Rho, Out_Rho : Result) return Result
+   is (Next
+         (Next (Next (C, In_Rho), Out_Rho),
+          Validation.Finite_Value
+            (Mass_Flux
+             * (Mass_Flux / Safe (Out_Rho))
+             - Mass_Flux * (Mass_Flux / Safe (In_Rho)))));
 
    function Acceleration_Pressure_Change
      (Mass_Flux, X_In, Alpha_In : Real;
       Ph_In                     : Properties.Phases;
       X_Out, Alpha_Out          : Real;
       Ph_Out                    : Properties.Phases) return Result
-   is
-      C : Result := Validation.Positive_Value ("mass_flux", Mass_Flux);
-   begin
-      C := Next (C, Validation.Fraction ("x_in", X_In));
-      C := Next (C, Validation.Open_Fraction ("alpha_in", Alpha_In));
-      C := Next (C, Validation.Fraction ("x_out", X_Out));
-      C := Next (C, Validation.Open_Fraction ("alpha_out", Alpha_Out));
-      if not C.Success then
-         return C;
-      end if;
-      declare
-         Rho_In : constant Result := Momentum_Density (X_In, Alpha_In, Ph_In);
-      begin
-         if not Rho_In.Success then
-            return Rho_In;
-         end if;
-         return
-           Pressure_Change
-             (Mass_Flux, Rho_In, Momentum_Density (X_Out, Alpha_Out, Ph_Out));
-      end;
-   end Acceleration_Pressure_Change;
+   is (Pressure_Change
+         (Mass_Flux,
+          Next
+            (Next
+               (Next
+                  (Validation.Positive_Value ("mass_flux", Mass_Flux),
+                   Validation.Fraction ("x_in", X_In)),
+                Validation.Open_Fraction ("alpha_in", Alpha_In)),
+             Next
+               (Validation.Fraction ("x_out", X_Out),
+                Validation.Open_Fraction ("alpha_out", Alpha_Out))),
+          Momentum_Density (X_In, Alpha_In, Ph_In),
+          Momentum_Density (X_Out, Alpha_Out, Ph_Out)));
 
    function Homogeneous_Acceleration_Pressure_Change
      (Mass_Flux, X_In : Real;
       Ph_In           : Properties.Phases;
       X_Out           : Real;
       Ph_Out          : Properties.Phases) return Result
-   is
-      C : Result := Validation.Positive_Value ("mass_flux", Mass_Flux);
-   begin
-      C := Next (C, Validation.Fraction ("x_in", X_In));
-      C := Next (C, Validation.Fraction ("x_out", X_Out));
-      if not C.Success then
-         return C;
-      end if;
-      declare
-         Rho_In : constant Result :=
-           Conv (B.Homogeneous_Density (X_In, Ph_In));
-      begin
-         if not Rho_In.Success then
-            return Rho_In;
-         end if;
-         return
-           Pressure_Change
-             (Mass_Flux, Rho_In, Conv (B.Homogeneous_Density (X_Out, Ph_Out)));
-      end;
-   end Homogeneous_Acceleration_Pressure_Change;
+   is (Pressure_Change
+         (Mass_Flux,
+          Next
+            (Next
+               (Validation.Positive_Value ("mass_flux", Mass_Flux),
+                Validation.Fraction ("x_in", X_In)),
+             Validation.Fraction ("x_out", X_Out)),
+          Conv (B.Homogeneous_Density (X_In, Ph_In)),
+          Conv (B.Homogeneous_Density (X_Out, Ph_Out))));
 
    function Hydrostatic_Gradient
      (Alpha : Real; Ph : Properties.Phases; G, Sin_Angle : Real) return Result
