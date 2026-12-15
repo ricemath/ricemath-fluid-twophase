@@ -97,6 +97,38 @@ package body Part2_Tests is
               "fmin fmax");
       Assert (H32.Sqrt (2.25) = 1.5 and then H32.Cbrt (27.0) = 3.0, "Float");
    end Test_Helpers;
+   --  Given the Go helper inputs, both Ada precisions give the same exact results.
+   generic
+      type Real is digits <>;
+   procedure Go_Helper_Values;
+   procedure Go_Helper_Values is
+      package H is new Ricemath_Fluid_Twophase.Float_Helpers (Real);
+      Nan : constant Real := H.Not_A_Number;
+      Neg_Zero : constant Real := Real'Copy_Sign (0.0, -1.0);
+   begin
+      Assert (H.Abs_Value (-2.5) = 2.5 and then H.Sqrt (9.0) = 3.0
+              and then H.Cbrt (8.0) = 2.0 and then H.Powf (2.0, 10.0) = 1024.0,
+              "Go math wrapper inputs");
+      Assert (H.Is_NaN (Nan) and then not H.Is_NaN (1.0)
+              and then not H.Is_Finite (Nan) and then not H.Is_Finite (H.Infinity)
+              and then H.Is_Finite (1.0), "Go flags");
+      Assert (H.Fmin (1.0, 2.0) = 1.0 and then H.Fmax (3.0, 2.0) = 3.0
+              and then H.Fmin (Nan, 2.0) = 2.0 and then H.Fmax (Nan, 2.0) = 2.0
+              and then H.Is_NaN (H.Fmin (2.0, Nan))
+              and then H.Is_NaN (H.Fmax (2.0, Nan)), "Go NaN selection");
+      Assert (Real'Copy_Sign (1.0, H.Fmin (0.0, Neg_Zero)) = -1.0
+              and then Real'Copy_Sign (1.0, H.Fmax (0.0, Neg_Zero)) = -1.0
+              and then Real'Copy_Sign (1.0, H.Abs_Value (Neg_Zero)) = 1.0,
+              "Go signed zeros");
+   end Go_Helper_Values;
+   procedure Test_Go_Inputs (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Small is new Go_Helper_Values (Float);
+      procedure Wide is new Go_Helper_Values (Long_Float);
+   begin
+      Small;
+      Wide;
+   end Test_Go_Inputs;
    overriding procedure Register_Tests (T : in out Part2_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -105,6 +137,7 @@ package body Part2_Tests is
       Register_Routine (T, Test_Numbers'Access, "Number fields");
       Register_Routine (T, Test_Replay'Access, "Replay helper rules");
       Register_Routine (T, Test_Helpers'Access, "Float helpers");
+      Register_Routine (T, Test_Go_Inputs'Access, "Go helper values in both precisions");
    end Register_Tests;
    overriding function Name (T : Part2_Case) return AUnit.Message_String is
      (AUnit.Format ("Fixture reader, replay and float helpers"));
