@@ -47,18 +47,14 @@ package body Part5_Tests with SPARK_Mode => Off is
             A (I) := Real (Num (Args (First .. Last - 1)));
             First := Last + 1;
          end loop;
-         if K = Equilibrium_Quality then
-            return Of_Flow (F.Equilibrium_Quality (A (1), A (2), A (3)));
-         elsif K = Two_Phase_Froude_Number then
-            return Of_Friedel (Fr.Two_Phase_Froude_Number (A (1), A (2), A (3), A (4)));
-         elsif K = Two_Phase_Weber_Number then
-            return Of_Friedel (Fr.Two_Phase_Weber_Number (A (1), A (2), A (3), A (4)));
-         end if;
          Ph := P.New_Phases (A (Start), A (Start + 1), A (Start + 2), A (Start + 3));
-         if not Ph.Success then
+         if not Ph.Success and then K not in Equilibrium_Quality | Two_Phase_Froude_Number | Two_Phase_Weber_Number then
             return (Success => False, Value => 0.0, Fault => Ph.Fault);
          end if;
          case K is
+            when Equilibrium_Quality => return Of_Flow (F.Equilibrium_Quality (A (1), A (2), A (3)));
+            when Two_Phase_Froude_Number => return Of_Friedel (Fr.Two_Phase_Froude_Number (A (1), A (2), A (3), A (4)));
+            when Two_Phase_Weber_Number => return Of_Friedel (Fr.Two_Phase_Weber_Number (A (1), A (2), A (3), A (4)));
             when Drift_Flux_Quality => return Of_Flow (F.Drift_Flux_Quality (A (1), Ph.Value, A (6), A (7), A (8)));
             when Total_Superficial_Velocity => return Of_Flow (F.Total_Superficial_Velocity (A (1), Ph.Value, A (6)));
             when Superficial_Gas_Velocity => return Of_Flow (F.Superficial_Gas_Velocity (A (1), Ph.Value, A (6)));
@@ -108,10 +104,10 @@ package body Part5_Tests with SPARK_Mode => Off is
          Assert (M.Success and then M.Value = 1.0, "friedel x=0 is 1");
          Assert (Fr.Two_Phase_Froude_Number (4.0, 2.0, 1.0, 2.0).Value = 2.0
                  and Fr.Two_Phase_Weber_Number (4.0, 2.0, 1.0, 2.0).Value = 4.0, "Froude, Weber");
-         Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g", "g");
-         Assert (To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux", "order");
-         Assert (To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas", "h_gas");
-         Assert (To_String (F.Slip_Ratio (0.0, 0.5, Ph).Fault.Name) = "x", "open x");
+         Assert (To_String (Fr.Friedel_Multiplier (0.5, Ph, 0.0589, 500.0, 0.05, 0.02, 0.025, 0.0).Fault.Name) = "g"
+           and To_String (Fr.Two_Phase_Froude_Number (-1.0, 2.0, 1.0, 2.0).Fault.Name) = "mass_flux"
+           and To_String (F.Equilibrium_Quality (1.0, 4.0, 4.0).Fault.Name) = "h_gas"
+           and To_String (F.Slip_Ratio (0.0, 0.5, Ph).Fault.Name) = "x", "error names");
       end Properties;
    end Tests;
    package Small is new Tests (Float);
