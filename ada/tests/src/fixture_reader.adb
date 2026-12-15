@@ -32,24 +32,19 @@ package body Fixture_Reader with SPARK_Mode => Off is
             Text : constant String := Ada.Text_IO.Get_Line (File);
          begin
             Line_No := Line_No + 1;
-            if Text'Length > 0 and then Text (Text'First) = '#' then
-               null;
-            elsif Result.Columns.Is_Empty then
-               Result.Columns := Split (Text, Ada.Characters.Latin_1.HT);
-            else
+            if Text'Length = 0 or else Text (Text'First) /= '#' then
                declare
-                  Fields : constant Field_Vectors.Vector :=
-                    Split (Text, Ada.Characters.Latin_1.HT);
+                  Fields : constant Field_Vectors.Vector := Split (Text, Ada.Characters.Latin_1.HT);
                begin
-                  if Fields.Length /= Result.Columns.Length then
-                     Ada.Text_IO.Close (File);
-                     raise Fixture_Error with
-                       "fixture line" & Line_No'Image & ": got"
-                       & Fields.Length'Image & " fields, want"
-                       & Result.Columns.Length'Image;
+                  if Result.Columns.Is_Empty then
+                     Result.Columns := Fields;
+                  elsif Fields.Length /= Result.Columns.Length then
+                     raise Fixture_Error with "fixture line" & Line_No'Image & ": got"
+                       & Fields.Length'Image & " fields, want" & Result.Columns.Length'Image;
+                  else
+                     Result.Rows.Append (Fields);
+                     Result.Lines.Append (Line_No);
                   end if;
-                  Result.Rows.Append (Fields);
-                  Result.Lines.Append (Line_No);
                end;
             end if;
          end;
@@ -59,16 +54,16 @@ package body Fixture_Reader with SPARK_Mode => Off is
          raise Fixture_Error with "fixture has no header";
       end if;
       return Result;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
    end Read;
    function Col (T : Table; Name : String) return Positive is
-   begin
-      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
-         if T.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      raise Fixture_Error with "no column " & Name;
-   end Col;
+     (if T.Columns.Contains (Name) then T.Columns.Find_Index (Name)
+      else raise Fixture_Error with "no column " & Name);
    function Num (Field : String) return Long_Float is
    begin
       if Field = "nan" or else Field = "NaN" then
@@ -83,6 +78,4 @@ package body Fixture_Reader with SPARK_Mode => Off is
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
    end Num;
-   function Numbers (Field : String) return Field_Vectors.Vector is
-     (Split (Field, ' '));
 end Fixture_Reader;
