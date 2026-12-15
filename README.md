@@ -14,6 +14,8 @@ This library does calculations for a gas and a liquid that flow together in a pi
 
 Perl users can run `cpanm Math::RiceMath::FluidTwophase`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md#install).
 
+Go users can run `go get ricemath.com/fluid-twophase@latest`. See https://pkg.go.dev/ricemath.com/fluid-twophase for the package page.
+
 Run this command in your project:
 
 ```sh
