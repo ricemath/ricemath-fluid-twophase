@@ -110,7 +110,7 @@ fn assert_one_tested_block(page: &str) {
     assert_eq!(count, 1, "the page has one Rust block");
 }
 
-// Given root function re-exports, when indexed, then every function has a README row.
+// Given root function re-exports, when indexed, then every function has a README list item.
 #[test]
 fn readme_indexes_all_root_functions() {
     let root = include_str!("../src/lib.rs");
@@ -123,7 +123,7 @@ fn readme_indexes_all_root_functions() {
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             if !name.is_empty() && name.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("\n- [`{name}`](#{name}): returns ")),
                     "missing function index entry: {name}"
                 );
             }
