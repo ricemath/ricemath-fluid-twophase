@@ -9,15 +9,26 @@ std::thread_local! { static FORCE_SCALAR: core::cell::Cell<bool> = const { core:
 
 pub(crate) fn available() -> bool {
     #[cfg(all(test, feature = "std", target_arch = "x86_64"))]
-    if FORCE_SCALAR.get() { return false; }
+    if FORCE_SCALAR.get() {
+        return false;
+    }
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    { std::is_x86_feature_detected!("avx2") }
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
     #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
-    { false }
+    {
+        false
+    }
 }
 
 pub(crate) fn compute<T: Float>(
-    x: &[T], slip: &[T], heavy: T, light: T, out: &mut [T], kind: u8,
+    x: &[T],
+    slip: &[T],
+    heavy: T,
+    light: T,
+    out: &mut [T],
+    kind: u8,
 ) -> usize {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     if available() {

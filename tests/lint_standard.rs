@@ -55,7 +55,7 @@ assert counts('#' + '[expect(dead_code)]') == (1, 1)
 }
 
 #[test]
-fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
+fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
     let output = Command::new("python3")
         .arg("-I")
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_lints.py"))
@@ -63,7 +63,7 @@ fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
         .output()
         .unwrap();
     assert!(output.status.success(), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("3 mutations rejected"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("7 mutations rejected"));
 }
 
 #[test]

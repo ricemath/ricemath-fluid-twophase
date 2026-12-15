@@ -190,8 +190,11 @@ pub(super) fn length_errors_write_nothing() {
 #[test]
 fn kernel_matches_cpu() {
     let mut expected = "scalar";
-    if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
-        && std::is_x86_feature_detected!("avx2")
+    if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && std::is_x86_feature_detected!("avx2")
     {
         expected = "avx2";
     }

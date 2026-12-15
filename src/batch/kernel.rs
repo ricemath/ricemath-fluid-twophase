@@ -88,11 +88,14 @@ fn finish<T: Float>(x: &[T], v: &[T; CHUNK], out: &mut [Result<T, Error>]) {
 }
 
 /// Computes the vector prefix; the caller handles the scalar tail.
-fn prefix<T: Float>(
-    x: &[T], slip: &[T], heavy: T, light: T, out: &mut [T], kind: u8,
-) -> usize {
+fn prefix<T: Float>(x: &[T], slip: &[T], heavy: T, light: T, out: &mut [T], kind: u8) -> usize {
     #[cfg(feature = "simd")]
-    { crate::simd::compute(x, slip, heavy, light, out, kind) }
+    {
+        crate::simd::compute(x, slip, heavy, light, out, kind)
+    }
     #[cfg(not(feature = "simd"))]
-    { let _ = (x, slip, heavy, light, out, kind); 0 }
+    {
+        let _ = (x, slip, heavy, light, out, kind);
+        0
+    }
 }
