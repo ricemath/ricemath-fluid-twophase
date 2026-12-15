@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Fluid_Twophase.Float_Helpers
   with SPARK_Mode => Off
 is
@@ -6,7 +7,8 @@ is
    pragma Suppress (Validity_Check);
    pragma Suppress (Division_Check);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   function Opaque (X : Real) return Real is (X);
+   function Opaque (X : Real) return Real
+   is (X);
    pragma No_Inline (Opaque);
    function Not_A_Number return Real is
       Zero : constant Real := Opaque (0.0);
@@ -18,11 +20,14 @@ is
    begin
       return Opaque (1.0) / Zero;
    end Infinity;
-   function Is_NaN (X : Real) return Boolean is (Opaque (X) /= Opaque (X));
-   function Is_Finite (X : Real) return Boolean is
-     (not Is_NaN (X) and then abs X <= Real'Last);
-   function Epsilon return Real is (Real'Model_Epsilon);
-   function Abs_Value (X : Real) return Real is (abs X);
+   function Is_NaN (X : Real) return Boolean
+   is (Opaque (X) /= Opaque (X));
+   function Is_Finite (X : Real) return Boolean
+   is (not Is_NaN (X) and then abs X <= Real'Last);
+   function Epsilon return Real
+   is (Real'Model_Epsilon);
+   function Abs_Value (X : Real) return Real
+   is (abs X);
    function Sqrt (X : Real) return Real is
    begin
       if Is_NaN (X) or else X < 0.0 then
@@ -43,10 +48,12 @@ is
       end if;
       return (if X < 0.0 then -R else R);
    end Cbrt;
-   function Is_Integer (P : Real) return Boolean is
-     (Is_Finite (P) and then Real'Floor (P) = P);
-   function Is_Odd (P : Real) return Boolean is
-     (Is_Integer (P) and then abs P < 9.0E15 and then Real'Remainder (P, 2.0) /= 0.0);
+   function Is_Integer (P : Real) return Boolean
+   is (Is_Finite (P) and then Real'Floor (P) = P);
+   function Is_Odd (P : Real) return Boolean
+   is (Is_Integer (P)
+       and then abs P < 9.0E15
+       and then Real'Remainder (P, 2.0) /= 0.0);
    function Powf (X, P : Real) return Real is
       A : constant Real := abs X;
       R : Real;
@@ -70,6 +77,8 @@ is
       end if;
       return (if X < 0.0 and then Is_Odd (P) then -R else R);
    end Powf;
-   function Fmin (X, Other : Real) return Real is (if X < Other then X else Other);
-   function Fmax (X, Other : Real) return Real is (if X > Other then X else Other);
+   function Fmin (X, Other : Real) return Real
+   is (if X < Other then X else Other);
+   function Fmax (X, Other : Real) return Real
+   is (if X > Other then X else Other);
 end Ricemath_Fluid_Twophase.Float_Helpers;
