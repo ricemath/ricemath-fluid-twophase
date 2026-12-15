@@ -30,7 +30,6 @@ package body Part7_Tests with SPARK_Mode => Off is
       function Of_S (R : S.Result) return Out_Result
       is (if R.Success then (Success => True, Value => R.Value, Fault => <>) else (Success => False, Value => 0.0, Fault => R.Fault));
       function Call (K : Id; Args : String) return Out_Result is
-         A : array (1 .. 8) of Real := [others => 1.0];
          First : Positive := Args'First;  Last : Natural;
          N : constant Positive := (case K is when Drift_Flux_Void_Fraction | Rouhani_Axelsson_Void_Fraction | Dix_Void_Fraction | Nicklin_Wilkes_Davidson_Void_Fraction => 8,
             when Rouhani_Axelsson_2_Void_Fraction => 9, when others => 5);
@@ -42,7 +41,6 @@ package body Part7_Tests with SPARK_Mode => Off is
             B (I) := Real (Num (Args (First .. Last - 1)));
             First := Last + 1;
          end loop;
-         A := [others => 1.0];
          R := P.New_Phases (B (2), B (3), B (4), B (5));
          if not R.Success then return (Success => False, Value => 0.0, Fault => R.Fault); end if;
          case K is
@@ -88,9 +86,10 @@ package body Part7_Tests with SPARK_Mode => Off is
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Ph : constant P.Phases := P.New_Phases (1260.0, 20.2, 0.00024, 0.000011).Value;
+         Drift_Velocities : constant array (1 .. 3) of Real := [0.1, 0.5, 2.0];
          Prev : Real := D.Drift_Flux_Void_Fraction (0.3, Ph, 300.0, 1.0, 0.0).Value;
       begin
-         for V of [Real (0.1), 0.5, 2.0] loop
+         for V of Drift_Velocities loop
             declare A : constant Real := D.Drift_Flux_Void_Fraction (0.3, Ph, 300.0, 1.0, V).Value;
             begin Assert (A < Prev, "drift velocity reduces void"); Prev := A; end;
          end loop;
