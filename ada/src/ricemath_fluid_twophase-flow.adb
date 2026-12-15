@@ -14,13 +14,13 @@ is
      (if Real'Digits < Long_Float'Digits
       then H.Infinity
       else Real (Long_Float'Last));
+
    --  Keep the first failure; else apply the check in `Next`.
    function Then_Fin (C : Result; Name : String; V : Real) return Result
    is (if C.Success then Validation.Finite_Input (Name, V) else C);
    function Then_Pos (C : Result; Name : String; V : Real) return Result
    is (if C.Success then Validation.Positive_Value (Name, V) else C);
-   function Then_Nn (C : Result; Name : String; V : Real) return Result
-   is (if C.Success then Validation.Non_Negative (Name, V) else C);
+
    function Drift_Flux_Quality
      (Alpha                         : Real;
       Ph                            : Properties.Phases;
@@ -30,12 +30,14 @@ is
       Q, P, D, Denominator, X : Real;
    begin
       Check := Then_Pos (Check, "mass_flux", Mass_Flux);
-      if Check.Success then
-         Check := Validation.Between ("c0", C0, 1.0, C0_High);
-      end if;
-      if Check.Success then
-         Check := Validation.Non_Negative ("drift_velocity", Drift_Velocity);
-      end if;
+      Check :=
+        (if Check.Success
+         then Validation.Between ("c0", C0, 1.0, C0_High)
+         else Check);
+      Check :=
+        (if Check.Success
+         then Validation.Non_Negative ("drift_velocity", Drift_Velocity)
+         else Check);
       if not Check.Success then
          return Check;
       end if;
@@ -52,25 +54,36 @@ is
       end if;
       return Validation.Finite_Value (X);
    end Drift_Flux_Quality;
+
    --  The checks shared by the three velocity functions.
-   function Velocity_Checks (X, Mass_Flux : Real) return Result
-   is (Then_Nn (Validation.Fraction ("x", X), "mass_flux", Mass_Flux));
+   function Velocity_Checks (X, Mass_Flux : Real) return Result is
+      Check : constant Result := Validation.Fraction ("x", X);
+   begin
+      return
+        (if Check.Success
+         then Validation.Non_Negative ("mass_flux", Mass_Flux)
+         else Check);
+   end Velocity_Checks;
+
    --  The check result, or the finite value V.
    function Fin_If (C : Result; V : Real) return Result
    is (if C.Success then Validation.Finite_Value (V) else C);
+
    function Total_Superficial_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is (Fin_If
-         (Velocity_Checks (X, Mass_Flux),
-          Mass_Flux * X / Ph.Rho_Gas + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+   is (Fin_If (Velocity_Checks (X, Mass_Flux),
+               Mass_Flux * X / Ph.Rho_Gas
+               + Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+
    function Superficial_Gas_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
    is (Fin_If (Velocity_Checks (X, Mass_Flux), Mass_Flux * X / Ph.Rho_Gas));
+
    function Superficial_Liquid_Velocity
      (X : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
-   is (Fin_If
-         (Velocity_Checks (X, Mass_Flux),
-          Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+   is (Fin_If (Velocity_Checks (X, Mass_Flux),
+               Mass_Flux * (1.0 - X) / Ph.Rho_Liquid));
+
    function Equilibrium_Quality
      (Enthalpy, H_Liquid, H_Gas : Real) return Result
    is
@@ -84,8 +97,10 @@ is
             Fault   =>
               Invalid_Input_Error ("h_gas", "must be greater than h_liquid"));
       end if;
-      return Fin_If (Check, (Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
+      return
+        Fin_If (Check, (Enthalpy - H_Liquid) / (H_Gas - H_Liquid));
    end Equilibrium_Quality;
+
    function Slip_Quality
      (Alpha : Real; Ph : Properties.Phases; Slip : Real) return Result
    is
@@ -95,6 +110,7 @@ is
    begin
       return Fin_If (Check, A / (A + (1.0 - Alpha) * Ph.Rho_Liquid));
    end Slip_Quality;
+
    function Slip_Ratio (X, Alpha : Real; Ph : Properties.Phases) return Result
    is
       Check : Result := Validation.Open_Fraction ("x", X);
