@@ -43,7 +43,7 @@ package body Part5_Tests with SPARK_Mode => Off is
          Start : constant Positive := (if K = Slip_Ratio then 3 else 2);
       begin
          for I in 1 .. (case K is when Drift_Flux_Quality => 8, when Equilibrium_Quality => 3,
-                        when Friedel_Multiplierultiplier => 11, when Two_Phase_Froude_Number | Two_Phase_Weber_Number => 4,
+                        when Friedel_Multiplier => 11, when Two_Phase_Froude_Number | Two_Phase_Weber_Number => 4,
                         when others => 6) loop
             Last := Ada.Strings.Fixed.Index (Args, " ", First);
             if Last = 0 then
