@@ -81,7 +81,7 @@ close $pod;
 is( scalar @Math::RiceMath::FluidTwophase::EXPORT_OK, 94, 'all 47 pairs exported' );
 for my $name ( map { ( $_->[1], $_->[1] . '_f32' ) } @rows ) {
     cmp_ok( $valid{$name} // 0, '>=', 2, "$name has two valid inputs" );
-    like( $text, qr/=item [^\n]* \b \Q$name\E \s+ \(/x, "$name has POD" );
+    like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name has POD" );
 }
 for my $id ( 0, 10, 14, 15 ) {
     ok( $errors{$id}, "module error exercised for $id" );

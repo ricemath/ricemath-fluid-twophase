@@ -1934,7 +1934,12 @@ fn rust_params(name: &str) -> Vec<String> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
     let key = format!("pub fn {name}<");
     for e in std::fs::read_dir(dir).unwrap() {
-        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        let path = e.unwrap().path();
+        // Subdirectories of src/ hold no `pub fn` of the crate root; skip them.
+        if !path.is_file() {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).unwrap();
         let Some(at) = text.find(&key) else { continue };
         let rest = &text[at..];
         let open = rest.find('(').unwrap();
