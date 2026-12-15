@@ -20,33 +20,33 @@ sub read_text {
 
 local $SIG{ALRM} = sub { croak 'POD checks exceeded 45 seconds' };
 alarm 45;
-my $dist = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), '..' ) );
-my $lib  = File::Spec->catdir( $dist, 'lib' );
-my $main = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'FluidTwophase.pm' );
-my $text = read_text($main);
+my $dist  = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), '..' ) );
+my $lib   = File::Spec->catdir( $dist, 'lib' );
+my $main  = File::Spec->catfile( $lib, 'Math', 'RiceMath', 'FluidTwophase.pm' );
+my $text  = read_text($main);
 my ($pod) = $text =~ / ^ __END__ \n (.*) /msx;
 $pod //= q{};
 
 # Given all shipped modules, when parsed, then POD has no errors or warnings.
 my @modules;
-find( { wanted => sub { push @modules, $File::Find::name if / \.pm \z /x }, no_chdir => 1 },
-    $lib );
+find( { wanted => sub { push @modules, $File::Find::name if / \.pm \z /x }, no_chdir => 1 }, $lib );
 ok( @modules >= 3, 'all library modules are checked' );
 for my $file ( sort @modules ) {
-    my $checker = Pod::Checker->new( -warnings => 2 );
+    my $checker     = Pod::Checker->new( -warnings => 2 );
     my $diagnostics = q{};
     open my $sink, '>', \$diagnostics or croak "cannot capture POD diagnostics: $!";
     $checker->parse_from_file( $file, $sink );
     close $sink or croak "cannot close POD diagnostics: $!";
-    is( $checker->num_errors,   0, "$file has no POD errors" ) or diag $diagnostics;
+    is( $checker->num_errors,   0, "$file has no POD errors" )   or diag $diagnostics;
     is( $checker->num_warnings, 0, "$file has no POD warnings" ) or diag $diagnostics;
 }
 
 # Given the main POD, when indexed, then standard sections occur in order.
 my @required = (
-    'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-    'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-    'AUTHOR', 'COPYRIGHT AND LICENSE'
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE'
 );
 my @headings = $pod =~ / ^ =head1 [ ] ([^\n]+) /mgx;
 is( \@headings, \@required, 'all 13 CPAN sections appear in order' );
@@ -59,8 +59,8 @@ if ($missing) {
     for my $variable (qw(RICEMATH_FLUIDTWOPHASE_LIB RICEMATH_FLUID_TWOPHASE_LIB)) {
         ok( !length( $ENV{$variable} // q{} ), "$variable does not name a missing library" );
     }
-    local *Math::RiceMath::FluidTwophase::FFI::load   = sub { return };
-    local *Math::RiceMath::FluidTwophase::FFI::attach = sub { return };
+    local *Math::RiceMath::FluidTwophase::FFI::load   = sub {return};
+    local *Math::RiceMath::FluidTwophase::FFI::attach = sub {return};
     require Math::RiceMath::FluidTwophase;
 }
 else {
@@ -76,19 +76,21 @@ for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
 # Given the shipped Changes, when read, then it names the current module version.
 my $version = $Math::RiceMath::FluidTwophase::VERSION;
 $version =~ s/ \A v //x;
-like( read_text("$dist/Changes"), qr/ (?<![\d.]) v? \Q$version\E (?![\d.]) /x,
-    'Changes names the current version' );
+like(
+    read_text("$dist/Changes"),
+    qr/ (?<![\d.]) v? \Q$version\E (?![\d.]) /x,
+    'Changes names the current version'
+);
 
 # Given SYNOPSIS, when extracted, then it is a complete program with numeric calls.
 my ($synopsis) = $pod =~ / ^ =head1 [ ] SYNOPSIS \n (.*?) (?= ^ =head1 ) /msx;
-my @code = ( $synopsis // q{} ) =~ / ^ [ ]{4} ([^\n]*) /mgx;
-my $code = join "\n", @code;
-like( $code, qr/use[ ]strict;/x,   'synopsis enables strict' );
-like( $code, qr/use[ ]warnings;/x, 'synopsis enables warnings' );
+my @code       = ( $synopsis // q{} ) =~ / ^ [ ]{4} ([^\n]*) /mgx;
+my $code       = join "\n", @code;
+like( $code, qr/use[ ]strict;/x,                              'synopsis enables strict' );
+like( $code, qr/use[ ]warnings;/x,                            'synopsis enables warnings' );
 like( $code, qr/use[ ]Math::RiceMath::FluidTwophase[ ]qw\(/x, 'synopsis imports functions' );
 unlike( $code, qr/\$VERSION/x, 'synopsis does not just print VERSION' );
-my @calls = grep { $code =~ / \b \Q$_\E \s* \( /x }
-    @Math::RiceMath::FluidTwophase::EXPORT_OK;
+my @calls = grep { $code =~ / \b \Q$_\E \s* \( /x } @Math::RiceMath::FluidTwophase::EXPORT_OK;
 ok( @calls >= 2 && @calls <= 3, 'synopsis calls two or three public functions' );
 SKIP: {
     skip 'native library is not installed on this machine', 2 if $missing;
