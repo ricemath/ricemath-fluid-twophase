@@ -90,9 +90,8 @@ is
                Fault : Error;
          end case;
       end record;
-      --  Store densities (e.g. kg/m^3) and viscosities (e.g. Pa s) unchanged.
-      --  Invalid_Input: nonfinite or nonpositive properties, in argument order,
-      --  then rho_gas >= rho_liquid, then mu_gas > mu_liquid.
+      --  Density/viscosity units pass through. Invalid_Input: nonpositive/nonfinite
+      --  inputs in order, then rho_gas >= rho_liquid, then mu_gas > mu_liquid.
       function New_Phases
         (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas : Real) return Phases_Result;
    end Phases;

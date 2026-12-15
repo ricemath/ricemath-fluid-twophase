@@ -78,6 +78,8 @@ package body Part3_Tests with SPARK_Mode => Off is
          Assert (Rows = [81, 81, 81, 81, 205] and then Bad = [21, 21, 21, 25, 25],
            "all basic rows and error rows");
       end Replay;
+      function Same_Bits (A, B : Real) return Boolean is
+        (A = B and then Real'Copy_Sign (1.0, A) = Real'Copy_Sign (1.0, B));
       --  Given valid phases, when quality varies, then the Rust relations hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -111,26 +113,20 @@ package body Part3_Tests with SPARK_Mode => Off is
                Last := V;
             end;
          end loop;
-         Assert (B.Homogeneous_Void_Fraction (0.0, Ph).Value = 0.0
+         Assert (Same_Bits (B.Homogeneous_Void_Fraction (0.0, Ph).Value, 0.0)
            and then B.Homogeneous_Void_Fraction (1.0, Ph).Value = 1.0
            and then B.Mcadams_Viscosity (1.0, Ph).Value = Ph.Mu_Gas
-           and then B.Lockhart_Martinelli_Xtt (1.0, Ph).Value = 0.0, "quality endpoints");
+           and then Same_Bits (B.Lockhart_Martinelli_Xtt (1.0, Ph).Value, 0.0), "quality endpoints");
          Assert ((if Real'Digits = Long_Float'Digits then Rho_Liquid_End = Ph.Rho_Liquid
                   else abs (Rho_Liquid_End - Ph.Rho_Liquid) <= H.Epsilon * Ph.Rho_Liquid),
            "liquid density endpoint");
-         Assert (Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (0.0, Ph).Value) = 1.0
-           and then Real'Copy_Sign (1.0, B.Lockhart_Martinelli_Xtt (1.0, Ph).Value) = 1.0,
-           "endpoint zeros have the Rust sign");
          Assert (not B.Lockhart_Martinelli_Xtt (0.0, Ph).Success
            and then not B.Slip_Void_Fraction (0.5, Ph, 0.0).Success
            and then not B.Homogeneous_Density (1.5, Ph).Success,
            "invalid inputs from the Rust endpoint and viscosity tests");
          for X of Slip_Samples loop
-            Assert (B.Slip_Void_Fraction (X, Ph, 1.0).Value
-              = B.Homogeneous_Void_Fraction (X, Ph).Value
-              and then Real'Copy_Sign (1.0, B.Slip_Void_Fraction (X, Ph, 1.0).Value)
-                = Real'Copy_Sign (1.0, B.Homogeneous_Void_Fraction (X, Ph).Value),
-              "slip one is homogeneous, including zero sign");
+            Assert (Same_Bits (B.Slip_Void_Fraction (X, Ph, 1.0).Value,
+              B.Homogeneous_Void_Fraction (X, Ph).Value), "slip one is homogeneous");
          end loop;
       end Properties;
    end Tests;

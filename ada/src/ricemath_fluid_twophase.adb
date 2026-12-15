@@ -71,6 +71,9 @@ is
    is
       pragma Suppress (Validity_Check);
       package C is new Checks (Real);
+      function Invalid (Name, Reason : String) return Phases_Result
+      is (Success => False, Fault => Invalid_Input_Error (Name, Reason));
+
       function New_Phases
         (Rho_Liquid, Rho_Gas, Mu_Liquid, Mu_Gas : Real) return Phases_Result
       is
@@ -90,16 +93,9 @@ is
             end if;
          end loop;
          if Rho_Gas >= Rho_Liquid then
-            return
-              (Success => False,
-               Fault   =>
-                 Invalid_Input_Error
-                   ("rho_gas", "must be less than rho_liquid"));
+            return Invalid ("rho_gas", "must be less than rho_liquid");
          elsif Mu_Gas > Mu_Liquid then
-            return
-              (Success => False,
-               Fault   =>
-                 Invalid_Input_Error ("mu_gas", "must be at most mu_liquid"));
+            return Invalid ("mu_gas", "must be at most mu_liquid");
          end if;
          return
            (Success => True,
