@@ -8,11 +8,9 @@ is
    pragma Suppress (Division_Check);
    package H is new Float_Helpers (Real);
    package HL is new Float_Helpers (Long_Float);
-
    --  Keep the first failure; else the next check.
    function Next (C, N : Result) return Result
    is (if C.Success then N else C);
-
    function Friction_Gradient
      (Darcy_F, Mass_Flux, Diameter, Density : Real) return Result
    is (Next
@@ -25,7 +23,6 @@ is
                 Validation.Positive_Value ("density", Density))),
           Validation.Finite_Value
             (Darcy_F * Mass_Flux * (Mass_Flux / Density) / (2.0 * Diameter))));
-
    function Muller_Steinhagen_Heck_Gradient
      (X, Dp_Liquid_Only, Dp_Gas_Only : Real) return Result
    is (Next
@@ -38,7 +35,6 @@ is
             ((Dp_Liquid_Only + 2.0 * (Dp_Gas_Only - Dp_Liquid_Only) * X)
              * H.Cbrt (1.0 - X)
              + Dp_Gas_Only * (X * X * X))));
-
    function Gronnerud_Multiplier
      (X : Real; Ph : Properties.Phases; Mass_Flux, Diameter, G : Real)
       return Result
@@ -86,7 +82,6 @@ is
                    - 1.0));
       end;
    end Gronnerud_Multiplier;
-
    function Gronnerud_Gradient
      (X                                      : Real;
       Ph                                     : Properties.Phases;
