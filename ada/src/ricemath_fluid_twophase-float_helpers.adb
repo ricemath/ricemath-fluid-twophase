@@ -76,8 +76,4 @@ is
       return
         (if Real'Copy_Sign (1.0, X) < 0.0 and then Is_Odd (P) then -R else R);
    end Powf;
-   function Fmin (X, Other : Real) return Real
-   is (if X < Other then X else Other);
-   function Fmax (X, Other : Real) return Real
-   is (if X > Other then X else Other);
 end Ricemath_Fluid_Twophase.Float_Helpers;

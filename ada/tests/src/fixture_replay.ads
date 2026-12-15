@@ -1,6 +1,3 @@
---  The comparison rules of the Rust replay (tests/common/mod.rs), for one row at a time.
---  Route O: |y - o| <= k * eps * scale. Route X: |y - x| <= bound + |x - o| where the row has x.
---  Route P: monotonic steps (column mono) may not exceed 2 * the larger bound.
 with Ada.Containers.Indefinite_Hashed_Maps, Ada.Strings.Hash;
 with Fixture_Reader, Ricemath_Fluid_Twophase;
 --  SPARK_Mode is Off: replay compares floating-point values.

@@ -83,14 +83,11 @@ package body Part2_Tests with SPARK_Mode => Off is
                      Assert (Fixture_Replay.Check_Value
                        (Tab, R, H.Not_A_Number, Eps, S) /= "", "NaN fails");
                   else
-                     declare
-                        Want : constant String := Field (Tab, R, "error");
-                        Got : constant Error := (if Want = "NoValue" then No_Value_Error ("")
-                          else Invalid_Input_Error (Want (Want'First + 13 .. Want'Last), ""));
-                     begin
-                        Assert (Fixture_Replay.Check_Error (Tab, R, Got) = "", "error matches");
-                        Assert (Fixture_Replay.Check_Value (Tab, R, 0.0, Eps, S) /= "", "error row");
-                     end;
+                     Assert (Fixture_Replay.Check_Error (Tab, R,
+                       (if Field (Tab, R, "error") = "NoValue" then No_Value_Error ("")
+                        else Invalid_Input_Error (Field (Tab, R, "error") (14 ..
+                          Field (Tab, R, "error")'Last), ""))) = "", "error matches");
+                     Assert (Fixture_Replay.Check_Value (Tab, R, 0.0, Eps, S) /= "", "error row");
                   end if;
                end loop;
                Assert (Fixture_Replay.Check_Value (Tab, 1, 1.0, Eps, S) /= "", "zero scale");
