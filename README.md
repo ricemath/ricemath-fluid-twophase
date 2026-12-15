@@ -54,7 +54,7 @@ Other targets use scalar kernels. On x86-64, AVX2 detection needs the `std` feat
 Call `batch_kernel()` to check the active kernel.
 Each batch result has the same bits as its scalar function. Errors also stay the same.
 The SIMD kernels use unsafe intrinsics. Without `simd`, the crate forbids unsafe code.
-Speed depends on the workload. See the [measured benchmarks](docs/benchmarks.md).
+Speed depends on the workload. See the [measured benchmarks](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/benchmarks.md).
 
 ## Quick start
 
