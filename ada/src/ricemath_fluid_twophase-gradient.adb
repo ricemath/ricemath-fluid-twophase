@@ -39,7 +39,8 @@ is
    is
       C : Result := Validation.Fraction ("x", X);
    begin
-      C := Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
+      C :=
+        Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
       C := Next (C, Validation.Non_Negative ("dp_gas_only", Dp_Gas_Only));
       if not C.Success then
          return C;
@@ -55,7 +56,8 @@ is
      (X : Real; Ph : Properties.Phases; Mass_Flux, Diameter, G : Real)
       return Result
    is
-      C : Result := Validation.Fraction ("x", X);
+      C                                                 : Result :=
+        Validation.Fraction ("x", X);
       Velocity, Froude, Factor, Logarithm, Dp_Fr, Ratio : Real;
    begin
       C := Next (C, Validation.Positive_Value ("mass_flux", Mass_Flux));
@@ -88,12 +90,14 @@ is
    end Gronnerud_Multiplier;
 
    function Gronnerud_Gradient
-     (X : Real; Ph : Properties.Phases;
+     (X                                      : Real;
+      Ph                                     : Properties.Phases;
       Dp_Liquid_Only, Mass_Flux, Diameter, G : Real) return Result
    is
       C : Result := Validation.Fraction ("x", X);
    begin
-      C := Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
+      C :=
+        Next (C, Validation.Non_Negative ("dp_liquid_only", Dp_Liquid_Only));
       if not C.Success then
          return C;
       end if;

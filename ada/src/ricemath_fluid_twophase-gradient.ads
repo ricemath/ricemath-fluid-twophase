@@ -26,6 +26,7 @@ package Ricemath_Fluid_Twophase.Gradient with SPARK_Mode => Off is
    --  dp = phi_gd*dp_liquid_only, Pa/m. Invalid_Input: x, dp_liquid_only
    --  (>= 0), then the inputs of Gronnerud_Multiplier. No_Value: nonfinite.
    function Gronnerud_Gradient
-     (X : Real; Ph : Properties.Phases;
+     (X                                      : Real;
+      Ph                                     : Properties.Phases;
       Dp_Liquid_Only, Mass_Flux, Diameter, G : Real) return Result;
 end Ricemath_Fluid_Twophase.Gradient;

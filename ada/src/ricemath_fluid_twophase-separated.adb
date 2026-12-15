@@ -39,7 +39,9 @@ is
          then
            Validation.Finite_Value
              (1.0
-              / (X * X / (Alpha * Ph.Rho_Gas)
+              / (X
+                 * X
+                 / (Alpha * Ph.Rho_Gas)
                  + W * W / ((1.0 - Alpha) * Ph.Rho_Liquid)))
          else C);
    end Momentum_Density;
@@ -59,13 +61,16 @@ is
       end if;
       return
         Validation.Finite_Value
-          (Mass_Flux * (Mass_Flux / Out_Rho.Value)
+          (Mass_Flux
+           * (Mass_Flux / Out_Rho.Value)
            - Mass_Flux * (Mass_Flux / In_Rho.Value));
    end Pressure_Change;
 
    function Acceleration_Pressure_Change
-     (Mass_Flux, X_In, Alpha_In : Real; Ph_In : Properties.Phases;
-      X_Out, Alpha_Out : Real; Ph_Out : Properties.Phases) return Result
+     (Mass_Flux, X_In, Alpha_In : Real;
+      Ph_In                     : Properties.Phases;
+      X_Out, Alpha_Out          : Real;
+      Ph_Out                    : Properties.Phases) return Result
    is
       C : Result := Validation.Positive_Value ("mass_flux", Mass_Flux);
    begin
@@ -89,8 +94,10 @@ is
    end Acceleration_Pressure_Change;
 
    function Homogeneous_Acceleration_Pressure_Change
-     (Mass_Flux, X_In : Real; Ph_In : Properties.Phases;
-      X_Out : Real; Ph_Out : Properties.Phases) return Result
+     (Mass_Flux, X_In : Real;
+      Ph_In           : Properties.Phases;
+      X_Out           : Real;
+      Ph_Out          : Properties.Phases) return Result
    is
       C : Result := Validation.Positive_Value ("mass_flux", Mass_Flux);
    begin
@@ -113,8 +120,7 @@ is
    end Homogeneous_Acceleration_Pressure_Change;
 
    function Hydrostatic_Gradient
-     (Alpha : Real; Ph : Properties.Phases; G, Sin_Angle : Real)
-      return Result
+     (Alpha : Real; Ph : Properties.Phases; G, Sin_Angle : Real) return Result
    is
       C : Result := Validation.Fraction ("alpha", Alpha);
    begin
@@ -126,7 +132,8 @@ is
       return
         Validation.Finite_Value
           ((Alpha * Ph.Rho_Gas + (1.0 - Alpha) * Ph.Rho_Liquid)
-           * G * Sin_Angle);
+           * G
+           * Sin_Angle);
    end Hydrostatic_Gradient;
 
    function Velocity_Checks (X, Alpha, Mass_Flux : Real) return Result is
@@ -137,8 +144,7 @@ is
    end Velocity_Checks;
 
    function Gas_Velocity
-     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real)
-      return Result
+     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
    is
       C : constant Result := Velocity_Checks (X, Alpha, Mass_Flux);
    begin
@@ -149,8 +155,7 @@ is
    end Gas_Velocity;
 
    function Liquid_Velocity
-     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real)
-      return Result
+     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result
    is
       C : constant Result := Velocity_Checks (X, Alpha, Mass_Flux);
    begin
