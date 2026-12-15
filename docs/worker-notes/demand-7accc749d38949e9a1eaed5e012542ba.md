@@ -11,3 +11,4 @@ The gate stopped in staticcheck because its default cache is read-only. Rerunnin
 The gate rerun passed prerequisite tests and lints again and is progressing through cached Rust tests, using only an invocation-local writable cache override.
 The rerun reached Go staticcheck with writable cache storage after repeating Rust, rustdoc, microcontroller, and C checks successfully.
 Go lint (0 issues), race tests, benchmarks, and cross builds passed. The gate then stopped at git archive piped into tar; investigating the sandbox Git archive capability without changing the gate.
+Confirmed the Git shim alters binary archive output, while /usr/bin/git archive produces a valid tar. Rerunning the full gate with a shell-local function selecting /usr/bin/git for archive only, plus writable caches; repository configuration stays unchanged.
