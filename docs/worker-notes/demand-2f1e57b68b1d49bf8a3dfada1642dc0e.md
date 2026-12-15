@@ -30,3 +30,4 @@ The latest full gate run has passed Rust and reached SIMD validation. All remain
 The npm cache fix worked. Ada and WebAssembly gate checks passed, as did Python ctypes tests; the gate continues through the PyO3 package and remaining bindings.
 - 2026-12-15T05:37:05Z launcher: no commit for 60 s; 1323 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, README.md, ada/src/ricemath_fluid_twophase-float_helpers.adb, ada/src/ricemath_fluid_twophase-float_helpers.ads, ada/tests/src/fixture_reader.adb, ada/tests/src/fixture_reader.ads, ada/tests/src/fixture_replay.adb, ada/tests/src/fixture_replay.ads, ada/tests/src/part2_tests.adb, ada/tests/src/part2_tests.ads.
 PyO3 wheel tests and Perl packaging passed. The gate is checking MATLAB and the remaining Excel bindings; no source issue has appeared.
+MATLAB and Excel checks passed. Wine failed on its read-only runtime socket directory; retry the unchanged gate with XDG_RUNTIME_DIR in target/ and mode 700.
