@@ -104,17 +104,17 @@ fn fixture_rows<T: Float>() {
 }
 
 #[test]
-fn fixture_rows_f64() {
+pub(super) fn fixture_rows_f64() {
     fixture_rows::<f64>();
 }
 
 #[test]
-fn fixture_rows_f32() {
+pub(super) fn fixture_rows_f32() {
     fixture_rows::<f32>();
 }
 
 #[test]
-fn lane_counts() {
+pub(super) fn lane_counts() {
     for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (x, s) = lanes::<f64>(n);
         check_lanes(&x, &s);
@@ -124,7 +124,7 @@ fn lane_counts() {
 }
 
 #[test]
-fn one_bad_lane() {
+pub(super) fn one_bad_lane() {
     for bad in [f64::NAN, f64::INFINITY, -0.5, 1.5] {
         for n in [1, 65, 200] {
             let (mut x, mut s) = lanes::<f64>(n);
@@ -149,7 +149,7 @@ fn one_bad_lane() {
 }
 
 #[test]
-fn length_errors_write_nothing() {
+pub(super) fn length_errors_write_nothing() {
     let p = phases::<f64>();
     let x = [0.1, 0.2, 0.3];
     let mark = Err(Error::NoValue { reason: "mark" });

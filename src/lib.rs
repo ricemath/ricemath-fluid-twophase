@@ -47,7 +47,15 @@
 //! assert_eq!(equilibrium_quality(200.0, 100.0, 300.0), Ok(0.5));
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+#[cfg(all(test, feature = "simd"))]
+extern crate self as ricemath_fluid_twophase;
+
+#[cfg(feature = "simd")]
+#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+mod simd;
 
 mod error;
 mod float;

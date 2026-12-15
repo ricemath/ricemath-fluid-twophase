@@ -9,7 +9,7 @@ use crate::float::Float;
 /// The most lanes of one chunk.
 pub(crate) const CHUNK: usize = 64;
 
-/// The name of the kernel that runs the lanes: `"scalar"`.
+/// The active kernel: `"avx2"` with SIMD and CPU support, else `"scalar"`.
 ///
 /// # Usage
 ///
@@ -18,7 +18,7 @@ pub(crate) const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_fluid_twophase::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_twophase::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -26,6 +26,10 @@ pub(crate) const CHUNK: usize = 64;
 /// - [`homogeneous_void_fraction_batch`](crate::homogeneous_void_fraction_batch): a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
@@ -37,7 +41,8 @@ pub(crate) fn void_fraction<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     let mut v = [T::ZERO; CHUNK];
-    for (v, &x) in v.iter_mut().zip(x) {
+    let done = prefix(x, &[], rho_liquid, rho_gas, &mut v, 0);
+    for (v, &x) in v.iter_mut().zip(x).skip(done) {
         let a = x * rho_liquid;
         *v = a / (a + (T::ONE - x) * rho_gas);
     }
@@ -47,7 +52,8 @@ pub(crate) fn void_fraction<T: Float>(
 /// `rho_gas / (x + (1 - x) * (rho_gas / rho_liquid))` per lane (density and viscosity).
 pub(crate) fn mixture<T: Float>(x: &[T], light: T, heavy: T, out: &mut [Result<T, Error>]) {
     let mut v = [T::ZERO; CHUNK];
-    for (v, &x) in v.iter_mut().zip(x) {
+    let done = prefix(x, &[], heavy, light, &mut v, 1);
+    for (v, &x) in v.iter_mut().zip(x).skip(done) {
         *v = light / (x + (T::ONE - x) * (light / heavy));
     }
     finish(x, &v, out);
@@ -62,7 +68,8 @@ pub(crate) fn slip_void_fraction<T: Float>(
     out: &mut [Result<T, Error>],
 ) {
     let mut v = [T::ZERO; CHUNK];
-    for ((v, &x), &s) in v.iter_mut().zip(x).zip(slip) {
+    let done = prefix(x, slip, rho_liquid, rho_gas, &mut v, 2);
+    for ((v, &x), &s) in v.iter_mut().zip(x).zip(slip).skip(done) {
         let a = x * rho_liquid;
         *v = a / (a + s * (T::ONE - x) * rho_gas);
     }
@@ -78,4 +85,14 @@ fn finish<T: Float>(x: &[T], v: &[T; CHUNK], out: &mut [Result<T, Error>]) {
     for ((o, &x), &v) in out.iter_mut().zip(x).zip(v) {
         *o = check_fraction("x", x, false).map(|()| v);
     }
+}
+
+/// Computes the vector prefix; the caller handles the scalar tail.
+fn prefix<T: Float>(
+    x: &[T], slip: &[T], heavy: T, light: T, out: &mut [T], kind: u8,
+) -> usize {
+    #[cfg(feature = "simd")]
+    { crate::simd::compute(x, slip, heavy, light, out, kind) }
+    #[cfg(not(feature = "simd"))]
+    { let _ = (x, slip, heavy, light, out, kind); 0 }
 }
