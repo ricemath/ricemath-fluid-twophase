@@ -1,13 +1,14 @@
 //! Dependency-free batch timings. Run the ignored test in release mode.
 
 use core::hint::black_box;
+use core::time::Duration;
 use ricemath_fluid_twophase::{
     BatchError, Error, Float, Phases, batch_kernel, homogeneous_density, homogeneous_density_batch,
     homogeneous_void_fraction, homogeneous_void_fraction_batch, mcadams_viscosity,
     mcadams_viscosity_batch, slip_void_fraction, slip_void_fraction_batch,
 };
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 const FUNCTIONS: [&str; 4] = [
     "homogeneous_void_fraction",
@@ -18,7 +19,7 @@ const FUNCTIONS: [&str; 4] = [
 const SIZES: [usize; 3] = [64, 1_000, 100_000];
 
 #[test]
-fn benchmark_document_has_complete_table() -> Result<(), Box<dyn std::error::Error>> {
+fn benchmark_document_has_complete_table() -> Result<(), Box<dyn core::error::Error>> {
     // Given the document, when parsed, then each function, type and size has three timings.
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(
@@ -78,7 +79,7 @@ fn measure<T: Float>(precision: &str, writer: &mut impl Write) -> io::Result<()>
         T::from_f64(1000.0),
         T::ONE,
         T::from_f64(0.001),
-        T::from_f64(0.000018),
+        T::from_f64(0.000_018),
     )
     .map_err(io::Error::other)?;
     let functions: [(Scalar<T>, Batch<T>); 4] = [
@@ -109,12 +110,13 @@ fn measure<T: Float>(precision: &str, writer: &mut impl Write) -> io::Result<()>
             let mut scalar_out = vec![Ok(T::ZERO); count];
             let mut batch_out = scalar_out.clone();
             let mut scalar_run = || {
+                let phases = black_box(phases);
                 for ((out, &x), &s) in scalar_out
                     .iter_mut()
                     .zip(black_box(&x))
                     .zip(black_box(&slip))
                 {
-                    *out = scalar(x, black_box(phases), s);
+                    *out = scalar(x, phases, s);
                 }
                 black_box(&scalar_out);
             };
@@ -122,14 +124,8 @@ fn measure<T: Float>(precision: &str, writer: &mut impl Write) -> io::Result<()>
             let scalar_time = time(&mut scalar_run);
             batch(&x, phases, &slip, &mut batch_out).map_err(io::Error::other)?;
             for (expected, actual) in scalar_out.iter().zip(&batch_out) {
-                let expected = (*expected)
-                    .map_err(io::Error::other)?
-                    .to_f64()
-                    .to_bits();
-                let actual = (*actual)
-                    .map_err(io::Error::other)?
-                    .to_f64()
-                    .to_bits();
+                let expected = (*expected).map_err(io::Error::other)?.to_f64().to_bits();
+                let actual = (*actual).map_err(io::Error::other)?.to_f64().to_bits();
                 assert_eq!(expected, actual);
             }
             let batch_time = time(|| {
