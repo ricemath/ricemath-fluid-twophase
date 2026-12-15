@@ -40,3 +40,4 @@ The final gate rerun uses private writable caches and a private Wine runtime dir
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
 The final gate rerun uses private writable caches and a private Wine runtime directory. No repository settings or gate steps were changed.
+The full gate again reached only the final Wine harness failure; Wine ignored the alternate runtime path. I am testing removal of the inherited runtime setting before the final gate attempt.
