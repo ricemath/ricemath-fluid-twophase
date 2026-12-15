@@ -22,3 +22,5 @@ The pyo3 wheel built successfully; 232 pyo3 tests and both fresh-environment whe
 Perl passed 34,854 checks and its standalone package test; MATLAB/Octave passed generation, lint, package checks, and an 8,546-row replay. Excel and XLL remain.
 Excel passed all 37 tests and its build; XLL cross-build and lint passed. The final Wine harness could not create its server under read-only /run/user/1000. Retrying with a private writable XDG_RUNTIME_DIR under target/ in addition to the prior environment overrides.
 The final retry is progressing through cached checks with a private Wine runtime directory; the prior run reached the final harness without any code/test failure.
+- 2026-12-15T02:33:05Z launcher: no commit for 60 s; 1131 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-7accc749d38949e9a1eaed5e012542ba.md.
+The retry has passed Go, wasm, and ctypes validation again and reached cached pyo3 checks. Source edits remain limited to the release-workflow checker and its regression test.
