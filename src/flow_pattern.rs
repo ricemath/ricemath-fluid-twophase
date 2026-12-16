@@ -114,7 +114,7 @@ fn alone(rho: f64, mu: f64, u: f64, diameter: f64) -> (f64, f64) {
 fn equilibrium_level(x_squared: f64, n: f64, m: f64) -> f64 {
     let (mut low, mut high) = (0.0_f64, 1.0_f64);
     for _ in 0..60 {
-        let h = 0.5 * (low + high);
+        let h = f64::midpoint(low, high);
         let s = Level::new(h);
         let liquid = libm::pow(s.velocity_liquid * s.diameter_liquid, -n)
             * s.velocity_liquid
@@ -124,16 +124,14 @@ fn equilibrium_level(x_squared: f64, n: f64, m: f64) -> f64 {
         let gas = libm::pow(s.velocity_gas * s.diameter_gas, -m)
             * s.velocity_gas
             * s.velocity_gas
-            * (s.wall_gas / s.area_gas
-                + s.interface / s.area_liquid
-                + s.interface / s.area_gas);
+            * (s.wall_gas / s.area_gas + s.interface / s.area_liquid + s.interface / s.area_gas);
         if x_squared * liquid > gas {
             low = h;
         } else {
             high = h;
         }
     }
-    0.5 * (low + high)
+    f64::midpoint(low, high)
 }
 
 /// The flow regime of a horizontal gas-liquid pipe flow by Taitel and Dukler.
@@ -200,8 +198,9 @@ pub fn taitel_dukler_flow_pattern<T: Float>(
     let buoyancy = (rho_liquid - rho_gas) * gravity;
     let x_squared = value(gradient_liquid / gradient_gas)?;
     // The Froude number F, the dispersion number T^2 and the wave number K.
-    let froude =
-        value(libm::sqrt(rho_gas / (rho_liquid - rho_gas)) * u_gas / libm::sqrt(diameter * gravity))?;
+    let froude = value(
+        libm::sqrt(rho_gas / (rho_liquid - rho_gas)) * u_gas / libm::sqrt(diameter * gravity),
+    )?;
     let dispersion = value(gradient_liquid / buoyancy)?;
     let wave = value(froude * libm::sqrt(rho_liquid * u_liquid * diameter / mu_liquid))?;
 
@@ -213,8 +212,8 @@ pub fn taitel_dukler_flow_pattern<T: Float>(
     }
     let s = Level::new(h);
     let gap = 1.0 - h;
-    let instability = froude * froude * s.velocity_gas * s.velocity_gas * s.interface
-        / (gap * gap * s.area_gas);
+    let instability =
+        froude * froude * s.velocity_gas * s.velocity_gas * s.interface / (gap * gap * s.area_gas);
     Ok(if instability < 1.0 {
         let limit = 2.0 / (libm::sqrt(s.velocity_liquid * 0.01) * s.velocity_gas);
         if wave < limit {
@@ -226,8 +225,8 @@ pub fn taitel_dukler_flow_pattern<T: Float>(
         FlowPattern::Annular
     } else {
         let friction = libm::pow(s.velocity_liquid * s.diameter_liquid, -n);
-        let limit = 8.0 * s.area_gas
-            / (s.interface * s.velocity_liquid * s.velocity_liquid * friction);
+        let limit =
+            8.0 * s.area_gas / (s.interface * s.velocity_liquid * s.velocity_liquid * friction);
         if dispersion < limit {
             FlowPattern::Intermittent
         } else {
@@ -281,8 +280,8 @@ pub fn baker_coordinates<T: Float>(
     let rho_liquid = phases.rho_liquid().to_f64();
     let lambda = libm::sqrt((phases.rho_gas().to_f64() / 1.2) * (rho_liquid / 1000.0));
     let ratio = 1000.0 / rho_liquid;
-    let psi = (0.073 / sigma.to_f64())
-        * libm::cbrt(phases.mu_liquid().to_f64() / 0.001 * ratio * ratio);
+    let psi =
+        (0.073 / sigma.to_f64()) * libm::cbrt(phases.mu_liquid().to_f64() / 0.001 * ratio * ratio);
     let gas = mass_flux_gas.to_f64();
     let abscissa = mass_flux_liquid.to_f64() / gas * lambda * psi;
     Ok(BakerPoint {

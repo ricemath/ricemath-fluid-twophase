@@ -39,9 +39,30 @@ fn logs(i: BeggsBrillInput<f64>) -> (f64, f64) {
 #[test]
 fn horizontal_holdup_of_each_regime() {
     let cases = [
-        (0.02, 0.5, BeggsBrillRegime::Segregated, 0.98_f64, 0.4846, 0.0868),
-        (0.5, 1.5, BeggsBrillRegime::Intermittent, 0.845, 0.5351, 0.0173),
-        (5.0, 1.0, BeggsBrillRegime::Distributed, 1.065, 0.5824, 0.0609),
+        (
+            0.02,
+            0.5,
+            BeggsBrillRegime::Segregated,
+            0.98_f64,
+            0.4846,
+            0.0868,
+        ),
+        (
+            0.5,
+            1.5,
+            BeggsBrillRegime::Intermittent,
+            0.845,
+            0.5351,
+            0.0173,
+        ),
+        (
+            5.0,
+            1.0,
+            BeggsBrillRegime::Distributed,
+            1.065,
+            0.5824,
+            0.0609,
+        ),
     ];
     for (u_liquid, u_gas, regime, a, b, c) in cases {
         let i = input(u_liquid, u_gas, 0.0);

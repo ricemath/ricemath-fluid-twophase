@@ -98,10 +98,8 @@ fn inclined(
         }
     };
     let coefficient = terms.map_or(0.0, |(d, e, f, g)| {
-        let argument = d
-            * libm::pow(lambda, e)
-            * libm::pow(velocity_number, f)
-            * libm::pow(froude, g);
+        let argument =
+            d * libm::pow(lambda, e) * libm::pow(velocity_number, f) * libm::pow(froude, g);
         ((1.0 - lambda) * libm::log(argument)).max(0.0)
     });
     let s = libm::sin(1.8 * inclination);
@@ -165,10 +163,7 @@ fn state<T: Float>(input: BeggsBrillInput<T>, payne: bool) -> Result<State, Erro
     })
 }
 
-fn holdup<T: Float>(
-    input: BeggsBrillInput<T>,
-    payne: bool,
-) -> Result<BeggsBrillHoldup<T>, Error> {
+fn holdup<T: Float>(input: BeggsBrillInput<T>, payne: bool) -> Result<BeggsBrillHoldup<T>, Error> {
     let s = state(input, payne)?;
     Ok(BeggsBrillHoldup {
         regime: s.regime,
