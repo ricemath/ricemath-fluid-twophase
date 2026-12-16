@@ -66,8 +66,10 @@ mod phases;
 
 pub mod basic;
 pub mod batch;
+pub mod beggs_brill;
 pub mod chisholm;
 pub mod flow;
+pub mod flow_pattern;
 pub mod friedel;
 pub mod gradient;
 pub mod separated;
