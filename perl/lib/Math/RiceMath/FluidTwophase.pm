@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::FluidTwophase::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my $ffi       = Math::RiceMath::FluidTwophase::FFI::load();
 my @functions = map { [ split /\s+/x ] } split /\n/x, <<'FUNCTIONS';
@@ -79,7 +79,7 @@ Math::RiceMath::FluidTwophase - Gas-liquid flow, void fractions, velocities and 
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

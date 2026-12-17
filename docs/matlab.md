@@ -68,7 +68,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-fluidtwophase');
 ```
 
-  `build_pkg` needs Python 3 to make the archive `ricemath-fluidtwophase-0.1.1.tar.gz`. The installed package does not need Python. MATLAB does not use the Octave package.
+  `build_pkg` needs Python 3 to make the archive `ricemath-fluidtwophase-0.1.2.tar.gz`. The installed package does not need Python. MATLAB does not use the Octave package.
 
 ## Quick start
 
@@ -1599,7 +1599,7 @@ cell
 
 - **Call:** `text = ricemath.fluidtwophase.version()`
 - **Inputs:** none.
-- **Result:** a character vector, for example `0.1.1`.
+- **Result:** a character vector, for example `0.1.2`.
 - **Errors:** none.
 - **Example:**
 
@@ -1608,7 +1608,7 @@ fprintf('%s\n', ricemath.fluidtwophase.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the compiled library.
@@ -1702,7 +1702,7 @@ pkg('load', 'ricemath-fluidtwophase');
 an INDEX made from `python3 -I tools/matlab/gen_mex.py --list`, and both licence
 files under `out_dir`. Octave also requires COPYING; it contains the MIT licence.
 The staging folder is removed on success or failure. The archive is named
-`ricemath-fluidtwophase-0.1.1.tar.gz`. Output inside the checkout is rejected.
+`ricemath-fluidtwophase-0.1.2.tar.gz`. Output inside the checkout is rejected.
 Python 3 is needed to build the archive, but not to use the installed package.
 The metadata follows the installed Octave manual, sections 37.4.1 (DESCRIPTION)
 and 37.4.2 (INDEX); `help pkg` documents install, load, prefix and local_list.

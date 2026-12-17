@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidtwophase"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate gas and liquid flow in a pipe: void fraction, slip and pressure loss."
 keywords = ["two-phase flow", "void fraction", "pressure drop", "pipe flow", "Lockhart-Martinelli", "multiphase", "fluid mechanics", "engineering"]
 readme = "README.md"

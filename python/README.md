@@ -1729,9 +1729,10 @@ Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
-- Plain-language text for the library and for every function.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 (2026-12-13)
 

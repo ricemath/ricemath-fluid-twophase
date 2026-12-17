@@ -48,7 +48,7 @@ is( [ grep { !-f "$dir/$_" } @listed ],           [], 'every MANIFEST line exist
 # Given the package version, when parsed without loading FFI, then it is strict.
 my $version = MM->parse_version("$dir/lib/Math/RiceMath/FluidTwophase.pm");
 ok( version::is_strict($version), 'strict CPAN version' );
-is( $version, 'v0.1.1', 'release version' );
+is( $version, 'v0.1.2', 'release version' );
 if ( -f "$root/Cargo.toml" ) {
     open my $cargo, '<', "$root/Cargo.toml" or croak "cannot open Cargo.toml: $!";
     my $cargo_version;

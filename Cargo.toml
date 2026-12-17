@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-twophase"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Gas-liquid two-phase pipe flow: void fraction, mixture density and viscosity, Lockhart-Martinelli, Chisholm, Friedel and Muller-Steinhagen-Heck pressure gradients; f32, f64, no_std."
@@ -24,8 +24,6 @@ include = [
     "/docs/guide/two-phase-frictional-pressure-gradient.md",
     "/docs/guide/void-fraction-and-mixture-properties.md",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 exclude = ["vendor/"]
 
 [lib]

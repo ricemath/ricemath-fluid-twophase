@@ -63,7 +63,7 @@ chdir $previous or croak "cannot restore working directory: $!";
 run_in_copy( $^X,   'Makefile.PL' );
 run_in_copy( $make, 'distcheck' );
 run_in_copy( $make, 'dist' );
-my @tarballs = glob "$copy/Math-RiceMath-FluidTwophase-v0.1.1.tar.gz";
+my @tarballs = glob "$copy/Math-RiceMath-FluidTwophase-v0.1.2.tar.gz";
 is( scalar @tarballs, 1, 'make dist creates one tarball outside the checkout' );
 ok( -s $tarballs[0], 'distribution tarball is nonempty' ) if @tarballs;
 alarm 0;
