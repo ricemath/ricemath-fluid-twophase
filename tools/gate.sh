@@ -575,7 +575,7 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --exampl
   R_WORK=$(mktemp -d "$R_ROOT/target/r/build.XXXXXX")
   mkdir -p "$R_WORK/lib"
   cp -r r "$R_WORK/pkg"
-  RM_CAPI_INCLUDE="$R_ROOT/capi/include" RM_CAPI_DIR="$R_ROOT/target/release" \
+  PKG_CPPFLAGS="-I$R_ROOT/capi/include" PKG_LIBS="-L$R_ROOT/target/release -Wl,-rpath,$R_ROOT/target/release -lricemath_fluid_twophase_capi" \
     R CMD INSTALL --no-docs --library="$R_WORK/lib" "$R_WORK/pkg"
   R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(fluidtwophase); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 ) || fail "R package build or testthat replay failed"
