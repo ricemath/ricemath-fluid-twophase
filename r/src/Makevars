@@ -1,0 +1,4 @@
+RM_CAPI_INCLUDE ?= ../../capi/include
+RM_CAPI_DIR ?= ../../target/release
+PKG_CPPFLAGS = -I"$(RM_CAPI_INCLUDE)"
+PKG_LIBS = -L"$(RM_CAPI_DIR)" -Wl,-rpath,"$(RM_CAPI_DIR)" -lricemath_fluid_twophase_capi
