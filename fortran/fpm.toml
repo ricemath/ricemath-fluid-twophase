@@ -1,0 +1,31 @@
+name = "ricemath-fluid-twophase"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+description = "Two-phase gas and liquid flow in pipes for Fortran, over the ricemath-fluid-twophase C library."
+homepage = "https://github.com/ricemath/ricemath-fluid-twophase/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+link = ["ricemath_fluid_twophase_capi", "dl", "pthread", "m"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "api"
+source-dir = "test"
+main = "api.f90"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "example"
+source-dir = "example"
+main = "example.f90"

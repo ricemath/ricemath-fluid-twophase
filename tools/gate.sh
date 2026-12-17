@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -580,6 +580,8 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --exampl
     R CMD INSTALL --library="$R_WORK/lib" "$R_WORK/pkg"
   R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(fluidtwophase); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 ) || fail "R package build or testthat replay failed"
+step "Fortran: fpm builds the package over the C library, replays the test data and runs the example"
+bash fortran/run_tests.sh
 step "Perl: standalone CPAN tarball smoke test"
 (
   CPAN_ROOT="$PWD"
