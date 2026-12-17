@@ -3,6 +3,10 @@
 This file follows the form of [keepachangelog.com](https://keepachangelog.com/en/1.1.0/).
 Each release is the git tag `go/v<version>`, for example `go/v0.1.1`.
 
+## [0.1.2]
+
+- Release tag `go/v0.1.2`. The version is the same as the Rust crate version 0.1.2.
+
 ## [0.1.1]
 
 - First Go release.
