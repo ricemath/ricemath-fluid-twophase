@@ -30,3 +30,4 @@
 - 2026-12-17T05:49:28Z launcher: no commit for 61 s; 1975 s elapsed. Files changed so far: README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/expansion/x39-flow-pattern-maps-taitel-duk.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-6ef8205aa2fd47f6a8a6a95b024f7bf9.md, go/README.md, go/docs_test.go.
 - 2026-12-17T05:50:35Z launcher: no commit for 63 s; 2042 s elapsed. Files changed so far: README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/expansion/x39-flow-pattern-maps-taitel-duk.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-6ef8205aa2fd47f6a8a6a95b024f7bf9.md, go/README.md, go/docs_test.go.
 - 23:51 (about 5 min left): steps 43-75 green, last step (wine harness) running.
+- last: gate steps 43-76 GATE GREEN (1-42 green in the run killed by time limit). Done.
