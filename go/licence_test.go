@@ -9,7 +9,7 @@ import (
 
 var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// Given the module folder, each licence file exists and is not empty.
+// Given the module folder, each license file exists and is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
 		data, err := os.ReadFile(filepath.Clean(name))
@@ -23,7 +23,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 	}
 }
 
-// Given a clone, each licence copy equals the root file; outside a clone the test skips.
+// Given a clone, each license copy equals the root file; outside a clone the test skips.
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		t.Run(name, func(t *testing.T) {
