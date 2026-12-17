@@ -44,13 +44,45 @@ impl Old for f32 {
     fn bits(self) -> u64 {
         u64::from(self.to_bits())
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "nearest f32 is the purpose"
-    )]
     fn from_f64_old(v: f64) -> Self {
-        v as f32
+        f32::from_bits(narrow_bits(v.to_bits()))
     }
+}
+
+/// Round-to-nearest-even narrowing of f64 bits to f32 bits, done on the integer bits.
+fn narrow_bits(bits: u64) -> u32 {
+    let sign = u32::try_from(bits >> 63).unwrap_or(0) << 31;
+    let exp = i64::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    let man = bits & ((1u64 << 52) - 1);
+    if exp == 0x7ff {
+        if man == 0 {
+            return sign | 0x7f80_0000;
+        }
+        let payload = u32::try_from(man >> 29).unwrap_or(0) & 0x003f_ffff;
+        return sign | 0x7fc0_0000 | payload;
+    }
+    if exp == 0 {
+        return sign;
+    }
+    let e = exp - 1023;
+    if e >= 128 {
+        return sign | 0x7f80_0000;
+    }
+    let sig = (1u64 << 52) | man;
+    let shift = if e >= -126 { 29 } else { 29 + (-126 - e) };
+    if shift >= 64 {
+        return sign;
+    }
+    let q = sig >> shift;
+    let rem = sig & ((1u64 << shift) - 1);
+    let half = 1u64 << (shift - 1);
+    let up = u64::from(rem > half || (rem == half && q & 1 == 1));
+    let base = if e >= -126 {
+        u64::try_from(e + 126).unwrap_or(0) << 23
+    } else {
+        0
+    };
+    sign | u32::try_from(base + q + up).unwrap_or(0x7f80_0000)
 }
 
 impl Old for f64 {
