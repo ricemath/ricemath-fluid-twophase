@@ -28,11 +28,11 @@ func readmeExamples(t *testing.T) (programs, snippets []readmeExample) {
 	t.Helper()
 	page := readGoDocFile(t, "README.md")
 	page, _, _ = strings.Cut(page, "\n## Technical notes")
-	quick := regexp.MustCompile("(?ms)^```go\n(package main\n.*?)^```\n\n```text\n(.*?)^```\n")
+	quick := regexp.MustCompile("(?ms)(?:^)```go\n(package main\n.*?)^```\n\n```text\n(.*?)^```\n")
 	for _, m := range quick.FindAllStringSubmatch(page, -1) {
 		programs = append(programs, readmeExample{strings.TrimSuffix(m[1], "\n"), strings.TrimSuffix(m[2], "\n")})
 	}
-	sections := regexp.MustCompile("(?ms)^  ```go\n(.*?)^  ```\n\n  ```text\n(.*?)^  ```\n")
+	sections := regexp.MustCompile("(?ms)(?:^)  ```go\n(.*?)^  ```\n\n  ```text\n(.*?)^  ```\n")
 	for _, m := range sections.FindAllStringSubmatch(page, -1) {
 		snippets = append(snippets, readmeExample{unindent(m[1]), unindent(m[2])})
 	}
@@ -52,8 +52,8 @@ func runReadmeProgram(t *testing.T, source string) string {
 	dir := t.TempDir()
 	mod := fmt.Sprintf("module example\n\ngo 1.24\n\nrequire %s v0.0.0\n\nreplace %s => %s\n", readmeModule, readmeModule, absGo)
 	for name, content := range map[string]string{"go.mod": mod, "main.go": source} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
-			t.Fatal(err)
+		if werr := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); werr != nil {
+			t.Fatal(werr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
