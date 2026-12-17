@@ -95,7 +95,7 @@ def man_pages(functions):
 def page(name, words, usage, items, value):
     arguments = ["\\arguments{", *items, "}"] if items else []
     return "\n".join(
-        [f"% {NOTE}", f"\\name{{{name}}}", f"\\alias{{{name}}}", f"\\title{{{name}}}",
+        [f"% {NOTE}", "\\encoding{UTF-8}", f"\\name{{{name}}}", f"\\alias{{{name}}}", f"\\title{{{name}}}",
          f"\\description{{{words}}}", f"\\usage{{\n{usage}\n}}", *arguments,
          f"\\value{{{value}}}", ""])
 
