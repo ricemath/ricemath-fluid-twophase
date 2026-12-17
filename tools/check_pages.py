@@ -23,7 +23,7 @@ LINKS = [
     ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"),
     ("C", "docs/c-api.md"),
-    ("R", "r"),
+    ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java", "java"),
     ("Ada", "docs/ada.md"),
@@ -53,7 +53,7 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)

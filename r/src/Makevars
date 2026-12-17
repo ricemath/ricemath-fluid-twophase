@@ -1,0 +1,7 @@
+# The C library of this repository. Build it first:
+#   cargo build --release -p ricemath-fluid-twophase-capi
+# Set the two folders when the package is not built from r/ of the repository.
+RICEMATH_CAPI_INCLUDE ?= $(CURDIR)/../../capi/include
+RICEMATH_CAPI_LIB ?= $(CURDIR)/../../target/release
+PKG_CPPFLAGS = -I"$(RICEMATH_CAPI_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_CAPI_LIB)/libricemath_fluid_twophase_capi.a" -ldl -lpthread -lm
