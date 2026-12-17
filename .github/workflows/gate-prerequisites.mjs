@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
@@ -382,13 +382,13 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     for (const packageName of [
       'gcc-aarch64-linux-gnu', 'qemu-user', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
       'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
-      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64',
+      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran',
     ]) {
       assert.ok(apt?.split(' ').includes(packageName), packageName);
     }
     assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
     assert.ok(commands.includes('sudo npm install --global typescript@5.9.3'));
-    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.4 setuptools==80.9.0 wheel==0.45.1'));
+    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.4 setuptools==80.9.0 wheel==0.45.1 fpm==0.14.0'));
     const npm = commands.find((line) => line.startsWith(`npm install --prefix ${root}/.local/share/ricemath-js-tools `));
     for (const packageName of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
       assert.ok(npm?.split(' ').some((arg) => arg.startsWith(`${packageName}@`)), packageName);
@@ -420,7 +420,7 @@ test('Given every tool that the gate requires, when the setup is read, then each
     'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
     perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==',
+    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', fpm: 'fpm==',
   };
   const needed = new Set();
   for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
