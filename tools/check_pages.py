@@ -28,7 +28,7 @@ LINKS = [
     ("Java", "java"),
     ("Ada", "docs/ada.md"),
     ("Kotlin", "kotlin"),
-    ("Fortran", "fortran"),
+    ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp"),
     ("Excel", "docs/excel.md"),
@@ -54,7 +54,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
-PAGES += ["docs/*.md", "docs/pages/*.md"]
+PAGES += ["fortran/README.md", "docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 
