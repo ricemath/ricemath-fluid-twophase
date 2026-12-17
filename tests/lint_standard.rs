@@ -30,7 +30,10 @@ fn check_python(assertions: &str) {
 
 #[test]
 fn given_malformed_ruff_baseline_when_checked_then_rejected() {
-    if !tool_available("python3", "given_malformed_ruff_baseline_when_checked_then_rejected") {
+    if !tool_available(
+        "python3",
+        "given_malformed_ruff_baseline_when_checked_then_rejected",
+    ) {
         return;
     }
     check_python(
@@ -53,7 +56,10 @@ assert pairs == {('tools/example.py', 'S603'), ('tools/example.py', 'S607')}
 
 #[test]
 fn given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected() {
-    if !tool_available("python3", "given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected") {
+    if !tool_available(
+        "python3",
+        "given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected",
+    ) {
         return;
     }
     check_python(
@@ -71,7 +77,10 @@ assert counts('#' + '[expect(dead_code)]') == (1, 1)
 
 #[test]
 fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
-    if !tool_available("python3", "given_repository_when_self_test_runs_then_seven_mutations_rejected") {
+    if !tool_available(
+        "python3",
+        "given_repository_when_self_test_runs_then_seven_mutations_rejected",
+    ) {
         return;
     }
     let output = Command::new("python3")
@@ -86,7 +95,10 @@ fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
 
 #[test]
 fn given_ruff_process_failure_when_checked_then_not_accepted_as_clean() {
-    if !tool_available("python3", "given_ruff_process_failure_when_checked_then_not_accepted_as_clean") {
+    if !tool_available(
+        "python3",
+        "given_ruff_process_failure_when_checked_then_not_accepted_as_clean",
+    ) {
         return;
     }
     check_python(
@@ -109,7 +121,10 @@ with tempfile.TemporaryDirectory() as temporary:
 
 #[test]
 fn given_simd_policy_mutations_when_checked_then_each_is_rejected() {
-    if !tool_available("python3", "given_simd_policy_mutations_when_checked_then_each_is_rejected") {
+    if !tool_available(
+        "python3",
+        "given_simd_policy_mutations_when_checked_then_each_is_rejected",
+    ) {
         return;
     }
     check_python(

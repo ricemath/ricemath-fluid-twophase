@@ -50,7 +50,10 @@ const DOCS: &str =
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
-    if !tool_available("python3", "given_missing_sections_when_checked_then_reports_each_section_and_line") {
+    if !tool_available(
+        "python3",
+        "given_missing_sections_when_checked_then_reports_each_section_and_line",
+    ) {
         return;
     }
     for section in ["Usage", "Examples", "See also"] {
@@ -78,7 +81,10 @@ fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
 
 #[test]
 fn given_multiline_result_when_errors_missing_then_fails() {
-    if !tool_available("python3", "given_multiline_result_when_errors_missing_then_fails") {
+    if !tool_available(
+        "python3",
+        "given_multiline_result_when_errors_missing_then_fails",
+    ) {
         return;
     }
     let source = format!(
@@ -97,7 +103,10 @@ fn given_multiline_result_when_errors_missing_then_fails() {
 
 #[test]
 fn given_attributes_and_non_result_when_checked_then_passes() {
-    if !tool_available("python3", "given_attributes_and_non_result_when_checked_then_passes") {
+    if !tool_available(
+        "python3",
+        "given_attributes_and_non_result_when_checked_then_passes",
+    ) {
         return;
     }
     let source = format!(
@@ -109,7 +118,10 @@ fn given_attributes_and_non_result_when_checked_then_passes() {
 
 #[test]
 fn given_comments_strings_and_private_functions_when_checked_then_ignored() {
-    if !tool_available("python3", "given_comments_strings_and_private_functions_when_checked_then_ignored") {
+    if !tool_available(
+        "python3",
+        "given_comments_strings_and_private_functions_when_checked_then_ignored",
+    ) {
         return;
     }
     let source = r####"
@@ -132,7 +144,10 @@ pub(crate) fn internal() {}
 
 #[test]
 fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
-    if !tool_available("python3", "given_headings_only_in_example_when_checked_then_missing_sections_fail") {
+    if !tool_available(
+        "python3",
+        "given_headings_only_in_example_when_checked_then_missing_sections_fail",
+    ) {
         return;
     }
     let source =
@@ -146,7 +161,10 @@ fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
 
 #[test]
 fn given_inline_function_when_undocumented_then_fails_without_borrowing_docs() {
-    if !tool_available("python3", "given_inline_function_when_undocumented_then_fails_without_borrowing_docs") {
+    if !tool_available(
+        "python3",
+        "given_inline_function_when_undocumented_then_fails_without_borrowing_docs",
+    ) {
         return;
     }
     let source = format!("{DOCS}pub fn documented() {{}} pub fn bare() {{}}\n");
@@ -161,7 +179,10 @@ fn given_inline_function_when_undocumented_then_fails_without_borrowing_docs() {
 
 #[test]
 fn given_result_argument_when_return_is_plain_then_errors_not_required() {
-    if !tool_available("python3", "given_result_argument_when_return_is_plain_then_errors_not_required") {
+    if !tool_available(
+        "python3",
+        "given_result_argument_when_return_is_plain_then_errors_not_required",
+    ) {
         return;
     }
     let source =
@@ -172,7 +193,10 @@ fn given_result_argument_when_return_is_plain_then_errors_not_required() {
 
 #[test]
 fn given_crate_when_documentation_checked_then_passes() {
-    if !tool_available("python3", "given_crate_when_documentation_checked_then_passes") {
+    if !tool_available(
+        "python3",
+        "given_crate_when_documentation_checked_then_passes",
+    ) {
         return;
     }
     let output = Command::new("python3")
