@@ -5,9 +5,7 @@
  * The 4-byte type follows at 24; alignment to 8 rounds the total to 32. */
 #include <stddef.h>
 #include <stdint.h>
-#ifndef _WIN64
-#error This XLL requires 64-bit Windows
-#endif
+_Static_assert(sizeof(void *) == 8, "This XLL requires a 64-bit target");
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
