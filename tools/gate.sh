@@ -562,6 +562,13 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "R: package build and testthat replay of the fixture stream (r/)"
+command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
+command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/r/fixture_results.tsv" bash tools/r/test.sh
 step "Perl: standalone CPAN tarball smoke test"
 (
   CPAN_ROOT="$PWD"
