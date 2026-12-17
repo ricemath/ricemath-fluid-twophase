@@ -178,6 +178,15 @@ fn core_operations_keep_all_existing_bits() {
     compare::<f64>();
 }
 
+/// True when `tool` runs. A repository-tool test that needs a missing tool skips with a reason.
+fn tool_available(tool: &str, test: &str) -> bool {
+    let found = Command::new(tool).arg("--version").output().is_ok();
+    if !found {
+        eprintln!("SKIP {test}: the tool {tool} is not installed");
+    }
+    found
+}
+
 fn run(args: &[&str]) -> std::process::Output {
     Command::new("python3")
         .arg("-I")
@@ -189,6 +198,9 @@ fn run(args: &[&str]) -> std::process::Output {
 
 #[test]
 fn core_snapshot_check_rejects_changed_files() {
+    if !tool_available("python3", "core_snapshot_check_rejects_changed_files") {
+        return;
+    }
     // Given the true copy and changed temporary copies, when the self-test runs, then it passes.
     let out = run(&["tools/check_core_snapshot.py"]);
     assert!(
