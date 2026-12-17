@@ -38,6 +38,7 @@ fn headings_are_in_order() {
 #[test]
 fn has_cargo_add_line_and_release_dates() {
     assert!(README.contains("cargo add ricemath-fluid-twophase"));
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-12)"));
     assert!(README.contains("### 0.1.0 (2026-12-08)"));
 }
@@ -82,7 +83,7 @@ fn each_function_has_all_parts() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "  - `",
+            "- **Inputs:**\n\n  - `",
             "- **Result:** ",
             "- **Errors:** ",
             "- **Example:**",

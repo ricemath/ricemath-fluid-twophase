@@ -498,7 +498,7 @@ mkdir -p target/pyo3/wheels target/pyo3/pkg target/wheel-run
 cargo metadata --offline --no-deps --format-version 1 > target/pyo3/metadata.json
 TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
-WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.1-cp311-abi3-*.whl')
+WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
 python3 -I - "$WHEELS" <<'PY'
 import pathlib
@@ -597,8 +597,8 @@ PYCPAN
   make distcheck
   make dist
   mkdir "$CPAN_TMP/unpacked"
-  tar -xzf Math-RiceMath-FluidTwophase-v0.1.1.tar.gz -C "$CPAN_TMP/unpacked"
-  cd "$CPAN_TMP/unpacked/Math-RiceMath-FluidTwophase-v0.1.1"
+  tar -xzf Math-RiceMath-FluidTwophase-v0.1.2.tar.gz -C "$CPAN_TMP/unpacked"
+  cd "$CPAN_TMP/unpacked/Math-RiceMath-FluidTwophase-v0.1.2"
   perl Makefile.PL
   env -u RICEMATH_FLUID_TWOPHASE_RESULTS -u RICEMATH_FLUIDTWOPHASE_RESULTS \
     RICEMATH_FLUIDTWOPHASE_LIB="$CPAN_ROOT/target/release/libricemath_fluid_twophase_capi.so" \

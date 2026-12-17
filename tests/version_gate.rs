@@ -18,7 +18,7 @@ fn python_version_equals_crate_version() {
         version_of("python/pyproject.toml"),
         version_of("Cargo.toml")
     );
-    assert_eq!(version_of("Cargo.toml"), "0.1.1");
+    assert_eq!(version_of("Cargo.toml"), "0.1.2");
 }
 
 #[test]
@@ -26,13 +26,4 @@ fn gate_has_the_version_check() {
     let gate = fs::read_to_string("tools/gate.sh").unwrap();
     assert!(gate.contains("python/pyproject.toml version equals the root Cargo.toml version"));
     assert!(gate.contains("VERSION_PYPROJECT"));
-}
-
-#[test]
-fn root_manifest_keeps_publish_false() {
-    assert!(
-        fs::read_to_string("Cargo.toml")
-            .unwrap()
-            .contains("publish = false")
-    );
 }

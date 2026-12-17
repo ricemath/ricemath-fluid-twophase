@@ -7,7 +7,7 @@ This library gives you the void fraction from slip and drift-flux correlations, 
 Each function returns a value or an error. None raises an exception. It needs no other library.
 
 More: https://ricemath.com/fluidtwophase"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/fluidtwophase"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
