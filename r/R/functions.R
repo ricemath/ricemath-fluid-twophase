@@ -12,7 +12,7 @@ phases <- function(rho_liquid, rho_gas, mu_liquid, mu_gas) {
 
 # Argument names of each function, in the order of the C header. "phases" and the names that
 # start with "phases_" stand for a group of four reals. The order of this list is the function
-# number of the C wrapper table; .check_table() compares it with that table at load time.
+# number of the C wrapper table; the test file compares it with that table.
 .spec <- list(
   homogeneous_void_fraction = c("x", "phases"),
   homogeneous_density = c("x", "phases"),
@@ -108,7 +108,7 @@ fluidtwophase_error_kind <- function(status) {
 
 .make_function <- function(fname, id, argnames) {
   f <- function() NULL
-  formals(f) <- c(setNames(rep(list(quote(expr = )), length(argnames)), argnames),
+  formals(f) <- c(`names<-`(rep(list(quote(expr = )), length(argnames)), argnames),
                   list(single = FALSE))
   body(f) <- bquote({
     values <- mget(.(argnames), environment())
