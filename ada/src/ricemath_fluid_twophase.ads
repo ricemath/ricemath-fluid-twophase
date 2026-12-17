@@ -4,7 +4,7 @@ package Ricemath_Fluid_Twophase
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  Public constants of src/. Generic users take Real (C64).
    CHISHOLM_C_TT : constant Long_Float := 20.0;
