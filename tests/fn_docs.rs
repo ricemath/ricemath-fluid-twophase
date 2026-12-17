@@ -36,11 +36,23 @@ impl Drop for SourceTree {
     }
 }
 
+/// True when `tool` runs. A repository-tool test that needs a missing tool skips with a reason.
+fn tool_available(tool: &str, test: &str) -> bool {
+    let found = Command::new(tool).arg("--version").output().is_ok();
+    if !found {
+        eprintln!("SKIP {test}: the tool {tool} is not installed");
+    }
+    found
+}
+
 const DOCS: &str =
     "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
+    if !tool_available("python3", "given_missing_sections_when_checked_then_reports_each_section_and_line") {
+        return;
+    }
     for section in ["Usage", "Examples", "See also"] {
         let source = DOCS.replace(&format!("/// # {section}\n"), "");
         let tree = SourceTree::new(&format!("{source}pub fn sample() {{}}\n"));
@@ -66,6 +78,9 @@ fn given_missing_sections_when_checked_then_reports_each_section_and_line() {
 
 #[test]
 fn given_multiline_result_when_errors_missing_then_fails() {
+    if !tool_available("python3", "given_multiline_result_when_errors_missing_then_fails") {
+        return;
+    }
     let source = format!(
         "{DOCS}#[must_use]\npub fn sample<T>(\n    value: T,\n) -> core::result::Result<T, Error> {{ Ok(value) }}\n"
     );
@@ -82,6 +97,9 @@ fn given_multiline_result_when_errors_missing_then_fails() {
 
 #[test]
 fn given_attributes_and_non_result_when_checked_then_passes() {
+    if !tool_available("python3", "given_attributes_and_non_result_when_checked_then_passes") {
+        return;
+    }
     let source = format!(
         "{DOCS}#[cfg_attr(\n    feature = \"std\",\n    must_use\n)]\npub const fn sample() -> u32 {{ 1 }}\n"
     );
@@ -91,6 +109,9 @@ fn given_attributes_and_non_result_when_checked_then_passes() {
 
 #[test]
 fn given_comments_strings_and_private_functions_when_checked_then_ignored() {
+    if !tool_available("python3", "given_comments_strings_and_private_functions_when_checked_then_ignored") {
+        return;
+    }
     let source = r####"
 //! pub fn module_documentation() {}
 /* outer /* nested */
@@ -111,6 +132,9 @@ pub(crate) fn internal() {}
 
 #[test]
 fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
+    if !tool_available("python3", "given_headings_only_in_example_when_checked_then_missing_sections_fail") {
+        return;
+    }
     let source =
         "/// # Examples\n/// ```text\n/// # Usage\n/// # See also\n/// ```\npub fn sample() {}\n";
     let output = SourceTree::new(source).check();
@@ -122,6 +146,9 @@ fn given_headings_only_in_example_when_checked_then_missing_sections_fail() {
 
 #[test]
 fn given_inline_function_when_undocumented_then_fails_without_borrowing_docs() {
+    if !tool_available("python3", "given_inline_function_when_undocumented_then_fails_without_borrowing_docs") {
+        return;
+    }
     let source = format!("{DOCS}pub fn documented() {{}} pub fn bare() {{}}\n");
     let output = SourceTree::new(&source).check();
     assert_eq!(output.status.code(), Some(1));
@@ -134,6 +161,9 @@ fn given_inline_function_when_undocumented_then_fails_without_borrowing_docs() {
 
 #[test]
 fn given_result_argument_when_return_is_plain_then_errors_not_required() {
+    if !tool_available("python3", "given_result_argument_when_return_is_plain_then_errors_not_required") {
+        return;
+    }
     let source =
         format!("{DOCS}pub fn sample(callback: fn() -> Result<(), Error>) -> u32 {{ 1 }}\n");
     let output = SourceTree::new(&source).check();
@@ -142,6 +172,9 @@ fn given_result_argument_when_return_is_plain_then_errors_not_required() {
 
 #[test]
 fn given_crate_when_documentation_checked_then_passes() {
+    if !tool_available("python3", "given_crate_when_documentation_checked_then_passes") {
+        return;
+    }
     let output = Command::new("python3")
         .arg("-I")
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py"))

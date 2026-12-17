@@ -12,58 +12,13 @@ permissions:
   contents: read
 
 jobs:
+  # The shared workflow builds one abi3 wheel per platform and runs the replay test on each wheel.
   wheels:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
-          - { name: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin }
-          - { name: macos-arm64, os: macos-15, target: aarch64-apple-darwin }
-          - { name: windows-amd64, os: windows-2022, target: x86_64-pc-windows-msvc }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      # The replay test compares the wheel with the results of the Rust core.
-      - name: Make the native results for the replay test
-        shell: bash
-        env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/host-target
-        run: |
-          mkdir -p wheel-test
-          cargo run --locked --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > wheel-test/fixture_results.tsv
-      # One abi3 wheel per platform (cp311-abi3): it serves every CPython from 3.11.
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "11.0"
-        with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          manylinux: auto
-          args: --release --locked --out ${{ github.workspace }}/wheelhouse
-      # The replay runs from a folder outside the checkout, against the installed wheel.
-      - name: Install the wheel and run the replay through the pyo3 module
-        shell: bash
-        env:
-          RICEMATH_FLUID_TWOPHASE_RESULTS: ${{ github.workspace }}/wheel-test/fixture_results.tsv
-        run: |
-          python -m pip install pytest
-          python -m pip install --no-index --find-links wheelhouse pyrmathfluidtwophase
-          cd "$RUNNER_TEMP"
-          python -c 'import sys, pyrmathfluidtwophase as p; sys.exit(0 if p.BACKEND == "pyo3" else "not the pyo3 module")'
-          python -m pytest -q -p no:cacheprovider --import-mode=importlib "$GITHUB_WORKSPACE/python/tests/test_replay.py"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels-${{ matrix.name }}
-          path: wheelhouse/*.whl
-          if-no-files-found: error
+    name: wheels
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # shared workflow
+    with:
+      working-directory: python
+      package: pyrmathfluidtwophase
 
   # Runs only on a py-v* tag. PyPI trusted publishing: no token and no secret. Only this job
   # has id-token: write.

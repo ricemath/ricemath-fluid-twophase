@@ -243,6 +243,9 @@ fn manifest_uses_one_core_package_and_the_root_patch() {
 
 #[test]
 fn package_excludes_core_snapshot() {
+    if !tool_available("git", "package_excludes_core_snapshot") {
+        return;
+    }
     // Given the package list, when listed offline, then the copy is not in it and the rest is.
     let out = Command::new("cargo")
         .args(["package", "--list", "--offline", "--allow-dirty"])
