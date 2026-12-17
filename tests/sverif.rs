@@ -2580,7 +2580,8 @@ fn d7_7_mutants_reports_have_no_survivor() {
 fn d7_10_no_std_no_unsafe_libm_only() {
     let lib = repo_file("src/lib.rs");
     assert!(lib.contains("#![cfg_attr(not(feature = \"std\"), no_std)]"));
-    assert!(lib.contains("#![forbid(unsafe_code)]"));
+    assert!(lib.contains("#![cfg_attr(not(feature = \"simd\"), forbid(unsafe_code))]"));
+    assert!(lib.contains("#![cfg_attr(feature = \"simd\", deny(unsafe_code))]"));
     let cargo = repo_file("Cargo.toml");
     assert!(cargo.contains("default = [\"std\"]"));
     let deps = cargo.split("[dependencies]").nth(1).unwrap();

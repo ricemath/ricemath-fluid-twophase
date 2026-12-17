@@ -2,11 +2,12 @@
 
 Run: python3 -I tools/check_pages.py [--self-test]
 
-docs/pages/functions.md needs a "###" header and an "In plain words" paragraph for each public
-function of the crate root. Each page with the line "<!-- user-page -->" needs the Languages line,
-the footer, "## Release notes", no banned text outside a last "## Technical notes" section, and the
-exact paragraph of each function that it documents. Only a line "Not in this language: <names>"
-may leave a function out.
+docs/pages/functions.md needs a "###" header and an "In plain words"
+paragraph for each public function of the crate root. Each page with the
+line "<!-- user-page -->" needs the Languages line, the footer,
+"## Release notes", no banned text outside a last "## Technical notes"
+section, and the exact paragraph of each function that it documents.
+Only a line "Not in this language: <names>" may leave a function out.
 """
 
 import pathlib
@@ -17,14 +18,28 @@ import tempfile
 BASE = "https://github.com/ricemath/ricemath-fluid-twophase/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
 LINKS = [
-    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R", "r"), ("Perl", "docs/perl.md"), ("Java", "java"), ("Ada", "ada"), ("Kotlin", "kotlin"),
-    ("Fortran", "fortran"), ("MATLAB and Octave", "docs/matlab.md"), ("C# and .NET", "csharp"),
-    ("Excel", "docs/excel.md"), ("PHP", "php"), ("Swift", "swift"), ("Visual Basic", "vb"),
+    ("Rust", "README.md"),
+    ("Go", "go/README.md"),
+    ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"),
+    ("C", "docs/c-api.md"),
+    ("R", "r/README.md"),
+    ("Perl", "docs/perl.md"),
+    ("Java", "java"),
+    ("Ada", "docs/ada.md"),
+    ("Kotlin", "kotlin"),
+    ("Fortran", "fortran"),
+    ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET", "csharp"),
+    ("Excel", "docs/excel.md"),
+    ("PHP", "php"),
+    ("Swift", "swift"),
+    ("Visual Basic", "vb"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n} (under construction)]({UC}{t})" if not t.endswith(".md") else f"[{n}]({BASE}{t})"
+    f"[{n} (under construction)]({UC}{t})"
+    if not t.endswith(".md")
+    else f"[{n}]({BASE}{t})"
     for n, t in LINKS
 )
 MARK = "<!-- user-page -->"
@@ -38,7 +53,7 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
@@ -51,7 +66,9 @@ def _norm(name: str) -> str:
 def _crate_functions(root: pathlib.Path) -> set[str]:
     text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
     names: set[str] = set()
-    for block in re.findall(r"^pub use [\w:]+::\{(.*?)\};", text, re.DOTALL | re.MULTILINE):
+    for block in re.findall(
+        r"^pub use [\w:]+::\{(.*?)\};", text, re.DOTALL | re.MULTILINE
+    ):
         words = re.findall(r"[A-Za-z_0-9]+", block)
         names.update(w for w in words if re.fullmatch(r"[a-z_0-9]+", w))
     names.update(re.findall(r"^pub use [\w:]+::([a-z_0-9]+);", text, re.MULTILINE))
@@ -79,7 +96,9 @@ def _lookup(table: dict, name: str) -> str | None:
 def _page_files(root: pathlib.Path) -> list[pathlib.Path]:
     seen: list[pathlib.Path] = []
     for pattern in PAGES:
-        seen.extend(p for p in sorted(root.glob(pattern)) if p.is_file() and p not in seen)
+        seen.extend(
+            p for p in sorted(root.glob(pattern)) if p.is_file() and p not in seen
+        )
     return seen
 
 
@@ -94,7 +113,9 @@ def _check_functions_page(root: pathlib.Path, funcs: set[str]) -> list[str]:
         if key is None:
             errors.append(f"docs/pages/functions.md: no ### header for function {name}")
         elif not table[key]:
-            errors.append(f"docs/pages/functions.md: no In plain words paragraph for {name}")
+            errors.append(
+                f"docs/pages/functions.md: no In plain words paragraph for {name}"
+            )
     return errors
 
 
@@ -111,17 +132,23 @@ def _check_text(rel: str, name: str, text: str) -> list[str]:
     return errors
 
 
-def _check_functions(rel: str, text: str, funcs: set[str], reference: dict) -> list[str]:
+def _check_functions(
+    rel: str, text: str, funcs: set[str], reference: dict
+) -> list[str]:
     table = _sections(text)
     left_out: dict[str, int] = {}
     for line in re.findall(r"^Not in this language:(.*)$", text, re.MULTILINE):
-        left_out.update(dict.fromkeys(_norm(n) for n in re.findall(r"[A-Za-z_0-9]+", line)))
+        left_out.update(
+            dict.fromkeys(_norm(n) for n in re.findall(r"[A-Za-z_0-9]+", line))
+        )
     errors = []
     for name in sorted(funcs):
         key = _lookup(table, name)
         if key is None:
             if _lookup(left_out, name) is None:
-                errors.append(f"{rel}: function {name} is missing and not left out by a line")
+                errors.append(
+                    f"{rel}: function {name} is missing and not left out by a line"
+                )
         elif table[key] != reference.get(_norm(name)):
             errors.append(f"{rel}: the In plain words paragraph of {name} differs")
     return errors
@@ -132,7 +159,9 @@ def check(root: pathlib.Path) -> list[str]:
     funcs = _crate_functions(root)
     errors = _check_functions_page(root, funcs)
     ref_path = root / "docs" / "pages" / "functions.md"
-    reference = _sections(ref_path.read_text(encoding="utf-8")) if ref_path.is_file() else {}
+    reference = (
+        _sections(ref_path.read_text(encoding="utf-8")) if ref_path.is_file() else {}
+    )
     for path in _page_files(root):
         text = path.read_text(encoding="utf-8")
         if MARK not in text:
@@ -146,9 +175,15 @@ def check(root: pathlib.Path) -> list[str]:
 
 def self_test() -> int:
     """Run each fault case on a small tree and return the exit code."""
-    plain = {"rafter_length": "Tells you how long to cut.", "roof_area": "Tells you the area."}
+    plain = {
+        "rafter_length": "Tells you how long to cut.",
+        "roof_area": "Tells you the area.",
+    }
     lib = "pub use roof::{rafter_length, roof_area, Roof, ROOF_K};\n"
-    body = [f"### `{n}`\n\n**In plain words:** {p}\n\n**Inputs:** none\n" for n, p in plain.items()]
+    body = [
+        f"### `{n}`\n\n**In plain words:** {p}\n\n**Inputs:** none\n"
+        for n, p in plain.items()
+    ]
     good = "\n".join([LANGUAGES, "", *body, FOOTER, ""])
     first = f"### rafterLength\n\n**In plain words:** {plain['rafter_length']}\n\n"
     second = f"### RoofArea\n\n**In plain words:** {plain['roof_area']}\n\n"
@@ -163,7 +198,12 @@ def self_test() -> int:
         ("banned text", good, other.replace(notes, notes + "See PLAN.md.\n\n"), 1),
         ("missing languages", good, other.replace(LANGUAGES, ""), 1),
         ("missing release notes", good, other.replace(notes, ""), 1),
-        ("left out", good, cut + "Not in this language: roof_area\n\n" + FOOTER + "\n", 0),
+        (
+            "left out",
+            good,
+            cut + "Not in this language: roof_area\n\n" + FOOTER + "\n",
+            0,
+        ),
         ("not left out", good, cut + FOOTER + "\n", 1),
         ("technical notes", good, other + "\n## Technical notes\n\nfixture\n", 0),
     ]

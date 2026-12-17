@@ -1,0 +1,14 @@
+Package: fluidtwophase
+Type: Package
+Title: Two-Phase Flow Correlations from the ricemath C Library
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "noreply@example.invalid", role = c("aut", "cre", "cph"))
+Description: Thin R wrappers for the C library of this repository
+    (ricemath_fluidtwophase.h): void fraction, density, viscosity,
+    slip, multipliers and pressure gradients of two-phase pipe flow.
+    Every function calls the C library; bad input gives an R error and
+    the R process continues.
+License: Apache License (== 2.0)
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

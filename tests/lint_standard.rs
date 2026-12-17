@@ -55,7 +55,7 @@ assert counts('#' + '[expect(dead_code)]') == (1, 1)
 }
 
 #[test]
-fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
+fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
     let output = Command::new("python3")
         .arg("-I")
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_lints.py"))
@@ -63,7 +63,7 @@ fn given_repository_when_self_test_runs_then_three_mutations_rejected() {
         .output()
         .unwrap();
     assert!(output.status.success(), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("3 mutations rejected"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("7 mutations rejected"));
 }
 
 #[test]
@@ -82,6 +82,36 @@ with tempfile.TemporaryDirectory() as temporary:
     for status, stdout in [(2, ''), (2, '[]'), (0, '')]:
         rule.__globals__['run_captured'] = lambda argv: (status, stdout, 'ruff failed')
         assert rule(root, run_ruff=True), (status, stdout)
+"#,
+    );
+}
+
+#[test]
+fn given_simd_policy_mutations_when_checked_then_each_is_rejected() {
+    check_python(
+        r#"
+import pathlib, tempfile
+policy, module = checker['UNSAFE_POLICY'], checker['SIMD_MODULE']
+check = checker['unsafe_policy']
+with tempfile.TemporaryDirectory() as temporary:
+    root = pathlib.Path(temporary)
+    (root / 'src').mkdir()
+    lib = root / 'src/lib.rs'
+    good = policy + '\n' + module
+    lib.write_text(good, encoding='utf-8')
+    assert not check(root)
+    for bad in [
+        good.replace(policy, '#![deny(unsafe_code)]'),
+        good.replace(module, module.split('\n', 1)[1]),
+        good.replace(policy, policy.split('\n', 1)[0]),
+    ]:
+        lib.write_text(bad, encoding='utf-8')
+        assert check(root), bad
+    lib.write_text(good, encoding='utf-8')
+    (root / 'src/other.rs').write_text(
+        '#' + '[expect(unsafe_code, reason = "invalid")]\nmod other;',
+        encoding='utf-8')
+    assert check(root)
 "#,
     );
 }

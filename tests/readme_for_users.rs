@@ -83,7 +83,7 @@ fn each_function_has_all_parts() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "- **Inputs:**\n\n  - `",
+            "  - `",
             "- **Result:** ",
             "- **Errors:** ",
             "- **Example:**",
@@ -119,4 +119,28 @@ fn sources_do_not_claim_reading() {
         .expect("Sources section");
     assert!(!sources.contains("was read"));
     assert!(sources.contains("PROVENANCE.md"));
+}
+
+// Given README.md, when every table is listed, then no table has four or more columns.
+#[test]
+fn tables_have_at_most_three_columns() {
+    let mut fenced = false;
+    for line in README.lines() {
+        fenced ^= line.trim_start().starts_with("```");
+        if !fenced && line.trim_start().starts_with('|') {
+            let pipes = line.replace("\\|", "").matches('|').count();
+            assert!(pipes <= 4, "wide table row: {line}");
+        }
+    }
+}
+
+// Given the Rust blocks of README.md, when measured, then no line is longer than 72 characters.
+#[test]
+fn rust_lines_fit_the_crates_io_column() {
+    for block in README.split("```rust\n").skip(1) {
+        for line in block.split("```").next().unwrap_or_default().lines() {
+            let code = line.trim_start_matches(' ');
+            assert!(line.chars().count() <= 72, "long line: {code}");
+        }
+    }
 }

@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -25,12 +25,12 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
@@ -321,6 +321,9 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "batch benchmark document and README"
+cargo test --offline --locked $J --bench batch benchmark_document_has_complete_table
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -330,6 +333,20 @@ cmp docs/validation-report.json target/validation-report.json
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
+
+step "SIMD: AVX2, forced scalar, and no_std fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RICEMATH_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "SIMD: ARM64 NEON clippy and batch tests under qemu"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+RICEMATH_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
@@ -412,6 +429,40 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go test -count=1 ./...
   go mod tidy -diff
 )
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+step "Ada: build the crate and the tests, warnings are errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -P ada/tests/tests.gpr -p -q -j2 -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2 on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" --level=2 --warnings=error --checks-as-errors=on -j2
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1; then
+  "$RICEMATH_ADA_OBJ/tests/test_runner"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: the build left no file under ada/"
+left=$(find ada \( -name obj -o -name alire -o -name config -o -name '*.ali' -o -name '*.o' -o -name gnatprove -o -name '*.cswi' \) -print)
+if [ -n "$left" ]; then printf '%s\n' "$left"; fail "the Ada build left files under ada/"; fi
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-fluid-twophase-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
@@ -511,6 +562,24 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "R: package build and testthat replay of the fixture stream (r/)"
+python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"
+command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
+command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/r/fixture_results.tsv
+(
+  R_ROOT="$PWD"
+  export PATH="$HOME/.local/rlang/bin:$PATH"
+  export RICEMATH_FLUID_TWOPHASE_RESULTS="$R_ROOT/target/r/fixture_results.tsv"
+  R_WORK=$(mktemp -d "$R_ROOT/target/r/build.XXXXXX")
+  mkdir -p "$R_WORK/lib"
+  cp -r r "$R_WORK/pkg"
+  PKG_CPPFLAGS="-I$R_ROOT/capi/include" PKG_LIBS="-L$R_ROOT/target/release -Wl,-rpath,$R_ROOT/target/release -lricemath_fluid_twophase_capi" \
+    R CMD INSTALL --library="$R_WORK/lib" "$R_WORK/pkg"
+  R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(fluidtwophase); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+) || fail "R package build or testthat replay failed"
 step "Perl: standalone CPAN tarball smoke test"
 (
   CPAN_ROOT="$PWD"

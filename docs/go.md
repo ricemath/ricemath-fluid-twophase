@@ -1,7 +1,7 @@
 # Go API
 
 The pure Go library in `go/` ports all 47 public flow functions of the Rust crate. The package is `fluidtwophase`, uses
-only the standard library, and requires Go 1.24 or newer. It is not published.
+only the standard library, and requires Go 1.24 or newer. Install it from the module proxy with `go get ricemath.com/fluid-twophase@latest`.
 
 ## Status
 
@@ -19,12 +19,13 @@ only the standard library, and requires Go 1.24 or newer. It is not published.
 
 ## Use
 
-Use a clone: add the module to your application's `go.mod` with a local `replace` (adjust the path):
+Install the module from the module proxy. Read [go/README.md](../go/README.md) for the full page.
 
-```go
-require ricemath.com/fluid-twophase v0.0.0
-replace ricemath.com/fluid-twophase => ../ricemath-fluid-twophase-rust/go
+```sh
+go get ricemath.com/fluid-twophase@latest
 ```
+
+Then write the import line:
 
 ```go
 import fluidtwophase "ricemath.com/fluid-twophase"

@@ -8,6 +8,9 @@ This file lists what is new for a user in each release.
 - Rust crate: new batch functions `homogeneous_density_batch`, `homogeneous_void_fraction_batch`, `mcadams_viscosity_batch` and `slip_void_fraction_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
 - Rust crate: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
 - Python package `pyrmathfluidtwophase` 0.1.2: no change to its functions or their results.
+- Optional `simd` feature: AVX2 batch kernels on supported x86-64 CPUs with std. ARM64 uses NEON, with or without std. Results keep the scalar bits. Other builds use scalar kernels.
+
+- Plain-language pages for the library and for every function, in `docs/pages/`.
 
 ## 0.1.1 (2026-12-12)
 

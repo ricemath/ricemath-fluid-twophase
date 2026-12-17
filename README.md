@@ -1,18 +1,21 @@
 # ricemath-fluid-twophase
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
 - The crate is `no_std`.
 - It does not allocate memory.
-- It has no unsafe code.
+- With default features, it has no unsafe code.
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform.
+- A native Ada 2022 port is in `ada/`. Read [the Ada page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md); install it with `alr with ricemath_fluid_twophase`.
 
 ## Install
 
 Perl users can run `cpanm Math::RiceMath::FluidTwophase`. See [docs/perl.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md#install).
+
+Go users can run `go get ricemath.com/fluid-twophase@latest`. See https://pkg.go.dev/ricemath.com/fluid-twophase for the package page.
 
 Run this command in your project:
 
@@ -37,19 +40,40 @@ Import what you need at the top of your file:
 use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
 ```
 
+## SIMD batches
+
+The `simd` feature is off by default. Turn it on in `Cargo.toml`:
+
+```toml
+ricemath-fluid-twophase = { version = "0.1", features = ["simd"] }
+```
+
+It adds AVX2 kernels on x86-64 with CPU support and NEON kernels on ARM64.
+They serve `homogeneous_void_fraction_batch`, `homogeneous_density_batch`,
+`mcadams_viscosity_batch`, and `slip_void_fraction_batch`, for `f32` and `f64`.
+Other targets use scalar kernels. On x86-64, AVX2 detection needs the `std` feature.
+Call `batch_kernel()` to check the active kernel.
+Each batch result has the same bits as its scalar function. Errors also stay the same.
+The SIMD kernels use unsafe intrinsics. Without `simd`, the crate forbids unsafe code.
+Speed depends on the workload. See the [measured benchmarks](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/benchmarks.md).
+
 ## Quick start
 
 This program gets a result. It uses sample phase properties (water and air). Use the properties of your fluid.
 
 ```rust
-use ricemath_fluid_twophase::{Error, Phases, homogeneous_density, homogeneous_void_fraction};
+use ricemath_fluid_twophase::{
+    Error, Phases, homogeneous_density, homogeneous_void_fraction,
+};
 
 fn main() -> Result<(), Error> {
     // Phase properties in SI units: kg/m^3 and Pa s.
     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
     let x = 0.01; // Gas mass fraction, no unit.
-    let alpha = homogeneous_void_fraction(x, phases)?; // Gas volume fraction, no unit.
-    let density = homogeneous_density(x, phases)?; // Mixture density in kg/m^3.
+    // Gas volume fraction, no unit.
+    let alpha = homogeneous_void_fraction(x, phases)?;
+    // Mixture density in kg/m^3.
+    let density = homogeneous_density(x, phases)?;
     println!("void fraction {alpha:.4}");
     println!("density {density:.3} kg/m^3");
     Ok(())
@@ -94,60 +118,58 @@ These quantities, friction factors, `c`, `c0`, and all multipliers are unitless.
 `G` denotes `mass_flux` (kg/(m² s)), `D` denotes `diameter` (m), `sigma` is surface tension (N/m),
 and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient (Pa/m).
 
-| Function | Returns (SI units) | Main inputs (SI units as defined above) | Note |
-|---|---|---|---|
-| [`homogeneous_void_fraction`](#homogeneous_void_fraction) | Gas void fraction (unitless) | x, phases | Equal phase velocities. |
-| [`homogeneous_density`](#homogeneous_density) | Mixture density (kg/m³) | x, phases | Homogeneous model. |
-| [`mcadams_viscosity`](#mcadams_viscosity) | Mixture dynamic viscosity (Pa s) | x, phases | McAdams harmonic mixture. |
-| [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt) | Xtt (unitless) | x, phases | Turbulent-turbulent parameter; `NoValue` at x = 0. |
-| [`slip_void_fraction`](#slip_void_fraction) | Gas void fraction (unitless) | x, phases, slip | Converts mass quality using a specified velocity ratio. |
-| [`zivi_void_fraction`](#zivi_void_fraction) | Gas void fraction (unitless) | x, phases | Zivi slip correlation. |
-| [`chisholm_void_fraction`](#chisholm_void_fraction) | Gas void fraction (unitless) | x, phases | Chisholm slip correlation. |
-| [`smith_void_fraction`](#smith_void_fraction) | Gas void fraction (unitless) | x, phases | Smith with `SMITH_K = 0.4`. |
-| [`armand_void_fraction`](#armand_void_fraction) | Gas void fraction (unitless) | x, phases | Armand factor; single-phase endpoints are handled explicitly. |
-| [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction) | Gas void fraction (unitless) | x, phases | Uses Xtt with the Butterworth-cited void relation. |
-| [`drift_flux_void_fraction`](#drift_flux_void_fraction) | Gas void fraction (unitless) | x, phases, G, c0, drift_velocity (m/s) | Zuber-Findlay form with supplied distribution and drift. |
-| [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, g | Rouhani-Axelsson in Steiner's form. |
-| [`martinelli_parameter`](#martinelli_parameter) | X (unitless) | dp_liquid, dp_gas | Square root of the phase gradient ratio. |
-| [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier) | Liquid multiplier phi_l² (unitless) | martinelli, c | Multiply the liquid-phase gradient. |
-| [`chisholm_gas_multiplier`](#chisholm_gas_multiplier) | Gas multiplier phi_g² (unitless) | martinelli, c | Multiply the gas-phase gradient. |
-| [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) | Frictional gradient (Pa/m) | dp_liquid, dp_gas, c | Phase gradients use each phase's own mass flux. |
-| [`friedel_multiplier`](#friedel_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, phases, sigma, G, D, f_liquid_only, f_gas_only, g | Multiply the liquid-only gradient at total mass flux; use one friction-factor convention. |
-| [`two_phase_froude_number`](#two_phase_froude_number) | Froude number (unitless) | G, density (kg/m³), D, g | Supply homogeneous mixture density. |
-| [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch) | Gas void fractions (unitless) | x slice, phases, out | Batch form; same bits as the single call. |
-| [`homogeneous_density_batch`](#homogeneous_density_batch) | Mixture densities (kg/m³) | x slice, phases, out | Batch form; same bits as the single call. |
-| [`mcadams_viscosity_batch`](#mcadams_viscosity_batch) | Mixture viscosities (Pa s) | x slice, phases, out | Batch form; same bits as the single call. |
-| [`slip_void_fraction_batch`](#slip_void_fraction_batch) | Gas void fractions (unitless) | x slice, phases, slip slice, out | Batch form; same bits as the single call. |
-| [`batch_kernel`](#batch_kernel) | Kernel name | none | Batch form; same bits as the single call. |
-| [`two_phase_weber_number`](#two_phase_weber_number) | Weber number (unitless) | G, density (kg/m³), D, sigma | Supply homogeneous mixture density. |
-| [`friction_gradient`](#friction_gradient) | Single-phase frictional gradient (Pa/m) | darcy_f, G, D, density (kg/m³) | Uses a Darcy friction factor. |
-| [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient) | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only | Both input gradients use total mass flux. |
-| [`void_weighted_density`](#void_weighted_density) | Mixture density (kg/m³) | alpha, phases | Volume-weighted phase densities. |
-| [`momentum_density`](#momentum_density) | Momentum density (kg/m³) | x, alpha, phases | Separated-flow momentum definition. |
-| [`hydrostatic_gradient`](#hydrostatic_gradient) | Signed hydrostatic gradient (Pa/m) | alpha, phases, g, sin_angle (unitless) | Sign follows the inclination sine. |
-| [`gas_velocity`](#gas_velocity) | True gas velocity (m/s) | x, alpha, phases, G | Uses the gas area fraction. |
-| [`liquid_velocity`](#liquid_velocity) | True liquid velocity (m/s) | x, alpha, phases, G | Uses the liquid area fraction. |
-| [`superficial_gas_velocity`](#superficial_gas_velocity) | Superficial gas velocity (m/s) | x, phases, G | Gas flow divided by full pipe area. |
-| [`superficial_liquid_velocity`](#superficial_liquid_velocity) | Superficial liquid velocity (m/s) | x, phases, G | Liquid flow divided by full pipe area. |
-| [`equilibrium_quality`](#equilibrium_quality) | Equilibrium quality (unitless) | enthalpy, h_liquid, h_gas (J/kg) | Result is not clamped to [0, 1]. |
-| [`slip_quality`](#slip_quality) | Gas mass quality (unitless) | alpha, phases, slip | Inverts `slip_void_fraction`. |
-| [`slip_ratio`](#slip_ratio) | Gas/liquid velocity ratio (unitless) | x, alpha, phases | Requires both fractions strictly between 0 and 1. |
-| [`fauske_void_fraction`](#fauske_void_fraction) | Gas void fraction (unitless) | x, phases | Slip ratio sqrt(rho_l / rho_g). |
-| [`huq_loth_void_fraction`](#huq_loth_void_fraction) | Gas void fraction (unitless) | x, phases | Huq-Loth form; 1 at x = 1. |
-| [`baroczy_void_fraction`](#baroczy_void_fraction) | Gas void fraction (unitless) | x, phases | Baroczy form with density and viscosity ratios. |
-| [`gregory_scott_void_fraction`](#gregory_scott_void_fraction) | Gas void fraction (unitless) | x, phases | Drift-flux form with c0 = 1.19 and no drift velocity. |
-| [`nicklin_wilkes_davidson_void_fraction`](#nicklin_wilkes_davidson_void_fraction) | Gas void fraction (unitless) | x, phases, G, D, g | Drift-flux form with c0 = 1.2. |
-| [`dix_void_fraction`](#dix_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, g | Drift-flux form with Dix's c0. |
-| [`rouhani_axelsson_2_void_fraction`](#rouhani_axelsson_2_void_fraction) | Gas void fraction (unitless) | x, phases, sigma, G, D, g | Rouhani-Axelsson second form. |
-| [`chisholm_b_coefficient`](#chisholm_b_coefficient) | Chisholm B (unitless) | gamma (unitless), G | Banded in gamma and G. |
-| [`chisholm_b_multiplier`](#chisholm_b_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, dp_liquid_only, dp_gas_only, G | Chisholm B-coefficient method. |
-| [`chisholm_b_gradient`](#chisholm_b_gradient) | Frictional gradient (Pa/m) | x, dp_liquid_only, dp_gas_only, G | Multiplier times the liquid-only gradient. |
-| [`gronnerud_multiplier`](#gronnerud_multiplier) | Liquid-only multiplier phi_lo² (unitless) | x, phases, G, D, g | Gronnerud correlation. |
-| [`gronnerud_gradient`](#gronnerud_gradient) | Frictional gradient (Pa/m) | x, phases, dp_liquid_only, G, D, g | Multiplier times the liquid-only gradient. |
-| [`acceleration_pressure_change`](#acceleration_pressure_change) | Accelerational pressure change (Pa) | G, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out | Separated-flow momentum densities at inlet and outlet. |
-| [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change) | Accelerational pressure change (Pa) | G, x_in, phases_in, x_out, phases_out | Homogeneous densities at inlet and outlet. |
-| [`total_superficial_velocity`](#total_superficial_velocity) | Total superficial velocity (m/s) | x, phases, G | Sum of the gas and liquid superficial velocities. |
-| [`drift_flux_quality`](#drift_flux_quality) | Gas mass quality (unitless) | alpha, phases, G, c0, drift_velocity (m/s) | Inverts `drift_flux_void_fraction`. |
+- [`homogeneous_void_fraction`](#homogeneous_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Equal phase velocities.
+- [`homogeneous_density`](#homogeneous_density): returns Mixture density (kg/m³); inputs x, phases. Homogeneous model.
+- [`mcadams_viscosity`](#mcadams_viscosity): returns Mixture dynamic viscosity (Pa s); inputs x, phases. McAdams harmonic mixture.
+- [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt): returns Xtt (unitless); inputs x, phases. Turbulent-turbulent parameter; `NoValue` at x = 0.
+- [`slip_void_fraction`](#slip_void_fraction): returns Gas void fraction (unitless); inputs x, phases, slip. Converts mass quality using a specified velocity ratio.
+- [`zivi_void_fraction`](#zivi_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Zivi slip correlation.
+- [`chisholm_void_fraction`](#chisholm_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Chisholm slip correlation.
+- [`smith_void_fraction`](#smith_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Smith with `SMITH_K = 0.4`.
+- [`armand_void_fraction`](#armand_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Armand factor; single-phase endpoints are handled explicitly.
+- [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Uses Xtt with the Butterworth-cited void relation.
+- [`drift_flux_void_fraction`](#drift_flux_void_fraction): returns Gas void fraction (unitless); inputs x, phases, G, c0, drift_velocity (m/s). Zuber-Findlay form with supplied distribution and drift.
+- [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction): returns Gas void fraction (unitless); inputs x, phases, sigma, G, g. Rouhani-Axelsson in Steiner's form.
+- [`martinelli_parameter`](#martinelli_parameter): returns X (unitless); inputs dp_liquid, dp_gas. Square root of the phase gradient ratio.
+- [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier): returns Liquid multiplier phi_l² (unitless); inputs martinelli, c. Multiply the liquid-phase gradient.
+- [`chisholm_gas_multiplier`](#chisholm_gas_multiplier): returns Gas multiplier phi_g² (unitless); inputs martinelli, c. Multiply the gas-phase gradient.
+- [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient): returns Frictional gradient (Pa/m); inputs dp_liquid, dp_gas, c. Phase gradients use each phase's own mass flux.
+- [`friedel_multiplier`](#friedel_multiplier): returns Liquid-only multiplier phi_lo² (unitless); inputs x, phases, sigma, G, D, f_liquid_only, f_gas_only, g. Multiply the liquid-only gradient at total mass flux; use one friction-factor convention.
+- [`two_phase_froude_number`](#two_phase_froude_number): returns Froude number (unitless); inputs G, density (kg/m³), D, g. Supply homogeneous mixture density.
+- [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch): returns Gas void fractions (unitless); inputs x slice, phases, out. Batch form; same bits as the single call.
+- [`homogeneous_density_batch`](#homogeneous_density_batch): returns Mixture densities (kg/m³); inputs x slice, phases, out. Batch form; same bits as the single call.
+- [`mcadams_viscosity_batch`](#mcadams_viscosity_batch): returns Mixture viscosities (Pa s); inputs x slice, phases, out. Batch form; same bits as the single call.
+- [`slip_void_fraction_batch`](#slip_void_fraction_batch): returns Gas void fractions (unitless); inputs x slice, phases, slip slice, out. Batch form; same bits as the single call.
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs none. Batch form; same bits as the single call.
+- [`two_phase_weber_number`](#two_phase_weber_number): returns Weber number (unitless); inputs G, density (kg/m³), D, sigma. Supply homogeneous mixture density.
+- [`friction_gradient`](#friction_gradient): returns Single-phase frictional gradient (Pa/m); inputs darcy_f, G, D, density (kg/m³). Uses a Darcy friction factor.
+- [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient): returns Frictional gradient (Pa/m); inputs x, dp_liquid_only, dp_gas_only. Both input gradients use total mass flux.
+- [`void_weighted_density`](#void_weighted_density): returns Mixture density (kg/m³); inputs alpha, phases. Volume-weighted phase densities.
+- [`momentum_density`](#momentum_density): returns Momentum density (kg/m³); inputs x, alpha, phases. Separated-flow momentum definition.
+- [`hydrostatic_gradient`](#hydrostatic_gradient): returns Signed hydrostatic gradient (Pa/m); inputs alpha, phases, g, sin_angle (unitless). Sign follows the inclination sine.
+- [`gas_velocity`](#gas_velocity): returns True gas velocity (m/s); inputs x, alpha, phases, G. Uses the gas area fraction.
+- [`liquid_velocity`](#liquid_velocity): returns True liquid velocity (m/s); inputs x, alpha, phases, G. Uses the liquid area fraction.
+- [`superficial_gas_velocity`](#superficial_gas_velocity): returns Superficial gas velocity (m/s); inputs x, phases, G. Gas flow divided by full pipe area.
+- [`superficial_liquid_velocity`](#superficial_liquid_velocity): returns Superficial liquid velocity (m/s); inputs x, phases, G. Liquid flow divided by full pipe area.
+- [`equilibrium_quality`](#equilibrium_quality): returns Equilibrium quality (unitless); inputs enthalpy, h_liquid, h_gas (J/kg). Result is not clamped to [0, 1].
+- [`slip_quality`](#slip_quality): returns Gas mass quality (unitless); inputs alpha, phases, slip. Inverts `slip_void_fraction`.
+- [`slip_ratio`](#slip_ratio): returns Gas/liquid velocity ratio (unitless); inputs x, alpha, phases. Requires both fractions strictly between 0 and 1.
+- [`fauske_void_fraction`](#fauske_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Slip ratio sqrt(rho_l / rho_g).
+- [`huq_loth_void_fraction`](#huq_loth_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Huq-Loth form; 1 at x = 1.
+- [`baroczy_void_fraction`](#baroczy_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Baroczy form with density and viscosity ratios.
+- [`gregory_scott_void_fraction`](#gregory_scott_void_fraction): returns Gas void fraction (unitless); inputs x, phases. Drift-flux form with c0 = 1.19 and no drift velocity.
+- [`nicklin_wilkes_davidson_void_fraction`](#nicklin_wilkes_davidson_void_fraction): returns Gas void fraction (unitless); inputs x, phases, G, D, g. Drift-flux form with c0 = 1.2.
+- [`dix_void_fraction`](#dix_void_fraction): returns Gas void fraction (unitless); inputs x, phases, sigma, G, g. Drift-flux form with Dix's c0.
+- [`rouhani_axelsson_2_void_fraction`](#rouhani_axelsson_2_void_fraction): returns Gas void fraction (unitless); inputs x, phases, sigma, G, D, g. Rouhani-Axelsson second form.
+- [`chisholm_b_coefficient`](#chisholm_b_coefficient): returns Chisholm B (unitless); inputs gamma (unitless), G. Banded in gamma and G.
+- [`chisholm_b_multiplier`](#chisholm_b_multiplier): returns Liquid-only multiplier phi_lo² (unitless); inputs x, dp_liquid_only, dp_gas_only, G. Chisholm B-coefficient method.
+- [`chisholm_b_gradient`](#chisholm_b_gradient): returns Frictional gradient (Pa/m); inputs x, dp_liquid_only, dp_gas_only, G. Multiplier times the liquid-only gradient.
+- [`gronnerud_multiplier`](#gronnerud_multiplier): returns Liquid-only multiplier phi_lo² (unitless); inputs x, phases, G, D, g. Gronnerud correlation.
+- [`gronnerud_gradient`](#gronnerud_gradient): returns Frictional gradient (Pa/m); inputs x, phases, dp_liquid_only, G, D, g. Multiplier times the liquid-only gradient.
+- [`acceleration_pressure_change`](#acceleration_pressure_change): returns Accelerational pressure change (Pa); inputs G, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out. Separated-flow momentum densities at inlet and outlet.
+- [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change): returns Accelerational pressure change (Pa); inputs G, x_in, phases_in, x_out, phases_out. Homogeneous densities at inlet and outlet.
+- [`total_superficial_velocity`](#total_superficial_velocity): returns Total superficial velocity (m/s); inputs x, phases, G. Sum of the gas and liquid superficial velocities.
+- [`drift_flux_quality`](#drift_flux_quality): returns Gas mass quality (unitless); inputs alpha, phases, G, c0, drift_velocity (m/s). Inverts `drift_flux_void_fraction`.
 
 The root also exposes `Phases`, `Float`, `Error`, `VERSION`, `SMITH_K`, and the Chisholm constants:
 `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5`.
@@ -283,7 +305,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, homogeneous_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, homogeneous_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = homogeneous_void_fraction(0.1, phases)?;
@@ -613,7 +637,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, lockhart_martinelli_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, lockhart_martinelli_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = lockhart_martinelli_void_fraction(0.1, phases)?;
@@ -785,7 +811,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, drift_flux_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, drift_flux_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = drift_flux_void_fraction(0.1, phases, 500.0, 1.2, 0.2)?;
@@ -832,10 +860,18 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, rouhani_axelsson_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = rouhani_axelsson_void_fraction(0.1, phases, 0.07, 500.0, 9.81)?;
+  let result = rouhani_axelsson_void_fraction(
+      0.1,
+      phases,
+      0.07,
+      500.0,
+      9.81,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -873,7 +909,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, gregory_scott_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, gregory_scott_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = gregory_scott_void_fraction(0.1, phases)?;
@@ -920,10 +958,18 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, nicklin_wilkes_davidson_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, nicklin_wilkes_davidson_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = nicklin_wilkes_davidson_void_fraction(0.1, phases, 500.0, 0.05, 9.81)?;
+  let result = nicklin_wilkes_davidson_void_fraction(
+      0.1,
+      phases,
+      500.0,
+      0.05,
+      9.81,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -1016,10 +1062,19 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, rouhani_axelsson_2_void_fraction};
+  use ricemath_fluid_twophase::{
+      Error, Phases, rouhani_axelsson_2_void_fraction,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = rouhani_axelsson_2_void_fraction(0.1, phases, 0.07, 500.0, 0.05, 9.81)?;
+  let result = rouhani_axelsson_2_void_fraction(
+      0.1,
+      phases,
+      0.07,
+      500.0,
+      0.05,
+      9.81,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -1108,7 +1163,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, total_superficial_velocity};
+  use ricemath_fluid_twophase::{
+      Error, Phases, total_superficial_velocity,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = total_superficial_velocity(0.1, phases, 500.0)?;
@@ -1151,7 +1208,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, superficial_gas_velocity};
+  use ricemath_fluid_twophase::{
+      Error, Phases, superficial_gas_velocity,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = superficial_gas_velocity(0.1, phases, 500.0)?;
@@ -1194,7 +1253,9 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, superficial_liquid_velocity};
+  use ricemath_fluid_twophase::{
+      Error, Phases, superficial_liquid_velocity,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
   let result = superficial_liquid_velocity(0.1, phases, 500.0)?;
@@ -1714,7 +1775,16 @@ Guides with more detail:
   use ricemath_fluid_twophase::{Error, Phases, friedel_multiplier};
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = friedel_multiplier(0.1, phases, 0.07, 500.0, 0.05, 0.02, 0.03, 9.81)?;
+  let result = friedel_multiplier(
+      0.1,
+      phases,
+      0.07,
+      500.0,
+      0.05,
+      0.02,
+      0.03,
+      9.81,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -1940,7 +2010,14 @@ Guides with more detail:
   use ricemath_fluid_twophase::{Error, Phases, gronnerud_gradient};
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = gronnerud_gradient(0.1, phases, 2000.0, 500.0, 0.05, 9.81)?;
+  let result = gronnerud_gradient(
+      0.1,
+      phases,
+      2000.0,
+      500.0,
+      0.05,
+      9.81,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -2074,10 +2151,20 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, acceleration_pressure_change};
+  use ricemath_fluid_twophase::{
+      Error, Phases, acceleration_pressure_change,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = acceleration_pressure_change(500.0, 0.05, 0.4, phases, 0.2, 0.7, phases)?;
+  let result = acceleration_pressure_change(
+      500.0,
+      0.05,
+      0.4,
+      phases,
+      0.2,
+      0.7,
+      phases,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
@@ -2121,10 +2208,18 @@ Guides with more detail:
 - **Example:**
 
   ```rust
-  use ricemath_fluid_twophase::{Error, Phases, homogeneous_acceleration_pressure_change};
+  use ricemath_fluid_twophase::{
+      Error, Phases, homogeneous_acceleration_pressure_change,
+  };
 
   let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5)?;
-  let result = homogeneous_acceleration_pressure_change(500.0, 0.05, phases, 0.2, phases)?;
+  let result = homogeneous_acceleration_pressure_change(
+      500.0,
+      0.05,
+      phases,
+      0.2,
+      phases,
+  )?;
   println!("{result}");
   Ok::<(), Error>(())
   ```
