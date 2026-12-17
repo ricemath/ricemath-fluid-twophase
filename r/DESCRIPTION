@@ -8,7 +8,7 @@ Description: Thin R wrappers for the C library of this repository
     slip, multipliers and pressure gradients of two-phase pipe flow.
     Every function calls the C library; bad input gives an R error and
     the R process continues.
-License: MIT + file LICENSE
+License: Apache License (== 2.0)
 Encoding: UTF-8
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3

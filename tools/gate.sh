@@ -568,7 +568,17 @@ command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 mkdir -p target/r
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/r/fixture_results.tsv
-RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/r/fixture_results.tsv" bash tools/r/test.sh
+(
+  R_ROOT="$PWD"
+  export PATH="$HOME/.local/rlang/bin:$PATH"
+  export RICEMATH_FLUID_TWOPHASE_RESULTS="$R_ROOT/target/r/fixture_results.tsv"
+  R_WORK=$(mktemp -d "$R_ROOT/target/r/build.XXXXXX")
+  mkdir -p "$R_WORK/lib"
+  cp -r r "$R_WORK/pkg"
+  RM_CAPI_INCLUDE="$R_ROOT/capi/include" RM_CAPI_DIR="$R_ROOT/target/release" \
+    R CMD INSTALL --no-docs --library="$R_WORK/lib" "$R_WORK/pkg"
+  R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(fluidtwophase); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+) || fail "R package build or testthat replay failed"
 step "Perl: standalone CPAN tarball smoke test"
 (
   CPAN_ROOT="$PWD"

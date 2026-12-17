@@ -7,7 +7,7 @@ holds no formulas of its own.
 ## Build and test
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`.
-2. Run `bash tools/r/test.sh` from the repository root. It copies `r/` to a new folder under
+2. Run `bash tools/gate.sh` (its R step) from the repository root. It copies `r/` to a new folder under
    `target/r/`, installs the package there and runs the tests in `r/tests/testthat/`.
    You need `R`, `Rscript` and the R package `testthat`
    (for example in `$HOME/.local/rlang/bin`).
