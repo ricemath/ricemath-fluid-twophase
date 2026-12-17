@@ -1,0 +1,15 @@
+with "../ricemath_fluid_twophase.gpr";
+
+project Examples is
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/examples";
+   for Exec_Dir use Obj & "/examples";
+   for Main use ("doc_example.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe");
+   end Compiler;
+end Examples;

@@ -1,0 +1,17 @@
+name = "ricemath_fluid_twophase"
+description = "Two-phase pipe flow: void fraction, pressure gradient, flow quantities"
+long-description = """Two-phase flow is a gas and a liquid that flow together in a pipe, such as steam and water in a boiler tube.
+
+This library gives you the void fraction from slip and drift-flux correlations, the density and viscosity of the mix, the phase velocities, and the pressure gradient from friction, height and acceleration. The main functions are Slip_Void_Fraction, Homogeneous_Density, Lockhart_Martinelli_Gradient, Friedel_Multiplier, Drift_Flux_Void_Fraction and Hydrostatic_Gradient.
+
+Each function returns a value or an error. None raises an exception. It needs no other library.
+
+More: https://ricemath.com/fluidtwophase"""
+version = "0.1.1"
+website = "https://ricemath.com/fluidtwophase"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
+licenses = "MIT OR Apache-2.0"
+tags = ["fluid", "two-phase", "pipe-flow", "engineering", "thermal-hydraulics"]
+project-files = ["ricemath_fluid_twophase.gpr"]

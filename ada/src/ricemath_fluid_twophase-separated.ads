@@ -1,0 +1,41 @@
+with Ricemath_Fluid_Twophase.Checks;
+--  SPARK_Mode is Off: separated-flow functions use IEEE floating-point arithmetic.
+
+generic
+   type Real is digits <>;
+   with package Properties is new Ricemath_Fluid_Twophase.Phases (Real);
+package Ricemath_Fluid_Twophase.Separated with SPARK_Mode => Off is
+   package Validation is new Checks (Real);
+   subtype Result is Validation.Result;
+   --  rho = alpha*rho_g+(1-alpha)*rho_l, kg/m^3. Errors: alpha in [0,1].
+   function Void_Weighted_Density
+     (Alpha : Real; Ph : Properties.Phases) return Result;
+   --  rho = 1/(x^2/(alpha*rho_g)+(1-x)^2/((1-alpha)*rho_l)), kg/m^3.
+   --  Errors: x in [0,1], alpha in (0,1), nonfinite.
+   function Momentum_Density
+     (X, Alpha : Real; Ph : Properties.Phases) return Result;
+   --  dp = G*(G/rho_out)-G*(G/rho_in), Pa; momentum densities.
+   --  Errors: mass_flux (> 0), x and alpha in and out, nonfinite.
+   function Acceleration_Pressure_Change
+     (Mass_Flux, X_In, Alpha_In : Real;
+      Ph_In                     : Properties.Phases;
+      X_Out, Alpha_Out          : Real;
+      Ph_Out                    : Properties.Phases) return Result;
+   --  As above, homogeneous densities. Errors: mass_flux (> 0), x_in, x_out.
+   function Homogeneous_Acceleration_Pressure_Change
+     (Mass_Flux, X_In : Real;
+      Ph_In           : Properties.Phases;
+      X_Out           : Real;
+      Ph_Out          : Properties.Phases) return Result;
+   --  dp/dz = (alpha*rho_g+(1-alpha)*rho_l)*g*sin_angle, Pa/m.
+   --  Errors: alpha in [0,1], g (> 0), sin_angle in [-1,1], nonfinite.
+   function Hydrostatic_Gradient
+     (Alpha : Real; Ph : Properties.Phases; G, Sin_Angle : Real) return Result;
+   --  u_g = G*x/(rho_g*alpha), m/s. Errors: x in [0,1], alpha in (0,1),
+   --  mass_flux >= 0, nonfinite.
+   function Gas_Velocity
+     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result;
+   --  u_l = G*(1-x)/(rho_l*(1-alpha)), m/s. Errors as Gas_Velocity.
+   function Liquid_Velocity
+     (X, Alpha : Real; Ph : Properties.Phases; Mass_Flux : Real) return Result;
+end Ricemath_Fluid_Twophase.Separated;
