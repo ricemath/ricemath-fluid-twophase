@@ -1,4 +1,4 @@
-# ricemathfluidtwophase: two-phase flow in R
+# fluidtwophase: two-phase flow in R
 
 @LANGUAGES@
 
@@ -8,10 +8,13 @@ The source folder of this package is https://github.com/ricemath/ricemath-fluid-
 
 ## Install
 
-You need R, a C compiler, GNU make and Rust. Get the source of the library, then run these two commands in its top folder:
+You need R, a C compiler and Rust, on Linux. Get the source of the library, then run these two commands in its top folder:
 
 ```sh
 cargo build --release -p ricemath-fluid-twophase-capi
+LIB="$PWD/target/release"
+PKG_CPPFLAGS="-I$PWD/capi/include" \
+PKG_LIBS="-L$LIB -Wl,-rpath,$LIB -lricemath_fluid_twophase_capi" \
 R CMD INSTALL r
 ```
 
@@ -21,7 +24,7 @@ Water and air flow in a pipe. 1 percent of the mass is air. How much of the pipe
 
 <!-- example -->
 ```r
-library(ricemathfluidtwophase)
+library(fluidtwophase)
 water_air <- phases(998.2, 1.204, 0.001002, 1.81e-05)
 alpha <- homogeneous_void_fraction(0.01, water_air)
 cat(sprintf("%.4f\n", alpha))
@@ -36,22 +39,22 @@ Output:
 
 Each input is one number. Use consistent units, for example SI units.
 
-A function whose name ends in `_f32` calculates with 32-bit numbers. For it, make the phases with `phases_f32`.
+Each function, except `phases`, also takes `single = TRUE`. It then calculates with 32-bit numbers.
 
 ## Errors
 
-A bad input gives an R error of the class `fluidtwophase_error`. R does not stop your session. The message gives the kind of the fault and the name of the wrong input. The error value holds `status`, `kind`, `field` and `reason`.
+A bad input of a calculation gives an R error of the class `fluidtwophase_error`. Your R session goes on. The error value holds `status`, `field` (the name of the wrong input) and `reason`. The function `phases` only collects the four numbers. They are checked when a calculation uses them.
 
 ```r
 result <- tryCatch(
   homogeneous_void_fraction(2, water_air),
   fluidtwophase_error = function(e) e
 )
-result$kind   # "invalid_input"
-result$field  # "x"
+fluidtwophase_error_kind(result$status)  # "invalid_input"
+result$field                             # "x"
 ```
 
-The kind `invalid_input` means that an input is outside its range. The kind `no_value` means that the inputs are in range but there is no number to give. `error_kind(status)` and `error_kind_name(status)` read a status code. `library_version()` gives the version of the library.
+The kind `invalid_input` means that an input is outside its range. The kind `no_value` means that the inputs are in range but there is no number to give. A value of the wrong shape, for example two numbers for `x`, is a plain R error. `fluidtwophase_version()` gives the version of the library.
 
 ## Functions
 

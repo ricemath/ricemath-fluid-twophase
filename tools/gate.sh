@@ -563,6 +563,7 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 step "R: package build and testthat replay of the fixture stream (r/)"
+python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"
 command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
 command -v R >/dev/null 2>&1 || fail "required tool R is not installed"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
@@ -576,7 +577,7 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --exampl
   mkdir -p "$R_WORK/lib"
   cp -r r "$R_WORK/pkg"
   PKG_CPPFLAGS="-I$R_ROOT/capi/include" PKG_LIBS="-L$R_ROOT/target/release -Wl,-rpath,$R_ROOT/target/release -lricemath_fluid_twophase_capi" \
-    R CMD INSTALL --no-docs --library="$R_WORK/lib" "$R_WORK/pkg"
+    R CMD INSTALL --library="$R_WORK/lib" "$R_WORK/pkg"
   R_LIBS="$R_WORK/lib" Rscript -e 'library(testthat); library(fluidtwophase); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 ) || fail "R package build or testthat replay failed"
 step "Perl: standalone CPAN tarball smoke test"
