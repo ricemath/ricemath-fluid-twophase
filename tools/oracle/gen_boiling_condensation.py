@@ -217,7 +217,8 @@ def shah_o(a: list[mp.mpf]) -> mp.mpf:
     """Shah (1979) in-tube film condensation heat transfer coefficient."""
     hl, x, pr = a
     t1 = (1 - x) ** mp.mpf("0.8")
-    t2 = mp.mpf("3.8") * (x ** mp.mpf("0.76")) * ((1 - x) ** mp.mpf("0.04")) / (pr ** mp.mpf("0.38"))
+    num = mp.mpf("3.8") * (x ** mp.mpf("0.76")) * ((1 - x) ** mp.mpf("0.04"))
+    t2 = num / (pr ** mp.mpf("0.38"))
     return hl * (t1 + t2)
 
 
