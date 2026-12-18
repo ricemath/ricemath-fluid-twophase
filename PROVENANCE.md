@@ -44,3 +44,9 @@ were checked. The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with t
 | Friedel (1979) | Liquid-only friction multiplier | [friedel](spec/friedel.yaml) | none |
 | Muller-Steinhagen and Heck (1986) | Frictional pressure gradient | [gradient](spec/gradient.yaml) | none |
 | Collier and Thome, Convective Boiling and Condensation | Separated-flow and flow definitions | [separated](spec/separated.yaml), [flow](spec/flow.yaml) | none |
+| Thom (1964), *Int. J. Heat Mass Transfer* | Thom slip-factor void fraction (analytical form; no table copied) | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| Thom, Walker, Fallon and Reising (1965), *Proc. Inst. Mech. Eng.* | Thom subcooled/nucleate boiling superheat correlation | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| Cooper (1984), *Advances in Heat Transfer* | Cooper reduced-pressure nucleate pool boiling heat transfer coefficient | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| Chen (1966), *Ind. Eng. Chem. Process Des. Dev.* (curve fits via Collier and Thome) | Chen convective boiling enhancement factor F and suppression factor S | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| Nusselt (1916), *Z. Ver. Dtsch. Ing.* | Nusselt laminar film condensation on a vertical plate | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| Shah (1979), *Int. J. Heat Mass Transfer* | Shah in-tube film condensation heat transfer coefficient | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |

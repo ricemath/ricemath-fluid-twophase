@@ -66,6 +66,7 @@ mod phases;
 
 pub mod basic;
 pub mod batch;
+pub mod boiling_condensation;
 pub mod chisholm;
 pub mod flow;
 pub mod friedel;

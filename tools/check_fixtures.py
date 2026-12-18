@@ -16,7 +16,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 NEEDED = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
-HEADERS = {"basic_derivatives.tsv": "# generator: tools/oracle/gen_basic_derivatives.py "}
+HEADERS = {
+    "basic_derivatives.tsv": "# generator: tools/oracle/gen_basic_derivatives.py ",
+    "boiling_condensation.tsv": "# generator: tools/oracle/gen_boiling_condensation.py ",
+    "boiling_condensation_f32.tsv": "# generator: tools/oracle/gen_boiling_condensation.py ",
+}
 
 
 def check_file(rel: str, digest: str, rows: str) -> list[str]:
