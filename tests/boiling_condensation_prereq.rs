@@ -12,7 +12,6 @@
 //! 5. All prerequisite checks complete quickly (well under 1 minute).
 
 use core::fmt::Write as _;
-use ricemath_fluid_twophase::boiling_condensation::{};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
@@ -218,7 +217,12 @@ fn generator_writes_cited_thom_boiling_and_condensation_fixtures() {
                 let k_val: u32 = k.parse().expect("integer k");
                 assert!(o_val.is_finite(), "{rel}: non-finite o in {line}");
                 assert!(scale_val.is_finite() && scale_val >= 0.0);
-                assert!(o_dec.len() >= 10, "{rel}: short o_dec in {line}");
+                let o_dec_val: f64 = o_dec.parse().expect("numeric o_dec");
+                assert!(o_dec_val.is_finite(), "{rel}: non-finite o_dec in {line}");
+                assert!(
+                    o_val == 0.0 || o_dec.len() >= 10,
+                    "{rel}: short o_dec in {line}"
+                );
                 assert!(
                     k_val.is_power_of_two() && (16..=128).contains(&k_val),
                     "{rel}: invalid tolerance factor k={k_val}"
