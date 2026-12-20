@@ -2,7 +2,7 @@
 
 # Ada API
 
-The Ada library in `ada/` ports all 47 public flow functions of the Rust crate. It is a native Ada 2022 package tree
+The Ada library in `ada/` ports all 60 public flow functions of the Rust crate. It is a native Ada 2022 package tree
 named `Ricemath_Fluid_Twophase`. It needs no other library. You can get it with Alire.
 
 ## In plain words
@@ -44,6 +44,8 @@ The text is the same as in the Rust crate.
 
 | Package | Functions |
 |---|---|
+| `Ricemath_Fluid_Twophase.Boiling_Condensation` | Thom, Cooper and Chen boiling; Nusselt and Shah condensation |
+| `Ricemath_Fluid_Twophase.Critical_Fittings` | Leung critical flow, Fauske and Moody slip, fitting multipliers |
 | `Ricemath_Fluid_Twophase.Basic` | homogeneous model, slip void fraction, `Lockhart_Martinelli_Xtt` |
 | `Ricemath_Fluid_Twophase.Void_Slip` | void fraction from a slip correlation |
 | `Ricemath_Fluid_Twophase.Void_Drift` | void fraction from the drift-flux model |
@@ -1614,7 +1616,7 @@ The batch functions work on slices. In Ada, call the single function in a loop.
 
 ## Release notes
 
-- 0.1.1: the first Ada release. It has all 47 public flow functions, the phases type, the constants and a checked example.
+- 0.1.1: the first Ada release. It has all 60 public flow functions, the phases type, the constants and a checked example.
 
 ## Licence
 
@@ -1626,3 +1628,237 @@ MIT or Apache Licence 2.0, at your option. See `LICENSE-MIT` and `LICENSE-APACHE
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `Thom_Void_Fraction`
+
+Estimate void fraction from quality and a supplied Thom factor.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Thom_Void_Fraction (X, Gamma)`.
+
+**Inputs, units and limits:** x in [0, 1]; gamma > 0; both dimensionless. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing void fraction, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Thom_Void_Fraction (0.5, 1.0);
+```
+
+### `Thom_Boiling_Superheat`
+
+Estimate wall superheat for nucleate boiling of water.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Thom_Boiling_Superheat (Heat_Flux, Pressure)`.
+
+**Inputs, units and limits:** heat_flux >= 0 in W/m²; pressure >= 0 in Pa. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing wall superheat in K.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Thom_Boiling_Superheat (0.0, 1e6);
+```
+
+### `Cooper_Pool_Boiling_Htc`
+
+Estimate the pool boiling heat transfer coefficient.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Cooper_Pool_Boiling_Htc (P_R, Roughness_Um, Molar_Mass, Heat_Flux)`.
+
+**Inputs, units and limits:** 0 < p_r < 1; roughness_um > 0 in micrometres; molar_mass > 0 in g/mol; heat_flux > 0 in W/m². All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing heat transfer coefficient in W/(m² K).
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Cooper_Pool_Boiling_Htc (0.1, 1.0, 18.015, 5e4);
+```
+
+### `Chen_Enhancement_Factor`
+
+Find the convective enhancement factor for Chen boiling.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Chen_Enhancement_Factor (X_Tt)`.
+
+**Inputs, units and limits:** x_tt > 0, dimensionless Martinelli parameter. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing enhancement factor, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Chen_Enhancement_Factor (25.0);
+```
+
+### `Chen_Suppression_Factor`
+
+Find the suppression factor for Chen boiling.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Chen_Suppression_Factor (Re_Tp)`.
+
+**Inputs, units and limits:** re_tp >= 0, dimensionless two-phase Reynolds number already scaled by the caller. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing suppression factor, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Chen_Suppression_Factor (0.0);
+```
+
+### `Nusselt_Vertical_Condensation_Htc`
+
+Estimate heat transfer through a laminar condensate film on a vertical plate.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Nusselt_Vertical_Condensation_Htc (Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T)`.
+
+**Inputs, units and limits:** rho_liquid > rho_gas > 0 in kg/m³; mu_liquid > 0 in Pa s; k_liquid > 0 in W/(m K); h_fg > 0 in J/kg; g > 0 in m/s²; length > 0 in m; delta_t > 0 in K. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing heat transfer coefficient in W/(m² K).
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Nusselt_Vertical_Condensation_Htc (958.35, 0.5975, 2.82e-4, 0.679, 2.257e6, 9.80665, 1.0, 10.0);
+```
+
+### `Shah_Condensation_Htc`
+
+Estimate the heat transfer coefficient during in-tube condensation.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Boiling_Condensation.Shah_Condensation_Htc (H_Liquid, X, P_R)`.
+
+**Inputs, units and limits:** h_liquid >= 0 in W/(m² K); x in [0, 1]; 0 < p_r < 1, dimensionless reduced pressure. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing heat transfer coefficient in W/(m² K).
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Boiling_Condensation` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Shah_Condensation_Htc (500.0, 0.0, 0.2);
+```
+
+### `Critical_Pressure_Ratio_Leung`
+
+Find the critical to stagnation pressure ratio.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Critical_Pressure_Ratio_Leung (W)`.
+
+**Inputs, units and limits:** w > 0, dimensionless omega parameter. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing pressure ratio, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Critical_Pressure_Ratio_Leung (1.0);
+```
+
+### `Critical_Mass_Flux_Leung`
+
+Estimate critical mass flux from the omega model.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Critical_Mass_Flux_Leung (W, P0, Rho0)`.
+
+**Inputs, units and limits:** w > 0, dimensionless; p0 > 0 in Pa; rho0 > 0 in kg/m³. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing mass flux in kg/(m² s).
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Critical_Mass_Flux_Leung (1.0, 1e6, 800.0);
+```
+
+### `Critical_Slip_Ratio_Fauske`
+
+Estimate critical slip using the square root of the density ratio.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Critical_Slip_Ratio_Fauske (Rho_Liquid, Rho_Gas)`.
+
+**Inputs, units and limits:** rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing slip ratio, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Critical_Slip_Ratio_Fauske (1000.0, 10.0);
+```
+
+### `Critical_Slip_Ratio_Moody`
+
+Estimate critical slip using the cube root of the density ratio.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Critical_Slip_Ratio_Moody (Rho_Liquid, Rho_Gas)`.
+
+**Inputs, units and limits:** rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing slip ratio, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Critical_Slip_Ratio_Moody (1.0, 1.0);
+```
+
+### `Fitting_Multiplier_Homogeneous`
+
+Estimate a two-phase fitting pressure multiplier.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Fitting_Multiplier_Homogeneous (X, Rho_Liquid, Rho_Gas)`.
+
+**Inputs, units and limits:** x in [0, 1], dimensionless; rho_liquid >= rho_gas > 0 in kg/m³. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing pressure multiplier, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Fitting_Multiplier_Homogeneous (0.0, 1000.0, 1.0);
+```
+
+### `Fitting_Multiplier_Chisholm`
+
+Estimate a fitting pressure multiplier with a supplied Chisholm coefficient.
+
+**Ada call:** `Ricemath_Fluid_Twophase.Critical_Fittings.Fitting_Multiplier_Chisholm (X, Rho_Liquid, Rho_Gas, B)`.
+
+**Inputs, units and limits:** x in [0, 1]; rho_liquid >= rho_gas > 0 in kg/m³; b >= 0, dimensionless. All inputs must be finite. Published validity ranges are not checked.
+
+**Result:** A `Result` containing pressure multiplier, dimensionless.
+
+**Errors:** `Invalid_Input` names the first invalid argument in call order; `No_Value` means the result is not finite.
+
+**Example:** Instantiate `Critical_Fittings` with `Float` or `Long_Float` as `Model`, then check `R.Success` before reading `R.Value`.
+
+```ada
+R : constant Model.Result := Model.Fitting_Multiplier_Chisholm (1.0, 1000.0, 1.0, 5.0);
+```

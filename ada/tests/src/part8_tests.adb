@@ -188,7 +188,7 @@ package body Part8_Tests with SPARK_Mode => Off is
          end;
       end loop;
       Ada.Directories.End_Search (Search);
-      Assert (Count = 47, "47 public functions are in docs/ada.md, found" & Count'Image);
+      Assert (Count = 60, "60 public functions are in docs/ada.md, found" & Count'Image);
    end Test_All_Functions;
 
    overriding procedure Register_Tests (T : in out Part8_Case) is
