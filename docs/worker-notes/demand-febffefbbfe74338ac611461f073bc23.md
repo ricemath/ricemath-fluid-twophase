@@ -21,3 +21,4 @@ Monitoring full-gate retry after preserving the archive in a temporary file; no 
 Go standalone and Ada checks pass; wasm replays all 9174 rows with equal bits. npm pack then hit its read-only default cache; rerun with npm_config_cache under target/cache too.
 Full gate continues with Go and npm caches redirected into target/cache; waiting for all binding checks without skipping any stage.
 Full gate continues with Go and npm caches redirected into target/cache; waiting for all binding checks without skipping any stage.
+Gate reached Python: all 137 tests pass, but the release-0.1 fresh-point checker expected expansion rows absent from its oracle. Preserve its strict 47-function contract with BASE_TABLE, while TABLE retains all 60 for full replay/thread checks; gate defaults caches to target/ so plain invocation works.

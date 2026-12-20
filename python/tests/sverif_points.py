@@ -9,10 +9,12 @@ from pathlib import Path
 import pyrmathfluidtwophase as package
 from pyrmathfluidtwophase import FluidTwophaseError, _errors, _native
 
-from tests.test_replay import TABLE, package_arguments
+from tests.test_replay import BASE_TABLE, package_arguments
 
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
-KINDS = dict(TABLE)
+# This oracle file contains twenty fresh points for each release 0.1 function.
+# Expansion fixtures are checked separately by the complete-stream replay.
+KINDS = dict(BASE_TABLE)
 
 
 def kind_of(name: str, values: list[float]) -> tuple[int, str]:
