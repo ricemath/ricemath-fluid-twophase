@@ -1,8 +1,0 @@
-TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3-1: critical_fittings module, mpmath oracle, fixture, spec
-
-Registers the empty critical_fittings module, adds the 50-digit mpmath generator and
-fixture for six methods with error rows, the spec, and a Rust prerequisite test.
-tools/check_specs.py and tools/check_fixtures.py learn the new module and fixture header
-(one line each); no other lint or check is changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
