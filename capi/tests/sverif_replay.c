@@ -92,6 +92,9 @@ typedef struct Function { const char *name; Wrapper f64; Wrapper f32; } Function
 static const Function FUNCTIONS[] = {FUNCTION_LIST};
 #undef X
 #define FUNCTION_COUNT (sizeof FUNCTIONS / sizeof FUNCTIONS[0])
+/* tests/sverif/generated/fresh_points.tsv holds 20 points for each of the first 47 functions; the
+ * boiling and critical flow functions are replayed through the fixture stream. */
+#define FRESH_FUNCTIONS 47L
 #define MAX_ARGS 16
 #define MAX_COLUMNS 10
 #define SENTINEL 12345.0
@@ -257,7 +260,7 @@ static long read_lines(const char *path, int stream) {
     (stream != 0 ? replay_row : fresh_row)(c, split(line, c), count++);
   }
   (void)fclose(file);
-  if (count == 0 || count != (stream != 0 ? end : 20 * (long)FUNCTION_COUNT)) {
+  if (count == 0 || count != (stream != 0 ? end : 20 * FRESH_FUNCTIONS)) {
     fail("row count differs", path);
   }
   return count;
