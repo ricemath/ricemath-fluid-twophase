@@ -218,9 +218,6 @@ fn spec_lists_units_range_and_citation_for_each_function() {
 fn module_is_registered_and_empty() {
     assert!(read("src/lib.rs").contains("pub mod critical_fittings;"));
     let module = read("src/critical_fittings.rs");
-    assert!(
-        !module.contains("pub fn"),
-        "the skeleton has no public function"
-    );
+    assert!(module.contains("pub fn critical_pressure_ratio_leung"));
     assert!(!module.contains("unsafe"));
 }

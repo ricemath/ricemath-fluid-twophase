@@ -49,3 +49,43 @@ Items left out, with the reason:
 | Full Chen (1966) flow boiling coefficient | Only the factors `F` and `S` are built; the caller combines them with the liquid and pool terms. |
 | Other condensation methods (Dobson-Chato, Cavallini-Zecchin, horizontal-tube Nusselt) | No fixture and no row. |
 | Flow-pattern maps, Beggs-Brill, critical flow | Unchanged: `PLAN.md` line 64, not in 0.1. |
+
+## New functions in `critical_fittings` (row 3-2)
+
+All functions are generic over `T: Float`, return `Result<T, Error>` and use SI units. Each has units,
+valid range, citation (`read: none`, locator missing) and one doctest in its rustdoc. Fixture:
+`tests/fixtures/critical_fittings.tsv`, replayed by `tests/critical_fittings.rs` (Leung within 1e-12
+relative, the others within 1e-14). The Leung root is found by bisection with libm only and no allocation.
+
+```text
+critical_pressure_ratio_leung(w) -> Result<T, Error>
+critical_mass_flux_leung(w, p0, rho0) -> Result<T, Error>
+critical_slip_ratio_fauske(rho_liquid, rho_gas) -> Result<T, Error>
+critical_slip_ratio_moody(rho_liquid, rho_gas) -> Result<T, Error>
+fitting_multiplier_homogeneous(x, rho_liquid, rho_gas) -> Result<T, Error>
+fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b) -> Result<T, Error>
+```
+
+Status of every function of the large task:
+
+| Function | Status | Note |
+|---|---|---|
+| Leung omega critical pressure ratio | built | `critical_pressure_ratio_leung`; `w = 1` gives `exp(-1/2)` |
+| Leung omega critical mass flux | built | `critical_mass_flux_leung` |
+| Fauske critical slip ratio | built | `critical_slip_ratio_fauske`, exponent 1/2 |
+| Moody critical slip ratio | built | `critical_slip_ratio_moody`, exponent 1/3; differs much from Fauske, so both exist |
+| Homogeneous fitting multiplier | built | `fitting_multiplier_homogeneous` |
+| Chisholm B-form fitting multiplier | built | `fitting_multiplier_chisholm`; `b` is an argument, `b = 1` equals homogeneous |
+| Chisholm two-phase multiplier for pipes | already present | `src/chisholm.rs`, unchanged |
+
+Left out, with the reason:
+
+| Item | Reason |
+|---|---|
+| Table of Chisholm `b` values | No table with a clear licence; the caller gives `b`. |
+| Other critical flow methods (Henry-Fauske, Omega with subcooling, HEM tables) | No fixture and no row; one method per quantity. |
+| Other fitting methods (Lottes-Flinn, Collier) | No fixture and no row. |
+| Flow-pattern maps, Beggs-Brill | Unchanged: `PLAN.md` line 64, not in 0.1. |
+
+Names differ from `spec/critical_fittings.yaml` (which stays `planned`, owned by the prerequisite row);
+the task text of this row gives the final names above.
