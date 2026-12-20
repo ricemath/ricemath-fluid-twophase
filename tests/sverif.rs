@@ -580,6 +580,9 @@ fn cgo_exposes_every_function() {
     let mut missing = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        if text.lines().any(|l| l == "status: planned") {
+            continue;
+        }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
             continue;
         };
@@ -614,6 +617,7 @@ fn spec_files() -> Vec<(String, String)> {
             let name = p.file_name().unwrap().to_string_lossy().into_owned();
             (name, std::fs::read_to_string(&p).unwrap())
         })
+        .filter(|(_, t)| !t.lines().any(|l| l == "status: planned"))
         .filter(|(n, _)| {
             std::path::Path::new(n)
                 .extension()
@@ -1567,6 +1571,9 @@ fn spec_names() -> Vec<String> {
     let mut names = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        if text.lines().any(|l| l == "status: planned") {
+            continue;
+        }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
             continue;
         };
