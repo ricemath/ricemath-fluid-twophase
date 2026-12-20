@@ -85,6 +85,7 @@ package body Part7_Tests with SPARK_Mode => Off is
             end;  end loop;
          Assert (Rows = 1162, "every fixture row replayed:" & Rows'Image);
       end Replay;
+      type Real_Array is array (Positive range <>) of Real;
       package Bc is new Boiling_Condensation (Real);
       package Cf is new Critical_Fittings (Real);
       --  Given X39 fixtures, when each native Ada function runs, then Rust's bounds and errors hold.
@@ -247,6 +248,26 @@ package body Part7_Tests with SPARK_Mode => Off is
          for Count of Counts loop
             Assert (Count > 0, "all thirteen X39 functions replayed");
          end loop;
+         --  Given boundary inputs, when evaluated, then limits, inverse forms and errors hold.
+         Assert (Bc.Thom_Void_Fraction (0.0, 2.0).Value = 0.0, "Thom liquid limit");
+         Assert (Bc.Thom_Void_Fraction (1.0, 2.0).Value = 1.0, "Thom gas limit");
+         Assert (Bc.Thom_Boiling_Superheat (0.0, Real'Last).Value = 0.0, "zero heat flux");
+         Assert (Bc.Chen_Enhancement_Factor (10.0).Value = 1.0, "Chen branch boundary");
+         Assert (Bc.Chen_Suppression_Factor (0.0).Value = 1.0, "Chen zero Reynolds");
+         Assert (Bc.Shah_Condensation_Htc (500.0, 0.0, 0.2).Value = 500.0, "Shah liquid limit");
+         Assert (Bc.Shah_Condensation_Htc (500.0, 1.0, 0.2).Value = 0.0, "Shah gas limit");
+         Assert (Cf.Critical_Slip_Ratio_Fauske (1.0, 1.0).Value = 1.0, "equal densities allowed");
+         for X of Real_Array'(0.0, 0.25, 0.5, 1.0) loop
+            Assert (abs (Cf.Fitting_Multiplier_Chisholm (X, 1000.0, 1.0, 1.0).Value
+                    - Cf.Fitting_Multiplier_Homogeneous (X, 1000.0, 1.0).Value)
+                    <= 4.0 * H.Epsilon * 1000.0, "b=1 is homogeneous");
+         end loop;
+         Assert (To_String (Bc.Thom_Void_Fraction (-1.0, -1.0).Fault.Name) = "x", "first invalid input");
+         Assert (To_String (Bc.Cooper_Pool_Boiling_Htc (0.0, 1.0, 1.0, 1.0).Fault.Name) = "p_r", "open pressure");
+         Assert (To_String (Cf.Critical_Mass_Flux_Leung (-1.0, -1.0, -1.0).Fault.Name) = "w", "omega first");
+         Assert (To_String (Cf.Critical_Slip_Ratio_Moody (1.0, 2.0).Fault.Name) = "rho_gas", "density order");
+         Assert (not Bc.Chen_Suppression_Factor (H.Infinity).Success, "infinite input");
+         Assert (not Cf.Critical_Pressure_Ratio_Leung (H.Not_A_Number).Success, "NaN input");
       end Expansion;
       --  Given the Rust unit tests of the modules, when ported, then the same results hold.
       procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
