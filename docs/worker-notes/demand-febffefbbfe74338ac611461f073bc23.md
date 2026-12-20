@@ -48,3 +48,5 @@ Final gate still running; targeted MATLAB, Excel and XLL checks have passed, wit
 Final gate still running; targeted MATLAB, Excel and XLL checks have passed, with unchanged strict replay coverage.
 Final gate still running; targeted MATLAB, Excel and XLL checks have passed, with unchanged strict replay coverage.
 Final gate still running; targeted MATLAB, Excel and XLL checks have passed, with unchanged strict replay coverage.
+About five minutes remain in the session budget; final full-gate verification has completed successfully.
+Complete: plain nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. Python: 137 package tests and 284 compiled-backend tests pass, plus installed-wheel replay. MATLAB/Fortran replay all 9174 rows; Excel/XLL replay all 4587 f64 rows across 60 functions with zero differences. No fixtures or lint rules were changed.
