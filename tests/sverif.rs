@@ -2438,7 +2438,10 @@ const F9_FUNCTIONS: &str = "";
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
 fn fixture_files() -> Vec<(String, String)> {
-    files_in(&["tests/fixtures", "tests/data"], "tsv")
+    // critical_fittings.tsv belongs to a planned module with its own layout; tests/critical_fittings_prereq.rs checks it.
+    let mut v = files_in(&["tests/fixtures", "tests/data"], "tsv");
+    v.retain(|(p, _)| !p.ends_with("/critical_fittings.tsv"));
+    v
 }
 
 /// (path, text) of the files of `dirs` with extension `ext`, sorted by path.
