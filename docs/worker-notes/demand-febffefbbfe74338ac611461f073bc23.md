@@ -19,3 +19,4 @@ The git archive pipe reproducibly corrupts the stream in this worker, while redi
 - 2026-12-20T20:25:10Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-febffefbbfe74338ac611461f073bc23.md, go/docs_test.go, go/readme_test.go, python/README.md, python/pyo3/src/lib.rs, python/pyrmathfluidtwophase/__init__.pyi, python/pyrmathfluidtwophase/_functions.py, python/tests/test_pyo3_functions.py, python/tests/test_replay.py, r/tools/gen.py, tools/gate.sh.
 Monitoring full-gate retry after preserving the archive in a temporary file; no fixture or coverage checks changed.
 Go standalone and Ada checks pass; wasm replays all 9174 rows with equal bits. npm pack then hit its read-only default cache; rerun with npm_config_cache under target/cache too.
+Full gate continues with Go and npm caches redirected into target/cache; waiting for all binding checks without skipping any stage.
