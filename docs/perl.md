@@ -147,6 +147,20 @@ Use one consistent unit system. The examples use SI units. These values have no 
 
 The functions do not check the published range of each correlation. Outside that range, the result is an extrapolation. `slip_ratio` needs `x` and `alpha` strictly between 0 and 1. `momentum_density`, `gas_velocity` and `liquid_velocity` need `alpha` strictly between 0 and 1. `equilibrium_quality` can give a value outside 0 to 1.
 
+| [`thom_void_fraction`](#thom_void_fraction) | `thom_void_fraction(x, gamma)` |
+| [`thom_boiling_superheat`](#thom_boiling_superheat) | `thom_boiling_superheat(heat_flux, pressure)` |
+| [`cooper_pool_boiling_htc`](#cooper_pool_boiling_htc) | `cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux)` |
+| [`chen_enhancement_factor`](#chen_enhancement_factor) | `chen_enhancement_factor(x_tt)` |
+| [`chen_suppression_factor`](#chen_suppression_factor) | `chen_suppression_factor(re_tp)` |
+| [`nusselt_vertical_condensation_htc`](#nusselt_vertical_condensation_htc) | `nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t)` |
+| [`shah_condensation_htc`](#shah_condensation_htc) | `shah_condensation_htc(h_liquid, x, p_r)` |
+| [`critical_pressure_ratio_leung`](#critical_pressure_ratio_leung) | `critical_pressure_ratio_leung(w)` |
+| [`critical_mass_flux_leung`](#critical_mass_flux_leung) | `critical_mass_flux_leung(w, p0, rho0)` |
+| [`critical_slip_ratio_fauske`](#critical_slip_ratio_fauske) | `critical_slip_ratio_fauske(rho_liquid, rho_gas)` |
+| [`critical_slip_ratio_moody`](#critical_slip_ratio_moody) | `critical_slip_ratio_moody(rho_liquid, rho_gas)` |
+| [`fitting_multiplier_homogeneous`](#fitting_multiplier_homogeneous) | `fitting_multiplier_homogeneous(x, rho_liquid, rho_gas)` |
+| [`fitting_multiplier_chisholm`](#fitting_multiplier_chisholm) | `fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b)` |
+
 ### `slip_void_fraction`
 
 - **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
@@ -1521,6 +1535,268 @@ The functions do not check the published range of each correlation. Outside that
 
 - **Method:** It uses the power-law formula of Baroczy.
 
+
+### `thom_void_fraction`
+
+Estimate void fraction from quality and a supplied Thom factor.
+Call `thom_void_fraction(x, gamma)`; `thom_void_fraction_f32` uses the same inputs in f32.
+Inputs: x in [0, 1]; gamma > 0; both dimensionless. All inputs must be finite.
+Result: A `float`: void fraction, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Thom analytical form; no pressure table is supplied. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(thom_void_fraction);
+printf "%.6g\n", thom_void_fraction(0.5, 1.0);
+```
+
+```text
+0.5
+```
+
+### `thom_boiling_superheat`
+
+Estimate wall superheat for nucleate boiling of water.
+Call `thom_boiling_superheat(heat_flux, pressure)`; `thom_boiling_superheat_f32` uses the same inputs in f32.
+Inputs: heat_flux >= 0 in W/m²; pressure >= 0 in Pa. All inputs must be finite.
+Result: A `float`: wall superheat in K.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Thom water boiling correlation. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(thom_boiling_superheat);
+printf "%.6g\n", thom_boiling_superheat(0.0, 1e6);
+```
+
+```text
+0
+```
+
+### `cooper_pool_boiling_htc`
+
+Estimate the pool boiling heat transfer coefficient.
+Call `cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux)`; `cooper_pool_boiling_htc_f32` uses the same inputs in f32.
+Inputs: 0 < p_r < 1; roughness_um > 0 in micrometres; molar_mass > 0 in g/mol; heat_flux > 0 in W/m². All inputs must be finite.
+Result: A `float`: heat transfer coefficient in W/(m² K).
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Cooper pool boiling correlation. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(cooper_pool_boiling_htc);
+printf "%.6g\n", cooper_pool_boiling_htc(0.1, 1.0, 18.015, 5e4);
+```
+
+```text
+13831.1
+```
+
+### `chen_enhancement_factor`
+
+Find the convective enhancement factor for Chen boiling.
+Call `chen_enhancement_factor(x_tt)`; `chen_enhancement_factor_f32` uses the same inputs in f32.
+Inputs: x_tt > 0, dimensionless Martinelli parameter. All inputs must be finite.
+Result: A `float`: enhancement factor, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Chen enhancement factor, equal to one when 1/x_tt <= 0.1. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(chen_enhancement_factor);
+printf "%.6g\n", chen_enhancement_factor(25.0);
+```
+
+```text
+1
+```
+
+### `chen_suppression_factor`
+
+Find the suppression factor for Chen boiling.
+Call `chen_suppression_factor(re_tp)`; `chen_suppression_factor_f32` uses the same inputs in f32.
+Inputs: re_tp >= 0, dimensionless two-phase Reynolds number already scaled by the caller. All inputs must be finite.
+Result: A `float`: suppression factor, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Chen suppression correlation. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(chen_suppression_factor);
+printf "%.6g\n", chen_suppression_factor(0.0);
+```
+
+```text
+1
+```
+
+### `nusselt_vertical_condensation_htc`
+
+Estimate heat transfer through a laminar condensate film on a vertical plate.
+Call `nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t)`; `nusselt_vertical_condensation_htc_f32` uses the same inputs in f32.
+Inputs: rho_liquid > rho_gas > 0 in kg/m³; mu_liquid > 0 in Pa s; k_liquid > 0 in W/(m K); h_fg > 0 in J/kg; g > 0 in m/s²; length > 0 in m; delta_t > 0 in K. All inputs must be finite.
+Result: A `float`: heat transfer coefficient in W/(m² K).
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Nusselt laminar film model; vapour shear and film Reynolds number are not checked. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(nusselt_vertical_condensation_htc);
+printf "%.6g\n", nusselt_vertical_condensation_htc(
+        958.35, 0.5975, 2.82e-4, 0.679, 2.257e6, 9.80665, 1.0, 10.0
+    );
+```
+
+```text
+6498.44
+```
+
+### `shah_condensation_htc`
+
+Estimate the heat transfer coefficient during in-tube condensation.
+Call `shah_condensation_htc(h_liquid, x, p_r)`; `shah_condensation_htc_f32` uses the same inputs in f32.
+Inputs: h_liquid >= 0 in W/(m² K); x in [0, 1]; 0 < p_r < 1, dimensionless reduced pressure. All inputs must be finite.
+Result: A `float`: heat transfer coefficient in W/(m² K).
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Shah condensation correlation. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(shah_condensation_htc);
+printf "%.6g\n", shah_condensation_htc(500.0, 0.0, 0.2);
+```
+
+```text
+500
+```
+
+### `critical_pressure_ratio_leung`
+
+Find the critical to stagnation pressure ratio.
+Call `critical_pressure_ratio_leung(w)`; `critical_pressure_ratio_leung_f32` uses the same inputs in f32.
+Inputs: w > 0, dimensionless omega parameter. All inputs must be finite.
+Result: A `float`: pressure ratio, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Leung omega model, solved by bisection. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(critical_pressure_ratio_leung);
+printf "%.6g\n", critical_pressure_ratio_leung(1.0);
+```
+
+```text
+0.606531
+```
+
+### `critical_mass_flux_leung`
+
+Estimate critical mass flux from the omega model.
+Call `critical_mass_flux_leung(w, p0, rho0)`; `critical_mass_flux_leung_f32` uses the same inputs in f32.
+Inputs: w > 0, dimensionless; p0 > 0 in Pa; rho0 > 0 in kg/m³. All inputs must be finite.
+Result: A `float`: mass flux in kg/(m² s).
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Leung omega model using the critical pressure ratio. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(critical_mass_flux_leung);
+printf "%.6g\n", critical_mass_flux_leung(1.0, 1e6, 800.0);
+```
+
+```text
+17155.3
+```
+
+### `critical_slip_ratio_fauske`
+
+Estimate critical slip using the square root of the density ratio.
+Call `critical_slip_ratio_fauske(rho_liquid, rho_gas)`; `critical_slip_ratio_fauske_f32` uses the same inputs in f32.
+Inputs: rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite.
+Result: A `float`: slip ratio, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Fauske density-ratio exponent 1/2. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(critical_slip_ratio_fauske);
+printf "%.6g\n", critical_slip_ratio_fauske(1000.0, 10.0);
+```
+
+```text
+10
+```
+
+### `critical_slip_ratio_moody`
+
+Estimate critical slip using the cube root of the density ratio.
+Call `critical_slip_ratio_moody(rho_liquid, rho_gas)`; `critical_slip_ratio_moody_f32` uses the same inputs in f32.
+Inputs: rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite.
+Result: A `float`: slip ratio, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Moody density-ratio exponent 1/3. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(critical_slip_ratio_moody);
+printf "%.6g\n", critical_slip_ratio_moody(1.0, 1.0);
+```
+
+```text
+1
+```
+
+### `fitting_multiplier_homogeneous`
+
+Estimate a two-phase fitting pressure multiplier.
+Call `fitting_multiplier_homogeneous(x, rho_liquid, rho_gas)`; `fitting_multiplier_homogeneous_f32` uses the same inputs in f32.
+Inputs: x in [0, 1], dimensionless; rho_liquid >= rho_gas > 0 in kg/m³. All inputs must be finite.
+Result: A `float`: pressure multiplier, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Homogeneous fitting model. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(fitting_multiplier_homogeneous);
+printf "%.6g\n", fitting_multiplier_homogeneous(0.0, 1000.0, 1.0);
+```
+
+```text
+1
+```
+
+### `fitting_multiplier_chisholm`
+
+Estimate a fitting pressure multiplier with a supplied Chisholm coefficient.
+Call `fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b)`; `fitting_multiplier_chisholm_f32` uses the same inputs in f32.
+Inputs: x in [0, 1]; rho_liquid >= rho_gas > 0 in kg/m³; b >= 0, dimensionless. All inputs must be finite.
+Result: A `float`: pressure multiplier, dimensionless.
+Errors: `InvalidInput` for an input outside its domain; `NoValue` for a nonfinite result.
+Method: Chisholm B-form fitting model; the caller supplies b. Published validity ranges are not checked.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidTwophase qw(fitting_multiplier_chisholm);
+printf "%.6g\n", fitting_multiplier_chisholm(1.0, 1000.0, 1.0, 5.0);
+```
+
+```text
+1000
+```
 
 ## Errors
 
