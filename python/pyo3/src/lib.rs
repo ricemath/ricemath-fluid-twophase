@@ -249,9 +249,11 @@ macro_rules! scalars {
         /// # Errors
         /// The error class of the ctypes package for the status of the C function.
         #[pyfunction]
-        fn $name(py: Python<'_>, $($a: $t),*) -> PyResult<$t> {
-            py.detach(move || $core($($a),*))
-                .map_err(|e| core_error(py, &e, &[$(stringify!($a)),*]))
+        fn $name($($a: $t),*) -> PyResult<$t> {
+            Python::attach(|py| {
+                py.detach(move || $core($($a),*))
+                    .map_err(|e| core_error(py, &e, &[$(stringify!($a)),*]))
+            })
         }
     };
 }
