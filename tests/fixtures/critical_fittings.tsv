@@ -1,0 +1,168 @@
+# generator: tools/oracle/gen_critical_fittings.py 1.0; python 3.14.4, mpmath 1.3.0; mpmath at 50 digits
+# Reference values for the critical flow and two-phase fitting methods (no GPL/CeCILL code, no data table).
+# Column o is the float64 rounding of the oracle value; o_dec has 40 digits.
+# Column error is - for a value row, or InvalidInput:<argument> for an error row.
+# Column source: citation key (read: none).
+function	args	error	o	o_dec	source
+leung_omega_critical_pressure_ratio	0.01	-	0.1244814007903871	0.1244814007903870886489875213889418235859	Leung-1986
+leung_omega_critical_pressure_ratio	0.1	-	0.31428360806653316	0.3142836080665331515978191667173449046620	Leung-1986
+leung_omega_critical_pressure_ratio	0.5	-	0.5152189813761546	0.5152189813761546710348850394471317650178	Leung-1986
+leung_omega_critical_pressure_ratio	1.0	-	0.6065306597126334	0.6065306597126334236037995349911804534419	Leung-1986
+leung_omega_critical_pressure_ratio	2.0	-	0.6925040664527501	0.6925040664527500509364441908037695151843	Leung-1986
+leung_omega_critical_pressure_ratio	5.0	-	0.790060291109699	0.7900602911096989622175760142820706245965	Leung-1986
+leung_omega_critical_pressure_ratio	10.0	-	0.8485688752879642	0.8485688752879642602020497142209277117100	Leung-1986
+leung_omega_critical_pressure_ratio	20.0	-	0.8937743472860814	0.8937743472860814425265896541106492282117	Leung-1986
+leung_omega_critical_pressure_ratio	100.0	-	0.9570294786165873	0.9570294786165873250649408686164668296549	Leung-1986
+leung_omega_critical_pressure_ratio	0.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_pressure_ratio	-1.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_pressure_ratio	nan	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_pressure_ratio	inf	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_mass_flux	0.5 1000000.0 800.0	-	20608.75925504619	20608.75925504618684139540157788527060071	Leung-1986
+leung_omega_critical_mass_flux	0.5 500000.0 1.2	-	564.394116309108	564.3941163091079608521549959939838914028	Leung-1986
+leung_omega_critical_mass_flux	0.5 10000000.0 650.0	-	58744.0021109702	58744.00211097020055391008929253052331617	Leung-1986
+leung_omega_critical_mass_flux	1.0 1000000.0 800.0	-	17155.277699214137	17155.27769921413592960379282557544956242	Leung-1986
+leung_omega_critical_mass_flux	1.0 500000.0 1.2	-	469.81662880624543	469.8166288062454104314056789404971998057	Leung-1986
+leung_omega_critical_mass_flux	1.0 10000000.0 650.0	-	48900.065108488096	48900.06510848809790540398176277450575280	Leung-1986
+leung_omega_critical_mass_flux	5.0 1000000.0 800.0	-	9993.56003504931	9993.560035049309846406908690750940881167	Leung-1986
+leung_omega_critical_mass_flux	5.0 500000.0 1.2	-	273.68491304893126	273.6849130489312695690131940571536857020	Leung-1986
+leung_omega_critical_mass_flux	5.0 10000000.0 650.0	-	28486.028903040256	28486.02890304025774083313421910512067720	Leung-1986
+leung_omega_critical_mass_flux	20.0 1000000.0 800.0	-	5652.7253033087	5652.725303308700204392371807538017474345	Leung-1986
+leung_omega_critical_mass_flux	20.0 500000.0 1.2	-	154.80625800012035	154.8062580001203525459357648604111676781	Leung-1986
+leung_omega_critical_mass_flux	20.0 10000000.0 650.0	-	16112.746189171627	16112.74618917162731230473428277427315737	Leung-1986
+leung_omega_critical_mass_flux	0.0 1000000.0 800.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_mass_flux	-1.0 1000000.0 800.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_mass_flux	nan 1000000.0 800.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_mass_flux	inf 1000000.0 800.0	InvalidInput:w	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 0.0 800.0	InvalidInput:p0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 -1.0 800.0	InvalidInput:p0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 nan 800.0	InvalidInput:p0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 inf 800.0	InvalidInput:p0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 1000000.0 0.0	InvalidInput:rho0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 1000000.0 -5.0	InvalidInput:rho0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 1000000.0 nan	InvalidInput:rho0	-	-	Leung-1986
+leung_omega_critical_mass_flux	1.0 1000000.0 inf	InvalidInput:rho0	-	-	Leung-1986
+fauske_critical_slip_ratio	1000.0 1.0	-	31.622776601683793	31.62277660168379331998893544432718533720	Fauske-1962
+fauske_critical_slip_ratio	800.0 20.0	-	6.324555320336759	6.324555320336758663997787088865437067439	Fauske-1962
+fauske_critical_slip_ratio	958.0 0.6	-	39.958311609309355	39.95831160930935437307790453101752204837	Fauske-1962
+fauske_critical_slip_ratio	1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Fauske-1962
+fauske_critical_slip_ratio	500.0 499.0	-	1.0010015025043828	1.001001502504382889464362868579208391935	Fauske-1962
+fauske_critical_slip_ratio	1.0 2.0	InvalidInput:rho_gas	-	-	Fauske-1962
+fauske_critical_slip_ratio	nan 1.0	InvalidInput:rho_liquid	-	-	Fauske-1962
+fauske_critical_slip_ratio	inf 1.0	InvalidInput:rho_liquid	-	-	Fauske-1962
+fauske_critical_slip_ratio	1000.0 nan	InvalidInput:rho_gas	-	-	Fauske-1962
+fauske_critical_slip_ratio	1000.0 inf	InvalidInput:rho_gas	-	-	Fauske-1962
+moody_critical_slip_ratio	1000.0 1.0	-	10.0	10.00000000000000000000000000000000000000	Moody-1965
+moody_critical_slip_ratio	800.0 20.0	-	3.419951893353394	3.419951893353393978706217745087720219736	Moody-1965
+moody_critical_slip_ratio	958.0 0.6	-	11.687943034352713	11.68794303435271419208644374962937971273	Moody-1965
+moody_critical_slip_ratio	1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Moody-1965
+moody_critical_slip_ratio	500.0 499.0	-	1.00066755694058	1.000667556940580133314504524800357750581	Moody-1965
+moody_critical_slip_ratio	1.0 2.0	InvalidInput:rho_gas	-	-	Moody-1965
+moody_critical_slip_ratio	nan 1.0	InvalidInput:rho_liquid	-	-	Moody-1965
+moody_critical_slip_ratio	inf 1.0	InvalidInput:rho_liquid	-	-	Moody-1965
+moody_critical_slip_ratio	1000.0 nan	InvalidInput:rho_gas	-	-	Moody-1965
+moody_critical_slip_ratio	1000.0 inf	InvalidInput:rho_gas	-	-	Moody-1965
+homogeneous_fitting_multiplier	0.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.0 800.0 20.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.0 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.01 1000.0 1.0	-	10.99	10.99000000000000020795865030009963447810	Homogeneous-model
+homogeneous_fitting_multiplier	0.01 800.0 20.0	-	1.39	1.390000000000000008118505867571457201848	Homogeneous-model
+homogeneous_fitting_multiplier	0.01 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.1 1000.0 1.0	-	100.9	100.9000000000000055455640080026569194160	Homogeneous-model
+homogeneous_fitting_multiplier	0.1 800.0 20.0	-	4.9	4.900000000000000216493489801905525382608	Homogeneous-model
+homogeneous_fitting_multiplier	0.1 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 1000.0 1.0	-	500.5	500.5000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 800.0 20.0	-	20.5	20.50000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	0.9 1000.0 1.0	-	900.1	900.1000000000000221822560320106276776642	Homogeneous-model
+homogeneous_fitting_multiplier	0.9 800.0 20.0	-	36.1	36.10000000000000086597395920762210153043	Homogeneous-model
+homogeneous_fitting_multiplier	0.9 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	1.0 1000.0 1.0	-	1000.0	1000.000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	1.0 800.0 20.0	-	40.0	40.00000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	1.0 1000.0 1000.0	-	1.0	1.000000000000000000000000000000000000000	Homogeneous-model
+homogeneous_fitting_multiplier	-0.1 1000.0 1.0	InvalidInput:x	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	1.1 1000.0 1.0	InvalidInput:x	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	nan 1000.0 1.0	InvalidInput:x	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	inf 1000.0 1.0	InvalidInput:x	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 1.0 2.0	InvalidInput:rho_gas	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 nan 1.0	InvalidInput:rho_liquid	-	-	Homogeneous-model
+homogeneous_fitting_multiplier	0.5 1000.0 inf	InvalidInput:rho_gas	-	-	Homogeneous-model
+chisholm_b_fitting_multiplier	0.0 1000.0 1.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 800.0 20.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1.0 0.0	-	1.0999	1.099900000000000004159173006001992732852	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 800.0 20.0 0.0	-	1.0039	1.003900000000000000162370117351429145727	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1.0 0.0	-	10.990000000000002	10.99000000000000110911280160053141466727	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 800.0 20.0 0.0	-	1.3900000000000001	1.390000000000000043298697960381106278302	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 0.0	-	250.75	250.7500000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 800.0 20.0 0.0	-	10.75	10.75000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1.0 0.0	-	810.19	810.1900000000000399280608576191303123405	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 800.0 20.0 0.0	-	32.59	32.59000000000000155875312657371980198326	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1.0 0.0	-	1000.0	1000.000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 800.0 20.0 0.0	-	40.0	40.00000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1000.0 0.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 800.0 20.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1.0 1.0	-	10.99	10.99000000000000020795865030009963447810	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 800.0 20.0 1.0	-	1.39	1.390000000000000008118505867571457201848	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1.0 1.0	-	100.9	100.9000000000000055455640080026569194160	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 800.0 20.0 1.0	-	4.9	4.900000000000000216493489801905525382608	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 1.0	-	500.5	500.5000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 800.0 20.0 1.0	-	20.5	20.50000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1.0 1.0	-	900.1	900.1000000000000221822560320106276776642	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 800.0 20.0 1.0	-	36.1	36.10000000000000086597395920762210153043	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1.0 1.0	-	1000.0	1000.000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 800.0 20.0 1.0	-	40.0	40.00000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1000.0 1.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 800.0 20.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1.0 2.5	-	25.82515	25.82515000000000051365786624124609709598	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 800.0 20.0 2.5	-	1.96915	1.969150000000000020052709492901499286029	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1.0 2.5	-	235.76500000000001	235.7650000000000122002408176058451765392	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 800.0 20.0 2.5	-	10.165000000000001	10.16500000000000047628567756419215403907	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 2.5	-	875.125	875.1250000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 800.0 20.0 2.5	-	35.125	35.12500000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1.0 2.5	-	1034.965	1034.964999999999995563548793597873725650	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 800.0 20.0 2.5	-	41.365	41.36499999999999982680520815847555085119	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1.0 2.5	-	1000.0	1000.000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 800.0 20.0 2.5	-	40.0	40.00000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1000.0 2.5	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 800.0 20.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.0 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1.0 10.0	-	100.0009	100.0009000000000020421539459469784101853	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 800.0 20.0 10.0	-	4.8649000000000004	4.864900000000000079723727619551709706935	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.01 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1.0 10.0	-	910.09	910.0900000000000454736248656217864621550	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 800.0 20.0 10.0	-	36.49	36.49000000000000177524661637562529732136	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.1 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 10.0	-	2748.25	2748.250000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 800.0 20.0 10.0	-	108.25	108.2500000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1.0 10.0	-	1709.29	1709.289999999999862470012601534103965577	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 800.0 20.0 10.0	-	67.69	67.68999999999999463096145291274279745496	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.9 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1.0 10.0	-	1000.0	1000.000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 800.0 20.0 10.0	-	40.0	40.00000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.0 1000.0 1000.0 10.0	-	1.0	1.000000000000000000000000000000000000000	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 -1.0	InvalidInput:b	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 nan	InvalidInput:b	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1000.0 1.0 inf	InvalidInput:b	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	-0.1 1000.0 1.0 1.0	InvalidInput:x	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	1.1 1000.0 1.0 1.0	InvalidInput:x	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	nan 1000.0 1.0 1.0	InvalidInput:x	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 1.0 2.0 1.0	InvalidInput:rho_gas	-	-	Chisholm-B-form
+chisholm_b_fitting_multiplier	0.5 inf 1.0 1.0	InvalidInput:rho_liquid	-	-	Chisholm-B-form

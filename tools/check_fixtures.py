@@ -20,6 +20,7 @@ HEADERS = {
     "basic_derivatives.tsv": "# generator: tools/oracle/gen_basic_derivatives.py ",
     "boiling_condensation.tsv": "# generator: tools/oracle/gen_boiling_condensation.py ",
     "boiling_condensation_f32.tsv": "# generator: tools/oracle/gen_boiling_condensation.py ",
+    "critical_fittings.tsv": "# generator: tools/oracle/gen_critical_fittings.py ",
 }
 
 
