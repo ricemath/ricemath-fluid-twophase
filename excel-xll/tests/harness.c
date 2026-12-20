@@ -78,7 +78,7 @@ static void test_basic(FARPROC symbol, int32_t (*core)(double, const rm_fluidtwo
     unsigned released = frees; value = call(0.4, NULL);
     check(value->xltype == xltypeErr && value->val.err == xlerrValue && frees == released);
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
+#include "docs.h" /* One translation unit: the fixed gate compiles the harness alone. */
 #include <stdlib.h>
 #include <errno.h>
 /* Independent native-stream ID order; missing UDF rows must name the C export. */
