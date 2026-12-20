@@ -226,10 +226,6 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`shah_condensation_htc`]: in-tube condensation.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "eight physical inputs of the published formula"
-)]
 pub fn nusselt_vertical_condensation_htc<T: Float>(
     rho_liquid: T,
     rho_gas: T,
@@ -298,9 +294,7 @@ pub fn shah_condensation_htc<T: Float>(h_liquid: T, x: T, p_r: T) -> Result<T, E
     check_fraction("p_r", p_r, true)?;
     let one_minus_x = T::ONE - x;
     let first = one_minus_x.powf(T::from_f64(0.8));
-    let second = T::from_f64(3.8)
-        * x.powf(T::from_f64(0.76))
-        * one_minus_x.powf(T::from_f64(0.04))
+    let second = T::from_f64(3.8) * x.powf(T::from_f64(0.76)) * one_minus_x.powf(T::from_f64(0.04))
         / p_r.powf(T::from_f64(0.38));
     value(h_liquid * (first + second))
 }
