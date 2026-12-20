@@ -78,7 +78,7 @@ my $module = $INC{'Math/RiceMath/FluidTwophase.pm'};
 open my $pod, '<', $module or croak "cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
-is( scalar @Math::RiceMath::FluidTwophase::EXPORT_OK, 94, 'all 47 pairs exported' );
+is( scalar @Math::RiceMath::FluidTwophase::EXPORT_OK, 120, 'all 60 pairs exported' );
 for my $name ( map { ( $_->[1], $_->[1] . '_f32' ) } @rows ) {
     cmp_ok( $valid{$name} // 0, '>=', 2, "$name has two valid inputs" );
     like( $text, qr/^=head2 [ ] \Q$name\E $/mx, "$name has POD" );
