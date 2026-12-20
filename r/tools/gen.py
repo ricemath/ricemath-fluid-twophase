@@ -169,7 +169,7 @@ def readme() -> str:
 
 def files() -> dict[str, str]:
     """Return the generated contents keyed by repository path."""
-    return {"r/README.md": readme(), **man_pages(header_functions())}
+    return {"r/README.md": readme()} | man_pages(header_functions())
 
 
 def main() -> None:
