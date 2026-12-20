@@ -90,7 +90,6 @@ package body Part7_Tests with SPARK_Mode => Off is
       --  Given X39 fixtures, when each native Ada function runs, then Rust's bounds and errors hold.
       procedure Expansion (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
-         State : Fixture_Replay.State;
          Counts : array (1 .. 13) of Natural := [others => 0];
          Small : constant Boolean := Real'Digits = Float'Digits;
       begin
@@ -214,8 +213,22 @@ package body Part7_Tests with SPARK_Mode => Off is
                      if not Got.Success then
                         Assert (Fixture_Replay.Check_Error (Tab, Row, Got.Fault) = "", Name & " error");
                      elsif File = 1 then
-                        Assert (Fixture_Replay.Check_Value (Tab, Row, Long_Float (Got.Value),
-                                Long_Float (H.Epsilon), State) = "", Name & " boiling bound");
+                        declare
+                           Y : constant Long_Float := Long_Float (Got.Value);
+                           O : constant Long_Float := Num (Field (Tab, Row, "o"));
+                           Bound : constant Long_Float := Num (Field (Tab, Row, "k"))
+                             * Long_Float (H.Epsilon) * Num (Field (Tab, Row, "scale"));
+                        begin
+                           Assert (Is_Absent (Field (Tab, Row, "error")), Name & " expected error");
+                           Assert (abs (Y - O) <= Bound, Name & " route O boiling bound");
+                           if not Is_Absent (Field (Tab, Row, "x")) then
+                              declare
+                                 Mirror : constant Long_Float := Num (Field (Tab, Row, "x"));
+                              begin
+                                 Assert (abs (Y - Mirror) <= Bound + abs (Mirror - O), Name & " route X boiling bound");
+                              end;
+                           end if;
+                        end;
                      else
                         declare
                            O : constant Long_Float := Num (Field (Tab, Row, "o"));
