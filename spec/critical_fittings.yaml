@@ -1,7 +1,7 @@
 # Spec of planned functions; checked by tools/check_specs.py.
 name: critical_fittings
 module: critical_fittings
-status: planned
+status: implemented
 row: TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3-1
 functions: [critical_pressure_ratio_leung, critical_mass_flux_leung, critical_slip_ratio_fauske, critical_slip_ratio_moody, fitting_multiplier_homogeneous, fitting_multiplier_chisholm]
 signatures: |
