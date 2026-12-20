@@ -1,7 +1,0 @@
-TWOPH-REFACTORY-13-BASELINE-HARNESS: remove NOLINT in excel-xll/tests/harness.c
-
-Rename the included test file docs.c to docs.h so the include no longer needs
-NOLINT(bugprone-suspicious-include). Update its one mention in docs/excel-xll.md
-and drop the baseline line. No exception stays.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
