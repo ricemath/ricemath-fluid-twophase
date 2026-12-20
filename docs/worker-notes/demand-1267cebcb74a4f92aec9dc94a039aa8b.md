@@ -9,3 +9,4 @@ Note: task scope lists src/lib.rs, tools/, fixtures as allowed, but the row text
 - 2026-12-20T16:09:23Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/expansion/x39-flow-pattern-maps-taitel-duk.md, docs/worker-notes/demand-1267cebcb74a4f92aec9dc94a039aa8b.md, src/boiling_condensation.rs, tests/boiling_condensation.rs.
 - 2026-12-20T16:10:23Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/expansion/x39-flow-pattern-maps-taitel-duk.md, docs/worker-notes/demand-1267cebcb74a4f92aec9dc94a039aa8b.md, src/boiling_condensation.rs, tests/boiling_condensation.rs.
 - 2026-12-20T16:11:23Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: docs/expansion/x39-flow-pattern-maps-taitel-duk.md, docs/worker-notes/demand-1267cebcb74a4f92aec9dc94a039aa8b.md, src/boiling_condensation.rs, tests/boiling_condensation.rs.
+- Done: Nusselt and Shah added, doc updated, GATE GREEN.
