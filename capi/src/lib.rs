@@ -387,6 +387,32 @@ scalars!("Chisholm B frictional gradient (SI: Pa/m).", rm_fluidtwophase_chisholm
 with_phases!("Quality from a drift-flux void fraction (dimensionless).", rm_fluidtwophase_drift_flux_quality, rm_fluidtwophase_drift_flux_quality_f32, ricemath_fluid_twophase::flow::drift_flux_quality, [alpha], [mass_flux, c0, drift_velocity]);
 #[rustfmt::skip]
 with_phases!("Total superficial velocity (SI: m/s).", rm_fluidtwophase_total_superficial_velocity, rm_fluidtwophase_total_superficial_velocity_f32, ricemath_fluid_twophase::flow::total_superficial_velocity, [x], [mass_flux]);
+#[rustfmt::skip]
+scalars!("Thom void fraction (dimensionless).", rm_fluidtwophase_thom_void_fraction, rm_fluidtwophase_thom_void_fraction_f32, ricemath_fluid_twophase::boiling_condensation::thom_void_fraction, x, gamma);
+#[rustfmt::skip]
+scalars!("Thom boiling superheat (SI: K).", rm_fluidtwophase_thom_boiling_superheat, rm_fluidtwophase_thom_boiling_superheat_f32, ricemath_fluid_twophase::boiling_condensation::thom_boiling_superheat, heat_flux, pressure);
+#[rustfmt::skip]
+scalars!("Cooper pool boiling coefficient (SI: W/m²/K).", rm_fluidtwophase_cooper_pool_boiling_htc, rm_fluidtwophase_cooper_pool_boiling_htc_f32, ricemath_fluid_twophase::boiling_condensation::cooper_pool_boiling_htc, p_r, roughness_um, molar_mass, heat_flux);
+#[rustfmt::skip]
+scalars!("Chen enhancement factor (dimensionless).", rm_fluidtwophase_chen_enhancement_factor, rm_fluidtwophase_chen_enhancement_factor_f32, ricemath_fluid_twophase::boiling_condensation::chen_enhancement_factor, x_tt);
+#[rustfmt::skip]
+scalars!("Chen suppression factor (dimensionless).", rm_fluidtwophase_chen_suppression_factor, rm_fluidtwophase_chen_suppression_factor_f32, ricemath_fluid_twophase::boiling_condensation::chen_suppression_factor, re_tp);
+#[rustfmt::skip]
+scalars!("Nusselt vertical condensation coefficient (SI: W/m²/K).", rm_fluidtwophase_nusselt_vertical_condensation_htc, rm_fluidtwophase_nusselt_vertical_condensation_htc_f32, ricemath_fluid_twophase::boiling_condensation::nusselt_vertical_condensation_htc, rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t);
+#[rustfmt::skip]
+scalars!("Shah condensation coefficient (SI: W/m²/K).", rm_fluidtwophase_shah_condensation_htc, rm_fluidtwophase_shah_condensation_htc_f32, ricemath_fluid_twophase::boiling_condensation::shah_condensation_htc, h_liquid, x, p_r);
+#[rustfmt::skip]
+scalars!("Leung critical pressure ratio (dimensionless).", rm_fluidtwophase_critical_pressure_ratio_leung, rm_fluidtwophase_critical_pressure_ratio_leung_f32, ricemath_fluid_twophase::critical_fittings::critical_pressure_ratio_leung, w);
+#[rustfmt::skip]
+scalars!("Leung critical mass flux (SI: kg/m²/s).", rm_fluidtwophase_critical_mass_flux_leung, rm_fluidtwophase_critical_mass_flux_leung_f32, ricemath_fluid_twophase::critical_fittings::critical_mass_flux_leung, w, p0, rho0);
+#[rustfmt::skip]
+scalars!("Fauske critical slip ratio (dimensionless).", rm_fluidtwophase_critical_slip_ratio_fauske, rm_fluidtwophase_critical_slip_ratio_fauske_f32, ricemath_fluid_twophase::critical_fittings::critical_slip_ratio_fauske, rho_liquid, rho_gas);
+#[rustfmt::skip]
+scalars!("Moody critical slip ratio (dimensionless).", rm_fluidtwophase_critical_slip_ratio_moody, rm_fluidtwophase_critical_slip_ratio_moody_f32, ricemath_fluid_twophase::critical_fittings::critical_slip_ratio_moody, rho_liquid, rho_gas);
+#[rustfmt::skip]
+scalars!("Homogeneous fitting multiplier (dimensionless).", rm_fluidtwophase_fitting_multiplier_homogeneous, rm_fluidtwophase_fitting_multiplier_homogeneous_f32, ricemath_fluid_twophase::critical_fittings::fitting_multiplier_homogeneous, x, rho_liquid, rho_gas);
+#[rustfmt::skip]
+scalars!("Chisholm fitting multiplier (dimensionless).", rm_fluidtwophase_fitting_multiplier_chisholm, rm_fluidtwophase_fitting_multiplier_chisholm_f32, ricemath_fluid_twophase::critical_fittings::fitting_multiplier_chisholm, x, rho_liquid, rho_gas, b);
 /// Extracts the error kind from an encoded status.
 #[must_use]
 #[unsafe(no_mangle)]
