@@ -27,3 +27,4 @@ Plain tools/gate.sh is running with local cache defaults; strict 940-point Pytho
 Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
 Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
 Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
+Python validation passes completely: 137 package tests, 284 compiled-backend tests, installed-wheel replay and wheel tests. Gate now reports Perl fixture replay exits without a TAP plan; reproduce that test next.
