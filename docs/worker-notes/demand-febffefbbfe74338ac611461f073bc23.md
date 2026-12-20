@@ -15,3 +15,4 @@ Full gate rerun uses only writable local caches; all source changes remain confi
 Monitoring the full gate with writable caches; checks continue, with no new source changes or disabled checks.
 Monitoring the full gate with writable caches; checks continue, with no new source changes or disabled checks.
 Writable caches fixed Go analysis; race tests and cross-builds passed. The standalone Go copy now fails at the gate tar pipeline; inspecting that exact gate step to fix execution without weakening checks.
+The git archive pipe reproducibly corrupts the stream in this worker, while redirecting to an archive file produces valid POSIX tar. Gate now writes the archive inside its existing temporary directory before extraction, preserving the standalone test.
