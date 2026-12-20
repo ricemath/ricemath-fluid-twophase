@@ -109,6 +109,20 @@ module ricemath_fluid_twophase
   public :: rm_huq_loth_void_fraction
   public :: rm_baroczy_void_fraction
 
+  public :: rm_thom_void_fraction
+  public :: rm_thom_boiling_superheat
+  public :: rm_cooper_pool_boiling_htc
+  public :: rm_chen_enhancement_factor
+  public :: rm_chen_suppression_factor
+  public :: rm_nusselt_vertical_condensation_htc
+  public :: rm_shah_condensation_htc
+  public :: rm_critical_pressure_ratio_leung
+  public :: rm_critical_mass_flux_leung
+  public :: rm_critical_slip_ratio_fauske
+  public :: rm_critical_slip_ratio_moody
+  public :: rm_fitting_multiplier_homogeneous
+  public :: rm_fitting_multiplier_chisholm
+
   interface
     ! The kind of a status, 0 to 5.
     function rm_error_kind(status) result(kind) bind(c, name="rm_fluidtwophase_error_kind")
@@ -1217,6 +1231,257 @@ module ricemath_fluid_twophase
       integer(c_int32_t) :: status
     end function c_baroczy_void_fraction_f32
   end interface rm_baroczy_void_fraction
+
+  interface rm_thom_void_fraction
+    function c_thom_void_fraction(x, gamma, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_thom_void_fraction")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: x, gamma
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_thom_void_fraction
+    function c_thom_void_fraction_f32(x, gamma, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_thom_void_fraction_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: x, gamma
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_thom_void_fraction_f32
+  end interface rm_thom_void_fraction
+
+  interface rm_thom_boiling_superheat
+    function c_thom_boiling_superheat(heat_flux, pressure, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_thom_boiling_superheat")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: heat_flux, pressure
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_thom_boiling_superheat
+    function c_thom_boiling_superheat_f32(heat_flux, pressure, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_thom_boiling_superheat_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: heat_flux, pressure
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_thom_boiling_superheat_f32
+  end interface rm_thom_boiling_superheat
+
+  interface rm_cooper_pool_boiling_htc
+    function c_cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux, out, &
+        detail) result(status) &
+        bind(c, name="rm_fluidtwophase_cooper_pool_boiling_htc")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: p_r, roughness_um, molar_mass, heat_flux
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_cooper_pool_boiling_htc
+    function c_cooper_pool_boiling_htc_f32(p_r, roughness_um, molar_mass, heat_flux, out, &
+        detail) result(status) &
+        bind(c, name="rm_fluidtwophase_cooper_pool_boiling_htc_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: p_r, roughness_um, molar_mass, heat_flux
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_cooper_pool_boiling_htc_f32
+  end interface rm_cooper_pool_boiling_htc
+
+  interface rm_chen_enhancement_factor
+    function c_chen_enhancement_factor(x_tt, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_chen_enhancement_factor")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: x_tt
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_chen_enhancement_factor
+    function c_chen_enhancement_factor_f32(x_tt, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_chen_enhancement_factor_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: x_tt
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_chen_enhancement_factor_f32
+  end interface rm_chen_enhancement_factor
+
+  interface rm_chen_suppression_factor
+    function c_chen_suppression_factor(re_tp, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_chen_suppression_factor")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: re_tp
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_chen_suppression_factor
+    function c_chen_suppression_factor_f32(re_tp, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_chen_suppression_factor_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: re_tp
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_chen_suppression_factor_f32
+  end interface rm_chen_suppression_factor
+
+  interface rm_nusselt_vertical_condensation_htc
+    function c_nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, &
+        length, delta_t, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_nusselt_vertical_condensation_htc")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_nusselt_vertical_condensation_htc
+    function c_nusselt_vertical_condensation_htc_f32(rho_liquid, rho_gas, mu_liquid, k_liquid, &
+        h_fg, g, length, delta_t, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_nusselt_vertical_condensation_htc_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_nusselt_vertical_condensation_htc_f32
+  end interface rm_nusselt_vertical_condensation_htc
+
+  interface rm_shah_condensation_htc
+    function c_shah_condensation_htc(h_liquid, x, p_r, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_shah_condensation_htc")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: h_liquid, x, p_r
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_shah_condensation_htc
+    function c_shah_condensation_htc_f32(h_liquid, x, p_r, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_shah_condensation_htc_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: h_liquid, x, p_r
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_shah_condensation_htc_f32
+  end interface rm_shah_condensation_htc
+
+  interface rm_critical_pressure_ratio_leung
+    function c_critical_pressure_ratio_leung(w, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_pressure_ratio_leung")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: w
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_pressure_ratio_leung
+    function c_critical_pressure_ratio_leung_f32(w, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_pressure_ratio_leung_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: w
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_pressure_ratio_leung_f32
+  end interface rm_critical_pressure_ratio_leung
+
+  interface rm_critical_mass_flux_leung
+    function c_critical_mass_flux_leung(w, p0, rho0, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_mass_flux_leung")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: w, p0, rho0
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_mass_flux_leung
+    function c_critical_mass_flux_leung_f32(w, p0, rho0, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_mass_flux_leung_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: w, p0, rho0
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_mass_flux_leung_f32
+  end interface rm_critical_mass_flux_leung
+
+  interface rm_critical_slip_ratio_fauske
+    function c_critical_slip_ratio_fauske(rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_slip_ratio_fauske")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: rho_liquid, rho_gas
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_slip_ratio_fauske
+    function c_critical_slip_ratio_fauske_f32(rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_slip_ratio_fauske_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: rho_liquid, rho_gas
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_slip_ratio_fauske_f32
+  end interface rm_critical_slip_ratio_fauske
+
+  interface rm_critical_slip_ratio_moody
+    function c_critical_slip_ratio_moody(rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_slip_ratio_moody")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: rho_liquid, rho_gas
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_slip_ratio_moody
+    function c_critical_slip_ratio_moody_f32(rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_critical_slip_ratio_moody_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: rho_liquid, rho_gas
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_critical_slip_ratio_moody_f32
+  end interface rm_critical_slip_ratio_moody
+
+  interface rm_fitting_multiplier_homogeneous
+    function c_fitting_multiplier_homogeneous(x, rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_fitting_multiplier_homogeneous")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: x, rho_liquid, rho_gas
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_fitting_multiplier_homogeneous
+    function c_fitting_multiplier_homogeneous_f32(x, rho_liquid, rho_gas, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_fitting_multiplier_homogeneous_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: x, rho_liquid, rho_gas
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_fitting_multiplier_homogeneous_f32
+  end interface rm_fitting_multiplier_homogeneous
+
+  interface rm_fitting_multiplier_chisholm
+    function c_fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_fitting_multiplier_chisholm")
+      import :: c_int32_t, c_double, rm_error_detail
+      real(c_double), value :: x, rho_liquid, rho_gas, b
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_fitting_multiplier_chisholm
+    function c_fitting_multiplier_chisholm_f32(x, rho_liquid, rho_gas, b, out, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_fitting_multiplier_chisholm_f32")
+      import :: c_int32_t, c_float, rm_error_detail
+      real(c_float), value :: x, rho_liquid, rho_gas, b
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_fitting_multiplier_chisholm_f32
+  end interface rm_fitting_multiplier_chisholm
 
 contains
 
