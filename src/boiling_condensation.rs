@@ -39,6 +39,10 @@ use crate::float::Float;
 /// let alpha = thom_void_fraction(0.5_f64, 1.0).unwrap();
 /// assert_eq!(alpha, 0.5);
 /// ```
+///
+/// # See also
+///
+/// - [`thom_boiling_superheat`]: the other Thom correlation, for wall superheat.
 pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("gamma", gamma)?;
@@ -67,6 +71,10 @@ pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
 /// let superheat = thom_boiling_superheat(0.0_f64, 1.0e6).unwrap();
 /// assert_eq!(superheat, 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`thom_void_fraction`]: the Thom void fraction.
 pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, Error> {
     check_non_negative("heat_flux", heat_flux)?;
     check_non_negative("pressure", pressure)?;
@@ -97,6 +105,10 @@ pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, 
 /// let h = cooper_pool_boiling_htc(0.1_f64, 1.0, 18.015, 5.0e4).unwrap();
 /// assert!(h > 1.0e3 && h < 1.0e5);
 /// ```
+///
+/// # See also
+///
+/// - [`thom_boiling_superheat`]: nucleate boiling wall superheat for water.
 pub fn cooper_pool_boiling_htc<T: Float>(
     p_r: T,
     roughness_um: T,
@@ -138,6 +150,10 @@ pub fn cooper_pool_boiling_htc<T: Float>(
 ///
 /// assert_eq!(chen_enhancement_factor(25.0_f64).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chen_suppression_factor`]: the Chen suppression factor.
 pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
     check_positive("x_tt", x_tt)?;
     let inverse = T::ONE / x_tt;
@@ -168,6 +184,10 @@ pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
 ///
 /// assert_eq!(chen_suppression_factor(0.0_f64).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chen_enhancement_factor`]: the Chen enhancement factor.
 pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
     check_non_negative("re_tp", re_tp)?;
     value(T::ONE / (T::ONE + T::from_f64(2.53e-6) * re_tp.powf(T::from_f64(1.17))))
