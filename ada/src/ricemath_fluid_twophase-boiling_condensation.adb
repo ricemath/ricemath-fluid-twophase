@@ -1,7 +1,10 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Fluid_Twophase.Float_Helpers;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
 
-package body Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off is
+package body Ricemath_Fluid_Twophase.Boiling_Condensation
+  with SPARK_Mode => Off
+is
    pragma Suppress (Validity_Check);
    pragma Suppress (Division_Check);
    package H is new Float_Helpers (Real);
@@ -9,73 +12,153 @@ package body Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off
    is (if C.Success then N else C);
 
    --  Coefficients round from f64, as in the Rust generic implementation.
-   function C (X : Long_Float) return Real is (Real (X));
+   function C (X : Long_Float) return Real
+   is (Real (X));
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   function Exp (X : Real) return Real
+   is (Fn.Exp (X));
+   function Log10 (X : Real) return Real
+   is (Fn.Log (X, 10.0));
 
    function Thom_Void_Fraction (X, Gamma : Real) return Result is
-      Check : constant Result := Next (Validation.Fraction ("x", X), Validation.Positive_Value ("gamma", Gamma));
+      Check : constant Result :=
+        Next
+          (Validation.Fraction ("x", X),
+           Validation.Positive_Value ("gamma", Gamma));
    begin
-      if not Check.Success then return Check; end if;
+      if not Check.Success then
+         return Check;
+      end if;
       return Validation.Finite_Value (Gamma * X / (1.0 + X * (Gamma - 1.0)));
    end Thom_Void_Fraction;
 
-   function Thom_Boiling_Superheat (Heat_Flux, Pressure : Real) return Result is
-      Check : constant Result := Next (Validation.Non_Negative ("heat_flux", Heat_Flux), Validation.Non_Negative ("pressure", Pressure));
+   function Thom_Boiling_Superheat (Heat_Flux, Pressure : Real) return Result
+   is
+      Check : constant Result :=
+        Next
+          (Validation.Non_Negative ("heat_flux", Heat_Flux),
+           Validation.Non_Negative ("pressure", Pressure));
    begin
-      if not Check.Success then return Check; end if;
-      return Validation.Finite_Value (C (0.02265) * H.Sqrt (Heat_Flux) * Exp (-Pressure / C (8.7E6)));
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Validation.Finite_Value
+          (C (0.02265) * H.Sqrt (Heat_Flux) * Exp (-Pressure / C (8.7E6)));
    end Thom_Boiling_Superheat;
 
-   function Cooper_Pool_Boiling_Htc (P_R, Roughness_Um, Molar_Mass, Heat_Flux : Real) return Result is
-      Check : constant Result := Next (Next (Next (Validation.Open_Fraction ("p_r", P_R),
-        Validation.Positive_Value ("roughness_um", Roughness_Um)), Validation.Positive_Value ("molar_mass", Molar_Mass)),
-        Validation.Positive_Value ("heat_flux", Heat_Flux));
+   function Cooper_Pool_Boiling_Htc
+     (P_R, Roughness_Um, Molar_Mass, Heat_Flux : Real) return Result
+   is
+      Check : constant Result :=
+        Next
+          (Next
+             (Next
+                (Validation.Open_Fraction ("p_r", P_R),
+                 Validation.Positive_Value ("roughness_um", Roughness_Um)),
+              Validation.Positive_Value ("molar_mass", Molar_Mass)),
+           Validation.Positive_Value ("heat_flux", Heat_Flux));
    begin
-      if not Check.Success then return Check; end if;
-      return Validation.Finite_Value (55.0 * H.Powf (P_R, C (0.12) - C (0.2) * Log10 (Roughness_Um))
-        * H.Powf (-Log10 (P_R), C (-0.55)) * H.Powf (Molar_Mass, -0.5) * H.Powf (Heat_Flux, C (0.67)));
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Validation.Finite_Value
+          (55.0
+           * H.Powf (P_R, C (0.12) - C (0.2) * Log10 (Roughness_Um))
+           * H.Powf (-Log10 (P_R), C (-0.55))
+           * H.Powf (Molar_Mass, -0.5)
+           * H.Powf (Heat_Flux, C (0.67)));
    end Cooper_Pool_Boiling_Htc;
 
    function Chen_Enhancement_Factor (X_Tt : Real) return Result is
       Check : constant Result := Validation.Positive_Value ("x_tt", X_Tt);
    begin
-      if not Check.Success then return Check; end if;
-      if 1.0 / X_Tt <= C (0.1) then return (Success => True, Value => 1.0); end if;
-      return Validation.Finite_Value (C (2.35) * H.Powf (1.0 / X_Tt + C (0.213), C (0.736)));
+      if not Check.Success then
+         return Check;
+      end if;
+      if 1.0 / X_Tt <= C (0.1) then
+         return (Success => True, Value => 1.0);
+      end if;
+      return
+        Validation.Finite_Value
+          (C (2.35) * H.Powf (1.0 / X_Tt + C (0.213), C (0.736)));
    end Chen_Enhancement_Factor;
 
    function Chen_Suppression_Factor (Re_Tp : Real) return Result is
       Check : constant Result := Validation.Non_Negative ("re_tp", Re_Tp);
    begin
-      if not Check.Success then return Check; end if;
-      return Validation.Finite_Value (1.0 / (1.0 + C (2.53E-6) * H.Powf (Re_Tp, C (1.17))));
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Validation.Finite_Value
+          (1.0 / (1.0 + C (2.53E-6) * H.Powf (Re_Tp, C (1.17))));
    end Chen_Suppression_Factor;
 
    function Nusselt_Vertical_Condensation_Htc
-     (Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T : Real) return Result is
-      Check : Result := Next (Validation.Positive_Value ("rho_liquid", Rho_Liquid), Validation.Positive_Value ("rho_gas", Rho_Gas));
+     (Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T :
+        Real) return Result
+   is
+      Check   : Result :=
+        Next
+          (Validation.Positive_Value ("rho_liquid", Rho_Liquid),
+           Validation.Positive_Value ("rho_gas", Rho_Gas));
       Grouped : Real;
    begin
-      if not Check.Success then return Check; end if;
-      if Rho_Gas >= Rho_Liquid then
-         return (Success => False, Fault => Invalid_Input_Error ("rho_gas", "must be less than rho_liquid"));
+      if not Check.Success then
+         return Check;
       end if;
-      Check := Next (Next (Next (Next (Next (Validation.Positive_Value ("mu_liquid", Mu_Liquid),
-        Validation.Positive_Value ("k_liquid", K_Liquid)), Validation.Positive_Value ("h_fg", H_Fg)),
-        Validation.Positive_Value ("g", G)), Validation.Positive_Value ("length", Length)), Validation.Positive_Value ("delta_t", Delta_T));
-      if not Check.Success then return Check; end if;
-      Grouped := (Rho_Liquid / Mu_Liquid) * ((Rho_Liquid - Rho_Gas) / Length)
-        * (G / Delta_T) * H_Fg * K_Liquid * K_Liquid * K_Liquid;
+      if Rho_Gas >= Rho_Liquid then
+         return
+           (Success => False,
+            Fault   =>
+              Invalid_Input_Error ("rho_gas", "must be less than rho_liquid"));
+      end if;
+      Check :=
+        Next
+          (Next
+             (Next
+                (Next
+                   (Next
+                      (Validation.Positive_Value ("mu_liquid", Mu_Liquid),
+                       Validation.Positive_Value ("k_liquid", K_Liquid)),
+                    Validation.Positive_Value ("h_fg", H_Fg)),
+                 Validation.Positive_Value ("g", G)),
+              Validation.Positive_Value ("length", Length)),
+           Validation.Positive_Value ("delta_t", Delta_T));
+      if not Check.Success then
+         return Check;
+      end if;
+      Grouped :=
+        (Rho_Liquid / Mu_Liquid)
+        * ((Rho_Liquid - Rho_Gas) / Length)
+        * (G / Delta_T)
+        * H_Fg
+        * K_Liquid
+        * K_Liquid
+        * K_Liquid;
       return Validation.Finite_Value (C (0.943) * H.Sqrt (H.Sqrt (Grouped)));
    end Nusselt_Vertical_Condensation_Htc;
 
    function Shah_Condensation_Htc (H_Liquid, X, P_R : Real) return Result is
-      Check : constant Result := Next (Next (Validation.Non_Negative ("h_liquid", H_Liquid),
-        Validation.Fraction ("x", X)), Validation.Open_Fraction ("p_r", P_R));
+      Check         : constant Result :=
+        Next
+          (Next
+             (Validation.Non_Negative ("h_liquid", H_Liquid),
+              Validation.Fraction ("x", X)),
+           Validation.Open_Fraction ("p_r", P_R));
       First, Second : Real;
    begin
-      if not Check.Success then return Check; end if;
+      if not Check.Success then
+         return Check;
+      end if;
       First := H.Powf (1.0 - X, C (0.8));
-      Second := C (3.8) * H.Powf (X, C (0.76)) * H.Powf (1.0 - X, C (0.04)) / H.Powf (P_R, C (0.38));
+      Second :=
+        C (3.8)
+        * H.Powf (X, C (0.76))
+        * H.Powf (1.0 - X, C (0.04))
+        / H.Powf (P_R, C (0.38));
       return Validation.Finite_Value (H_Liquid * (First + Second));
    end Shah_Condensation_Htc;
 end Ricemath_Fluid_Twophase.Boiling_Condensation;
