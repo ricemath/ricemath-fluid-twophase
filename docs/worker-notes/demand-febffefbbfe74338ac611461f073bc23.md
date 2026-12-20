@@ -12,3 +12,4 @@ Gate has passed std/no_std Rust suites and continues with cross-platform and C/w
 Compiled Python clippy is green. Full gate passed ARM64 NEON replay under qemu, docs, embedded no_std builds and C smoke/replay checks; continuing downstream checks.
 Gate stopped at Go staticcheck because its default cache is read-only and contains paths from another checkout. Rerun with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target/; no analyzer rules changed.
 Full gate rerun uses only writable local caches; all source changes remain confined to Python bindings, their tests and documentation.
+Monitoring the full gate with writable caches; checks continue, with no new source changes or disabled checks.
