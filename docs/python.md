@@ -235,3 +235,12 @@ A `phases` argument is any object with the fields `rho_liquid`, `rho_gas`, `mu_l
 another object raises `TypeError`, as in the ctypes package. The math runs with the GIL released.
 The ctypes package has no slice input and no default, so the module has none. The stubs are in
 `python/pyrmathfluidtwophase/_native_pyo3.pyi`; `python/tests/test_pyo3_functions.py` compares both layers.
+
+## Boiling, condensation, critical flow and fittings
+
+The Python API includes the thirteen functions listed as built in
+[the expansion status](expansion/x39-flow-pattern-maps-taitel-duk.md),
+with f64 and `_f32` forms through both backends. Scalar argument names, SI units
+and domains match Rust; the package README gives each signature and example.
+The fixture replay checks exact Rust result bits and error fields for both
+precisions, and the thread test includes every replay row.

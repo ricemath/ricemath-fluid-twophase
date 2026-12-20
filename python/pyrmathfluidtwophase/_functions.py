@@ -63,7 +63,9 @@ TABLE: dict[str, str] = {
     "cooper_pool_boiling_htc": "p_r roughness_um molar_mass heat_flux",
     "chen_enhancement_factor": "x_tt",
     "chen_suppression_factor": "re_tp",
-    "nusselt_vertical_condensation_htc": "rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t",
+    "nusselt_vertical_condensation_htc": (
+        "rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t"
+    ),
     "shah_condensation_htc": "h_liquid x p_r",
     "critical_pressure_ratio_leung": "w",
     "critical_mass_flux_leung": "w p0 rho0",
