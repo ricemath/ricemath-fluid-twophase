@@ -10,9 +10,7 @@ import (
 )
 
 // extraCall dispatches a function name of the boiling and critical fixtures.
-func extraCall[T Float](name string, a []T) (T, bool, error) {
-	var y T
-	var err error
+func extraCall[T Float](name string, a []T) (y T, known bool, err error) {
 	switch name {
 	case "thom_void_fraction":
 		y, err = ThomVoidFraction(a[0], a[1])

@@ -28,11 +28,11 @@ func readmeExamples(t *testing.T) (programs, snippets []readmeExample) {
 	t.Helper()
 	page := readGoDocFile(t, "README.md")
 	page, _, _ = strings.Cut(page, "\n## Technical notes")
-	quick := regexp.MustCompile("(?ms)^```go\n(package main\n.*?)^```\n\n```text\n(.*?)^```\n")
+	quick := regexp.MustCompile("(?s)(?m:^)```go\n(package main\n.*?)(?m:^)```\n\n```text\n(.*?)(?m:^)```\n")
 	for _, m := range quick.FindAllStringSubmatch(page, -1) {
 		programs = append(programs, readmeExample{strings.TrimSuffix(m[1], "\n"), strings.TrimSuffix(m[2], "\n")})
 	}
-	sections := regexp.MustCompile("(?ms)^  ```go\n(.*?)^  ```\n\n  ```text\n(.*?)^  ```\n")
+	sections := regexp.MustCompile("(?s)(?m:^)  ```go\n(.*?)(?m:^)  ```\n\n  ```text\n(.*?)(?m:^)  ```\n")
 	for _, m := range sections.FindAllStringSubmatch(page, -1) {
 		snippets = append(snippets, readmeExample{unindent(m[1]), unindent(m[2])})
 	}

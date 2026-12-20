@@ -25,7 +25,7 @@ func ThomBoilingSuperheat[T Float](heatFlux, pressure T) (T, error) {
 
 // CooperPoolBoilingHTC returns the Cooper pool boiling coefficient in W/(m^2 K):
 // 55*pR^(0.12-0.2*log10(Rp))*(-log10 pR)^-0.55*M^-0.5*q^0.67, for reduced pressure pR in (0,1),
-// roughnessUm in micrometres, molarMass in g/mol and heatFlux in W/m^2. It returns
+// roughnessUm in micrometers, molarMass in g/mol and heatFlux in W/m^2. It returns
 // InvalidInputError "p_r", "roughness_um", "molar_mass", "heat_flux", and NoValueError for a
 // nonfinite result.
 func CooperPoolBoilingHTC[T Float](pR, roughnessUm, molarMass, heatFlux T) (T, error) {
