@@ -160,8 +160,7 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
         53 => &["h_liquid", "x", "p_r"],
         54 => &["w"],
         55 => &["w", "p0", "rho0"],
-        56 => &["rho_liquid", "rho_gas"],
-        57 => &["rho_liquid", "rho_gas"],
+        56 | 57 => &["rho_liquid", "rho_gas"],
         58 => &["x", "rho_liquid", "rho_gas"],
         59 => &["x", "rho_liquid", "rho_gas", "b"],
         _ => return None,
@@ -689,8 +688,8 @@ mod tests {
             ),
             (
                 48,
-                vec![100000.0, 1000000.0],
-                boiling_condensation::thom_boiling_superheat(f(100000.0), f(1000000.0))?,
+                vec![100_000.0, 1_000_000.0],
+                boiling_condensation::thom_boiling_superheat(f(100_000.0), f(1_000_000.0))?,
             ),
             (
                 49,
@@ -714,13 +713,13 @@ mod tests {
             ),
             (
                 52,
-                vec![1000.0, 1.2, 0.001, 0.6, 2200000.0, 9.81, 1.0, 10.0],
+                vec![1000.0, 1.2, 0.001, 0.6, 2_200_000.0, 9.81, 1.0, 10.0],
                 boiling_condensation::nusselt_vertical_condensation_htc(
                     f(1000.0),
                     f(1.2),
                     f(0.001),
                     f(0.6),
-                    f(2200000.0),
+                    f(2_200_000.0),
                     f(9.81),
                     f(1.0),
                     f(10.0),
@@ -731,6 +730,12 @@ mod tests {
                 vec![1000.0, 0.25, 0.25],
                 boiling_condensation::shah_condensation_htc(f(1000.0), f(0.25), f(0.25))?,
             ),
+        ])
+    }
+
+    fn rows_f<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        Ok(vec![
             (
                 54,
                 vec![1.5],
@@ -738,8 +743,8 @@ mod tests {
             ),
             (
                 55,
-                vec![1.5, 1000000.0, 500.0],
-                critical_fittings::critical_mass_flux_leung(f(1.5), f(1000000.0), f(500.0))?,
+                vec![1.5, 1_000_000.0, 500.0],
+                critical_fittings::critical_mass_flux_leung(f(1.5), f(1_000_000.0), f(500.0))?,
             ),
             (
                 56,
@@ -794,6 +799,7 @@ mod tests {
             rows_c::<f64>()?,
             rows_d::<f64>()?,
             rows_e::<f64>()?,
+            rows_f::<f64>()?,
         ]
         .concat()
         {
@@ -816,6 +822,7 @@ mod tests {
             rows_c::<f32>()?,
             rows_d::<f32>()?,
             rows_e::<f32>()?,
+            rows_f::<f32>()?,
         ]
         .concat()
         {
