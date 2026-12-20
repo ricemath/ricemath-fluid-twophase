@@ -44,3 +44,4 @@ Monitoring the final full gate; all focused replays passed, and no checks or fix
 Full gate passed Python, Perl, R, Fortran and standalone CPAN validation; MATLAB rejected a long test line. Replaced the long qualified call with a local function handle; checking style and rerunning the complete gate.
 Focused final checks confirm MATLAB tests and documentation pass; XLL reports 120 registrations, zero documentation faults and zero replay differences. The full gate rerun is progressing through Rust suites.
 Final gate still running; targeted MATLAB, Excel and XLL checks have passed, with unchanged strict replay coverage.
+Final gate still running; targeted MATLAB, Excel and XLL checks have passed, with unchanged strict replay coverage.
