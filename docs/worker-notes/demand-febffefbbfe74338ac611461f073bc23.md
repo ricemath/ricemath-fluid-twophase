@@ -24,3 +24,4 @@ Full gate continues with Go and npm caches redirected into target/cache; waiting
 Gate reached Python: all 137 tests pass, but the release-0.1 fresh-point checker expected expansion rows absent from its oracle. Preserve its strict 47-function contract with BASE_TABLE, while TABLE retains all 60 for full replay/thread checks; gate defaults caches to target/ so plain invocation works.
 Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
 Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
+Plain tools/gate.sh is running with local cache defaults; strict 940-point Python fresh-point check passes, alongside full expansion fixture coverage.
