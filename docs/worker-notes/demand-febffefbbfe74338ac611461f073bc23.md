@@ -6,3 +6,4 @@ Focused replay and thread tests now pass (9 tests); documented all added Python 
 The wider Python suite found its API documentation coverage assertion; added all 26 names to the API table. Full gate is running; Rust clippy and lint checks pass.
 Python ctypes suite passes after API-table correction; waiting for the full gate to validate compiled Python and all downstream language bindings.
 Gate exposed the frozen release-0.1 Python table check; registered expansion entries with TABLE.update, preserving the original table and testing the combined API through replay and backend equivalence.
+All 137 ctypes tests pass; release-0.1 structural test also passes with expansion registration. The complete gate rerun continues through Rust tests and platform checks.
