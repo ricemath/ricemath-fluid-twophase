@@ -41,3 +41,4 @@ All focused binding replays now match Rust. Final gate is running after document
 Monitoring the final full gate; all focused replays passed, and no checks or fixture rows were skipped.
 Monitoring the final full gate; all focused replays passed, and no checks or fixture rows were skipped.
 Monitoring the final full gate; all focused replays passed, and no checks or fixture rows were skipped.
+Full gate passed Python, Perl, R, Fortran and standalone CPAN validation; MATLAB rejected a long test line. Replaced the long qualified call with a local function handle; checking style and rerunning the complete gate.
