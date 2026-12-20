@@ -129,7 +129,7 @@ def methods() -> list[Method]:
     ]
     return [
         Method(
-            "leung_omega_critical_pressure_ratio",
+            "critical_pressure_ratio_leung",
             "Leung-1986",
             lambda a: leung_ratio(a[0]),
             [[w] for w in (0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 100.0)],
@@ -141,7 +141,7 @@ def methods() -> list[Method]:
             ],
         ),
         Method(
-            "leung_omega_critical_mass_flux",
+            "critical_mass_flux_leung",
             "Leung-1986",
             leung_flux,
             [
@@ -165,28 +165,28 @@ def methods() -> list[Method]:
             ],
         ),
         Method(
-            "fauske_critical_slip_ratio",
+            "critical_slip_ratio_fauske",
             "Fauske-1962",
             fauske,
             [list(r) for r in ratios],
             bad_ratio,
         ),
         Method(
-            "moody_critical_slip_ratio",
+            "critical_slip_ratio_moody",
             "Moody-1965",
             moody,
             [list(r) for r in ratios],
             bad_ratio,
         ),
         Method(
-            "homogeneous_fitting_multiplier",
+            "fitting_multiplier_homogeneous",
             "Homogeneous-model",
             homogeneous,
             [[x, rl, rg] for x in xs for rl, rg in dens],
             bad_x,
         ),
         Method(
-            "chisholm_b_fitting_multiplier",
+            "fitting_multiplier_chisholm",
             "Chisholm-B-form",
             chisholm,
             chisholm_rows,

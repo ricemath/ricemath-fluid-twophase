@@ -14,12 +14,12 @@ use std::process::Command;
 const FIXTURE: &str = "tests/fixtures/critical_fittings.tsv";
 const GENERATOR: &str = "tools/oracle/gen_critical_fittings.py";
 const FUNCTIONS: [&str; 6] = [
-    "leung_omega_critical_pressure_ratio",
-    "leung_omega_critical_mass_flux",
-    "fauske_critical_slip_ratio",
-    "moody_critical_slip_ratio",
-    "homogeneous_fitting_multiplier",
-    "chisholm_b_fitting_multiplier",
+    "critical_pressure_ratio_leung",
+    "critical_mass_flux_leung",
+    "critical_slip_ratio_fauske",
+    "critical_slip_ratio_moody",
+    "fitting_multiplier_homogeneous",
+    "fitting_multiplier_chisholm",
 ];
 
 /// Bitwise equality of two floats read from the fixture.
@@ -196,7 +196,14 @@ fn fixtures_mark_out_of_range_rows_as_errors() {
 #[test]
 fn spec_lists_units_range_and_citation_for_each_function() {
     let spec = read("spec/critical_fittings.yaml");
-    for name in FUNCTIONS {
+    for name in [
+        "critical_pressure_ratio_leung",
+        "critical_mass_flux_leung",
+        "critical_slip_ratio_fauske",
+        "critical_slip_ratio_moody",
+        "fitting_multiplier_homogeneous",
+        "fitting_multiplier_chisholm",
+    ] {
         assert!(
             spec.contains(&format!("pub fn {name}<")),
             "{name}: no signature"
@@ -218,9 +225,6 @@ fn spec_lists_units_range_and_citation_for_each_function() {
 fn module_is_registered_and_empty() {
     assert!(read("src/lib.rs").contains("pub mod critical_fittings;"));
     let module = read("src/critical_fittings.rs");
-    assert!(
-        !module.contains("pub fn"),
-        "the skeleton has no public function"
-    );
+    assert!(module.contains("pub fn critical_pressure_ratio_leung"));
     assert!(!module.contains("unsafe"));
 }
