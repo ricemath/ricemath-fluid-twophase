@@ -204,17 +204,19 @@ def build() -> str:
             o_val = m.oracle([mp.mpf(v) for v in raw])
             args = " ".join(repr(v) for v in raw)
             dec = mp.nstr(o_val, 40, strip_zeros=False)
-            lines.append("\t".join([m.name, args, "-", repr(float(o_val)), dec, m.source]))
+            lines.append(f"{m.name}\t{args}\t-\t{float(o_val)!r}\t{dec}\t{m.source}")
         for raw, kind in m.errors:
             args = " ".join(repr(v) for v in raw)
-            lines.append("\t".join([m.name, args, kind, "-", "-", m.source]))
+            lines.append(f"{m.name}\t{args}\t{kind}\t-\t-\t{m.source}")
     header = [
         (
             f"# generator: {SELF} {VERSION}; python {platform.python_version()}, "
             f"mpmath {mp.__version__}; mpmath at {DIGITS} digits"
         ),
-        "# Reference values for the critical flow and two-phase fitting methods "
-        "(no GPL/CeCILL code, no data table).",
+        (
+            "# Reference values for the critical flow and two-phase fitting methods "
+            "(no GPL/CeCILL code, no data table)."
+        ),
         "# Column o is the float64 rounding of the oracle value; o_dec has 40 digits.",
         "# Column error is - for a value row, or InvalidInput:<argument> for an error row.",
         "# Column source: citation key (read: none).",
