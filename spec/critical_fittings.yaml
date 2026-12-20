@@ -1,0 +1,49 @@
+# Spec of planned functions; checked by tools/check_specs.py.
+name: critical_fittings
+module: critical_fittings
+status: planned
+row: TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3-1
+functions: [leung_omega_critical_pressure_ratio, leung_omega_critical_mass_flux, fauske_critical_slip_ratio, moody_critical_slip_ratio, homogeneous_fitting_multiplier, chisholm_b_fitting_multiplier]
+signatures: |
+  pub fn leung_omega_critical_pressure_ratio<T: Float>(w: T) -> Result<T, Error>
+  pub fn leung_omega_critical_mass_flux<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Error>
+  pub fn fauske_critical_slip_ratio<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error>
+  pub fn moody_critical_slip_ratio<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error>
+  pub fn homogeneous_fitting_multiplier<T: Float>(x: T, rho_liquid: T, rho_gas: T) -> Result<T, Error>
+  pub fn chisholm_b_fitting_multiplier<T: Float>(x: T, rho_liquid: T, rho_gas: T, b: T) -> Result<T, Error>
+summary: "Leung omega critical pressure ratio and mass flux, Fauske and Moody critical slip ratios, homogeneous and Chisholm B-form fitting multipliers"
+fixture: critical_fittings.tsv leung_omega_critical_pressure_ratio
+formula: |
+  leung_omega_critical_pressure_ratio: r = root in (0,1) of r^2 + (w^2 - 2w)(1-r)^2 + 2 w^2 ln r + 2 w^2 (1-r) = 0; w = 1 gives r = exp(-1/2). Units: w and r dimensionless.
+  leung_omega_critical_mass_flux: G = r sqrt(p0 rho0 / w). Units: p0 in Pa, rho0 in kg/m^3, G in kg/(m^2 s).
+  fauske_critical_slip_ratio: S = (rho_liquid/rho_gas)^(1/2). Units: densities in one consistent set (kg/m^3), S dimensionless.
+  moody_critical_slip_ratio: S = (rho_liquid/rho_gas)^(1/3). Units: as Fauske.
+  homogeneous_fitting_multiplier: 1 + x (rho_liquid/rho_gas - 1). Units: x and the result dimensionless.
+  chisholm_b_fitting_multiplier: 1 + (rho_liquid/rho_gas - 1)(b x (1-x) + x^2); b is an argument, no table of b values. b = 1 gives the homogeneous multiplier.
+range_note: |
+  Valid ranges. Leung: w finite and > 0; p0 and rho0 finite and > 0. Fauske and Moody: rho_liquid and rho_gas finite, rho_liquid/rho_gas >= 1. Homogeneous: x in [0,1] and the same density rule. Chisholm: x in [0,1], b finite and >= 0, and the same density rule. Any NaN or infinity, and any value outside these ranges, is an InvalidInput error (fixture error rows). Published validity ranges of the methods were not read.
+citations:
+  - source: "Leung (1986), omega method for critical flow, commonly quoted form"
+    locator: missing
+    read: none
+  - source: "Fauske (1962), critical two-phase slip ratio (rho_l/rho_g)^(1/2), commonly quoted form"
+    locator: missing
+    read: none
+  - source: "Moody (1965), critical two-phase slip ratio (rho_l/rho_g)^(1/3), commonly quoted form"
+    locator: missing
+    read: none
+  - source: "Chisholm B-form two-phase multiplier, commonly quoted form"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits; Leung root by bisection; error rows"
+    test: tests/critical_fittings.rs
+  - route: X
+    what: "none yet; to be set by the implementation row"
+    test: tests/critical_fittings.rs
+  - route: P
+    what: "w = 1 gives exp(-1/2); Chisholm b = 1 equals homogeneous; x = 0 gives 1; x = 1 gives rho_liquid/rho_gas"
+    test: tests/critical_fittings.rs
+types: [f32, f64]
+read: none

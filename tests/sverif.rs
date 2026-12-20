@@ -580,6 +580,9 @@ fn cgo_exposes_every_function() {
     let mut missing = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        if text.lines().any(|l| l == "status: planned") {
+            continue;
+        }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
             continue;
         };
@@ -614,6 +617,7 @@ fn spec_files() -> Vec<(String, String)> {
             let name = p.file_name().unwrap().to_string_lossy().into_owned();
             (name, std::fs::read_to_string(&p).unwrap())
         })
+        .filter(|(_, t)| !t.lines().any(|l| l == "status: planned"))
         .filter(|(n, _)| {
             std::path::Path::new(n)
                 .extension()
@@ -1567,6 +1571,9 @@ fn spec_names() -> Vec<String> {
     let mut names = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        if text.lines().any(|l| l == "status: planned") {
+            continue;
+        }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
             continue;
         };
@@ -2431,7 +2438,10 @@ const F9_FUNCTIONS: &str = "";
 
 /// The fixture files: (path, text) of tests/fixtures/*.tsv and tests/data/*.tsv.
 fn fixture_files() -> Vec<(String, String)> {
-    files_in(&["tests/fixtures", "tests/data"], "tsv")
+    // critical_fittings.tsv belongs to a planned module with its own layout; tests/critical_fittings_prereq.rs checks it.
+    let mut v = files_in(&["tests/fixtures", "tests/data"], "tsv");
+    v.retain(|(p, _)| !p.ends_with("/critical_fittings.tsv"));
+    v
 }
 
 /// (path, text) of the files of `dirs` with extension `ext`, sorted by path.

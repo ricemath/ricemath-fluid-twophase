@@ -68,6 +68,7 @@ pub mod basic;
 pub mod batch;
 pub mod boiling_condensation;
 pub mod chisholm;
+pub mod critical_fittings;
 pub mod flow;
 pub mod friedel;
 pub mod gradient;
