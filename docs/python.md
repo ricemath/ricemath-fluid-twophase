@@ -142,6 +142,19 @@ The table names every member of `__all__`. Each C entry below has prefix
 
 | Python name | C counterpart | Type or meaning |
 |---|---|---|
+| `thom_void_fraction`, `thom_void_fraction_f32` | `rm_fluidtwophase_thom_void_fraction`, `rm_fluidtwophase_thom_void_fraction_f32` | `float` (f64 / widened f32) |
+| `thom_boiling_superheat`, `thom_boiling_superheat_f32` | `rm_fluidtwophase_thom_boiling_superheat`, `rm_fluidtwophase_thom_boiling_superheat_f32` | `float` (f64 / widened f32) |
+| `cooper_pool_boiling_htc`, `cooper_pool_boiling_htc_f32` | `rm_fluidtwophase_cooper_pool_boiling_htc`, `rm_fluidtwophase_cooper_pool_boiling_htc_f32` | `float` (f64 / widened f32) |
+| `chen_enhancement_factor`, `chen_enhancement_factor_f32` | `rm_fluidtwophase_chen_enhancement_factor`, `rm_fluidtwophase_chen_enhancement_factor_f32` | `float` (f64 / widened f32) |
+| `chen_suppression_factor`, `chen_suppression_factor_f32` | `rm_fluidtwophase_chen_suppression_factor`, `rm_fluidtwophase_chen_suppression_factor_f32` | `float` (f64 / widened f32) |
+| `nusselt_vertical_condensation_htc`, `nusselt_vertical_condensation_htc_f32` | `rm_fluidtwophase_nusselt_vertical_condensation_htc`, `rm_fluidtwophase_nusselt_vertical_condensation_htc_f32` | `float` (f64 / widened f32) |
+| `shah_condensation_htc`, `shah_condensation_htc_f32` | `rm_fluidtwophase_shah_condensation_htc`, `rm_fluidtwophase_shah_condensation_htc_f32` | `float` (f64 / widened f32) |
+| `critical_pressure_ratio_leung`, `critical_pressure_ratio_leung_f32` | `rm_fluidtwophase_critical_pressure_ratio_leung`, `rm_fluidtwophase_critical_pressure_ratio_leung_f32` | `float` (f64 / widened f32) |
+| `critical_mass_flux_leung`, `critical_mass_flux_leung_f32` | `rm_fluidtwophase_critical_mass_flux_leung`, `rm_fluidtwophase_critical_mass_flux_leung_f32` | `float` (f64 / widened f32) |
+| `critical_slip_ratio_fauske`, `critical_slip_ratio_fauske_f32` | `rm_fluidtwophase_critical_slip_ratio_fauske`, `rm_fluidtwophase_critical_slip_ratio_fauske_f32` | `float` (f64 / widened f32) |
+| `critical_slip_ratio_moody`, `critical_slip_ratio_moody_f32` | `rm_fluidtwophase_critical_slip_ratio_moody`, `rm_fluidtwophase_critical_slip_ratio_moody_f32` | `float` (f64 / widened f32) |
+| `fitting_multiplier_homogeneous`, `fitting_multiplier_homogeneous_f32` | `rm_fluidtwophase_fitting_multiplier_homogeneous`, `rm_fluidtwophase_fitting_multiplier_homogeneous_f32` | `float` (f64 / widened f32) |
+| `fitting_multiplier_chisholm`, `fitting_multiplier_chisholm_f32` | `rm_fluidtwophase_fitting_multiplier_chisholm`, `rm_fluidtwophase_fitting_multiplier_chisholm_f32` | `float` (f64 / widened f32) |
 | `Phases` | `rm_fluidtwophase_phases`, `rm_fluidtwophase_phases_f32` | Frozen dataclass: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`, all floats; checked by each C call, not by the Python constructor. |
 | `__version__` | `rm_fluidtwophase_version` | Version string of the loaded core library. |
 | `ErrorKind` | `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` | IntEnum: INVALID_INPUT=1, NO_VALUE=2, NULL_POINTER=3, PANIC=4, UNKNOWN_ERROR=5. |

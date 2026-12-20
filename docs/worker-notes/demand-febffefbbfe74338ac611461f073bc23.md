@@ -3,3 +3,4 @@ Read repository rules and expansion status, then reproduce the retained Python r
 Repair only the affected bindings or tests and run focused checks followed by tools/gate.sh.
 Reproduced all three retained failures: replay lacks numbers 47–59; added the 13 scalar bindings to both Python backends, stubs and replay coverage.
 Focused replay and thread tests now pass (9 tests); documented all added Python signatures and domains, and retained strict full-stream coverage.
+The wider Python suite found its API documentation coverage assertion; added all 26 names to the API table. Full gate is running; Rust clippy and lint checks pass.
