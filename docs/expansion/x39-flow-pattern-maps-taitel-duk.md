@@ -89,3 +89,7 @@ Left out, with the reason:
 
 Names differ from `spec/critical_fittings.yaml` (which stays `planned`, owned by the prerequisite row);
 the task text of this row gives the final names above.
+
+## Go port (task TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-GO)
+
+The seven functions of `boiling_condensation` and the six functions of `critical_fittings` that this file lists as built have a Go port in `go/` (`boiling_condensation.go`, `critical_fittings.go`). `go/boiling_critical_test.go` replays the shared fixtures (copied to `go/testdata/fixtures/`) with the Rust bounds. Nothing else of this file is built, so nothing else is ported.
