@@ -10,7 +10,7 @@ The Office.js add-in, where available, serves Excel on the web, Mac and Windows.
 
 ## Functions
 
-All 47 UDFs below use double precision. Arguments appear in call order. The C function column names the export behind each UDF; its extra `out` and `detail` arguments belong to the C API, not to the worksheet call. See [C API](c-api.md).
+All 60 UDFs below use double precision. Arguments appear in call order. The C function column names the export behind each UDF; its extra `out` and `detail` arguments belong to the C API, not to the worksheet call. See [C API](c-api.md).
 
 Use one consistent unit system per call; the table gives SI units. `phases`, `phases_in` and `phases_out` are four numeric cells in row-major order: `rho_liquid` (kg/m³), `rho_gas` (kg/m³), `mu_liquid` (Pa s), `mu_gas` (Pa s). Use a 1×4 row, 4×1 column or 2×2 range. Each property must be finite and positive, with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`. The inlet and outlet ranges are separate for acceleration pressure changes.
 
@@ -18,6 +18,19 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 
 | Excel name | Arguments with SI units | Result | C function |
 |---|---|---|---|
+| `FLUIDTWOPHASE.THOM_VOID_FRACTION` | x (unitless); gamma (unitless) | unitless | `rm_fluidtwophase_thom_void_fraction` |
+| `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT` | heat_flux (W/m^2); pressure (Pa) | K | `rm_fluidtwophase_thom_boiling_superheat` |
+| `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC` | p_r (unitless); roughness_um (micrometre); molar_mass (g/mol); heat_flux (W/m^2) | W/(m^2 K) | `rm_fluidtwophase_cooper_pool_boiling_htc` |
+| `FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR` | x_tt (unitless) | unitless | `rm_fluidtwophase_chen_enhancement_factor` |
+| `FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR` | re_tp (unitless) | unitless | `rm_fluidtwophase_chen_suppression_factor` |
+| `FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC` | rho_liquid (kg/m^3); rho_gas (kg/m^3); mu_liquid (Pa s); k_liquid (W/(m K)); h_fg (J/kg); g (m/s^2); length (m); delta_t (K) | W/(m^2 K) | `rm_fluidtwophase_nusselt_vertical_condensation_htc` |
+| `FLUIDTWOPHASE.SHAH_CONDENSATION_HTC` | h_liquid (W/(m^2 K)); x (unitless); p_r (unitless) | W/(m^2 K) | `rm_fluidtwophase_shah_condensation_htc` |
+| `FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG` | w (unitless) | unitless | `rm_fluidtwophase_critical_pressure_ratio_leung` |
+| `FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG` | w (unitless); p0 (Pa); rho0 (kg/m^3) | kg/(m^2 s) | `rm_fluidtwophase_critical_mass_flux_leung` |
+| `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE` | rho_liquid (kg/m^3); rho_gas (kg/m^3) | unitless | `rm_fluidtwophase_critical_slip_ratio_fauske` |
+| `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY` | rho_liquid (kg/m^3); rho_gas (kg/m^3) | unitless | `rm_fluidtwophase_critical_slip_ratio_moody` |
+| `FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS` | x (unitless); rho_liquid (kg/m^3); rho_gas (kg/m^3) | unitless | `rm_fluidtwophase_fitting_multiplier_homogeneous` |
+| `FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM` | x (unitless); rho_liquid (kg/m^3); rho_gas (kg/m^3); b (unitless) | unitless | `rm_fluidtwophase_fitting_multiplier_chisholm` |
 | `FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION` | x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s) | unitless | `rm_fluidtwophase_homogeneous_void_fraction` |
 | `FLUIDTWOPHASE.HOMOGENEOUS_DENSITY` | x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s) | kg/m^3 | `rm_fluidtwophase_homogeneous_density` |
 | `FLUIDTWOPHASE.MCADAMS_VISCOSITY` | x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s) | Pa s | `rm_fluidtwophase_mcadams_viscosity` |
