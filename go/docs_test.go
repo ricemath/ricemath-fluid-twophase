@@ -119,7 +119,7 @@ func TestGoReadmeSectionsInOrder(t *testing.T) {
 // goReadmeExampleDifference compares the first marked example with a README page.
 // It returns an empty string when a go block holds the code and its text block holds the output.
 func goReadmeExampleDifference(page string, example docExample) string {
-	pattern := regexp.MustCompile("(?ms)(?:^)```go\n(package main\n.*?)^```\n\n```text\n(.*?)^```\n")
+	pattern := regexp.MustCompile("(?ms)^```go\n(package main\n.*?)^```\n\n```text\n(.*?)^```\n")
 	for _, match := range pattern.FindAllStringSubmatchIndex(page, -1) {
 		program := page[match[2]:match[3]]
 		_, inner, found := strings.Cut(program, "func main() {\n")
