@@ -2509,3 +2509,101 @@ check_c_examples: extracted 48 examples
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-twophase	6.121s
+ok  	ricemath.com/fluid-twophase/cgo	1.612s
+?   	ricemath.com/fluid-twophase/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-twophase	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-twophase/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDriftFluxVoidFractionGo-88     	       1	     10235 ns/op
+BenchmarkDriftFluxVoidFractionCgo-88    	       1	     12368 ns/op
+BenchmarkSlipVoidFractionGo-88          	       1	      1160 ns/op
+BenchmarkSlipVoidFractionCgo-88         	       1	      4564 ns/op
+PASS
+ok  	ricemath.com/fluid-twophase/cgo	0.038s
+?   	ricemath.com/fluid-twophase/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/fluid-twophase	3.226s
+?   	ricemath.com/fluid-twophase/cgo	[no test files]
+?   	ricemath.com/fluid-twophase/internal/fixture	[no test files]
+
+== Ada: build the crate and the tests, warnings are errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (38 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-141698-48c1fef369494de6aa8283a5f51e96aa/demand-2a8e2e5c8c2b487fbdc5fc8c5fa9d34f-20261220-130902/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+
+OK Ricemath_Fluid_Twophase : Version equals Cargo.toml
+OK Ricemath_Fluid_Twophase : Error texts equal Rust
+OK Ricemath_Fluid_Twophase : Constants equal Rust
+OK Fixture reader, replay and float helpers : Fixture counts and replay
+OK Fixture reader, replay and float helpers : Bad row line
+OK Fixture reader, replay and float helpers : Go helper inputs: Float
+OK Fixture reader, replay and float helpers : Go helper inputs: Long_Float
+OK Basic correlations : Basic fixture replay: f32
+OK Basic correlations : Basic fixture replay: f64
+OK Basic correlations : Basic properties: f32
+OK Basic correlations : Basic properties: f64
+OK Basic correlations : Basic f32/f64 agreement
+OK Chisholm correlations : Chisholm fixture replay: f32
+OK Chisholm correlations : Chisholm fixture replay: f64
+OK Chisholm correlations : Chisholm properties: f32
+OK Chisholm correlations : Chisholm properties: f64
+OK Flow and Friedel : Flow and Friedel fixture replay: f32
+OK Flow and Friedel : Flow and Friedel fixture replay: f64
+OK Flow and Friedel : Flow and Friedel properties: f32
+OK Flow and Friedel : Flow and Friedel properties: f64
+OK Gradient and separated : Gradient and separated fixture replay: f32
+OK Gradient and separated : Gradient and separated fixture replay: f64
+OK Gradient and separated : Gradient and separated properties: f32
+OK Gradient and separated : Gradient and separated properties: f64
+OK Void drift and slip : Void drift and slip fixture replay: f32
+OK Void drift and slip : Void drift and slip fixture replay: f64
+OK Void drift and slip : Void drift and slip properties: f32
+OK Void drift and slip : Void drift and slip properties: f64
+OK Part 8: user page and example : Example code equals docs/ada.md
+OK Part 8: user page and example : Example output equals docs/ada.md
+OK Part 8: user page and example : A changed output line is named
+OK Part 8: user page and example : Every public function is in docs/ada.md
+
+Total Tests Run:   32
+Successful Tests:  32
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: the build left no file under ada/
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 47 Functions members
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: missing f64 function 47
+    at file:///home/kevin/.cache/skybuild-keeper-runs/run-141698-48c1fef369494de6aa8283a5f51e96aa/demand-2a8e2e5c8c2b487fbdc5fc8c5fa9d34f-20261220-130902/work/wasm/tests/replay.mjs:62:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.1
