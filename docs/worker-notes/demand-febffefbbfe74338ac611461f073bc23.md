@@ -8,3 +8,5 @@ Python ctypes suite passes after API-table correction; waiting for the full gate
 Gate exposed the frozen release-0.1 Python table check; registered expansion entries with TABLE.update, preserving the original table and testing the combined API through replay and backend equivalence.
 All 137 ctypes tests pass; release-0.1 structural test also passes with expansion registration. The complete gate rerun continues through Rust tests and platform checks.
 Compiled Python clippy found the eight-input Nusselt wrapper plus the injected Python token exceeded the argument limit; obtain the token inside scalar wrappers with Python::attach, keeping all public arguments and GIL release.
+Gate has passed std/no_std Rust suites and continues with cross-platform and C/wasm checks; Python wrapper lint fix is in place without a lint exemption.
+Compiled Python clippy is green. Full gate passed ARM64 NEON replay under qemu, docs, embedded no_std builds and C smoke/replay checks; continuing downstream checks.
