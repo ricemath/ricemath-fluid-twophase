@@ -22,6 +22,11 @@ const FUNCTIONS: [&str; 6] = [
     "chisholm_b_fitting_multiplier",
 ];
 
+/// Bitwise equality of two floats read from the fixture.
+fn same(a: f64, b: f64) -> bool {
+    a.to_bits() == b.to_bits()
+}
+
 fn read(rel: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), rel].iter().collect();
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{rel}: {e}"))
@@ -60,7 +65,7 @@ fn value_rows<'a>(all: &'a [Row], name: &str) -> Vec<&'a Row> {
 fn find(all: &[Row], name: &str, args: &[f64]) -> f64 {
     value_rows(all, name)
         .into_iter()
-        .find(|r| r.args == args)
+        .find(|r| r.args.iter().zip(args).all(|(a, b)| same(*a, *b)))
         .and_then(|r| r.value)
         .unwrap_or_else(|| panic!("no row {name} {args:?}"))
 }
@@ -134,7 +139,7 @@ fn fixtures_cover_every_method_and_the_out_of_range_cases() {
     // Chisholm B = 1 equals the homogeneous row.
     for r in value_rows(&all, FUNCTIONS[5])
         .iter()
-        .filter(|r| r.args[3] == 1.0)
+        .filter(|r| same(r.args[3], 1.0))
     {
         let want = find(&all, FUNCTIONS[4], &r.args[..3]);
         let got = r.value.unwrap();
@@ -143,22 +148,21 @@ fn fixtures_cover_every_method_and_the_out_of_range_cases() {
     // x = 0 and x = 1 edge rows.
     for r in value_rows(&all, FUNCTIONS[4]) {
         let ratio = r.args[1] / r.args[2];
-        match r.args[0] {
-            x if x == 0.0 => assert_eq!(r.value, Some(1.0)),
-            x if x == 1.0 => assert!((r.value.unwrap() - ratio).abs() <= 1e-13 * ratio),
-            _ => {}
+        if same(r.args[0], 0.0) {
+            assert!(same(r.value.unwrap(), 1.0));
+        } else if same(r.args[0], 1.0) {
+            assert!((r.value.unwrap() - ratio).abs() <= 1e-13 * ratio);
         }
     }
-    assert!(
-        value_rows(&all, FUNCTIONS[5])
-            .iter()
-            .any(|r| r.args[0] == 0.0)
-    );
-    assert!(
-        value_rows(&all, FUNCTIONS[5])
-            .iter()
-            .any(|r| r.args[0] == 1.0)
-    );
+    for edge in [0.0, 1.0] {
+        let chisholm = value_rows(&all, FUNCTIONS[5]);
+        assert!(chisholm.iter().any(|r| same(r.args[0], edge)));
+    }
+}
+
+#[test]
+fn fixtures_mark_out_of_range_rows_as_errors() {
+    let all = rows();
     // Out-of-range rows are marked as errors, with no value.
     let errors: Vec<&Row> = all.iter().filter(|r| r.error != "-").collect();
     assert!(
@@ -168,7 +172,7 @@ fn fixtures_cover_every_method_and_the_out_of_range_cases() {
     );
     let any_error = |f: &dyn Fn(&Row) -> bool| errors.iter().any(|r| f(r));
     assert!(any_error(
-        &|r| r.function == FUNCTIONS[0] && r.args[0] == 0.0
+        &|r| r.function == FUNCTIONS[0] && same(r.args[0], 0.0)
     ));
     assert!(any_error(&|r| r.function == FUNCTIONS[0] && r.args[0] < 0.0));
     assert!(any_error(&|r| r.args.iter().any(|v| v.is_nan())));
