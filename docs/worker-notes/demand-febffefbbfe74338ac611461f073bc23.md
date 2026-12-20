@@ -37,3 +37,4 @@ R focused tests pass and Fortran replays all 9174 rows with zero failures. Regen
 Excel exposed missing named wasm methods despite generic-call replay passing; added the named JS/TypeScript expansion interface and exact type coverage. XLL harness reproduced 314 missing-function differences; added all 13 UDFs, scalar shapes and strict coverage entries.
 The final full gate is running. Excel registration and named wrapper checks pass; aligned critical-flow fixture labels with the native stream while retaining precision-specific duplicate detection.
 Excel replay passes all 4587 f64 rows across 60 functions. MATLAB replays 9174 rows with zero differences; XLL replays 4587 rows with zero differences. Added missing documentation index entries required by their unchanged coverage checks.
+All focused binding replays now match Rust. Final gate is running after documentation-coverage fixes; remaining work is full-gate verification and any final lint correction.
