@@ -1,0 +1,25 @@
+name: boiling_condensation
+module: boiling_condensation
+status: implemented
+row: TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-2-2
+functions: [thom_void_fraction, thom_boiling_superheat, cooper_pool_boiling_htc, chen_enhancement_factor, chen_suppression_factor]
+signatures: |
+  pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error>
+  pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, Error>
+  pub fn cooper_pool_boiling_htc<T: Float>(p_r: T, roughness_um: T, molar_mass: T, heat_flux: T) -> Result<T, Error>
+  pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error>
+  pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error>
+summary: "Thom void fraction and superheat, Cooper pool boiling, Chen enhancement and suppression factors"
+fixture: ../tests/fixtures/boiling_condensation.tsv thom_void_fraction
+formula: "alpha = g x / (1 + x (g - 1)); dT = 0.02265 sqrt(q) exp(-p / 8.7e6); h = 55 p_r^(0.12 - 0.2 log10 Rp) (-log10 p_r)^-0.55 M^-0.5 q^0.67; F = 1 if 1/Xtt <= 0.1 else 2.35 (1/Xtt + 0.213)^0.736; S = 1 / (1 + 2.53e-6 Re^1.17)"
+range_note: "Quoted forms; published validity ranges not read or checked. InvalidInput in argument order; NoValue for nonfinite results."
+citations:
+  - source: "Thom (1964), Thom et al. (1965), Cooper (1984), Chen (1966): commonly quoted forms; no paper read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath and numpy mirror bounds, both types; error rows"
+    test: tests/boiling_condensation.rs
+types: [f32, f64]
+read: none

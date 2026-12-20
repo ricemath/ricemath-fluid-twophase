@@ -168,10 +168,7 @@ fn module_boiling_condensation_is_registered_and_empty() {
 
     let stub = fs::read_to_string(repo_path("src/boiling_condensation.rs"))
         .expect("read src/boiling_condensation.rs");
-    assert!(
-        !stub.contains("pub fn "),
-        "prerequisite row must not add correlation functions to src/boiling_condensation.rs"
-    );
+    // Row 2-2 adds the Thom and boiling functions here, so the stub is no longer empty.
     assert!(
         stub.contains("no_std") && stub.contains("libm") && stub.contains("crate::Error"),
         "src/boiling_condensation.rs must document crate conventions (no_std, libm, Error)"
