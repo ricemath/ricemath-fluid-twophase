@@ -192,3 +192,115 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
     check_non_negative("re_tp", re_tp)?;
     value(T::ONE / (T::ONE + T::from_f64(2.53e-6) * re_tp.powf(T::from_f64(1.17))))
 }
+
+/// Nusselt (1916) laminar film condensation heat transfer coefficient on a vertical plate.
+///
+/// # Usage
+///
+/// `h = 0.943 ((rho_l (rho_l - rho_g) g h_fg k_l^3) / (mu_l L dT))^(1/4)`, in SI. Inputs:
+/// liquid density `rho_liquid > 0` (kg/m³), gas density `0 < rho_gas < rho_liquid` (kg/m³),
+/// liquid viscosity `mu_liquid > 0` (Pa s), liquid conductivity `k_liquid > 0` (W/(m K)),
+/// latent heat `h_fg > 0` (J/kg), gravity `g > 0` (m/s²), plate height `length > 0` (m),
+/// wall subcooling `delta_t > 0` (K). Result: mean coefficient in W/(m² K). Valid range:
+/// laminar film, no vapour shear; the film Reynolds number is not checked.
+/// Citation: Nusselt (1916), key `Nusselt-1916` in `PROVENANCE.md`, locator missing, read: none.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first input outside the domain, checked in the order
+/// of the arguments (`rho_gas` also fails when it is not below `rho_liquid`; `delta_t` is
+/// the last). [`Error::NoValue`] means the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::nusselt_vertical_condensation_htc;
+///
+/// let h = nusselt_vertical_condensation_htc(
+///     958.35_f64, 0.5975, 2.82e-4, 0.679, 2.257e6, 9.80665, 1.0, 10.0,
+/// )
+/// .unwrap();
+/// assert!((h - 6498.44).abs() < 0.1);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_condensation_htc`]: in-tube condensation.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "eight physical inputs of the published formula"
+)]
+pub fn nusselt_vertical_condensation_htc<T: Float>(
+    rho_liquid: T,
+    rho_gas: T,
+    mu_liquid: T,
+    k_liquid: T,
+    h_fg: T,
+    g: T,
+    length: T,
+    delta_t: T,
+) -> Result<T, Error> {
+    check_positive("rho_liquid", rho_liquid)?;
+    check_positive("rho_gas", rho_gas)?;
+    if rho_gas >= rho_liquid {
+        return Err(Error::InvalidInput {
+            name: "rho_gas",
+            reason: "must be less than rho_liquid",
+        });
+    }
+    check_positive("mu_liquid", mu_liquid)?;
+    check_positive("k_liquid", k_liquid)?;
+    check_positive("h_fg", h_fg)?;
+    check_positive("g", g)?;
+    check_positive("length", length)?;
+    check_positive("delta_t", delta_t)?;
+    let grouped = (rho_liquid / mu_liquid)
+        * ((rho_liquid - rho_gas) / length)
+        * (g / delta_t)
+        * h_fg
+        * k_liquid
+        * k_liquid
+        * k_liquid;
+    value(T::from_f64(0.943) * grouped.sqrt().sqrt())
+}
+
+/// Shah (1979) in-tube film condensation heat transfer coefficient.
+///
+/// # Usage
+///
+/// `h = h_l ((1 - x)^0.8 + 3.8 x^0.76 (1 - x)^0.04 / p_r^0.38)`. Inputs: liquid-only
+/// coefficient `h_liquid >= 0` (W/(m² K), the whole flow as liquid), vapour quality `x` in
+/// `[0, 1]` (dimensionless), reduced pressure `p_r` in `(0, 1)`. Result: W/(m² K); it is
+/// `h_liquid` at `x = 0` and 0 at `x = 1`. Valid range: the domain above; the published
+/// range is not checked. Citation: Shah (1979), key `Shah-1979` in `PROVENANCE.md`,
+/// locator missing, read: none.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first input outside the domain, checked as `h_liquid`,
+/// `x`, then `p_r`. [`Error::NoValue`] means the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::shah_condensation_htc;
+///
+/// let h = shah_condensation_htc(500.0_f64, 0.0, 0.2).unwrap();
+/// assert_eq!(h, 500.0);
+/// ```
+///
+/// # See also
+///
+/// - [`nusselt_vertical_condensation_htc`]: condensation on a vertical plate.
+pub fn shah_condensation_htc<T: Float>(h_liquid: T, x: T, p_r: T) -> Result<T, Error> {
+    check_non_negative("h_liquid", h_liquid)?;
+    check_fraction("x", x, false)?;
+    check_fraction("p_r", p_r, true)?;
+    let one_minus_x = T::ONE - x;
+    let first = one_minus_x.powf(T::from_f64(0.8));
+    let second = T::from_f64(3.8)
+        * x.powf(T::from_f64(0.76))
+        * one_minus_x.powf(T::from_f64(0.04))
+        / p_r.powf(T::from_f64(0.38));
+    value(h_liquid * (first + second))
+}
