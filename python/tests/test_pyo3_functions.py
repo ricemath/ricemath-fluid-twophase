@@ -33,6 +33,9 @@ NUMBERS = (
     "x=0.3 x_in=0.1 x_out=0.4 alpha=0.6 alpha_in=0.5 alpha_out=0.8 slip=1.5 c=20 c0=1.1 "
     "drift_velocity=0.2 martinelli=0.7 gamma=5 mass_flux=500 diameter=0.05 g=9.81 sigma=0.07 "
     "sin_angle=1 density=300 darcy_f=0.02 dp_liquid=100 dp_gas=30 dp_liquid_only=100 "
+    "p_r=0.25 roughness_um=1 molar_mass=18 heat_flux=10000 pressure=1e6 x_tt=0.25 "
+    "re_tp=10000 rho_liquid=1000 rho_gas=1.2 mu_liquid=0.001 k_liquid=0.6 h_fg=2.2e6 "
+    "length=1 delta_t=10 w=1.5 p0=1e6 rho0=500 b=2 "
     "dp_gas_only=3000 f_liquid_only=0.02 f_gas_only=0.025 enthalpy=1.5e6 h_liquid=1e6 h_gas=2.7e6"
 )
 VALUES: dict[str, object] = {k: float(v) for k, v in (w.split("=") for w in NUMBERS.split())}

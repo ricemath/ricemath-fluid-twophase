@@ -67,6 +67,19 @@ TABLE: tuple[tuple[str, str], ...] = (
     ("rouhani_axelsson_2_void_fraction", "dpdddd"),
     ("acceleration_pressure_change", "dddpddp"),
     ("homogeneous_acceleration_pressure_change", "ddpdp"),
+    ("thom_void_fraction", "dd"),
+    ("thom_boiling_superheat", "dd"),
+    ("cooper_pool_boiling_htc", "dddd"),
+    ("chen_enhancement_factor", "d"),
+    ("chen_suppression_factor", "d"),
+    ("nusselt_vertical_condensation_htc", "dddddddd"),
+    ("shah_condensation_htc", "ddd"),
+    ("critical_pressure_ratio_leung", "d"),
+    ("critical_mass_flux_leung", "ddd"),
+    ("critical_slip_ratio_fauske", "dd"),
+    ("critical_slip_ratio_moody", "dd"),
+    ("fitting_multiplier_homogeneous", "ddd"),
+    ("fitting_multiplier_chisholm", "dddd"),
 )
 
 
