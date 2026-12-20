@@ -1795,12 +1795,12 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### Unreleased
 
-- This page has a section for each of the 60 functions, with checked examples for the original 47.
+- This page has a section for each of the 60 functions, with checked examples for the original 47. The thirteen additions cover boiling, condensation, critical flow and fittings.
 
 ### 0.1.1 (2026-12-12)
 
 - The Excel add-ins (Office add-in and XLL) are in this repository. They are in no package registry. Build them from a checkout, as this page and [the XLL page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel-xll.md) show.
-- 60 functions, in double precision. They include the new correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
+- 47 functions at this release, in double precision. They include the new correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)
 
