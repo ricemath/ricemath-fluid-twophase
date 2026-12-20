@@ -1002,4 +1002,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `rm_fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, out [, detail])`
 
 These generics accept c_double or c_float inputs. SI units and domains match Rust;
-the optional detail is caller-owned. All fixture rows are replayed in both precisions.
+the optional detail is caller-owned. Both precisions are checked against the Rust results.
