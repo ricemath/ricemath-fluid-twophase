@@ -33,7 +33,7 @@ export async function fixtures(): Promise<Map<string, string[]>> {
   for (const precision of ["f64", "f32"]) {
     text.split(/\r?\n/).forEach((line, index): void => {
       if (line && !line.startsWith("#") && !line.startsWith("function\t"))
-        rows.set(`${precision} ${critical}:${String(index + 1)}`, line.split("\t"));
+        rows.set(`${precision} critical_fittings.tsv:${String(index + 1)}`, line.split("\t"));
     });
   }
   return rows;
