@@ -20,3 +20,4 @@ The git archive pipe reproducibly corrupts the stream in this worker, while redi
 Monitoring full-gate retry after preserving the archive in a temporary file; no fixture or coverage checks changed.
 Go standalone and Ada checks pass; wasm replays all 9174 rows with equal bits. npm pack then hit its read-only default cache; rerun with npm_config_cache under target/cache too.
 Full gate continues with Go and npm caches redirected into target/cache; waiting for all binding checks without skipping any stage.
+Full gate continues with Go and npm caches redirected into target/cache; waiting for all binding checks without skipping any stage.
