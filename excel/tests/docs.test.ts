@@ -80,6 +80,10 @@ await test("Given the document, When inspected, Then every id and required secti
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
+  assert.ok(
+    document.includes(`This page has ${String(metadata.functions.length)} functions.`),
+    "documented function count must match the registered API",
+  );
   for (const fn of metadata.functions) {
     assert.ok(
       document.includes(`| [\`FLUIDTWOPHASE.${fn.id}\`](#${fn.id.toLowerCase()}) |`),
