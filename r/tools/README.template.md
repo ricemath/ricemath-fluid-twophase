@@ -60,6 +60,59 @@ The kind `invalid_input` means that an input is outside its range. The kind `no_
 
 @FUNCTIONS@
 
+### `thom_void_fraction`
+
+Estimate void fraction from quality and a supplied Thom factor. Call `thom_void_fraction(x, gamma, single = FALSE)`. Inputs: x in [0, 1]; gamma > 0; both dimensionless. All inputs must be finite. Result: A `float`: void fraction, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `thom_boiling_superheat`
+
+Estimate wall superheat for nucleate boiling of water. Call `thom_boiling_superheat(heat_flux, pressure, single = FALSE)`. Inputs: heat_flux >= 0 in W/m²; pressure >= 0 in Pa. All inputs must be finite. Result: A `float`: wall superheat in K. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `cooper_pool_boiling_htc`
+
+Estimate the pool boiling heat transfer coefficient. Call `cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux, single = FALSE)`. Inputs: 0 < p_r < 1; roughness_um > 0 in micrometres; molar_mass > 0 in g/mol; heat_flux > 0 in W/m². All inputs must be finite. Result: A `float`: heat transfer coefficient in W/(m² K). Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `chen_enhancement_factor`
+
+Find the convective enhancement factor for Chen boiling. Call `chen_enhancement_factor(x_tt, single = FALSE)`. Inputs: x_tt > 0, dimensionless Martinelli parameter. All inputs must be finite. Result: A `float`: enhancement factor, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `chen_suppression_factor`
+
+Find the suppression factor for Chen boiling. Call `chen_suppression_factor(re_tp, single = FALSE)`. Inputs: re_tp >= 0, dimensionless two-phase Reynolds number already scaled by the caller. All inputs must be finite. Result: A `float`: suppression factor, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `nusselt_vertical_condensation_htc`
+
+Estimate heat transfer through a laminar condensate film on a vertical plate. Call `nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t, single = FALSE)`. Inputs: rho_liquid > rho_gas > 0 in kg/m³; mu_liquid > 0 in Pa s; k_liquid > 0 in W/(m K); h_fg > 0 in J/kg; g > 0 in m/s²; length > 0 in m; delta_t > 0 in K. All inputs must be finite. Result: A `float`: heat transfer coefficient in W/(m² K). Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `shah_condensation_htc`
+
+Estimate the heat transfer coefficient during in-tube condensation. Call `shah_condensation_htc(h_liquid, x, p_r, single = FALSE)`. Inputs: h_liquid >= 0 in W/(m² K); x in [0, 1]; 0 < p_r < 1, dimensionless reduced pressure. All inputs must be finite. Result: A `float`: heat transfer coefficient in W/(m² K). Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `critical_pressure_ratio_leung`
+
+Find the critical to stagnation pressure ratio. Call `critical_pressure_ratio_leung(w, single = FALSE)`. Inputs: w > 0, dimensionless omega parameter. All inputs must be finite. Result: A `float`: pressure ratio, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `critical_mass_flux_leung`
+
+Estimate critical mass flux from the omega model. Call `critical_mass_flux_leung(w, p0, rho0, single = FALSE)`. Inputs: w > 0, dimensionless; p0 > 0 in Pa; rho0 > 0 in kg/m³. All inputs must be finite. Result: A `float`: mass flux in kg/(m² s). Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `critical_slip_ratio_fauske`
+
+Estimate critical slip using the square root of the density ratio. Call `critical_slip_ratio_fauske(rho_liquid, rho_gas, single = FALSE)`. Inputs: rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. Result: A `float`: slip ratio, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `critical_slip_ratio_moody`
+
+Estimate critical slip using the cube root of the density ratio. Call `critical_slip_ratio_moody(rho_liquid, rho_gas, single = FALSE)`. Inputs: rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. Result: A `float`: slip ratio, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `fitting_multiplier_homogeneous`
+
+Estimate a two-phase fitting pressure multiplier. Call `fitting_multiplier_homogeneous(x, rho_liquid, rho_gas, single = FALSE)`. Inputs: x in [0, 1], dimensionless; rho_liquid >= rho_gas > 0 in kg/m³. All inputs must be finite. Result: A `float`: pressure multiplier, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+### `fitting_multiplier_chisholm`
+
+Estimate a fitting pressure multiplier with a supplied Chisholm coefficient. Call `fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, single = FALSE)`. Inputs: x in [0, 1]; rho_liquid >= rho_gas > 0 in kg/m³; b >= 0, dimensionless. All inputs must be finite. Result: A `float`: pressure multiplier, dimensionless. Use `single = TRUE` for f32. Invalid inputs raise `fluidtwophase_error`; nonfinite results raise `no_value`.
+
+
 ## Release notes
 
 ### 0.1.1

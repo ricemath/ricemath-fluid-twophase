@@ -111,6 +111,20 @@ def man_pages(functions: list[tuple[str, bool, list[tuple[str, str]]]]) -> dict[
         ["\\item{status}{The status of an error.}"],
         "A text, for example invalid_input.",
     )
+    expansion = [(name, args) for name, small, args in functions
+                 if not small and f"r/man/{name}.Rd" not in pages]
+    if expansion:
+        usages = [f"{name}({', '.join(a for _, a in args)}, single = FALSE)"
+                  for name, args in expansion]
+        arguments = dict.fromkeys(a for _, args in expansion for _, a in args)
+        items = [f"\\item{{{a}}}{{See r/README.md for the SI unit and domain of this input.}}"
+                 for a in arguments]
+        items.append("\\item{single}{TRUE to calculate with 32-bit numbers.}")
+        text = page("boiling_critical", "Boiling, condensation, critical flow and fitting methods.",
+                    "\n".join(usages), items, "A numeric result, or a fluidtwophase_error.")
+        aliases = "\n".join(f"\\alias{{{name}}}" for name, _ in expansion)
+        pages["r/man/boiling_critical.Rd"] = text.replace(
+            "\\alias{boiling_critical}", "\\alias{boiling_critical}\n" + aliases)
     return pages
 
 
