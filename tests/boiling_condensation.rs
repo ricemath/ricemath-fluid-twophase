@@ -1,7 +1,8 @@
 //! Thom and boiling correlations: fixture replay (route O), error rows, method names.
 use ricemath_fluid_twophase::boiling_condensation::{
     chen_enhancement_factor, chen_suppression_factor, cooper_pool_boiling_htc,
-    thom_boiling_superheat, thom_void_fraction,
+    nusselt_vertical_condensation_htc, shah_condensation_htc, thom_boiling_superheat,
+    thom_void_fraction,
 };
 use ricemath_fluid_twophase::{Error, Float};
 
@@ -12,6 +13,10 @@ fn call<T: Float>(name: &str, a: &[T]) -> Option<Result<T, Error>> {
         "cooper_pool_boiling_htc" => cooper_pool_boiling_htc(a[0], a[1], a[2], a[3]),
         "chen_enhancement_factor" => chen_enhancement_factor(a[0]),
         "chen_suppression_factor" => chen_suppression_factor(a[0]),
+        "nusselt_vertical_condensation_htc" => {
+            nusselt_vertical_condensation_htc(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+        }
+        "shah_condensation_htc" => shah_condensation_htc(a[0], a[1], a[2]),
         _ => return None,
     })
 }
@@ -80,4 +85,38 @@ fn single_methods_carry_their_names() {
     // Only one published method per quantity is built; names carry the author.
     let h = cooper_pool_boiling_htc(0.1_f64, 1.0, 18.015, 5.0e4).unwrap();
     assert!(h.is_finite() && h > 0.0);
+}
+
+#[test]
+fn condensation_matches_reference_cases() {
+    let text = include_str!("fixtures/boiling_condensation.tsv");
+    let n = |f: &str| text.lines().filter(|l| l.starts_with(f)).count();
+    assert_eq!((n("nusselt"), n("shah")), (15, 35));
+    // replay() checks every row, including both condensation functions, in f64 and f32.
+    let (ok, bad) = replay::<f64>(text);
+    assert!(ok >= 51 + 22 + 11 + 30 && bad >= 7 + 4 + 5);
+    let (ok32, bad32) = replay::<f32>(include_str!("fixtures/boiling_condensation_f32.tsv"));
+    assert_eq!((ok, bad), (ok32, bad32));
+}
+
+#[test]
+fn condensation_out_of_range_returns_error() {
+    let n = nusselt_vertical_condensation_htc(100.0_f64, 100.0, 1e-3, 0.6, 2e6, 9.8, 1.0, 5.0);
+    assert!(matches!(
+        n,
+        Err(Error::InvalidInput {
+            name: "rho_gas",
+            ..
+        })
+    ));
+    assert!(shah_condensation_htc(f64::NAN, 0.5, 0.2).is_err());
+    assert!(shah_condensation_htc(1.0_f64, 0.5, 1.0).is_err());
+    assert!(shah_condensation_htc(1.0_f64, 2.0, 0.5).is_err());
+}
+
+#[test]
+fn condensation_methods_carry_their_names() {
+    // One published method per condensation geometry; names carry the author.
+    let h = shah_condensation_htc(500.0_f64, 0.5, 0.2).unwrap();
+    assert!(h > 500.0);
 }
