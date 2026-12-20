@@ -4,8 +4,6 @@
 mod tests {
     use core::ptr;
     use ricemath_fluid_twophase::Float;
-    use ricemath_fluid_twophase::boiling_condensation::*;
-    use ricemath_fluid_twophase::critical_fittings::*;
     use ricemath_fluid_twophase_capi as capi;
 
     mod wide {

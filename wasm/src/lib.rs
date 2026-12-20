@@ -5,6 +5,7 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_twophase::{Error, Float, Phases};
 use ricemath_fluid_twophase::{basic, chisholm, flow, friedel};
+use ricemath_fluid_twophase::{boiling_condensation, critical_fittings};
 use ricemath_fluid_twophase::{gradient, separated, void_drift, void_slip};
 use ricemath_fluid_twophase_capi::{RmFluidtwophaseErrorDetail, fault_of};
 
@@ -14,8 +15,8 @@ pub const RM_FLUIDTWOPHASE_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 
 /// Function names. The index is the function number: first the C library exports in their order
-/// in `capi/src/lib.rs`, then the other public functions of the core in source order.
-pub const FUNCTION_NAMES: [&CStr; 47] = [
+/// in `capi/src/lib.rs`, then the other public functions of the core in source order, then the boiling and critical flow functions.
+pub const FUNCTION_NAMES: [&CStr; 60] = [
     c"homogeneous_void_fraction",
     c"homogeneous_density",
     c"mcadams_viscosity",
@@ -63,6 +64,19 @@ pub const FUNCTION_NAMES: [&CStr; 47] = [
     c"rouhani_axelsson_2_void_fraction",
     c"acceleration_pressure_change",
     c"homogeneous_acceleration_pressure_change",
+    c"thom_void_fraction",
+    c"thom_boiling_superheat",
+    c"cooper_pool_boiling_htc",
+    c"chen_enhancement_factor",
+    c"chen_suppression_factor",
+    c"nusselt_vertical_condensation_htc",
+    c"shah_condensation_htc",
+    c"critical_pressure_ratio_leung",
+    c"critical_mass_flux_leung",
+    c"critical_slip_ratio_fauske",
+    c"critical_slip_ratio_moody",
+    c"fitting_multiplier_homogeneous",
+    c"fitting_multiplier_chisholm",
 ];
 
 /// Why a call gave no result.
@@ -128,6 +142,28 @@ fn inputs(function: u32) -> Option<&'static [&'static str]> {
             "phases_out",
         ],
         46 => &["mass_flux", "x_in", "phases_in", "x_out", "phases_out"],
+        47 => &["x", "gamma"],
+        48 => &["heat_flux", "pressure"],
+        49 => &["p_r", "roughness_um", "molar_mass", "heat_flux"],
+        50 => &["x_tt"],
+        51 => &["re_tp"],
+        52 => &[
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "k_liquid",
+            "h_fg",
+            "g",
+            "length",
+            "delta_t",
+        ],
+        53 => &["h_liquid", "x", "p_r"],
+        54 => &["w"],
+        55 => &["w", "p0", "rho0"],
+        56 => &["rho_liquid", "rho_gas"],
+        57 => &["rho_liquid", "rho_gas"],
+        58 => &["x", "rho_liquid", "rho_gas"],
+        59 => &["x", "rho_liquid", "rho_gas", "b"],
         _ => return None,
     })
 }
@@ -222,7 +258,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
 type Arg<'a, T> = &'a dyn Fn(usize) -> T;
 type Ph<'a, T> = &'a dyn Fn(usize) -> Result<Phases<T>, Error>;
 
-/// Functions 36 to 46: the rest of the numbered calls.
+/// Functions 36 to 59: the rest of the numbered calls.
 fn run_second<T: Float>(
     function: u32,
     a: Arg<'_, T>,
@@ -260,6 +296,28 @@ fn run_second<T: Float>(
                 a(3),
                 ph(4)?,
             ),
+            47 => boiling_condensation::thom_void_fraction(a(0), a(1)),
+            48 => boiling_condensation::thom_boiling_superheat(a(0), a(1)),
+            49 => boiling_condensation::cooper_pool_boiling_htc(a(0), a(1), a(2), a(3)),
+            50 => boiling_condensation::chen_enhancement_factor(a(0)),
+            51 => boiling_condensation::chen_suppression_factor(a(0)),
+            52 => boiling_condensation::nusselt_vertical_condensation_htc(
+                a(0),
+                a(1),
+                a(2),
+                a(3),
+                a(4),
+                a(5),
+                a(6),
+                a(7),
+            ),
+            53 => boiling_condensation::shah_condensation_htc(a(0), a(1), a(2)),
+            54 => critical_fittings::critical_pressure_ratio_leung(a(0)),
+            55 => critical_fittings::critical_mass_flux_leung(a(0), a(1), a(2)),
+            56 => critical_fittings::critical_slip_ratio_fauske(a(0), a(1)),
+            57 => critical_fittings::critical_slip_ratio_moody(a(0), a(1)),
+            58 => critical_fittings::fitting_multiplier_homogeneous(a(0), a(1), a(2)),
+            59 => critical_fittings::fitting_multiplier_chisholm(a(0), a(1), a(2), a(3)),
             _ => Err(Error::NoValue {
                 reason: "unknown function number",
             }),
@@ -621,6 +679,86 @@ mod tests {
         ])
     }
 
+    fn rows_e<T: Float>() -> Result<Vec<Row<T>>, Error> {
+        let f = T::from_f64;
+        Ok(vec![
+            (
+                47,
+                vec![0.25, 0.25],
+                boiling_condensation::thom_void_fraction(f(0.25), f(0.25))?,
+            ),
+            (
+                48,
+                vec![0.25, 0.25],
+                boiling_condensation::thom_boiling_superheat(f(0.25), f(0.25))?,
+            ),
+            (
+                49,
+                vec![0.25, 0.25, 0.25, 0.25],
+                boiling_condensation::cooper_pool_boiling_htc(f(0.25), f(0.25), f(0.25), f(0.25))?,
+            ),
+            (
+                50,
+                vec![0.25],
+                boiling_condensation::chen_enhancement_factor(f(0.25))?,
+            ),
+            (
+                51,
+                vec![0.25],
+                boiling_condensation::chen_suppression_factor(f(0.25))?,
+            ),
+            (
+                52,
+                vec![0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
+                boiling_condensation::nusselt_vertical_condensation_htc(
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                    f(0.25),
+                )?,
+            ),
+            (
+                53,
+                vec![0.25, 0.25, 0.25],
+                boiling_condensation::shah_condensation_htc(f(0.25), f(0.25), f(0.25))?,
+            ),
+            (
+                54,
+                vec![0.25],
+                critical_fittings::critical_pressure_ratio_leung(f(0.25))?,
+            ),
+            (
+                55,
+                vec![0.25, 0.25, 0.25],
+                critical_fittings::critical_mass_flux_leung(f(0.25), f(0.25), f(0.25))?,
+            ),
+            (
+                56,
+                vec![0.25, 0.25],
+                critical_fittings::critical_slip_ratio_fauske(f(0.25), f(0.25))?,
+            ),
+            (
+                57,
+                vec![0.25, 0.25],
+                critical_fittings::critical_slip_ratio_moody(f(0.25), f(0.25))?,
+            ),
+            (
+                58,
+                vec![0.25, 0.25, 0.25],
+                critical_fittings::fitting_multiplier_homogeneous(f(0.25), f(0.25), f(0.25))?,
+            ),
+            (
+                59,
+                vec![0.25, 0.25, 0.25, 0.25],
+                critical_fittings::fitting_multiplier_chisholm(f(0.25), f(0.25), f(0.25), f(0.25))?,
+            ),
+        ])
+    }
+
     fn set_args(args: &[f64]) {
         with_state((), |s| s.args = args.to_vec());
     }
@@ -650,6 +788,7 @@ mod tests {
             rows_b::<f64>()?,
             rows_c::<f64>()?,
             rows_d::<f64>()?,
+            rows_e::<f64>()?,
         ]
         .concat()
         {
@@ -671,6 +810,7 @@ mod tests {
             rows_b::<f32>()?,
             rows_c::<f32>()?,
             rows_d::<f32>()?,
+            rows_e::<f32>()?,
         ]
         .concat()
         {
@@ -721,7 +861,7 @@ mod tests {
             assert_eq!(rm_fluidtwophase_wasm_call(n), 100, "function {n}");
             assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         }
-        for n in [47, 9999] {
+        for n in [60, 9999] {
             assert_eq!(rm_fluidtwophase_wasm_call_f32(n), 100, "function {n}");
             assert_eq!(rm_fluidtwophase_wasm_result_len(), 0);
         }
@@ -731,8 +871,8 @@ mod tests {
 
     #[test]
     fn function_names_count() {
-        assert_eq!(FUNCTION_NAMES.len(), 47);
-        assert_eq!(rm_fluidtwophase_wasm_function_count(), 47);
-        assert_eq!(rm_fluidtwophase_wasm_function_name(47), 0);
+        assert_eq!(FUNCTION_NAMES.len(), 60);
+        assert_eq!(rm_fluidtwophase_wasm_function_count(), 60);
+        assert_eq!(rm_fluidtwophase_wasm_function_name(60), 0);
     }
 }
