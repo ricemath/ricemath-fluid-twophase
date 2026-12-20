@@ -1476,6 +1476,365 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "THOM_VOID_FRACTION",
+      "name": "THOM_VOID_FRACTION",
+      "description": "Estimate void fraction from quality and a supplied Thom factor.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Thom factor, finite > 0 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THOM_BOILING_SUPERHEAT",
+      "name": "THOM_BOILING_SUPERHEAT",
+      "description": "Estimate wall superheat for nucleate boiling of water.",
+      "parameters": [
+        {
+          "name": "heat_flux",
+          "description": "Heat flux (W/m^2), finite >= 0; Cooper requires > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Pressure (Pa), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COOPER_POOL_BOILING_HTC",
+      "name": "COOPER_POOL_BOILING_HTC",
+      "description": "Estimate the pool boiling heat transfer coefficient.",
+      "parameters": [
+        {
+          "name": "p_r",
+          "description": "Reduced pressure (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_um",
+          "description": "Roughness (micrometres), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Molar mass (g/mol), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flux",
+          "description": "Heat flux (W/m^2), finite >= 0; Cooper requires > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEN_ENHANCEMENT_FACTOR",
+      "name": "CHEN_ENHANCEMENT_FACTOR",
+      "description": "Find the convective enhancement factor for Chen boiling.",
+      "parameters": [
+        {
+          "name": "x_tt",
+          "description": "Martinelli parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEN_SUPPRESSION_FACTOR",
+      "name": "CHEN_SUPPRESSION_FACTOR",
+      "description": "Find the suppression factor for Chen boiling.",
+      "parameters": [
+        {
+          "name": "re_tp",
+          "description": "Scaled two-phase Reynolds number (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUSSELT_VERTICAL_CONDENSATION_HTC",
+      "name": "NUSSELT_VERTICAL_CONDENSATION_HTC",
+      "description": "Estimate heat transfer through a laminar condensate film on a vertical plate.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_liquid",
+          "description": "Liquid viscosity (Pa s), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_liquid",
+          "description": "Liquid conductivity (W/(m K)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_fg",
+          "description": "Latent heat (J/kg), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Plate height (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Wall subcooling (K), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHAH_CONDENSATION_HTC",
+      "name": "SHAH_CONDENSATION_HTC",
+      "description": "Estimate the heat transfer coefficient during in-tube condensation.",
+      "parameters": [
+        {
+          "name": "h_liquid",
+          "description": "Liquid-only coefficient (W/(m^2 K)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_r",
+          "description": "Reduced pressure (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_PRESSURE_RATIO_LEUNG",
+      "name": "CRITICAL_PRESSURE_RATIO_LEUNG",
+      "description": "Find the critical to stagnation pressure ratio.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Omega parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_MASS_FLUX_LEUNG",
+      "name": "CRITICAL_MASS_FLUX_LEUNG",
+      "description": "Estimate critical mass flux from the omega model.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Omega parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "Stagnation pressure (Pa), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Stagnation density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_SLIP_RATIO_FAUSKE",
+      "name": "CRITICAL_SLIP_RATIO_FAUSKE",
+      "description": "Estimate critical slip using the square root of the density ratio.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_SLIP_RATIO_MOODY",
+      "name": "CRITICAL_SLIP_RATIO_MOODY",
+      "description": "Estimate critical slip using the cube root of the density ratio.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FITTING_MULTIPLIER_HOMOGENEOUS",
+      "name": "FITTING_MULTIPLIER_HOMOGENEOUS",
+      "description": "Estimate a two-phase fitting pressure multiplier.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FITTING_MULTIPLIER_CHISHOLM",
+      "name": "FITTING_MULTIPLIER_CHISHOLM",
+      "description": "Estimate a fitting pressure multiplier with a supplied Chisholm coefficient.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

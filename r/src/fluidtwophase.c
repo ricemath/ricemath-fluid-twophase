@@ -44,7 +44,20 @@ typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
   X(dix_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
   X(rouhani_axelsson_2_void_fraction, D(0), P(1), D(5), D(6), D(7), D(8)) \
   X(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9)) \
-  X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
+  X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7)) \
+  X(thom_void_fraction, D(0), D(1)) \
+  X(thom_boiling_superheat, D(0), D(1)) \
+  X(cooper_pool_boiling_htc, D(0), D(1), D(2), D(3)) \
+  X(chen_enhancement_factor, D(0)) \
+  X(chen_suppression_factor, D(0)) \
+  X(nusselt_vertical_condensation_htc, D(0), D(1), D(2), D(3), D(4), D(5), D(6), D(7)) \
+  X(shah_condensation_htc, D(0), D(1), D(2)) \
+  X(critical_pressure_ratio_leung, D(0)) \
+  X(critical_mass_flux_leung, D(0), D(1), D(2)) \
+  X(critical_slip_ratio_fauske, D(0), D(1)) \
+  X(critical_slip_ratio_moody, D(0), D(1)) \
+  X(fitting_multiplier_homogeneous, D(0), D(1), D(2)) \
+  X(fitting_multiplier_chisholm, D(0), D(1), D(2), D(3))
 
 #define D(i) ((R)a[(i)])
 #define P(i) (&(PH){(R)a[(i)], (R)a[(i) + 1], (R)a[(i) + 2], (R)a[(i) + 3]})

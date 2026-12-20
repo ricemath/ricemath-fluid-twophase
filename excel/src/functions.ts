@@ -614,3 +614,179 @@ export function huq_loth_void_fraction(x: number, phases: Phases): number {
 export function baroczy_void_fraction(x: number, phases: Phases): number {
   return call(() => engine().f64.baroczyVoidFraction(x, phases));
 }
+
+/** Estimate void fraction from quality and a supplied Thom factor.
+ * @customfunction THOM_VOID_FRACTION
+ * @param x Quality in [0, 1] (unitless).
+ * @param gamma Thom factor, finite > 0 (unitless).
+ * @returns A number: void fraction, dimensionless.
+ */
+export function thom_void_fraction(x: number, gamma: number): number {
+  return call((): number => engine().f64.thomVoidFraction(x, gamma));
+}
+
+/** Estimate wall superheat for nucleate boiling of water.
+ * @customfunction THOM_BOILING_SUPERHEAT
+ * @param heat_flux Heat flux (W/m^2), finite >= 0; Cooper requires > 0.
+ * @param pressure Pressure (Pa), finite >= 0.
+ * @returns A number: wall superheat in K.
+ */
+export function thom_boiling_superheat(heat_flux: number, pressure: number): number {
+  return call((): number => engine().f64.thomBoilingSuperheat(heat_flux, pressure));
+}
+
+/** Estimate the pool boiling heat transfer coefficient.
+ * @customfunction COOPER_POOL_BOILING_HTC
+ * @param p_r Reduced pressure (unitless), finite in (0, 1).
+ * @param roughness_um Roughness (micrometres), finite > 0.
+ * @param molar_mass Molar mass (g/mol), finite > 0.
+ * @param heat_flux Heat flux (W/m^2), finite >= 0; Cooper requires > 0.
+ * @returns A number: heat transfer coefficient in W/(m² K).
+ */
+export function cooper_pool_boiling_htc(
+  p_r: number,
+  roughness_um: number,
+  molar_mass: number,
+  heat_flux: number,
+): number {
+  return call((): number =>
+    engine().f64.cooperPoolBoilingHtc(p_r, roughness_um, molar_mass, heat_flux),
+  );
+}
+
+/** Find the convective enhancement factor for Chen boiling.
+ * @customfunction CHEN_ENHANCEMENT_FACTOR
+ * @param x_tt Martinelli parameter (unitless), finite > 0.
+ * @returns A number: enhancement factor, dimensionless.
+ */
+export function chen_enhancement_factor(x_tt: number): number {
+  return call((): number => engine().f64.chenEnhancementFactor(x_tt));
+}
+
+/** Find the suppression factor for Chen boiling.
+ * @customfunction CHEN_SUPPRESSION_FACTOR
+ * @param re_tp Scaled two-phase Reynolds number (unitless), finite >= 0.
+ * @returns A number: suppression factor, dimensionless.
+ */
+export function chen_suppression_factor(re_tp: number): number {
+  return call((): number => engine().f64.chenSuppressionFactor(re_tp));
+}
+
+/** Estimate heat transfer through a laminar condensate film on a vertical plate.
+ * @customfunction NUSSELT_VERTICAL_CONDENSATION_HTC
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param mu_liquid Liquid viscosity (Pa s), finite > 0.
+ * @param k_liquid Liquid conductivity (W/(m K)), finite > 0.
+ * @param h_fg Latent heat (J/kg), finite > 0.
+ * @param g Gravity (m/s^2), finite > 0.
+ * @param length Plate height (m), finite > 0.
+ * @param delta_t Wall subcooling (K), finite > 0.
+ * @returns A number: heat transfer coefficient in W/(m² K).
+ */
+export function nusselt_vertical_condensation_htc(
+  rho_liquid: number,
+  rho_gas: number,
+  mu_liquid: number,
+  k_liquid: number,
+  h_fg: number,
+  g: number,
+  length: number,
+  delta_t: number,
+): number {
+  return call((): number =>
+    engine().f64.nusseltVerticalCondensationHtc(
+      rho_liquid,
+      rho_gas,
+      mu_liquid,
+      k_liquid,
+      h_fg,
+      g,
+      length,
+      delta_t,
+    ),
+  );
+}
+
+/** Estimate the heat transfer coefficient during in-tube condensation.
+ * @customfunction SHAH_CONDENSATION_HTC
+ * @param h_liquid Liquid-only coefficient (W/(m^2 K)), finite >= 0.
+ * @param x Quality in [0, 1] (unitless).
+ * @param p_r Reduced pressure (unitless), finite in (0, 1).
+ * @returns A number: heat transfer coefficient in W/(m² K).
+ */
+export function shah_condensation_htc(h_liquid: number, x: number, p_r: number): number {
+  return call((): number => engine().f64.shahCondensationHtc(h_liquid, x, p_r));
+}
+
+/** Find the critical to stagnation pressure ratio.
+ * @customfunction CRITICAL_PRESSURE_RATIO_LEUNG
+ * @param w Omega parameter (unitless), finite > 0.
+ * @returns A number: pressure ratio, dimensionless.
+ */
+export function critical_pressure_ratio_leung(w: number): number {
+  return call((): number => engine().f64.criticalPressureRatioLeung(w));
+}
+
+/** Estimate critical mass flux from the omega model.
+ * @customfunction CRITICAL_MASS_FLUX_LEUNG
+ * @param w Omega parameter (unitless), finite > 0.
+ * @param p0 Stagnation pressure (Pa), finite > 0.
+ * @param rho0 Stagnation density (kg/m^3), finite > 0.
+ * @returns A number: mass flux in kg/(m² s).
+ */
+export function critical_mass_flux_leung(w: number, p0: number, rho0: number): number {
+  return call((): number => engine().f64.criticalMassFluxLeung(w, p0, rho0));
+}
+
+/** Estimate critical slip using the square root of the density ratio.
+ * @customfunction CRITICAL_SLIP_RATIO_FAUSKE
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @returns A number: slip ratio, dimensionless.
+ */
+export function critical_slip_ratio_fauske(rho_liquid: number, rho_gas: number): number {
+  return call((): number => engine().f64.criticalSlipRatioFauske(rho_liquid, rho_gas));
+}
+
+/** Estimate critical slip using the cube root of the density ratio.
+ * @customfunction CRITICAL_SLIP_RATIO_MOODY
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @returns A number: slip ratio, dimensionless.
+ */
+export function critical_slip_ratio_moody(rho_liquid: number, rho_gas: number): number {
+  return call((): number => engine().f64.criticalSlipRatioMoody(rho_liquid, rho_gas));
+}
+
+/** Estimate a two-phase fitting pressure multiplier.
+ * @customfunction FITTING_MULTIPLIER_HOMOGENEOUS
+ * @param x Quality in [0, 1] (unitless).
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @returns A number: pressure multiplier, dimensionless.
+ */
+export function fitting_multiplier_homogeneous(
+  x: number,
+  rho_liquid: number,
+  rho_gas: number,
+): number {
+  return call((): number => engine().f64.fittingMultiplierHomogeneous(x, rho_liquid, rho_gas));
+}
+
+/** Estimate a fitting pressure multiplier with a supplied Chisholm coefficient.
+ * @customfunction FITTING_MULTIPLIER_CHISHOLM
+ * @param x Quality in [0, 1] (unitless).
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param b Chisholm coefficient (unitless), finite >= 0.
+ * @returns A number: pressure multiplier, dimensionless.
+ */
+export function fitting_multiplier_chisholm(
+  x: number,
+  rho_liquid: number,
+  rho_gas: number,
+  b: number,
+): number {
+  return call((): number => engine().f64.fittingMultiplierChisholm(x, rho_liquid, rho_gas, b));
+}

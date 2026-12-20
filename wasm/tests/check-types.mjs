@@ -15,7 +15,9 @@ assert.deepEqual(names(js, values), Object.keys(wrapper).sort());
 assert.deepEqual(names(types, values), Object.keys(wrapper).sort());
 const block = types.match(/export interface Functions\s*\{([^}]+)\}/);
 assert.ok(block, 'Functions declaration is required');
-const members = names(block[1], /^\s*(\w+)\s*\(/gm);
+const expansion = types.match(/export interface ExpansionFunctions\s*\{([^}]+)\}/);
+assert.ok(expansion, "ExpansionFunctions declaration is required");
+const members = names(block[1] + expansion[1], /^\s*(\w+)\s*\(/gm);
 assert.equal(new Set(members).size, members.length, 'duplicate Functions member');
 const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_fluid_twophase_wasm.wasm'));
 for (const precision of [m.f64, m.f32]) {

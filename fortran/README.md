@@ -984,3 +984,22 @@ First Fortran package.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Boiling, condensation, critical flow and fittings
+
+- `rm_thom_void_fraction(x, gamma, out [, detail])`
+- `rm_thom_boiling_superheat(heat_flux, pressure, out [, detail])`
+- `rm_cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux, out [, detail])`
+- `rm_chen_enhancement_factor(x_tt, out [, detail])`
+- `rm_chen_suppression_factor(re_tp, out [, detail])`
+- `rm_nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t, out [, detail])`
+- `rm_shah_condensation_htc(h_liquid, x, p_r, out [, detail])`
+- `rm_critical_pressure_ratio_leung(w, out [, detail])`
+- `rm_critical_mass_flux_leung(w, p0, rho0, out [, detail])`
+- `rm_critical_slip_ratio_fauske(rho_liquid, rho_gas, out [, detail])`
+- `rm_critical_slip_ratio_moody(rho_liquid, rho_gas, out [, detail])`
+- `rm_fitting_multiplier_homogeneous(x, rho_liquid, rho_gas, out [, detail])`
+- `rm_fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, out [, detail])`
+
+These generics accept c_double or c_float inputs. SI units and domains match Rust;
+the optional detail is caller-owned. Both precisions are checked against the Rust results.

@@ -249,9 +249,11 @@ macro_rules! scalars {
         /// # Errors
         /// The error class of the ctypes package for the status of the C function.
         #[pyfunction]
-        fn $name(py: Python<'_>, $($a: $t),*) -> PyResult<$t> {
-            py.detach(move || $core($($a),*))
-                .map_err(|e| core_error(py, &e, &[$(stringify!($a)),*]))
+        fn $name($($a: $t),*) -> PyResult<$t> {
+            Python::attach(|py| {
+                py.detach(move || $core($($a),*))
+                    .map_err(|e| core_error(py, &e, &[$(stringify!($a)),*]))
+            })
         }
     };
 }
@@ -387,6 +389,19 @@ functions! {
     with_phases fauske_void_fraction fauske_void_fraction_f32 tp::void_slip::fauske_void_fraction, [x], [];
     with_phases huq_loth_void_fraction huq_loth_void_fraction_f32 tp::void_slip::huq_loth_void_fraction, [x], [];
     with_phases baroczy_void_fraction baroczy_void_fraction_f32 tp::void_slip::baroczy_void_fraction, [x], [];
+    scalars thom_void_fraction thom_void_fraction_f32 tp::boiling_condensation::thom_void_fraction, [x, gamma], [];
+    scalars thom_boiling_superheat thom_boiling_superheat_f32 tp::boiling_condensation::thom_boiling_superheat, [heat_flux, pressure], [];
+    scalars cooper_pool_boiling_htc cooper_pool_boiling_htc_f32 tp::boiling_condensation::cooper_pool_boiling_htc, [p_r, roughness_um, molar_mass, heat_flux], [];
+    scalars chen_enhancement_factor chen_enhancement_factor_f32 tp::boiling_condensation::chen_enhancement_factor, [x_tt], [];
+    scalars chen_suppression_factor chen_suppression_factor_f32 tp::boiling_condensation::chen_suppression_factor, [re_tp], [];
+    scalars nusselt_vertical_condensation_htc nusselt_vertical_condensation_htc_f32 tp::boiling_condensation::nusselt_vertical_condensation_htc, [rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t], [];
+    scalars shah_condensation_htc shah_condensation_htc_f32 tp::boiling_condensation::shah_condensation_htc, [h_liquid, x, p_r], [];
+    scalars critical_pressure_ratio_leung critical_pressure_ratio_leung_f32 tp::critical_fittings::critical_pressure_ratio_leung, [w], [];
+    scalars critical_mass_flux_leung critical_mass_flux_leung_f32 tp::critical_fittings::critical_mass_flux_leung, [w, p0, rho0], [];
+    scalars critical_slip_ratio_fauske critical_slip_ratio_fauske_f32 tp::critical_fittings::critical_slip_ratio_fauske, [rho_liquid, rho_gas], [];
+    scalars critical_slip_ratio_moody critical_slip_ratio_moody_f32 tp::critical_fittings::critical_slip_ratio_moody, [rho_liquid, rho_gas], [];
+    scalars fitting_multiplier_homogeneous fitting_multiplier_homogeneous_f32 tp::critical_fittings::fitting_multiplier_homogeneous, [x, rho_liquid, rho_gas], [];
+    scalars fitting_multiplier_chisholm fitting_multiplier_chisholm_f32 tp::critical_fittings::fitting_multiplier_chisholm, [x, rho_liquid, rho_gas, b], [];
 }
 
 /// The module `pyrmathfluidtwophase._native_pyo3`.

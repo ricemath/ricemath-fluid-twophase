@@ -115,6 +115,34 @@ int32_t rm_fluidtwophase_drift_flux_quality(double alpha, const rm_fluidtwophase
 int32_t rm_fluidtwophase_drift_flux_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_total_superficial_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_total_superficial_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail);
+/* boiling_condensation */
+int32_t rm_fluidtwophase_thom_void_fraction(double x, double gamma, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_thom_void_fraction_f32(float x, float gamma, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_thom_boiling_superheat(double heat_flux, double pressure, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_thom_boiling_superheat_f32(float heat_flux, float pressure, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_cooper_pool_boiling_htc(double p_r, double roughness_um, double molar_mass, double heat_flux, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_cooper_pool_boiling_htc_f32(float p_r, float roughness_um, float molar_mass, float heat_flux, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chen_enhancement_factor(double x_tt, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chen_enhancement_factor_f32(float x_tt, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chen_suppression_factor(double re_tp, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_chen_suppression_factor_f32(float re_tp, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_nusselt_vertical_condensation_htc(double rho_liquid, double rho_gas, double mu_liquid, double k_liquid, double h_fg, double g, double length, double delta_t, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(float rho_liquid, float rho_gas, float mu_liquid, float k_liquid, float h_fg, float g, float length, float delta_t, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_shah_condensation_htc(double h_liquid, double x, double p_r, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_shah_condensation_htc_f32(float h_liquid, float x, float p_r, float *out, rm_fluidtwophase_error_detail *detail);
+/* critical_fittings */
+int32_t rm_fluidtwophase_critical_pressure_ratio_leung(double w, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_pressure_ratio_leung_f32(float w, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_mass_flux_leung(double w, double p0, double rho0, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_mass_flux_leung_f32(float w, float p0, float rho0, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_slip_ratio_fauske(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_slip_ratio_fauske_f32(float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_slip_ratio_moody(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_critical_slip_ratio_moody_f32(float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_fitting_multiplier_homogeneous(double x, double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_fitting_multiplier_homogeneous_f32(float x, float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_fitting_multiplier_chisholm(double x, double rho_liquid, double rho_gas, double b, double *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluidtwophase_fitting_multiplier_chisholm_f32(float x, float rho_liquid, float rho_gas, float b, float *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluidtwophase_error_kind(int32_t code);
 const char *rm_fluidtwophase_error_kind_name(int32_t code);
 const char *rm_fluidtwophase_version(void);

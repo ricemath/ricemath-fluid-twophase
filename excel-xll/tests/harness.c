@@ -99,6 +99,20 @@ static const char *const replay_names[] = {
     "gronnerud_multiplier", "gronnerud_gradient", "gregory_scott_void_fraction",
     "nicklin_wilkes_davidson_void_fraction", "dix_void_fraction", "rouhani_axelsson_2_void_fraction",
     "acceleration_pressure_change", "homogeneous_acceleration_pressure_change",
+    "thom_void_fraction",
+    "thom_boiling_superheat",
+    "cooper_pool_boiling_htc",
+    "chen_enhancement_factor",
+    "chen_suppression_factor",
+    "nusselt_vertical_condensation_htc",
+    "shah_condensation_htc",
+    "critical_pressure_ratio_leung",
+    "critical_mass_flux_leung",
+    "critical_slip_ratio_fauske",
+    "critical_slip_ratio_moody",
+    "fitting_multiplier_homogeneous",
+    "fitting_multiplier_chisholm",
+
 };
 static unsigned replay_coverage(HMODULE library) {
     unsigned missing = 0;
@@ -203,7 +217,7 @@ static unsigned replay_line(HMODULE library, char *line, unsigned *replayed, uns
 static unsigned replay_fixtures(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
     char line[2048]; unsigned total = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned differences = 0;
-    unsigned successful[47] = {0}; unsigned long end = 0; int ended = 0;
+    unsigned successful[sizeof replay_names / sizeof replay_names[0]] = {0}; unsigned long end = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         size_t length = strcspn(line, "\r\n");
         if (length >= sizeof line - 1) { ++differences; break; } line[length] = '\0';
@@ -213,7 +227,7 @@ static unsigned replay_fixtures(HMODULE library, const char *path) {
     }
     if (ferror(file) != 0 || ended == 0 || end != total || replayed == 0) { ++differences; }
     (void)fclose(file);
-    for (unsigned i = 0; i < 47; ++i) {
+    for (unsigned i = 0; i < sizeof replay_names / sizeof replay_names[0]; ++i) {
         if (successful[i] == 0) { fprintf(stderr, "No valid replay sample for rm_fluidtwophase_%s\n", replay_names[i]); ++differences; }
     }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences\n", replayed, skipped, differences);
@@ -233,7 +247,7 @@ int main(int argc, char **argv) {
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
-    check(open() == 1 && registrations == 47 && frees == 1);
+    check(open() == 1 && registrations == 60 && frees == 1);
     failures += docs_check(library);
     failures += replay_coverage(library);
     failures += replay_fixtures(library, argv[2]);

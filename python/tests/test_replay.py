@@ -19,7 +19,7 @@ PHASE_VALUES = 4
 
 # Function number -> (name, kinds). `d` is one real argument; `p` is four values of a Phases.
 # The numbers and the order are those of the function list of the reference stream.
-TABLE: tuple[tuple[str, str], ...] = (
+BASE_TABLE: tuple[tuple[str, str], ...] = (
     ("homogeneous_void_fraction", "dp"),
     ("homogeneous_density", "dp"),
     ("mcadams_viscosity", "dp"),
@@ -67,6 +67,24 @@ TABLE: tuple[tuple[str, str], ...] = (
     ("rouhani_axelsson_2_void_fraction", "dpdddd"),
     ("acceleration_pressure_change", "dddpddp"),
     ("homogeneous_acceleration_pressure_change", "ddpdp"),
+)
+
+# The expansion stream also covers functions outside the release 0.1 fresh-point set.
+TABLE: tuple[tuple[str, str], ...] = (
+    *BASE_TABLE,
+    ("thom_void_fraction", "dd"),
+    ("thom_boiling_superheat", "dd"),
+    ("cooper_pool_boiling_htc", "dddd"),
+    ("chen_enhancement_factor", "d"),
+    ("chen_suppression_factor", "d"),
+    ("nusselt_vertical_condensation_htc", "dddddddd"),
+    ("shah_condensation_htc", "ddd"),
+    ("critical_pressure_ratio_leung", "d"),
+    ("critical_mass_flux_leung", "ddd"),
+    ("critical_slip_ratio_fauske", "dd"),
+    ("critical_slip_ratio_moody", "dd"),
+    ("fitting_multiplier_homogeneous", "ddd"),
+    ("fitting_multiplier_chisholm", "dddd"),
 )
 
 

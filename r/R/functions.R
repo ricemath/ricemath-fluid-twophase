@@ -63,7 +63,20 @@ phases <- function(rho_liquid, rho_gas, mu_liquid, mu_gas) {
   acceleration_pressure_change = c("mass_flux", "x_in", "alpha_in", "phases_in",
                                    "x_out", "alpha_out", "phases_out"),
   homogeneous_acceleration_pressure_change = c("mass_flux", "x_in", "phases_in",
-                                               "x_out", "phases_out")
+                                               "x_out", "phases_out"),
+  thom_void_fraction = c("x", "gamma"),
+  thom_boiling_superheat = c("heat_flux", "pressure"),
+  cooper_pool_boiling_htc = c("p_r", "roughness_um", "molar_mass", "heat_flux"),
+  chen_enhancement_factor = c("x_tt"),
+  chen_suppression_factor = c("re_tp"),
+  nusselt_vertical_condensation_htc = c("rho_liquid", "rho_gas", "mu_liquid", "k_liquid", "h_fg", "g", "length", "delta_t"),
+  shah_condensation_htc = c("h_liquid", "x", "p_r"),
+  critical_pressure_ratio_leung = c("w"),
+  critical_mass_flux_leung = c("w", "p0", "rho0"),
+  critical_slip_ratio_fauske = c("rho_liquid", "rho_gas"),
+  critical_slip_ratio_moody = c("rho_liquid", "rho_gas"),
+  fitting_multiplier_homogeneous = c("x", "rho_liquid", "rho_gas"),
+  fitting_multiplier_chisholm = c("x", "rho_liquid", "rho_gas", "b")
 )
 
 # Turns the R arguments into the flat real vector of the C wrapper. A bad shape is an R error.

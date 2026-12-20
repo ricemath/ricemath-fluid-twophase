@@ -45,7 +45,20 @@ typedef int32_t (*Wrapper)(const double *a, double *out, Detail *detail);
   X(dix_void_fraction, D(0), P(1), D(5), D(6), D(7)) \
   X(rouhani_axelsson_2_void_fraction, D(0), P(1), D(5), D(6), D(7), D(8)) \
   X(acceleration_pressure_change, D(0), D(1), D(2), P(3), D(7), D(8), P(9)) \
-  X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7))
+  X(homogeneous_acceleration_pressure_change, D(0), D(1), P(2), D(6), P(7)) \
+  X(thom_void_fraction, D(0), D(1)) \
+  X(thom_boiling_superheat, D(0), D(1)) \
+  X(cooper_pool_boiling_htc, D(0), D(1), D(2), D(3)) \
+  X(chen_enhancement_factor, D(0)) \
+  X(chen_suppression_factor, D(0)) \
+  X(nusselt_vertical_condensation_htc, D(0), D(1), D(2), D(3), D(4), D(5), D(6), D(7)) \
+  X(shah_condensation_htc, D(0), D(1), D(2)) \
+  X(critical_pressure_ratio_leung, D(0)) \
+  X(critical_mass_flux_leung, D(0), D(1), D(2)) \
+  X(critical_slip_ratio_fauske, D(0), D(1)) \
+  X(critical_slip_ratio_moody, D(0), D(1)) \
+  X(fitting_multiplier_homogeneous, D(0), D(1), D(2)) \
+  X(fitting_multiplier_chisholm, D(0), D(1), D(2), D(3))
 
 #define D(i) ((R)a[(i)])
 #define P(i) (&(PH){(R)a[(i)], (R)a[(i) + 1], (R)a[(i) + 2], (R)a[(i) + 3]})
@@ -79,6 +92,9 @@ typedef struct Function { const char *name; Wrapper f64; Wrapper f32; } Function
 static const Function FUNCTIONS[] = {FUNCTION_LIST};
 #undef X
 #define FUNCTION_COUNT (sizeof FUNCTIONS / sizeof FUNCTIONS[0])
+/* tests/sverif/generated/fresh_points.tsv holds 20 points for each of the first 47 functions; the
+ * boiling and critical flow functions are replayed through the fixture stream. */
+#define FRESH_FUNCTIONS 47L
 #define MAX_ARGS 16
 #define MAX_COLUMNS 10
 #define SENTINEL 12345.0
@@ -244,7 +260,7 @@ static long read_lines(const char *path, int stream) {
     (stream != 0 ? replay_row : fresh_row)(c, split(line, c), count++);
   }
   (void)fclose(file);
-  if (count == 0 || count != (stream != 0 ? end : 20 * (long)FUNCTION_COUNT)) {
+  if (count == 0 || count != (stream != 0 ? end : 20 * FRESH_FUNCTIONS)) {
     fail("row count differs", path);
   }
   return count;

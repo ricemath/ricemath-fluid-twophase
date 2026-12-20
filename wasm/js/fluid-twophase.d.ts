@@ -82,8 +82,25 @@ export interface Functions {
   homogeneousAccelerationPressureChange(massFlux: number, xIn: number, phasesIn: Phases, xOut: number, phasesOut: Phases): number;
 }
 
+/** Scalar boiling, condensation, critical-flow and fitting functions, in SI units. */
+export interface ExpansionFunctions {
+  thomVoidFraction(x: number, gamma: number): number;
+  thomBoilingSuperheat(heatFlux: number, pressure: number): number;
+  cooperPoolBoilingHtc(pR: number, roughnessUm: number, molarMass: number, heatFlux: number): number;
+  chenEnhancementFactor(xTt: number): number;
+  chenSuppressionFactor(reTp: number): number;
+  nusseltVerticalCondensationHtc(rhoLiquid: number, rhoGas: number, muLiquid: number, kLiquid: number, hFg: number, g: number, length: number, deltaT: number): number;
+  shahCondensationHtc(hLiquid: number, x: number, pR: number): number;
+  criticalPressureRatioLeung(w: number): number;
+  criticalMassFluxLeung(w: number, p0: number, rho0: number): number;
+  criticalSlipRatioFauske(rhoLiquid: number, rhoGas: number): number;
+  criticalSlipRatioMoody(rhoLiquid: number, rhoGas: number): number;
+  fittingMultiplierHomogeneous(x: number, rhoLiquid: number, rhoGas: number): number;
+  fittingMultiplierChisholm(x: number, rhoLiquid: number, rhoGas: number, b: number): number;
+}
+
 /** One precision: a call by name and one member per function. */
-export interface Precision extends Functions {
+export interface Precision extends Functions, ExpansionFunctions {
   call(name: string, args: ReadonlyArray<number | Phases>): number | ResultList;
 }
 

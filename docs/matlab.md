@@ -1760,3 +1760,22 @@ paths. `onCleanup` removes the temporary folders even on failure.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Boiling, condensation, critical flow and fittings
+
+- `thom_void_fraction`: `x, gamma` in Rust order.
+- `thom_boiling_superheat`: `heat_flux, pressure` in Rust order.
+- `cooper_pool_boiling_htc`: `p_r, roughness_um, molar_mass, heat_flux` in Rust order.
+- `chen_enhancement_factor`: `x_tt` in Rust order.
+- `chen_suppression_factor`: `re_tp` in Rust order.
+- `nusselt_vertical_condensation_htc`: `rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t` in Rust order.
+- `shah_condensation_htc`: `h_liquid, x, p_r` in Rust order.
+- `critical_pressure_ratio_leung`: `w` in Rust order.
+- `critical_mass_flux_leung`: `w, p0, rho0` in Rust order.
+- `critical_slip_ratio_fauske`: `rho_liquid, rho_gas` in Rust order.
+- `critical_slip_ratio_moody`: `rho_liquid, rho_gas` in Rust order.
+- `fitting_multiplier_homogeneous`: `x, rho_liquid, rho_gas` in Rust order.
+- `fitting_multiplier_chisholm`: `x, rho_liquid, rho_gas, b` in Rust order.
+
+Each namespace function accepts broadcastable arrays, uses single precision when
+any input is single, and supports `[result, err]`. The generated help gives SI units.

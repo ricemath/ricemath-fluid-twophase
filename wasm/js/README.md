@@ -1592,6 +1592,58 @@ console.log(f32.homogeneousAccelerationPressureChange(300, 0.1, [1000, 1.2, 0.00
 
 - **Method:** It takes the change of the momentum flux with the homogeneous density.
 
+### `thomVoidFraction`
+
+`module.f64.thomVoidFraction(x, gamma)` calls `thom_void_fraction`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `thomBoilingSuperheat`
+
+`module.f64.thomBoilingSuperheat(heatFlux, pressure)` calls `thom_boiling_superheat`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `cooperPoolBoilingHtc`
+
+`module.f64.cooperPoolBoilingHtc(pR, roughnessUm, molarMass, heatFlux)` calls `cooper_pool_boiling_htc`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `chenEnhancementFactor`
+
+`module.f64.chenEnhancementFactor(xTt)` calls `chen_enhancement_factor`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `chenSuppressionFactor`
+
+`module.f64.chenSuppressionFactor(reTp)` calls `chen_suppression_factor`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `nusseltVerticalCondensationHtc`
+
+`module.f64.nusseltVerticalCondensationHtc(rhoLiquid, rhoGas, muLiquid, kLiquid, hFg, g, length, deltaT)` calls `nusselt_vertical_condensation_htc`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `shahCondensationHtc`
+
+`module.f64.shahCondensationHtc(hLiquid, x, pR)` calls `shah_condensation_htc`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `criticalPressureRatioLeung`
+
+`module.f64.criticalPressureRatioLeung(w)` calls `critical_pressure_ratio_leung`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `criticalMassFluxLeung`
+
+`module.f64.criticalMassFluxLeung(w, p0, rho0)` calls `critical_mass_flux_leung`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `criticalSlipRatioFauske`
+
+`module.f64.criticalSlipRatioFauske(rhoLiquid, rhoGas)` calls `critical_slip_ratio_fauske`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `criticalSlipRatioMoody`
+
+`module.f64.criticalSlipRatioMoody(rhoLiquid, rhoGas)` calls `critical_slip_ratio_moody`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `fittingMultiplierHomogeneous`
+
+`module.f64.fittingMultiplierHomogeneous(x, rhoLiquid, rhoGas)` calls `fitting_multiplier_homogeneous`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+### `fittingMultiplierChisholm`
+
+`module.f64.fittingMultiplierChisholm(x, rhoLiquid, rhoGas, b)` calls `fitting_multiplier_chisholm`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
 ## Errors
 
 An input error or a computation error throws `FluidTwophaseError`. It extends `Error` and has these fields:

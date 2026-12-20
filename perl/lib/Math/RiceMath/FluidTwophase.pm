@@ -54,6 +54,19 @@ lockhart_martinelli_void_fraction rm_fluidtwophase_lockhart_martinelli_void_frac
 fauske_void_fraction rm_fluidtwophase_fauske_void_fraction x phases
 huq_loth_void_fraction rm_fluidtwophase_huq_loth_void_fraction x phases
 baroczy_void_fraction rm_fluidtwophase_baroczy_void_fraction x phases
+thom_void_fraction rm_fluidtwophase_thom_void_fraction x gamma
+thom_boiling_superheat rm_fluidtwophase_thom_boiling_superheat heat_flux pressure
+cooper_pool_boiling_htc rm_fluidtwophase_cooper_pool_boiling_htc p_r roughness_um molar_mass heat_flux
+chen_enhancement_factor rm_fluidtwophase_chen_enhancement_factor x_tt
+chen_suppression_factor rm_fluidtwophase_chen_suppression_factor re_tp
+nusselt_vertical_condensation_htc rm_fluidtwophase_nusselt_vertical_condensation_htc rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t
+shah_condensation_htc rm_fluidtwophase_shah_condensation_htc h_liquid x p_r
+critical_pressure_ratio_leung rm_fluidtwophase_critical_pressure_ratio_leung w
+critical_mass_flux_leung rm_fluidtwophase_critical_mass_flux_leung w p0 rho0
+critical_slip_ratio_fauske rm_fluidtwophase_critical_slip_ratio_fauske rho_liquid rho_gas
+critical_slip_ratio_moody rm_fluidtwophase_critical_slip_ratio_moody rho_liquid rho_gas
+fitting_multiplier_homogeneous rm_fluidtwophase_fitting_multiplier_homogeneous x rho_liquid rho_gas
+fitting_multiplier_chisholm rm_fluidtwophase_fitting_multiplier_chisholm x rho_liquid rho_gas b
 FUNCTIONS
 
 for my $row (@functions) {
@@ -488,6 +501,110 @@ Tells you the void fraction from the quality, the densities and the viscosities.
 =head2 baroczy_void_fraction_f32
 
 Single-precision form of L</baroczy_void_fraction>. B<Call:> C<baroczy_void_fraction_f32(x, phases)>. It uses the same inputs, domains, units and errors. It returns the same quantity as a Perl number after calculation in f32. Example: C<printf "%.6f\n", baroczy_void_fraction_f32(0.1, $phases);>.
+
+=head2 thom_void_fraction
+
+Estimate void fraction from quality and a supplied Thom factor. B<Call:> C<thom_void_fraction(x, gamma)>. B<Inputs:> x in [0, 1]; gamma > 0; both dimensionless. All inputs must be finite. B<Result:> A Perl number: void fraction, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Thom analytical form; no pressure table is supplied. Published validity ranges are not checked.
+
+=head2 thom_void_fraction_f32
+
+Single-precision form of L</thom_void_fraction>. C<thom_void_fraction_f32(x, gamma)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 thom_boiling_superheat
+
+Estimate wall superheat for nucleate boiling of water. B<Call:> C<thom_boiling_superheat(heat_flux, pressure)>. B<Inputs:> heat_flux >= 0 in W/m²; pressure >= 0 in Pa. All inputs must be finite. B<Result:> A Perl number: wall superheat in K. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Thom water boiling correlation. Published validity ranges are not checked.
+
+=head2 thom_boiling_superheat_f32
+
+Single-precision form of L</thom_boiling_superheat>. C<thom_boiling_superheat_f32(heat_flux, pressure)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 cooper_pool_boiling_htc
+
+Estimate the pool boiling heat transfer coefficient. B<Call:> C<cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux)>. B<Inputs:> 0 < p_r < 1; roughness_um > 0 in micrometres; molar_mass > 0 in g/mol; heat_flux > 0 in W/m². All inputs must be finite. B<Result:> A Perl number: heat transfer coefficient in W/(m² K). B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Cooper pool boiling correlation. Published validity ranges are not checked.
+
+=head2 cooper_pool_boiling_htc_f32
+
+Single-precision form of L</cooper_pool_boiling_htc>. C<cooper_pool_boiling_htc_f32(p_r, roughness_um, molar_mass, heat_flux)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 chen_enhancement_factor
+
+Find the convective enhancement factor for Chen boiling. B<Call:> C<chen_enhancement_factor(x_tt)>. B<Inputs:> x_tt > 0, dimensionless Martinelli parameter. All inputs must be finite. B<Result:> A Perl number: enhancement factor, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Chen enhancement factor, equal to one when 1/x_tt <= 0.1. Published validity ranges are not checked.
+
+=head2 chen_enhancement_factor_f32
+
+Single-precision form of L</chen_enhancement_factor>. C<chen_enhancement_factor_f32(x_tt)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 chen_suppression_factor
+
+Find the suppression factor for Chen boiling. B<Call:> C<chen_suppression_factor(re_tp)>. B<Inputs:> re_tp >= 0, dimensionless two-phase Reynolds number already scaled by the caller. All inputs must be finite. B<Result:> A Perl number: suppression factor, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Chen suppression correlation. Published validity ranges are not checked.
+
+=head2 chen_suppression_factor_f32
+
+Single-precision form of L</chen_suppression_factor>. C<chen_suppression_factor_f32(re_tp)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 nusselt_vertical_condensation_htc
+
+Estimate heat transfer through a laminar condensate film on a vertical plate. B<Call:> C<nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t)>. B<Inputs:> rho_liquid > rho_gas > 0 in kg/m³; mu_liquid > 0 in Pa s; k_liquid > 0 in W/(m K); h_fg > 0 in J/kg; g > 0 in m/s²; length > 0 in m; delta_t > 0 in K. All inputs must be finite. B<Result:> A Perl number: heat transfer coefficient in W/(m² K). B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Nusselt laminar film model; vapour shear and film Reynolds number are not checked. Published validity ranges are not checked.
+
+=head2 nusselt_vertical_condensation_htc_f32
+
+Single-precision form of L</nusselt_vertical_condensation_htc>. C<nusselt_vertical_condensation_htc_f32(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 shah_condensation_htc
+
+Estimate the heat transfer coefficient during in-tube condensation. B<Call:> C<shah_condensation_htc(h_liquid, x, p_r)>. B<Inputs:> h_liquid >= 0 in W/(m² K); x in [0, 1]; 0 < p_r < 1, dimensionless reduced pressure. All inputs must be finite. B<Result:> A Perl number: heat transfer coefficient in W/(m² K). B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Shah condensation correlation. Published validity ranges are not checked.
+
+=head2 shah_condensation_htc_f32
+
+Single-precision form of L</shah_condensation_htc>. C<shah_condensation_htc_f32(h_liquid, x, p_r)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 critical_pressure_ratio_leung
+
+Find the critical to stagnation pressure ratio. B<Call:> C<critical_pressure_ratio_leung(w)>. B<Inputs:> w > 0, dimensionless omega parameter. All inputs must be finite. B<Result:> A Perl number: pressure ratio, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Leung omega model, solved by bisection. Published validity ranges are not checked.
+
+=head2 critical_pressure_ratio_leung_f32
+
+Single-precision form of L</critical_pressure_ratio_leung>. C<critical_pressure_ratio_leung_f32(w)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 critical_mass_flux_leung
+
+Estimate critical mass flux from the omega model. B<Call:> C<critical_mass_flux_leung(w, p0, rho0)>. B<Inputs:> w > 0, dimensionless; p0 > 0 in Pa; rho0 > 0 in kg/m³. All inputs must be finite. B<Result:> A Perl number: mass flux in kg/(m² s). B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Leung omega model using the critical pressure ratio. Published validity ranges are not checked.
+
+=head2 critical_mass_flux_leung_f32
+
+Single-precision form of L</critical_mass_flux_leung>. C<critical_mass_flux_leung_f32(w, p0, rho0)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 critical_slip_ratio_fauske
+
+Estimate critical slip using the square root of the density ratio. B<Call:> C<critical_slip_ratio_fauske(rho_liquid, rho_gas)>. B<Inputs:> rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. B<Result:> A Perl number: slip ratio, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Fauske density-ratio exponent 1/2. Published validity ranges are not checked.
+
+=head2 critical_slip_ratio_fauske_f32
+
+Single-precision form of L</critical_slip_ratio_fauske>. C<critical_slip_ratio_fauske_f32(rho_liquid, rho_gas)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 critical_slip_ratio_moody
+
+Estimate critical slip using the cube root of the density ratio. B<Call:> C<critical_slip_ratio_moody(rho_liquid, rho_gas)>. B<Inputs:> rho_liquid >= rho_gas > 0, both in kg/m³. All inputs must be finite. B<Result:> A Perl number: slip ratio, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Moody density-ratio exponent 1/3. Published validity ranges are not checked.
+
+=head2 critical_slip_ratio_moody_f32
+
+Single-precision form of L</critical_slip_ratio_moody>. C<critical_slip_ratio_moody_f32(rho_liquid, rho_gas)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 fitting_multiplier_homogeneous
+
+Estimate a two-phase fitting pressure multiplier. B<Call:> C<fitting_multiplier_homogeneous(x, rho_liquid, rho_gas)>. B<Inputs:> x in [0, 1], dimensionless; rho_liquid >= rho_gas > 0 in kg/m³. All inputs must be finite. B<Result:> A Perl number: pressure multiplier, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Homogeneous fitting model. Published validity ranges are not checked.
+
+=head2 fitting_multiplier_homogeneous_f32
+
+Single-precision form of L</fitting_multiplier_homogeneous>. C<fitting_multiplier_homogeneous_f32(x, rho_liquid, rho_gas)> has the same inputs, units and errors; it returns a Perl number widened from f32.
+
+=head2 fitting_multiplier_chisholm
+
+Estimate a fitting pressure multiplier with a supplied Chisholm coefficient. B<Call:> C<fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b)>. B<Inputs:> x in [0, 1]; rho_liquid >= rho_gas > 0 in kg/m³; b >= 0, dimensionless. All inputs must be finite. B<Result:> A Perl number: pressure multiplier, dimensionless. B<Errors:> C<InvalidInput> for an input outside its domain; C<NoValue> for a nonfinite result. B<Method:> Chisholm B-form fitting model; the caller supplies b. Published validity ranges are not checked.
+
+=head2 fitting_multiplier_chisholm_f32
+
+Single-precision form of L</fitting_multiplier_chisholm>. C<fitting_multiplier_chisholm_f32(x, rho_liquid, rho_gas, b)> has the same inputs, units and errors; it returns a Perl number widened from f32.
 
 =head1 ERRORS
 

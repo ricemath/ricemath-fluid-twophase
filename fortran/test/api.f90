@@ -10,6 +10,7 @@ program api
   call test_phases()
   call test_errors()
   call test_names()
+  call test_expansion()
   if (failures > 0) then
     print "(a,i0,a)", "api: ", failures, " checks failed"
     error stop 1
@@ -85,5 +86,67 @@ contains
     status = rm_chisholm_liquid_multiplier(1.0_c_double, RM_CHISHOLM_C_TT, out)
     call check(status == RM_OK .and. abs(out - 22) < 1.0e-12_c_double, "the constant C is 20")
   end subroutine test_names
+
+  subroutine test_expansion()
+    integer(c_int32_t) :: status
+    real(c_double) :: out
+    real(c_float) :: out32
+    status = rm_thom_void_fraction(0.5_c_double, 1.0_c_double, out)
+    call check(status == RM_OK, "thom_void_fraction c_double")
+    status = rm_thom_void_fraction(0.5_c_float, 1.0_c_float, out32)
+    call check(status == RM_OK, "thom_void_fraction c_float")
+    status = rm_thom_boiling_superheat(0.0_c_double, 1e6_c_double, out)
+    call check(status == RM_OK, "thom_boiling_superheat c_double")
+    status = rm_thom_boiling_superheat(0.0_c_float, 1e6_c_float, out32)
+    call check(status == RM_OK, "thom_boiling_superheat c_float")
+    status = rm_cooper_pool_boiling_htc(0.1_c_double, 1.0_c_double, 18.015_c_double, 5e4_c_double, out)
+    call check(status == RM_OK, "cooper_pool_boiling_htc c_double")
+    status = rm_cooper_pool_boiling_htc(0.1_c_float, 1.0_c_float, 18.015_c_float, 5e4_c_float, out32)
+    call check(status == RM_OK, "cooper_pool_boiling_htc c_float")
+    status = rm_chen_enhancement_factor(25.0_c_double, out)
+    call check(status == RM_OK, "chen_enhancement_factor c_double")
+    status = rm_chen_enhancement_factor(25.0_c_float, out32)
+    call check(status == RM_OK, "chen_enhancement_factor c_float")
+    status = rm_chen_suppression_factor(0.0_c_double, out)
+    call check(status == RM_OK, "chen_suppression_factor c_double")
+    status = rm_chen_suppression_factor(0.0_c_float, out32)
+    call check(status == RM_OK, "chen_suppression_factor c_float")
+    status = rm_nusselt_vertical_condensation_htc(958.35_c_double, 0.5975_c_double, &
+        2.82e-4_c_double, 0.679_c_double, 2.257e6_c_double, 9.80665_c_double, 1.0_c_double, &
+        10.0_c_double, out)
+    call check(status == RM_OK, "nusselt_vertical_condensation_htc c_double")
+    status = rm_nusselt_vertical_condensation_htc(958.35_c_float, 0.5975_c_float, 2.82e-4_c_float, &
+        0.679_c_float, 2.257e6_c_float, 9.80665_c_float, 1.0_c_float, 10.0_c_float, out32)
+    call check(status == RM_OK, "nusselt_vertical_condensation_htc c_float")
+    status = rm_shah_condensation_htc(500.0_c_double, 0.0_c_double, 0.2_c_double, out)
+    call check(status == RM_OK, "shah_condensation_htc c_double")
+    status = rm_shah_condensation_htc(500.0_c_float, 0.0_c_float, 0.2_c_float, out32)
+    call check(status == RM_OK, "shah_condensation_htc c_float")
+    status = rm_critical_pressure_ratio_leung(1.0_c_double, out)
+    call check(status == RM_OK, "critical_pressure_ratio_leung c_double")
+    status = rm_critical_pressure_ratio_leung(1.0_c_float, out32)
+    call check(status == RM_OK, "critical_pressure_ratio_leung c_float")
+    status = rm_critical_mass_flux_leung(1.0_c_double, 1e6_c_double, 800.0_c_double, out)
+    call check(status == RM_OK, "critical_mass_flux_leung c_double")
+    status = rm_critical_mass_flux_leung(1.0_c_float, 1e6_c_float, 800.0_c_float, out32)
+    call check(status == RM_OK, "critical_mass_flux_leung c_float")
+    status = rm_critical_slip_ratio_fauske(1000.0_c_double, 10.0_c_double, out)
+    call check(status == RM_OK, "critical_slip_ratio_fauske c_double")
+    status = rm_critical_slip_ratio_fauske(1000.0_c_float, 10.0_c_float, out32)
+    call check(status == RM_OK, "critical_slip_ratio_fauske c_float")
+    status = rm_critical_slip_ratio_moody(1.0_c_double, 1.0_c_double, out)
+    call check(status == RM_OK, "critical_slip_ratio_moody c_double")
+    status = rm_critical_slip_ratio_moody(1.0_c_float, 1.0_c_float, out32)
+    call check(status == RM_OK, "critical_slip_ratio_moody c_float")
+    status = rm_fitting_multiplier_homogeneous(0.0_c_double, 1000.0_c_double, 1.0_c_double, out)
+    call check(status == RM_OK, "fitting_multiplier_homogeneous c_double")
+    status = rm_fitting_multiplier_homogeneous(0.0_c_float, 1000.0_c_float, 1.0_c_float, out32)
+    call check(status == RM_OK, "fitting_multiplier_homogeneous c_float")
+    status = rm_fitting_multiplier_chisholm(1.0_c_double, 1000.0_c_double, 1.0_c_double, &
+        5.0_c_double, out)
+    call check(status == RM_OK, "fitting_multiplier_chisholm c_double")
+    status = rm_fitting_multiplier_chisholm(1.0_c_float, 1000.0_c_float, 1.0_c_float, 5.0_c_float, out32)
+    call check(status == RM_OK, "fitting_multiplier_chisholm c_float")
+  end subroutine test_expansion
 
 end program api

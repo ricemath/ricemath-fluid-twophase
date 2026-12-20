@@ -719,6 +719,240 @@ static int32_t call_total_superficial_velocity_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t call_thom_void_fraction(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_thom_void_fraction(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_thom_void_fraction_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_thom_void_fraction_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_thom_boiling_superheat(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_thom_boiling_superheat(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_thom_boiling_superheat_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_thom_boiling_superheat_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_cooper_pool_boiling_htc(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_cooper_pool_boiling_htc(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_cooper_pool_boiling_htc_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_cooper_pool_boiling_htc_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], ((const float *)mxGetData(a[3]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_chen_enhancement_factor(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_chen_enhancement_factor(((const double *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_chen_enhancement_factor_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_chen_enhancement_factor_f32(((const float *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_chen_suppression_factor(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_chen_suppression_factor(((const double *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_chen_suppression_factor_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_chen_suppression_factor_f32(((const float *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_nusselt_vertical_condensation_htc(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_nusselt_vertical_condensation_htc(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k], ((const double *)mxGetData(a[5]))[k], ((const double *)mxGetData(a[6]))[k], ((const double *)mxGetData(a[7]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_nusselt_vertical_condensation_htc_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], ((const float *)mxGetData(a[3]))[k], ((const float *)mxGetData(a[4]))[k], ((const float *)mxGetData(a[5]))[k], ((const float *)mxGetData(a[6]))[k], ((const float *)mxGetData(a[7]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_shah_condensation_htc(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_shah_condensation_htc(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_shah_condensation_htc_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_shah_condensation_htc_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_pressure_ratio_leung(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_critical_pressure_ratio_leung(((const double *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_pressure_ratio_leung_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_critical_pressure_ratio_leung_f32(((const float *)mxGetData(a[0]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_mass_flux_leung(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_critical_mass_flux_leung(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_mass_flux_leung_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_critical_mass_flux_leung_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_slip_ratio_fauske(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_critical_slip_ratio_fauske(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_slip_ratio_fauske_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_critical_slip_ratio_fauske_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_slip_ratio_moody(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_critical_slip_ratio_moody(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_critical_slip_ratio_moody_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_critical_slip_ratio_moody_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_fitting_multiplier_homogeneous(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_fitting_multiplier_homogeneous(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_fitting_multiplier_homogeneous_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_fitting_multiplier_homogeneous_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_fitting_multiplier_chisholm(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_fluidtwophase_fitting_multiplier_chisholm(((const double *)mxGetData(a[0]))[k], ((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], &result, detail);
+    if (status == 0) {
+        ((double *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
+static int32_t call_fitting_multiplier_chisholm_f32(size_t k, const mxArray **a,
+    const mxArray *out, rm_fluidtwophase_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_fluidtwophase_fitting_multiplier_chisholm_f32(((const float *)mxGetData(a[0]))[k], ((const float *)mxGetData(a[1]))[k], ((const float *)mxGetData(a[2]))[k], ((const float *)mxGetData(a[3]))[k], &result, detail);
+    if (status == 0) {
+        ((float *)mxGetData(out))[k] = result;
+    }
+    return status;
+}
 static int32_t call_gronnerud_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -981,6 +1215,19 @@ static const Entry entries[] = {
     {"chisholm_b_gradient", 4, 0, call_chisholm_b_gradient, call_chisholm_b_gradient_f32},
     {"drift_flux_quality", 8, 0, call_drift_flux_quality, call_drift_flux_quality_f32},
     {"total_superficial_velocity", 6, 0, call_total_superficial_velocity, call_total_superficial_velocity_f32},
+    {"thom_void_fraction", 2, 0, call_thom_void_fraction, call_thom_void_fraction_f32},
+    {"thom_boiling_superheat", 2, 0, call_thom_boiling_superheat, call_thom_boiling_superheat_f32},
+    {"cooper_pool_boiling_htc", 4, 0, call_cooper_pool_boiling_htc, call_cooper_pool_boiling_htc_f32},
+    {"chen_enhancement_factor", 1, 0, call_chen_enhancement_factor, call_chen_enhancement_factor_f32},
+    {"chen_suppression_factor", 1, 0, call_chen_suppression_factor, call_chen_suppression_factor_f32},
+    {"nusselt_vertical_condensation_htc", 8, 0, call_nusselt_vertical_condensation_htc, call_nusselt_vertical_condensation_htc_f32},
+    {"shah_condensation_htc", 3, 0, call_shah_condensation_htc, call_shah_condensation_htc_f32},
+    {"critical_pressure_ratio_leung", 1, 0, call_critical_pressure_ratio_leung, call_critical_pressure_ratio_leung_f32},
+    {"critical_mass_flux_leung", 3, 0, call_critical_mass_flux_leung, call_critical_mass_flux_leung_f32},
+    {"critical_slip_ratio_fauske", 2, 0, call_critical_slip_ratio_fauske, call_critical_slip_ratio_fauske_f32},
+    {"critical_slip_ratio_moody", 2, 0, call_critical_slip_ratio_moody, call_critical_slip_ratio_moody_f32},
+    {"fitting_multiplier_homogeneous", 3, 0, call_fitting_multiplier_homogeneous, call_fitting_multiplier_homogeneous_f32},
+    {"fitting_multiplier_chisholm", 4, 0, call_fitting_multiplier_chisholm, call_fitting_multiplier_chisholm_f32},
     {"gronnerud_multiplier", 8, 0, call_gronnerud_multiplier, call_gronnerud_multiplier_f32},
     {"gronnerud_gradient", 9, 0, call_gronnerud_gradient, call_gronnerud_gradient_f32},
     {"acceleration_pressure_change", 13, 0, call_acceleration_pressure_change, call_acceleration_pressure_change_f32},

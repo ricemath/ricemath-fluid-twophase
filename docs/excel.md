@@ -144,6 +144,20 @@ Use the namespace `FLUIDTWOPHASE`, for example `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_
 | [`FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION`](#huq_loth_void_fraction) | x, phases |
 | [`FLUIDTWOPHASE.BAROCZY_VOID_FRACTION`](#baroczy_void_fraction) | x, phases |
 
+| [`FLUIDTWOPHASE.THOM_VOID_FRACTION`](#thom_void_fraction) | `x, gamma` |
+| [`FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT`](#thom_boiling_superheat) | `heat_flux, pressure` |
+| [`FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC`](#cooper_pool_boiling_htc) | `p_r, roughness_um, molar_mass, heat_flux` |
+| [`FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR`](#chen_enhancement_factor) | `x_tt` |
+| [`FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR`](#chen_suppression_factor) | `re_tp` |
+| [`FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC`](#nusselt_vertical_condensation_htc) | `rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t` |
+| [`FLUIDTWOPHASE.SHAH_CONDENSATION_HTC`](#shah_condensation_htc) | `h_liquid, x, p_r` |
+| [`FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG`](#critical_pressure_ratio_leung) | `w` |
+| [`FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG`](#critical_mass_flux_leung) | `w, p0, rho0` |
+| [`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE`](#critical_slip_ratio_fauske) | `rho_liquid, rho_gas` |
+| [`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY`](#critical_slip_ratio_moody) | `rho_liquid, rho_gas` |
+| [`FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS`](#fitting_multiplier_homogeneous) | `x, rho_liquid, rho_gas` |
+| [`FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM`](#fitting_multiplier_chisholm) | `x, rho_liquid, rho_gas, b` |
+
 ### `SLIP_VOID_FRACTION`
 
 - **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
@@ -1911,3 +1925,57 @@ row("=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A2)", (): number =>
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Boiling, condensation, critical flow and fittings
+
+### `thom_void_fraction`
+
+`FLUIDTWOPHASE.THOM_VOID_FRACTION` takes `x gamma` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `thom_boiling_superheat`
+
+`FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT` takes `heat_flux pressure` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `cooper_pool_boiling_htc`
+
+`FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC` takes `p_r roughness_um molar_mass heat_flux` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `chen_enhancement_factor`
+
+`FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR` takes `x_tt` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `chen_suppression_factor`
+
+`FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR` takes `re_tp` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `nusselt_vertical_condensation_htc`
+
+`FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC` takes `rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `shah_condensation_htc`
+
+`FLUIDTWOPHASE.SHAH_CONDENSATION_HTC` takes `h_liquid x p_r` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `critical_pressure_ratio_leung`
+
+`FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG` takes `w` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `critical_mass_flux_leung`
+
+`FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG` takes `w p0 rho0` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `critical_slip_ratio_fauske`
+
+`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE` takes `rho_liquid rho_gas` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `critical_slip_ratio_moody`
+
+`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY` takes `rho_liquid rho_gas` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `fitting_multiplier_homogeneous`
+
+`FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS` takes `x rho_liquid rho_gas` in the Rust order. SI units and domains appear in the function help; results use f64.
+
+### `fitting_multiplier_chisholm`
+
+`FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM` takes `x rho_liquid rho_gas b` in the Rust order. SI units and domains appear in the function help; results use f64.

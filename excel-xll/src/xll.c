@@ -88,6 +88,12 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #define DEFINE_SBBQBQ(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
     __declspec(dllexport) XLOPER12 *xll_##name(params); \
     __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBQBQ(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SB(rm_fluidtwophase_##name, udf_args); }
+#define DEFINE_SBBBBBBBB(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) \
+    __declspec(dllexport) XLOPER12 *xll_##name(params); \
+    __declspec(dllexport) XLOPER12 *xll_##name(params) { return call_SBBBBBBBB(rm_fluidtwophase_##name, udf_args); }
 #define UDF(name, id, shape, help) shape(DEFINE_##shape, name)
 #include "udf_list.h"
 #undef UDF

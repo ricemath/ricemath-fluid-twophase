@@ -6,12 +6,13 @@ program replay
   use ricemath_fluid_twophase
   implicit none
 
-  integer, parameter :: functions = 47
+  integer, parameter :: functions = 60
   ! Count of input numbers of each function; a phases argument is four numbers.
   integer, parameter :: inputs(0:functions - 1) = [ &
     5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 2, 2, 2, 3, 3, 4, 4, 4, 3, 6, &
     6, 6, 6, 11, 5, 6, 7, 7, 7, 8, 8, 2, 4, 4, 8, 6, 5, 5, 5, 8, &
-    9, 5, 8, 8, 9, 13, 11]
+    9, 5, 8, 8, 9, 13, 11, &
+    2, 2, 4, 1, 1, 8, 3, 1, 3, 2, 2, 3, 4]
   real(c_double), parameter :: untouched = -12345.0_c_double
   character(len=4096) :: line, path
   character(len=20) :: ending
@@ -238,6 +239,33 @@ contains
     case (46)
       status = rm_homogeneous_acceleration_pressure_change(x(1), x(2), p64(x, 3), x(7), &
           p64(x, 8), out, detail)
+    case (47)
+      status = rm_thom_void_fraction(x(1), x(2), out, detail)
+    case (48)
+      status = rm_thom_boiling_superheat(x(1), x(2), out, detail)
+    case (49)
+      status = rm_cooper_pool_boiling_htc(x(1), x(2), x(3), x(4), out, detail)
+    case (50)
+      status = rm_chen_enhancement_factor(x(1), out, detail)
+    case (51)
+      status = rm_chen_suppression_factor(x(1), out, detail)
+    case (52)
+      status = rm_nusselt_vertical_condensation_htc(x(1), x(2), x(3), x(4), x(5), x(6), x(7), x(8), &
+        out, detail)
+    case (53)
+      status = rm_shah_condensation_htc(x(1), x(2), x(3), out, detail)
+    case (54)
+      status = rm_critical_pressure_ratio_leung(x(1), out, detail)
+    case (55)
+      status = rm_critical_mass_flux_leung(x(1), x(2), x(3), out, detail)
+    case (56)
+      status = rm_critical_slip_ratio_fauske(x(1), x(2), out, detail)
+    case (57)
+      status = rm_critical_slip_ratio_moody(x(1), x(2), out, detail)
+    case (58)
+      status = rm_fitting_multiplier_homogeneous(x(1), x(2), x(3), out, detail)
+    case (59)
+      status = rm_fitting_multiplier_chisholm(x(1), x(2), x(3), x(4), out, detail)
     case default
       status = -1
     end select
@@ -355,6 +383,33 @@ contains
     case (46)
       status = rm_homogeneous_acceleration_pressure_change(x(1), x(2), p32(x, 3), x(7), &
           p32(x, 8), out, detail)
+    case (47)
+      status = rm_thom_void_fraction(x(1), x(2), out, detail)
+    case (48)
+      status = rm_thom_boiling_superheat(x(1), x(2), out, detail)
+    case (49)
+      status = rm_cooper_pool_boiling_htc(x(1), x(2), x(3), x(4), out, detail)
+    case (50)
+      status = rm_chen_enhancement_factor(x(1), out, detail)
+    case (51)
+      status = rm_chen_suppression_factor(x(1), out, detail)
+    case (52)
+      status = rm_nusselt_vertical_condensation_htc(x(1), x(2), x(3), x(4), x(5), x(6), x(7), x(8), &
+        out, detail)
+    case (53)
+      status = rm_shah_condensation_htc(x(1), x(2), x(3), out, detail)
+    case (54)
+      status = rm_critical_pressure_ratio_leung(x(1), out, detail)
+    case (55)
+      status = rm_critical_mass_flux_leung(x(1), x(2), x(3), out, detail)
+    case (56)
+      status = rm_critical_slip_ratio_fauske(x(1), x(2), out, detail)
+    case (57)
+      status = rm_critical_slip_ratio_moody(x(1), x(2), out, detail)
+    case (58)
+      status = rm_fitting_multiplier_homogeneous(x(1), x(2), x(3), out, detail)
+    case (59)
+      status = rm_fitting_multiplier_chisholm(x(1), x(2), x(3), x(4), out, detail)
     case default
       status = -1
     end select

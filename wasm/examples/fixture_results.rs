@@ -102,6 +102,11 @@ fn main() -> Result<(), Failure> {
         };
     }
     pair!("fixtures/values");
+    pair!("fixtures/boiling_condensation");
+    // The critical flow fixture has one file; the f32 stream reuses its rows and error column.
+    let critical = include_str!("../../tests/fixtures/critical_fittings.tsv");
+    count += replay::<f64>(critical, "critical_fittings.tsv", "f64", &mut writer)?;
+    count += replay::<f32>(critical, "critical_fittings.tsv", "f32", &mut writer)?;
     pair!("data/acceleration");
     pair!("data/chisholm_b");
     pair!("data/drift_2");
