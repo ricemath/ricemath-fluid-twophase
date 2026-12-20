@@ -7,12 +7,12 @@ use ricemath_fluid_twophase::{Error, Float};
 
 fn call<T: Float>(name: &str, a: &[T]) -> Option<Result<T, Error>> {
     Some(match name {
-        "leung_omega_critical_pressure_ratio" => critical_pressure_ratio_leung(a[0]),
-        "leung_omega_critical_mass_flux" => critical_mass_flux_leung(a[0], a[1], a[2]),
-        "fauske_critical_slip_ratio" => critical_slip_ratio_fauske(a[0], a[1]),
-        "moody_critical_slip_ratio" => critical_slip_ratio_moody(a[0], a[1]),
-        "homogeneous_fitting_multiplier" => fitting_multiplier_homogeneous(a[0], a[1], a[2]),
-        "chisholm_b_fitting_multiplier" => fitting_multiplier_chisholm(a[0], a[1], a[2], a[3]),
+        "critical_pressure_ratio_leung" => critical_pressure_ratio_leung(a[0]),
+        "critical_mass_flux_leung" => critical_mass_flux_leung(a[0], a[1], a[2]),
+        "critical_slip_ratio_fauske" => critical_slip_ratio_fauske(a[0], a[1]),
+        "critical_slip_ratio_moody" => critical_slip_ratio_moody(a[0], a[1]),
+        "fitting_multiplier_homogeneous" => fitting_multiplier_homogeneous(a[0], a[1], a[2]),
+        "fitting_multiplier_chisholm" => fitting_multiplier_chisholm(a[0], a[1], a[2], a[3]),
         _ => return None,
     })
 }
