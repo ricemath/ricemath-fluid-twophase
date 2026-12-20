@@ -8,6 +8,20 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 const associations = {
+  THOM_VOID_FRACTION: functions.thom_void_fraction,
+  THOM_BOILING_SUPERHEAT: functions.thom_boiling_superheat,
+  COOPER_POOL_BOILING_HTC: functions.cooper_pool_boiling_htc,
+  CHEN_ENHANCEMENT_FACTOR: functions.chen_enhancement_factor,
+  CHEN_SUPPRESSION_FACTOR: functions.chen_suppression_factor,
+  NUSSELT_VERTICAL_CONDENSATION_HTC: functions.nusselt_vertical_condensation_htc,
+  SHAH_CONDENSATION_HTC: functions.shah_condensation_htc,
+  CRITICAL_PRESSURE_RATIO_LEUNG: functions.critical_pressure_ratio_leung,
+  CRITICAL_MASS_FLUX_LEUNG: functions.critical_mass_flux_leung,
+  CRITICAL_SLIP_RATIO_FAUSKE: functions.critical_slip_ratio_fauske,
+  CRITICAL_SLIP_RATIO_MOODY: functions.critical_slip_ratio_moody,
+  FITTING_MULTIPLIER_HOMOGENEOUS: functions.fitting_multiplier_homogeneous,
+  FITTING_MULTIPLIER_CHISHOLM: functions.fitting_multiplier_chisholm,
+
   SLIP_VOID_FRACTION: functions.slip_void_fraction,
   HOMOGENEOUS_VOID_FRACTION: functions.homogeneous_void_fraction,
   HOMOGENEOUS_DENSITY: functions.homogeneous_density,

@@ -132,3 +132,22 @@ zivi_void_fraction: 0.955062584889
 equilibrium_quality: 0.454545454545
 invalid x: #NUM!
 ```
+
+## Boiling, condensation, critical flow and fittings
+
+- `FLUIDTWOPHASE.THOM_VOID_FRACTION(x, gamma)`
+- `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT(heat_flux, pressure)`
+- `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC(p_r, roughness_um, molar_mass, heat_flux)`
+- `FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR(x_tt)`
+- `FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR(re_tp)`
+- `FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t)`
+- `FLUIDTWOPHASE.SHAH_CONDENSATION_HTC(h_liquid, x, p_r)`
+- `FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG(w)`
+- `FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG(w, p0, rho0)`
+- `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE(rho_liquid, rho_gas)`
+- `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY(rho_liquid, rho_gas)`
+- `FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS(x, rho_liquid, rho_gas)`
+- `FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM(x, rho_liquid, rho_gas, b)`
+
+Scalar arguments use SI units and the Rust domains. All functions return f64 values;
+invalid inputs or missing values return #NUM!. Each function is registered and fixture-replayed.

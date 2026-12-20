@@ -7,7 +7,7 @@ function test_boiling_critical()
     assert(isa(result, 'single'));
     assert(result(1), single(1));
     [result, err] = ricemath.fluidtwophase.nusselt_vertical_condensation_htc( ...
-        1000, 1, 0.001, 0.6, 2.2e6, 9.81, 1, 0);
+                                                                             1000, 1, 0.001, 0.6, 2.2e6, 9.81, 1, 0);
     assert(isempty(result));
     assert(err.field, 'delta_t');
     assert(ricemath.fluidtwophase.fitting_multiplier_chisholm(0, 1000, 1, 2), 1);

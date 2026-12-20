@@ -4,6 +4,8 @@
 #define RICEMATH_XLL_SHAPES
 /* Delay commas until the shape consumer has collected its arguments. */
 #define XLL_COMMA ,
+#define SBBBBBBBB(M, name) M(name, double a0 XLL_COMMA double a1 XLL_COMMA double a2 XLL_COMMA double a3 XLL_COMMA double a4 XLL_COMMA double a5 XLL_COMMA double a6 XLL_COMMA double a7, double a0 XLL_COMMA double a1 XLL_COMMA double a2 XLL_COMMA double a3 XLL_COMMA double a4 XLL_COMMA double a5 XLL_COMMA double a6 XLL_COMMA double a7, a0 XLL_COMMA a1 XLL_COMMA a2 XLL_COMMA a3 XLL_COMMA a4 XLL_COMMA a5 XLL_COMMA a6 XLL_COMMA a7, a0 XLL_COMMA a1 XLL_COMMA a2 XLL_COMMA a3 XLL_COMMA a4 XLL_COMMA a5 XLL_COMMA a6 XLL_COMMA a7, (void)0;, "QBBBBBBBB$", "value1,value2,value3,value4,value5,value6,value7,value8", v[0] XLL_COMMA v[1] XLL_COMMA v[2] XLL_COMMA v[3] XLL_COMMA v[4] XLL_COMMA v[5] XLL_COMMA v[6] XLL_COMMA v[7], 8, v[0] XLL_COMMA v[1] XLL_COMMA v[2] XLL_COMMA v[3] XLL_COMMA v[4] XLL_COMMA v[5] XLL_COMMA v[6] XLL_COMMA v[7])
+#define SB(M, name) M(name, double a0, double a0, a0, a0, (void)0;, "QB$", "value1", v[0], 1, v[0])
 #define SBQ(M, name) M(name, double a0 XLL_COMMA XLOPER12 *a1, double a0 XLL_COMMA const rm_fluidtwophase_phases *a1, a0 XLL_COMMA &p1, a0 XLL_COMMA a1, rm_fluidtwophase_phases p1; if (!phases_from_range(a1 XLL_COMMA &p1)) { return error_result(xlerrValue); }, "QBQ$", "value1,phases", v[0] XLL_COMMA &ranges[1], 5, v[0] XLL_COMMA &phases[1])
 #define SBQB(M, name) M(name, double a0 XLL_COMMA XLOPER12 *a1 XLL_COMMA double a2, double a0 XLL_COMMA const rm_fluidtwophase_phases *a1 XLL_COMMA double a2, a0 XLL_COMMA &p1 XLL_COMMA a2, a0 XLL_COMMA a1 XLL_COMMA a2, rm_fluidtwophase_phases p1; if (!phases_from_range(a1 XLL_COMMA &p1)) { return error_result(xlerrValue); }, "QBQB$", "value1,phases,value3", v[0] XLL_COMMA &ranges[1] XLL_COMMA v[5], 6, v[0] XLL_COMMA &phases[1] XLL_COMMA v[5])
 #define SBB(M, name) M(name, double a0 XLL_COMMA double a1, double a0 XLL_COMMA double a1, a0 XLL_COMMA a1, a0 XLL_COMMA a1, (void)0;, "QBB$", "value1,value2", v[0] XLL_COMMA v[1], 2, v[0] XLL_COMMA v[1])
@@ -19,6 +21,8 @@
 #define SBBQBQ(M, name) M(name, double a0 XLL_COMMA double a1 XLL_COMMA XLOPER12 *a2 XLL_COMMA double a3 XLL_COMMA XLOPER12 *a4, double a0 XLL_COMMA double a1 XLL_COMMA const rm_fluidtwophase_phases *a2 XLL_COMMA double a3 XLL_COMMA const rm_fluidtwophase_phases *a4, a0 XLL_COMMA a1 XLL_COMMA &p2 XLL_COMMA a3 XLL_COMMA &p4, a0 XLL_COMMA a1 XLL_COMMA a2 XLL_COMMA a3 XLL_COMMA a4, rm_fluidtwophase_phases p2; if (!phases_from_range(a2 XLL_COMMA &p2)) { return error_result(xlerrValue); } rm_fluidtwophase_phases p4; if (!phases_from_range(a4 XLL_COMMA &p4)) { return error_result(xlerrValue); }, "QBBQBQ$", "value1,value2,phases,value4,phases", v[0] XLL_COMMA v[1] XLL_COMMA &ranges[2] XLL_COMMA v[6] XLL_COMMA &ranges[7], 11, v[0] XLL_COMMA v[1] XLL_COMMA &phases[2] XLL_COMMA v[6] XLL_COMMA &phases[7])
 #endif
 #ifdef SHAPE
+SHAPE(SBBBBBBBB)
+SHAPE(SB)
 SHAPE(SBQ)
 SHAPE(SBQB)
 SHAPE(SBB)
@@ -81,4 +85,17 @@ UDF(dix_void_fraction, DIX_VOID_FRACTION, SBQBBB, "x (unitless); phases (kg/m^3,
 UDF(rouhani_axelsson_2_void_fraction, ROUHANI_AXELSSON_2_VOID_FRACTION, SBQBBBB, "x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s); sigma (N/m); mass_flux (kg/(m^2 s)); diameter (m); g (m/s^2). Result: unitless.")
 UDF(acceleration_pressure_change, ACCELERATION_PRESSURE_CHANGE, SBBBQBBQ, "mass_flux (kg/(m^2 s)); x_in (unitless); alpha_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); alpha_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s). Result: Pa.")
 UDF(homogeneous_acceleration_pressure_change, HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE, SBBQBQ, "mass_flux (kg/(m^2 s)); x_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s). Result: Pa.")
+UDF(thom_void_fraction, THOM_VOID_FRACTION, SBB, "x gamma; SI inputs. Result follows the Rust correlation.")
+UDF(thom_boiling_superheat, THOM_BOILING_SUPERHEAT, SBB, "heat_flux pressure; SI inputs. Result follows the Rust correlation.")
+UDF(cooper_pool_boiling_htc, COOPER_POOL_BOILING_HTC, SBBBB, "p_r roughness_um molar_mass heat_flux; SI inputs. Result follows the Rust correlation.")
+UDF(chen_enhancement_factor, CHEN_ENHANCEMENT_FACTOR, SB, "x_tt; SI inputs. Result follows the Rust correlation.")
+UDF(chen_suppression_factor, CHEN_SUPPRESSION_FACTOR, SB, "re_tp; SI inputs. Result follows the Rust correlation.")
+UDF(nusselt_vertical_condensation_htc, NUSSELT_VERTICAL_CONDENSATION_HTC, SBBBBBBBB, "rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t; SI inputs. Result follows the Rust correlation.")
+UDF(shah_condensation_htc, SHAH_CONDENSATION_HTC, SBBB, "h_liquid x p_r; SI inputs. Result follows the Rust correlation.")
+UDF(critical_pressure_ratio_leung, CRITICAL_PRESSURE_RATIO_LEUNG, SB, "w; SI inputs. Result follows the Rust correlation.")
+UDF(critical_mass_flux_leung, CRITICAL_MASS_FLUX_LEUNG, SBBB, "w p0 rho0; SI inputs. Result follows the Rust correlation.")
+UDF(critical_slip_ratio_fauske, CRITICAL_SLIP_RATIO_FAUSKE, SBB, "rho_liquid rho_gas; SI inputs. Result follows the Rust correlation.")
+UDF(critical_slip_ratio_moody, CRITICAL_SLIP_RATIO_MOODY, SBB, "rho_liquid rho_gas; SI inputs. Result follows the Rust correlation.")
+UDF(fitting_multiplier_homogeneous, FITTING_MULTIPLIER_HOMOGENEOUS, SBBB, "x rho_liquid rho_gas; SI inputs. Result follows the Rust correlation.")
+UDF(fitting_multiplier_chisholm, FITTING_MULTIPLIER_CHISHOLM, SBBBB, "x rho_liquid rho_gas b; SI inputs. Result follows the Rust correlation.")
 #endif

@@ -60,7 +60,7 @@ await test("Given invalid inputs, When checked, Then diagnostics identify the er
     );
   }
 });
-await test("Given metadata, When registration ids are compared, Then all 47 match", (): void => {
+await test("Given metadata, When registration ids are compared, Then all 60 match", (): void => {
   const metadata = JSON.parse(
     fs.readFileSync(new URL("generated/functions.json", excel), "utf8"),
   ) as {
@@ -70,7 +70,7 @@ await test("Given metadata, When registration ids are compared, Then all 47 matc
   const ids = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map(
     (match): string => match[1] ?? "",
   );
-  assert.equal(metadata.functions.length, 47);
+  assert.equal(metadata.functions.length, 60);
   assert.equal(ids.length, new Set(ids).size);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
   for (const command of ["functions-json", "check-manifest"]) {

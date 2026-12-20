@@ -99,6 +99,23 @@ const MEMBERS = [
   ['homogeneousAccelerationPressureChange', 'homogeneous_acceleration_pressure_change', 'mass_flux x_in phases_in x_out phases_out'],
 ];
 
+/** @type {ReadonlyArray<readonly [string, string, string]>} */
+const EXPANSION_MEMBERS = [
+  ['thomVoidFraction', 'thom_void_fraction', 'x gamma'],
+  ['thomBoilingSuperheat', 'thom_boiling_superheat', 'heat_flux pressure'],
+  ['cooperPoolBoilingHtc', 'cooper_pool_boiling_htc', 'p_r roughness_um molar_mass heat_flux'],
+  ['chenEnhancementFactor', 'chen_enhancement_factor', 'x_tt'],
+  ['chenSuppressionFactor', 'chen_suppression_factor', 're_tp'],
+  ['nusseltVerticalCondensationHtc', 'nusselt_vertical_condensation_htc', 'rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t'],
+  ['shahCondensationHtc', 'shah_condensation_htc', 'h_liquid x p_r'],
+  ['criticalPressureRatioLeung', 'critical_pressure_ratio_leung', 'w'],
+  ['criticalMassFluxLeung', 'critical_mass_flux_leung', 'w p0 rho0'],
+  ['criticalSlipRatioFauske', 'critical_slip_ratio_fauske', 'rho_liquid rho_gas'],
+  ['criticalSlipRatioMoody', 'critical_slip_ratio_moody', 'rho_liquid rho_gas'],
+  ['fittingMultiplierHomogeneous', 'fitting_multiplier_homogeneous', 'x rho_liquid rho_gas'],
+  ['fittingMultiplierChisholm', 'fitting_multiplier_chisholm', 'x rho_liquid rho_gas b'],
+];
+
 const PHASE_KEYS = ['rho_liquid', 'rho_gas', 'mu_liquid', 'mu_gas'];
 const decoder = new TextDecoder();
 
@@ -161,7 +178,7 @@ function precision(exports, functionNames, single) {
       return out.length === 1 ? out[0] : Object.freeze(Array.from(out));
     },
   });
-  for (const [member, name] of MEMBERS) {
+  for (const [member, name] of [...MEMBERS, ...EXPANSION_MEMBERS]) {
     object[member] = (...args) => object.call(name, args);
   }
   return Object.freeze(object);
