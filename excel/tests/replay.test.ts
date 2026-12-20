@@ -58,9 +58,10 @@ await test("Given native results, When Excel functions replay fixtures, Then bit
   const seen = new Set<string>();
   for (const [, precision, id, location, input, output, status, field] of rows) {
     assert.ok(location && input && output && status && field);
-    assert.ok(!seen.has(location), `duplicate ${location}`);
-    seen.add(location);
-    const fixture = source.get(location);
+    const key = `${precision ?? ""} ${location}`;
+    assert.ok(!seen.has(key), `duplicate ${key}`);
+    seen.add(key);
+    const fixture = source.get(key);
     assert.ok(fixture, location);
     const name = loaded.functionNames[Number(id)];
     assert.equal(name, fixture[0], location);

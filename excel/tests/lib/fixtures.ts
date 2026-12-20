@@ -14,16 +14,27 @@ export function bits(value: number): bigint {
 }
 export async function fixtures(): Promise<Map<string, string[]>> {
   const rows = new Map<string, string[]>();
-  const files = `fixtures/values data/acceleration data/chisholm_b data/drift_2 data/flow_2 data/gronnerud data/void_slip_2`;
+  const files = `fixtures/values data/acceleration data/chisholm_b data/drift_2 data/flow_2 data/gronnerud data/void_slip_2 fixtures/boiling_condensation`;
   for (const base of files.split(" ")) {
     for (const suffix of ["", "_f32"]) {
       const file = `${base}${suffix}.tsv`;
       const text = await readFile(new URL(`../../../tests/${file}`, import.meta.url), "utf8");
       text.split(/\r?\n/).forEach((line, index): void => {
         if (line && !line.startsWith("#") && !line.startsWith("function\t"))
-          rows.set(`${file}:${String(index + 1)}`, line.split("\t"));
+          rows.set(
+            `${suffix === "_f32" ? "f32" : "f64"} ${file}:${String(index + 1)}`,
+            line.split("\t"),
+          );
       });
     }
+  }
+  const critical = "fixtures/critical_fittings.tsv";
+  const text = await readFile(new URL(`../../../tests/${critical}`, import.meta.url), "utf8");
+  for (const precision of ["f64", "f32"]) {
+    text.split(/\r?\n/).forEach((line, index): void => {
+      if (line && !line.startsWith("#") && !line.startsWith("function\t"))
+        rows.set(`${precision} ${critical}:${String(index + 1)}`, line.split("\t"));
+    });
   }
   return rows;
 }

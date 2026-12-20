@@ -10,7 +10,10 @@ DEST = ROOT / "matlab/generated"
 FIELDS = ("rho_liquid", "rho_gas", "mu_liquid", "mu_gas")
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 UNITS = {"mass_flux": "kg/(m^2 s)", "diameter": "m", "sigma": "N/m", "g": "m/s^2",
-         "density": "kg/m^3", "drift_velocity": "m/s", "enthalpy": "J/kg"}
+         "density": "kg/m^3", "drift_velocity": "m/s", "enthalpy": "J/kg",
+         "heat_flux": "W/m^2", "pressure": "Pa", "roughness_um": "micrometre",
+         "molar_mass": "g/mol", "k_liquid": "W/(m K)", "length": "m",
+         "delta_t": "K", "p0": "Pa", "rho0": "kg/m^3"}
 
 
 def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
@@ -57,6 +60,8 @@ def wrapper(name: str, args: list[str]) -> str:
             unit = "struct: rho_liquid/rho_gas kg/m^3, mu_liquid/mu_gas Pa s"
         elif arg.startswith(("rho_", "mu_", "dp_", "h_")):
             unit = {"rho": "kg/m^3", "mu": "Pa s", "dp": "Pa/m", "h": "J/kg"}[arg.split("_")[0]]
+        if name == "shah_condensation_htc" and arg == "h_liquid":
+            unit = "W/(m^2 K)"
         help_lines.append(f"% Input {arg}: real broadcastable array; {unit}.")
     unit = "unitless"
     for token, result_unit in (("density", "kg/m^3"), ("viscosity", "Pa s"),
@@ -64,6 +69,12 @@ def wrapper(name: str, args: list[str]) -> str:
                                ("velocity", "m/s")):
         if token in name:
             unit = result_unit
+    if name.endswith("_htc"):
+        unit = "W/(m^2 K)"
+    elif name == "thom_boiling_superheat":
+        unit = "K"
+    elif name == "critical_mass_flux_leung":
+        unit = "kg/(m^2 s)"
     kind = {"version": "version text", "functions": "cell array of bound names",
             "phases_new": "phase struct (kg/m^3, Pa s)"}.get(name, f"{unit} numeric array")
     help_lines += [f"% Output: {kind}; shape retained; struct fields use C names.",
