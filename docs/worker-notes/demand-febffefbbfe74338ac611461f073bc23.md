@@ -4,3 +4,5 @@ Repair only the affected bindings or tests and run focused checks followed by to
 Reproduced all three retained failures: replay lacks numbers 47–59; added the 13 scalar bindings to both Python backends, stubs and replay coverage.
 Focused replay and thread tests now pass (9 tests); documented all added Python signatures and domains, and retained strict full-stream coverage.
 The wider Python suite found its API documentation coverage assertion; added all 26 names to the API table. Full gate is running; Rust clippy and lint checks pass.
+Python ctypes suite passes after API-table correction; waiting for the full gate to validate compiled Python and all downstream language bindings.
+Gate exposed the frozen release-0.1 Python table check; registered expansion entries with TABLE.update, preserving the original table and testing the combined API through replay and backend equivalence.

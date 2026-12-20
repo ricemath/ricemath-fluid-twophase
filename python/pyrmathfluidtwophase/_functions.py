@@ -58,22 +58,27 @@ TABLE: dict[str, str] = {
     "fauske_void_fraction": "x phases",
     "huq_loth_void_fraction": "x phases",
     "baroczy_void_fraction": "x phases",
-    "thom_void_fraction": "x gamma",
-    "thom_boiling_superheat": "heat_flux pressure",
-    "cooper_pool_boiling_htc": "p_r roughness_um molar_mass heat_flux",
-    "chen_enhancement_factor": "x_tt",
-    "chen_suppression_factor": "re_tp",
-    "nusselt_vertical_condensation_htc": (
-        "rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t"
-    ),
-    "shah_condensation_htc": "h_liquid x p_r",
-    "critical_pressure_ratio_leung": "w",
-    "critical_mass_flux_leung": "w p0 rho0",
-    "critical_slip_ratio_fauske": "rho_liquid rho_gas",
-    "critical_slip_ratio_moody": "rho_liquid rho_gas",
-    "fitting_multiplier_homogeneous": "x rho_liquid rho_gas",
-    "fitting_multiplier_chisholm": "x rho_liquid rho_gas b",
 }
+# Expansion functions supplement the release 0.1 table above.
+TABLE.update(
+    {
+        "thom_void_fraction": "x gamma",
+        "thom_boiling_superheat": "heat_flux pressure",
+        "cooper_pool_boiling_htc": "p_r roughness_um molar_mass heat_flux",
+        "chen_enhancement_factor": "x_tt",
+        "chen_suppression_factor": "re_tp",
+        "nusselt_vertical_condensation_htc": (
+            "rho_liquid rho_gas mu_liquid k_liquid h_fg g length delta_t"
+        ),
+        "shah_condensation_htc": "h_liquid x p_r",
+        "critical_pressure_ratio_leung": "w",
+        "critical_mass_flux_leung": "w p0 rho0",
+        "critical_slip_ratio_fauske": "rho_liquid rho_gas",
+        "critical_slip_ratio_moody": "rho_liquid rho_gas",
+        "fitting_multiplier_homogeneous": "x rho_liquid rho_gas",
+        "fitting_multiplier_chisholm": "x rho_liquid rho_gas b",
+    }
+)
 # Register additional C signatures before the factory loads the library.
 PROTOTYPES.update(
     {
