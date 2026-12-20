@@ -4,7 +4,7 @@
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
-In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 47 functions. Each function has its own section below.
+In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 60 functions. Each function has its own section below.
 
 There are two ways to get the functions. The **Office add-in** works in Excel on the web, on Mac and on Windows. The **XLL** works in 64-bit Excel for Windows only. Both give the same names and the same results. Load only one of them.
 
@@ -1785,7 +1785,7 @@ Excel exposes **double precision only** (64-bit floating point). Excel itself st
 
 ## Accuracy
 
-The results are checked against independent calculations in high precision and against other numerical libraries. The check covers 31 of the 47 functions, with 3,578 replays for each number type. The report states the error in units of the machine epsilon times a scale for each case. It is not a percentage. It is not a comparison with measured data. The largest error in the report is 7.183 for double precision (and 20.86 for single precision, which Excel does not use). Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json). A separate test replays every function through the Excel add-in code and compares the result bits with the native double precision result.
+The results are checked against independent calculations in high precision and against other numerical libraries. The report covers 31 of the original 47 functions, with 3,578 replays for each number type. The report states the error in units of the machine epsilon times a scale for each case. It is not a percentage. It is not a comparison with measured data. The largest error in the report is 7.183 for double precision (and 20.86 for single precision, which Excel does not use). Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json). A separate test replays every function through the Excel add-in code and compares the result bits with the native double precision result.
 
 Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
 
@@ -1795,12 +1795,12 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### Unreleased
 
-- This page has a section, with a checked example, for each of the 47 functions.
+- This page has a section for each of the 60 functions, with checked examples for the original 47. The thirteen additions cover boiling, condensation, critical flow and fittings.
 
 ### 0.1.1 (2026-12-12)
 
 - The Excel add-ins (Office add-in and XLL) are in this repository. They are in no package registry. Build them from a checkout, as this page and [the XLL page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel-xll.md) show.
-- 47 functions, in double precision. They include the new correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
+- 47 functions at this release, in double precision. They include the new correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)
 
@@ -1820,7 +1820,7 @@ The Office.js add-in is private. Nothing is published to AppSource or npm. This 
 
 ### How it works
 
-The manifest `excel/manifest.xml` points to the shared runtime page `excel/src/functions.html`, the registration script and the generated `excel/generated/functions.json`. The page loads Office.js and `register.js`. After Office is ready, the script fetches the adjacent wasm module, calls `load` and `setEngine`, installs the Office error factory and associates all 47 ids.
+The manifest `excel/manifest.xml` points to the shared runtime page `excel/src/functions.html`, the registration script and the generated `excel/generated/functions.json`. The page loads Office.js and `register.js`. After Office is ready, the script fetches the adjacent wasm module, calls `load` and `setEngine`, installs the Office error factory and associates all 60 ids.
 
 `excel/src/functions.ts` provides the typed functions and their JSDoc metadata. `node excel/tools/addin.mjs functions-json` generates the JSON; the gate uses `functions-json --check` to detect stale metadata without rewriting it. Each function calls the wrapper's `f64` member through `engine.ts`. The Rust computation runs through `wasm/` and `capi/`; the core uses `libm`. Excel adapters pass the same double precision result bits as the wrapper. See [the WebAssembly document](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/wasm.md) for ABI and fixture validation details.
 

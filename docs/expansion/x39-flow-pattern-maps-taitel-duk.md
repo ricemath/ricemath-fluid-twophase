@@ -94,4 +94,6 @@ the task text of this row gives the final names above.
 
 The seven functions of `boiling_condensation` and the six functions of `critical_fittings` that this file lists as built have a Go port in `go/` (`boiling_condensation.go`, `critical_fittings.go`). `go/boiling_critical_test.go` replays the shared fixtures (copied to `go/testdata/fixtures/`) with the Rust bounds. Nothing else of this file is built, so nothing else is ported.
 
+MATLAB/Octave, Excel Office.js and Excel XLL expose all seven boiling/condensation and six critical/fittings functions above; their fixture replays compare with native Rust results.
+
 Ada provides native generic `Boiling_Condensation` and `Critical_Fittings` packages for all thirteen built functions; Perl exposes both precisions through its C binding (guides: `docs/ada.md`, `docs/perl.md`; tests: Ada X39 fixture replay and `perl/t/10-replay.t`).
