@@ -11,6 +11,15 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+/// True when the program can start. A test that needs it prints a SKIP reason and returns otherwise.
+fn can_start(program: &str) -> bool {
+    let started = Command::new(program).arg("--version").output().is_ok();
+    if !started {
+        eprintln!("SKIP: {program} cannot start");
+    }
+    started
+}
+
 const FIXTURE: &str = "tests/fixtures/critical_fittings.tsv";
 const GENERATOR: &str = "tools/oracle/gen_critical_fittings.py";
 const FUNCTIONS: [&str; 6] = [
@@ -90,6 +99,9 @@ fn leung_omega_fixture_holds_the_w_equals_1_check_value() {
 
 #[test]
 fn oracle_fixtures_are_reproducible_and_listed_in_the_manifest() {
+    if !can_start("python3") {
+        return;
+    }
     let check = Command::new("python3")
         .args(["-I", "tools/check_fixtures.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

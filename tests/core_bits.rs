@@ -4,6 +4,15 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+/// True when the program can start. A test that needs it prints a SKIP reason and returns otherwise.
+fn can_start(program: &str) -> bool {
+    let started = Command::new(program).arg("--version").output().is_ok();
+    if !started {
+        eprintln!("SKIP: {program} cannot start");
+    }
+    started
+}
+
 use ricemath_fluid_twophase::Float;
 
 fn root() -> &'static Path {
@@ -189,6 +198,9 @@ fn run(args: &[&str]) -> std::process::Output {
 
 #[test]
 fn core_snapshot_check_rejects_changed_files() {
+    if !can_start("python3") {
+        return;
+    }
     // Given the true copy and changed temporary copies, when the self-test runs, then it passes.
     let out = run(&["tools/check_core_snapshot.py"]);
     assert!(
@@ -231,6 +243,9 @@ fn manifest_uses_one_core_package_and_the_root_patch() {
 
 #[test]
 fn package_excludes_core_snapshot() {
+    if !can_start("python3") || !can_start("git") {
+        return;
+    }
     // Given the package list, when listed offline, then the copy is not in it and the rest is.
     let out = Command::new("cargo")
         .args(["package", "--list", "--offline", "--allow-dirty"])
