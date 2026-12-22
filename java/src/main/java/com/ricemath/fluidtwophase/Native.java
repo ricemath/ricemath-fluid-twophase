@@ -1,0 +1,261 @@
+package com.ricemath.fluidtwophase;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Loads the C library and makes the calls. Each call has its own confined arena. */
+final class Native {
+    /** The system property that names the library file. */
+    static final String PROPERTY = "ricemath.fluid-twophase.lib";
+    /** The environment variable that names the library file. */
+    static final String ENVIRONMENT = "RICEMATH_FLUID_TWOPHASE_LIB";
+
+    private static final String BASE = "ricemath_fluid_twophase_capi";
+    private static final String PREFIX = "rm_fluidtwophase_";
+    private static final long DETAIL_SIZE = 208;
+    private static final Linker LINKER = Linker.nativeLinker();
+    // Resolve the restricted FFM entry points once. Native access is still checked
+    // by the JVM; callers must use --enable-native-access=ALL-UNNAMED.
+    private static final MethodHandle FILE_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
+        MethodType.methodType(SymbolLookup.class, Path.class, Arena.class), true);
+    private static final MethodHandle SYSTEM_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
+        MethodType.methodType(SymbolLookup.class, String.class, Arena.class), true);
+    private static final MethodHandle DOWNCALL = entryPoint(Linker.class, "downcallHandle",
+        MethodType.methodType(MethodHandle.class, MemorySegment.class, FunctionDescriptor.class,
+            Linker.Option[].class), false).asFixedArity();
+    private static final MethodHandle REINTERPRET = entryPoint(MemorySegment.class, "reinterpret",
+        MethodType.methodType(MemorySegment.class, long.class), false);
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+    private static volatile SymbolLookup lookup;
+
+    private Native() {
+    }
+
+    private static MethodHandle entryPoint(Class<?> owner, String name, MethodType type, boolean isStatic) {
+        try {
+            MethodHandles.Lookup access = MethodHandles.lookup();
+            return isStatic ? access.findStatic(owner, name, type) : access.findVirtual(owner, name, type);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static Object invoke(MethodHandle method, Object... args) {
+        try {
+            return method.invokeWithArguments(args);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException("the native entry point failed", t);
+        }
+    }
+
+    private static MethodHandle downcall(MemorySegment address, FunctionDescriptor descriptor) {
+        return (MethodHandle) invoke(DOWNCALL, LINKER, address, descriptor, new Linker.Option[0]);
+    }
+
+    /** Reads the output of a call before its arena closes. */
+    private interface Reader<T> {
+        T read(MemorySegment out);
+    }
+
+    static String fileName() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("win")) {
+            return BASE + ".dll";
+        }
+        if (os.contains("mac")) {
+            return "lib" + BASE + ".dylib";
+        }
+        return "lib" + BASE + ".so";
+    }
+
+    private static SymbolLookup lookup() {
+        SymbolLookup found = lookup;
+        if (found == null) {
+            synchronized (Native.class) {
+                found = lookup;
+                if (found == null) {
+                    found = load();
+                    lookup = found;
+                }
+            }
+        }
+        return found;
+    }
+
+    private static SymbolLookup fromFile(String origin, String file, List<String> tried) {
+        try {
+            return (SymbolLookup) invoke(FILE_LOOKUP, Path.of(file), Arena.global());
+        } catch (RuntimeException e) {
+            tried.add(origin + " " + file + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static SymbolLookup fromJar(List<String> tried) {
+        String resource = "/native/" + fileName();
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                return null;
+            }
+            Path dir = Files.createTempDirectory("ricemath-fluid-twophase");
+            Path file = dir.resolve(fileName());
+            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            file.toFile().deleteOnExit();
+            dir.toFile().deleteOnExit();
+            return fromFile("jar", file.toString(), tried);
+        } catch (IOException e) {
+            tried.add("jar " + resource + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static SymbolLookup load() {
+        List<String> tried = new ArrayList<>();
+        SymbolLookup found = null;
+        String property = System.getProperty(PROPERTY);
+        if (property != null && !property.isEmpty()) {
+            found = fromFile("property", property, tried);
+        }
+        String variable = System.getenv(ENVIRONMENT);
+        if (found == null && variable != null && !variable.isEmpty()) {
+            found = fromFile("environment", variable, tried);
+        }
+        if (found == null) {
+            found = fromJar(tried);
+        }
+        if (found == null) {
+            try {
+                found = (SymbolLookup) invoke(SYSTEM_LOOKUP, fileName(), Arena.global());
+            } catch (RuntimeException e) {
+                tried.add("system path " + fileName() + ": " + e.getMessage());
+            }
+        }
+        if (found == null) {
+            throw new IllegalStateException("cannot load the C library; set the system property "
+                + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file "
+                + fileName() + " (tried: " + String.join("; ", tried) + ")");
+        }
+        return found;
+    }
+
+    private static MethodHandle handle(String symbol, int inputs, Object[] args) {
+        MethodHandle known = HANDLES.get(symbol);
+        if (known != null) {
+            return known;
+        }
+        MemoryLayout[] layouts = new MemoryLayout[inputs + 2];
+        for (int i = 0; i < inputs; i++) {
+            Object a = args[i];
+            if (a instanceof Double) {
+                layouts[i] = ValueLayout.JAVA_DOUBLE;
+            } else if (a instanceof Float) {
+                layouts[i] = ValueLayout.JAVA_FLOAT;
+            } else {
+                layouts[i] = ValueLayout.ADDRESS;
+            }
+        }
+        layouts[inputs] = ValueLayout.ADDRESS;
+        layouts[inputs + 1] = ValueLayout.ADDRESS;
+        MemorySegment address = lookup().find(symbol)
+            .orElseThrow(() -> new IllegalStateException("the C library has no function " + symbol));
+        MethodHandle made = downcall(address, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        MethodHandle old = HANDLES.putIfAbsent(symbol, made);
+        return old == null ? made : old;
+    }
+
+    private static <T> T run(String name, long outSize, Reader<T> reader, Object... args) {
+        String symbol = PREFIX + name;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(outSize, 8);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            int n = args.length;
+            Object[] c = new Object[n + 2];
+            for (int i = 0; i < n; i++) {
+                Object a = args[i];
+                if (a instanceof Phases p) {
+                    MemorySegment s = arena.allocate(32, 8);
+                    s.set(ValueLayout.JAVA_DOUBLE, 0, p.rhoLiquid());
+                    s.set(ValueLayout.JAVA_DOUBLE, 8, p.rhoGas());
+                    s.set(ValueLayout.JAVA_DOUBLE, 16, p.muLiquid());
+                    s.set(ValueLayout.JAVA_DOUBLE, 24, p.muGas());
+                    c[i] = s;
+                } else if (a instanceof PhasesF32 p) {
+                    MemorySegment s = arena.allocate(16, 4);
+                    s.set(ValueLayout.JAVA_FLOAT, 0, p.rhoLiquid());
+                    s.set(ValueLayout.JAVA_FLOAT, 4, p.rhoGas());
+                    s.set(ValueLayout.JAVA_FLOAT, 8, p.muLiquid());
+                    s.set(ValueLayout.JAVA_FLOAT, 12, p.muGas());
+                    c[i] = s;
+                } else {
+                    c[i] = Objects.requireNonNull(a, "argument");
+                }
+            }
+            c[n] = out;
+            c[n + 1] = detail;
+            int status;
+            try {
+                status = (Integer) handle(symbol, n, args).invokeWithArguments(c);
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable t) {
+                throw new IllegalStateException("the call of " + symbol + " failed", t);
+            }
+            if (status != 0) {
+                throw FluidTwophaseException.fromDetail(status, detail);
+            }
+            return reader.read(out);
+        }
+    }
+
+    static double real(String name, Object... args) {
+        return run(name, 8, o -> o.get(ValueLayout.JAVA_DOUBLE, 0), args);
+    }
+
+    static float realF32(String name, Object... args) {
+        return run(name, 8, o -> o.get(ValueLayout.JAVA_FLOAT, 0), args);
+    }
+
+    static Phases phases(String name, Object... args) {
+        return run(name, 32, o -> new Phases(o.get(ValueLayout.JAVA_DOUBLE, 0), o.get(ValueLayout.JAVA_DOUBLE, 8),
+            o.get(ValueLayout.JAVA_DOUBLE, 16), o.get(ValueLayout.JAVA_DOUBLE, 24)), args);
+    }
+
+    static PhasesF32 phasesF32(String name, Object... args) {
+        return run(name, 16, o -> new PhasesF32(o.get(ValueLayout.JAVA_FLOAT, 0), o.get(ValueLayout.JAVA_FLOAT, 4),
+            o.get(ValueLayout.JAVA_FLOAT, 8), o.get(ValueLayout.JAVA_FLOAT, 12)), args);
+    }
+
+    static String version() {
+        MemorySegment address = lookup().find(PREFIX + "version")
+            .orElseThrow(() -> new IllegalStateException("the C library has no function version"));
+        MethodHandle h = downcall(address, FunctionDescriptor.of(ValueLayout.ADDRESS));
+        try {
+            MemorySegment text = (MemorySegment) h.invokeWithArguments();
+            return ((MemorySegment) invoke(REINTERPRET, text, 256L)).getString(0);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException("the call of version failed", t);
+        }
+    }
+}

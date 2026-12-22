@@ -31,7 +31,7 @@ require_target() {
 }
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -568,6 +568,19 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Java: javac -Xlint:all -Werror, plain Java tests and javadoc (java/)"
+rm -rf target/java
+mkdir -p target/java/classes target/java/test target/java/doc
+cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/java/fixture_results.tsv
+javac --release 22 -encoding UTF-8 -Xlint:all -Werror -d target/java/classes $(find java/src/main/java -name '*.java' | sort)
+javac --release 22 -encoding UTF-8 -Xlint:all -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java' | sort)
+JAVA_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so"
+for JAVA_TEST in CoverageTest ReplayTest ErrorTest; do
+  RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/java/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.fluid-twophase.lib="$JAVA_LIB" -cp target/java/classes:target/java/test "com.ricemath.fluidtwophase.$JAVA_TEST"
+done
+javadoc -Xdoclint:all -Werror -quiet -encoding UTF-8 -d target/java/doc -sourcepath java/src/main/java com.ricemath.fluidtwophase
 step "R: package build and testthat replay of the fixture stream (r/)"
 python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"
 command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
