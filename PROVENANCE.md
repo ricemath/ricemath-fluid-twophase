@@ -50,3 +50,4 @@ were checked. The specs also record `fluids` 1.3.1 (MIT) as `read: none`, with t
 | Chen (1966), *Ind. Eng. Chem. Process Des. Dev.* (curve fits via Collier and Thome) | Chen convective boiling enhancement factor F and suppression factor S | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
 | Nusselt (1916), *Z. Ver. Dtsch. Ing.* | Nusselt laminar film condensation on a vertical plate | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
 | Shah (1979), *Int. J. Heat Mass Transfer* | Shah in-tube film condensation heat transfer coefficient | `boiling_condensation` (planned; papers and books, cite only, no GPL/CeCILL code) | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
