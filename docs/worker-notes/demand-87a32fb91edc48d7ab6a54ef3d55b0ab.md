@@ -1,0 +1,4 @@
+- Plan: write the 3 template workflows into .github/workflows/ with the env values of this library.
+- Keep the old wheels.yml publish job and the replay step (fixture_results example + python/tests/test_replay.py).
+- docs/ci-template.md and the docs/sources/ci-template/ copies are not available offline: ask with NEEDS_INPUT.json.
+- Update tests that read the old text (c_release_workflow.rs, test_bdd_pyo3_wheel.py) only where the template removed text.
