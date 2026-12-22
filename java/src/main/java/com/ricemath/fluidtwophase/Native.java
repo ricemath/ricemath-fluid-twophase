@@ -10,6 +10,8 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -30,10 +32,44 @@ final class Native {
     private static final String PREFIX = "rm_fluidtwophase_";
     private static final long DETAIL_SIZE = 208;
     private static final Linker LINKER = Linker.nativeLinker();
+    // Resolve the restricted FFM entry points once. Native access is still checked
+    // by the JVM; callers must use --enable-native-access=ALL-UNNAMED.
+    private static final MethodHandle FILE_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
+        MethodType.methodType(SymbolLookup.class, Path.class, Arena.class), true);
+    private static final MethodHandle SYSTEM_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
+        MethodType.methodType(SymbolLookup.class, String.class, Arena.class), true);
+    private static final MethodHandle DOWNCALL = entryPoint(Linker.class, "downcallHandle",
+        MethodType.methodType(MethodHandle.class, MemorySegment.class, FunctionDescriptor.class,
+            Linker.Option[].class), false).asFixedArity();
+    private static final MethodHandle REINTERPRET = entryPoint(MemorySegment.class, "reinterpret",
+        MethodType.methodType(MemorySegment.class, long.class), false);
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static volatile SymbolLookup lookup;
 
     private Native() {
+    }
+
+    private static MethodHandle entryPoint(Class<?> owner, String name, MethodType type, boolean isStatic) {
+        try {
+            MethodHandles.Lookup access = MethodHandles.lookup();
+            return isStatic ? access.findStatic(owner, name, type) : access.findVirtual(owner, name, type);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static Object invoke(MethodHandle method, Object... args) {
+        try {
+            return method.invokeWithArguments(args);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException("the native entry point failed", t);
+        }
+    }
+
+    private static MethodHandle downcall(MemorySegment address, FunctionDescriptor descriptor) {
+        return (MethodHandle) invoke(DOWNCALL, LINKER, address, descriptor, new Linker.Option[0]);
     }
 
     /** Reads the output of a call before its arena closes. */
@@ -68,7 +104,7 @@ final class Native {
 
     private static SymbolLookup fromFile(String origin, String file, List<String> tried) {
         try {
-            return SymbolLookup.libraryLookup(Path.of(file), Arena.global());
+            return (SymbolLookup) invoke(FILE_LOOKUP, Path.of(file), Arena.global());
         } catch (RuntimeException e) {
             tried.add(origin + " " + file + ": " + e.getMessage());
             return null;
@@ -109,7 +145,7 @@ final class Native {
         }
         if (found == null) {
             try {
-                found = SymbolLookup.libraryLookup(fileName(), Arena.global());
+                found = (SymbolLookup) invoke(SYSTEM_LOOKUP, fileName(), Arena.global());
             } catch (RuntimeException e) {
                 tried.add("system path " + fileName() + ": " + e.getMessage());
             }
@@ -142,7 +178,7 @@ final class Native {
         layouts[inputs + 1] = ValueLayout.ADDRESS;
         MemorySegment address = lookup().find(symbol)
             .orElseThrow(() -> new IllegalStateException("the C library has no function " + symbol));
-        MethodHandle made = LINKER.downcallHandle(address, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        MethodHandle made = downcall(address, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
         MethodHandle old = HANDLES.putIfAbsent(symbol, made);
         return old == null ? made : old;
     }
@@ -212,10 +248,10 @@ final class Native {
     static String version() {
         MemorySegment address = lookup().find(PREFIX + "version")
             .orElseThrow(() -> new IllegalStateException("the C library has no function version"));
-        MethodHandle h = LINKER.downcallHandle(address, FunctionDescriptor.of(ValueLayout.ADDRESS));
+        MethodHandle h = downcall(address, FunctionDescriptor.of(ValueLayout.ADDRESS));
         try {
             MemorySegment text = (MemorySegment) h.invokeWithArguments();
-            return text.reinterpret(256).getString(0);
+            return ((MemorySegment) invoke(REINTERPRET, text, 256L)).getString(0);
         } catch (RuntimeException | Error e) {
             throw e;
         } catch (Throwable t) {
