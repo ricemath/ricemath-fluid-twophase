@@ -12,14 +12,23 @@ public final class FluidTwophaseException extends RuntimeException {
     private static final int SET_EXPECTED_VALUE = 8;
     private static final int SET_FOUND_VALUE = 16;
 
+    /** The category reported by the C library. */
     private final ErrorKind kind;
+    /** The zero-based argument position, or -1 when no argument is named. */
     private final int inputPosition;
+    /** The input field name, or an empty string. */
     private final String field;
+    /** The explanation from the C library, or an empty string. */
     private final String reason;
+    /** The expected count or size, or null when absent. */
     private final Long expected;
+    /** The observed count or size, or null when absent. */
     private final Long found;
+    /** The failing element index, or null when absent. */
     private final Long index;
+    /** The expected real value, or null when absent. */
     private final Double expectedValue;
+    /** The observed real value, or null when absent. */
     private final Double foundValue;
 
     private FluidTwophaseException(ErrorKind kind, int inputPosition, String field, String reason, Long expected,
