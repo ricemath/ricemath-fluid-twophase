@@ -4,12 +4,6 @@
 
 The packages on this page do not exist yet. Each section says which page to use now.
 
-<a id="java"></a>
-
-## Java
-
-Under construction. The Java package will give you the functions of this library as ordinary Java methods. Until then, use the JavaScript and TypeScript page or the Python page.
-
 <a id="kotlin"></a>
 
 ## Kotlin
