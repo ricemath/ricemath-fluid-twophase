@@ -4,3 +4,4 @@
 - Update tests that read the old text (c_release_workflow.rs, test_bdd_pyo3_wheel.py) only where the template removed text.
 - Wrote workflows, updated wheel test, asked for ci-template.md. Next: run gate, commit.
 - 2026-12-22T17:31:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-87a32fb91edc48d7ab6a54ef3d55b0ab.md, python/tests/test_bdd_pyo3_wheel.py.
+- 2026-12-22T17:32:00Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/release-ci.yml, .github/workflows/wheels.yml, docs/worker-notes/demand-87a32fb91edc48d7ab6a54ef3d55b0ab.md, python/tests/test_bdd_pyo3_wheel.py.
