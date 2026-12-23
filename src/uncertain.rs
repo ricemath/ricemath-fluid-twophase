@@ -8,8 +8,8 @@
 //! identity when none is given). Calculation is in `f64`; an `f32` result is rounded once.
 //!
 //! ```
-//! use fluidtwophase::boiling_condensation::chen_suppression_factor_u;
-//! use fluidtwophase::uncertain::Measured;
+//! use ricemath_fluid_twophase::boiling_condensation::chen_suppression_factor_u;
+//! use ricemath_fluid_twophase::uncertain::Measured;
 //!
 //! let re = Measured::new(5.0e4_f64, 1.0e3).unwrap();
 //! let result = chen_suppression_factor_u(re).unwrap();
@@ -238,7 +238,6 @@ fn check_matrix<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError>
 /// `plain` is the result of the plain call (its bits are kept), `grad` the exact partial
 /// derivatives in `f64`. `seam` is the step of a corner and the input that names it.
 /// `strict` is true for `_propagate`, which promises the full gradient.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn eval<T: Float, const N: usize>(
     m: [Measured<T>; N],
     corr: Option<&[[f64; N]; N]>,
