@@ -91,7 +91,6 @@ jobs:
           from pathlib import Path
           import tomllib
           import xml.etree.ElementTree as ET
-          import zipfile
 
           version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
           pom = ET.parse('java/pom.xml').getroot()
@@ -198,16 +197,11 @@ jobs:
             if [[ -z "${!name}" ]]; then echo "ERROR: maven-central secret $name is not set" >&2; exit 1; fi
           done
           version="${GITHUB_REF_NAME#v}"
-          # Install-file preserves the tested bytes, including sources and javadoc.
-          mvn -B -ntp org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
-            -Dfile="distribution/target/ricemath-fluid-twophase-${version}.jar" \
-            -DpomFile=distribution/pom.xml \
-            -Dsources="distribution/target/ricemath-fluid-twophase-${version}-sources.jar" \
-            -Djavadoc="distribution/target/ricemath-fluid-twophase-${version}-javadoc.jar"
-          # Deploy the installed artifacts without rebuilding the jar after replay.
-          mvn -B -ntp -f distribution/pom.xml -Pcentral -Dgpg.signer=bc \
-            -Dmaven.main.skip=true -Dmaven.test.skip=true -Dmaven.source.skip=true \
-            -Dmaven.javadoc.skip=true --settings /dev/stdin deploy <<'XML'
+          cmp java/pom.xml distribution/pom.xml
+          # The central profile restores the downloaded artifacts before signing.
+          mvn -B -ntp -f java/pom.xml -Pcentral -Dgpg.signer=bc \
+            -DtestedArtifactsDirectory="$PWD/distribution/target" \
+            --settings /dev/stdin deploy <<'XML'
           <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
             <servers><server><id>central</id>
               <username>${env.MAVEN_CENTRAL_USERNAME}</username>
