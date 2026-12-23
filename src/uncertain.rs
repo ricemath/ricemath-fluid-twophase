@@ -396,6 +396,25 @@ pub(crate) fn measure_all<const N: usize>(
     Ok(out)
 }
 
+/// The standard deviation of an output with gradient `g`, standard deviations `u` and correlation `corr`.
+pub(crate) fn std_of<const N: usize>(
+    g: &[f64; N],
+    u: &[f64; N],
+    corr: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let mut var = 0.0;
+    for i in 0..N {
+        for j in 0..N {
+            let r = match corr {
+                Some(r) => r[i][j],
+                None => f64::from(u8::from(i == j)),
+            };
+            var += g[i] * g[j] * u[i] * u[j] * r;
+        }
+    }
+    libm::sqrt(if var > 0.0 { var } else { 0.0 })
+}
+
 /// A seam for `eval`: the step of the value and the name of the input that is near it.
 pub(crate) type Seam = Option<(f64, &'static str)>;
 

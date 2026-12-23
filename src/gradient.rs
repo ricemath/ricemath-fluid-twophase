@@ -208,7 +208,7 @@ pub fn gronnerud_gradient<T: Float>(
 
 use crate::uncertain::{
     Measured, MeasuredPhases, Propagated, Uncertain, UncertainError, Unavailable, eval, flat,
-    measure_all, meta_of, no_slope, run_p, run_u,
+    measure_all, meta_of, no_slope, run_p, run_u, std_of,
 };
 
 fn friction_gradient_partials(a: &[f64; 4]) -> [f64; 4] {
@@ -437,21 +437,6 @@ pub fn muller_steinhagen_heck_gradient_propagate(
     )
 }
 
-/// The standard deviation of an output with gradient `g`, standard deviations `u` and correlation `corr`.
-fn std_of<const N: usize>(g: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match corr {
-                Some(r) => r[i][j],
-                None => f64::from(u8::from(i == j)),
-            };
-            var += g[i] * g[j] * u[i] * u[j] * r;
-        }
-    }
-    libm::sqrt(if var > 0.0 { var } else { 0.0 })
-}
-
 /// One side of the Froude = 1 seam of the Gronnerud multiplier: the factor `f` is the formula of
 /// `Fr < 1` when `left`, else 1. Inputs in the order `x, rho_l, rho_g, mu_l, mu_g, G, D, g`.
 /// Gives the value of the multiplier, its gradient, and `Fr`.
@@ -490,7 +475,11 @@ fn gron_side(a: &[f64; 8], left: bool) -> (f64, [f64; 8], f64) {
 
 /// The gradient of the output of the Gronnerud multiplier (`N` = 8) or gradient (`N` = 9, with
 /// `dp_liquid_only` at index 5) and the seam, as `eval` wants them. The seam is where `Fr = 1`: the
-/// step of the value is calculated at run time; the gradient of the side with the larger std_dev is used.
+/// step of the value is calculated at run time; the gradient of the side with the larger `std_dev` is used.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size arrays; the indices are constants below 8 or 9 or come from `src`"
+)]
 fn gron_partials<const N: usize>(
     a: &[f64; N],
     u: &[f64; N],
@@ -599,8 +588,8 @@ fn gron_run<T: Float, const N: usize>(
     plain: Result<T, Error>,
     strict: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    let a: [f64; N] = core::array::from_fn(|i| m[i].value().to_f64());
-    let u: [f64; N] = core::array::from_fn(|i| m[i].std_dev().to_f64());
+    let a: [f64; N] = m.map(|v| v.value().to_f64());
+    let u: [f64; N] = m.map(|v| v.std_dev().to_f64());
     if let Err(e) = plain {
         return Err(UncertainError::Plain(e));
     }
