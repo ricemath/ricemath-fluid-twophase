@@ -11,3 +11,4 @@ The gate passed no_std tests, 72 doctests, AVX2/scalar checks, and ARM64 NEON ba
 Warnings-as-errors Rustdoc, microcontroller builds, and C smoke/replay/example checks passed. The gate is now running Go race-detector tests after clean Go lint checks; no new failure or source change.
 Go race-detector tests, benchmarks and cross builds passed; the isolated Go-module check is running. Continuing to wait for the declared gate rather than changing its checks.
 Ada proved all 38 checks and passed all 34 AUnit tests. WebAssembly page tests and Python ctypes tests passed (137 passed, 5 skipped); the gate is building the Python extension next.
+The Python extension passed 284 tests, and fresh-wheel checks passed 8 plus 7 tests. Perl syntax and critic checks are clean; the gate continues through Perl formatting and tests.
