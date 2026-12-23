@@ -27,19 +27,13 @@ def functions() -> list[tuple[str, str, str, str]]:
     for path in sorted(Path("src").glob("*.rs")):
         module = path.stem
         text = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-        text = "\n".join(
-            line for line in text.split("\n") if not line.lstrip().startswith("//")
-        )
-        for m in re.finditer(
-            r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE
-        ):
+        text = "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("//"))
+        for m in re.finditer(r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE):
             end = text.find(
                 "\n    }\n" if text[m.start() : m.start() + 4] == "    " else "\n}\n",
                 m.end(),
             )
-            out.append(
-                (module, m.group(1), " ".join(m.group(3).split()), text[m.end() : end])
-            )
+            out.append((module, m.group(1), " ".join(m.group(3).split()), text[m.end() : end]))
     return out
 
 
@@ -125,7 +119,9 @@ def verdict(step: MpNumber, value: MpNumber) -> str:
 SEAMS: list[tuple[str, str, str, str, MpNumber, MpNumber, MpNumber, MpNumber, str]] = []
 
 
-def add(func: str, desc: str, var: str, ptxt: str, res: tuple[MpNumber, MpNumber, MpNumber, MpNumber]) -> None:
+def add(
+    func: str, desc: str, var: str, ptxt: str, res: tuple[MpNumber, MpNumber, MpNumber, MpNumber]
+) -> None:
     """Append a seam measurement and its uncertainty classification."""
     step, sl, sr, val = res
     SEAMS.append((func, desc, var, ptxt, step, sl, sr, val, verdict(step, val)))
@@ -164,9 +160,7 @@ for fn, wrap in (
             seam(wrap(B[lname]), wrap(B[rname]), idx, pt),
         )
     for G in (300, 1000, 3000):
-        left = (
-            B["G<=500"] if G <= 500 else (B["500<G<1900"] if G < 1900 else B["G>=1900"])
-        )
+        left = B["G<=500"] if G <= 500 else (B["500<G<1900"] if G < 1900 else B["G>=1900"])
         right = B["g<=28,G<=600"] if G <= 600 else B["g<=28,G>600"]
         add(
             fn,
@@ -234,11 +228,7 @@ def gronnerud(G: MpNumber, branch: str) -> MpNumber:
     rl, rg, ml, mg = mpf(998), mpf("1.2"), mpf("1e-3"), mpf("1.8e-5")
     d, g, x = mpf("0.05"), mpf("9.80665"), mpf("0.3")
     fr = (G / rl) ** 2 / (g * d)
-    factor = (
-        fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2
-        if branch == "low"
-        else mpf(1)
-    )
+    factor = fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2 if branch == "low" else mpf(1)
     dpfr = factor * (x + 4 * (x ** mpf("1.8") - x**10 * sqrt(factor)))
     ratio = (rl / rg) / (ml / mg) ** mpf("0.25")
     return 1 + dpfr * (ratio - 1)
@@ -391,9 +381,7 @@ def main() -> None:
             ),
         )
     )
-    Path("docs/uncertainty-scope.md").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    Path("docs/uncertainty-scope.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 main()
