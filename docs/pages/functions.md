@@ -75,6 +75,9 @@ Where a named method has no dedicated article, its reading link explains the bro
 - **[Mass flux](https://en.wikipedia.org/wiki/Mass_flux):** the mass that flows each second through one square metre of the pipe cross-section. The unit is kg/(m² s).
 - **[Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity):** the speed that one phase would have if it filled the whole pipe alone.
 - **[Drift-flux model](https://en.wikipedia.org/wiki/Two-phase_flow):** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
+- **[Distribution coefficient (`c0`)](https://en.wikipedia.org/wiki/Two-phase_flow):** a weight that represents how unevenly gas and flow speed are distributed across the pipe in the drift-flux model.
+- **[Drift velocity](https://en.wikipedia.org/wiki/Two-phase_flow):** extra gas speed relative to the weighted average flow in a drift-flux model, in m/s.
+- **[Reference gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** the single-phase friction loss per length used for comparison. A phase-alone reference uses that phase's own mass flux; a whole-flow liquid-only or gas-only reference uses the total mass flux.
 - **[Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** the pressure change for each metre of pipe. Friction functions return the pressure loss per metre, in Pa/m.
 - **[Multiplier](https://en.wikipedia.org/wiki/Multiplication):** a number that scales a reference pressure loss to estimate the two-phase loss. Check whether the reference uses each phase's own mass flow or the whole mass flow.
 - **[Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter):** a number that compares liquid and gas contributions in the [Lockhart-Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). `martinelli_parameter` uses pressure gradients; `lockhart_martinelli_xtt` uses quality and fluid properties.
@@ -84,7 +87,7 @@ Where a named method has no dedicated article, its reading link explains the bro
 - **[Specific enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** a fluid's internal energy plus its pressure-volume contribution, per kilogram. It is often described as heat content. The unit is J/kg.
 - **[Froude number](https://en.wikipedia.org/wiki/Froude_number):** a number that compares the flow's motion to the effect of gravity.
 - **[Weber number](https://en.wikipedia.org/wiki/Weber_number):** a number that compares the flow's motion to the effect of surface tension.
-- **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae):** a number that describes pipe friction. Supply it to the library; do not substitute the Fanning factor.
+- **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae):** a number that describes pipe friction. Supply it to the library; do not substitute the [Fanning factor](https://en.wikipedia.org/wiki/Fanning_friction_factor), which is one quarter of the Darcy factor.
 - **[Correlation](https://en.wikipedia.org/wiki/Empirical_relationship):** a formula used to estimate a quantity by matching observed behaviour. Different correlations need different inputs and assumptions.
 - **[Hydrostatic pressure](https://en.wikipedia.org/wiki/Hydrostatics):** pressure caused by the weight of fluid. Pipe slope determines its contribution along a pipe.
 - **[Momentum](https://en.wikipedia.org/wiki/Momentum):** mass times velocity. The library uses a momentum density to describe unequal phase speeds.
