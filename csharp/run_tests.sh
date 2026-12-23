@@ -19,3 +19,15 @@ RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/$lib" \
   RICEMATH_FLUID_TWOPHASE_HEADER="$PWD/capi/include/ricemath_fluidtwophase.h" \
   RICEMATH_FLUID_TWOPHASE_README="$PWD/csharp/README.md" \
   dotnet target/csharp/bin/RiceMath.FluidTwophase.Tests/Release/net10.0/RiceMath.FluidTwophase.Tests.dll
+
+# Package check: pack the library for this platform into target/nuget, then replay against that package.
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+props_version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' csharp/Directory.Build.props)
+[ "$version" = "$props_version" ] || { echo "csharp version $props_version is not the Cargo.toml version $version" >&2; exit 1; }
+rid=$(bash csharp/rid.sh)
+stage=$PWD/target/csharp/native
+rm -rf "$stage" target/nuget
+mkdir -p "$stage/$rid/native" target/nuget
+cp "target/release/$lib" "$stage/$rid/native/"
+dotnet pack csharp/src/RiceMath.FluidTwophase.csproj -c Release -nologo -v q -p:NativeStage="$stage" -o target/nuget
+bash csharp/replay_package.sh "$results" target/nuget

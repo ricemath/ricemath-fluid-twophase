@@ -303,7 +303,7 @@ fn critical_pressure_ratio_leung_gradient(a: [f64; 1]) -> [f64; 1] {
 }
 
 /// `critical_pressure_ratio_leung` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Leung omega critical pressure ratio; the slope is the implicit derivative of the equation that `r` solves.
 ///
 /// # Usage
@@ -413,7 +413,7 @@ fn critical_mass_flux_leung_gradient(a: &[f64; 3]) -> [f64; 3] {
 }
 
 /// `critical_mass_flux_leung` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Leung omega critical mass flux; the slope for `w` uses the implicit derivative of the ratio.
 ///
 /// # Usage
@@ -523,7 +523,7 @@ fn critical_slip_ratio_fauske_gradient(a: &[f64; 2]) -> [f64; 2] {
 }
 
 /// `critical_slip_ratio_fauske` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Fauske critical slip ratio.
 ///
 /// # Usage
@@ -631,7 +631,7 @@ fn critical_slip_ratio_moody_gradient(a: &[f64; 2]) -> [f64; 2] {
 }
 
 /// `critical_slip_ratio_moody` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Moody critical slip ratio.
 ///
 /// # Usage
@@ -742,7 +742,7 @@ fn fitting_multiplier_homogeneous_gradient(a: &[f64; 3]) -> [f64; 3] {
 }
 
 /// `fitting_multiplier_homogeneous` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Homogeneous two-phase fitting multiplier.
 ///
 /// # Usage
@@ -858,7 +858,7 @@ fn fitting_multiplier_chisholm_gradient(a: &[f64; 4]) -> [f64; 4] {
 }
 
 /// `fitting_multiplier_chisholm` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
 /// Chisholm B-form fitting multiplier.
 ///
 /// # Usage
