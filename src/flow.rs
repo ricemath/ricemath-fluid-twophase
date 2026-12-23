@@ -469,7 +469,7 @@ fn drift_flux_quality_gradient(a: &[f64; 8]) -> [f64; 8] {
     [
         (c0 * q + d) / (den * den),
         alpha * c0 * dq_liquid / den - x * alpha * c0 * dq_liquid / den,
-        alpha * (c0 * dq_gas + drift_velocity / mass_flux) / den + x * alpha * c0 * dq_gas / den,
+        alpha * (c0 * dq_gas + drift_velocity / mass_flux) / den - x * alpha * c0 * dq_gas / den,
         0.0,
         0.0,
         -alpha * d / (mass_flux * den),

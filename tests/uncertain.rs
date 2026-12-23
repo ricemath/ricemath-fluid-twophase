@@ -55,19 +55,31 @@ fn reference_replay_matches_mpmath() {
     // gradient and std_dev agree with mpmath at relative 1e-9.
     let text = std::fs::read_to_string("tests/data/uncertain_reference.tsv").unwrap();
     let mut rows = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let n: usize = f[1].parse().unwrap();
         let x: Vec<f64> = f[2..2 + n].iter().map(|s| s.parse().unwrap()).collect();
         let value: f64 = f[2 + n].parse().unwrap();
-        let grad: Vec<f64> = f[3 + n..3 + 2 * n].iter().map(|s| s.parse().unwrap()).collect();
+        let grad: Vec<f64> = f[3 + n..3 + 2 * n]
+            .iter()
+            .map(|s| s.parse().unwrap())
+            .collect();
         let s: Vec<f64> = x.iter().map(|v| v * 0.01).collect();
         let Some((v, sd, g)) = propagate(f[0], &x, &s) else {
             continue;
         };
         assert!(close(v, value, 1e-9), "{} value {v} {value}", f[0]);
         for i in 0..n {
-            assert!(close(g[i], grad[i], 1e-9), "{} d{i}: {} {}", f[0], g[i], grad[i]);
+            assert!(
+                close(g[i], grad[i], 1e-9),
+                "{} d{i}: {} {}",
+                f[0],
+                g[i],
+                grad[i]
+            );
         }
         let want = (0..n).map(|i| (grad[i] * s[i]).powi(2)).sum::<f64>().sqrt();
         assert!(close(sd, want, 1e-9), "{} std_dev {sd} {want}", f[0]);
@@ -81,11 +93,24 @@ fn value_has_the_bits_of_the_plain_result() {
     // Given a test point, when the _u function runs, then value bits equal the plain bits.
     let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
     let r = slip_ratio_u(m(0.2), m(0.7), ph()).unwrap();
-    assert_eq!(r.value.to_bits(), slip_ratio(0.2, 0.7, phases).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        slip_ratio(0.2, 0.7, phases).unwrap().to_bits()
+    );
     let r = critical_pressure_ratio_leung_u(m(1.0)).unwrap();
-    assert_eq!(r.value.to_bits(), critical_pressure_ratio_leung(1.0_f64).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        critical_pressure_ratio_leung(1.0_f64).unwrap().to_bits()
+    );
     let r = friedel_multiplier_u(
-        m(0.3), ph(), m(0.07), m(300.0), m(0.05), m(0.02), m(0.02), m(9.81),
+        m(0.3),
+        ph(),
+        m(0.07),
+        m(300.0),
+        m(0.05),
+        m(0.02),
+        m(0.02),
+        m(9.81),
     )
     .unwrap();
     let plain = friedel_multiplier(0.3, phases, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81).unwrap();
@@ -100,7 +125,9 @@ fn value_has_the_bits_of_the_plain_result() {
     let r = critical_mass_flux_leung_u(f(1.0), f(1.0e6), f(800.0)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        critical_mass_flux_leung(1.0_f32, 1.0e6, 800.0).unwrap().to_bits()
+        critical_mass_flux_leung(1.0_f32, 1.0e6, 800.0)
+            .unwrap()
+            .to_bits()
     );
 }
 
@@ -122,12 +149,8 @@ fn exact_inputs_give_std_dev_zero() {
 fn near_limit_names_the_input() {
     // Given a nominal value within 2 std_dev of the limit of its range, then the full result
     // carries the near_limit warning that names the input.
-    let r = fitting_multiplier_homogeneous_u(
-        Measured::new(0.99, 0.01).unwrap(),
-        m(1000.0),
-        m(1.0),
-    )
-    .unwrap();
+    let r = fitting_multiplier_homogeneous_u(Measured::new(0.99, 0.01).unwrap(), m(1000.0), m(1.0))
+        .unwrap();
     assert_eq!(r.warning.unwrap().input, "x");
     assert!(r.std_dev > 0.0);
     let r = equilibrium_quality_u(
@@ -142,7 +165,14 @@ fn near_limit_names_the_input() {
     let r = slip_ratio_u(Measured::new(0.01, 0.01).unwrap(), m(0.5), ph()).unwrap();
     assert_eq!(r.warning.unwrap().input, "x");
     let r = friedel_multiplier_u(
-        Measured::new(0.01, 0.01).unwrap(), ph(), m(0.07), m(300.0), m(0.05), m(0.02), m(0.02), m(9.81),
+        Measured::new(0.01, 0.01).unwrap(),
+        ph(),
+        m(0.07),
+        m(300.0),
+        m(0.05),
+        m(0.02),
+        m(0.02),
+        m(9.81),
     )
     .unwrap();
     assert_eq!(r.warning.unwrap().input, "x");
@@ -166,7 +196,16 @@ fn no_slope_at_the_edge_is_unavailable_with_the_input() {
     // Given x at 0 with std_dev > 0, when friedel runs, then the output is unavailable and names x;
     // given exact inputs, `_u` gives the plain value with std_dev 0 and `_propagate` is unavailable.
     let args = |x: Measured<f64>| {
-        friedel_multiplier_u(x, ph(), m(0.07), m(300.0), m(0.05), m(0.02), m(0.02), m(9.81))
+        friedel_multiplier_u(
+            x,
+            ph(),
+            m(0.07),
+            m(300.0),
+            m(0.05),
+            m(0.02),
+            m(0.02),
+            m(9.81),
+        )
     };
     match args(Measured::new(0.0, 0.001).unwrap()).unwrap_err() {
         UncertainError::Unavailable(u) => assert!(u.reason.contains('x')),
@@ -174,7 +213,9 @@ fn no_slope_at_the_edge_is_unavailable_with_the_input() {
     }
     let ok = args(Measured::exact(0.0)).unwrap();
     assert_eq!(ok.std_dev, 0.0);
-    let v = [0.0, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81];
+    let v = [
+        0.0, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81,
+    ];
     let e = friedel_multiplier_propagate(&v, &[0.0; 11], None).unwrap_err();
     assert!(matches!(e, UncertainError::Unavailable(_)));
     // mu_gas = mu_liquid: the viscosity slope is infinite
@@ -196,9 +237,18 @@ fn bad_std_dev_and_matrix_are_errors() {
     assert!(Measured::new(1.0, -1.0).is_err());
     let v = [1000.0, 10.0];
     let e = critical_slip_ratio_fauske_propagate(&v, &[-1.0, 1.0], None).unwrap_err();
-    assert_eq!(e, UncertainError::BadStdDev { input: "rho_liquid" });
+    assert_eq!(
+        e,
+        UncertainError::BadStdDev {
+            input: "rho_liquid"
+        }
+    );
     let s = [1.0, 0.1];
-    for r in [[[1.0, 0.5], [0.4, 1.0]], [[2.0, 0.0], [0.0, 1.0]], [[1.0, 2.0], [2.0, 1.0]]] {
+    for r in [
+        [[1.0, 0.5], [0.4, 1.0]],
+        [[2.0, 0.0], [0.0, 1.0]],
+        [[1.0, 2.0], [2.0, 1.0]],
+    ] {
         let e = critical_slip_ratio_fauske_propagate(&v, &s, Some(&r)).unwrap_err();
         assert!(matches!(e, UncertainError::BadCorrelation { .. }));
     }
@@ -213,7 +263,8 @@ fn correlation_changes_the_std_dev_as_the_formula_says() {
     let g = p0.gradient;
     for r in [0.0, 0.8, -0.8, 1.0] {
         let p = critical_slip_ratio_fauske_propagate(&v, &s, Some(&[[1.0, r], [r, 1.0]])).unwrap();
-        let var = (g[0] * s[0]).powi(2) + (g[1] * s[1]).powi(2) + 2.0 * g[0] * g[1] * s[0] * s[1] * r;
+        let var =
+            (g[0] * s[0]).powi(2) + (g[1] * s[1]).powi(2) + 2.0 * g[0] * g[1] * s[0] * s[1] * r;
         assert!(close(p.output.std_dev, var.sqrt(), 1e-12), "r {r}");
     }
 }
@@ -273,24 +324,26 @@ fn phases_of(x: &[f64]) -> Phases<f64> {
 fn std_dev_agrees_with_a_fixed_seed_monte_carlo_run() {
     // Given five functions, one with linked inputs, then std_dev is within 3 % of a Monte Carlo run
     // through the plain function (fixed seed; 1 % input uncertainty).
-    let check = |name: &str, p: Propagated<f64, 0>| {
-        let _ = (name, p);
-    };
-    let _ = check;
     let rel = |v: &[f64]| -> Vec<f64> { v.iter().map(|a| a * 0.01).collect() };
 
     let v = [1.0, 1.0e6, 800.0];
     let s = rel(&v);
-    let sd = critical_mass_flux_leung_propagate(&v, &[s[0], s[1], s[2]], None).unwrap().output.std_dev;
-    let mc = monte_carlo(&v, &s, 0.0, &|x| critical_mass_flux_leung(x[0], x[1], x[2]).unwrap());
+    let sd = critical_mass_flux_leung_propagate(&v, &[s[0], s[1], s[2]], None)
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = monte_carlo(&v, &s, 0.0, &|x| {
+        critical_mass_flux_leung(x[0], x[1], x[2]).unwrap()
+    });
     assert!(close(sd, mc, 0.03), "leung {sd} {mc}");
 
     let v = [0.5, 1000.0, 1.0, 1e-3, 1.8e-5, 300.0, 1.2, 0.2];
     let s = rel(&v);
-    let sd = drift_flux_quality_propagate(&v, &[s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]], None)
-        .unwrap()
-        .output
-        .std_dev;
+    let sd =
+        drift_flux_quality_propagate(&v, &[s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]], None)
+            .unwrap()
+            .output
+            .std_dev;
     let mc = monte_carlo(&v, &s, 0.0, &|x| {
         drift_flux_quality(x[0], phases_of(&x[1..5]), x[5], x[6], x[7]).unwrap()
     });
@@ -298,17 +351,37 @@ fn std_dev_agrees_with_a_fixed_seed_monte_carlo_run() {
 
     let v = [0.2, 0.7, 1000.0, 1.0, 1e-3, 1.8e-5];
     let s = rel(&v);
-    let sd = slip_ratio_propagate(&v, &[s[0], s[1], s[2], s[3], s[4], s[5]], None).unwrap().output.std_dev;
-    let mc = monte_carlo(&v, &s, 0.0, &|x| slip_ratio(x[0], x[1], phases_of(&x[2..6])).unwrap());
+    let sd = slip_ratio_propagate(&v, &[s[0], s[1], s[2], s[3], s[4], s[5]], None)
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = monte_carlo(&v, &s, 0.0, &|x| {
+        slip_ratio(x[0], x[1], phases_of(&x[2..6])).unwrap()
+    });
     assert!(close(sd, mc, 0.03), "slip_ratio {sd} {mc}");
 
-    let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81];
+    let v = [
+        0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81,
+    ];
     let s = rel(&v);
     let mut sa = [0.0; 11];
     sa.copy_from_slice(&s);
-    let sd = friedel_multiplier_propagate(&v, &sa, None).unwrap().output.std_dev;
+    let sd = friedel_multiplier_propagate(&v, &sa, None)
+        .unwrap()
+        .output
+        .std_dev;
     let mc = monte_carlo(&v, &s, 0.0, &|x| {
-        friedel_multiplier(x[0], phases_of(&x[1..5]), x[5], x[6], x[7], x[8], x[9], x[10]).unwrap()
+        friedel_multiplier(
+            x[0],
+            phases_of(&x[1..5]),
+            x[5],
+            x[6],
+            x[7],
+            x[8],
+            x[9],
+            x[10],
+        )
+        .unwrap()
     });
     assert!(close(sd, mc, 0.03), "friedel {sd} {mc}");
 
@@ -322,11 +395,16 @@ fn std_dev_agrees_with_a_fixed_seed_monte_carlo_run() {
     }
     corr[1][2] = r;
     corr[2][1] = r;
-    let sd = fitting_multiplier_chisholm_propagate(&v, &s, Some(&corr)).unwrap().output.std_dev;
+    let sd = fitting_multiplier_chisholm_propagate(&v, &s, Some(&corr))
+        .unwrap()
+        .output
+        .std_dev;
     // the generator links entries 0 and 1; reorder so that the densities are those two
     let w = [1000.0, 20.0, 0.3, 5.0];
     let t = [10.0, 0.2, 0.003, 0.05];
-    let mc = monte_carlo(&w, &t, r, &|x| fitting_multiplier_chisholm(x[2], x[0], x[1], x[3]).unwrap());
+    let mc = monte_carlo(&w, &t, r, &|x| {
+        fitting_multiplier_chisholm(x[2], x[0], x[1], x[3]).unwrap()
+    });
     assert!(close(sd, mc, 0.03), "chisholm linked {sd} {mc}");
 }
 
