@@ -50,6 +50,9 @@ use crate::error::{
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Computes the gas share of mass flow from its area share.
+/// Use it to invert the drift-flux model with known distribution and drift parameters.
+///
 /// Returns the quality from a drift-flux void fraction.
 ///
 /// The fraction must lie in `[0, 1]`; `mass_flux` and `c0` must be positive,
@@ -80,6 +83,7 @@ use crate::phases::Phases;
 ///
 /// - [`crate::void_drift::drift_flux_void_fraction`]: the forward drift-flux relation.
 /// - [`slip_quality`]: quality from void fraction and slip.
+/// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
 pub fn drift_flux_quality<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -116,6 +120,9 @@ pub fn drift_flux_quality<T: Float>(
     value(x)
 }
 
+/// Computes the combined volume flow per unit pipe area.
+/// Use it as the total superficial velocity in flow calculations.
+///
 /// Returns total superficial velocity `G * x / rho_gas + G * (1 - x) / rho_liquid`.
 ///
 /// # Usage
@@ -143,6 +150,7 @@ pub fn drift_flux_quality<T: Float>(
 ///
 /// - [`superficial_gas_velocity`]: gas phase contribution.
 /// - [`superficial_liquid_velocity`]: liquid phase contribution.
+/// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
 pub fn total_superficial_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -155,6 +163,9 @@ pub fn total_superficial_velocity<T: Float>(
     value(mass_flux * x / rho_gas + mass_flux * (T::ONE - x) / rho_liquid)
 }
 
+/// Computes the gas volume flow per unit pipe area.
+/// Use it when a model needs gas superficial velocity rather than the actual gas speed.
+///
 /// Returns the superficial gas velocity `mass_flux * x / rho_gas`.
 ///
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
@@ -187,6 +198,7 @@ pub fn total_superficial_velocity<T: Float>(
 ///
 /// - [`superficial_liquid_velocity`]: the same quantity of the other phase.
 /// - [`gas_velocity`](crate::gas_velocity): the actual velocity in the phase area.
+/// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
 pub fn superficial_gas_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -197,6 +209,9 @@ pub fn superficial_gas_velocity<T: Float>(
     value(mass_flux * x / phases.rho_gas())
 }
 
+/// Computes the liquid volume flow per unit pipe area.
+/// Use it when a model needs liquid superficial velocity rather than the actual liquid speed.
+///
 /// Returns the superficial liquid velocity `mass_flux * (1 - x) / rho_liquid`.
 ///
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
@@ -229,6 +244,7 @@ pub fn superficial_gas_velocity<T: Float>(
 ///
 /// - [`superficial_gas_velocity`]: the same quantity of the other phase.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual velocity in the phase area.
+/// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
 pub fn superficial_liquid_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -239,6 +255,9 @@ pub fn superficial_liquid_velocity<T: Float>(
     value(mass_flux * (T::ONE - x) / phases.rho_liquid())
 }
 
+/// Computes the equilibrium gas mass share from heat content.
+/// Use it when mixture and saturated-phase enthalpies are known.
+///
 /// Returns the equilibrium quality `(enthalpy - h_liquid) / (h_gas - h_liquid)`.
 ///
 /// All enthalpies must be finite, with `h_gas > h_liquid`. The result is not clamped:
@@ -273,6 +292,7 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// - [`slip_quality`]: flow quality from a void fraction.
 /// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): void fraction from a quality in `[0, 1]`.
 /// - [`superficial_gas_velocity`]: takes a quality in `[0, 1]`.
+/// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
     check_finite("enthalpy", enthalpy)?;
     check_finite("h_liquid", h_liquid)?;
@@ -286,6 +306,9 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
     value((enthalpy - h_liquid) / (h_gas - h_liquid))
 }
 
+/// Computes the gas share of mass flow from its area share.
+/// Use it when the gas-to-liquid speed ratio is known.
+///
 /// Returns quality `a / (a + (1 - alpha) * rho_liquid)`, where
 /// `a = alpha * slip * rho_gas`, the inverse of [`crate::basic::slip_void_fraction`].
 ///
@@ -322,6 +345,7 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// - [`slip_void_fraction`](crate::slip_void_fraction): the inverse: `alpha` from `x`.
 /// - [`slip_ratio`]: `S` from `x` and `alpha`.
 /// - [`equilibrium_quality`]: quality from enthalpies.
+/// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     check_positive("slip", slip)?;
@@ -329,6 +353,9 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
     value(a / (a + (T::ONE - alpha) * phases.rho_liquid()))
 }
 
+/// Computes the gas speed divided by the liquid speed.
+/// Use it when gas mass share and area share are known.
+///
 /// Returns slip ratio `(x * (1 - alpha)) / ((1 - x) * alpha) * (rho_liquid / rho_gas)`.
 ///
 /// Quality `x` and void fraction `alpha` must both be finite and strictly between zero
@@ -365,6 +392,7 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// - [`slip_quality`]: `x` from `alpha` and `S`.
 /// - [`gas_velocity`](crate::gas_velocity): the actual gas velocity.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual liquid velocity.
+/// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, true)?;
     check_fraction("alpha", alpha, true)?;

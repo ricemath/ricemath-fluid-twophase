@@ -10,6 +10,9 @@ use crate::error::{
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Computes the mass per mixture volume from the gas area share.
+/// Use it for the weight of a separated gas-liquid flow.
+///
 /// The void-weighted density: `alpha * rho_g + (1 - alpha) * rho_l`.
 ///
 /// # Usage
@@ -45,11 +48,15 @@ use crate::phases::Phases;
 ///
 /// - [`momentum_density`]: effective density for momentum transport.
 /// - [`crate::homogeneous_density`]: density from mass quality with no slip.
+/// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     value(alpha * phases.rho_gas() + (T::ONE - alpha) * phases.rho_liquid())
 }
 
+/// Computes an effective mixture density for momentum calculations.
+/// Use it when gas and liquid occupy different area shares and can move at different speeds.
+///
 /// The momentum density:
 /// `1 / (x * x / (alpha * rho_g) + (1 - x) * (1 - x) / ((1 - alpha) * rho_l))`.
 ///
@@ -87,6 +94,7 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 ///
 /// - [`void_weighted_density`]: mixture mass per volume.
 /// - [`crate::homogeneous_void_fraction`]: no-slip void fraction for a known quality.
+/// - Reading: [Momentum](https://en.wikipedia.org/wiki/Momentum), background on the method.
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -98,6 +106,9 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
     )
 }
 
+/// Computes the pressure change caused by changing phase speeds between two states.
+/// Use it when inlet and outlet qualities and gas area shares are known.
+///
 /// Accelerational pressure change between two separated-flow states.
 /// Checks mass flux, then inlet quality and void fraction, then outlet values.
 ///
@@ -129,6 +140,7 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 ///
 /// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
 /// - [`momentum_density`]: separated-flow state density.
+/// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
 pub fn acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
@@ -148,6 +160,9 @@ pub fn acceleration_pressure_change<T: Float>(
     value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
 }
 
+/// Computes the pressure change caused by acceleration between equal-speed mixture states.
+/// Use it when inlet and outlet qualities and phase properties are known.
+///
 /// Accelerational pressure change for homogeneous states.
 ///
 /// # Usage
@@ -177,6 +192,7 @@ pub fn acceleration_pressure_change<T: Float>(
 ///
 /// - [`acceleration_pressure_change`]: separated-flow form.
 /// - [`crate::basic::homogeneous_density`]: density used for each state.
+/// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
@@ -192,6 +208,9 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
     value(mass_flux * (mass_flux / rho_out) - mass_flux * (mass_flux / rho_in))
 }
 
+/// Computes the pressure change per unit length caused by gravity.
+/// Use it for a pipe whose inclination and gas area share are known.
+///
 /// The hydrostatic pressure gradient: `(alpha * rho_g + (1 - alpha) * rho_l) * g * sin_angle`.
 ///
 /// # Usage
@@ -228,6 +247,7 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 ///
 /// - [`void_weighted_density`]: density used in the gravity term.
 /// - [`crate::friction_gradient`]: single-phase friction contribution.
+/// - Reading: [Hydrostatics](https://en.wikipedia.org/wiki/Hydrostatics), background on the method.
 pub fn hydrostatic_gradient<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -241,6 +261,9 @@ pub fn hydrostatic_gradient<T: Float>(
     value(density * g * sin_angle)
 }
 
+/// Computes the actual gas speed.
+/// Use it when the gas mass share and occupied area share are known.
+///
 /// The true gas velocity: `mass_flux * x / (rho_g * alpha)`.
 ///
 /// # Usage
@@ -279,6 +302,7 @@ pub fn hydrostatic_gradient<T: Float>(
 /// - [`crate::superficial_gas_velocity`]: uses the full pipe area.
 /// - [`liquid_velocity`]: true liquid speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
+/// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -286,6 +310,9 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
     value(mass_flux * x / (phases.rho_gas() * alpha))
 }
 
+/// Computes the actual liquid speed.
+/// Use it when the gas mass share and occupied area share are known.
+///
 /// The true liquid velocity: `mass_flux * (1 - x) / (rho_l * (1 - alpha))`.
 ///
 /// # Usage
@@ -324,6 +351,7 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// - [`crate::superficial_liquid_velocity`]: uses the full pipe area.
 /// - [`gas_velocity`]: true gas speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
+/// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
 pub fn liquid_velocity<T: Float>(
     x: T,
     alpha: T,

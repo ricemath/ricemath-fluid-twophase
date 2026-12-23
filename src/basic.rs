@@ -26,6 +26,9 @@ use crate::error::{Error, check_fraction, check_positive};
 use crate::phases::Phases;
 use num_core::{BaseFloat, Real};
 
+/// Computes the share of pipe area occupied by gas.
+/// Use it when you know the gas-to-liquid speed ratio.
+///
 /// The void fraction (the area fraction of the gas) from the quality `x` and a slip ratio
 /// `slip` (the gas velocity over the liquid velocity):
 /// `alpha = x rho_l / (x rho_l + S (1 - x) rho_g)`.
@@ -63,6 +66,7 @@ use num_core::{BaseFloat, Real};
 /// - [`slip_quality`](crate::slip_quality): the inverse: `x` from `alpha`.
 /// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
 /// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
+/// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
 pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     check_positive("slip", slip.value())?;
@@ -70,6 +74,9 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
     Ok(a / (a + slip * (T::ONE - x) * phases.rho_gas()))
 }
 
+/// Computes the share of pipe area occupied by gas.
+/// Use it when both phases are assumed to move at the same speed.
+///
 /// The homogeneous void fraction (equal phase velocities, `S = 1`):
 /// `alpha = x rho_l / (x rho_l + (1 - x) rho_g)`. It is also the volumetric quality.
 ///
@@ -104,12 +111,16 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// - [`armand_void_fraction`](crate::armand_void_fraction): a correlation below this value.
 /// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
 /// - [`homogeneous_density`]: the density of the same model.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let a = x * phases.rho_liquid();
     Ok(a / (a + (T::ONE - x) * phases.rho_gas()))
 }
 
+/// Computes the density of an equal-speed gas-liquid mixture.
+/// Use it in calculations that treat both phases as one flowing fluid.
+///
 /// The density of the homogeneous mixture: `rho_h = 1 / (x / rho_g + (1 - x) / rho_l)`.
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `rho_g / (x + (1 - x) * (rho_g / rho_l))`.
@@ -145,12 +156,16 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// - [`momentum_density`](crate::momentum_density): density for the momentum balance.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - [`mcadams_viscosity`]: the viscosity of the mixture.
+/// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
 pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let rho_gas = phases.rho_gas();
     Ok(rho_gas / (x + (T::ONE - x) * (rho_gas / phases.rho_liquid())))
 }
 
+/// Estimates the viscosity of a gas-liquid mixture.
+/// Use it when your flow model calls for the `McAdams` mixture viscosity.
+///
 /// The viscosity of the homogeneous mixture by `McAdams`:
 /// `mu_h = 1 / (x / mu_g + (1 - x) / mu_l)`.
 ///
@@ -184,12 +199,16 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 ///
 /// - [`homogeneous_density`]: the density of the same model.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
+/// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let mu_gas = phases.mu_gas();
     Ok(mu_gas / (x + (T::ONE - x) * (mu_gas / phases.mu_liquid())))
 }
 
+/// Computes a comparison parameter for liquid and gas flow resistance.
+/// Use it in correlations that assume both phases are turbulent.
+///
 /// The Lockhart-Martinelli parameter of turbulent liquid and turbulent gas flow:
 /// `Xtt = ((1 - x) / x)^0.9 (rho_g / rho_l)^0.5 (mu_l / mu_g)^0.1`.
 ///
@@ -235,6 +254,7 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// - [`martinelli_parameter`](crate::martinelli_parameter): from the two single-phase gradients.
 /// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
 /// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
+/// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let q = ((T::ONE - x) / x).powf(T::from_f64(0.9));

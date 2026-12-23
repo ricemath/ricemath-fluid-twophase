@@ -16,6 +16,9 @@
 use crate::error::{Error, check_fraction, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Estimates the share of flow area occupied by gas with the Thom relation.
+/// Use it when a Thom slip factor and mass quality are supplied.
+///
 /// Thom (1964) void fraction from the mass quality and the slip ratio.
 ///
 /// # Usage
@@ -43,12 +46,16 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: the other Thom correlation, for wall superheat.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("gamma", gamma)?;
     value(gamma * x / (T::ONE + x * (gamma - T::ONE)))
 }
 
+/// Estimates how much hotter a boiling-water wall is than the saturation temperature.
+/// Use it for the Thom nucleate-boiling estimate from heat flux and pressure.
+///
 /// Thom et al. (1965) wall superheat for nucleate boiling of water.
 ///
 /// # Usage
@@ -75,12 +82,16 @@ pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`thom_void_fraction`]: the Thom void fraction.
+/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
 pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, Error> {
     check_non_negative("heat_flux", heat_flux)?;
     check_non_negative("pressure", pressure)?;
     value(T::from_f64(0.02265) * heat_flux.sqrt() * (-pressure / T::from_f64(8.7e6)).exp())
 }
 
+/// Estimates how strongly a surface transfers heat during nucleate pool boiling.
+/// Use it when the Cooper method’s reduced pressure, roughness, molar mass and heat flux are known.
+///
 /// Cooper (1984) nucleate pool boiling heat transfer coefficient.
 ///
 /// # Usage
@@ -109,6 +120,7 @@ pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, 
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: nucleate boiling wall superheat for water.
+/// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
 pub fn cooper_pool_boiling_htc<T: Float>(
     p_r: T,
     roughness_um: T,
@@ -129,6 +141,9 @@ pub fn cooper_pool_boiling_htc<T: Float>(
     )
 }
 
+/// Computes the Chen factor that increases the convective boiling contribution.
+/// Use it with the turbulent liquid-gas resistance parameter in a Chen boiling calculation.
+///
 /// Chen (1966) convective boiling enhancement factor `F`.
 ///
 /// # Usage
@@ -154,6 +169,7 @@ pub fn cooper_pool_boiling_htc<T: Float>(
 /// # See also
 ///
 /// - [`chen_suppression_factor`]: the Chen suppression factor.
+/// - Reading: [Convection (heat transfer)](https://en.wikipedia.org/wiki/Convection_(heat_transfer)), background on the method.
 pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
     check_positive("x_tt", x_tt)?;
     let inverse = T::ONE / x_tt;
@@ -163,6 +179,9 @@ pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
     value(T::from_f64(2.35) * (inverse + T::from_f64(0.213)).powf(T::from_f64(0.736)))
 }
 
+/// Computes the Chen factor that reduces the nucleate boiling contribution.
+/// Use it with the two-phase Reynolds number in a Chen boiling calculation.
+///
 /// Chen (1966) nucleate boiling suppression factor `S`.
 ///
 /// # Usage
@@ -188,11 +207,15 @@ pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`chen_enhancement_factor`]: the Chen enhancement factor.
+/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
 pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
     check_non_negative("re_tp", re_tp)?;
     value(T::ONE / (T::ONE + T::from_f64(2.53e-6) * re_tp.powf(T::from_f64(1.17))))
 }
 
+/// Estimates heat transfer through a liquid film condensing on a vertical plate.
+/// Use it for the Nusselt laminar-film model with known liquid properties and temperature difference.
+///
 /// Nusselt (1916) laminar film condensation heat transfer coefficient on a vertical plate.
 ///
 /// # Usage
@@ -226,6 +249,7 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`shah_condensation_htc`]: in-tube condensation.
+/// - Reading: [Condensation](https://en.wikipedia.org/wiki/Condensation), background on the method.
 pub fn nusselt_vertical_condensation_htc<T: Float>(
     rho_liquid: T,
     rho_gas: T,
@@ -260,6 +284,9 @@ pub fn nusselt_vertical_condensation_htc<T: Float>(
     value(T::from_f64(0.943) * grouped.sqrt().sqrt())
 }
 
+/// Estimates heat transfer during condensation inside a tube.
+/// Use it to scale a liquid-only heat transfer coefficient with the Shah method.
+///
 /// Shah (1979) in-tube film condensation heat transfer coefficient.
 ///
 /// # Usage
@@ -288,6 +315,7 @@ pub fn nusselt_vertical_condensation_htc<T: Float>(
 /// # See also
 ///
 /// - [`nusselt_vertical_condensation_htc`]: condensation on a vertical plate.
+/// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
 pub fn shah_condensation_htc<T: Float>(h_liquid: T, x: T, p_r: T) -> Result<T, Error> {
     check_non_negative("h_liquid", h_liquid)?;
     check_fraction("x", x, false)?;
