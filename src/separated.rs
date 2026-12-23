@@ -412,17 +412,23 @@ fn acceleration_partials(a: &[f64; 13]) -> [f64; 13] {
     let g = a[0];
     let (s_in, d_in) = inverse_momentum_density(a[1], a[2], a[3], a[4]);
     let (s_out, d_out) = inverse_momentum_density(a[7], a[8], a[9], a[10]);
-    let mut out = [0.0; 13];
-    out[0] = 2.0 * g * (s_out - s_in);
-    for k in 0..2 {
-        out[1 + k] = -g * g * d_in[k];
-        out[7 + k] = g * g * d_out[k];
-    }
-    for k in 0..2 {
-        out[3 + k] = -g * g * d_in[2 + k];
-        out[9 + k] = g * g * d_out[2 + k];
-    }
-    out
+    let [xi, ai, rli, rgi] = d_in.map(|d| -g * g * d);
+    let [xo, ao, rlo, rgo] = d_out.map(|d| g * g * d);
+    [
+        2.0 * g * (s_out - s_in),
+        xi,
+        ai,
+        rli,
+        rgi,
+        0.0,
+        0.0,
+        xo,
+        ao,
+        rlo,
+        rgo,
+        0.0,
+        0.0,
+    ]
 }
 
 fn homogeneous_acceleration_partials(a: &[f64; 11]) -> [f64; 11] {
