@@ -5,11 +5,12 @@ The formulas are those of spec/ (boiling_condensation, chisholm); no Rust code i
 Usage: python3 -I tools/oracle/uncertain_reference.py <output.tsv>
 """
 import sys
-from typing import Any
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from mpmath import diff, log10, mp, mpf, sqrt
+
 Num = Any  # mpmath numbers have no static type
 
 mp.prec = 170  # about 50 decimal digits
