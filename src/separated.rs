@@ -363,3 +363,879 @@ pub fn liquid_velocity<T: Float>(
     check_non_negative("mass_flux", mass_flux)?;
     value(mass_flux * (T::ONE - x) / (phases.rho_liquid() * (T::ONE - alpha)))
 }
+
+// ---- uncertain forms (module `crate::uncertain`) ----
+
+use crate::uncertain::{
+    Measured, MeasuredPhases, Meta, Propagated, Uncertain, UncertainError, flat, meta_of, no_slope,
+    run_p, run_u,
+};
+
+/// `S = x^2 / (alpha rho_gas) + (1 - x)^2 / ((1 - alpha) rho_liquid)` (the inverse of the momentum
+/// density) and its partial derivatives in `x`, `alpha`, `rho_liquid` and `rho_gas`.
+fn inverse_momentum_density(x: f64, alpha: f64, rl: f64, rg: f64) -> (f64, [f64; 4]) {
+    let w = 1.0 - x;
+    let s = x * x / (alpha * rg) + w * w / ((1.0 - alpha) * rl);
+    (
+        s,
+        [
+            2.0 * x / (alpha * rg) - 2.0 * w / ((1.0 - alpha) * rl),
+            -x * x / (alpha * alpha * rg) + w * w / ((1.0 - alpha) * (1.0 - alpha) * rl),
+            -w * w / ((1.0 - alpha) * rl * rl),
+            -x * x / (alpha * rg * rg),
+        ],
+    )
+}
+
+/// `S = x / rho_gas + (1 - x) / rho_liquid` (the inverse of the homogeneous density) and its partial
+/// derivatives in `x`, `rho_liquid` and `rho_gas`.
+fn inverse_homogeneous_density(x: f64, rl: f64, rg: f64) -> (f64, [f64; 3]) {
+    (
+        x / rg + (1.0 - x) / rl,
+        [1.0 / rg - 1.0 / rl, -(1.0 - x) / (rl * rl), -x / (rg * rg)],
+    )
+}
+
+fn void_weighted_density_partials(a: &[f64; 5]) -> [f64; 5] {
+    let [alpha, rl, rg, _, _] = *a;
+    [rg - rl, 1.0 - alpha, alpha, 0.0, 0.0]
+}
+
+fn momentum_density_partials(a: &[f64; 6]) -> [f64; 6] {
+    let [x, alpha, rl, rg, _, _] = *a;
+    let (s, d) = inverse_momentum_density(x, alpha, rl, rg);
+    let k = -1.0 / (s * s);
+    [k * d[0], k * d[1], k * d[2], k * d[3], 0.0, 0.0]
+}
+
+fn acceleration_partials(a: &[f64; 13]) -> [f64; 13] {
+    let g = a[0];
+    let (s_in, d_in) = inverse_momentum_density(a[1], a[2], a[3], a[4]);
+    let (s_out, d_out) = inverse_momentum_density(a[7], a[8], a[9], a[10]);
+    let mut out = [0.0; 13];
+    out[0] = 2.0 * g * (s_out - s_in);
+    for k in 0..2 {
+        out[1 + k] = -g * g * d_in[k];
+        out[7 + k] = g * g * d_out[k];
+    }
+    for k in 0..2 {
+        out[3 + k] = -g * g * d_in[2 + k];
+        out[9 + k] = g * g * d_out[2 + k];
+    }
+    out
+}
+
+fn homogeneous_acceleration_partials(a: &[f64; 11]) -> [f64; 11] {
+    let g = a[0];
+    let (s_in, d_in) = inverse_homogeneous_density(a[1], a[2], a[3]);
+    let (s_out, d_out) = inverse_homogeneous_density(a[6], a[7], a[8]);
+    let mut out = [0.0; 11];
+    out[0] = 2.0 * g * (s_out - s_in);
+    out[1] = -g * g * d_in[0];
+    out[2] = -g * g * d_in[1];
+    out[3] = -g * g * d_in[2];
+    out[6] = g * g * d_out[0];
+    out[7] = g * g * d_out[1];
+    out[8] = g * g * d_out[2];
+    out
+}
+
+fn hydrostatic_partials(a: &[f64; 7]) -> [f64; 7] {
+    let [alpha, rl, rg, _, _, g, s] = *a;
+    let density = alpha * rg + (1.0 - alpha) * rl;
+    [
+        (rg - rl) * g * s,
+        (1.0 - alpha) * g * s,
+        alpha * g * s,
+        0.0,
+        0.0,
+        density * s,
+        density * g,
+    ]
+}
+
+fn gas_velocity_partials(a: &[f64; 7]) -> [f64; 7] {
+    let [x, alpha, _, rg, _, _, g] = *a;
+    let v = g * x / (rg * alpha);
+    [g / (rg * alpha), -v / alpha, 0.0, -v / rg, 0.0, 0.0, x / (rg * alpha)]
+}
+
+fn liquid_velocity_partials(a: &[f64; 7]) -> [f64; 7] {
+    let [x, alpha, rl, _, _, _, g] = *a;
+    let v = g * (1.0 - x) / (rl * (1.0 - alpha));
+    [-g / (rl * (1.0 - alpha)), v / (1.0 - alpha), -v / rl, 0.0, 0.0, 0.0, (1.0 - x) / (rl * (1.0 - alpha))]
+}
+
+fn void_weighted_density_meta(a: &[f64; 5]) -> Meta<5> {
+    meta_of(
+        ["alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"],
+        no_slope!("alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+fn momentum_density_meta(a: &[f64; 6]) -> Meta<6> {
+    meta_of(
+        ["x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"],
+        no_slope!("x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"),
+        a,
+        &[2],
+        &[0, 1],
+        &[],
+    )
+}
+
+fn acceleration_meta(a: &[f64; 13]) -> Meta<13> {
+    meta_of(
+        [
+            "mass_flux",
+            "x_in",
+            "alpha_in",
+            "rho_liquid_in",
+            "rho_gas_in",
+            "mu_liquid_in",
+            "mu_gas_in",
+            "x_out",
+            "alpha_out",
+            "rho_liquid_out",
+            "rho_gas_out",
+            "mu_liquid_out",
+            "mu_gas_out",
+        ],
+        no_slope!(
+            "mass_flux",
+            "x_in",
+            "alpha_in",
+            "rho_liquid_in",
+            "rho_gas_in",
+            "mu_liquid_in",
+            "mu_gas_in",
+            "x_out",
+            "alpha_out",
+            "rho_liquid_out",
+            "rho_gas_out",
+            "mu_liquid_out",
+            "mu_gas_out"
+        ),
+        a,
+        &[3, 9],
+        &[1, 2, 7, 8],
+        &[],
+    )
+}
+
+fn homogeneous_acceleration_meta(a: &[f64; 11]) -> Meta<11> {
+    meta_of(
+        [
+            "mass_flux",
+            "x_in",
+            "rho_liquid_in",
+            "rho_gas_in",
+            "mu_liquid_in",
+            "mu_gas_in",
+            "x_out",
+            "rho_liquid_out",
+            "rho_gas_out",
+            "mu_liquid_out",
+            "mu_gas_out",
+        ],
+        no_slope!(
+            "mass_flux",
+            "x_in",
+            "rho_liquid_in",
+            "rho_gas_in",
+            "mu_liquid_in",
+            "mu_gas_in",
+            "x_out",
+            "rho_liquid_out",
+            "rho_gas_out",
+            "mu_liquid_out",
+            "mu_gas_out"
+        ),
+        a,
+        &[2, 7],
+        &[1, 6],
+        &[],
+    )
+}
+
+fn hydrostatic_meta(a: &[f64; 7]) -> Meta<7> {
+    meta_of(
+        ["alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"],
+        no_slope!("alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"),
+        a,
+        &[1],
+        &[0, 6],
+        &[(6, -1.0)],
+    )
+}
+
+fn gas_velocity_meta(a: &[f64; 7]) -> Meta<7> {
+    meta_of(
+        ["x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"],
+        no_slope!("x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"),
+        a,
+        &[2],
+        &[0, 1],
+        &[],
+    )
+}
+
+/// `void_weighted_density` with an uncertainty: one [`Measured`] for each real input, in the order of the
+/// plain function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of
+/// the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `alpha` and of the phase properties to the density. The plain call is
+/// unchanged. A nominal value within 2 standard deviations of a limit of its range gives the `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::void_weighted_density_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = void_weighted_density_u(m(0.4), ph).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`void_weighted_density`]: the plain call.
+pub fn void_weighted_density_u<T: Float>(
+    alpha: Measured<T>,
+    phases: MeasuredPhases<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 5] = flat(&[&[alpha], &phases.parts()]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &void_weighted_density_meta(&a),
+        void_weighted_density::<T>(alpha.value(), phases.phases()),
+        void_weighted_density_partials,
+    )
+}
+
+/// `void_weighted_density` with arrays of values and standard deviations and an optional correlation
+/// matrix. It gives the output and the full gradient, also of an exact input. The phases are four
+/// consecutive entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::void_weighted_density_propagate;
+/// let v = [0.4, 1000.0, 1.0, 1e-3, 1.8e-5];
+/// let p = void_weighted_density_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`void_weighted_density`]: the plain call.
+pub fn void_weighted_density_propagate(
+    values: &[f64; 5],
+    std_devs: &[f64; 5],
+    correlation: Option<&[[f64; 5]; 5]>,
+) -> Result<Propagated<f64, 5>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| void_weighted_density::<f64>(values[0], ph));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &void_weighted_density_meta(values),
+        plain,
+        void_weighted_density_partials,
+    )
+}
+
+/// `momentum_density` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `x`, `alpha` and of the phase properties to the density. The plain
+/// call is unchanged. A nominal value within 2 standard deviations of a limit of its range gives the
+/// `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::momentum_density_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = momentum_density_u(m(0.3), m(0.9), ph).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`momentum_density`]: the plain call.
+pub fn momentum_density_u<T: Float>(
+    x: Measured<T>,
+    alpha: Measured<T>,
+    phases: MeasuredPhases<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 6] = flat(&[&[x, alpha], &phases.parts()]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &momentum_density_meta(&a),
+        momentum_density::<T>(x.value(), alpha.value(), phases.phases()),
+        momentum_density_partials,
+    )
+}
+
+/// `momentum_density` with arrays of values and standard deviations and an optional correlation matrix.
+/// It gives the output and the full gradient, also of an exact input. The phases are four consecutive
+/// entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::momentum_density_propagate;
+/// let v = [0.3, 0.9, 1000.0, 1.0, 1e-3, 1.8e-5];
+/// let p = momentum_density_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`momentum_density`]: the plain call.
+pub fn momentum_density_propagate(
+    values: &[f64; 6],
+    std_devs: &[f64; 6],
+    correlation: Option<&[[f64; 6]; 6]>,
+) -> Result<Propagated<f64, 6>, UncertainError> {
+    let plain = Phases::new(values[2], values[3], values[4], values[5])
+        .and_then(|ph| momentum_density::<f64>(values[0], values[1], ph));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &momentum_density_meta(values),
+        plain,
+        momentum_density_partials,
+    )
+}
+
+/// `acceleration_pressure_change` with an uncertainty: one [`Measured`] for each real input, in the order of
+/// the plain function (each set of phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has
+/// the bits of the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inlet and outlet states to the pressure change. The plain call is
+/// unchanged. A nominal value within 2 standard deviations of a limit of its range gives the `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::acceleration_pressure_change_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = acceleration_pressure_change_u(m(300.0), m(0.1), m(0.5), ph, m(0.3), m(0.7), ph).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`acceleration_pressure_change`]: the plain call.
+pub fn acceleration_pressure_change_u<T: Float>(
+    mass_flux: Measured<T>,
+    x_in: Measured<T>,
+    alpha_in: Measured<T>,
+    phases_in: MeasuredPhases<T>,
+    x_out: Measured<T>,
+    alpha_out: Measured<T>,
+    phases_out: MeasuredPhases<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 13] = flat(&[
+        &[mass_flux, x_in, alpha_in],
+        &phases_in.parts(),
+        &[x_out, alpha_out],
+        &phases_out.parts(),
+    ]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &acceleration_meta(&a),
+        acceleration_pressure_change::<T>(
+            mass_flux.value(),
+            x_in.value(),
+            alpha_in.value(),
+            phases_in.phases(),
+            x_out.value(),
+            alpha_out.value(),
+            phases_out.phases(),
+        ),
+        acceleration_partials,
+    )
+}
+
+/// `acceleration_pressure_change` with arrays of values and standard deviations and an optional correlation
+/// matrix. It gives the output and the full gradient, also of an exact input. Each set of phases is four
+/// consecutive entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::acceleration_pressure_change_propagate;
+/// let v = [300.0, 0.1, 0.5, 1000.0, 1.0, 1e-3, 1.8e-5, 0.3, 0.7, 900.0, 1.1, 1e-3, 1.8e-5];
+/// let p = acceleration_pressure_change_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`acceleration_pressure_change`]: the plain call.
+pub fn acceleration_pressure_change_propagate(
+    values: &[f64; 13],
+    std_devs: &[f64; 13],
+    correlation: Option<&[[f64; 13]; 13]>,
+) -> Result<Propagated<f64, 13>, UncertainError> {
+    let plain = Phases::new(values[3], values[4], values[5], values[6]).and_then(|pi| {
+        Phases::new(values[9], values[10], values[11], values[12]).and_then(|po| {
+            acceleration_pressure_change::<f64>(
+                values[0], values[1], values[2], pi, values[7], values[8], po,
+            )
+        })
+    });
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &acceleration_meta(values),
+        plain,
+        acceleration_partials,
+    )
+}
+
+/// `homogeneous_acceleration_pressure_change` with an uncertainty: one [`Measured`] for each real input, in
+/// the order of the plain function (each set of phases as [`MeasuredPhases`], made with `Phases::new_u`).
+/// The value has the bits of the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inlet and outlet states to the pressure change. The plain call is
+/// unchanged. A nominal value within 2 standard deviations of a limit of its range gives the `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = homogeneous_acceleration_pressure_change_u(m(300.0), m(0.1), ph, m(0.3), ph).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`homogeneous_acceleration_pressure_change`]: the plain call.
+pub fn homogeneous_acceleration_pressure_change_u<T: Float>(
+    mass_flux: Measured<T>,
+    x_in: Measured<T>,
+    phases_in: MeasuredPhases<T>,
+    x_out: Measured<T>,
+    phases_out: MeasuredPhases<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 11] = flat(&[
+        &[mass_flux, x_in],
+        &phases_in.parts(),
+        &[x_out],
+        &phases_out.parts(),
+    ]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &homogeneous_acceleration_meta(&a),
+        homogeneous_acceleration_pressure_change::<T>(
+            mass_flux.value(),
+            x_in.value(),
+            phases_in.phases(),
+            x_out.value(),
+            phases_out.phases(),
+        ),
+        homogeneous_acceleration_partials,
+    )
+}
+
+/// `homogeneous_acceleration_pressure_change` with arrays of values and standard deviations and an optional
+/// correlation matrix. It gives the output and the full gradient, also of an exact input. Each set of
+/// phases is four consecutive entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change_propagate;
+/// let v = [300.0, 0.1, 1000.0, 1.0, 1e-3, 1.8e-5, 0.3, 900.0, 1.1, 1e-3, 1.8e-5];
+/// let p = homogeneous_acceleration_pressure_change_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`homogeneous_acceleration_pressure_change`]: the plain call.
+pub fn homogeneous_acceleration_pressure_change_propagate(
+    values: &[f64; 11],
+    std_devs: &[f64; 11],
+    correlation: Option<&[[f64; 11]; 11]>,
+) -> Result<Propagated<f64, 11>, UncertainError> {
+    let plain = Phases::new(values[2], values[3], values[4], values[5]).and_then(|pi| {
+        Phases::new(values[7], values[8], values[9], values[10]).and_then(|po| {
+            homogeneous_acceleration_pressure_change::<f64>(values[0], values[1], pi, values[6], po)
+        })
+    });
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &homogeneous_acceleration_meta(values),
+        plain,
+        homogeneous_acceleration_partials,
+    )
+}
+
+/// `hydrostatic_gradient` with an uncertainty: one [`Measured`] for each real input, in the order of the
+/// plain function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of
+/// the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `alpha`, the phase densities, `g` and `sin_angle` to the gradient. The
+/// plain call is unchanged. A nominal value within 2 standard deviations of a limit of its range gives the
+/// `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::hydrostatic_gradient_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = hydrostatic_gradient_u(m(0.4), ph, m(9.81), m(0.5)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`hydrostatic_gradient`]: the plain call.
+pub fn hydrostatic_gradient_u<T: Float>(
+    alpha: Measured<T>,
+    phases: MeasuredPhases<T>,
+    g: Measured<T>,
+    sin_angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 7] = flat(&[&[alpha], &phases.parts(), &[g, sin_angle]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &hydrostatic_meta(&a),
+        hydrostatic_gradient::<T>(alpha.value(), phases.phases(), g.value(), sin_angle.value()),
+        hydrostatic_partials,
+    )
+}
+
+/// `hydrostatic_gradient` with arrays of values and standard deviations and an optional correlation matrix.
+/// It gives the output and the full gradient, also of an exact input. The phases are four consecutive
+/// entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::hydrostatic_gradient_propagate;
+/// let v = [0.4, 1000.0, 1.0, 1e-3, 1.8e-5, 9.81, 0.5];
+/// let p = hydrostatic_gradient_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`hydrostatic_gradient`]: the plain call.
+pub fn hydrostatic_gradient_propagate(
+    values: &[f64; 7],
+    std_devs: &[f64; 7],
+    correlation: Option<&[[f64; 7]; 7]>,
+) -> Result<Propagated<f64, 7>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| hydrostatic_gradient::<f64>(values[0], ph, values[5], values[6]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &hydrostatic_meta(values),
+        plain,
+        hydrostatic_partials,
+    )
+}
+
+/// `gas_velocity` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `x`, `alpha`, `rho_gas` and `mass_flux` to the velocity. The plain
+/// call is unchanged. A nominal value within 2 standard deviations of a limit of its range gives the
+/// `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::gas_velocity_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = gas_velocity_u(m(0.3), m(0.9), ph, m(300.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gas_velocity`]: the plain call.
+pub fn gas_velocity_u<T: Float>(
+    x: Measured<T>,
+    alpha: Measured<T>,
+    phases: MeasuredPhases<T>,
+    mass_flux: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 7] = flat(&[&[x, alpha], &phases.parts(), &[mass_flux]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &gas_velocity_meta(&a),
+        gas_velocity::<T>(x.value(), alpha.value(), phases.phases(), mass_flux.value()),
+        gas_velocity_partials,
+    )
+}
+
+/// `gas_velocity` with arrays of values and standard deviations and an optional correlation matrix. It
+/// gives the output and the full gradient, also of an exact input. The phases are four consecutive
+/// entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::gas_velocity_propagate;
+/// let v = [0.3, 0.9, 1000.0, 1.0, 1e-3, 1.8e-5, 300.0];
+/// let p = gas_velocity_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gas_velocity`]: the plain call.
+pub fn gas_velocity_propagate(
+    values: &[f64; 7],
+    std_devs: &[f64; 7],
+    correlation: Option<&[[f64; 7]; 7]>,
+) -> Result<Propagated<f64, 7>, UncertainError> {
+    let plain = Phases::new(values[2], values[3], values[4], values[5])
+        .and_then(|ph| gas_velocity::<f64>(values[0], values[1], ph, values[6]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &gas_velocity_meta(values),
+        plain,
+        gas_velocity_partials,
+    )
+}
+
+/// `liquid_velocity` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `x`, `alpha`, `rho_liquid` and `mass_flux` to the velocity. The plain
+/// call is unchanged. A nominal value within 2 standard deviations of a limit of its range gives the
+/// `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::separated::liquid_velocity_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = liquid_velocity_u(m(0.3), m(0.9), ph, m(300.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`liquid_velocity`]: the plain call.
+pub fn liquid_velocity_u<T: Float>(
+    x: Measured<T>,
+    alpha: Measured<T>,
+    phases: MeasuredPhases<T>,
+    mass_flux: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 7] = flat(&[&[x, alpha], &phases.parts(), &[mass_flux]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &gas_velocity_meta(&a),
+        liquid_velocity::<T>(x.value(), alpha.value(), phases.phases(), mass_flux.value()),
+        liquid_velocity_partials,
+    )
+}
+
+/// `liquid_velocity` with arrays of values and standard deviations and an optional correlation matrix. It
+/// gives the output and the full gradient, also of an exact input. The phases are four consecutive
+/// entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::separated::liquid_velocity_propagate;
+/// let v = [0.3, 0.9, 1000.0, 1.0, 1e-3, 1.8e-5, 300.0];
+/// let p = liquid_velocity_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`liquid_velocity`]: the plain call.
+pub fn liquid_velocity_propagate(
+    values: &[f64; 7],
+    std_devs: &[f64; 7],
+    correlation: Option<&[[f64; 7]; 7]>,
+) -> Result<Propagated<f64, 7>, UncertainError> {
+    let plain = Phases::new(values[2], values[3], values[4], values[5])
+        .and_then(|ph| liquid_velocity::<f64>(values[0], values[1], ph, values[6]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &gas_velocity_meta(values),
+        plain,
+        liquid_velocity_partials,
+    )
+}

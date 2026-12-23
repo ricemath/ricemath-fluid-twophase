@@ -432,3 +432,139 @@ fn drift_fraction<T: Float>(
     let rho_liquid = phases.rho_liquid();
     value(x / (c0 * (x + w * (rho_gas / rho_liquid)) + rho_gas * drift_velocity / mass_flux))
 }
+
+// ---- uncertain form (module `crate::uncertain`) ----
+
+use crate::uncertain::{
+    Measured, MeasuredPhases, Meta, Propagated, Uncertain, UncertainError, flat, meta_of, no_slope,
+    run_p, run_u,
+};
+
+/// Exact partial derivatives of `alpha = x / D`, `D = c0 (x + (1 - x) rho_gas / rho_liquid) +
+/// rho_gas v / G`. Inputs: `x, rho_liquid, rho_gas, mu_liquid, mu_gas, mass_flux, c0, drift_velocity`.
+fn drift_flux_void_fraction_partials(a: &[f64; 8]) -> [f64; 8] {
+    let [x, rl, rg, _, _, g, c0, v] = *a;
+    let w = 1.0 - x;
+    let d = c0 * (x + w * rg / rl) + rg * v / g;
+    let dd = [
+        c0 * (1.0 - rg / rl),
+        -c0 * w * rg / (rl * rl),
+        c0 * w / rl + v / g,
+        0.0,
+        0.0,
+        -rg * v / (g * g),
+        x + w * rg / rl,
+        rg / g,
+    ];
+    let mut out = dd.map(|k| -x * k / (d * d));
+    out[0] += 1.0 / d;
+    out
+}
+
+fn drift_flux_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"),
+        a,
+        &[1],
+        &[0],
+        &[(6, 1.0)],
+    )
+}
+
+/// `drift_flux_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the
+/// plain function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of
+/// the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged. A
+/// nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, `c0` at least 1,
+/// `drift_velocity` at least 0) gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::drift_flux_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = drift_flux_void_fraction_u(m(0.3), ph, m(300.0), m(1.2), m(0.2)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`drift_flux_void_fraction`]: the plain call.
+pub fn drift_flux_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+    mass_flux: Measured<T>,
+    c0: Measured<T>,
+    drift_velocity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 8] = flat(&[&[x], &phases.parts(), &[mass_flux, c0, drift_velocity]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &drift_flux_void_fraction_meta(&a),
+        drift_flux_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+            mass_flux.value(),
+            c0.value(),
+            drift_velocity.value(),
+        ),
+        drift_flux_void_fraction_partials,
+    )
+}
+
+/// `drift_flux_void_fraction` with arrays of values and standard deviations and an optional correlation
+/// matrix. It gives the output and the full gradient, also of an exact input. The phases are four
+/// consecutive entries: `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::drift_flux_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 300.0, 1.2, 0.2];
+/// let p = drift_flux_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`drift_flux_void_fraction`]: the plain call.
+pub fn drift_flux_void_fraction_propagate(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    correlation: Option<&[[f64; 8]; 8]>,
+) -> Result<Propagated<f64, 8>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4]).and_then(|ph| {
+        drift_flux_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7])
+    });
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &drift_flux_void_fraction_meta(values),
+        plain,
+        drift_flux_void_fraction_partials,
+    )
+}
