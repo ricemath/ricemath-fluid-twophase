@@ -10,7 +10,9 @@ fn every_public_function_is_in_the_scope_table() {
     let mut missing = Vec::new();
     let mut count = 0;
     for sig in sigs::source_signatures() {
-        let Some(rest) = sig.strip_prefix("sig ") else { continue };
+        let Some(rest) = sig.strip_prefix("sig ") else {
+            continue;
+        };
         let (key, text) = rest.split_once(' ').unwrap();
         if !text.starts_with("pub fn ") {
             continue;
@@ -31,7 +33,10 @@ fn every_public_function_is_in_the_scope_table() {
         }
     }
     assert!(count >= 60, "{count}");
-    assert!(missing.is_empty(), "not in docs/uncertainty-scope.md: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "not in docs/uncertainty-scope.md: {missing:?}"
+    );
 }
 
 #[test]
@@ -42,12 +47,19 @@ fn seam_table_names_only_table_functions() {
     assert!(rows >= 5, "{rows}");
     for l in seams.lines().filter(|l| l.starts_with("| `")) {
         let name = l.split('`').nth(1).unwrap();
-        assert!(doc.contains(&format!("| `{}::{name}` | yes", name_module(&doc, name))), "{name}");
+        assert!(
+            doc.contains(&format!("| `{}::{name}` | yes", name_module(&doc, name))),
+            "{name}"
+        );
     }
 }
 
 fn name_module(doc: &str, name: &str) -> String {
     let needle = format!("::{name}` | yes");
     let line = doc.lines().find(|l| l.contains(&needle)).unwrap_or("");
-    line.trim_start_matches("| `").split("::").next().unwrap_or("").to_owned()
+    line.trim_start_matches("| `")
+        .split("::")
+        .next()
+        .unwrap_or("")
+        .to_owned()
 }

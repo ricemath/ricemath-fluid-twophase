@@ -13,7 +13,11 @@ pub(crate) fn header_functions() -> Vec<String> {
     for stmt in text.split(';') {
         let tail = stmt.rsplit("*/").next().unwrap_or("");
         let s = squash(tail);
-        if s.contains("rm_fluidtwophase_") && s.contains('(') && !s.starts_with("typedef") && !s.starts_with('*') {
+        if s.contains("rm_fluidtwophase_")
+            && s.contains('(')
+            && !s.starts_with("typedef")
+            && !s.starts_with('*')
+        {
             out.push(format!("capi {s}"));
         }
     }

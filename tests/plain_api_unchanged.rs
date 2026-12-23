@@ -3,12 +3,12 @@
 //! `tests/data/plain_api.txt`. A new function is allowed; a changed or missing one fails.
 //! To write the data again (this test never writes it):
 //! `cargo test --offline --locked --test plain_api_write -- --ignored`
-#[path = "plain_api_cases/sigs.rs"]
-mod sigs;
 #[path = "plain_api_cases/header.rs"]
 mod header;
 #[path = "plain_api_cases/results.rs"]
 mod results;
+#[path = "plain_api_cases/sigs.rs"]
+mod sigs;
 
 use std::collections::HashSet;
 
@@ -52,5 +52,8 @@ fn pin_has_enough_points() {
     let res = p.iter().filter(|l| l.starts_with("res f64 ")).count();
     assert!(res >= 3 * 60, "{res}");
     assert!(p.iter().filter(|l| l.starts_with("capi ")).count() >= 60);
-    assert!(!p.iter().any(|l| l.contains(" err:")), "pinned points must be normal");
+    assert!(
+        !p.iter().any(|l| l.contains(" err:")),
+        "pinned points must be normal"
+    );
 }

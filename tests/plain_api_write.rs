@@ -2,12 +2,12 @@
 //! is wanted (owner decision):
 //! `cargo test --offline --locked --test plain_api_write -- --ignored`
 //! The test `plain_api_unchanged.rs` never writes the data.
-#[path = "plain_api_cases/sigs.rs"]
-mod sigs;
 #[path = "plain_api_cases/header.rs"]
 mod header;
 #[path = "plain_api_cases/results.rs"]
 mod results;
+#[path = "plain_api_cases/sigs.rs"]
+mod sigs;
 
 #[test]
 #[ignore = "writes tests/data/plain_api.txt; run by hand"]

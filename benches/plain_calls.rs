@@ -2,7 +2,9 @@
 //! Run the ignored test in release mode (see `docs/benchmarks.md`).
 
 use core::hint::black_box;
-use ricemath_fluid_twophase::{Phases, homogeneous_density, homogeneous_void_fraction, mcadams_viscosity};
+use ricemath_fluid_twophase::{
+    Phases, homogeneous_density, homogeneous_void_fraction, mcadams_viscosity,
+};
 use std::time::Instant;
 
 const CALLS: u32 = 2_000_000;
@@ -18,7 +20,7 @@ fn median_ns(mut run: impl FnMut() -> f64) -> f64 {
         })
         .collect();
     times.sort_by(f64::total_cmp);
-    times[SAMPLES / 2]
+    times.get(SAMPLES / 2).copied().unwrap_or(0.0)
 }
 
 fn loop_sum<T: ricemath_fluid_twophase::Float>(
