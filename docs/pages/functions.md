@@ -1495,6 +1495,9 @@ Each function below also has a form with the ending `_u` and a form with the end
 - `void_weighted_density_u`, `momentum_density_u`, `hydrostatic_gradient_u`, `gas_velocity_u`, `liquid_velocity_u`: limits: `x` and `alpha` from 0 to 1 (`momentum_density`, `gas_velocity` and `liquid_velocity` need `alpha` strictly inside), `sin_angle` from -1 to 1, `g > 0`, `mass_flux >= 0`, and the phases.
 - `acceleration_pressure_change_u`, `homogeneous_acceleration_pressure_change_u`: limits: `mass_flux > 0`, `x_in`, `x_out` (and for the first `alpha_in`, `alpha_out`) from 0 to 1, and the phases at inlet and outlet.
 - `drift_flux_void_fraction_u`: limits: `x` from 0 to 1, `mass_flux > 0`, `c0 >= 1`, `drift_velocity >= 0` and the phases.
+- `zivi_void_fraction_u`, `chisholm_void_fraction_u`, `smith_void_fraction_u`, `armand_void_fraction_u`, `fauske_void_fraction_u`, `huq_loth_void_fraction_u`, `gregory_scott_void_fraction_u`: limits: `x` from 0 to 1 and the phases. No corner and no jump: the formulas have no seam, and the slopes are finite on the whole range.
+- `lockhart_martinelli_void_fraction_u`, `baroczy_void_fraction_u`, `dix_void_fraction_u`: limits: `x` from 0 to 1 and the phases (`dix` also needs `sigma`, `mass_flux` and `g` above 0). The slope in `x` is infinite at `x = 0` and `x = 1` (for `dix` at `x = 1`): with a standard deviation above 0 on `x` there, the output is unavailable and the reason names `x`; inside the range near that edge the result is normal with `near_limit`.
+- `rouhani_axelsson_void_fraction_u`, `nicklin_wilkes_davidson_void_fraction_u`, `rouhani_axelsson_2_void_fraction_u`: limits: `x` from 0 to 1, `mass_flux`, `g` (and `sigma` or `diameter` where the function has them) above 0, and the phases. No corner and no jump.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

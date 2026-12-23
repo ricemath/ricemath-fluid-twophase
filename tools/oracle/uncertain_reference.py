@@ -46,8 +46,7 @@ F = {
     ),
     "nusselt_vertical_condensation_htc": (
         lambda rl, rg, mu, k, h, g, L, dt: (
-            mpf("0.943")
-            * ((rl / mu) * ((rl - rg) / L) * (g / dt) * h * k**3) ** mpf("0.25")
+            mpf("0.943") * ((rl / mu) * ((rl - rg) / L) * (g / dt) * h * k**3) ** mpf("0.25")
         ),
         [[1000.0, 1.0, 3e-4, 0.6, 2.2e6, 9.81, 2.0, 10.0]],
     ),
@@ -171,15 +170,11 @@ F.update(
             [[2.0e5, 1.0e5, 2.7e6], [3.0e6, 1.0e5, 2.7e6]],
         ),
         "slip_quality": (
-            _drop_mu(
-                lambda al, rl, rg, s: al * s * rg / (al * s * rg + (1 - al) * rl), 1
-            ),
+            _drop_mu(lambda al, rl, rg, s: al * s * rg / (al * s * rg + (1 - al) * rl), 1),
             [[0.6, *PHASES, 2.0], [0.2, *PHASES_B, 1.5]],
         ),
         "slip_ratio": (
-            _drop_mu(
-                lambda x, al, rl, rg: (x * (1 - al)) / ((1 - x) * al) * (rl / rg), 2
-            ),
+            _drop_mu(lambda x, al, rl, rg: (x * (1 - al)) / ((1 - x) * al) * (rl / rg), 2),
             [[0.2, 0.7, *PHASES], [0.05, 0.4, *PHASES_B]],
         ),
         "friedel_multiplier": (
@@ -290,6 +285,122 @@ F.update(
 )
 
 
+def _slip_alpha(x: Num, rl: Num, rg: Num, s: Num) -> Num:
+    """Void fraction of a slip ratio `s`."""
+    a = x * rl
+    return a / (a + s * (1 - x) * rg)
+
+
+def _smith_slip(x: Num, rl: Num, rg: Num) -> Num:
+    """Smith slip ratio with K = 0.4."""
+    k = mpf("0.4")
+    q = k * (1 - x)
+    return k + (1 - k) * sqrt((x * rl / rg + q) / (x + q))
+
+
+def _huq_loth(x: Num, rl: Num, rg: Num) -> Num:
+    """Huq and Loth void fraction (the published form, valid inside 0 < x < 1)."""
+    r = rl / rg
+    return 1 - 2 * (1 - x) ** 2 / (1 - 2 * x + sqrt(1 + 4 * x * (1 - x) * (r - 1)))
+
+
+def _drift_alpha(x: Num, rl: Num, rg: Num, mass_flux: Num, *drift: Num) -> Num:
+    """Drift-flux void fraction; `drift` is the distribution parameter and the drift velocity."""
+    c0, vgj = drift
+    return x / (c0 * (x + (1 - x) * rg / rl) + rg * vgj / mass_flux)
+
+
+def _q4(rl: Num, rg: Num, s: Num, g: Num) -> Num:
+    """Fourth root of g sigma (rl - rg) / rl^2."""
+    return (g * s * (rl - rg) / rl / rl) ** (mpf(1) / 4)
+
+
+def _dix_c0(x: Num, rl: Num, rg: Num) -> Num:
+    """Distribution parameter of Dix."""
+    ratio = rg / rl
+    beta = x / (x + (1 - x) * ratio)
+    b = ratio ** mpf("0.1")
+    return beta + beta ** (1 - b) * (1 - beta) ** b
+
+
+# Part 4: void_slip and void_drift (the phases are four inputs).
+_SLIP = {
+    "zivi_void_fraction": lambda x, rl, rg: _slip_alpha(x, rl, rg, (rl / rg) ** (mpf(1) / 3)),
+    "chisholm_void_fraction": lambda x, rl, rg: _slip_alpha(x, rl, rg, sqrt(1 + x * (rl / rg - 1))),
+    "smith_void_fraction": lambda x, rl, rg: _slip_alpha(x, rl, rg, _smith_slip(x, rl, rg)),
+    "armand_void_fraction": lambda x, rl, rg: mpf("0.833") * x * rl / (x * rl + (1 - x) * rg),
+    "fauske_void_fraction": lambda x, rl, rg: _slip_alpha(x, rl, rg, sqrt(rl / rg)),
+    "huq_loth_void_fraction": _huq_loth,
+}
+for _name, _f in _SLIP.items():
+    F[_name] = (
+        _drop_mu(_f, 1),
+        [[0.3, *PHASES], [0.8, *PHASES_B], [0.05, *PHASES]],
+    )
+F["lockhart_martinelli_void_fraction"] = (
+    lambda x, rl, rg, ml, mg: (
+        1
+        / (
+            1
+            + mpf("0.28")
+            * (((1 - x) / x) ** mpf("0.9") * sqrt(rg / rl) * (ml / mg) ** mpf("0.1")) ** mpf("0.71")
+        )
+    ),
+    [[0.3, *PHASES], [0.8, *PHASES_B]],
+)
+F["baroczy_void_fraction"] = (
+    lambda x, rl, rg, ml, mg: (
+        1 / (1 + ((1 - x) / x) ** mpf("0.74") * (rg / rl) ** mpf("0.65") * (ml / mg) ** mpf("0.13"))
+    ),
+    [[0.3, *PHASES], [0.8, *PHASES_B]],
+)
+F["gregory_scott_void_fraction"] = (
+    _drop_mu(lambda x, rl, rg: _drift_alpha(x, rl, rg, 1, mpf("1.19"), 0), 1),
+    [[0.3, *PHASES], [0.8, *PHASES_B]],
+)
+F["rouhani_axelsson_void_fraction"] = (
+    _drop_mu(
+        lambda x, rl, rg, s, G, g: _drift_alpha(
+            x, rl, rg, G, 1 + mpf("0.12") * (1 - x), mpf("1.18") * (1 - x) * _q4(rl, rg, s, g)
+        ),
+        1,
+    ),
+    [[0.3, *PHASES, 0.07, 300.0, 9.81], [0.6, *PHASES_B, 0.02, 500.0, 9.81]],
+)
+F["nicklin_wilkes_davidson_void_fraction"] = (
+    _drop_mu(
+        lambda x, rl, rg, G, d, g: _drift_alpha(
+            x, rl, rg, G, mpf("1.2"), mpf("0.35") * sqrt(g * d)
+        ),
+        1,
+    ),
+    [[0.3, *PHASES, 300.0, 0.05, 9.81], [0.6, *PHASES_B, 500.0, 0.02, 9.81]],
+)
+F["dix_void_fraction"] = (
+    _drop_mu(
+        lambda x, rl, rg, s, G, g: _drift_alpha(
+            x, rl, rg, G, _dix_c0(x, rl, rg), mpf("2.9") * _q4(rl, rg, s, g)
+        ),
+        1,
+    ),
+    [[0.3, *PHASES, 0.07, 300.0, 9.81], [0.6, *PHASES_B, 0.02, 500.0, 9.81]],
+)
+F["rouhani_axelsson_2_void_fraction"] = (
+    _drop_mu(
+        lambda x, rl, rg, s, G, d, g: _drift_alpha(
+            x,
+            rl,
+            rg,
+            G,
+            1 + mpf("0.2") * (1 - x) * (g * d) ** (mpf(1) / 4) * sqrt(rl / G),
+            mpf("1.18") * (1 - x) * _q4(rl, rg, s, g),
+        ),
+        1,
+    ),
+    [[0.3, *PHASES, 0.07, 300.0, 0.05, 9.81], [0.6, *PHASES_B, 0.02, 500.0, 0.02, 9.81]],
+)
+
+
 def main(path: str) -> None:
     """Write the reference table to `path`."""
     lines = []
@@ -297,10 +408,7 @@ def main(path: str) -> None:
         for pt in points:
             args = [mpf(x) for x in pt]
             n = len(args)
-            grad = [
-                diff(f, args, tuple(1 if j == i else 0 for j in range(n)))
-                for i in range(n)
-            ]
+            grad = [diff(f, args, tuple(1 if j == i else 0 for j in range(n))) for i in range(n)]
             row: list[str] = [
                 name,
                 str(n),

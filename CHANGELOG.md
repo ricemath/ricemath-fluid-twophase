@@ -4,7 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
-- Rust crate: the functions of `critical_fittings`, `flow` and `friedel` have forms with the endings `_u` and `_propagate` that take numbers with a standard deviation. The plain functions do not change.
+- Rust crate: the functions of `critical_fittings`, `flow`, `friedel`, `void_drift` and `void_slip` have forms with the endings `_u` and `_propagate` that take numbers with a standard deviation. The plain functions do not change.
 - New NuGet package `RiceMath.FluidTwophase` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built). The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag.
 - No change to any function or result. New test `tests/plain_api_unchanged.rs` pins the public signatures, the C header functions and the result bits of the plain scalar functions. New page `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. New timing of plain calls in `docs/benchmarks.md`.
 
