@@ -7,7 +7,11 @@ const PAGE: &str = "docs/pages/functions.md";
 #[test]
 fn no_link_to_titles_without_a_matching_article() {
     let page = fs::read_to_string(PAGE).expect("page");
-    for bad in ["wiki/Drift_flux", "wiki/Homogeneous_flow_model", "wiki/Void_fraction"] {
+    for bad in [
+        "wiki/Drift_flux",
+        "wiki/Homogeneous_flow_model",
+        "wiki/Void_fraction",
+    ] {
         assert!(!page.contains(bad), "link {bad} must not appear");
     }
 }
@@ -25,7 +29,14 @@ fn drawings_are_small_safe_and_referenced() {
         let text = fs::read_to_string(&path).expect("svg");
         assert!(text.len() <= 40 * 1024);
         assert!(text.contains("<title") && text.contains("<desc"));
-        for banned in ["<script", "href=\"http", "@font-face", "<image", " onload=", " onclick="] {
+        for banned in [
+            "<script",
+            "href=\"http",
+            "@font-face",
+            "<image",
+            " onload=",
+            " onclick=",
+        ] {
             assert!(!text.contains(banned), "{banned} in {}", path.display());
         }
         let name = path.file_name().and_then(|n| n.to_str()).expect("name");
