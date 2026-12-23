@@ -7,9 +7,14 @@ Route O only: no code of the crate is called.
 """
 
 import re
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, TypeAlias
 
 from mpmath import diff, log, mp, mpf, nstr, sqrt
+
+# mpmath creates its concrete scalar class dynamically; retain container and callable types.
+MpNumber: TypeAlias = Any
 
 mp.dps = 50
 REL_STD = mpf("0.01")  # typical std_dev of a result: 1 % of its value
@@ -66,7 +71,7 @@ def limits(sig: str, body: str) -> str:
 
 
 # ---- seams ------------------------------------------------------------------------------------
-def b_branches():
+def b_branches() -> dict[str, Callable[[MpNumber, MpNumber], MpNumber]]:
     """Return the branches of chisholm_b_coefficient as functions of (gamma, G)."""
     return {
         "G<=500": lambda _g, _G: mpf("4.8"),
@@ -78,18 +83,25 @@ def b_branches():
     }
 
 
-def mult(Bf, x):
+def mult(
+    Bf: Callable[[MpNumber, MpNumber], MpNumber], x: MpNumber
+) -> Callable[[MpNumber, MpNumber], MpNumber]:
     """Wrap a B-coefficient branch as a multiplier at quality x."""
     return lambda g, G: (
         1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
     )
 
 
-def seam(left, right, var_index: int, point):
+def seam(
+    left: Callable[..., MpNumber],
+    right: Callable[..., MpNumber],
+    var_index: int,
+    point: tuple[MpNumber, ...],
+) -> tuple[MpNumber, MpNumber, MpNumber, MpNumber]:
     """Step (right - left) and the slopes of both branches at `point` along variable var_index."""
 
-    def along(f):
-        def h(v):
+    def along(f: Callable[..., MpNumber]) -> Callable[[MpNumber], MpNumber]:
+        def h(v: MpNumber) -> MpNumber:
             p = list(point)
             p[var_index] = v
             return f(*p)
@@ -103,17 +115,17 @@ def seam(left, right, var_index: int, point):
     return step, diff(lf, v0), diff(rf, v0), value
 
 
-def verdict(step, value) -> str:
+def verdict(step: MpNumber, value: MpNumber) -> str:
     """Classify the step relative to the typical result uncertainty."""
     std = REL_STD * abs(value)
     return "corner" if abs(step) <= STEP_RULE * std else "jump"
 
 
 # Entries: function, seam, variable, point, step, slopes, value and verdict.
-SEAMS = []
+SEAMS: list[tuple[str, str, str, str, MpNumber, MpNumber, MpNumber, MpNumber, str]] = []
 
 
-def add(func: str, desc: str, var: str, ptxt: str, res) -> None:
+def add(func: str, desc: str, var: str, ptxt: str, res: tuple[MpNumber, MpNumber, MpNumber, MpNumber]) -> None:
     """Append a seam measurement and its uncertainty classification."""
     step, sl, sr, val = res
     SEAMS.append((func, desc, var, ptxt, step, sl, sr, val, verdict(step, val)))
@@ -217,7 +229,7 @@ SEAMS.append(
 
 
 # gronnerud_multiplier at Froude = 1 (water and air, x = 0.3, d = 0.05 m, g = 9.80665): vary G.
-def gronnerud(G, branch: str):
+def gronnerud(G: MpNumber, branch: str) -> MpNumber:
     """Evaluate one branch of the Gronnerud multiplier at mass flux G."""
     rl, rg, ml, mg = mpf(998), mpf("1.2"), mpf("1e-3"), mpf("1.8e-5")
     d, g, x = mpf("0.05"), mpf("9.80665"), mpf("0.3")
