@@ -164,7 +164,7 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 }
 
 /// Estimates the viscosity of a gas-liquid mixture.
-/// Use it when your flow model calls for the McAdams mixture viscosity.
+/// Use it when your flow model calls for the `McAdams` mixture viscosity.
 ///
 /// The viscosity of the homogeneous mixture by `McAdams`:
 /// `mu_h = 1 / (x / mu_g + (1 - x) / mu_l)`.

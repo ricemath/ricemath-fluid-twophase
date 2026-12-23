@@ -131,6 +131,9 @@ pub fn friedel_multiplier<T: Float>(
     )
 }
 
+/// Compares mixture inertia with gravity through the Froude number.
+/// Use it as an input to the Friedel pressure-loss method.
+///
 /// The homogeneous mixture Froude number, `G^2 / (g D rho^2)`.
 ///
 /// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `g`
@@ -179,6 +182,9 @@ pub fn two_phase_froude_number<T: Float>(
     value(froude_unchecked(mass_flux, density, diameter, g))
 }
 
+/// Compares mixture inertia with surface tension through the Weber number.
+/// Use it as an input to the Friedel pressure-loss method.
+///
 /// The homogeneous mixture Weber number, `G^2 D / (sigma rho)`.
 ///
 /// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `sigma`

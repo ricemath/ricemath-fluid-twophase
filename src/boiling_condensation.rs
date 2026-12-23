@@ -46,7 +46,7 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: the other Thom correlation, for wall superheat.
-/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("gamma", gamma)?;
