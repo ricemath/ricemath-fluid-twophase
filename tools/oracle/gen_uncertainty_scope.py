@@ -1,27 +1,29 @@
-"""Writes docs/uncertainty-scope.md: every public function of src/, in scope or not for uncertain
-numbers, the input limits read from the source, and the seams with step and slopes (mpmath, 50
+"""Write the uncertainty scope table and seam measurements.
+
+List every public function of src/, in scope or not for uncertain numbers, the input limits
+read from the source, and the seams with step and slopes (mpmath, 50
 digits). Run from the repository root: python3 -I tools/oracle/gen_uncertainty_scope.py
 Route O only: no code of the crate is called.
 """
 
-import glob
-import os
 import re
+from collections.abc import Callable
+from pathlib import Path
 
-from mpmath import diff, mp, mpf, nstr, sqrt
+from mpmath import diff, log, mp, mpf, nstr, sqrt
 
 mp.dps = 50
 REL_STD = mpf("0.01")  # typical std_dev of a result: 1 % of its value
 STEP_RULE = mpf("0.01")  # corner when |step| <= 1 % of std_dev
 
 
-def functions():
-    """(module, name, signature, body) of each public function of src/*.rs, test code removed."""
+def functions() -> list[tuple[str, str, str, str]]:
+    """Return module, name, signature and body for public functions, excluding test code."""
     out = []
-    for path in sorted(glob.glob("src/*.rs")):
-        module = os.path.basename(path)[:-3]
-        text = open(path).read().split("#[cfg(test)]")[0]
-        text = "\n".join(l for l in text.split("\n") if not l.lstrip().startswith("//"))
+    for path in sorted(Path("src").glob("*.rs")):
+        module = path.stem
+        text = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        text = "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("//"))
         for m in re.finditer(r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE):
             end = text.find(
                 "\n    }\n" if text[m.start() : m.start() + 4] == "    " else "\n}\n", m.end()
@@ -30,10 +32,13 @@ def functions():
     return out
 
 
-def limits(sig, body):
+def limits(sig: str, body: str) -> str:
+    """Extract the input limits checked by the function body."""
     found = []
     for m in re.finditer(
-        r'check_(finite|non_negative|positive|between|fraction)\(\s*"(\w+)"\s*,\s*[^,)]+(?:,\s*([^)]*))?\)',
+        (
+            'check_(finite|non_negative|positive|between|fraction)\\(\\s*"(\\w+)"\\s*,\\s*[^,)]+(?:,\\s*([^)]*))?\\)'
+        ),
         body,
     ):
         kind, name, rest = m.group(1), m.group(2), (m.group(3) or "").strip()
@@ -58,29 +63,32 @@ def limits(sig, body):
 
 
 # ---- seams ------------------------------------------------------------------------------------
-def b_branches():
-    """The branches of chisholm_b_coefficient as functions of (gamma, G)."""
+def b_branches() -> dict[str, Callable[[mpf, mpf], mpf]]:
+    """Return the branches of chisholm_b_coefficient as functions of (gamma, G)."""
     return {
-        "G<=500": lambda g, G: mpf("4.8"),
-        "500<G<1900": lambda g, G: mpf(2400) / G,
-        "G>=1900": lambda g, G: mpf(55) / sqrt(G),
+        "G<=500": lambda _g, _G: mpf("4.8"),
+        "500<G<1900": lambda _g, G: mpf(2400) / G,
+        "G>=1900": lambda _g, G: mpf(55) / sqrt(G),
         "g<=28,G<=600": lambda g, G: mpf(520) / g / sqrt(G),
-        "g<=28,G>600": lambda g, G: mpf(21) / g,
+        "g<=28,G>600": lambda g, _G: mpf(21) / g,
         "g>28": lambda g, G: mpf(15000) / g / g / sqrt(G),
     }
 
 
-def mult(Bf, x):
+def mult(Bf: Callable[[mpf, mpf], mpf], x: mpf) -> Callable[[mpf, mpf], mpf]:
+    """Wrap a B-coefficient branch as a multiplier at quality x."""
     return lambda g, G: (
         1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
     )
 
 
-def seam(left, right, var_index, point):
+def seam(
+    left: Callable[..., mpf], right: Callable[..., mpf], var_index: int, point: tuple[mpf, ...]
+) -> tuple[mpf, mpf, mpf, mpf]:
     """Step (right - left) and the slopes of both branches at `point` along variable var_index."""
 
-    def along(f):
-        def h(v):
+    def along(f: Callable[..., mpf]) -> Callable[[mpf], mpf]:
+        def h(v: mpf) -> mpf:
             p = list(point)
             p[var_index] = v
             return f(*p)
@@ -94,15 +102,18 @@ def seam(left, right, var_index, point):
     return step, diff(lf, v0), diff(rf, v0), value
 
 
-def verdict(step, value):
+def verdict(step: mpf, value: mpf) -> str:
+    """Classify the step relative to the typical result uncertainty."""
     std = REL_STD * abs(value)
     return "corner" if abs(step) <= STEP_RULE * std else "jump"
 
 
-SEAMS = []  # (function, seam description, variable, point text, step, slope_left, slope_right, value, result)
+# Entries: function, seam, variable, point, step, slopes, value and verdict.
+SEAMS: list[tuple[str, str, str, str, mpf, mpf, mpf, mpf, str]] = []
 
 
-def add(func, desc, var, ptxt, res):
+def add(func: str, desc: str, var: str, ptxt: str, res: tuple[mpf, mpf, mpf, mpf]) -> None:
+    """Append a seam measurement and its uncertainty classification."""
     step, sl, sr, val = res
     SEAMS.append((func, desc, var, ptxt, step, sl, sr, val, verdict(step, val)))
 
@@ -151,7 +162,7 @@ add(
     "1/x_tt = 0.1",
     "x_tt",
     "x_tt=10",
-    seam(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), lambda t: mpf(1), 0, (mpf(10),)),
+    seam(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), lambda _t: mpf(1), 0, (mpf(10),)),
 )
 SEAMS[-1] = (*SEAMS[-1][:4], -SEAMS[-1][4], SEAMS[-1][6], SEAMS[-1][5], SEAMS[-1][7], SEAMS[-1][8])
 # (left of the seam is x_tt < 10, the formula; right is the constant 1: the swap above puts the
@@ -177,16 +188,12 @@ SEAMS.append(
 
 
 # gronnerud_multiplier at Froude = 1 (water and air, x = 0.3, d = 0.05 m, g = 9.80665): vary G.
-def gronnerud(G, branch):
+def gronnerud(G: mpf, branch: str) -> mpf:
+    """Evaluate one branch of the Gronnerud multiplier at mass flux G."""
     rl, rg, ml, mg = mpf(998), mpf("1.2"), mpf("1e-3"), mpf("1.8e-5")
     d, g, x = mpf("0.05"), mpf("9.80665"), mpf("0.3")
     fr = (G / rl) ** 2 / (g * d)
-    if branch == "low":
-        from mpmath import log
-
-        factor = fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2
-    else:
-        factor = mpf(1)
+    factor = fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2 if branch == "low" else mpf(1)
     dpfr = factor * (x + 4 * (x ** mpf("1.8") - x**10 * sqrt(factor)))
     ratio = (rl / rg) / (ml / mg) ** mpf("0.25")
     return 1 + dpfr * (ratio - 1)
@@ -211,9 +218,17 @@ INHERIT = {
     "gronnerud_gradient": "gronnerud_multiplier",
 }
 NOTES = {
-    "chisholm_b_multiplier": "x = 0 and equal gradients return 1 early; the formula also gives 1 there, so these are no seams.",
-    "critical_pressure_ratio_leung": "bisection on a smooth residual (at most 200 steps): no seam; the slope follows the implicit function rule.",
-    "drift_flux_quality": "an alpha with denominator <= 0 or quality > 1 gives an error (domain edge), not a jump.",
+    "chisholm_b_multiplier": (
+        "x = 0 and equal gradients return 1 early; the formula also gives 1 "
+        "there, so these are no seams."
+    ),
+    "critical_pressure_ratio_leung": (
+        "bisection on a smooth residual (at most 200 steps): no seam; the "
+        "slope follows the implicit function rule."
+    ),
+    "drift_flux_quality": (
+        "an alpha with denominator <= 0 or quality > 1 gives an error (domain edge), not a jump."
+    ),
 }
 
 NOT_SCOPE = {
@@ -222,7 +237,8 @@ NOT_SCOPE = {
 HELPER_PHASES = "helper: accessor of a checked record, takes no real number"
 
 
-def main():
+def main() -> None:
+    """Generate the scope and seam tables from the source inventory and oracle."""
     rows = []
     for module, name, sig, body in functions():
         key = f"{module}::{name}"
@@ -238,21 +254,51 @@ def main():
     lines = [
         "# Uncertain numbers: scope, limits and seams",
         "",
-        "This page lists every public function of the crate. It says which functions can take a number with an",
-        "uncertainty, which input limits each function checks, and where the result changes its formula (a seam).",
-        "It is written by `python3 -I tools/oracle/gen_uncertainty_scope.py` (mpmath, 50 digits). Do not edit it by hand.",
+        (
+            "This page lists every public function of the crate. It says which "
+            "functions can take a number with an"
+        ),
+        (
+            "uncertainty, which input limits each function checks, and where the "
+            "result changes its formula (a seam)."
+        ),
+        (
+            "It is written by `python3 -I tools/oracle/gen_uncertainty_scope.py` "
+            "(mpmath, 50 digits). Do not edit it by hand."
+        ),
         "",
         "## Rules",
         "",
-        "- In scope: a function that takes real numbers (f64 or f32) and returns a number or a small record of numbers.",
-        "- Not in scope: functions with exact or integer arguments (the crate has none), functions that take slices or",
+        (
+            "- In scope: a function that takes real numbers (f64 or f32) and "
+            "returns a number or a small record of numbers."
+        ),
+        (
+            "- Not in scope: functions with exact or integer arguments (the crate "
+            "has none), functions that take slices or"
+        ),
         "  callbacks, batch and SIMD functions, and helpers (accessors, kernel names).",
-        "- A seam is a place where the formula, a table row, a clamp or a regime changes. The step is the value on the",
-        "  right minus the value on the left. The slopes are the derivatives of the two branches at the seam.",
-        "- Result: corner when the step is at most 1 % of the std_dev that the caller can expect, else jump.",
-        "- Typical std_dev: 1 % of the value of the result (an input uncertainty of about 1 % with a slope near 1).",
+        (
+            "- A seam is a place where the formula, a table row, a clamp or a "
+            "regime changes. The step is the value on the"
+        ),
+        (
+            "  right minus the value on the left. The slopes are the derivatives "
+            "of the two branches at the seam."
+        ),
+        (
+            "- Result: corner when the step is at most 1 % of the std_dev that the "
+            "caller can expect, else jump."
+        ),
+        (
+            "- Typical std_dev: 1 % of the value of the result (an input "
+            "uncertainty of about 1 % with a slope near 1)."
+        ),
         "  So a step above 0.0001 of the value is a jump.",
-        "- Limits are read from the `check_*` calls in the body of each function. A function that passes its inputs to",
+        (
+            "- Limits are read from the `check_*` calls in the body of each "
+            "function. A function that passes its inputs to"
+        ),
         "  another function also has the limits of that function.",
         "",
         "## Functions",
@@ -289,13 +335,19 @@ def main():
         "- Every other function in scope has no seam: one formula over the whole input range."
     )
     lines.append(
-        "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of the multiplier they scale; their"
+        (
+            "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
+            "the multiplier they scale; their"
+        )
     )
     lines.append(
-        "  step and slopes are those of the multiplier times `dp_liquid_only`. Rows above show the multiplier."
+        (
+            "  step and slopes are those of the multiplier times `dp_liquid_only`. "
+            "Rows above show the multiplier."
+        )
     )
     del seamed
-    open("docs/uncertainty-scope.md", "w").write("\n".join(lines) + "\n")
+    Path("docs/uncertainty-scope.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 main()
