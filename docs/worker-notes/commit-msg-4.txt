@@ -1,3 +1,0 @@
-TWOPH-UNCERTAIN-02-PART-3: rustfmt
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

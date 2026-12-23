@@ -1,6 +1,0 @@
-TWOPH-UNCERTAIN-02-PART-3: _u and _propagate for friedel, gradient, separated, void_drift
-
-Fourteen functions get a `_u` and a `_propagate` form with exact derivatives.
-Gronnerud has the Froude = 1 corner.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
