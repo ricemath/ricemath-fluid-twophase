@@ -65,6 +65,7 @@ Where a named method has no dedicated article, its reading link explains the bro
 
 - **[Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow):** a flow in which a gas and a liquid move together.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** one of the two parts, liquid or gas.
+- **[Cross-section](https://en.wikipedia.org/wiki/Cross_section_(geometry)):** a flat cut across the pipe, perpendicular to its length; its area is the pipe area used in flow calculations.
 - **[Quality (`x`)](https://en.wikipedia.org/wiki/Vapor_quality):** the share of the mass flow that is gas. It goes from 0 (all liquid) to 1 (all gas).
 - **[Void fraction (`alpha`)](https://en.wikipedia.org/wiki/Two-phase_flow):** the share of the pipe cross-section that the gas fills.
 - **[Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)):** the gas speed divided by the liquid speed. A value of 1 means that both move at the same speed.
