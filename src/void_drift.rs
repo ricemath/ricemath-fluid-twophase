@@ -586,3 +586,659 @@ pub fn drift_flux_void_fraction_propagate(
         drift_flux_void_fraction_partials,
     )
 }
+
+// ---- uncertain forms of the correlations (part 4) ----
+
+/// The slopes of the drift-flux form for `x`, `rho_liquid`, `rho_gas`, `mass_flux`, `c0` and the drift
+/// velocity (in this order).
+fn drift_core(x: f64, rl: f64, rg: f64, mass_flux: f64, c0: f64, v: f64) -> [f64; 6] {
+    let p = drift_flux_void_fraction_partials(&[x, rl, rg, 0.0, 0.0, mass_flux, c0, v]);
+    [p[0], p[1], p[2], p[5], p[6], p[7]]
+}
+
+/// Slope of `ln` of `g sigma (rho_liquid - rho_gas) / rho_liquid^2` for `rho_liquid` and `rho_gas`.
+fn dln_scale(rl: f64, rg: f64) -> [f64; 2] {
+    [1.0 / (rl - rg) - 2.0 / rl, -1.0 / (rl - rg)]
+}
+
+fn rouhani_axelsson_void_fraction_partials(a: &[f64; 8]) -> [f64; 8] {
+    let [x, rl, rg, _, _, sigma, mass_flux, g] = *a;
+    let w = 1.0 - x;
+    let q4 = libm::pow(g * sigma * (rl - rg) / rl / rl, 0.25);
+    let v = 1.18 * w * q4;
+    let p = drift_core(x, rl, rg, mass_flux, 1.0 + 0.12 * w, v);
+    let dq = dln_scale(rl, rg);
+    [
+        p[0] - 0.12 * p[4] - 1.18 * q4 * p[5],
+        p[1] + p[5] * v * 0.25 * dq[0],
+        p[2] + p[5] * v * 0.25 * dq[1],
+        0.0,
+        0.0,
+        p[5] * v * 0.25 / sigma,
+        p[3],
+        p[5] * v * 0.25 / g,
+    ]
+}
+
+fn gregory_scott_void_fraction_partials(a: &[f64; 5]) -> [f64; 5] {
+    let p = drift_core(a[0], a[1], a[2], 1.0, 1.19, 0.0);
+    [p[0], p[1], p[2], 0.0, 0.0]
+}
+
+fn nicklin_wilkes_davidson_void_fraction_partials(a: &[f64; 8]) -> [f64; 8] {
+    let [x, rl, rg, _, _, mass_flux, diameter, g] = *a;
+    let v = 0.35 * libm::sqrt(g * diameter);
+    let p = drift_core(x, rl, rg, mass_flux, 1.2, v);
+    [
+        p[0],
+        p[1],
+        p[2],
+        0.0,
+        0.0,
+        p[3],
+        p[5] * v / (2.0 * diameter),
+        p[5] * v / (2.0 * g),
+    ]
+}
+
+/// Slopes of the distribution parameter of Dix for `x`, `rho_liquid` and `rho_gas`. At `x = 0` the
+/// parameter is 0 and the slopes are taken as 0: the factor `x` of the void fraction makes the product
+/// 0 (the slope of the parameter grows as `x^(-b)` with `b < 1`). At `x = 1` the slope in `x` is `-inf`.
+fn dix_c0_partials(x: f64, rl: f64, rg: f64) -> [f64; 3] {
+    if x == 0.0 {
+        return [0.0; 3];
+    }
+    if x == 1.0 {
+        return [f64::NEG_INFINITY, 0.0, 0.0];
+    }
+    let w = 1.0 - x;
+    let rho = rg / rl;
+    let den = x + w * rho;
+    let beta = x / den;
+    let gamma = w * rho / den;
+    let b = libm::pow(rho, 0.1);
+    let main = libm::pow(beta, 1.0 - b) * libm::pow(gamma, b);
+    let c_beta = 1.0 + (1.0 - b) * libm::pow(beta, -b) * libm::pow(gamma, b)
+        - b * libm::pow(beta, 1.0 - b) * libm::pow(gamma, b - 1.0);
+    let c_b = main * (libm::log(gamma) - libm::log(beta));
+    let c_rho = c_beta * (-x * w / (den * den)) + c_b * 0.1 * b / rho;
+    [c_beta * rho / (den * den), -c_rho * rho / rl, c_rho / rl]
+}
+
+fn dix_void_fraction_partials(a: &[f64; 8]) -> [f64; 8] {
+    let [x, rl, rg, _, _, sigma, mass_flux, g] = *a;
+    let ratio = rg / rl;
+    let den = x + (1.0 - x) * ratio;
+    let beta = x / den;
+    let b = libm::pow(ratio, 0.1);
+    let gamma = (1.0 - x) * ratio / den;
+    let c0 = beta + libm::pow(beta, 1.0 - b) * libm::pow(gamma, b);
+    let q4 = libm::pow(g * sigma * (rl - rg) / rl / rl, 0.25);
+    let v = 2.9 * q4;
+    let p = drift_core(x, rl, rg, mass_flux, c0, v);
+    let c = dix_c0_partials(x, rl, rg);
+    let dq = dln_scale(rl, rg);
+    // p[4] is 0 or negative; at x = 1 the product with the infinite slope is infinite.
+    [
+        p[0] + p[4] * c[0],
+        p[1] + p[4] * c[1] + p[5] * v * 0.25 * dq[0],
+        p[2] + p[4] * c[2] + p[5] * v * 0.25 * dq[1],
+        0.0,
+        0.0,
+        p[5] * v * 0.25 / sigma,
+        p[3],
+        p[5] * v * 0.25 / g,
+    ]
+}
+
+fn rouhani_axelsson_2_void_fraction_partials(a: &[f64; 9]) -> [f64; 9] {
+    let [x, rl, rg, _, _, sigma, mass_flux, diameter, g] = *a;
+    let w = 1.0 - x;
+    let k = 0.2 * libm::pow(g * diameter, 0.25) * libm::sqrt(rl / mass_flux);
+    let q4 = libm::pow(g * sigma * (rl - rg) / rl / rl, 0.25);
+    let v = 1.18 * w * q4;
+    let p = drift_core(x, rl, rg, mass_flux, 1.0 + k * w, v);
+    let dq = dln_scale(rl, rg);
+    [
+        p[0] - k * p[4] - 1.18 * q4 * p[5],
+        p[1] + p[4] * k * w / (2.0 * rl) + p[5] * v * 0.25 * dq[0],
+        p[2] + p[5] * v * 0.25 * dq[1],
+        0.0,
+        0.0,
+        p[5] * v * 0.25 / sigma,
+        p[3] - p[4] * k * w / (2.0 * mass_flux),
+        p[4] * k * w / (4.0 * diameter),
+        p[4] * k * w / (4.0 * g) + p[5] * v * 0.25 / g,
+    ]
+}
+
+fn rouhani_axelsson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+/// `rouhani_axelsson_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
+/// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::rouhani_axelsson_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = rouhani_axelsson_void_fraction_u(m(0.3), ph, m(0.07), m(300.0), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rouhani_axelsson_void_fraction`]: the plain call.
+pub fn rouhani_axelsson_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+    sigma: Measured<T>,
+    mass_flux: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 8] = flat(&[&[x], &phases.parts(), &[sigma, mass_flux, g]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &rouhani_axelsson_void_fraction_meta(&a),
+        rouhani_axelsson_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+            sigma.value(),
+            mass_flux.value(),
+            g.value(),
+        ),
+        rouhani_axelsson_partials,
+    )
+}
+
+/// `rouhani_axelsson_void_fraction` with arrays of values and standard deviations and an optional correlation matrix. It gives
+/// the output and the full gradient, also of an exact input. The phases are four consecutive entries:
+/// `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::rouhani_axelsson_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 9.81];
+/// let p = rouhani_axelsson_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rouhani_axelsson_void_fraction`]: the plain call.
+pub fn rouhani_axelsson_void_fraction_propagate(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    correlation: Option<&[[f64; 8]; 8]>,
+) -> Result<Propagated<f64, 8>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| rouhani_axelsson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &rouhani_axelsson_void_fraction_meta(values),
+        plain,
+        rouhani_axelsson_partials,
+    )
+}
+
+fn gregory_scott_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+/// `gregory_scott_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
+/// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::gregory_scott_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = gregory_scott_void_fraction_u(m(0.3), ph).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gregory_scott_void_fraction`]: the plain call.
+pub fn gregory_scott_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 5] = flat(&[&[x], &phases.parts()]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &gregory_scott_void_fraction_meta(&a),
+        gregory_scott_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+        ),
+        gregory_scott_partials,
+    )
+}
+
+/// `gregory_scott_void_fraction` with arrays of values and standard deviations and an optional correlation matrix. It gives
+/// the output and the full gradient, also of an exact input. The phases are four consecutive entries:
+/// `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::gregory_scott_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5];
+/// let p = gregory_scott_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`gregory_scott_void_fraction`]: the plain call.
+pub fn gregory_scott_void_fraction_propagate(
+    values: &[f64; 5],
+    std_devs: &[f64; 5],
+    correlation: Option<&[[f64; 5]; 5]>,
+) -> Result<Propagated<f64, 5>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| gregory_scott_void_fraction::<f64>(values[0], ph));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &gregory_scott_void_fraction_meta(values),
+        plain,
+        gregory_scott_partials,
+    )
+}
+
+fn nicklin_wilkes_davidson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+/// `nicklin_wilkes_davidson_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
+/// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::nicklin_wilkes_davidson_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = nicklin_wilkes_davidson_void_fraction_u(m(0.3), ph, m(300.0), m(0.05), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`nicklin_wilkes_davidson_void_fraction`]: the plain call.
+pub fn nicklin_wilkes_davidson_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+    mass_flux: Measured<T>,
+    diameter: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 8] = flat(&[&[x], &phases.parts(), &[mass_flux, diameter, g]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &nicklin_wilkes_davidson_void_fraction_meta(&a),
+        nicklin_wilkes_davidson_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+            mass_flux.value(),
+            diameter.value(),
+            g.value(),
+        ),
+        nicklin_wilkes_davidson_partials,
+    )
+}
+
+/// `nicklin_wilkes_davidson_void_fraction` with arrays of values and standard deviations and an optional correlation matrix. It gives
+/// the output and the full gradient, also of an exact input. The phases are four consecutive entries:
+/// `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::nicklin_wilkes_davidson_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 300.0, 0.05, 9.81];
+/// let p = nicklin_wilkes_davidson_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`nicklin_wilkes_davidson_void_fraction`]: the plain call.
+pub fn nicklin_wilkes_davidson_void_fraction_propagate(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    correlation: Option<&[[f64; 8]; 8]>,
+) -> Result<Propagated<f64, 8>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| nicklin_wilkes_davidson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &nicklin_wilkes_davidson_void_fraction_meta(values),
+        plain,
+        nicklin_wilkes_davidson_partials,
+    )
+}
+
+fn dix_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+/// `dix_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
+/// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. The slope in `x` is infinite at `x = 1`, the edge of the range: an input `x` with a standard deviation there gives an unavailable output.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::dix_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = dix_void_fraction_u(m(0.3), ph, m(0.07), m(300.0), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dix_void_fraction`]: the plain call.
+pub fn dix_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+    sigma: Measured<T>,
+    mass_flux: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 8] = flat(&[&[x], &phases.parts(), &[sigma, mass_flux, g]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &dix_void_fraction_meta(&a),
+        dix_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+            sigma.value(),
+            mass_flux.value(),
+            g.value(),
+        ),
+        dix_partials,
+    )
+}
+
+/// `dix_void_fraction` with arrays of values and standard deviations and an optional correlation matrix. It gives
+/// the output and the full gradient, also of an exact input. The phases are four consecutive entries:
+/// `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::dix_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 9.81];
+/// let p = dix_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dix_void_fraction`]: the plain call.
+pub fn dix_void_fraction_propagate(
+    values: &[f64; 8],
+    std_devs: &[f64; 8],
+    correlation: Option<&[[f64; 8]; 8]>,
+) -> Result<Propagated<f64, 8>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| dix_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &dix_void_fraction_meta(values),
+        plain,
+        dix_partials,
+    )
+}
+
+fn rouhani_axelsson_2_void_fraction_meta(a: &[f64; 9]) -> Meta<9> {
+    meta_of(
+        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"],
+        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"),
+        a,
+        &[1],
+        &[0],
+        &[],
+    )
+}
+
+/// `rouhani_axelsson_2_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the
+/// plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
+/// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::Phases;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// use ricemath_fluid_twophase::void_drift::rouhani_axelsson_2_void_fraction_u;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let ph = Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+/// let r = rouhani_axelsson_2_void_fraction_u(m(0.3), ph, m(0.07), m(300.0), m(0.05), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rouhani_axelsson_2_void_fraction`]: the plain call.
+pub fn rouhani_axelsson_2_void_fraction_u<T: Float>(
+    x: Measured<T>,
+    phases: MeasuredPhases<T>,
+    sigma: Measured<T>,
+    mass_flux: Measured<T>,
+    diameter: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m: [Measured<T>; 9] = flat(&[&[x], &phases.parts(), &[sigma, mass_flux, diameter, g]]);
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &rouhani_axelsson_2_void_fraction_meta(&a),
+        rouhani_axelsson_2_void_fraction::<T>(
+            x.value(),
+            phases.phases(),
+            sigma.value(),
+            mass_flux.value(),
+            diameter.value(),
+            g.value(),
+        ),
+        rouhani_axelsson_2_partials,
+    )
+}
+
+/// `rouhani_axelsson_2_void_fraction` with arrays of values and standard deviations and an optional correlation matrix. It gives
+/// the output and the full gradient, also of an exact input. The phases are four consecutive entries:
+/// `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::void_drift::rouhani_axelsson_2_void_fraction_propagate;
+/// let v = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 0.05, 9.81];
+/// let p = rouhani_axelsson_2_void_fraction_propagate(&v, &v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`rouhani_axelsson_2_void_fraction`]: the plain call.
+pub fn rouhani_axelsson_2_void_fraction_propagate(
+    values: &[f64; 9],
+    std_devs: &[f64; 9],
+    correlation: Option<&[[f64; 9]; 9]>,
+) -> Result<Propagated<f64, 9>, UncertainError> {
+    let plain = Phases::new(values[1], values[2], values[3], values[4])
+        .and_then(|ph| rouhani_axelsson_2_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7], values[8]));
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &rouhani_axelsson_2_void_fraction_meta(values),
+        plain,
+        rouhani_axelsson_2_partials,
+    )
+}
