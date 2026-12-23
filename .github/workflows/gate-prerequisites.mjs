@@ -490,3 +490,34 @@ test('Given unsafe Maven workflow edits, when checked, then the contract rejects
     assert.throws(() => mavenContract(workflow.replaceAll(before, after), cRelease), undefined, before);
   }
 });
+
+test('Given invalid Maven metadata, when the offline gate reads it, then each violation is rejected', () => {
+  const pom = readFileSync(new URL('../../java/pom.xml', import.meta.url), 'utf8');
+  const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+  const start = gate.indexOf('step "Java Maven metadata and workflow contract"');
+  const end = gate.indexOf('\nstep ', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const root = mkdtempSync(join(tmpdir(), 'gate-maven-'));
+  try {
+    mkdirSync(join(root, 'java'));
+    writeFileSync(join(root, 'Cargo.toml'), cargo);
+    const variants = [
+      pom,
+      pom.replace('<version>0.1.2</version>', '<version>0.0.0</version>'),
+      pom.replace('<name>RiceMath Fluid Twophase</name>', ''),
+      pom.replace('<name>MIT</name>', '<name>Other</name>'),
+      pom.replace('<goal>jar-no-fork</goal>', '<goal>other</goal>'),
+      pom.replace('</project>', '<dependencies><dependency/></dependencies></project>'),
+      pom.replace('</project>', ''),
+    ];
+    for (const [index, contents] of variants.entries()) {
+      writeFileSync(join(root, 'java/pom.xml'), contents);
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status === 0, index === 0, `variant ${index}: ${result.stderr}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
