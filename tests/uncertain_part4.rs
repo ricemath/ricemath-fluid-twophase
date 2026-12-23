@@ -191,7 +191,7 @@ fn correlation_matrix_is_checked() {
     ));
     r[2][1] = 0.9;
     let linked = chisholm_void_fraction_propagate(&v, &s, Some(&r)).unwrap();
-    assert!(linked.output.std_dev != base.output.std_dev);
+    assert!((linked.output.std_dev - base.output.std_dev).abs() > 1e-12);
     r[2][2] = 2.0;
     assert!(matches!(
         chisholm_void_fraction_propagate(&v, &s, Some(&r)),
@@ -269,11 +269,11 @@ impl Rng {
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
         let v = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D);
-        ((v >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(v >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -281,15 +281,11 @@ impl Rng {
 fn monte_carlo_agrees_with_the_propagated_std_dev() {
     // Given inputs with a 1 % std_dev (rho_liquid and rho_gas linked at 0.8 in the last case), when 40000
     // fixed-seed samples run through the plain function, then the sample std_dev is within 3 % of std_dev.
-    let nominal = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5];
-    let extra = [0.07, 300.0, 9.81];
+    let nominal = [0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 0.07, 300.0, 9.81];
     let run = |name: &str, linked: bool| {
         let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
         let n_in = if name == "dix" { 8 } else { 5 };
-        let mut v = nominal.to_vec();
-        if n_in == 8 {
-            v.extend(extra);
-        }
+        let v = nominal[..n_in].to_vec();
         let s: Vec<f64> = v.iter().map(|a| a * 0.01).collect();
         let mut corr = vec![vec![0.0; n_in]; n_in];
         for (i, row) in corr.iter_mut().enumerate() {
@@ -321,12 +317,11 @@ fn monte_carlo_agrees_with_the_propagated_std_dev() {
         }
         let mean = sum / f64::from(count);
         let mc = (sum2 / f64::from(count) - mean * mean).sqrt();
-        let c: Vec<Vec<f64>> = corr;
         let sd = if n_in == 5 {
             let mut r = [[0.0; 5]; 5];
             for i in 0..5 {
                 for j in 0..5 {
-                    r[i][j] = c[i][j];
+                    r[i][j] = corr[i][j];
                 }
             }
             let a: [f64; 5] = v.clone().try_into().unwrap();
@@ -342,7 +337,7 @@ fn monte_carlo_agrees_with_the_propagated_std_dev() {
             let mut r = [[0.0; 8]; 8];
             for i in 0..8 {
                 for j in 0..8 {
-                    r[i][j] = c[i][j];
+                    r[i][j] = corr[i][j];
                 }
             }
             let a: [f64; 8] = v.clone().try_into().unwrap();
