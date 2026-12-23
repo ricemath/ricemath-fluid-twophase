@@ -9,8 +9,12 @@ Route O only: no code of the crate is called.
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from mpmath import diff, log, mp, mpf, nstr, sqrt
+
+if TYPE_CHECKING:
+    from mpmath.ctx_mp_python import mpf as Mpf
 
 mp.dps = 50
 REL_STD = mpf("0.01")  # typical std_dev of a result: 1 % of its value
@@ -23,12 +27,19 @@ def functions() -> list[tuple[str, str, str, str]]:
     for path in sorted(Path("src").glob("*.rs")):
         module = path.stem
         text = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
-        text = "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("//"))
-        for m in re.finditer(r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE):
+        text = "\n".join(
+            line for line in text.split("\n") if not line.lstrip().startswith("//")
+        )
+        for m in re.finditer(
+            r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE
+        ):
             end = text.find(
-                "\n    }\n" if text[m.start() : m.start() + 4] == "    " else "\n}\n", m.end()
+                "\n    }\n" if text[m.start() : m.start() + 4] == "    " else "\n}\n",
+                m.end(),
             )
-            out.append((module, m.group(1), " ".join(m.group(3).split()), text[m.end() : end]))
+            out.append(
+                (module, m.group(1), " ".join(m.group(3).split()), text[m.end() : end])
+            )
     return out
 
 
@@ -63,7 +74,7 @@ def limits(sig: str, body: str) -> str:
 
 
 # ---- seams ------------------------------------------------------------------------------------
-def b_branches() -> dict[str, Callable[[mpf, mpf], mpf]]:
+def b_branches() -> dict[str, Callable[[Mpf, Mpf], Mpf]]:
     """Return the branches of chisholm_b_coefficient as functions of (gamma, G)."""
     return {
         "G<=500": lambda _g, _G: mpf("4.8"),
@@ -75,7 +86,7 @@ def b_branches() -> dict[str, Callable[[mpf, mpf], mpf]]:
     }
 
 
-def mult(Bf: Callable[[mpf, mpf], mpf], x: mpf) -> Callable[[mpf, mpf], mpf]:
+def mult(Bf: Callable[[Mpf, Mpf], Mpf], x: Mpf) -> Callable[[Mpf, Mpf], Mpf]:
     """Wrap a B-coefficient branch as a multiplier at quality x."""
     return lambda g, G: (
         1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
@@ -83,12 +94,15 @@ def mult(Bf: Callable[[mpf, mpf], mpf], x: mpf) -> Callable[[mpf, mpf], mpf]:
 
 
 def seam(
-    left: Callable[..., mpf], right: Callable[..., mpf], var_index: int, point: tuple[mpf, ...]
-) -> tuple[mpf, mpf, mpf, mpf]:
+    left: Callable[..., Mpf],
+    right: Callable[..., Mpf],
+    var_index: int,
+    point: tuple[Mpf, ...],
+) -> tuple[Mpf, Mpf, Mpf, Mpf]:
     """Step (right - left) and the slopes of both branches at `point` along variable var_index."""
 
-    def along(f: Callable[..., mpf]) -> Callable[[mpf], mpf]:
-        def h(v: mpf) -> mpf:
+    def along(f: Callable[..., Mpf]) -> Callable[[Mpf], Mpf]:
+        def h(v: Mpf) -> Mpf:
             p = list(point)
             p[var_index] = v
             return f(*p)
@@ -102,17 +116,19 @@ def seam(
     return step, diff(lf, v0), diff(rf, v0), value
 
 
-def verdict(step: mpf, value: mpf) -> str:
+def verdict(step: Mpf, value: Mpf) -> str:
     """Classify the step relative to the typical result uncertainty."""
     std = REL_STD * abs(value)
     return "corner" if abs(step) <= STEP_RULE * std else "jump"
 
 
 # Entries: function, seam, variable, point, step, slopes, value and verdict.
-SEAMS: list[tuple[str, str, str, str, mpf, mpf, mpf, mpf, str]] = []
+SEAMS: list[tuple[str, str, str, str, Mpf, Mpf, Mpf, Mpf, str]] = []
 
 
-def add(func: str, desc: str, var: str, ptxt: str, res: tuple[mpf, mpf, mpf, mpf]) -> None:
+def add(
+    func: str, desc: str, var: str, ptxt: str, res: tuple[Mpf, Mpf, Mpf, Mpf]
+) -> None:
     """Append a seam measurement and its uncertainty classification."""
     step, sl, sr, val = res
     SEAMS.append((func, desc, var, ptxt, step, sl, sr, val, verdict(step, val)))
@@ -125,8 +141,22 @@ for fn, wrap in (
 ):
     pts = [
         ("G = 500, gamma <= 9.5", "G", 1, (mpf(5), mpf(500)), "G<=500", "500<G<1900"),
-        ("G = 1900, gamma <= 9.5", "G", 1, (mpf(5), mpf(1900)), "500<G<1900", "G>=1900"),
-        ("G = 600, 9.5 < gamma <= 28", "G", 1, (mpf(15), mpf(600)), "g<=28,G<=600", "g<=28,G>600"),
+        (
+            "G = 1900, gamma <= 9.5",
+            "G",
+            1,
+            (mpf(5), mpf(1900)),
+            "500<G<1900",
+            "G>=1900",
+        ),
+        (
+            "G = 600, 9.5 < gamma <= 28",
+            "G",
+            1,
+            (mpf(15), mpf(600)),
+            "g<=28,G<=600",
+            "g<=28,G>600",
+        ),
     ]
     for desc, var, idx, pt, lname, rname in pts:
         add(
@@ -137,7 +167,9 @@ for fn, wrap in (
             seam(wrap(B[lname]), wrap(B[rname]), idx, pt),
         )
     for G in (300, 1000, 3000):
-        left = B["G<=500"] if G <= 500 else (B["500<G<1900"] if G < 1900 else B["G>=1900"])
+        left = (
+            B["G<=500"] if G <= 500 else (B["500<G<1900"] if G < 1900 else B["G>=1900"])
+        )
         right = B["g<=28,G<=600"] if G <= 600 else B["g<=28,G>600"]
         add(
             fn,
@@ -162,9 +194,21 @@ add(
     "1/x_tt = 0.1",
     "x_tt",
     "x_tt=10",
-    seam(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), lambda _t: mpf(1), 0, (mpf(10),)),
+    seam(
+        lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"),
+        lambda _t: mpf(1),
+        0,
+        (mpf(10),),
+    ),
 )
-SEAMS[-1] = (*SEAMS[-1][:4], -SEAMS[-1][4], SEAMS[-1][6], SEAMS[-1][5], SEAMS[-1][7], SEAMS[-1][8])
+SEAMS[-1] = (
+    *SEAMS[-1][:4],
+    -SEAMS[-1][4],
+    SEAMS[-1][6],
+    SEAMS[-1][5],
+    SEAMS[-1][7],
+    SEAMS[-1][8],
+)
 # (left of the seam is x_tt < 10, the formula; right is the constant 1: the swap above puts the
 # formula slope on the left.)
 CH = SEAMS.pop()
@@ -188,12 +232,16 @@ SEAMS.append(
 
 
 # gronnerud_multiplier at Froude = 1 (water and air, x = 0.3, d = 0.05 m, g = 9.80665): vary G.
-def gronnerud(G: mpf, branch: str) -> mpf:
+def gronnerud(G: Mpf, branch: str) -> Mpf:
     """Evaluate one branch of the Gronnerud multiplier at mass flux G."""
     rl, rg, ml, mg = mpf(998), mpf("1.2"), mpf("1e-3"), mpf("1.8e-5")
     d, g, x = mpf("0.05"), mpf("9.80665"), mpf("0.3")
     fr = (G / rl) ** 2 / (g * d)
-    factor = fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2 if branch == "low" else mpf(1)
+    factor = (
+        fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2
+        if branch == "low"
+        else mpf(1)
+    )
     dpfr = factor * (x + 4 * (x ** mpf("1.8") - x**10 * sqrt(factor)))
     ratio = (rl / rg) / (ml / mg) ** mpf("0.25")
     return 1 + dpfr * (ratio - 1)
@@ -247,7 +295,10 @@ def main() -> None:
         elif module == "phases" and name != "new":
             scope, why = "no", HELPER_PHASES
         elif module == "phases":
-            scope, why = "yes", "takes four real numbers, returns a small record (`Phases`)"
+            scope, why = (
+                "yes",
+                "takes four real numbers, returns a small record (`Phases`)",
+            )
         else:
             scope, why = "yes", "takes real numbers, returns a number"
         rows.append((key, scope, why, limits(sig, body) if scope == "yes" else "-"))
@@ -330,20 +381,18 @@ def main() -> None:
     lines += ["", "Functions with a seam note:", ""]
     for k, v in NOTES.items():
         lines.append(f"- `{k}`: {v}")
-    seamed = set(SEAM_BY_FUNC) | set(INHERIT)
-    lines.append(
-        "- Every other function in scope has no seam: one formula over the whole input range."
+    lines.extend(
+        (
+            "- Every other function in scope has no seam: one formula over the whole input range.",
+            "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
+            "the multiplier they scale; their",
+            "  step and slopes are those of the multiplier times `dp_liquid_only`. "
+            "Rows above show the multiplier.",
+        )
     )
-    lines.append(
-        "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
-        "the multiplier they scale; their"
+    Path("docs/uncertainty-scope.md").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
     )
-    lines.append(
-        "  step and slopes are those of the multiplier times `dp_liquid_only`. "
-        "Rows above show the multiplier."
-    )
-    del seamed
-    Path("docs/uncertainty-scope.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 main()
