@@ -6,9 +6,17 @@ This library gives you the pressure drop, the void fraction and other values for
 
 ## Install
 
-You need .NET 10 or newer. The assembly uses no other package.
+You need .NET 10 or newer. The package uses no other package.
 
-Add the project to your solution and reference it:
+Add the NuGet package. It holds the C library, so you install nothing else:
+
+```
+dotnet add package RiceMath.FluidTwophase
+```
+
+The package holds the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the C release builds no Windows ARM64 library), so the package has no library for it; use the environment variable below there.
+
+To build from the source instead, add the project to your solution and reference it:
 
 ```
 dotnet add reference csharp/src/RiceMath.FluidTwophase.csproj
