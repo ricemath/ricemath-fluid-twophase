@@ -30,7 +30,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -617,6 +617,10 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-fluid-twophase.jar -C target/java/classes . -C target/java/resources .
 bash java/check-jar.sh target/java/ricemath-fluid-twophase.jar
 javadoc -Xdoclint:all -Werror -quiet -encoding UTF-8 -d target/java/doc -sourcepath java/src/main/java com.ricemath.fluidtwophase
+step "C#: offline build, dotnet format and console tests over the C library (csharp/)"
+mkdir -p target/csharp
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/csharp/fixture_results.tsv
+bash csharp/run_tests.sh target/csharp/fixture_results.tsv
 step "R: package build and testthat replay of the fixture stream (r/)"
 python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"
 command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"
