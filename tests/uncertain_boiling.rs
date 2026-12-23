@@ -217,29 +217,29 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
 fn std_of(v: &[f64]) -> f64 {
-    let mean = v.iter().sum::<f64>() / v.len() as f64;
-    (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (v.len() - 1) as f64).sqrt()
+    let mean = v.iter().sum::<f64>() / f64::from(u32::try_from(v.len()).unwrap());
+    (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / f64::from(u32::try_from(v.len() - 1).unwrap())).sqrt()
 }
 
-/// Monte Carlo std_dev of `f` with inputs 0 and 1 correlated by `rho`.
+/// Monte Carlo `std_dev` of `f` with inputs 0 and 1 correlated by `rho`.
 fn mc<const N: usize>(f: impl Fn([f64; N]) -> f64, v: [f64; N], s: [f64; N], rho: f64) -> f64 {
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     let mut ys = Vec::new();
     for _ in 0..40000 {
-        let mut z: [f64; N] = std::array::from_fn(|_| rng.normal());
+        let mut z: [f64; N] = core::array::from_fn(|_| rng.normal());
         if N > 1 {
             z[1] = rho * z[0] + (1.0 - rho * rho).sqrt() * z[1];
         }
-        ys.push(f(std::array::from_fn(|i| v[i] + s[i] * z[i])));
+        ys.push(f(core::array::from_fn(|i| v[i] + s[i] * z[i])));
     }
     std_of(&ys)
 }
@@ -292,7 +292,7 @@ fn monte_carlo_agrees_for_five_functions() {
     ));
 
     let v = [1000.0, 1.0, 3e-4, 0.6, 2.2e6, 9.81, 2.0, 10.0];
-    let s: [f64; 8] = std::array::from_fn(|i| v[i] * 0.01);
+    let s: [f64; 8] = core::array::from_fn(|i| v[i] * 0.01);
     let u = nusselt_vertical_condensation_htc_propagate(&v, &s, None)
         .unwrap()
         .output
