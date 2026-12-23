@@ -511,7 +511,13 @@ fn baroczy_void_fraction_partials(a: &[f64; 5]) -> [f64; 5] {
         x,
         t,
         1.0,
-        [-0.74 / (x * w), -0.65 / rl, 0.65 / rg, 0.13 / ml, -0.13 / mg],
+        [
+            -0.74 / (x * w),
+            -0.65 / rl,
+            0.65 / rg,
+            0.13 / ml,
+            -0.13 / mg,
+        ],
     )
 }
 
@@ -534,7 +540,7 @@ fn zivi_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -565,10 +571,7 @@ pub fn zivi_void_fraction_u<T: Float>(
     run_u(
         m,
         &zivi_void_fraction_meta(&a),
-        zivi_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        zivi_void_fraction::<T>(x.value(), phases.phases()),
         zivi_void_fraction_partials,
     )
 }
@@ -635,7 +638,7 @@ fn chisholm_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -666,10 +669,7 @@ pub fn chisholm_void_fraction_u<T: Float>(
     run_u(
         m,
         &chisholm_void_fraction_meta(&a),
-        chisholm_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        chisholm_void_fraction::<T>(x.value(), phases.phases()),
         chisholm_void_fraction_partials,
     )
 }
@@ -736,7 +736,7 @@ fn smith_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -767,10 +767,7 @@ pub fn smith_void_fraction_u<T: Float>(
     run_u(
         m,
         &smith_void_fraction_meta(&a),
-        smith_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        smith_void_fraction::<T>(x.value(), phases.phases()),
         smith_void_fraction_partials,
     )
 }
@@ -837,7 +834,7 @@ fn armand_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -868,10 +865,7 @@ pub fn armand_void_fraction_u<T: Float>(
     run_u(
         m,
         &armand_void_fraction_meta(&a),
-        armand_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        armand_void_fraction::<T>(x.value(), phases.phases()),
         armand_void_fraction_partials,
     )
 }
@@ -969,10 +963,7 @@ pub fn lockhart_martinelli_void_fraction_u<T: Float>(
     run_u(
         m,
         &lockhart_martinelli_void_fraction_meta(&a),
-        lockhart_martinelli_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        lockhart_martinelli_void_fraction::<T>(x.value(), phases.phases()),
         lockhart_martinelli_void_fraction_partials,
     )
 }
@@ -1039,7 +1030,7 @@ fn fauske_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -1070,10 +1061,7 @@ pub fn fauske_void_fraction_u<T: Float>(
     run_u(
         m,
         &fauske_void_fraction_meta(&a),
-        fauske_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        fauske_void_fraction::<T>(x.value(), phases.phases()),
         fauske_void_fraction_partials,
     )
 }
@@ -1140,7 +1128,7 @@ fn huq_loth_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -1171,10 +1159,7 @@ pub fn huq_loth_void_fraction_u<T: Float>(
     run_u(
         m,
         &huq_loth_void_fraction_meta(&a),
-        huq_loth_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        huq_loth_void_fraction::<T>(x.value(), phases.phases()),
         huq_loth_void_fraction_partials,
     )
 }
@@ -1272,10 +1257,7 @@ pub fn baroczy_void_fraction_u<T: Float>(
     run_u(
         m,
         &baroczy_void_fraction_meta(&a),
-        baroczy_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        baroczy_void_fraction::<T>(x.value(), phases.phases()),
         baroczy_void_fraction_partials,
     )
 }

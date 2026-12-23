@@ -714,8 +714,26 @@ fn rouhani_axelsson_2_void_fraction_partials(a: &[f64; 9]) -> [f64; 9] {
 
 fn rouhani_axelsson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "g",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "g"
+        ),
         a,
         &[1],
         &[0],
@@ -731,7 +749,7 @@ fn rouhani_axelsson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -807,8 +825,9 @@ pub fn rouhani_axelsson_void_fraction_propagate(
     std_devs: &[f64; 8],
     correlation: Option<&[[f64; 8]; 8]>,
 ) -> Result<Propagated<f64, 8>, UncertainError> {
-    let plain = Phases::new(values[1], values[2], values[3], values[4])
-        .and_then(|ph| rouhani_axelsson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7]));
+    let plain = Phases::new(values[1], values[2], values[3], values[4]).and_then(|ph| {
+        rouhani_axelsson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7])
+    });
     run_p(
         values,
         std_devs,
@@ -838,7 +857,7 @@ fn gregory_scott_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -869,10 +888,7 @@ pub fn gregory_scott_void_fraction_u<T: Float>(
     run_u(
         m,
         &gregory_scott_void_fraction_meta(&a),
-        gregory_scott_void_fraction::<T>(
-            x.value(),
-            phases.phases(),
-        ),
+        gregory_scott_void_fraction::<T>(x.value(), phases.phases()),
         gregory_scott_void_fraction_partials,
     )
 }
@@ -922,8 +938,26 @@ pub fn gregory_scott_void_fraction_propagate(
 
 fn nicklin_wilkes_davidson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "diameter",
+            "g",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "diameter",
+            "g"
+        ),
         a,
         &[1],
         &[0],
@@ -939,7 +973,7 @@ fn nicklin_wilkes_davidson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -1015,8 +1049,9 @@ pub fn nicklin_wilkes_davidson_void_fraction_propagate(
     std_devs: &[f64; 8],
     correlation: Option<&[[f64; 8]; 8]>,
 ) -> Result<Propagated<f64, 8>, UncertainError> {
-    let plain = Phases::new(values[1], values[2], values[3], values[4])
-        .and_then(|ph| nicklin_wilkes_davidson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7]));
+    let plain = Phases::new(values[1], values[2], values[3], values[4]).and_then(|ph| {
+        nicklin_wilkes_davidson_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7])
+    });
     run_p(
         values,
         std_devs,
@@ -1029,8 +1064,26 @@ pub fn nicklin_wilkes_davidson_void_fraction_propagate(
 
 fn dix_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "g",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "g"
+        ),
         a,
         &[1],
         &[0],
@@ -1136,8 +1189,28 @@ pub fn dix_void_fraction_propagate(
 
 fn rouhani_axelsson_2_void_fraction_meta(a: &[f64; 9]) -> Meta<9> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "diameter",
+            "g",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "sigma",
+            "mass_flux",
+            "diameter",
+            "g"
+        ),
         a,
         &[1],
         &[0],
@@ -1153,7 +1226,7 @@ fn rouhani_axelsson_2_void_fraction_meta(a: &[f64; 9]) -> Meta<9> {
 ///
 /// Use it to carry the uncertainty of the inputs to the void fraction. The plain call is unchanged.
 /// A nominal value within 2 standard deviations of a limit of its range (`x` from 0 to 1, the densities
-/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning. 
+/// and the viscosities ordered as `Phases::new` wants) gives the `near_limit` warning.
 ///
 /// # Errors
 ///
@@ -1231,8 +1304,11 @@ pub fn rouhani_axelsson_2_void_fraction_propagate(
     std_devs: &[f64; 9],
     correlation: Option<&[[f64; 9]; 9]>,
 ) -> Result<Propagated<f64, 9>, UncertainError> {
-    let plain = Phases::new(values[1], values[2], values[3], values[4])
-        .and_then(|ph| rouhani_axelsson_2_void_fraction::<f64>(values[0], ph, values[5], values[6], values[7], values[8]));
+    let plain = Phases::new(values[1], values[2], values[3], values[4]).and_then(|ph| {
+        rouhani_axelsson_2_void_fraction::<f64>(
+            values[0], ph, values[5], values[6], values[7], values[8],
+        )
+    });
     run_p(
         values,
         std_devs,

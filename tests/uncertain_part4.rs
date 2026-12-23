@@ -108,20 +108,44 @@ fn value_has_the_bits_of_the_plain_result() {
     same!(chisholm_void_fraction_u, chisholm_void_fraction);
     same!(smith_void_fraction_u, smith_void_fraction);
     same!(armand_void_fraction_u, armand_void_fraction);
-    same!(lockhart_martinelli_void_fraction_u, lockhart_martinelli_void_fraction);
+    same!(
+        lockhart_martinelli_void_fraction_u,
+        lockhart_martinelli_void_fraction
+    );
     same!(fauske_void_fraction_u, fauske_void_fraction);
     same!(huq_loth_void_fraction_u, huq_loth_void_fraction);
     same!(baroczy_void_fraction_u, baroczy_void_fraction);
     same!(gregory_scott_void_fraction_u, gregory_scott_void_fraction);
-    same!(rouhani_axelsson_void_fraction_u, rouhani_axelsson_void_fraction, 0.07, 300.0, 9.81);
-    same!(nicklin_wilkes_davidson_void_fraction_u, nicklin_wilkes_davidson_void_fraction, 300.0, 0.05, 9.81);
+    same!(
+        rouhani_axelsson_void_fraction_u,
+        rouhani_axelsson_void_fraction,
+        0.07,
+        300.0,
+        9.81
+    );
+    same!(
+        nicklin_wilkes_davidson_void_fraction_u,
+        nicklin_wilkes_davidson_void_fraction,
+        300.0,
+        0.05,
+        9.81
+    );
     same!(dix_void_fraction_u, dix_void_fraction, 0.07, 300.0, 9.81);
-    same!(rouhani_axelsson_2_void_fraction_u, rouhani_axelsson_2_void_fraction, 0.07, 300.0, 0.05, 9.81);
+    same!(
+        rouhani_axelsson_2_void_fraction_u,
+        rouhani_axelsson_2_void_fraction,
+        0.07,
+        300.0,
+        0.05,
+        9.81
+    );
     // f32 forms calculate in f64 and round once: the value is the plain f32 result
     let mf = |v: f32| Measured::new(v, v * 0.01).unwrap();
     let phf = Phases::new_u(mf(1000.0), mf(1.0), mf(1e-3), mf(1.8e-5)).unwrap();
     let r = huq_loth_void_fraction_u(mf(0.3), phf).unwrap();
-    let plain = huq_loth_void_fraction(0.3_f32, Phases::new(1000.0_f32, 1.0, 1e-3, 1.8e-5).unwrap()).unwrap();
+    let plain =
+        huq_loth_void_fraction(0.3_f32, Phases::new(1000.0_f32, 1.0, 1e-3, 1.8e-5).unwrap())
+            .unwrap();
     assert_eq!(r.value.to_bits(), plain.to_bits());
 }
 
@@ -156,7 +180,10 @@ fn correlation_matrix_is_checked() {
         row[i] = 1.0;
     }
     let base = chisholm_void_fraction_propagate(&v, &s, Some(&r)).unwrap();
-    assert_eq!(base, chisholm_void_fraction_propagate(&v, &s, None).unwrap());
+    assert_eq!(
+        base,
+        chisholm_void_fraction_propagate(&v, &s, None).unwrap()
+    );
     r[1][2] = 0.9;
     assert!(matches!(
         chisholm_void_fraction_propagate(&v, &s, Some(&r)),
@@ -201,13 +228,29 @@ fn infinite_slope_at_the_edge_is_unavailable_and_inside_is_normal() {
         let r = lockhart_martinelli_void_fraction_u(Measured::new(x, 0.01).unwrap(), ph());
         assert!(matches!(r, Err(UncertainError::Unavailable(_))), "lm {x}");
         let r = baroczy_void_fraction_u(Measured::new(x, 0.01).unwrap(), ph());
-        assert!(matches!(r, Err(UncertainError::Unavailable(_))), "baroczy {x}");
+        assert!(
+            matches!(r, Err(UncertainError::Unavailable(_))),
+            "baroczy {x}"
+        );
         let r = lockhart_martinelli_void_fraction_u(Measured::exact(x), ph()).unwrap();
         assert_eq!(r.std_dev, 0.0);
     }
-    let r = dix_void_fraction_u(Measured::new(1.0, 0.01).unwrap(), ph(), m(0.07), m(300.0), m(9.81));
+    let r = dix_void_fraction_u(
+        Measured::new(1.0, 0.01).unwrap(),
+        ph(),
+        m(0.07),
+        m(300.0),
+        m(9.81),
+    );
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
-    let r = dix_void_fraction_u(Measured::new(0.0, 0.01).unwrap(), ph(), m(0.07), m(300.0), m(9.81)).unwrap();
+    let r = dix_void_fraction_u(
+        Measured::new(0.0, 0.01).unwrap(),
+        ph(),
+        m(0.07),
+        m(300.0),
+        m(9.81),
+    )
+    .unwrap();
     assert!(r.std_dev > 0.0 && r.std_dev.is_finite());
     let v = [1.0, 1000.0, 1.0, 1e-3, 1.8e-5];
     assert!(matches!(
@@ -304,9 +347,15 @@ fn monte_carlo_agrees_with_the_propagated_std_dev() {
             }
             let a: [f64; 8] = v.clone().try_into().unwrap();
             let ss: [f64; 8] = s.clone().try_into().unwrap();
-            dix_void_fraction_propagate(&a, &ss, Some(&r)).unwrap().output.std_dev
+            dix_void_fraction_propagate(&a, &ss, Some(&r))
+                .unwrap()
+                .output
+                .std_dev
         };
-        assert!((mc - sd).abs() <= 0.03 * sd, "{name} linked {linked}: mc {mc} sd {sd}");
+        assert!(
+            (mc - sd).abs() <= 0.03 * sd,
+            "{name} linked {linked}: mc {mc} sd {sd}"
+        );
     };
     run("smith", false);
     run("huq", true);
