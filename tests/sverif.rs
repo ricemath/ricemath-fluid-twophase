@@ -2454,7 +2454,7 @@ fn fixture_files() -> Vec<(String, String)> {
     // critical_fittings.tsv belongs to a planned module with its own layout; tests/critical_fittings_prereq.rs checks it.
     let mut v = files_in(&["tests/fixtures", "tests/data"], "tsv");
     v.retain(|(p, _)| !p.ends_with("/critical_fittings.tsv"));
-    // uncertain_reference.tsv has its own layout; tests/uncertain_boiling.rs replays it.
+    // uncertain_reference.tsv has its own layout; tests/uncertain.rs and tests/uncertain_boiling.rs replay it.
     v.retain(|(p, _)| !p.ends_with("/uncertain_reference.tsv"));
     v
 }

@@ -282,6 +282,8 @@ def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
         *(ROOT / "tests" / "data").glob("*.tsv"),
     ]
     for p in sorted(paths):
+        if p.name == "uncertain_reference.tsv":
+            continue  # tests/uncertain.rs replays it; its rows are not plain results
         for line in p.read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
