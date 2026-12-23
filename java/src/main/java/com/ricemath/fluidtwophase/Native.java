@@ -31,7 +31,11 @@ final class Native {
     private static final String BASE = "ricemath_fluid_twophase_capi";
     private static final String PREFIX = "rm_fluidtwophase_";
     private static final long DETAIL_SIZE = 208;
-    private static final Linker LINKER = Linker.nativeLinker();
+    // Delay the platform linker until a native call, so an absent jar platform
+    // gets the loader diagnostic even when FFM does not support that host.
+    private static final class NativeLinker {
+        private static final Linker INSTANCE = Linker.nativeLinker();
+    }
     // Resolve the restricted FFM entry points once. Native access is still checked
     // by the JVM; callers must use --enable-native-access=ALL-UNNAMED.
     private static final MethodHandle FILE_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
@@ -67,7 +71,7 @@ final class Native {
     }
 
     private static MethodHandle downcall(MemorySegment address, FunctionDescriptor descriptor) {
-        return (MethodHandle) invoke(DOWNCALL, LINKER, address, descriptor, new Linker.Option[0]);
+        return (MethodHandle) invoke(DOWNCALL, NativeLinker.INSTANCE, address, descriptor, new Linker.Option[0]);
     }
 
     /** Reads the output of a call before its arena closes. */

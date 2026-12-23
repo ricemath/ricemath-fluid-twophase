@@ -21,8 +21,6 @@ public final class LoaderTest {
      */
     public static void main(String[] args) throws IOException, InterruptedException {
         if (args.length > 0) {
-            // Initialize FFM with the real host before simulating a different platform.
-            Native.fileName();
             if (args[0].equals("missing")) {
                 System.setProperty("os.name", "AbsentOS");
                 System.setProperty("os.arch", "absentCPU");
