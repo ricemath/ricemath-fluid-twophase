@@ -54,6 +54,27 @@ public final class LoaderTest {
             }
             return;
         }
+        String originalOs = System.getProperty("os.name");
+        String originalArch = System.getProperty("os.arch");
+        Native.fileName();
+        try {
+            for (String[] platform : new String[][] {
+                {"Linux", "amd64", "linux-x86_64", ".so"},
+                {"Linux", "aarch64", "linux-aarch64", ".so"},
+                {"Mac OS X", "x86_64", "macos-x86_64", ".dylib"},
+                {"Darwin", "arm64", "macos-aarch64", ".dylib"},
+                {"Windows 11", "amd64", "windows-x86_64", ".dll"},
+                {"Windows 11", "aarch64", "windows-aarch64", ".dll"}
+            }) {
+                System.setProperty("os.name", platform[0]);
+                System.setProperty("os.arch", platform[1]);
+                Check.that(Native.platform().equals(platform[2]), "platform alias " + platform[2]);
+                Check.that(Native.fileName().endsWith(platform[3]), "platform library extension");
+            }
+        } finally {
+            System.setProperty("os.name", originalOs);
+            System.setProperty("os.arch", originalArch);
+        }
         for (String scenario : List.of("missing", "extract")) {
             Path root = Files.createTempDirectory("jar-loader-test-");
             try {
