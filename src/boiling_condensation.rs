@@ -348,9 +348,17 @@ fn thom_void_fraction_gradient(a: &[f64; 2], _f: f64) -> [f64; 2] {
 /// `thom_void_fraction` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `thom_void_fraction`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -361,6 +369,10 @@ fn thom_void_fraction_gradient(a: &[f64; 2], _f: f64) -> [f64; 2] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`thom_void_fraction`]: the plain call.
 pub fn thom_void_fraction_u<T: Float>(
     x: Measured<T>,
     gamma: Measured<T>,
@@ -384,9 +396,29 @@ pub fn thom_void_fraction_u<T: Float>(
 /// `thom_void_fraction` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `thom_void_fraction`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::thom_void_fraction_propagate;
+/// let v = [0.3_f64, 20.0_f64];
+/// let s = [0.003_f64, 0.2_f64];
+/// let p = thom_void_fraction_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`thom_void_fraction`]: the plain call.
 pub fn thom_void_fraction_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -420,9 +452,17 @@ fn thom_boiling_superheat_gradient(a: &[f64; 2], f: f64) -> [f64; 2] {
 /// `thom_boiling_superheat` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `thom_boiling_superheat`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -433,6 +473,10 @@ fn thom_boiling_superheat_gradient(a: &[f64; 2], f: f64) -> [f64; 2] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`thom_boiling_superheat`]: the plain call.
 pub fn thom_boiling_superheat_u<T: Float>(
     heat_flux: Measured<T>,
     pressure: Measured<T>,
@@ -456,9 +500,29 @@ pub fn thom_boiling_superheat_u<T: Float>(
 /// `thom_boiling_superheat` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `thom_boiling_superheat`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::thom_boiling_superheat_propagate;
+/// let v = [100000.0_f64, 1000000.0_f64];
+/// let s = [1000.0_f64, 10000.0_f64];
+/// let p = thom_boiling_superheat_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`thom_boiling_superheat`]: the plain call.
 pub fn thom_boiling_superheat_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -500,9 +564,17 @@ fn cooper_pool_boiling_htc_gradient(a: &[f64; 4], f: f64) -> [f64; 4] {
 /// `cooper_pool_boiling_htc` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `cooper_pool_boiling_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -515,6 +587,10 @@ fn cooper_pool_boiling_htc_gradient(a: &[f64; 4], f: f64) -> [f64; 4] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`cooper_pool_boiling_htc`]: the plain call.
 pub fn cooper_pool_boiling_htc_u<T: Float>(
     p_r: Measured<T>,
     roughness_um: Measured<T>,
@@ -550,9 +626,29 @@ pub fn cooper_pool_boiling_htc_u<T: Float>(
 /// `cooper_pool_boiling_htc` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `cooper_pool_boiling_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::cooper_pool_boiling_htc_propagate;
+/// let v = [0.1_f64, 1.0_f64, 50.0_f64, 10000.0_f64];
+/// let s = [0.001_f64, 0.01_f64, 0.5_f64, 100.0_f64];
+/// let p = cooper_pool_boiling_htc_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cooper_pool_boiling_htc`]: the plain call.
 pub fn cooper_pool_boiling_htc_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],
@@ -586,9 +682,17 @@ fn chen_suppression_factor_gradient(a: &[f64; 1], f: f64) -> [f64; 1] {
 /// `chen_suppression_factor` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chen_suppression_factor`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -598,6 +702,10 @@ fn chen_suppression_factor_gradient(a: &[f64; 1], f: f64) -> [f64; 1] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chen_suppression_factor`]: the plain call.
 pub fn chen_suppression_factor_u<T: Float>(
     re_tp: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -620,9 +728,29 @@ pub fn chen_suppression_factor_u<T: Float>(
 /// `chen_suppression_factor` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chen_suppression_factor`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::chen_suppression_factor_propagate;
+/// let v = [50000.0_f64];
+/// let s = [500.0_f64];
+/// let p = chen_suppression_factor_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chen_suppression_factor`]: the plain call.
 pub fn chen_suppression_factor_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],
@@ -694,9 +822,17 @@ fn nusselt_vertical_condensation_htc_gradient(a: &[f64; 8], f: f64) -> [f64; 8] 
 /// `nusselt_vertical_condensation_htc` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `nusselt_vertical_condensation_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -713,6 +849,10 @@ fn nusselt_vertical_condensation_htc_gradient(a: &[f64; 8], f: f64) -> [f64; 8] 
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`nusselt_vertical_condensation_htc`]: the plain call.
 pub fn nusselt_vertical_condensation_htc_u<T: Float>(
     rho_liquid: Measured<T>,
     rho_gas: Measured<T>,
@@ -764,9 +904,29 @@ pub fn nusselt_vertical_condensation_htc_u<T: Float>(
 /// `nusselt_vertical_condensation_htc` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `nusselt_vertical_condensation_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::nusselt_vertical_condensation_htc_propagate;
+/// let v = [1000.0_f64, 1.0_f64, 0.0003_f64, 0.6_f64, 2200000.0_f64, 9.81_f64, 2.0_f64, 10.0_f64];
+/// let s = [10.0_f64, 0.01_f64, 2.9999999999999997e-06_f64, 0.006_f64, 22000.0_f64, 0.0981_f64, 0.02_f64, 0.1_f64];
+/// let p = nusselt_vertical_condensation_htc_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`nusselt_vertical_condensation_htc`]: the plain call.
 pub fn nusselt_vertical_condensation_htc_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -817,9 +977,17 @@ fn shah_condensation_htc_gradient(a: &[f64; 3], _f: f64) -> [f64; 3] {
 /// `shah_condensation_htc` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `shah_condensation_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -831,6 +999,10 @@ fn shah_condensation_htc_gradient(a: &[f64; 3], _f: f64) -> [f64; 3] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`shah_condensation_htc`]: the plain call.
 pub fn shah_condensation_htc_u<T: Float>(
     h_liquid: Measured<T>,
     x: Measured<T>,
@@ -859,9 +1031,29 @@ pub fn shah_condensation_htc_u<T: Float>(
 /// `shah_condensation_htc` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `shah_condensation_htc`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::shah_condensation_htc_propagate;
+/// let v = [500.0_f64, 0.3_f64, 0.1_f64];
+/// let s = [5.0_f64, 0.003_f64, 0.001_f64];
+/// let p = shah_condensation_htc_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`shah_condensation_htc`]: the plain call.
 pub fn shah_condensation_htc_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -948,8 +1140,21 @@ fn chen_enhancement_uncertain<T: Float>(
 /// 2 standard deviations of that point a small step gives a result with the `near_limit` warning
 /// and `std_dev + step`; a larger step gives [`UncertainError::Unavailable`].
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chen_enhancement_factor`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `x_tt` to the result. The plain call is unchanged.
+///
 /// # Errors
+///
 /// The error of the plain call, or [`UncertainError::Unavailable`] at a jump.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -957,6 +1162,10 @@ fn chen_enhancement_uncertain<T: Float>(
 /// let r = chen_enhancement_factor_u(Measured::new(2.0_f64, 0.02).unwrap()).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chen_enhancement_factor`]: the plain call.
 pub fn chen_enhancement_factor_u<T: Float>(
     x_tt: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -966,9 +1175,29 @@ pub fn chen_enhancement_factor_u<T: Float>(
 /// `chen_enhancement_factor` with arrays of values and standard deviations. It gives the output
 /// and the gradient (the slope of the formula side near the seam).
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chen_enhancement_factor`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] at a jump.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::boiling_condensation::chen_enhancement_factor_propagate;
+/// let v = [2.0_f64];
+/// let s = [0.02_f64];
+/// let p = chen_enhancement_factor_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chen_enhancement_factor`]: the plain call.
 pub fn chen_enhancement_factor_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],

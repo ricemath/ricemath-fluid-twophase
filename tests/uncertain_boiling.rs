@@ -81,7 +81,9 @@ fn value_has_the_bits_of_the_plain_result() {
     let r = shah_condensation_htc_u(m(500.0, 0.01), m(0.3, 0.01), m(0.1, 0.01)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        shah_condensation_htc::<f64>(500.0, 0.3, 0.1).unwrap().to_bits()
+        shah_condensation_htc::<f64>(500.0, 0.3, 0.1)
+            .unwrap()
+            .to_bits()
     );
     let f = |v: f32| Measured::new(v, v * 0.01).unwrap();
     let r = cooper_pool_boiling_htc_u(f(0.1), f(1.0), f(50.0), f(1e4)).unwrap();

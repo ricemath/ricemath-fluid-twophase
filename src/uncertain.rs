@@ -31,6 +31,27 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// Make a measured number. A negative, infinite or NaN `std_dev` gives
     /// [`UncertainError::BadStdDev`].
+    ///
+    /// # Usage
+    ///
+    /// Use it for each real input of a `_u` function. `std_dev` has the unit of `value`.
+    ///
+    /// # Errors
+    ///
+    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::Measured;
+    /// let m = Measured::new(2.0_f64, 0.1).unwrap();
+    /// assert_eq!((m.value(), m.std_dev()), (2.0, 0.1));
+    /// assert!(Measured::new(2.0_f64, -0.1).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::exact`]: a number with no uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -40,6 +61,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: its standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty in a `_u` call.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::new`]: a number with a standard deviation.
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -48,11 +84,41 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Read the value that was given to `new` or `exact`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).value(), 3.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::std_dev`]: the standard deviation.
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation that was given to `new` (0 for `exact`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::Measured;
+    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Measured::value`]: the nominal value.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

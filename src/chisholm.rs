@@ -398,9 +398,17 @@ fn martinelli_parameter_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// `martinelli_parameter` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `martinelli_parameter`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope (a square root at 0).
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -411,6 +419,10 @@ fn martinelli_parameter_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`martinelli_parameter`]: the plain call.
 pub fn martinelli_parameter_u<T: Float>(
     dp_liquid: Measured<T>,
     dp_gas: Measured<T>,
@@ -432,9 +444,29 @@ pub fn martinelli_parameter_u<T: Float>(
 /// `martinelli_parameter` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `martinelli_parameter`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::chisholm::martinelli_parameter_propagate;
+/// let v = [4.0_f64, 1.0_f64];
+/// let s = [0.04_f64, 0.01_f64];
+/// let p = martinelli_parameter_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`martinelli_parameter`]: the plain call.
 pub fn martinelli_parameter_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -468,9 +500,17 @@ fn chisholm_liquid_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// `chisholm_liquid_multiplier` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chisholm_liquid_multiplier`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope (a square root at 0).
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -481,6 +521,10 @@ fn chisholm_liquid_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_liquid_multiplier`]: the plain call.
 pub fn chisholm_liquid_multiplier_u<T: Float>(
     martinelli: Measured<T>,
     c: Measured<T>,
@@ -502,9 +546,29 @@ pub fn chisholm_liquid_multiplier_u<T: Float>(
 /// `chisholm_liquid_multiplier` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chisholm_liquid_multiplier`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::chisholm::chisholm_liquid_multiplier_propagate;
+/// let v = [0.5_f64, 20.0_f64];
+/// let s = [0.005_f64, 0.2_f64];
+/// let p = chisholm_liquid_multiplier_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chisholm_liquid_multiplier`]: the plain call.
 pub fn chisholm_liquid_multiplier_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -537,9 +601,17 @@ fn chisholm_gas_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// `chisholm_gas_multiplier` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chisholm_gas_multiplier`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope (a square root at 0).
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -550,6 +622,10 @@ fn chisholm_gas_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`chisholm_gas_multiplier`]: the plain call.
 pub fn chisholm_gas_multiplier_u<T: Float>(
     martinelli: Measured<T>,
     c: Measured<T>,
@@ -571,9 +647,29 @@ pub fn chisholm_gas_multiplier_u<T: Float>(
 /// `chisholm_gas_multiplier` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `chisholm_gas_multiplier`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::chisholm::chisholm_gas_multiplier_propagate;
+/// let v = [0.5_f64, 20.0_f64];
+/// let s = [0.005_f64, 0.2_f64];
+/// let p = chisholm_gas_multiplier_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`chisholm_gas_multiplier`]: the plain call.
 pub fn chisholm_gas_multiplier_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -611,9 +707,17 @@ fn lockhart_martinelli_gradient_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// `lockhart_martinelli_gradient` with an uncertainty: one [`Measured`] for each input, in the order of the plain
 /// function. The value has the bits of the plain result.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `lockhart_martinelli_gradient`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
 /// deviation has no finite slope (a square root at 0).
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_twophase::uncertain::Measured;
@@ -625,6 +729,10 @@ fn lockhart_martinelli_gradient_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// ).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`lockhart_martinelli_gradient`]: the plain call.
 pub fn lockhart_martinelli_gradient_u<T: Float>(
     dp_liquid: Measured<T>,
     dp_gas: Measured<T>,
@@ -651,9 +759,29 @@ pub fn lockhart_martinelli_gradient_u<T: Float>(
 /// `lockhart_martinelli_gradient` with arrays of values and standard deviations and an optional correlation matrix.
 /// It gives the output and the full gradient, also of an exact input.
 ///
+/// # Usage
+///
+/// Use it to carry the uncertainty of the inputs to `lockhart_martinelli_gradient`. The plain call is unchanged;
+/// give one `Measured` for each input, in the order of the plain function.
+/// Inputs have the units of the plain function; the standard deviation has the unit of its input.
+///
 /// # Errors
 /// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
 /// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::chisholm::lockhart_martinelli_gradient_propagate;
+/// let v = [4000.0_f64, 1000.0_f64, 20.0_f64];
+/// let s = [40.0_f64, 10.0_f64, 0.2_f64];
+/// let p = lockhart_martinelli_gradient_propagate(&v, &s, None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`lockhart_martinelli_gradient`]: the plain call.
 pub fn lockhart_martinelli_gradient_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
