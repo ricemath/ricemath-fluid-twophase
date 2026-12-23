@@ -3,8 +3,10 @@
 //! `tests/data/plain_api.txt`. A new function is allowed; a changed or missing one fails.
 //! To write the data again (this test never writes it):
 //! `cargo test --offline --locked --test plain_api_write -- --ignored`
-#[path = "plain_api_cases/mod.rs"]
-mod cases;
+#[path = "plain_api_cases/sigs.rs"]
+mod sigs;
+#[path = "plain_api_cases/results.rs"]
+mod results;
 
 use std::collections::HashSet;
 
@@ -29,17 +31,17 @@ fn check(prefix: &str, now: &[String]) {
 #[test]
 fn pinned_rust_signatures_unchanged() {
     // Given the pinned signatures, when the sources are read, then each is still present.
-    check("sig ", &cases::source_signatures());
+    check("sig ", &sigs::source_signatures());
 }
 
 #[test]
 fn pinned_c_header_functions_unchanged() {
-    check("capi ", &cases::header_functions());
+    check("capi ", &sigs::header_functions());
 }
 
 #[test]
 fn pinned_result_bits_unchanged() {
-    check("res ", &cases::result_lines());
+    check("res ", &results::result_lines());
 }
 
 #[test]
