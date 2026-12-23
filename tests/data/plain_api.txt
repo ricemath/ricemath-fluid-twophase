@@ -1,0 +1,590 @@
+# Pinned plain API of ricemath-fluid-twophase: signatures (sig), C header functions (capi) and
+# result bits (res <type> <function> <point> <bits or err:input>).
+# Written by: cargo test --offline --locked --test plain_api_write -- --ignored
+sig basic::slip_void_fraction pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+sig basic::homogeneous_void_fraction pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig basic::homogeneous_density pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig basic::mcadams_viscosity pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig basic::lockhart_martinelli_xtt pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig batch::BatchError pub enum BatchError
+sig batch::homogeneous_void_fraction_batch pub fn homogeneous_void_fraction_batch<T: Float>(x: &[T], phases: Phases<T>, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig batch::homogeneous_density_batch pub fn homogeneous_density_batch<T: Float>(x: &[T], phases: Phases<T>, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig batch::mcadams_viscosity_batch pub fn mcadams_viscosity_batch<T: Float>(x: &[T], phases: Phases<T>, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig batch::slip_void_fraction_batch pub fn slip_void_fraction_batch<T: Float>(x: &[T], phases: Phases<T>, slip: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig boiling_condensation::thom_void_fraction pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error>
+sig boiling_condensation::thom_boiling_superheat pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, Error>
+sig boiling_condensation::cooper_pool_boiling_htc pub fn cooper_pool_boiling_htc<T: Float>(p_r: T, roughness_um: T, molar_mass: T, heat_flux: T) -> Result<T, Error>
+sig boiling_condensation::chen_enhancement_factor pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error>
+sig boiling_condensation::chen_suppression_factor pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error>
+sig boiling_condensation::nusselt_vertical_condensation_htc pub fn nusselt_vertical_condensation_htc<T: Float>(rho_liquid: T, rho_gas: T, mu_liquid: T, k_liquid: T, h_fg: T, g: T, length: T, delta_t: T) -> Result<T, Error>
+sig boiling_condensation::shah_condensation_htc pub fn shah_condensation_htc<T: Float>(h_liquid: T, x: T, p_r: T) -> Result<T, Error>
+sig chisholm::CHISHOLM_C_TT pub const CHISHOLM_C_TT: f64 = 20.0
+sig chisholm::CHISHOLM_C_VT pub const CHISHOLM_C_VT: f64 = 12.0
+sig chisholm::CHISHOLM_C_TV pub const CHISHOLM_C_TV: f64 = 10.0
+sig chisholm::CHISHOLM_C_VV pub const CHISHOLM_C_VV: f64 = 5.0
+sig chisholm::martinelli_parameter pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error>
+sig chisholm::chisholm_liquid_multiplier pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+sig chisholm::chisholm_gas_multiplier pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error>
+sig chisholm::lockhart_martinelli_gradient pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error>
+sig chisholm::chisholm_b_coefficient pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error>
+sig chisholm::chisholm_b_multiplier pub fn chisholm_b_multiplier<T: Float>(x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T) -> Result<T, Error>
+sig chisholm::chisholm_b_gradient pub fn chisholm_b_gradient<T: Float>(x: T, dp_liquid_only: T, dp_gas_only: T, mass_flux: T) -> Result<T, Error>
+sig critical_fittings::critical_pressure_ratio_leung pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error>
+sig critical_fittings::critical_mass_flux_leung pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Error>
+sig critical_fittings::critical_slip_ratio_fauske pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error>
+sig critical_fittings::critical_slip_ratio_moody pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error>
+sig critical_fittings::fitting_multiplier_homogeneous pub fn fitting_multiplier_homogeneous<T: Float>(x: T, rho_liquid: T, rho_gas: T) -> Result<T, Error>
+sig critical_fittings::fitting_multiplier_chisholm pub fn fitting_multiplier_chisholm<T: Float>(x: T, rho_liquid: T, rho_gas: T, b: T) -> Result<T, Error>
+sig error::Error pub enum Error
+sig flow::drift_flux_quality pub fn drift_flux_quality<T: Float>(alpha: T, phases: Phases<T>, mass_flux: T, c0: T, drift_velocity: T) -> Result<T, Error>
+sig flow::total_superficial_velocity pub fn total_superficial_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+sig flow::superficial_gas_velocity pub fn superficial_gas_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+sig flow::superficial_liquid_velocity pub fn superficial_liquid_velocity<T: Float>(x: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+sig flow::equilibrium_quality pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error>
+sig flow::slip_quality pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error>
+sig flow::slip_ratio pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+sig friedel::friedel_multiplier pub fn friedel_multiplier<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, diameter: T, f_liquid_only: T, f_gas_only: T, g: T) -> Result<T, Error>
+sig friedel::two_phase_froude_number pub fn two_phase_froude_number<T: Float>(mass_flux: T, density: T, diameter: T, g: T) -> Result<T, Error>
+sig friedel::two_phase_weber_number pub fn two_phase_weber_number<T: Float>(mass_flux: T, density: T, diameter: T, sigma: T) -> Result<T, Error>
+sig gradient::friction_gradient pub fn friction_gradient<T: Float>(darcy_f: T, mass_flux: T, diameter: T, density: T) -> Result<T, Error>
+sig gradient::muller_steinhagen_heck_gradient pub fn muller_steinhagen_heck_gradient<T: Float>(x: T, dp_liquid_only: T, dp_gas_only: T) -> Result<T, Error>
+sig gradient::gronnerud_multiplier pub fn gronnerud_multiplier<T: Float>(x: T, phases: crate::Phases<T>, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+sig gradient::gronnerud_gradient pub fn gronnerud_gradient<T: Float>(x: T, phases: crate::Phases<T>, dp_liquid_only: T, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+sig lib::VERSION pub const VERSION: &str = env!("CARGO_PKG_VERSION")
+sig phases::Phases pub struct Phases<T>
+sig phases::new pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error>
+sig phases::rho_liquid pub fn rho_liquid(self) -> T
+sig phases::rho_gas pub fn rho_gas(self) -> T
+sig phases::mu_liquid pub fn mu_liquid(self) -> T
+sig phases::mu_gas pub fn mu_gas(self) -> T
+sig separated::void_weighted_density pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error>
+sig separated::momentum_density pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error>
+sig separated::acceleration_pressure_change pub fn acceleration_pressure_change<T: Float>(mass_flux: T, x_in: T, alpha_in: T, phases_in: Phases<T>, x_out: T, alpha_out: T, phases_out: Phases<T>) -> Result<T, Error>
+sig separated::homogeneous_acceleration_pressure_change pub fn homogeneous_acceleration_pressure_change<T: Float>(mass_flux: T, x_in: T, phases_in: Phases<T>, x_out: T, phases_out: Phases<T>) -> Result<T, Error>
+sig separated::hydrostatic_gradient pub fn hydrostatic_gradient<T: Float>(alpha: T, phases: Phases<T>, g: T, sin_angle: T) -> Result<T, Error>
+sig separated::gas_velocity pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+sig separated::liquid_velocity pub fn liquid_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error>
+sig void_drift::drift_flux_void_fraction pub fn drift_flux_void_fraction<T: Float>(x: T, phases: Phases<T>, mass_flux: T, c0: T, drift_velocity: T) -> Result<T, Error>
+sig void_drift::rouhani_axelsson_void_fraction pub fn rouhani_axelsson_void_fraction<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, g: T) -> Result<T, Error>
+sig void_drift::gregory_scott_void_fraction pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_drift::nicklin_wilkes_davidson_void_fraction pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(x: T, phases: Phases<T>, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+sig void_drift::dix_void_fraction pub fn dix_void_fraction<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, g: T) -> Result<T, Error>
+sig void_drift::rouhani_axelsson_2_void_fraction pub fn rouhani_axelsson_2_void_fraction<T: Float>(x: T, phases: Phases<T>, sigma: T, mass_flux: T, diameter: T, g: T) -> Result<T, Error>
+sig void_slip::SMITH_K pub const SMITH_K: f64 = 0.4
+sig void_slip::zivi_void_fraction pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::chisholm_void_fraction pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::smith_void_fraction pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::armand_void_fraction pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::lockhart_martinelli_void_fraction pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::fauske_void_fraction pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::huq_loth_void_fraction pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+sig void_slip::baroczy_void_fraction pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
+capi int32_t rm_fluidtwophase_phases_new(double rho_liquid, double rho_gas, double mu_liquid, double mu_gas, rm_fluidtwophase_phases *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_phases_new_f32(float rho_liquid, float rho_gas, float mu_liquid, float mu_gas, rm_fluidtwophase_phases_f32 *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_density(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_density_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_mcadams_viscosity(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_mcadams_viscosity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_xtt(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_xtt_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_void_fraction(double x, const rm_fluidtwophase_phases *phases, double slip, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float slip, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_zivi_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_zivi_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_smith_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_smith_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_armand_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_armand_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_martinelli_parameter(double dp_liquid, double dp_gas, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_martinelli_parameter_f32(float dp_liquid, float dp_gas, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_liquid_multiplier(double martinelli, double c, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_liquid_multiplier_f32(float martinelli, float c, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_gas_multiplier(double martinelli, double c, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_gas_multiplier_f32(float martinelli, float c, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_gradient(double dp_liquid, double dp_gas, double c, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_lockhart_martinelli_gradient_f32(float dp_liquid, float dp_gas, float c, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_equilibrium_quality(double enthalpy, double h_liquid, double h_gas, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_equilibrium_quality_f32(float enthalpy, float h_liquid, float h_gas, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_two_phase_froude_number(double mass_flux, double density, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_two_phase_froude_number_f32(float mass_flux, float density, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_two_phase_weber_number(double mass_flux, double density, double diameter, double sigma, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_two_phase_weber_number_f32(float mass_flux, float density, float diameter, float sigma, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_friction_gradient(double darcy_f, double mass_flux, double diameter, double density, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_friction_gradient_f32(float darcy_f, float mass_flux, float diameter, float density, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient(double x, double dp_liquid_only, double dp_gas_only, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(float x, float dp_liquid_only, float dp_gas_only, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_superficial_gas_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_superficial_gas_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_superficial_liquid_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_superficial_liquid_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_quality(double alpha, const rm_fluidtwophase_phases *phases, double slip, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float slip, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_ratio(double x, double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_slip_ratio_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_friedel_multiplier(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double diameter, double f_liquid_only, double f_gas_only, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_friedel_multiplier_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float diameter, float f_liquid_only, float f_gas_only, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_void_weighted_density(double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_void_weighted_density_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_momentum_density(double x, double alpha, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_momentum_density_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_hydrostatic_gradient(double alpha, const rm_fluidtwophase_phases *phases, double g, double sin_angle, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_hydrostatic_gradient_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float g, float sin_angle, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gas_velocity(double x, double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gas_velocity_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_liquid_velocity(double x, double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_liquid_velocity_f32(float x, float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_drift_flux_void_fraction(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double c0, double drift_velocity, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_drift_flux_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_coefficient(double gamma, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_coefficient_f32(float gamma, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_multiplier(double x, double dp_liquid_only, double dp_gas_only, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_multiplier_f32(float x, float dp_liquid_only, float dp_gas_only, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_gradient(double x, double dp_liquid_only, double dp_gas_only, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chisholm_b_gradient_f32(float x, float dp_liquid_only, float dp_gas_only, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_drift_flux_quality(double alpha, const rm_fluidtwophase_phases *phases, double mass_flux, double c0, double drift_velocity, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_drift_flux_quality_f32(float alpha, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float c0, float drift_velocity, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_total_superficial_velocity(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_total_superficial_velocity_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_thom_void_fraction(double x, double gamma, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_thom_void_fraction_f32(float x, float gamma, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_thom_boiling_superheat(double heat_flux, double pressure, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_thom_boiling_superheat_f32(float heat_flux, float pressure, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_cooper_pool_boiling_htc(double p_r, double roughness_um, double molar_mass, double heat_flux, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_cooper_pool_boiling_htc_f32(float p_r, float roughness_um, float molar_mass, float heat_flux, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chen_enhancement_factor(double x_tt, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chen_enhancement_factor_f32(float x_tt, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chen_suppression_factor(double re_tp, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_chen_suppression_factor_f32(float re_tp, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_nusselt_vertical_condensation_htc(double rho_liquid, double rho_gas, double mu_liquid, double k_liquid, double h_fg, double g, double length, double delta_t, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(float rho_liquid, float rho_gas, float mu_liquid, float k_liquid, float h_fg, float g, float length, float delta_t, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_shah_condensation_htc(double h_liquid, double x, double p_r, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_shah_condensation_htc_f32(float h_liquid, float x, float p_r, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_pressure_ratio_leung(double w, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_pressure_ratio_leung_f32(float w, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_mass_flux_leung(double w, double p0, double rho0, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_mass_flux_leung_f32(float w, float p0, float rho0, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_slip_ratio_fauske(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_slip_ratio_fauske_f32(float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_slip_ratio_moody(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_critical_slip_ratio_moody_f32(float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fitting_multiplier_homogeneous(double x, double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fitting_multiplier_homogeneous_f32(float x, float rho_liquid, float rho_gas, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fitting_multiplier_chisholm(double x, double rho_liquid, double rho_gas, double b, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fitting_multiplier_chisholm_f32(float x, float rho_liquid, float rho_gas, float b, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_error_kind(int32_t code)
+capi const char *rm_fluidtwophase_error_kind_name(int32_t code)
+capi const char *rm_fluidtwophase_version(void)
+capi int32_t rm_fluidtwophase_gronnerud_multiplier(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gronnerud_multiplier_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gronnerud_gradient(double x, const rm_fluidtwophase_phases *phases, double dp_liquid_only, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gronnerud_gradient_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float dp_liquid_only, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_acceleration_pressure_change(double mass_flux, double x_in, double alpha_in, const rm_fluidtwophase_phases *phases_in, double x_out, double alpha_out, const rm_fluidtwophase_phases *phases_out, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_acceleration_pressure_change_f32(float mass_flux, float x_in, float alpha_in, const rm_fluidtwophase_phases_f32 *phases_in, float x_out, float alpha_out, const rm_fluidtwophase_phases_f32 *phases_out, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_acceleration_pressure_change(double mass_flux, double x_in, const rm_fluidtwophase_phases *phases_in, double x_out, const rm_fluidtwophase_phases *phases_out, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32(float mass_flux, float x_in, const rm_fluidtwophase_phases_f32 *phases_in, float x_out, const rm_fluidtwophase_phases_f32 *phases_out, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gregory_scott_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_gregory_scott_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(double x, const rm_fluidtwophase_phases *phases, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_dix_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_dix_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_rouhani_axelsson_2_void_fraction(double x, const rm_fluidtwophase_phases *phases, double sigma, double mass_flux, double diameter, double g, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float sigma, float mass_flux, float diameter, float g, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fauske_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_fauske_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_huq_loth_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_huq_loth_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_baroczy_void_fraction(double x, const rm_fluidtwophase_phases *phases, double *out, rm_fluidtwophase_error_detail *detail)
+capi int32_t rm_fluidtwophase_baroczy_void_fraction_f32(float x, const rm_fluidtwophase_phases_f32 *phases, float *out, rm_fluidtwophase_error_detail *detail)
+res f64 slip_void_fraction 0 0x3fef7d25cfd6ce46
+res f64 homogeneous_void_fraction 0 0x3fefa84c55440270
+res f64 homogeneous_density 0 0x4027be393ff301d3
+res f64 mcadams_viscosity 0 0x3f244dc2b3749f8a
+res f64 lockhart_martinelli_xtt 0 0x3fd7f5e4fbbbf1f5
+res f64 thom_void_fraction 0 0x3fb745d1745d1747
+res f64 thom_boiling_superheat 0 0x401cb3470a15de76
+res f64 cooper_pool_boiling_htc 0 0x40a87222d5da9595
+res f64 chen_enhancement_factor 0 0x4010ddea5e82537c
+res f64 chen_suppression_factor 0 0x3fe1d13c7a0fafbd
+res f64 nusselt_vertical_condensation_htc 0 0x40b82c2596d26fc9
+res f64 shah_condensation_htc 0 0x409f35251093ba94
+res f64 martinelli_parameter 0 0x3ff5e8add236a58f
+res f64 chisholm_liquid_multiplier 0 0x402e000000000000
+res f64 chisholm_gas_multiplier 0 0x400e000000000000
+res f64 lockhart_martinelli_gradient 0 0x40be6139bf495dae
+res f64 chisholm_b_coefficient 0 0x4008048ca73b75a4
+res f64 chisholm_b_multiplier 0 0x3fe704803313a3e2
+res f64 chisholm_b_gradient 0 0x4090dbcbe568e288
+res f64 critical_pressure_ratio_leung 0 0x3fe50cd57609dac0
+res f64 critical_mass_flux_leung 0 0x40c775044bd1872f
+res f64 critical_slip_ratio_fauske 0 0x403cd6b08dc880e0
+res f64 critical_slip_ratio_moody 0 0x4022cee3e7b76d47
+res f64 fitting_multiplier_homogeneous 0 0x4055044444444445
+res f64 fitting_multiplier_chisholm 0 0x4055044444444445
+res f64 drift_flux_quality 0 0x3f4942962168e7d6
+res f64 total_superficial_velocity 0 0x403945422e2c1ec8
+res f64 superficial_gas_velocity 0 0x4039000000000000
+res f64 superficial_liquid_velocity 0 0x3fd1508b8b07b205
+res f64 equilibrium_quality 0 0x3fbe1e1e1e1e1e1e
+res f64 slip_quality 0 0x3f494f2c08ef352d
+res f64 slip_ratio 0 0x406af3c0ca4587e5
+res f64 friedel_multiplier 0 0x4051e89e3c6d3f38
+res f64 two_phase_froude_number 0 0x3fdd7c53a9c0b82c
+res f64 two_phase_weber_number 0 0x40390cd35de23e98
+res f64 friction_gradient 0 0x40468b8b07b20521
+res f64 muller_steinhagen_heck_gradient 0 0x409487765629ec1e
+res f64 gronnerud_multiplier 0 0x40443de35ce4bc3e
+res f64 gronnerud_gradient 0 0x40eda6a80d130fbf
+res f64 void_weighted_density 0 0x4085d7ae147ae147
+res f64 momentum_density 0 0x4041475dae8f3d09
+res f64 acceleration_pressure_change 0 0x40afb2eee9053aee
+res f64 homogeneous_acceleration_pressure_change 0 0x40c14b99c4950eb0
+res f64 hydrostatic_gradient 0 0x40bac674c1ebc839
+res f64 gas_velocity 0 0x4054d55555555556
+res f64 liquid_velocity 0 0x3fd8bc350fc1d9bf
+res f64 drift_flux_void_fraction 0 0x3fecad2272121f01
+res f64 rouhani_axelsson_void_fraction 0 0x3fec6564ff3b699a
+res f64 gregory_scott_void_fraction 0 0x3fea9a55a87562da
+res f64 nicklin_wilkes_davidson_void_fraction 0 0x3fea3f3c8b12af18
+res f64 dix_void_fraction 0 0x3fec9eab9063b085
+res f64 rouhani_axelsson_2_void_fraction 0 0x3fe9d5f40679402b
+res f64 zivi_void_fraction 0 0x3fed0b531cb81e6f
+res f64 chisholm_void_fraction 0 0x3fed1c8c51a70906
+res f64 smith_void_fraction 0 0x3fed4f0cdae3702e
+res f64 armand_void_fraction 0 0x3fea5ee160a054f9
+res f64 lockhart_martinelli_void_fraction 0 0x3fec15d9bb45ff44
+res f64 fauske_void_fraction 0 0x3fe86383e13f945a
+res f64 huq_loth_void_fraction 0 0x3fed23ab7b41c904
+res f64 baroczy_void_fraction 0 0x3fecdee76de937c8
+res f64 Phases::rho_liquid 0 0x408f300000000000
+res f64 Phases::rho_gas 0 0x3ff3333333333333
+res f64 Phases::mu_liquid 0 0x3f50624dd2f1a9fc
+res f64 Phases::mu_gas 0 0x3ef2dfd694ccab3f
+res f64 slip_void_fraction 1 0x3fecac083126e979
+res f64 homogeneous_void_fraction 1 0x3fee94884ce32ad0
+res f64 homogeneous_density 1 0x404b4dc2d6ef663a
+res f64 mcadams_viscosity 1 0x3f00811cb32f12ec
+res f64 lockhart_martinelli_xtt 1 0x3fd7eeb3260b05df
+res f64 thom_void_fraction 1 0x3fd344d1344d1344
+res f64 thom_boiling_superheat 1 0x401ca759867b857d
+res f64 cooper_pool_boiling_htc 1 0x40c03e9e22a84527
+res f64 chen_enhancement_factor 1 0x3ffd5027463c7eb1
+res f64 chen_suppression_factor 1 0x3fc9724405e21a29
+res f64 nusselt_vertical_condensation_htc 1 0x409040b212fc9349
+res f64 shah_condensation_htc 1 0x40b3b9179d8fda50
+res f64 martinelli_parameter 1 0x3ff455ecd64d901c
+res f64 chisholm_liquid_multiplier 1 0x4022e38e38e38e38
+res f64 chisholm_gas_multiplier 1 0x4035400000000000
+res f64 lockhart_martinelli_gradient 1 0x40e6aed0410c59f7
+res f64 chisholm_b_coefficient 1 0x3fd87eb1990b697a
+res f64 chisholm_b_multiplier 1 0x3fe0b5b3ed6b10d2
+res f64 chisholm_b_gradient 1 0x40a12250fef248bf
+res f64 critical_pressure_ratio_leung 1 0x3fe9482c8505e692
+res f64 critical_mass_flux_leung 1 0x40c7e7c7dbf37214
+res f64 critical_slip_ratio_fauske 1 0x40194c583ada5b53
+res f64 critical_slip_ratio_moody 1 0x400b5c0fbcfec4d3
+res f64 fitting_multiplier_homogeneous 1 0x402d4ccccccccccc
+res f64 fitting_multiplier_chisholm 1 0x403316147ae147ad
+res f64 drift_flux_quality 1 0x3facf68b8ca05fbf
+res f64 total_superficial_velocity 1 0x4025f9999999999a
+res f64 superficial_gas_velocity 1 0x4025000000000000
+res f64 superficial_liquid_velocity 1 0x3fdf333333333333
+res f64 equilibrium_quality 1 0x3fdc71c71c71c71c
+res f64 slip_quality 1 0x3fb22af122af122c
+res f64 slip_ratio 1 0x40319f5423cddfc6
+res f64 friedel_multiplier 1 0x403281c4ce1adabc
+res f64 two_phase_froude_number 1 0x3ff25ada30f2f0ec
+res f64 two_phase_weber_number 1 0x4091940000000000
+res f64 friction_gradient 1 0x405c200000000000
+res f64 muller_steinhagen_heck_gradient 1 0x40a5b6fb9e9b60ef
+res f64 gronnerud_multiplier 1 0x4031ea0226606af9
+res f64 gronnerud_gradient 1 0x40f25e733459ddb0
+res f64 void_weighted_density 1 0x40772fffffffffff
+res f64 momentum_density 1 0x40544f092d558226
+res f64 acceleration_pressure_change 1 0x40a536257d0997d4
+res f64 homogeneous_acceleration_pressure_change 1 0x40a84a108b2bd506
+res f64 hydrostatic_gradient 1 0x409c6c88c7e2823f
+res f64 gas_velocity 1 0x40331745d1745d17
+res f64 liquid_velocity 1 0x3ff1555555555556
+res f64 drift_flux_void_fraction 1 0x3fe91a4c4ff23ab8
+res f64 rouhani_axelsson_void_fraction 1 0x3fec24155dfd3612
+res f64 gregory_scott_void_fraction 1 0x3fe9b29942c3330a
+res f64 nicklin_wilkes_davidson_void_fraction 1 0x3fe904b9cf058866
+res f64 dix_void_fraction 1 0x3febba8e48f50baa
+res f64 rouhani_axelsson_2_void_fraction 1 0x3feaf5af16631e8c
+res f64 zivi_void_fraction 1 0x3feb9d7b9f37d932
+res f64 chisholm_void_fraction 1 0x3feb2be4038dc309
+res f64 smith_void_fraction 1 0x3febbf572e5c30df
+res f64 armand_void_fraction 1 0x3fe9792ae1d6d48f
+res f64 lockhart_martinelli_void_fraction 1 0x3fec16954c13b613
+res f64 fauske_void_fraction 1 0x3fe8bc84cd593312
+res f64 huq_loth_void_fraction 1 0x3febbc48a5192c34
+res f64 baroczy_void_fraction 1 0x3fea5faf7476d582
+res f64 Phases::rho_liquid 1 0x4089000000000000
+res f64 Phases::rho_gas 1 0x4034000000000000
+res f64 Phases::mu_liquid 1 0x3f30624dd2f1a9fc
+res f64 Phases::mu_gas 1 0x3ee92a737110e454
+res f64 slip_void_fraction 2 0x3fea1bd97077f76e
+res f64 homogeneous_void_fraction 2 0x3fee4a9027c4597a
+res f64 homogeneous_density 2 0x4055b165e7254814
+res f64 mcadams_viscosity 2 0x3ef807a5578492e9
+res f64 lockhart_martinelli_xtt 2 0x3fcf8c7d351ea7e5
+res f64 thom_void_fraction 2 0x3fe063e7063e7064
+res f64 thom_boiling_superheat 2 0x401466981fb1c9e0
+res f64 cooper_pool_boiling_htc 2 0x40cfb62f005106db
+res f64 chen_enhancement_factor 2 0x3ff0ec38510c840b
+res f64 chen_suppression_factor 2 0x3fa7eb7094835b7b
+res f64 nusselt_vertical_condensation_htc 2 0x40818bc02bcbf239
+res f64 shah_condensation_htc 2 0x40c47e0d21dec7ec
+res f64 martinelli_parameter 2 0x3febb67ae8584caa
+res f64 chisholm_liquid_multiplier 2 0x4018400000000000
+res f64 chisholm_gas_multiplier 2 0x4058400000000000
+res f64 lockhart_martinelli_gradient 2 0x410bef70c677d730
+res f64 chisholm_b_coefficient 2 0x3f93b4f6b099d01d
+res f64 chisholm_b_multiplier 2 0x3ff53dd202ba48c5
+res f64 chisholm_b_gradient 2 0x40c7562af97f2872
+res f64 critical_pressure_ratio_leung 2 0x3fec99cca8f31e6e
+res f64 critical_mass_flux_leung 2 0x40b76b9edf1123ad
+res f64 critical_slip_ratio_fauske 2 0x400b8087665e0ad7
+res f64 critical_slip_ratio_moody 2 0x400238f2c8477adc
+res f64 fitting_multiplier_homogeneous 2 0x401df6b0df6b0df7
+res f64 fitting_multiplier_chisholm 2 0x40242caf02caf02d
+res f64 drift_flux_quality 2 0x3fe202fe80bfa02c
+res f64 total_superficial_velocity 2 0x402ba8a34462d1d0
+res f64 superficial_gas_velocity 2 0x402a2e8ba2e8ba2f
+res f64 superficial_liquid_velocity 2 0x3fe7a17a17a17a18
+res f64 equilibrium_quality 2 0x3fe79435e50d7943
+res f64 slip_quality 2 0x3fe267bd1267bd12
+res f64 slip_ratio 2 0x4011ba2e8ba2e8b8
+res f64 friedel_multiplier 2 0x402650699b5f6622
+res f64 two_phase_froude_number 2 0x400bcdc9c1d0f3c5
+res f64 two_phase_weber_number 2 0x40db0b13b13b13b2
+res f64 friction_gradient 2 0x4074c4ec4ec4ec4f
+res f64 muller_steinhagen_heck_gradient 2 0x40c731e1334066db
+res f64 gronnerud_multiplier 2 0x402cd653093ed46a
+res f64 gronnerud_gradient 2 0x40ffae76b9e846dd
+res f64 void_weighted_density 2 0x4065bfffffffffff
+res f64 momentum_density 2 0x405a8f67d8709828
+res f64 acceleration_pressure_change 2 0x40a75ac908af92c0
+res f64 homogeneous_acceleration_pressure_change 2 0x40a574d804c61dd0
+res f64 hydrostatic_gradient 2 0x0
+res f64 gas_velocity 2 0x40305d1745d1745d
+res f64 liquid_velocity 2 0x400d89d89d89d89f
+res f64 drift_flux_void_fraction 2 0x3fe9da4158e9b507
+res f64 rouhani_axelsson_void_fraction 2 0x3feccec4c6a05a68
+res f64 gregory_scott_void_fraction 2 0x3fe9747088ad9ac9
+res f64 nicklin_wilkes_davidson_void_fraction 2 0x3fe8b9eea2ccd87b
+res f64 dix_void_fraction 2 0x3fec5af030a74e06
+res f64 rouhani_axelsson_2_void_fraction 2 0x3fec8539430f7371
+res f64 zivi_void_fraction 2 0x3fec5b3f4a196315
+res f64 chisholm_void_fraction 2 0x3febb860059aea08
+res f64 smith_void_fraction 2 0x3fec6428a3ff5895
+res f64 armand_void_fraction 2 0x3fe93b8d12ca3714
+res f64 lockhart_martinelli_void_fraction 2 0x3fecff0c6c8198e5
+res f64 fauske_void_fraction 2 0x3feacd674d661603
+res f64 huq_loth_void_fraction 2 0x3fecc6267cc0b859
+res f64 baroczy_void_fraction 2 0x3fead4163b612081
+res f64 Phases::rho_liquid 2 0x4084500000000000
+res f64 Phases::rho_gas 2 0x404b800000000000
+res f64 Phases::mu_liquid 2 0x3f1cd5f99c38b04b
+res f64 Phases::mu_gas 2 0x3eef75104d551d69
+res f32 slip_void_fraction 0 0x3f7be92e
+res f32 homogeneous_void_fraction 0 0x3f7d4262
+res f32 homogeneous_density 0 0x413df1ca
+res f32 mcadams_viscosity 0 0x39226e16
+res f32 lockhart_martinelli_xtt 0 0x3ebfaf27
+res f32 thom_void_fraction 0 0x3dba2e8b
+res f32 thom_boiling_superheat 0 0x40e59a37
+res f32 cooper_pool_boiling_htc 0 0x45439118
+res f32 chen_enhancement_factor 0 0x4086ef53
+res f32 chen_suppression_factor 0 0x3f0e89e6
+res f32 nusselt_vertical_condensation_htc 0 0x45c1612d
+res f32 shah_condensation_htc 0 0x44f9a929
+res f32 martinelli_parameter 0 0x3faf456e
+res f32 chisholm_liquid_multiplier 0 0x41700000
+res f32 chisholm_gas_multiplier 0 0x40700000
+res f32 lockhart_martinelli_gradient 0 0x45f309cd
+res f32 chisholm_b_coefficient 0 0x40402465
+res f32 chisholm_b_multiplier 0 0x3f382402
+res f32 chisholm_b_gradient 0 0x4486de5f
+res f32 critical_pressure_ratio_leung 0 0x3f2866ac
+res f32 critical_mass_flux_leung 0 0x463ba822
+res f32 critical_slip_ratio_fauske 0 0x41e6b584
+res f32 critical_slip_ratio_moody 0 0x41167720
+res f32 fitting_multiplier_homogeneous 0 0x42a82222
+res f32 fitting_multiplier_chisholm 0 0x42a82221
+res f32 drift_flux_quality 0 0x3a4a14b2
+res f32 total_superficial_velocity 0 0x41ca2a10
+res f32 superficial_gas_velocity 0 0x41c7ffff
+res f32 superficial_liquid_velocity 0 0x3e8a845c
+res f32 equilibrium_quality 0 0x3df0f0f1
+res f32 slip_quality 0 0x3a4a7962
+res f32 slip_ratio 0 0x43579e05
+res f32 friedel_multiplier 0 0x428f44f5
+res f32 two_phase_froude_number 0 0x3eebe29e
+res f32 two_phase_weber_number 0 0x41c8669c
+res f32 friction_gradient 0 0x42345c59
+res f32 muller_steinhagen_heck_gradient 0 0x44a43bb3
+res f32 gronnerud_multiplier 0 0x4221ef1c
+res f32 gronnerud_gradient 0 0x476d3542
+res f32 void_weighted_density 0 0x442ebd70
+res f32 momentum_density 0 0x420a3aee
+res f32 acceleration_pressure_change 0 0x457d977b
+res f32 homogeneous_acceleration_pressure_change 0 0x460a5cce
+res f32 hydrostatic_gradient 0 0x45d633a6
+res f32 gas_velocity 0 0x42a6aaaa
+res f32 liquid_velocity 0 0x3ec5e1a9
+res f32 drift_flux_void_fraction 0 0x3f656913
+res f32 rouhani_axelsson_void_fraction 0 0x3f632b26
+res f32 gregory_scott_void_fraction 0 0x3f54d2ad
+res f32 nicklin_wilkes_davidson_void_fraction 0 0x3f51f9e4
+res f32 dix_void_fraction 0 0x3f64f55c
+res f32 rouhani_axelsson_2_void_fraction 0 0x3f4eafa0
+res f32 zivi_void_fraction 0 0x3f685a99
+res f32 chisholm_void_fraction 0 0x3f68e463
+res f32 smith_void_fraction 0 0x3f6a7867
+res f32 armand_void_fraction 0 0x3f52f70b
+res f32 lockhart_martinelli_void_fraction 0 0x3f60aece
+res f32 fauske_void_fraction 0 0x3f431c1f
+res f32 huq_loth_void_fraction 0 0x3f691d5b
+res f32 baroczy_void_fraction 0 0x3f66f73b
+res f32 Phases::rho_liquid 0 0x44798000
+res f32 Phases::rho_gas 0 0x3f99999a
+res f32 Phases::mu_liquid 0 0x3a83126f
+res f32 Phases::mu_gas 0 0x3796feb5
+res f32 slip_void_fraction 1 0x3f656042
+res f32 homogeneous_void_fraction 1 0x3f74a442
+res f32 homogeneous_density 1 0x425a6e18
+res f32 mcadams_viscosity 1 0x380408e6
+res f32 lockhart_martinelli_xtt 1 0x3ebf7599
+res f32 thom_void_fraction 1 0x3e9a268a
+res f32 thom_boiling_superheat 1 0x40e53acc
+res f32 cooper_pool_boiling_htc 1 0x4601f4f3
+res f32 chen_enhancement_factor 1 0x3fea813a
+res f32 chen_suppression_factor 1 0x3e4b9225
+res f32 nusselt_vertical_condensation_htc 1 0x44820591
+res f32 shah_condensation_htc 1 0x459dc8be
+res f32 martinelli_parameter 1 0x3fa2af66
+res f32 chisholm_liquid_multiplier 1 0x41171c72
+res f32 chisholm_gas_multiplier 1 0x41aa0000
+res f32 lockhart_martinelli_gradient 1 0x47357682
+res f32 chisholm_b_coefficient 1 0x3ec3f58d
+res f32 chisholm_b_multiplier 1 0x3f05ada1
+res f32 chisholm_b_gradient 1 0x4509128a
+res f32 critical_pressure_ratio_leung 1 0x3f4a4162
+res f32 critical_mass_flux_leung 1 0x463f3e3d
+res f32 critical_slip_ratio_fauske 1 0x40ca62c2
+res f32 critical_slip_ratio_moody 1 0x405ae07e
+res f32 fitting_multiplier_homogeneous 1 0x416a6666
+res f32 fitting_multiplier_chisholm 1 0x4198b0a3
+res f32 drift_flux_quality 1 0x3d67b45f
+res f32 total_superficial_velocity 1 0x412fcccd
+res f32 superficial_gas_velocity 1 0x41280000
+res f32 superficial_liquid_velocity 1 0x3ef9999a
+res f32 equilibrium_quality 1 0x3ee38e39
+res f32 slip_quality 1 0x3d915789
+res f32 slip_ratio 1 0x418cfaa1
+res f32 friedel_multiplier 1 0x41940e27
+res f32 two_phase_froude_number 1 0x3f92d6d1
+res f32 two_phase_weber_number 1 0x448ca000
+res f32 friction_gradient 1 0x42e10000
+res f32 muller_steinhagen_heck_gradient 1 0x452db7dd
+res f32 gronnerud_multiplier 1 0x418f5011
+res f32 gronnerud_gradient 1 0x4792f399
+res f32 void_weighted_density 1 0x43b98000
+res f32 momentum_density 1 0x42a2784a
+res f32 acceleration_pressure_change 1 0x4529b12a
+res f32 homogeneous_acceleration_pressure_change 1 0x45425086
+res f32 hydrostatic_gradient 1 0x44e36446
+res f32 gas_velocity 1 0x4198ba2f
+res f32 liquid_velocity 1 0x3f8aaaab
+res f32 drift_flux_void_fraction 1 0x3f48d262
+res f32 rouhani_axelsson_void_fraction 1 0x3f6120ab
+res f32 gregory_scott_void_fraction 1 0x3f4d94ca
+res f32 nicklin_wilkes_davidson_void_fraction 1 0x3f4825ce
+res f32 dix_void_fraction 1 0x3f5dd471
+res f32 rouhani_axelsson_2_void_fraction 1 0x3f57ad79
+res f32 zivi_void_fraction 1 0x3f5cebdd
+res f32 chisholm_void_fraction 1 0x3f595f21
+res f32 smith_void_fraction 1 0x3f5dfab9
+res f32 armand_void_fraction 1 0x3f4bc957
+res f32 lockhart_martinelli_void_fraction 1 0x3f60b4ab
+res f32 fauske_void_fraction 1 0x3f45e426
+res f32 huq_loth_void_fraction 1 0x3f5de244
+res f32 baroczy_void_fraction 1 0x3f52fd7c
+res f32 Phases::rho_liquid 1 0x44480000
+res f32 Phases::rho_gas 1 0x41a00000
+res f32 Phases::mu_liquid 1 0x3983126f
+res f32 Phases::mu_gas 1 0x3749539c
+res f32 slip_void_fraction 2 0x3f50decc
+res f32 homogeneous_void_fraction 2 0x3f725481
+res f32 homogeneous_density 2 0x42ad8b2f
+res f32 mcadams_viscosity 2 0x37c03d2a
+res f32 lockhart_martinelli_xtt 2 0x3e7c63e9
+res f32 thom_void_fraction 2 0x3f031f39
+res f32 thom_boiling_superheat 2 0x40a334c1
+res f32 cooper_pool_boiling_htc 2 0x467db17c
+res f32 chen_enhancement_factor 2 0x3f8761c2
+res f32 chen_suppression_factor 2 0x3d3f5b8b
+res f32 nusselt_vertical_condensation_htc 2 0x440c5e02
+res f32 shah_condensation_htc 2 0x4623f069
+res f32 martinelli_parameter 2 0x3f5db3d8
+res f32 chisholm_liquid_multiplier 2 0x40c20000
+res f32 chisholm_gas_multiplier 2 0x42c20000
+res f32 lockhart_martinelli_gradient 2 0x485f7b87
+res f32 chisholm_b_coefficient 2 0x3c9da7b5
+res f32 chisholm_b_multiplier 2 0x3fa9ee8f
+res f32 chisholm_b_gradient 2 0x463ab157
+res f32 critical_pressure_ratio_leung 2 0x3f64ce60
+res f32 critical_mass_flux_leung 2 0x45bb5cf3
+res f32 critical_slip_ratio_fauske 2 0x405c043b
+res f32 critical_slip_ratio_moody 2 0x4011c796
+res f32 fitting_multiplier_homogeneous 2 0x40efb588
+res f32 fitting_multiplier_chisholm 2 0x41216579
+res f32 drift_flux_quality 2 0x3f1017f4
+res f32 total_superficial_velocity 2 0x415d451a
+res f32 superficial_gas_velocity 2 0x4151745d
+res f32 superficial_liquid_velocity 2 0x3f3d0bd0
+res f32 equilibrium_quality 2 0x3f3ca1af
+res f32 slip_quality 2 0x3f133de9
+res f32 slip_ratio 2 0x408dd174
+res f32 friedel_multiplier 2 0x4132834e
+res f32 two_phase_froude_number 2 0x405e6e4d
+res f32 two_phase_weber_number 2 0x46d8589c
+res f32 friction_gradient 2 0x43a62763
+res f32 muller_steinhagen_heck_gradient 2 0x46398f09
+res f32 gronnerud_multiplier 2 0x4166b299
+res f32 gronnerud_gradient 2 0x47fd73b7
+res f32 void_weighted_density 2 0x432dffff
+res f32 momentum_density 2 0x42d47b3e
+res f32 acceleration_pressure_change 2 0x453ad640
+res f32 homogeneous_acceleration_pressure_change 2 0x452ba6c0
+res f32 hydrostatic_gradient 2 0x0
+res f32 gas_velocity 2 0x4182e8ba
+res f32 liquid_velocity 2 0x406c4ec6
+res f32 drift_flux_void_fraction 2 0x3f4ed20b
+res f32 rouhani_axelsson_void_fraction 2 0x3f667627
+res f32 gregory_scott_void_fraction 2 0x3f4ba384
+res f32 nicklin_wilkes_davidson_void_fraction 2 0x3f45cf75
+res f32 dix_void_fraction 2 0x3f62d782
+res f32 rouhani_axelsson_2_void_fraction 2 0x3f6429c9
+res f32 zivi_void_fraction 2 0x3f62d9fa
+res f32 chisholm_void_fraction 2 0x3f5dc300
+res f32 smith_void_fraction 2 0x3f632146
+res f32 armand_void_fraction 2 0x3f49dc68
+res f32 lockhart_martinelli_void_fraction 2 0x3f67f863
+res f32 fauske_void_fraction 2 0x3f566b3b
+res f32 huq_loth_void_fraction 2 0x3f663131
+res f32 baroczy_void_fraction 2 0x3f56a0b1
+res f32 Phases::rho_liquid 2 0x44228000
+res f32 Phases::rho_gas 2 0x425c0000
+res f32 Phases::mu_liquid 2 0x38e6afcd
+res f32 Phases::mu_gas 2 0x377ba882
