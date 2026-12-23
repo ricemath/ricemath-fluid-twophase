@@ -83,7 +83,7 @@ They are not sources for the library's formulas.
 - **[Froude number](https://en.wikipedia.org/wiki/Froude_number):** a number that compares the flow's motion to the effect of gravity.
 - **[Weber number](https://en.wikipedia.org/wiki/Weber_number):** a number that compares the flow's motion to the effect of surface tension.
 - **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae):** a number that describes pipe friction. Supply it to the library; do not substitute the Fanning factor.
-- **Correlation:** a formula used to estimate a quantity by matching observed behaviour. Different correlations need different inputs and assumptions.
+- **[Correlation](https://en.wikipedia.org/wiki/Empirical_relationship):** a formula used to estimate a quantity by matching observed behaviour. Different correlations need different inputs and assumptions.
 - **[Hydrostatic pressure](https://en.wikipedia.org/wiki/Hydrostatics):** pressure caused by the weight of fluid. Pipe slope determines its contribution along a pipe.
 - **[Momentum](https://en.wikipedia.org/wiki/Momentum):** mass times velocity. The library uses a momentum density to describe unequal phase speeds.
 - **[Acceleration](https://en.wikipedia.org/wiki/Acceleration):** a change in velocity. The pressure-change functions compare inlet and outlet flow states.
