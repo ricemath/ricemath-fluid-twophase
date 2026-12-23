@@ -10,12 +10,6 @@ The packages on this page do not exist yet. Each section says which page to use 
 
 Under construction. The Kotlin package will give you the functions of this library as ordinary Kotlin functions. Until then, use the JavaScript and TypeScript page or the Python page.
 
-<a id="csharp"></a>
-
-## C# and .NET
-
-Under construction. The C# and .NET package will give you the functions of this library as ordinary methods that you can call from any .NET language. Until then, use the C page, which .NET can call.
-
 <a id="php"></a>
 
 ## PHP
