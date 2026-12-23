@@ -675,7 +675,7 @@ const CHEN_SUPPRESSION_FACTOR_META: Meta<1> = Meta {
     hi: [f64::INFINITY],
 };
 
-fn chen_suppression_factor_gradient(a: &[f64; 1], f: f64) -> [f64; 1] {
+fn chen_suppression_factor_gradient(a: [f64; 1], f: f64) -> [f64; 1] {
     [-f * f * 2.53e-6 * 1.17 * libm::pow(a[0], 0.17)]
 }
 
@@ -718,7 +718,7 @@ pub fn chen_suppression_factor_u<T: Float>(
         None,
         &CHEN_SUPPRESSION_FACTOR_META,
         plain,
-        chen_suppression_factor_gradient(&a, f),
+        chen_suppression_factor_gradient(a, f),
         None,
         false,
     )
@@ -764,7 +764,7 @@ pub fn chen_suppression_factor_propagate(
         correlation,
         &CHEN_SUPPRESSION_FACTOR_META,
         plain,
-        chen_suppression_factor_gradient(values, f),
+        chen_suppression_factor_gradient(*values, f),
         None,
         true,
     )

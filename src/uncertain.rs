@@ -16,6 +16,12 @@
 //! assert!(result.std_dev > 0.0);
 //! ```
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    reason = "fixed-size arrays with indices below N; a correlation matrix must be exactly symmetric with an exact diagonal of 1"
+)]
+
 use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
@@ -210,9 +216,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
-                write!(f, "std_dev is negative, infinite or NaN")
-            }
+            Self::BadStdDev { input: "" } => write!(f, "std_dev is negative, infinite or NaN"),
             Self::BadStdDev { input } => {
                 write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
             }
@@ -276,8 +280,8 @@ fn check_matrix<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError>
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
         let mut s = r[j][j];
-        for k in 0..j {
-            s -= l[j][k] * l[j][k];
+        for x in &l[j][..j] {
+            s -= x * x;
         }
         if s < -TOL {
             return bad("is not positive semidefinite");
@@ -378,7 +382,7 @@ pub(crate) fn eval<T: Float, const N: usize>(
     })
 }
 
-/// Make the measured inputs of a `_propagate` call, naming the input of a bad std_dev.
+/// Make the measured inputs of a `_propagate` call, naming the input of a bad `std_dev`.
 pub(crate) fn measure_all<const N: usize>(
     values: &[f64; N],
     std_devs: &[f64; N],
