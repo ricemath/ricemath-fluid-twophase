@@ -48,6 +48,9 @@ use crate::error::{Error, check_fraction, check_non_negative, check_positive, va
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Estimates a factor for two-phase frictional pressure loss.
+/// Use it to scale a liquid-only gradient for the whole mass flow with the Friedel method.
+///
 /// Friedel's liquid-only multiplier: `E + 3.24 F H / (Fr^0.045 We^0.035)`,
 /// with `E`, `F`, `H` and the homogeneous mixture numbers defined in the module doc.
 /// Friction factors must use the same convention (Darcy or Fanning).

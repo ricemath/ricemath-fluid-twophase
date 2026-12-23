@@ -28,6 +28,9 @@ fn check_densities<T: Float>(rho_liquid: T, rho_gas: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Estimates the critical pressure divided by the upstream pressure with the Leung omega model.
+/// Use it to locate the pressure ratio for choked flow.
+///
 /// Leung omega critical pressure ratio `r = p_critical / p0`.
 ///
 /// # Usage
@@ -79,6 +82,9 @@ pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error> {
     value(T::HALF * (lo + hi))
 }
 
+/// Estimates the mass flow per unit area at choking with the Leung omega model.
+/// Use it with upstream pressure, density and the omega parameter.
+///
 /// Leung omega critical mass flux `G = r sqrt(p0 rho0 / w)`.
 ///
 /// # Usage
@@ -114,6 +120,9 @@ pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Err
     value(r * (p0 * rho0 / w).sqrt())
 }
 
+/// Estimates the gas-to-liquid speed ratio at choking with the Fauske model.
+/// Use it when the two phase densities are known.
+///
 /// Fauske critical slip ratio `S = (rho_liquid / rho_gas)^(1/2)`.
 ///
 /// # Usage
@@ -144,6 +153,9 @@ pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result
     value((rho_liquid / rho_gas).sqrt())
 }
 
+/// Estimates the gas-to-liquid speed ratio at choking with the Moody model.
+/// Use it when the two phase densities are known.
+///
 /// Moody critical slip ratio `S = (rho_liquid / rho_gas)^(1/3)`.
 ///
 /// # Usage
@@ -175,6 +187,9 @@ pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<
     value((rho_liquid / rho_gas).powf(T::ONE / T::from_f64(3.0)))
 }
 
+/// Estimates a factor for two-phase pressure loss through a fitting.
+/// Use it with a liquid-only loss when both phases are assumed to move at one speed.
+///
 /// Homogeneous two-phase fitting multiplier `1 + x (rho_liquid / rho_gas - 1)`.
 ///
 /// # Usage
@@ -211,6 +226,9 @@ pub fn fitting_multiplier_homogeneous<T: Float>(
     value(T::ONE + x * (rho_liquid / rho_gas - T::ONE))
 }
 
+/// Estimates a factor for two-phase pressure loss through a fitting.
+/// Use it with a liquid-only loss and a supplied Chisholm B coefficient.
+///
 /// Chisholm B-form fitting multiplier `1 + (rho_liquid / rho_gas - 1)(b x (1 - x) + x^2)`.
 ///
 /// # Usage

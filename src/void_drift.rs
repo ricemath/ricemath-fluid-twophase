@@ -46,6 +46,9 @@ use crate::error::{
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Estimates the share of pipe area occupied by gas.
+/// Use it when the drift-flux distribution parameter and drift velocity are known.
+///
 /// The drift-flux void fraction with distribution parameter `c0` and drift velocity:
 ///
 /// ```text
@@ -104,6 +107,9 @@ pub fn drift_flux_void_fraction<T: Float>(
     drift_fraction(x, phases, mass_flux, c0, drift_velocity)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Rouhani-Axelsson model in Steiner’s form.
+/// Use it when mass flux, surface tension and phase properties are known.
+///
 /// The Rouhani-Axelsson void fraction in Steiner's form: the drift-flux relation with
 /// `w = 1 - x`, `c0 = 1 + 0.12 * w` and the drift velocity:
 ///
@@ -170,6 +176,9 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
     drift_fraction(x, phases, mass_flux, c0, vgj)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Gregory-Scott model.
+/// Use it for a drift-flux estimate with a fixed distribution parameter and no drift velocity.
+///
 /// The Gregory-Scott void fraction: the drift-flux relation with `c0 = 1.19` and no drift:
 ///
 /// ```text
@@ -215,6 +224,9 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
     drift_fraction(x, phases, T::ONE, T::from_f64(1.19), T::ZERO)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Nicklin-Wilkes-Davidson model.
+/// Use it for a drift-flux estimate that includes pipe diameter and gravity.
+///
 /// The Nicklin-Wilkes-Davidson void fraction: the drift-flux relation with `c0 = 1.2` and
 /// `vgj = 0.35 * sqrt(g * diameter)`.
 ///
@@ -265,6 +277,9 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
     drift_fraction(x, phases, mass_flux, T::from_f64(1.2), vgj)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Dix model.
+/// Use it for a drift-flux estimate whose distribution parameter varies with quality and density.
+///
 /// The Dix void fraction: the drift-flux relation with the distribution parameter
 ///
 /// ```text
@@ -331,6 +346,9 @@ pub fn dix_void_fraction<T: Float>(
     drift_fraction(x, phases, mass_flux, c0, vgj)
 }
 
+/// Estimates the share of pipe area occupied by gas with the second Rouhani-Axelsson form.
+/// Use it for a drift-flux estimate with a quality-dependent distribution parameter.
+///
 /// The Rouhani-Axelsson II void fraction: the drift-flux relation with
 ///
 /// ```text

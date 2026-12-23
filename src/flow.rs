@@ -50,6 +50,9 @@ use crate::error::{
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Computes the gas share of mass flow from its area share.
+/// Use it to invert the drift-flux model with known distribution and drift parameters.
+///
 /// Returns the quality from a drift-flux void fraction.
 ///
 /// The fraction must lie in `[0, 1]`; `mass_flux` and `c0` must be positive,
@@ -117,6 +120,9 @@ pub fn drift_flux_quality<T: Float>(
     value(x)
 }
 
+/// Computes the combined volume flow per unit pipe area.
+/// Use it as the total superficial velocity in flow calculations.
+///
 /// Returns total superficial velocity `G * x / rho_gas + G * (1 - x) / rho_liquid`.
 ///
 /// # Usage
@@ -157,6 +163,9 @@ pub fn total_superficial_velocity<T: Float>(
     value(mass_flux * x / rho_gas + mass_flux * (T::ONE - x) / rho_liquid)
 }
 
+/// Computes the gas volume flow per unit pipe area.
+/// Use it when a model needs gas superficial velocity rather than the actual gas speed.
+///
 /// Returns the superficial gas velocity `mass_flux * x / rho_gas`.
 ///
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
@@ -200,6 +209,9 @@ pub fn superficial_gas_velocity<T: Float>(
     value(mass_flux * x / phases.rho_gas())
 }
 
+/// Computes the liquid volume flow per unit pipe area.
+/// Use it when a model needs liquid superficial velocity rather than the actual liquid speed.
+///
 /// Returns the superficial liquid velocity `mass_flux * (1 - x) / rho_liquid`.
 ///
 /// Quality `x` must be finite in `[0, 1]`, and `mass_flux` finite and non-negative.
@@ -243,6 +255,9 @@ pub fn superficial_liquid_velocity<T: Float>(
     value(mass_flux * (T::ONE - x) / phases.rho_liquid())
 }
 
+/// Computes the equilibrium gas mass share from heat content.
+/// Use it when mixture and saturated-phase enthalpies are known.
+///
 /// Returns the equilibrium quality `(enthalpy - h_liquid) / (h_gas - h_liquid)`.
 ///
 /// All enthalpies must be finite, with `h_gas > h_liquid`. The result is not clamped:
@@ -291,6 +306,9 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
     value((enthalpy - h_liquid) / (h_gas - h_liquid))
 }
 
+/// Computes the gas share of mass flow from its area share.
+/// Use it when the gas-to-liquid speed ratio is known.
+///
 /// Returns quality `a / (a + (1 - alpha) * rho_liquid)`, where
 /// `a = alpha * slip * rho_gas`, the inverse of [`crate::basic::slip_void_fraction`].
 ///
@@ -335,6 +353,9 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
     value(a / (a + (T::ONE - alpha) * phases.rho_liquid()))
 }
 
+/// Computes the gas speed divided by the liquid speed.
+/// Use it when gas mass share and area share are known.
+///
 /// Returns slip ratio `(x * (1 - alpha)) / ((1 - x) * alpha) * (rho_liquid / rho_gas)`.
 ///
 /// Quality `x` and void fraction `alpha` must both be finite and strictly between zero

@@ -22,6 +22,9 @@ pub struct Phases<T> {
 }
 
 impl<T: Real> Phases<T> {
+    /// Creates checked liquid and gas properties.
+    /// Use this before calling correlations that need both phases.
+    ///
     /// Makes the property set of the two phases from the liquid density `rho_liquid`, the
     /// gas density `rho_gas`, the liquid viscosity `mu_liquid` and the gas viscosity
     /// `mu_gas`, in one consistent set of units (for example kg/m^3 and Pa s).
@@ -90,6 +93,9 @@ impl<T: Real> Phases<T> {
         })
     }
 
+    /// Returns the checked liquid density.
+    /// Use it in calculations that need the stored liquid property.
+    ///
     /// The liquid density.
     ///
     /// # Usage
@@ -123,6 +129,9 @@ impl<T: Real> Phases<T> {
         self.rho_liquid
     }
 
+    /// Returns the checked gas density.
+    /// Use it in calculations that need the stored gas property.
+    ///
     /// The gas density.
     ///
     /// # Usage
@@ -156,6 +165,9 @@ impl<T: Real> Phases<T> {
         self.rho_gas
     }
 
+    /// Returns the checked liquid dynamic viscosity.
+    /// Use it in calculations of liquid flow resistance.
+    ///
     /// The liquid dynamic viscosity.
     ///
     /// # Usage
@@ -189,6 +201,9 @@ impl<T: Real> Phases<T> {
         self.mu_liquid
     }
 
+    /// Returns the checked gas dynamic viscosity.
+    /// Use it in calculations of gas flow resistance.
+    ///
     /// The gas dynamic viscosity.
     ///
     /// # Usage

@@ -64,6 +64,9 @@ pub const CHISHOLM_C_TV: f64 = 10.0;
 /// Chisholm's `C = 5` for viscous liquid and viscous gas flow.
 pub const CHISHOLM_C_VV: f64 = 5.0;
 
+/// Computes a comparison parameter from the separate liquid and gas pressure gradients.
+/// Use it to supply the Chisholm multipliers.
+///
 /// The Martinelli parameter `X = sqrt(dp_liquid) / sqrt(dp_gas)`.
 ///
 /// Both gradients must be finite; `dp_liquid >= 0` and `dp_gas > 0`.
@@ -104,6 +107,9 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
     Ok(dp_liquid.sqrt() / dp_gas.sqrt())
 }
 
+/// Computes a factor for two-phase frictional pressure loss.
+/// Use it to scale the gradient for the liquid flowing alone at its own flow rate.
+///
 /// The liquid two-phase multiplier `phi_l^2 = 1 + C / X + 1 / X^2`.
 ///
 /// `martinelli` (`X`) must be finite and positive; `c` must be finite and
@@ -148,6 +154,9 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
     value(T::ONE + r * (c + r))
 }
 
+/// Computes a factor for two-phase frictional pressure loss.
+/// Use it to scale the gradient for the gas flowing alone at its own flow rate.
+///
 /// The gas two-phase multiplier `phi_g^2 = 1 + C X + X^2`.
 ///
 /// `martinelli` (`X`) and `c` must be finite and nonnegative.
@@ -189,6 +198,9 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
     value(T::ONE + martinelli * (c + martinelli))
 }
 
+/// Estimates frictional pressure loss per unit pipe length.
+/// Use it when the separate liquid and gas gradients and a Chisholm coefficient are known.
+///
 /// The Lockhart-Martinelli frictional gradient:
 /// `dp_liquid + c * sqrt(dp_liquid) * sqrt(dp_gas) + dp_gas`.
 ///
@@ -234,6 +246,9 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
     value(dp_liquid + c * dp_liquid.sqrt() * dp_gas.sqrt() + dp_gas)
 }
 
+/// Computes the coefficient used by the Chisholm B method.
+/// Use it to build that method’s two-phase pressure-loss multiplier.
+///
 /// Chisholm's piecewise B coefficient for `gamma = sqrt(dp_go) / sqrt(dp_lo)`.
 ///
 /// # Usage
@@ -282,6 +297,9 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
     value(coefficient)
 }
 
+/// Estimates a factor for two-phase frictional pressure loss.
+/// Use it with a liquid-only gradient for the whole mass flow in the Chisholm B method.
+///
 /// Chisholm's liquid-only multiplier with the B coefficient and n = 0.25.
 ///
 /// # Usage
@@ -327,6 +345,9 @@ pub fn chisholm_b_multiplier<T: Float>(
     )
 }
 
+/// Estimates frictional pressure loss per unit pipe length with the Chisholm B method.
+/// Use it when the whole-flow liquid-only and gas-only gradients are available.
+///
 /// Chisholm's B-method frictional gradient, `phi_lo^2 dp_liquid_only`.
 ///
 /// # Usage

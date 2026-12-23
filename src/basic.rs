@@ -26,6 +26,9 @@ use crate::error::{Error, check_fraction, check_positive};
 use crate::phases::Phases;
 use num_core::{BaseFloat, Real};
 
+/// Computes the share of pipe area occupied by gas.
+/// Use it when you know the gas-to-liquid speed ratio.
+///
 /// The void fraction (the area fraction of the gas) from the quality `x` and a slip ratio
 /// `slip` (the gas velocity over the liquid velocity):
 /// `alpha = x rho_l / (x rho_l + S (1 - x) rho_g)`.
@@ -71,6 +74,9 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
     Ok(a / (a + slip * (T::ONE - x) * phases.rho_gas()))
 }
 
+/// Computes the share of pipe area occupied by gas.
+/// Use it when both phases are assumed to move at the same speed.
+///
 /// The homogeneous void fraction (equal phase velocities, `S = 1`):
 /// `alpha = x rho_l / (x rho_l + (1 - x) rho_g)`. It is also the volumetric quality.
 ///
@@ -112,6 +118,9 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
     Ok(a / (a + (T::ONE - x) * phases.rho_gas()))
 }
 
+/// Computes the density of an equal-speed gas-liquid mixture.
+/// Use it in calculations that treat both phases as one flowing fluid.
+///
 /// The density of the homogeneous mixture: `rho_h = 1 / (x / rho_g + (1 - x) / rho_l)`.
 ///
 /// `x` is finite and in `[0, 1]`. Computed as `rho_g / (x + (1 - x) * (rho_g / rho_l))`.
@@ -154,6 +163,9 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
     Ok(rho_gas / (x + (T::ONE - x) * (rho_gas / phases.rho_liquid())))
 }
 
+/// Estimates the viscosity of a gas-liquid mixture.
+/// Use it when your flow model calls for the McAdams mixture viscosity.
+///
 /// The viscosity of the homogeneous mixture by `McAdams`:
 /// `mu_h = 1 / (x / mu_g + (1 - x) / mu_l)`.
 ///
@@ -194,6 +206,9 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     Ok(mu_gas / (x + (T::ONE - x) * (mu_gas / phases.mu_liquid())))
 }
 
+/// Computes a comparison parameter for liquid and gas flow resistance.
+/// Use it in correlations that assume both phases are turbulent.
+///
 /// The Lockhart-Martinelli parameter of turbulent liquid and turbulent gas flow:
 /// `Xtt = ((1 - x) / x)^0.9 (rho_g / rho_l)^0.5 (mu_l / mu_g)^0.1`.
 ///

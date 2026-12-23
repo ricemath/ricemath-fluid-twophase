@@ -55,6 +55,9 @@ fn same_len(expected: usize, got: usize) -> Result<(), BatchError> {
     }
 }
 
+/// Computes gas area share for a list of inputs.
+/// Use it to fill a result slice with one batch call.
+///
 /// The homogeneous void fraction of each quality in `x`, as
 /// [`homogeneous_void_fraction`](crate::homogeneous_void_fraction).
 ///
@@ -64,6 +67,7 @@ fn same_len(expected: usize, got: usize) -> Result<(), BatchError> {
 ///
 /// # See also
 ///
+/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 /// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): the scalar function.
 ///
 /// # Errors
@@ -80,7 +84,6 @@ fn same_len(expected: usize, got: usize) -> Result<(), BatchError> {
 /// homogeneous_void_fraction_batch(&[0.0, 1.0], p, &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.0), Ok(1.0)]);
 /// ```
-/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 pub fn homogeneous_void_fraction_batch<T: Float>(
     x: &[T],
     phases: Phases<T>,
@@ -93,6 +96,9 @@ pub fn homogeneous_void_fraction_batch<T: Float>(
     Ok(())
 }
 
+/// Computes mixture density for a list of inputs.
+/// Use it to fill a result slice with one batch call.
+///
 /// The homogeneous density of each quality in `x`, as
 /// [`homogeneous_density`](crate::homogeneous_density).
 ///
@@ -102,6 +108,7 @@ pub fn homogeneous_void_fraction_batch<T: Float>(
 ///
 /// # See also
 ///
+/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 /// - [`homogeneous_density`](crate::homogeneous_density): the scalar function.
 ///
 /// # Errors
@@ -118,7 +125,6 @@ pub fn homogeneous_void_fraction_batch<T: Float>(
 /// homogeneous_density_batch(&[0.0, 1.0], p, &mut out).unwrap();
 /// assert_eq!(out, [Ok(1000.0), Ok(1.0)]);
 /// ```
-/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 pub fn homogeneous_density_batch<T: Float>(
     x: &[T],
     phases: Phases<T>,
@@ -131,6 +137,9 @@ pub fn homogeneous_density_batch<T: Float>(
     Ok(())
 }
 
+/// Computes mixture viscosity for a list of inputs.
+/// Use it to fill a result slice with one batch call.
+///
 /// The `McAdams` viscosity of each quality in `x`, as
 /// [`mcadams_viscosity`](crate::mcadams_viscosity).
 ///
@@ -140,6 +149,7 @@ pub fn homogeneous_density_batch<T: Float>(
 ///
 /// # See also
 ///
+/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 /// - [`mcadams_viscosity`](crate::mcadams_viscosity): the scalar function.
 ///
 /// # Errors
@@ -156,7 +166,6 @@ pub fn homogeneous_density_batch<T: Float>(
 /// mcadams_viscosity_batch(&[0.0, 1.0], p, &mut out).unwrap();
 /// assert_eq!(out, [Ok(1e-3), Ok(1e-5)]);
 /// ```
-/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 pub fn mcadams_viscosity_batch<T: Float>(
     x: &[T],
     phases: Phases<T>,
@@ -169,6 +178,9 @@ pub fn mcadams_viscosity_batch<T: Float>(
     Ok(())
 }
 
+/// Computes gas area share from supplied slip ratios for a list of inputs.
+/// Use it to fill a result slice with one batch call.
+///
 /// The void fraction of each pair of quality `x` and slip ratio `slip`, as
 /// [`slip_void_fraction`](crate::slip_void_fraction).
 ///
@@ -178,6 +190,7 @@ pub fn mcadams_viscosity_batch<T: Float>(
 ///
 /// # See also
 ///
+/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 /// - [`slip_void_fraction`](crate::slip_void_fraction): the scalar function.
 ///
 /// # Errors
@@ -194,7 +207,6 @@ pub fn mcadams_viscosity_batch<T: Float>(
 /// slip_void_fraction_batch(&[0.5], p, &[1000.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(0.5)]);
 /// ```
-/// - Reading: [Array programming](https://en.wikipedia.org/wiki/Array_programming), background on the method.
 pub fn slip_void_fraction_batch<T: Float>(
     x: &[T],
     phases: Phases<T>,
