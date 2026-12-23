@@ -107,6 +107,8 @@ def test_wheel_contents() -> None:
 def test_workflow_builds_without_publish() -> None:
     """Given wheels.yml, it builds with maturin on nine platforms; only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    assert text.count('"$py/python" -m maturin build --release --locked --out ../wheelhouse') == 1
+    assert text.count("python -m maturin build --release --locked --out ../wheelhouse") == 1
     platforms = re.findall(r"\{ name: ([a-z0-9_-]+), os: ([a-z0-9.-]+),", text)
     assert platforms == [
         ("linux-x86_64", "ubuntu-24.04"),
