@@ -31,7 +31,7 @@ require_target() {
 }
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
-  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -57,6 +57,32 @@ CRATE_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_CARGO_TOML:-Carg
 PY_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' "${VERSION_PYPROJECT:-python/pyproject.toml}" | head -n 1)
 [ -n "$CRATE_VERSION" ] && [ "$CRATE_VERSION" = "$PY_VERSION" ] ||
   fail "python/pyproject.toml version '$PY_VERSION' differs from Cargo.toml version '$CRATE_VERSION'"
+
+step "Java Maven metadata and workflow contract"
+python3 -I - <<'PYJAVA'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+root = ET.parse("java/pom.xml").getroot()
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+for field in ("modelVersion", "groupId", "artifactId", "version", "name", "description", "url",
+              "developers/developer/name", "scm/connection", "scm/developerConnection", "scm/url"):
+    value = root.findtext("/".join("m:" + part for part in field.split("/")), namespaces=ns)
+    assert value and value.strip(), f"missing Maven Central field: {field}"
+assert root.findtext("m:groupId", namespaces=ns) == "com.ricemath"
+assert root.findtext("m:artifactId", namespaces=ns) == "ricemath-fluid-twophase"
+assert root.findtext("m:url", namespaces=ns) == "https://ricemath.com"
+assert root.findtext("m:version", namespaces=ns) == tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]["version"]
+assert {item.text for item in root.findall("m:licenses/m:license/m:name", ns)} == {"MIT", "Apache-2.0"}
+for license in root.findall("m:licenses/m:license", ns):
+    assert license.findtext("m:url", namespaces=ns)
+assert not root.findall(".//m:dependencies/m:dependency", ns), "Java must have no dependencies"
+plugins = {item.findtext("m:artifactId", namespaces=ns): item for item in root.findall("m:build/m:plugins/m:plugin", ns)}
+for plugin, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
+    assert goal in [item.text for item in plugins[plugin].findall(".//m:goal", ns)]
+print("Maven metadata: ok")
+PYJAVA
 
 step "workflow actions are pinned by full commit hash"
 ACTION_LINE='^[[:space:]]*(-[[:space:]]*)?uses:'
@@ -575,11 +601,21 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/java/fixture_results.tsv
 javac --release 22 -encoding UTF-8 -Xlint:all -Werror -d target/java/classes $(find java/src/main/java -name '*.java' | sort)
 javac --release 22 -encoding UTF-8 -Xlint:all -Werror -cp target/java/classes -d target/java/test $(find java/src/test/java -name '*.java' | sort)
-JAVA_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so"
-for JAVA_TEST in CoverageTest ReplayTest ErrorTest; do
-  RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/java/fixture_results.tsv" java --enable-native-access=ALL-UNNAMED \
-    -Dricemath.fluid-twophase.lib="$JAVA_LIB" -cp target/java/classes:target/java/test "com.ricemath.fluidtwophase.$JAVA_TEST"
-done
+case "$(uname -s)" in
+  Linux) JAVA_OS=linux; JAVA_FILE=libricemath_fluid_twophase_capi.so ;;
+  Darwin) JAVA_OS=macos; JAVA_FILE=libricemath_fluid_twophase_capi.dylib ;;
+  *) fail "unsupported Java gate host: $(uname -s)" ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) fail "unsupported Java gate architecture: $(uname -m)" ;;
+esac
+mkdir -p "target/java/resources/native/$JAVA_OS-$JAVA_ARCH" target/java/resources/META-INF
+cp "target/release/$JAVA_FILE" "target/java/resources/native/$JAVA_OS-$JAVA_ARCH/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
+jar --create --file target/java/ricemath-fluid-twophase.jar -C target/java/classes . -C target/java/resources .
+bash java/check-jar.sh target/java/ricemath-fluid-twophase.jar
 javadoc -Xdoclint:all -Werror -quiet -encoding UTF-8 -d target/java/doc -sourcepath java/src/main/java com.ricemath.fluidtwophase
 step "R: package build and testthat replay of the fixture stream (r/)"
 python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"

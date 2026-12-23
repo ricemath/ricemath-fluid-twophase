@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
@@ -421,7 +421,7 @@ test('Given every tool that the gate requires, when the setup is read, then each
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
     perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
     eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', fpm: 'fpm==',
-    java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
+    jar: 'openjdk-25-jdk-headless', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   };
   const needed = new Set();
   for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
@@ -435,5 +435,104 @@ test('Given every tool that the gate requires, when the setup is read, then each
   }
   for (const module of ['setuptools', 'wheel']) {
     assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
+  }
+});
+
+function mavenContract(text, cRelease) {
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /^  workflow_dispatch:$/m);
+  const publish = text.slice(text.indexOf('\n  publish:'));
+  assert.match(publish, /needs: \[package, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /if: steps.central.outputs.exists == 'false'/);
+  assert.match(publish, /if error.code != 404:/);
+  assert.match(publish, /Version already on Maven Central; publishing skipped/);
+  assert.match(publish, /ERROR: maven-central secret \$name is not set/);
+  assert.match(publish, /cmp java\/pom.xml distribution\/pom.xml/);
+  assert.match(publish, /-DtestedArtifactsDirectory="\$PWD\/distribution\/target"/);
+  assert.doesNotMatch(text.slice(0, text.indexOf('\n  publish:')), /\bdeploy\b|secrets\./);
+  for (const secret of ['MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD', 'MAVEN_GPG_PRIVATE_KEY', 'MAVEN_GPG_PASSPHRASE']) {
+    assert.ok(publish.includes(`secrets.${secret}`), `missing secret reference ${secret}`);
+  }
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
+  assert.deepEqual(matrix(text), matrix(cRelease), 'native matrix must match the C release runners and targets');
+  const replay = text.match(/os: \[([^\]]+)\]/);
+  assert.ok(replay, 'replay runner matrix exists');
+  assert.deepEqual(replay[1].split(', '), matrix(cRelease).map(([, os]) => os));
+  assert.match(text, /bash java\/check-jar.sh "distribution\/target\/ricemath-fluid-twophase-\$\{version\}.jar"/);
+}
+
+test('Given maven.yml, when checked, then only v tags publish a tested jar and all actions are pinned', () => {
+  mavenContract(readFileSync(new URL('maven.yml', import.meta.url), 'utf8'),
+    readFileSync(new URL('c-release.yml', import.meta.url), 'utf8'));
+});
+
+test('Given unsafe Maven workflow edits, when checked, then the contract rejects each edit', () => {
+  const workflow = readFileSync(new URL('maven.yml', import.meta.url), 'utf8');
+  const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
+  for (const [before, after] of [
+    ["tags: ['v*']", "tags: ['*']"],
+    ["github.event_name == 'push' && ", ''],
+    ['environment: maven-central', 'environment: other'],
+    ["if: steps.central.outputs.exists == 'false'", "if: always()"],
+    ['needs: [package, replay]', 'needs: [package]'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+    ['actions/checkout@', 'ricemath/checkout@'],
+    ['os: macos-15-intel', 'os: ubuntu-24.04'],
+    ['ERROR: maven-central secret $name is not set', 'missing'],
+  ]) {
+    assert.notEqual(workflow.replaceAll(before, after), workflow, `mutation applies: ${before}`);
+    assert.throws(() => mavenContract(workflow.replaceAll(before, after), cRelease), undefined, before);
+  }
+});
+
+test('Given invalid Maven metadata, when the offline gate reads it, then each violation is rejected', () => {
+  const pom = readFileSync(new URL('../../java/pom.xml', import.meta.url), 'utf8');
+  const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+  const start = gate.indexOf('step "Java Maven metadata and workflow contract"');
+  const end = gate.indexOf('\nstep ', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const root = mkdtempSync(join(tmpdir(), 'gate-maven-'));
+  try {
+    mkdirSync(join(root, 'java'));
+    writeFileSync(join(root, 'Cargo.toml'), cargo);
+    const variants = [
+      pom,
+      pom.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>'),
+      pom.replace('<name>RiceMath Fluid Twophase</name>', ''),
+      pom.replace('<name>MIT</name>', '<name>Other</name>'),
+      pom.replace('<goal>jar-no-fork</goal>', '<goal>other</goal>'),
+      pom.replace('</project>', '<dependencies><dependency/></dependencies></project>'),
+      pom.replace('</project>', ''),
+    ];
+    for (const [index, contents] of variants.entries()) {
+      writeFileSync(join(root, 'java/pom.xml'), contents);
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status === 0, index === 0, `variant ${index}: ${result.stderr}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Given a JDK on PATH without JAVA_HOME, when the runner selects Java, then it exports the detected home', () => {
+  const root = mkdtempSync(join(tmpdir(), 'runner-jdk-'));
+  try {
+    const env = { ...process.env, RUNNER_OS: 'Linux', RUNNER_ARCH: process.arch === 'arm64' ? 'ARM64' : 'X64',
+      GITHUB_ENV: join(root, 'env'), GITHUB_PATH: join(root, 'path') };
+    for (const name of Object.keys(env).filter((name) => name.startsWith('JAVA_HOME'))) delete env[name];
+    const result = spawnSync('bash', [resolve('java/runner-jdk.sh')], { env, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.match(readFileSync(join(root, 'env'), 'utf8'), /^JAVA_HOME=.+/);
+    assert.match(readFileSync(join(root, 'path'), 'utf8'), /\/bin\n$/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
