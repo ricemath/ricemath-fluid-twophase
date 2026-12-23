@@ -52,10 +52,10 @@ F = {
 }
 
 
-def _leung_ratio(w: mpf) -> mpf:
+def _leung_ratio(w: Num) -> Num:
     """Root in (0, 1) of the Leung omega equation, found at 50 digits."""
 
-    def residual(r: mpf) -> mpf:
+    def residual(r: Num) -> Num:
         t = 1 - r
         return r ** 2 + (w ** 2 - 2 * w) * t ** 2 + 2 * w ** 2 * mp.log(r) + 2 * w ** 2 * t
 
@@ -66,13 +66,13 @@ def _leung_ratio(w: mpf) -> mpf:
 def _drop_mu(f: Callable[..., mpf], at: int) -> Callable[..., mpf]:
     """Wrap `f` so that it ignores the two viscosities, which sit at `at + 2` and `at + 3`."""
 
-    def wrapped(*a: mpf) -> mpf:
+    def wrapped(*a: Num) -> Num:
         return f(*a[: at + 2], *a[at + 4 :])
 
     return wrapped
 
 
-def _friedel(*a: mpf) -> mpf:
+def _friedel(*a: Num) -> Num:
     """Friedel multiplier from the formula of spec/friedel.yaml (inputs in function order)."""
     x, rl, rg, ml, mg, sig, G, d, fl, fg, g = a
     w = 1 - x
