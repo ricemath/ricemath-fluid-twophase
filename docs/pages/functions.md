@@ -4,32 +4,120 @@
 
 ## In plain words
 
-This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
+This library estimates how much space gas takes up, how fast gas and liquid move, and how much pressure they lose as they flow together through a pipe.
+You supply the fluid properties and facts about the flow.
+
+Steam and water in a boiler tube are one example.
+Air and water in a pipe are another.
+These estimates help engineers choose pumps and pipe sizes.
+The library returns a number or an error.
+An error can name an incorrect input or report that no finite result is available.
+
+**What you can do with it:**
+
+- Estimate the share of the pipe area filled by gas, called the <abbr title="Void fraction is the share of the pipe cross-section filled by gas.">void fraction</abbr>, with [`homogeneous_void_fraction`](#homogeneous_void_fraction).
+- Estimate each fluid's speed with [`gas_velocity`](#gas_velocity) and [`liquid_velocity`](#liquid_velocity).
+- Estimate pressure loss per metre, called a <abbr title="A pressure gradient is the change in pressure per unit length along the pipe.">pressure gradient</abbr>, with [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient).
+- Estimate the mass in a given mixture volume with [`homogeneous_density`](#homogeneous_density), using <abbr title="Density is mass per unit volume.">density</abbr> for a model in which both fluids move at one speed.
+- Estimate the gas share of the mass flow, called <abbr title="Quality is the mass flow of gas divided by the total mass flow.">quality</abbr>, from heat-content inputs with [`equilibrium_quality`](#equilibrium_quality).
+- Compare equal-speed and unequal-speed estimates with [`homogeneous_void_fraction`](#homogeneous_void_fraction) and [`zivi_void_fraction`](#zivi_void_fraction).
+
+**Who uses it:**
+
+- Mechanical engineers estimate pressure loss when they choose pumps and pipe sizes for gas-liquid systems.
+- Chemical engineers estimate how much gas occupies a process pipe.
+- Energy engineers estimate steam and water speeds in boiler tubes.
+- Engineering students compare models against measurements from an air-water experiment.
+
+**Main topics:**
+
+- [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow): gas and liquid move through the same pipe.
+- <abbr title="A homogeneous model treats gas and liquid as one mixture moving at one speed.">Homogeneous models</abbr>: both fluids move at one speed in a simplified mixture.
+- <abbr title="Void fraction is the share of the pipe cross-section filled by gas.">Void fraction</abbr>: the gas occupies a share of the pipe area.
+- <abbr title="A drift-flux model combines the average flow with extra gas motion relative to it.">Drift-flux models</abbr>: gas can move relative to the average flow.
+- [Flow quantities](https://en.wikipedia.org/wiki/Superficial_velocity): a <abbr title="Superficial velocity is the speed one phase would have if it alone filled the whole pipe area.">superficial velocity</abbr> expresses one fluid's flow using the whole pipe area.
+- [Frictional pressure loss](https://en.wikipedia.org/wiki/Pressure_drop): resistance to flow reduces pressure along a pipe.
+- [Separated flow](https://en.wikipedia.org/wiki/Two-phase_flow): each fluid has its own speed, which affects weight and changes in motion.
+- [Batch calculations](https://en.wikipedia.org/wiki/Array_programming): one call applies the same calculation to a list of inputs.
+
+**Worked example: a little gas by mass can fill most of the pipe.**
+
+Use illustrative water and air properties: liquid density 1000 kg/m³ and gas density 1 kg/m³.
+Their <abbr title="Dynamic viscosity measures a fluid's resistance to shearing motion.">dynamic viscosities</abbr> are 0.001 Pa s and 0.000018 Pa s.
+Create these inputs with [`Phases::new`](#phasesnew).
+Let air carry 1 percent of the mass flow, so `x = 0.01`.
+Assume that air and water move at the same speed, the <abbr title="The homogeneous model treats gas and liquid as one mixture moving at one speed.">homogeneous model</abbr>.
+Call `homogeneous_void_fraction(0.01, phases)`.
+The implementation gives `10 / (10 + 0.99) = 0.9099181073703367`, or about **0.91**.
+The air fills about **91 percent** of the pipe area although it carries only 1 percent of the mass flow.
+The densities and the equal-speed assumption determine this result.
+A different speed assumption can give a different area share.
+
+![Two equal-speed streams with 1 percent gas by mass and about 91 percent gas by area.](../images/mass-and-area.svg)
+
+The drawing uses the example above; illustration, not to scale.
+The text and calculation give the same information if pictures are unavailable.
+Wikipedia links on this page are optional reading aids.
+They are not sources for the library's formulas.
 
 ## Words to know
 
-- **Two-phase flow:** a flow in which a gas and a liquid move together.
-- **Phase:** one of the two parts. It is the liquid or the gas.
-- **Quality (`x`):** the share of the mass flow that is gas. It goes from 0 (all liquid) to 1 (all gas).
+- **[Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow):** a flow in which a gas and a liquid move together.
+- **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** one of the two parts, liquid or gas.
+- **[Quality (`x`)](https://en.wikipedia.org/wiki/Vapor_quality):** the share of the mass flow that is gas. It goes from 0 (all liquid) to 1 (all gas).
 - **Void fraction (`alpha`):** the share of the pipe cross-section that the gas fills.
-- **Slip ratio:** the gas speed divided by the liquid speed. A value of 1 means that both move at the same speed.
+- **[Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)):** the gas speed divided by the liquid speed. A value of 1 means that both move at the same speed.
 - **Homogeneous model:** a model that treats the mixture as one fluid with one speed.
-- **Separated-flow model:** a model in which each phase has its own speed.
-- **Mass flux:** the mass that flows each second through one square metre of the pipe cross-section. The unit is kg/(m² s).
-- **Superficial velocity:** the speed that one phase would have if it filled the whole pipe alone.
-- **Drift-flux model:** a model in which the gas moves with the average flow and also rises through the liquid, because it is light.
-- **Pressure gradient:** the pressure loss for each metre of pipe. The unit is Pa/m.
-- **Multiplier:** a number that says how many times the pressure loss of the two-phase flow is bigger than the loss of one phase alone.
-- **Martinelli parameter:** a number that compares the liquid and the gas in the Lockhart-Martinelli method.
-- **Density:** the mass of one cubic metre of a fluid. The unit is kg/m³.
-- **Dynamic viscosity:** how much a fluid resists flowing. The unit is Pa s.
-- **Surface tension:** the force along the surface of a liquid. The unit is N/m.
-- **Enthalpy:** the heat content of one kilogram of fluid. The unit is J/kg.
-- **Froude number:** a number that compares the push of the flow to gravity.
-- **Weber number:** a number that compares the push of the flow to surface tension.
-- **Error:** every function gives a number or an `Error`. `Error::InvalidInput` names an input that is wrong. `Error::NoValue` means that the inputs are good, but the result has no finite value.
+- **Separated-flow model:** a [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) model in which each phase has its own speed.
+- **[Mass flow rate](https://en.wikipedia.org/wiki/Mass_flow_rate):** the mass that passes a position each second. The unit is kg/s.
+- **[Mass flux](https://en.wikipedia.org/wiki/Mass_flux):** the mass that flows each second through one square metre of the pipe cross-section. The unit is kg/(m² s).
+- **[Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity):** the speed that one phase would have if it filled the whole pipe alone.
+- **Drift-flux model:** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
+- **[Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** the pressure change for each metre of pipe. Friction functions return the pressure loss per metre, in Pa/m.
+- **Multiplier:** a number that scales a reference pressure loss to estimate the two-phase loss. Check whether the reference uses each phase's own mass flow or the whole mass flow.
+- **Martinelli parameter:** a number that compares liquid and gas contributions in the [Lockhart-Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). `martinelli_parameter` uses pressure gradients; `lockhart_martinelli_xtt` uses quality and fluid properties.
+- **[Density](https://en.wikipedia.org/wiki/Density):** the mass of one cubic metre of a fluid. The unit is kg/m³.
+- **[Dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity):** how much a fluid resists shearing motion. The unit is Pa s.
+- **[Surface tension](https://en.wikipedia.org/wiki/Surface_tension):** force per unit length along the surface of a liquid. The unit is N/m.
+- **[Specific enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** a fluid's internal energy plus its pressure-volume contribution, per kilogram. It is often described as heat content. The unit is J/kg.
+- **[Froude number](https://en.wikipedia.org/wiki/Froude_number):** a number that compares the flow's motion to the effect of gravity.
+- **[Weber number](https://en.wikipedia.org/wiki/Weber_number):** a number that compares the flow's motion to the effect of surface tension.
+- **[Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae):** a number that describes pipe friction. Supply it to the library; do not substitute the Fanning factor.
+- **[Correlation](https://en.wikipedia.org/wiki/Empirical_relationship):** a formula used to estimate a quantity by matching observed behaviour. Different correlations need different inputs and assumptions.
+- **[Hydrostatic pressure](https://en.wikipedia.org/wiki/Hydrostatics):** pressure caused by the weight of fluid. Pipe slope determines its contribution along a pipe.
+- **[Momentum](https://en.wikipedia.org/wiki/Momentum):** mass times velocity. The library uses a momentum density to describe unequal phase speeds.
+- **[Acceleration](https://en.wikipedia.org/wiki/Acceleration):** a change in velocity. The pressure-change functions compare inlet and outlet flow states.
+- **[Batch](https://en.wikipedia.org/wiki/Array_programming):** a list of calculations performed by one call. Batch functions write results into a caller-supplied list.
+- **[SI units](https://en.wikipedia.org/wiki/International_System_of_Units):** the metre, kilogram, second and related units used on this page.
+- **Number type (`f32` or `f64`):** a [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) representation with 32 or 64 bits. The latter usually retains more digits.
+- **Error:** a function can return an `Error` instead of a result. `Error::InvalidInput` names an input that is wrong. `Error::NoValue` means that no finite result is available for the requested calculation.
 
-All functions use one set of units that you choose. This page uses SI units. The functions work with `f32` and `f64` numbers. Most functions take a `phases` value. It holds the density and viscosity of the liquid and of the gas. Make it once with `Phases::new`.
+All functions use one consistent set of units that you choose.
+This page uses SI units.
+The functions work with `f32` and `f64` numbers.
+Most functions take a `phases` value.
+It holds the density and viscosity of the liquid and of the gas.
+Make it once with `Phases::new`.
+
+## How the parts fit together
+
+- **Prepare the fluid properties.** Call [`Phases::new`](#phasesnew) once with both densities and dynamic viscosities. The library takes these properties as inputs; it does not look them up.
+- **Find the gas mass share.** Supply measured quality `x`, or calculate it with [`equilibrium_quality`](#equilibrium_quality) from the mixture and phase enthalpies. This calculation can return a value outside 0 to 1; functions that require quality in that interval reject such a value.
+- **Choose one model for gas area share.** Use [`homogeneous_void_fraction`](#homogeneous_void_fraction) for equal speeds. Use [`slip_void_fraction`](#slip_void_fraction) for a known slip ratio. With no known ratio, compare [slip correlations](#void-fraction-from-a-slip-correlation), such as Zivi or Smith. These are alternatives, not steps to apply in series.
+- **Get one property for the equal-speed mixture.** [`homogeneous_density`](#homogeneous_density) and [`mcadams_viscosity`](#mcadams_viscosity) take `x` and `phases` directly. They return mixture density and viscosity without a separate void-fraction call.
+- **Include relative gas motion when needed.** [`drift_flux_void_fraction`](#drift_flux_void_fraction) takes mass flux, a flow distribution coefficient and a drift velocity. The coefficient describes how unevenly gas and speed are distributed across the pipe. Drift velocity is extra gas motion relative to the average flow. The [named drift-flux correlations](#void-fraction-from-the-drift-flux-model) estimate the area share from their listed inputs instead.
+- **Use the area share in other calculations.** Pass `alpha`, `x`, `phases` and mass flux to [`gas_velocity`](#gas_velocity) and [`liquid_velocity`](#liquid_velocity) for actual speeds. Pass `alpha` and `phases` to [`void_weighted_density`](#void_weighted_density) for mixture mass per volume. [`hydrostatic_gradient`](#hydrostatic_gradient) also needs gravity and pipe slope. [`momentum_density`](#momentum_density) uses both `x` and `alpha` to account for unequal speeds.
+- **Recover an input when a measurement is available.** [`slip_quality`](#slip_quality) recovers `x` from `alpha` and slip ratio. [`slip_ratio`](#slip_ratio) recovers the ratio from `x` and `alpha` inside their endpoint limits. [`drift_flux_quality`](#drift_flux_quality) is the inverse of the general drift-flux relation with the same model inputs. The [superficial velocity functions](#flow-quantities) need `x` and mass flux but no `alpha`; their speeds use the whole pipe area.
+- **Build a friction estimate with the correct reference flow.** Supply Darcy friction factors from outside this library. Call [`friction_gradient`](#friction_gradient) for liquid at mass flux `G * (1 - x)` and gas at `G * x`. Pass those two gradients to [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) with the chosen Chisholm coefficient. Alternatively, [`martinelli_parameter`](#martinelli_parameter) feeds the Chisholm multiplier functions, which scale the corresponding phase gradient.
+- **Distinguish the two Martinelli inputs.** [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt) estimates the parameter from quality and fluid properties for turbulent liquid and gas. Turbulent means the motion contains irregular swirls. [`martinelli_parameter`](#martinelli_parameter) instead uses the two supplied phase gradients. Do not assume that the two calculations give the same number.
+- **Compare other friction methods.** Compute liquid-only and gas-only gradients with the whole mass flux `G` for each fluid. These feed [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient) or [`chisholm_b_gradient`](#chisholm_b_gradient). [`friedel_multiplier`](#friedel_multiplier) scales the liquid-only gradient and needs its own listed inputs. [`gronnerud_gradient`](#gronnerud_gradient) takes the liquid-only gradient directly. Froude and Weber helpers describe the relative effects of gravity and surface tension; they are not required preliminary calls to Friedel.
+- **Compare inlet and outlet motion.** [`acceleration_pressure_change`](#acceleration_pressure_change) takes quality, void fraction and phase properties at both ends, plus mass flux. Use [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change) as an equal-speed alternative. Friction, fluid weight and acceleration describe different pressure contributions; keep their units and direction conventions consistent.
+- **Repeat the simple mixture calculations.** The [batch functions](#homogeneous_void_fraction_batch) apply the homogeneous or specified-slip calculations to lists of qualities. Supply output storage and use [`batch_kernel`](#batch_kernel) to inspect the available calculation backend.
+
+![Call map: fluid properties and quality feed a chosen gas-area model; its area share feeds speeds, density and fluid weight. Friction has a separate reference-flow route.](../images/function-routes.svg)
+
+The arrows show useful call sequences, not a required sequence for every calculation; illustration, not to scale.
+The bullets above give all inputs and alternatives without the picture.
 
 ## Phases and the homogeneous model
 
