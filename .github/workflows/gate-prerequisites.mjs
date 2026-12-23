@@ -503,7 +503,7 @@ test('Given invalid Maven metadata, when the offline gate reads it, then each vi
     writeFileSync(join(root, 'Cargo.toml'), cargo);
     const variants = [
       pom,
-      pom.replace('<version>0.1.2</version>', '<version>0.0.0</version>'),
+      pom.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>'),
       pom.replace('<name>RiceMath Fluid Twophase</name>', ''),
       pom.replace('<name>MIT</name>', '<name>Other</name>'),
       pom.replace('<goal>jar-no-fork</goal>', '<goal>other</goal>'),
