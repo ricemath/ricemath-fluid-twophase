@@ -3,6 +3,15 @@
 use std::path::Path;
 use std::process::Command;
 
+/// True when the program can start. A test that needs it prints a SKIP reason and returns otherwise.
+fn can_start(program: &str) -> bool {
+    let started = Command::new(program).arg("--version").output().is_ok();
+    if !started {
+        eprintln!("SKIP: {program} cannot start");
+    }
+    started
+}
+
 fn check_python(assertions: &str) {
     let checker = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_lints.py");
     let script = format!("import runpy, sys\nchecker = runpy.run_path(sys.argv[1])\n{assertions}");
@@ -21,6 +30,9 @@ fn check_python(assertions: &str) {
 
 #[test]
 fn given_malformed_ruff_baseline_when_checked_then_rejected() {
+    if !can_start("python3") {
+        return;
+    }
     check_python(
         r#"
 parse = checker['baseline_pairs']
@@ -41,6 +53,9 @@ assert pairs == {('tools/example.py', 'S603'), ('tools/example.py', 'S607')}
 
 #[test]
 fn given_conditional_attributes_when_checked_then_allow_and_missing_reason_detected() {
+    if !can_start("python3") {
+        return;
+    }
     check_python(
         r#"
 allow = checker['ALLOW_ATTR']
@@ -56,6 +71,9 @@ assert counts('#' + '[expect(dead_code)]') == (1, 1)
 
 #[test]
 fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
+    if !can_start("python3") {
+        return;
+    }
     let output = Command::new("python3")
         .arg("-I")
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_lints.py"))
@@ -68,6 +86,9 @@ fn given_repository_when_self_test_runs_then_seven_mutations_rejected() {
 
 #[test]
 fn given_ruff_process_failure_when_checked_then_not_accepted_as_clean() {
+    if !can_start("python3") {
+        return;
+    }
     check_python(
         r#"
 import pathlib, tempfile
@@ -88,6 +109,9 @@ with tempfile.TemporaryDirectory() as temporary:
 
 #[test]
 fn given_simd_policy_mutations_when_checked_then_each_is_rejected() {
+    if !can_start("python3") {
+        return;
+    }
     check_python(
         r#"
 import pathlib, tempfile

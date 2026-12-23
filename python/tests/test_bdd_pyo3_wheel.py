@@ -105,16 +105,21 @@ def test_wheel_contents() -> None:
 
 
 def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, it builds with maturin-action on five platforms; only publish publishes."""
+    """Given wheels.yml, it builds with maturin on nine platforms; only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    assert text.count('"$py/python" -m maturin build --release --locked --out ../wheelhouse') == 1
+    assert text.count("python -m maturin build --release --locked --out ../wheelhouse") == 1
     platforms = re.findall(r"\{ name: ([a-z0-9_-]+), os: ([a-z0-9.-]+),", text)
     assert platforms == [
         ("linux-x86_64", "ubuntu-24.04"),
         ("linux-aarch64", "ubuntu-24.04-arm"),
+        ("linux-i686", "ubuntu-24.04"),
+        ("musllinux-x86_64", "ubuntu-24.04"),
+        ("musllinux-aarch64", "ubuntu-24.04-arm"),
         ("macos-x86_64", "macos-15-intel"),
         ("macos-arm64", "macos-15"),
-        ("windows-amd64", "windows-2022"),
+        ("windows-x64", "windows-2025"),
+        ("windows-arm64", "windows-11-arm"),
     ]
     code = "\n".join(line.split("#")[0] for line in text.splitlines())
     build_part = code.split("\n  publish:")[0]
