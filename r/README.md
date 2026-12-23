@@ -39,7 +39,7 @@ Output:
 
 Each input is one number. Use consistent units, for example SI units.
 
-Each function, except `phases`, also takes `single = TRUE`. It then calculates with 32-bit numbers.
+Each calculation function also takes `single = TRUE`. It then calculates with 32-bit numbers. The constructor `phases` and the two library-information functions do not take this argument.
 
 ## Errors
 
@@ -835,6 +835,13 @@ The kind `invalid_input` means that an input is outside its range. The kind `no_
 Not in this language: Phases::rho_liquid, Phases::rho_gas, Phases::mu_liquid, Phases::mu_gas, homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel
 
 
+### `fluidtwophase_version`
+
+Call `fluidtwophase_version()` with no inputs to get the version of the C library as text.
+
+### `fluidtwophase_error_kind`
+
+Call `fluidtwophase_error_kind(status)` with an error status code to get its kind as text, such as `invalid_input` or `no_value`.
 
 ## Release notes
 
