@@ -127,6 +127,10 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **In plain words:** Packs the density and the viscosity of the liquid and of the gas into one checked value. You make it once and pass it to most other functions. Those functions then do not check these four numbers again.
 
+**More detail:** The result holds four fluid properties after checking their order and signs. It checks mass per volume, called [density](https://en.wikipedia.org/wiki/Density), and resistance to shearing, called [dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity). It does not estimate properties from temperature or pressure.
+
+**How it fits:** Create this value before calling [`homogeneous_void_fraction`](#homogeneous_void_fraction) or [`zivi_void_fraction`](#zivi_void_fraction).
+
 **Inputs:**
 - `rho_liquid`: the density of the liquid, in kg/m³. More than 0.
 - `rho_gas`: the density of the gas, in kg/m³. More than 0 and less than `rho_liquid`.
@@ -143,6 +147,10 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **In plain words:** Tells you how much of the pipe cross-section the gas fills, when you know the quality and how much faster the gas moves than the liquid. Use it when you have a measured or chosen slip ratio.
 
+**More detail:** The result converts gas mass share into gas area share. It balances the mass carried by each fluid using their densities and their speed ratio, the [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). A larger gas speed needs less gas area to carry the same gas mass flow.
+
+**How it fits:** Use [`slip_quality`](#slip_quality) to recover quality from the area share and the same slip ratio. Use [`homogeneous_void_fraction`](#homogeneous_void_fraction) when the speeds are equal.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -158,6 +166,10 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
 
+**More detail:** The result is the gas area share under the equal-speed assumption of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It divides the gas volume flow by the sum of the gas and liquid volume flows. The density difference explains why a small gas mass share can occupy a large area.
+
+**How it fits:** This is [`slip_void_fraction`](#slip_void_fraction) with slip ratio 1. Pass the result to [`void_weighted_density`](#void_weighted_density) to obtain the equal-speed mixture density.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -171,6 +183,10 @@ These functions describe the two phases and the simplest model. In this model, g
 ### `homogeneous_density`
 
 **In plain words:** Tells you the density of the gas-liquid mixture, when gas and liquid move at the same speed. Use it when you need the weight of the mixture in the pipe.
+
+**More detail:** The result is mass per mixture volume in the equal-speed model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It adds each phase's volume per unit mixture mass and takes the reciprocal. It weights volumes by mass share rather than averaging the two densities by mass share.
+
+**How it fits:** Use [`void_weighted_density`](#void_weighted_density) when gas area share is an independent input. Use this result in [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change).
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -186,6 +202,10 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **In plain words:** Tells you the viscosity of the gas-liquid mixture, when you treat it as one fluid. Use it when you need one viscosity for the whole flow.
 
+**More detail:** The result is one estimated resistance to shearing for the mixture, or [viscosity](https://en.wikipedia.org/wiki/Viscosity). The McAdams method adds the reciprocals of the phase viscosities weighted by their mass shares, then takes the reciprocal. It returns the liquid viscosity at zero quality and the gas viscosity at unit quality. The code does not check a published validity range.
+
+**How it fits:** Pair this with [`homogeneous_density`](#homogeneous_density) when another calculation needs both mixture properties. Use [`mcadams_viscosity_batch`](#mcadams_viscosity_batch) for a list of qualities.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -199,6 +219,10 @@ These functions describe the two phases and the simplest model. In this model, g
 ### `lockhart_martinelli_xtt`
 
 **In plain words:** Tells you how much the liquid dominates the flow, as one number. A small number means mostly gas. A large number means mostly liquid. Use it with the Lockhart-Martinelli methods, when both phases flow fast and in a rough, swirling way (turbulent).
+
+**More detail:** The result estimates the balance of liquid and gas friction in the [Lockhart–Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). It combines the liquid-to-gas mass ratio with density and viscosity ratios raised to fixed powers. Both phases are assumed to have irregular swirling motion, called [turbulent flow](https://en.wikipedia.org/wiki/Turbulence). Zero quality has no finite parameter, and the code checks no published validity range.
+
+**How it fits:** Use [`martinelli_parameter`](#martinelli_parameter) when the actual phase friction gradients are known. [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction) uses the quality-based parameter to estimate gas area share.
 
 **Inputs:**
 - `x`: the quality, no unit. More than 0 and not more than 1.
@@ -218,6 +242,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 
 **In plain words:** Tells you the void fraction with a simple guess for how much faster the gas moves. The guess uses only the densities. Use it for a quick estimate.
 
+**More detail:** The result is a gas area share from Zivi's model of [slip](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). It uses the cube root of liquid density divided by gas density as the speed ratio. It then converts mass share to area share with that ratio. The code checks no published validity range.
+
+**How it fits:** Compare with [`fauske_void_fraction`](#fauske_void_fraction), which uses a square root instead. [`gas_velocity`](#gas_velocity) can turn the area estimate into a gas speed.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -231,6 +259,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 ### `chisholm_void_fraction`
 
 **In plain words:** Tells you the void fraction with a guess for the speed difference that also depends on the quality. Use it when you want a result that goes to the right limits at quality 0 and 1.
+
+**More detail:** The result estimates gas area share with a quality-dependent [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). Chisholm's model takes the square root of one plus quality times the density ratio minus one. It uses this speed ratio in the mass-to-area balance. The code checks no published validity range.
+
+**How it fits:** Compare with [`zivi_void_fraction`](#zivi_void_fraction) for a density-only speed ratio. Both use the balance exposed by [`slip_void_fraction`](#slip_void_fraction).
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -246,6 +278,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 
 **In plain words:** Tells you the void fraction with a model in which part of the liquid moves with the gas. Use it for a comparison with other estimates.
 
+**More detail:** The result estimates gas area share when a fixed share of liquid travels with gas in [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). Smith's method combines that share with a square-root expression using quality and the density ratio. The implementation rearranges the expression so it remains defined at zero quality. The code checks no published validity range.
+
+**How it fits:** Compare with [`chisholm_void_fraction`](#chisholm_void_fraction) to see the effect of the different speed model. Supply a measured speed ratio to [`slip_void_fraction`](#slip_void_fraction) instead when one is available.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -259,6 +295,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 ### `armand_void_fraction`
 
 **In plain words:** Tells you the void fraction as a fixed share of the well mixed value. Use it for a quick estimate that is lower than the well mixed one.
+
+**More detail:** The result is Armand's fixed correction to the equal-speed estimate of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It scales that estimate by the coefficient in Method below. At unit quality the result remains 0.833 rather than reaching 1. The code checks no published validity range.
+
+**How it fits:** Start with [`homogeneous_void_fraction`](#homogeneous_void_fraction) to see the unscaled value. Compare with [`zivi_void_fraction`](#zivi_void_fraction) for a model whose finite endpoint results are 0 and 1.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -274,6 +314,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 
 **In plain words:** Tells you the void fraction from the Lockhart-Martinelli parameter, which compares the liquid and the gas. Use it when you already work with the Lockhart-Martinelli method.
 
+**More detail:** The result is a gas area estimate from the [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). The method raises the quality-based parameter to a fixed power and places the scaled value in a reciprocal expression. At zero quality the parameter becomes infinite but this reciprocal gives zero area share. The code checks no published validity range.
+
+**How it fits:** Use [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt) to inspect the parameter away from zero quality. Compare with [`baroczy_void_fraction`](#baroczy_void_fraction), which uses different powers of the property ratios.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -287,6 +331,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 ### `fauske_void_fraction`
 
 **In plain words:** Tells you the void fraction with a simple guess for the speed difference. The guess uses the square root of the density ratio. Use it for a quick estimate.
+
+**More detail:** The result is a gas area estimate from Fauske's model of [slip](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). It uses the square root of liquid density divided by gas density as the speed ratio. It then applies the mass-to-area balance. The code checks no published validity range.
+
+**How it fits:** Compare with [`zivi_void_fraction`](#zivi_void_fraction) for the cube-root speed ratio. Use [`slip_void_fraction`](#slip_void_fraction) for a speed ratio you supply.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -302,6 +350,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 
 **In plain words:** Tells you the void fraction with a formula that uses only the quality and the density ratio. Use it when you do not know the speeds.
 
+**More detail:** The result estimates gas area share without a measured [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). The Huq–Loth formula combines quality and the density ratio through a square-root term. The code uses an algebraic rearrangement that avoids subtracting nearly equal terms near zero quality. It checks no published validity range.
+
+**How it fits:** Compare with [`fauske_void_fraction`](#fauske_void_fraction) for a simpler density-based model. Pass the area share to [`liquid_velocity`](#liquid_velocity) when the mass flux is known.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -315,6 +367,10 @@ Each function here estimates the void fraction from the quality and the phase pr
 ### `baroczy_void_fraction`
 
 **In plain words:** Tells you the void fraction from the quality, the densities and the viscosities. Use it when the viscosity of the liquid is important.
+
+**More detail:** The result is a gas area estimate from Baroczy's [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It multiplies fixed powers of the liquid-to-gas mass ratio, the gas-to-liquid density ratio and the liquid-to-gas viscosity ratio. The reciprocal of one plus this product gives the area share. At zero quality it returns zero, and the code checks no published validity range.
+
+**How it fits:** Compare with [`lockhart_martinelli_void_fraction`](#lockhart_martinelli_void_fraction), which also uses density and viscosity. [`zivi_void_fraction`](#zivi_void_fraction) needs only densities in its speed estimate.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -334,6 +390,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 
 **In plain words:** Tells you how much of the pipe the gas fills, when you know how the gas spreads over the cross-section and how fast it rises through the liquid. Use it when you have values for these two effects.
 
+**More detail:** The result is gas area share from a model of relative gas motion in [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It divides gas volume flow per pipe area by a weighted total volume flow plus an extra gas speed. The weight describes uneven flow across the pipe, and the extra speed is called drift velocity. Arbitrary allowed weights and drift speeds need not give unit area share at unit quality.
+
+**How it fits:** Use [`drift_flux_quality`](#drift_flux_quality) to invert this calculation. [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction) estimates the weight and drift speed for you.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -350,6 +410,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 ### `rouhani_axelsson_void_fraction`
 
 **In plain words:** Tells you the void fraction with a drift-flux estimate that needs no fitted constant from you. Use it when you know the surface tension.
+
+**More detail:** The result estimates gas area share with the Rouhani–Axelsson method in Steiner's form for [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It estimates the flow distribution weight from liquid mass share. It estimates the extra gas speed from gravity, surface tension and the density difference. The code checks no published validity range.
+
+**How it fits:** It supplies estimated parameters to the same balance as [`drift_flux_void_fraction`](#drift_flux_void_fraction). Compare with [`rouhani_axelsson_2_void_fraction`](#rouhani_axelsson_2_void_fraction) when pipe diameter is available.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -368,6 +432,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 
 **In plain words:** Tells you the void fraction with a drift-flux estimate that needs only the quality and the phase properties. Use it for a quick estimate.
 
+**More detail:** The result is a simple gas area estimate from the Gregory–Scott model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It divides the equal-speed gas area share by the fixed distribution weight 1.19. It includes no extra drift speed, so unit quality gives an area share below 1. The code checks no published validity range.
+
+**How it fits:** This matches [`drift_flux_void_fraction`](#drift_flux_void_fraction) with distribution weight 1.19 and zero drift. Compare with [`homogeneous_void_fraction`](#homogeneous_void_fraction) to see the unweighted result.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -381,6 +449,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 ### `nicklin_wilkes_davidson_void_fraction`
 
 **In plain words:** Tells you the void fraction for a pipe in which the gas moves as big bubbles. You need the pipe diameter.
+
+**More detail:** The result estimates gas area share with the Nicklin–Wilkes–Davidson model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It uses a fixed distribution weight and an extra gas speed proportional to the square root of gravity times diameter. Larger drift speed reduces the gas area needed for the same gas flow. The code checks no published validity range.
+
+**How it fits:** Compare with [`gregory_scott_void_fraction`](#gregory_scott_void_fraction), which omits drift. [`drift_flux_void_fraction`](#drift_flux_void_fraction) lets you supply both parameters directly.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -399,6 +471,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 
 **In plain words:** Tells you the void fraction with a drift-flux estimate in which the spread of the gas depends on the density ratio. Use it for a vertical pipe.
 
+**More detail:** The result estimates gas area share with Dix's model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It forms the equal-speed gas area share and uses powers of it and the density ratio to estimate flow distribution. It adds a drift speed based on gravity and surface tension. The code checks no published validity range.
+
+**How it fits:** Compare with [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction) for different distribution and drift estimates. Both use the balance described by [`drift_flux_void_fraction`](#drift_flux_void_fraction).
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -415,6 +491,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 ### `rouhani_axelsson_2_void_fraction`
 
 **In plain words:** Tells you the void fraction with a second form of the Rouhani-Axelsson estimate. This form also uses the pipe diameter. Use it when you know the diameter.
+
+**More detail:** The result is the second Rouhani–Axelsson estimate for gas area share in [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). Its distribution weight depends on liquid mass share, gravity, diameter, liquid density and mass flux. Its drift speed also includes surface tension and the density difference. The code checks no published validity range.
+
+**How it fits:** Compare with [`rouhani_axelsson_void_fraction`](#rouhani_axelsson_void_fraction), whose distribution weight does not depend on diameter. Use [`drift_flux_void_fraction`](#drift_flux_void_fraction) if you already know the distribution and drift parameters.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -433,6 +513,10 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 ### `drift_flux_quality`
 
 **In plain words:** Tells you the quality that gives a void fraction that you know, in the drift-flux model. It is the reverse of `drift_flux_void_fraction`. Use it when you measured the void fraction.
+
+**More detail:** The result is the gas mass share that would reproduce a supplied gas area share in the drift model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It rearranges the drift balance to isolate quality. Some area shares cannot occur with the supplied distribution and drift parameters, so the calculation can report no value.
+
+**How it fits:** Use the same parameters with [`drift_flux_void_fraction`](#drift_flux_void_fraction) to check the recovered area share. [`slip_quality`](#slip_quality) instead assumes a supplied speed ratio.
 
 **Inputs:**
 - `alpha`: the void fraction, no unit. From 0 to 1, both included.
@@ -455,6 +539,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **In plain words:** Tells you the speed that the whole flow would have in the pipe. It is the gas part and the liquid part added. Use it for a flow map or a drift-flux model.
 
+**More detail:** The result is the total volume flow divided by the whole pipe area, a [superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity). It adds the gas mass flux divided by gas density to the liquid mass flux divided by liquid density. It does not require a gas area share.
+
+**How it fits:** It equals the sum of [`superficial_gas_velocity`](#superficial_gas_velocity) and [`superficial_liquid_velocity`](#superficial_liquid_velocity). Actual gas speed instead needs [`gas_velocity`](#gas_velocity).
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -469,6 +557,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 ### `superficial_gas_velocity`
 
 **In plain words:** Tells you how fast the gas would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
+
+**More detail:** The result expresses gas flow using the whole pipe area, a [superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity). It divides total mass flux times gas mass share by gas density. Gas usually occupies less than the whole pipe, so this differs from its actual speed.
+
+**How it fits:** Divide by gas area share to obtain [`gas_velocity`](#gas_velocity). Add [`superficial_liquid_velocity`](#superficial_liquid_velocity) for the total volume flow per pipe area.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -485,6 +577,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **In plain words:** Tells you how fast the liquid would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
 
+**More detail:** The result expresses liquid flow using the whole pipe area, a [superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity). It divides total mass flux times liquid mass share by liquid density. It does not account for the smaller area actually occupied by liquid.
+
+**How it fits:** Use [`liquid_velocity`](#liquid_velocity) when gas area share is known. Add [`superficial_gas_velocity`](#superficial_gas_velocity) for the total volume flow per pipe area.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -499,6 +595,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 ### `equilibrium_quality`
 
 **In plain words:** Tells you the quality from the heat content of the fluid. Use it for a boiling flow, when you know the enthalpy of the mixture and of each phase.
+
+**More detail:** The result places mixture heat content per mass, or [specific enthalpy](https://en.wikipedia.org/wiki/Enthalpy), between the supplied liquid and gas values. It divides the difference from the liquid value by the gas-minus-liquid difference. It does not restrict the result to 0 through 1.
+
+**How it fits:** Check the result before passing it to [`homogeneous_void_fraction`](#homogeneous_void_fraction), which requires quality in its stated interval. [`slip_quality`](#slip_quality) recovers mass share from flow geometry instead of heat content.
 
 **Inputs:**
 - `enthalpy`: the enthalpy of the mixture, in J/kg. Any finite number.
@@ -515,6 +615,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **In plain words:** Tells you the quality from the void fraction and the slip ratio. It is the reverse of `slip_void_fraction`. Use it when you measured the void fraction.
 
+**More detail:** The result converts gas area share into gas mass share using a known [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). It weights gas area by gas density and the speed ratio. It divides this gas contribution by the combined gas and liquid contributions.
+
+**How it fits:** This reverses [`slip_void_fraction`](#slip_void_fraction). If quality and gas area share are known instead, use [`slip_ratio`](#slip_ratio) to recover the speed ratio.
+
 **Inputs:**
 - `alpha`: the void fraction, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -529,6 +633,10 @@ These functions turn a mass flow into speeds. They also move between the quality
 ### `slip_ratio`
 
 **In plain words:** Tells you how much faster the gas moves than the liquid, when you know the quality and the void fraction. Use it to check a void fraction that you measured.
+
+**More detail:** The result is gas speed divided by liquid speed, the [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)). It combines the gas-to-liquid mass-share ratio with the liquid-to-gas area ratio and density ratio. It requires both phases to have nonzero mass shares and area shares.
+
+**How it fits:** Use [`slip_void_fraction`](#slip_void_fraction) with the recovered ratio to reproduce the area share. Compare [`gas_velocity`](#gas_velocity) and [`liquid_velocity`](#liquid_velocity) when mass flux is available.
 
 **Inputs:**
 - `x`: the quality, no unit. More than 0 and less than 1.
@@ -549,6 +657,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for one fluid. Use it to get the liquid-only and gas-only values that the two-phase methods need.
 
+**More detail:** The result is pressure loss per pipe length from the [Darcy–Weisbach equation](https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation). It scales with the Darcy friction factor and the square of mass flux. Diameter and density appear in the denominator.
+
+**How it fits:** For [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient), calculate each gradient at that phase's own mass flux. For [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient), calculate each at the total mass flux.
+
 **Inputs:**
 - `darcy_f`: the Darcy friction factor, no unit. More than 0.
 - `mass_flux`: the mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more.
@@ -565,6 +677,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you how much the liquid dominates the pressure loss. Use it when you have the pressure loss of each phase alone.
 
+**More detail:** The result compares phase friction through the [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). It divides the square root of the liquid gradient by the square root of the gas gradient. Taking roots before dividing avoids forming a potentially extreme gradient ratio.
+
+**How it fits:** Supply it to [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier) or [`chisholm_gas_multiplier`](#chisholm_gas_multiplier). [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt) estimates a related parameter from fluid properties and quality.
+
 **Inputs:**
 - `dp_liquid`: the friction pressure gradient of the liquid alone, in Pa/m. 0 or more.
 - `dp_gas`: the friction pressure gradient of the gas alone, in the same unit. More than 0.
@@ -578,6 +694,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `chisholm_liquid_multiplier`
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone. Use it with the Martinelli parameter.
+
+**More detail:** The result scales the liquid phase-alone friction gradient in the [Lockhart–Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). Chisholm's formula adds one, the constant divided by the parameter and the reciprocal parameter squared. The parameter must be positive because it appears in the denominator. The code checks no published validity range.
+
+**How it fits:** Obtain the parameter with [`martinelli_parameter`](#martinelli_parameter). Use [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) to combine the gradients directly, including zero-gradient limits.
 
 **Inputs:**
 - `martinelli`: the Martinelli parameter, no unit. More than 0.
@@ -593,6 +713,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the gas alone. Use it with the Martinelli parameter.
 
+**More detail:** The result scales the gas phase-alone friction gradient in the [Lockhart–Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). Chisholm's formula adds one, the constant times the parameter and the parameter squared. Unlike the liquid-based multiplier, it accepts a zero parameter. The code checks no published validity range.
+
+**How it fits:** Compare with [`chisholm_liquid_multiplier`](#chisholm_liquid_multiplier), which uses the liquid reference. [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) returns the pressure gradient directly.
+
 **Inputs:**
 - `martinelli`: the Martinelli parameter, no unit. 0 or more.
 - `c`: the Chisholm constant, no unit. 0 or more. Use one of the constants `CHISHOLM_C_TT`, `CHISHOLM_C_VT`, `CHISHOLM_C_TV` or `CHISHOLM_C_VV`.
@@ -606,6 +730,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `lockhart_martinelli_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, when you know the loss of each phase alone. Use it for a first design estimate.
+
+**More detail:** The result combines the two phase-alone gradients with the [Lockhart–Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). It adds both gradients and a coupling term equal to Chisholm's constant times their separate square roots. This form avoids dividing by a zero phase gradient and avoids forming the product of the gradients before taking a root. The code checks no published validity range.
+
+**How it fits:** Use [`friction_gradient`](#friction_gradient) at each phase's own mass flux to prepare the inputs. [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient) is an alternative that needs whole-flow reference gradients.
 
 **Inputs:**
 - `dp_liquid`: the friction pressure gradient of the liquid alone, in Pa/m. 0 or more.
@@ -622,6 +750,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you the B coefficient that the Chisholm B method needs. It depends on the ratio of the two phase-alone losses and on the mass flux. Use it only when you want to see this number.
 
+**More detail:** The result is the coefficient used by Chisholm's B [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It chooses a formula according to mass flux and the ratio of square roots of whole-flow reference gradients. The branches use constants, inverse mass flux or inverse square-root mass flux. The code checks no published validity range.
+
+**How it fits:** Normally [`chisholm_b_multiplier`](#chisholm_b_multiplier) computes this internally. [`chisholm_b_gradient`](#chisholm_b_gradient) also applies the resulting multiplier.
+
 **Inputs:**
 - `gamma`: the square root of the gas-only gradient divided by the square root of the liquid-only gradient, no unit. More than 0.
 - `mass_flux`: the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0.
@@ -635,6 +767,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `chisholm_b_multiplier`
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the liquid alone, with the Chisholm B method. Use it for a design estimate.
+
+**More detail:** The result scales the whole-flow liquid-only gradient in Chisholm's B [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It combines the whole-flow gas-to-liquid gradient ratio with quality powers and the B coefficient. The stated exponent 0.25 leads to the quality powers 0.875 and 1.75 used by the implementation. The code checks no published validity range.
+
+**How it fits:** Use [`chisholm_b_coefficient`](#chisholm_b_coefficient) to inspect the intermediate coefficient. [`chisholm_b_gradient`](#chisholm_b_gradient) multiplies this result by the liquid-only gradient.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -652,6 +788,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Chisholm B method. Use it for a design estimate.
 
+**More detail:** The result is pressure loss per length from Chisholm's B [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It computes the B multiplier and applies it to the whole-flow liquid-only gradient. It returns the liquid-only and gas-only reference gradients at the corresponding quality endpoints. The code checks no published validity range.
+
+**How it fits:** Use [`friction_gradient`](#friction_gradient) at total mass flux for both reference gradients. [`chisholm_b_multiplier`](#chisholm_b_multiplier) exposes the scale factor separately.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `dp_liquid_only`: the friction pressure gradient when all the flow is liquid, in Pa/m. More than 0.
@@ -667,6 +807,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `friedel_multiplier`
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it when you know the friction factors of the two single-phase flows.
+
+**More detail:** The result scales the whole-flow liquid-only gradient with Friedel's [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It combines a reference-friction term with a correction for quality, density and viscosity differences. The correction also uses the squared-speed gravity comparison and the surface-force comparison described below. The code checks no published validity range.
+
+**How it fits:** Use [`two_phase_froude_number`](#two_phase_froude_number) and [`two_phase_weber_number`](#two_phase_weber_number) to inspect those comparisons with [`homogeneous_density`](#homogeneous_density). Compare with [`gronnerud_multiplier`](#gronnerud_multiplier) for another whole-flow liquid reference.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -688,6 +832,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you how strong the push of the flow is compared to gravity, for the mixture. Use it when a correlation asks for a Froude number.
 
+**More detail:** The result compares motion with gravity using the square of the usual velocity-based [Froude number](https://en.wikipedia.org/wiki/Froude_number). It divides squared mass flux by squared density, gravity and diameter. Use the same density assumption as the correlation that needs this number.
+
+**How it fits:** The density used inside [`friedel_multiplier`](#friedel_multiplier) comes from [`homogeneous_density`](#homogeneous_density). [`two_phase_weber_number`](#two_phase_weber_number) compares motion with surface tension instead.
+
 **Inputs:**
 - `mass_flux`: the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more.
 - `density`: the density of the mixture, in kg/m³. More than 0.
@@ -703,6 +851,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `two_phase_weber_number`
 
 **In plain words:** Tells you how strong the push of the flow is compared to surface tension, for the mixture. Use it when a correlation asks for a Weber number.
+
+**More detail:** The result compares motion with surface tension through the [Weber number](https://en.wikipedia.org/wiki/Weber_number). It multiplies squared mass flux by diameter and divides by density and surface tension. Use the density required by the chosen correlation.
+
+**How it fits:** Use [`homogeneous_density`](#homogeneous_density) to reproduce the density assumption inside [`friedel_multiplier`](#friedel_multiplier). [`two_phase_froude_number`](#two_phase_froude_number) supplies its companion gravity comparison.
 
 **Inputs:**
 - `mass_flux`: the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more.
@@ -720,6 +872,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from the loss of each phase alone and the quality. Use it for a quick estimate over the whole range of the quality.
 
+**More detail:** The result estimates friction loss per length with the Muller–Steinhagen–Heck [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It blends a linear expression in quality with a cube-root liquid-share weight and a cubic gas-share term. It reaches the supplied whole-flow reference gradients at the pure-phase endpoints. The code checks no published validity range.
+
+**How it fits:** Use [`friction_gradient`](#friction_gradient) at the total mass flux for each reference gradient. Compare with [`chisholm_b_gradient`](#chisholm_b_gradient), which uses the same reference-flow convention.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `dp_liquid_only`: the friction pressure gradient when all the flow is liquid, in Pa/m. 0 or more.
@@ -734,6 +890,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `gronnerud_multiplier`
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the whole flow as liquid. Use it for refrigerant in a pipe.
+
+**More detail:** The result scales whole-flow liquid-only friction with Gronnerud's [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It forms a liquid-only gravity comparison from total mass flux and uses separate expressions below and above a value of 1. It combines this factor with quality powers and density and viscosity ratios. The code checks no published validity range.
+
+**How it fits:** Use [`gronnerud_gradient`](#gronnerud_gradient) to apply the scale factor. Compare with [`friedel_multiplier`](#friedel_multiplier), which also takes surface tension and friction factors.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -751,6 +911,10 @@ These functions give the pressure that the flow loses to friction along the pipe
 ### `gronnerud_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Gronnerud method. Use it for refrigerant when you know the liquid-only loss.
+
+**More detail:** The result is friction loss per length from Gronnerud's [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It multiplies the supplied whole-flow liquid-only gradient by the Gronnerud multiplier. The code checks no published validity range.
+
+**How it fits:** Prepare the liquid reference with [`friction_gradient`](#friction_gradient) at total mass flux. [`gronnerud_multiplier`](#gronnerud_multiplier) exposes the scale factor alone.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -774,6 +938,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Tells you the average density of the gas-liquid mixture in a piece of pipe. Use it to find the weight of the contents.
 
+**More detail:** The result is mass per mixture volume for a supplied gas area share, a [density](https://en.wikipedia.org/wiki/Density). It weights gas density by gas area share and liquid density by the remaining share. It does not require equal phase speeds.
+
+**How it fits:** Use it through [`hydrostatic_gradient`](#hydrostatic_gradient) for the fluid weight contribution. [`momentum_density`](#momentum_density) uses different weights to describe motion.
+
 **Inputs:**
 - `alpha`: the void fraction, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -787,6 +955,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 ### `momentum_density`
 
 **In plain words:** Tells you the density that gives the right momentum (the push) of the flow. Use it for the pressure change that comes from a change of speed.
+
+**More detail:** The result is an effective density for transport of [momentum](https://en.wikipedia.org/wiki/Momentum), meaning mass times velocity. It adds each squared mass share divided by that phase's area share and density, then takes the reciprocal. It requires nonzero area for both phases.
+
+**How it fits:** Use [`acceleration_pressure_change`](#acceleration_pressure_change) to compare this quantity between two states. [`void_weighted_density`](#void_weighted_density) describes mixture mass per volume instead.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -802,6 +974,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 ### `acceleration_pressure_change`
 
 **In plain words:** Tells you the pressure change that comes from the flow speeding up, for example when liquid boils along the pipe. Add it to the friction and gravity terms.
+
+**More detail:** The result is the pressure contribution from a change in [momentum](https://en.wikipedia.org/wiki/Momentum) flow between inlet and outlet. It subtracts mass flux squared divided by inlet momentum density from the corresponding outlet term. A negative result represents pressure recovery from this contribution. It gives a pressure difference rather than pressure loss per unit length.
+
+**How it fits:** It calls [`momentum_density`](#momentum_density) for each state. Use [`homogeneous_acceleration_pressure_change`](#homogeneous_acceleration_pressure_change) for the equal-speed assumption, including pure-phase endpoints.
 
 **Inputs:**
 - `mass_flux`: the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0.
@@ -822,6 +998,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Tells you the pressure change that comes from the flow speeding up, when gas and liquid move at the same speed. Use it for a simple estimate.
 
+**More detail:** The result is the pressure contribution from changing speed in the equal-speed model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It compares mass flux squared divided by homogeneous density at outlet and inlet. A negative result represents pressure recovery from this contribution. Unlike the separated form, it accepts pure-phase quality endpoints.
+
+**How it fits:** It uses [`homogeneous_density`](#homogeneous_density) at each state. Use [`acceleration_pressure_change`](#acceleration_pressure_change) when independent gas area shares are available.
+
 **Inputs:**
 - `mass_flux`: the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0.
 - `x_in`: the quality at the inlet, no unit. From 0 to 1, both included.
@@ -839,6 +1019,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Tells you the pressure change for each metre of pipe that comes from the weight of the fluid. Use it for a pipe that goes up or down.
 
+**More detail:** The result is the pressure contribution per length caused by fluid weight, or [hydrostatic pressure](https://en.wikipedia.org/wiki/Hydrostatics). It multiplies the area-weighted mixture density by gravity and the sine of pipe angle. A horizontal pipe gives zero, and a descending pipe gives a negative contribution.
+
+**How it fits:** It uses [`void_weighted_density`](#void_weighted_density). Combine it with a friction estimate such as [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient) using a consistent sign convention.
+
 **Inputs:**
 - `alpha`: the void fraction, no unit. From 0 to 1, both included.
 - `phases`: the densities and viscosities of the two phases.
@@ -854,6 +1038,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 ### `gas_velocity`
 
 **In plain words:** Tells you how fast the gas really moves in the pipe. Use it when you know the void fraction.
+
+**More detail:** The result is actual gas speed in its occupied area in [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It divides gas mass flux by gas density and gas area share. It rejects zero and unit area share even when a corresponding mass share is zero.
+
+**How it fits:** Obtain an area estimate with [`zivi_void_fraction`](#zivi_void_fraction) or another void model. [`superficial_gas_velocity`](#superficial_gas_velocity) expresses the same flow over the whole pipe area.
 
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
@@ -871,6 +1059,10 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Tells you how fast the liquid really moves in the pipe. Use it when you know the void fraction.
 
+**More detail:** The result is actual liquid speed in its occupied area in [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It divides liquid mass flux by liquid density and the area share left for liquid. It rejects zero and unit gas area share.
+
+**How it fits:** Use the same area estimate as [`gas_velocity`](#gas_velocity) to compare phase speeds. [`superficial_liquid_velocity`](#superficial_liquid_velocity) uses the whole pipe area instead.
+
 **Inputs:**
 - `x`: the quality, no unit. From 0 to 1, both included.
 - `alpha`: the void fraction, no unit. More than 0 and less than 1.
@@ -887,11 +1079,19 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Does `homogeneous_void_fraction` for a whole slice of qualities in one call. Each result has the same bits as the single call.
 
+**More detail:** The output contains gas area shares from [batch calculations](https://en.wikipedia.org/wiki/Array_programming) of the single-value method. It applies the same arithmetic order to each entry and records an individual result or error. Empty matching input and output lists are valid. It checks all lengths before writing any output.
+
+**How it fits:** Use [`homogeneous_void_fraction`](#homogeneous_void_fraction) for one value or its input and result units. [`batch_kernel`](#batch_kernel) names the selected arithmetic engine.
+
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
 ### `homogeneous_density_batch`
 
 **In plain words:** Does `homogeneous_density` for a whole slice of qualities in one call. Each result has the same bits as the single call.
+
+**More detail:** The output contains mixture densities from [batch calculations](https://en.wikipedia.org/wiki/Array_programming) of the single-value method. It applies the same arithmetic order to each entry and records an individual result or error. Empty matching input and output lists are valid. It checks all lengths before writing any output.
+
+**How it fits:** Use [`homogeneous_density`](#homogeneous_density) for one value or its input and result units. [`batch_kernel`](#batch_kernel) names the selected arithmetic engine.
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
@@ -899,17 +1099,29 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **In plain words:** Does `mcadams_viscosity` for a whole slice of qualities in one call. Each result has the same bits as the single call.
 
+**More detail:** The output contains mixture viscosities from [batch calculations](https://en.wikipedia.org/wiki/Array_programming) of the single-value method. It applies the same arithmetic order to each entry and records an individual result or error. Empty matching input and output lists are valid. It checks all lengths before writing any output.
+
+**How it fits:** Use [`mcadams_viscosity`](#mcadams_viscosity) for one value or its input and result units. [`batch_kernel`](#batch_kernel) names the selected arithmetic engine.
+
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
 ### `slip_void_fraction_batch`
 
 **In plain words:** Does `slip_void_fraction` for a whole slice of qualities and slip ratios in one call. Each result has the same bits as the single call.
 
+**More detail:** The output contains gas area shares from [batch calculations](https://en.wikipedia.org/wiki/Array_programming) of the single-value method. It applies the same arithmetic order to each entry and records an individual result or error. Empty matching input and output lists are valid. It checks all lengths before writing any output.
+
+**How it fits:** Use [`slip_void_fraction`](#slip_void_fraction) for one value or its input and result units. [`batch_kernel`](#batch_kernel) names the selected arithmetic engine.
+
 **Inputs:** slices `x` and `slip` of the same length, `phases`, and an output slice of that length. A wrong length gives `BatchError`, and nothing is written.
 
 ### `batch_kernel`
 
 **In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
+
+**More detail:** The result names the arithmetic engine used by [batch calculations](https://en.wikipedia.org/wiki/Array_programming). The default build returns `scalar`, which handles one value at a time. With the optional `simd` feature, supported processors can return `avx2` or `neon`, which process several values together. The selected engine preserves the single-call result bits.
+
+**How it fits:** It describes the engine used by [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch) and [`homogeneous_density_batch`](#homogeneous_density_batch).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

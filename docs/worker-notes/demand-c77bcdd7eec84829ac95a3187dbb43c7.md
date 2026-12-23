@@ -3,3 +3,5 @@ I will preserve the existing facts and plain-words paragraphs while completing d
 I will run the documentation checks and declared project gate, and record any offline verification limits.
 - 2026-12-23T05:37:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c77bcdd7eec84829ac95a3187dbb43c7.md.
 - 2026-12-23T05:38:43Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-c77bcdd7eec84829ac95a3187dbb43c7.md.
+The initial structural check fails for all 53 existing sections; the code also exposes 13 additional module functions. I will add descriptions from their implementations and retain the existing language-page paragraphs.
+Added computation and relationship paragraphs to all 53 existing sections. The explanations name model assumptions, reference-flow conventions, endpoint behavior, and arithmetic stability without changing the original plain-words text.
