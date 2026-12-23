@@ -1265,7 +1265,7 @@ The code checks input domains but does not check published correlation validity 
 
 **In plain words:** Estimates the gas area share from the gas mass share and a supplied coefficient.
 
-**More detail:** The Thom expression converts quality to area share with a coefficient that weights the gas contribution. It multiplies quality by that coefficient and divides by one plus quality times the coefficient minus one. It models [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) without looking up a pressure-dependent coefficient table. Use the implemented expression to choose the coefficient convention rather than treating it as an interchangeable measured speed ratio.
+**More detail:** The Thom expression converts quality to area share with a coefficient that weights the gas contribution. It multiplies quality by that coefficient. It divides this product by one plus quality times the difference between the coefficient and one. It models [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) without looking up a pressure-dependent coefficient table. Use the implemented expression to choose the coefficient convention rather than treating it as an interchangeable measured speed ratio.
 
 **How it fits:** Compare with [`slip_void_fraction`](#slip_void_fraction), which explicitly uses the gas-to-liquid speed ratio and both densities. [`thom_boiling_superheat`](#thom_boiling_superheat) estimates a temperature difference rather than area share.
 
@@ -1448,7 +1448,7 @@ The code checks input domains but does not check published correlation validity 
 
 **In plain words:** Estimates a local fitting-loss multiplier when both phases move at one speed.
 
-**More detail:** The result scales a liquid-reference fitting loss under the equal-speed model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It adds one to quality times the density ratio minus one. Its quality endpoints give 1 and the liquid-to-gas density ratio. The code checks no published validity range.
+**More detail:** The result scales a liquid-reference fitting loss under the equal-speed model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It multiplies quality by the difference between the density ratio and one, then adds one. Its quality endpoints give 1 and the liquid-to-gas density ratio. The code checks no published validity range.
 
 **How it fits:** [`fitting_multiplier_chisholm`](#fitting_multiplier_chisholm) provides an alternative with a supplied coefficient. These local-loss factors have a different role from the pipe-length friction estimate in [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient).
 
