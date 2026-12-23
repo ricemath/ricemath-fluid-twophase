@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Rust crate: the functions of `critical_fittings`, `flow` and `friedel` have forms with the endings `_u` and `_propagate` that take numbers with a standard deviation. The plain functions do not change.
 - No change to any function or result. New test `tests/plain_api_unchanged.rs` pins the public signatures, the C header functions and the result bits of the plain scalar functions. New page `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. New timing of plain calls in `docs/benchmarks.md`.
 
 ## 0.1.2 (2026-12-14)

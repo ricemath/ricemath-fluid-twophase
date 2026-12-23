@@ -1476,6 +1476,19 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `1 + (rho_liquid / rho_gas - 1) * (b * x * (1 - x) + x^2)`.
 
+## Numbers with an uncertainty
+
+Each function below also has a form with the ending `_u` and a form with the ending `_propagate`. The plain call above does not change. The `_u` form takes one measured number (value and standard deviation) for each real input, in the order of the plain function, and gives the same value as the plain call with its standard deviation. The phases are made with `Phases::new_u`. The `_propagate` form takes arrays of values and standard deviations and an optional correlation matrix, and also gives the gradient. The input limits are the limits of the plain call. When the nominal value plus or minus 2 standard deviations leaves the limit of an input, the result has the warning `near_limit` that names the input. None of these functions has a place where the formula changes, so none has a corner or a jump.
+
+- `critical_pressure_ratio_leung_u`: the slope of the root uses the implicit derivative of the equation. Limit: `w > 0`.
+- `critical_mass_flux_leung_u`: limits `w`, `p0`, `rho0` all above 0.
+- `critical_slip_ratio_fauske_u`, `critical_slip_ratio_moody_u`: limits: `rho_gas` not above `rho_liquid`.
+- `fitting_multiplier_homogeneous_u`, `fitting_multiplier_chisholm_u`: limits: `x` from 0 to 1, `b >= 0`.
+- `drift_flux_quality_u`, `total_superficial_velocity_u`, `superficial_gas_velocity_u`, `superficial_liquid_velocity_u`: limits: `x` or `alpha` from 0 to 1, the phases, `mass_flux >= 0`.
+- `equilibrium_quality_u`: limit: `h_gas` above `h_liquid`.
+- `slip_quality_u`, `slip_ratio_u`: limits: `x` and `alpha` from 0 to 1 (`slip_ratio` needs both strictly inside).
+- `friedel_multiplier_u`: limits: `x` from 0 to 1 and the phases. At `x = 0`, `x = 1`, or `mu_gas = mu_liquid` the slope is infinite: with a standard deviation above 0 for that input the output is unavailable and the reason names the input; inside the range near that edge the result is normal with `near_limit`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
