@@ -5,6 +5,7 @@ The formulas are those of spec/ (boiling_condensation, chisholm); no Rust code i
 Usage: python3 -I tools/oracle/uncertain_reference.py <output.tsv>
 """
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from mpmath import diff, log10, mp, mpf, sqrt
@@ -51,10 +52,10 @@ F = {
 }
 
 
-def _leung_ratio(w):
+def _leung_ratio(w: mpf) -> mpf:
     """Root in (0, 1) of the Leung omega equation, found at 50 digits."""
 
-    def residual(r):
+    def residual(r: mpf) -> mpf:
         t = 1 - r
         return r ** 2 + (w ** 2 - 2 * w) * t ** 2 + 2 * w ** 2 * mp.log(r) + 2 * w ** 2 * t
 
@@ -62,8 +63,18 @@ def _leung_ratio(w):
                        tol=mpf(10) ** -48, maxsteps=300, verify=False)
 
 
-def _friedel(x, rl, rg, ml, mg, sig, G, d, fl, fg, g):
-    """Friedel multiplier from the formula of spec/friedel.yaml."""
+def _drop_mu(f: Callable[..., mpf], at: int) -> Callable[..., mpf]:
+    """Wrap `f` so that it ignores the two viscosities, which sit at `at + 2` and `at + 3`."""
+
+    def wrapped(*a: mpf) -> mpf:
+        return f(*a[: at + 2], *a[at + 4 :])
+
+    return wrapped
+
+
+def _friedel(*a: mpf) -> mpf:
+    """Friedel multiplier from the formula of spec/friedel.yaml (inputs in function order)."""
+    x, rl, rg, ml, mg, sig, G, d, fl, fg, g = a
     w = 1 - x
     r = rl / rg
     rho_h = 1 / (x / rg + w / rl)
@@ -79,7 +90,7 @@ def _friedel(x, rl, rg, ml, mg, sig, G, d, fl, fg, g):
 PHASES = [1000.0, 1.0, 1e-3, 1.8e-5]
 PHASES_B = [800.0, 5.0, 2e-4, 1e-5]
 
-# Part 2: critical_fittings, flow, friedel. Phases are four inputs: rho_liquid, rho_gas, mu_liquid, mu_gas.
+# Part 2: critical_fittings, flow, friedel (the phases are four inputs, densities then viscosities).
 F.update({
     "critical_pressure_ratio_leung": (_leung_ratio, [[1.0], [0.3], [4.0]]),
     "critical_mass_flux_leung": (
@@ -87,7 +98,8 @@ F.update({
         [[1.0, 1.0e6, 800.0], [2.5, 3.0e6, 500.0]],
     ),
     "critical_slip_ratio_fauske": (lambda rl, rg: sqrt(rl / rg), [[1000.0, 10.0], [800.0, 2.0]]),
-    "critical_slip_ratio_moody": (lambda rl, rg: (rl / rg) ** (mpf(1) / 3), [[1000.0, 10.0], [800.0, 2.0]]),
+    "critical_slip_ratio_moody": (
+        lambda rl, rg: (rl / rg) ** (mpf(1) / 3), [[1000.0, 10.0], [800.0, 2.0]]),
     "fitting_multiplier_homogeneous": (
         lambda x, rl, rg: 1 + x * (rl / rg - 1), [[0.3, 1000.0, 1.0], [0.8, 700.0, 20.0]]),
     "fitting_multiplier_chisholm": (
@@ -95,30 +107,33 @@ F.update({
         [[0.3, 1000.0, 1.0, 5.0], [0.8, 700.0, 20.0, 2.0]],
     ),
     "drift_flux_quality": (
-        lambda al, rl, rg, ml, mg, G, c0, vd: al * (c0 * rg / rl + rg * vd / G)
-        / (1 - al * c0 * (rl - rg) / rl),
+        _drop_mu(
+            lambda al, rl, rg, G, c0, vd: al * (c0 * rg / rl + rg * vd / G)
+            / (1 - al * c0 * (rl - rg) / rl),
+            1,
+        ),
         [[0.5, *PHASES, 300.0, 1.2, 0.2], [0.2, *PHASES_B, 500.0, 1.1, 0.1]],
     ),
     "total_superficial_velocity": (
-        lambda x, rl, rg, ml, mg, G: G * x / rg + G * (1 - x) / rl,
+        _drop_mu(lambda x, rl, rg, G: G * x / rg + G * (1 - x) / rl, 1),
         [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
     ),
     "superficial_gas_velocity": (
-        lambda x, rl, rg, ml, mg, G: G * x / rg,
+        _drop_mu(lambda x, _rl, rg, G: G * x / rg, 1),
         [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
     ),
     "superficial_liquid_velocity": (
-        lambda x, rl, rg, ml, mg, G: G * (1 - x) / rl,
+        _drop_mu(lambda x, rl, _rg, G: G * (1 - x) / rl, 1),
         [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
     ),
     "equilibrium_quality": (
         lambda h, hl, hg: (h - hl) / (hg - hl), [[2.0e5, 1.0e5, 2.7e6], [3.0e6, 1.0e5, 2.7e6]]),
     "slip_quality": (
-        lambda al, rl, rg, ml, mg, s: al * s * rg / (al * s * rg + (1 - al) * rl),
+        _drop_mu(lambda al, rl, rg, s: al * s * rg / (al * s * rg + (1 - al) * rl), 1),
         [[0.6, *PHASES, 2.0], [0.2, *PHASES_B, 1.5]],
     ),
     "slip_ratio": (
-        lambda x, al, rl, rg, ml, mg: (x * (1 - al)) / ((1 - x) * al) * (rl / rg),
+        _drop_mu(lambda x, al, rl, rg: (x * (1 - al)) / ((1 - x) * al) * (rl / rg), 2),
         [[0.2, 0.7, *PHASES], [0.05, 0.4, *PHASES_B]],
     ),
     "friedel_multiplier": (
