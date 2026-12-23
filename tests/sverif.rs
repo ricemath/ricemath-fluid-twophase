@@ -2291,6 +2291,10 @@ fn pub_fns() -> Vec<PubFn> {
                 .chars()
                 .take_while(|c| c.is_alphanumeric() || *c == '_')
                 .collect();
+            // The uncertain forms have their own tests (tests/uncertain_*.rs).
+            if name.ends_with("_u") || name.ends_with("_u_f32") || name.ends_with("_propagate") {
+                continue;
+            }
             let mut doc = Vec::new();
             for prev in lines[..i].iter().rev() {
                 let t = prev.trim_start();
@@ -2450,6 +2454,8 @@ fn fixture_files() -> Vec<(String, String)> {
     // critical_fittings.tsv belongs to a planned module with its own layout; tests/critical_fittings_prereq.rs checks it.
     let mut v = files_in(&["tests/fixtures", "tests/data"], "tsv");
     v.retain(|(p, _)| !p.ends_with("/critical_fittings.tsv"));
+    // uncertain_reference.tsv has its own layout; tests/uncertain_boiling.rs replays it.
+    v.retain(|(p, _)| !p.ends_with("/uncertain_reference.tsv"));
     v
 }
 
