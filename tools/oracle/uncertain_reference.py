@@ -5,10 +5,12 @@ The formulas are those of spec/ (boiling_condensation, chisholm); no Rust code i
 Usage: python3 -I tools/oracle/uncertain_reference.py <output.tsv>
 """
 import sys
+from typing import Any
 from collections.abc import Callable
 from pathlib import Path
 
 from mpmath import diff, log10, mp, mpf, sqrt
+Num = Any  # mpmath numbers have no static type
 
 mp.prec = 170  # about 50 decimal digits
 assert mp.prec >= 170
@@ -63,7 +65,7 @@ def _leung_ratio(w: Num) -> Num:
                        tol=mpf(10) ** -48, maxsteps=300, verify=False)
 
 
-def _drop_mu(f: Callable[..., mpf], at: int) -> Callable[..., mpf]:
+def _drop_mu(f: Callable[..., Num], at: int) -> Callable[..., Num]:
     """Wrap `f` so that it ignores the two viscosities, which sit at `at + 2` and `at + 3`."""
 
     def wrapped(*a: Num) -> Num:
