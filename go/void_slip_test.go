@@ -38,13 +38,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoVoidPorts()
 	names := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	seen := make(map[string]bool)
+	pending := make(map[string]bool)
+	for _, name := range pendingGo {
+		pending[name] = true
+	}
+	seenPending := make(map[string]bool)
 	for _, module := range strings.Fields("basic chisholm flow friedel gradient separated void_drift void_slip") {
 		source := repoFile(t, "src/"+module+".rs")
 		code, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range names.FindAllStringSubmatch(code, -1) {
 			name := match[1]
-			// The uncertain forms get their Go ports in a later row.
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			if pending[name] {
+				seenPending[name] = true
 				continue
 			}
 			checkTest(t, ports[name] != nil, "Rust function %s has no Go port", name)
@@ -55,6 +60,27 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		checkTest(t, seen[name], "Go map has no Rust function: %s", name)
 	}
+	for _, name := range pendingGo {
+		checkTest(t, ports[name] == nil, "pendingGo lists %s, which has a Go function: remove it from the list", name)
+		checkTest(t, seenPending[name], "pendingGo lists %s, which is no longer in Rust", name)
+	}
+}
+
+// pendingGo lists the Rust functions of the uncertain forms (`_u` and `_propagate`) that Go does not have yet.
+// The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"martinelli_parameter_u", "martinelli_parameter_propagate",
+	"chisholm_liquid_multiplier_u", "chisholm_liquid_multiplier_propagate",
+	"chisholm_gas_multiplier_u", "chisholm_gas_multiplier_propagate",
+	"lockhart_martinelli_gradient_u", "lockhart_martinelli_gradient_propagate",
+	"drift_flux_quality_u", "drift_flux_quality_propagate",
+	"total_superficial_velocity_u", "total_superficial_velocity_propagate",
+	"superficial_gas_velocity_u", "superficial_gas_velocity_propagate",
+	"superficial_liquid_velocity_u", "superficial_liquid_velocity_propagate",
+	"equilibrium_quality_u", "equilibrium_quality_propagate",
+	"slip_quality_u", "slip_quality_propagate",
+	"slip_ratio_u", "slip_ratio_propagate",
+	"friedel_multiplier_u", "friedel_multiplier_propagate",
 }
 
 func rustGoVoidPorts() map[string]any {
