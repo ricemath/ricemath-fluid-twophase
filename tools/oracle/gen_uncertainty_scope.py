@@ -1,12 +1,14 @@
 """Writes docs/uncertainty-scope.md: every public function of src/, in scope or not for uncertain
 numbers, the input limits read from the source, and the seams with step and slopes (mpmath, 50
 digits). Run from the repository root: python3 -I tools/oracle/gen_uncertainty_scope.py
-Route O only: no code of the crate is called."""
+Route O only: no code of the crate is called.
+"""
+
 import glob
 import os
 import re
 
-from mpmath import mp, mpf, sqrt, diff, nstr
+from mpmath import diff, mp, mpf, nstr, sqrt
 
 mp.dps = 50
 REL_STD = mpf("0.01")  # typical std_dev of a result: 1 % of its value
@@ -20,15 +22,20 @@ def functions():
         module = os.path.basename(path)[:-3]
         text = open(path).read().split("#[cfg(test)]")[0]
         text = "\n".join(l for l in text.split("\n") if not l.lstrip().startswith("//"))
-        for m in re.finditer(r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.M):
-            end = text.find("\n    }\n" if text[m.start():m.start() + 4] == "    " else "\n}\n", m.end())
-            out.append((module, m.group(1), " ".join(m.group(3).split()), text[m.end():end]))
+        for m in re.finditer(r"^\s*pub fn (\w+)(<[^>]*>)?\(([^)]*)\)", text, re.MULTILINE):
+            end = text.find(
+                "\n    }\n" if text[m.start() : m.start() + 4] == "    " else "\n}\n", m.end()
+            )
+            out.append((module, m.group(1), " ".join(m.group(3).split()), text[m.end() : end]))
     return out
 
 
 def limits(sig, body):
     found = []
-    for m in re.finditer(r'check_(finite|non_negative|positive|between|fraction)\(\s*"(\w+)"\s*,\s*[^,)]+(?:,\s*([^)]*))?\)', body):
+    for m in re.finditer(
+        r'check_(finite|non_negative|positive|between|fraction)\(\s*"(\w+)"\s*,\s*[^,)]+(?:,\s*([^)]*))?\)',
+        body,
+    ):
         kind, name, rest = m.group(1), m.group(2), (m.group(3) or "").strip()
         if kind == "positive":
             found.append(f"{name} > 0")
@@ -64,17 +71,22 @@ def b_branches():
 
 
 def mult(Bf, x):
-    return lambda g, G: 1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
+    return lambda g, G: (
+        1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
+    )
 
 
 def seam(left, right, var_index, point):
     """Step (right - left) and the slopes of both branches at `point` along variable var_index."""
+
     def along(f):
         def h(v):
             p = list(point)
             p[var_index] = v
             return f(*p)
+
         return h
+
     lf, rf = along(left), along(right)
     v0 = point[var_index]
     step = rf(v0) - lf(v0)
@@ -96,38 +108,72 @@ def add(func, desc, var, ptxt, res):
 
 
 B = b_branches()
-for fn, wrap in (("chisholm_b_coefficient", lambda Bf: Bf),
-                 ("chisholm_b_multiplier", lambda Bf: mult(Bf, mpf("0.3")))):
+for fn, wrap in (
+    ("chisholm_b_coefficient", lambda Bf: Bf),
+    ("chisholm_b_multiplier", lambda Bf: mult(Bf, mpf("0.3"))),
+):
     pts = [
         ("G = 500, gamma <= 9.5", "G", 1, (mpf(5), mpf(500)), "G<=500", "500<G<1900"),
         ("G = 1900, gamma <= 9.5", "G", 1, (mpf(5), mpf(1900)), "500<G<1900", "G>=1900"),
         ("G = 600, 9.5 < gamma <= 28", "G", 1, (mpf(15), mpf(600)), "g<=28,G<=600", "g<=28,G>600"),
     ]
     for desc, var, idx, pt, lname, rname in pts:
-        add(fn, desc, var, f"gamma={pt[0]}, G={pt[1]}", seam(wrap(B[lname]), wrap(B[rname]), idx, pt))
+        add(
+            fn,
+            desc,
+            var,
+            f"gamma={pt[0]}, G={pt[1]}",
+            seam(wrap(B[lname]), wrap(B[rname]), idx, pt),
+        )
     for G in (300, 1000, 3000):
         left = B["G<=500"] if G <= 500 else (B["500<G<1900"] if G < 1900 else B["G>=1900"])
         right = B["g<=28,G<=600"] if G <= 600 else B["g<=28,G>600"]
-        add(fn, "gamma = 9.5", "gamma", f"gamma=9.5, G={G}",
-            seam(wrap(left), wrap(right), 0, (mpf("9.5"), mpf(G))))
+        add(
+            fn,
+            "gamma = 9.5",
+            "gamma",
+            f"gamma=9.5, G={G}",
+            seam(wrap(left), wrap(right), 0, (mpf("9.5"), mpf(G))),
+        )
     for G in (300, 1000):
         left = B["g<=28,G<=600"] if G <= 600 else B["g<=28,G>600"]
-        add(fn, "gamma = 28", "gamma", f"gamma=28, G={G}",
-            seam(wrap(left), wrap(B["g>28"]), 0, (mpf(28), mpf(G))))
+        add(
+            fn,
+            "gamma = 28",
+            "gamma",
+            f"gamma=28, G={G}",
+            seam(wrap(left), wrap(B["g>28"]), 0, (mpf(28), mpf(G))),
+        )
 
 # chen_enhancement_factor: F = 1 for x_tt >= 10 (1/x_tt <= 0.1), else 2.35 (1/x_tt + 0.213)^0.736
-add("chen_enhancement_factor", "1/x_tt = 0.1", "x_tt", "x_tt=10",
-    seam(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), lambda t: mpf(1), 0, (mpf(10),)))
+add(
+    "chen_enhancement_factor",
+    "1/x_tt = 0.1",
+    "x_tt",
+    "x_tt=10",
+    seam(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), lambda t: mpf(1), 0, (mpf(10),)),
+)
 SEAMS[-1] = (*SEAMS[-1][:4], -SEAMS[-1][4], SEAMS[-1][6], SEAMS[-1][5], SEAMS[-1][7], SEAMS[-1][8])
 # (left of the seam is x_tt < 10, the formula; right is the constant 1: the swap above puts the
 # formula slope on the left.)
 CH = SEAMS.pop()
 step = CH[4]
-SEAMS.append((CH[0], CH[1], CH[2], CH[3], mpf(1) - 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736"),
-              diff(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), mpf(10)), mpf(0),
-              (mpf(1) + 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736")) / 2,
-              verdict(mpf(1) - 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736"),
-                      (mpf(1) + 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736")) / 2)))
+SEAMS.append(
+    (
+        CH[0],
+        CH[1],
+        CH[2],
+        CH[3],
+        mpf(1) - 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736"),
+        diff(lambda t: 2.35 * (1 / t + mpf("0.213")) ** mpf("0.736"), mpf(10)),
+        mpf(0),
+        (mpf(1) + 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736")) / 2,
+        verdict(
+            mpf(1) - 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736"),
+            (mpf(1) + 2.35 * (mpf("0.1") + mpf("0.213")) ** mpf("0.736")) / 2,
+        ),
+    )
+)
 
 
 # gronnerud_multiplier at Froude = 1 (water and air, x = 0.3, d = 0.05 m, g = 9.80665): vary G.
@@ -137,17 +183,23 @@ def gronnerud(G, branch):
     fr = (G / rl) ** 2 / (g * d)
     if branch == "low":
         from mpmath import log
+
         factor = fr ** mpf("0.3") + mpf("0.0055") * log(1 / fr) ** 2
     else:
         factor = mpf(1)
-    dpfr = factor * (x + 4 * (x ** mpf("1.8") - x ** 10 * sqrt(factor)))
+    dpfr = factor * (x + 4 * (x ** mpf("1.8") - x**10 * sqrt(factor)))
     ratio = (rl / rg) / (ml / mg) ** mpf("0.25")
     return 1 + dpfr * (ratio - 1)
 
 
 G1 = mpf(998) * sqrt(mpf("9.80665") * mpf("0.05"))
-add("gronnerud_multiplier", "Froude = 1", "mass_flux", "x=0.3, d=0.05, water and air",
-    seam(lambda G: gronnerud(G, "low"), lambda G: gronnerud(G, "high"), 0, (G1,)))
+add(
+    "gronnerud_multiplier",
+    "Froude = 1",
+    "mass_flux",
+    "x=0.3, d=0.05, water and air",
+    seam(lambda G: gronnerud(G, "low"), lambda G: gronnerud(G, "high"), 0, (G1,)),
+)
 # gronnerud_gradient = multiplier * dp_liquid_only: same seam, the step scales with dp_liquid_only.
 
 SEAM_BY_FUNC = {}
@@ -210,25 +262,38 @@ def main():
     ]
     for key, scope, why, lim in rows:
         lines.append(f"| `{key}` | {scope} | {why} | {lim} |")
-    lines += ["", "## Seams", "",
-              "Values are at the stated point; step, slopes and value use 6 significant digits.",
-              "The slope is along the variable named in the column Variable.", "",
-              "| Function | Seam | Variable | Point | Step | Slope left | Slope right | Value | Result |",
-              "|---|---|---|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "## Seams",
+        "",
+        "Values are at the stated point; step, slopes and value use 6 significant digits.",
+        "The slope is along the variable named in the column Variable.",
+        "",
+        "| Function | Seam | Variable | Point | Step | Slope left | Slope right | Value | Result |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
     names = [r[0].split("::")[1] for r in rows]
     for name in names:
         src = INHERIT.get(name, name)
         for s in SEAM_BY_FUNC.get(src, []):
             tail = " (times dp_liquid_only)" if name != src else ""
-            lines.append(f"| `{name}` | {s[1]} | {s[2]} | {s[3]} | {nstr(s[4], 6)} | {nstr(s[5], 6)} | "
-                         f"{nstr(s[6], 6)} | {nstr(s[7], 6)} | {s[8]}{tail} |")
+            lines.append(
+                f"| `{name}` | {s[1]} | {s[2]} | {s[3]} | {nstr(s[4], 6)} | {nstr(s[5], 6)} | "
+                f"{nstr(s[6], 6)} | {nstr(s[7], 6)} | {s[8]}{tail} |"
+            )
     lines += ["", "Functions with a seam note:", ""]
     for k, v in NOTES.items():
         lines.append(f"- `{k}`: {v}")
     seamed = set(SEAM_BY_FUNC) | set(INHERIT)
-    lines.append("- Every other function in scope has no seam: one formula over the whole input range.")
-    lines.append("- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of the multiplier they scale; their")
-    lines.append("  step and slopes are those of the multiplier times `dp_liquid_only`. Rows above show the multiplier.")
+    lines.append(
+        "- Every other function in scope has no seam: one formula over the whole input range."
+    )
+    lines.append(
+        "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of the multiplier they scale; their"
+    )
+    lines.append(
+        "  step and slopes are those of the multiplier times `dp_liquid_only`. Rows above show the multiplier."
+    )
     del seamed
     open("docs/uncertainty-scope.md", "w").write("\n".join(lines) + "\n")
 
