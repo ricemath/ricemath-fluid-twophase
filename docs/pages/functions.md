@@ -32,9 +32,9 @@ An error can name an incorrect input or report that no finite result is availabl
 **Main topics:**
 
 - [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow): gas and liquid move through the same pipe.
-- [Homogeneous models](https://en.wikipedia.org/wiki/Homogeneous_flow_model): both fluids move at one speed in a simplified mixture.
-- [Void fraction](https://en.wikipedia.org/wiki/Void_fraction): the gas occupies a share of the pipe area.
-- [Drift-flux models](https://en.wikipedia.org/wiki/Drift_flux): gas can move relative to the average flow.
+- <abbr title="A homogeneous model treats gas and liquid as one mixture moving at one speed.">Homogeneous models</abbr>: both fluids move at one speed in a simplified mixture.
+- <abbr title="Void fraction is the share of the pipe cross-section filled by gas.">Void fraction</abbr>: the gas occupies a share of the pipe area.
+- <abbr title="A drift-flux model combines the average flow with extra gas motion relative to it.">Drift-flux models</abbr>: gas can move relative to the average flow.
 - [Flow quantities](https://en.wikipedia.org/wiki/Superficial_velocity): a <abbr title="Superficial velocity is the speed one phase would have if it alone filled the whole pipe area.">superficial velocity</abbr> expresses one fluid's flow using the whole pipe area.
 - [Frictional pressure loss](https://en.wikipedia.org/wiki/Pressure_drop): resistance to flow reduces pressure along a pipe.
 - [Separated flow](https://en.wikipedia.org/wiki/Two-phase_flow): each fluid has its own speed, which affects weight and changes in motion.
@@ -65,14 +65,14 @@ They are not sources for the library's formulas.
 - **[Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow):** a flow in which a gas and a liquid move together.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** one of the two parts, liquid or gas.
 - **[Quality (`x`)](https://en.wikipedia.org/wiki/Vapor_quality):** the share of the mass flow that is gas. It goes from 0 (all liquid) to 1 (all gas).
-- **[Void fraction (`alpha`)](https://en.wikipedia.org/wiki/Void_fraction):** the share of the pipe cross-section that the gas fills.
+- **Void fraction (`alpha`):** the share of the pipe cross-section that the gas fills.
 - **[Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)):** the gas speed divided by the liquid speed. A value of 1 means that both move at the same speed.
-- **[Homogeneous model](https://en.wikipedia.org/wiki/Homogeneous_flow_model):** a model that treats the mixture as one fluid with one speed.
+- **Homogeneous model:** a model that treats the mixture as one fluid with one speed.
 - **Separated-flow model:** a [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) model in which each phase has its own speed.
 - **[Mass flow rate](https://en.wikipedia.org/wiki/Mass_flow_rate):** the mass that passes a position each second. The unit is kg/s.
 - **[Mass flux](https://en.wikipedia.org/wiki/Mass_flux):** the mass that flows each second through one square metre of the pipe cross-section. The unit is kg/(m² s).
 - **[Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity):** the speed that one phase would have if it filled the whole pipe alone.
-- **[Drift-flux model](https://en.wikipedia.org/wiki/Drift_flux):** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
+- **Drift-flux model:** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
 - **[Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** the pressure change for each metre of pipe. Friction functions return the pressure loss per metre, in Pa/m.
 - **Multiplier:** a number that scales a reference pressure loss to estimate the two-phase loss. Check whether the reference uses each phase's own mass flow or the whole mass flow.
 - **Martinelli parameter:** a number that compares liquid and gas contributions in the [Lockhart-Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). `martinelli_parameter` uses pressure gradients; `lockhart_martinelli_xtt` uses quality and fluid properties.
