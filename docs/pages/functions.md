@@ -10,7 +10,7 @@ You supply the fluid properties and facts about the flow.
 Steam and water in a boiler tube are one example.
 Air and water in a pipe are another.
 These estimates help engineers choose pumps and pipe sizes.
-The library returns a number or an error.
+The library returns a number or an <abbr title="An error reports an invalid input or that no finite result is available.">error</abbr>.
 An error can name an incorrect input or report that no finite result is available.
 
 **What you can do with it:**
@@ -31,14 +31,14 @@ An error can name an incorrect input or report that no finite result is availabl
 
 **Main topics:**
 
-- [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow): gas and liquid move through the same pipe.
+- [<abbr title="Two-phase flow means that gas and liquid move together.">Two-phase flow</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): gas and liquid move through the same pipe.
 - <abbr title="A homogeneous model treats gas and liquid as one mixture moving at one speed.">Homogeneous models</abbr>: both fluids move at one speed in a simplified mixture.
 - <abbr title="Void fraction is the share of the pipe cross-section filled by gas.">Void fraction</abbr>: the gas occupies a share of the pipe area.
 - <abbr title="A drift-flux model combines the average flow with extra gas motion relative to it.">Drift-flux models</abbr>: gas can move relative to the average flow.
 - [Flow quantities](https://en.wikipedia.org/wiki/Superficial_velocity): a <abbr title="Superficial velocity is the speed one phase would have if it alone filled the whole pipe area.">superficial velocity</abbr> expresses one fluid's flow using the whole pipe area.
 - [Frictional pressure loss](https://en.wikipedia.org/wiki/Pressure_drop): resistance to flow reduces pressure along a pipe.
-- [Separated flow](https://en.wikipedia.org/wiki/Two-phase_flow): each fluid has its own speed, which affects weight and changes in motion.
-- [Batch calculations](https://en.wikipedia.org/wiki/Array_programming): one call applies the same calculation to a list of inputs.
+- [<abbr title="A separated-flow model allows gas and liquid to have different speeds.">Separated flow</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): each fluid has its own speed, which affects weight and changes in motion.
+- [<abbr title="A batch is a list of calculations performed by one call.">Batch calculations</abbr>](https://en.wikipedia.org/wiki/Array_programming): one call applies the same calculation to a list of inputs.
 
 **Worked example: a little gas by mass can fill most of the pipe.**
 
@@ -65,17 +65,17 @@ They are not sources for the library's formulas.
 - **[Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow):** a flow in which a gas and a liquid move together.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** one of the two parts, liquid or gas.
 - **[Quality (`x`)](https://en.wikipedia.org/wiki/Vapor_quality):** the share of the mass flow that is gas. It goes from 0 (all liquid) to 1 (all gas).
-- **Void fraction (`alpha`):** the share of the pipe cross-section that the gas fills.
+- **[Void fraction (`alpha`)](https://en.wikipedia.org/wiki/Two-phase_flow):** the share of the pipe cross-section that the gas fills.
 - **[Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)):** the gas speed divided by the liquid speed. A value of 1 means that both move at the same speed.
-- **Homogeneous model:** a model that treats the mixture as one fluid with one speed.
-- **Separated-flow model:** a [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) model in which each phase has its own speed.
+- **[Homogeneous model](https://en.wikipedia.org/wiki/Two-phase_flow):** a model that treats the mixture as one fluid with one speed.
+- **[Separated-flow model](https://en.wikipedia.org/wiki/Two-phase_flow):** a [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) model in which each phase has its own speed.
 - **[Mass flow rate](https://en.wikipedia.org/wiki/Mass_flow_rate):** the mass that passes a position each second. The unit is kg/s.
 - **[Mass flux](https://en.wikipedia.org/wiki/Mass_flux):** the mass that flows each second through one square metre of the pipe cross-section. The unit is kg/(m² s).
 - **[Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity):** the speed that one phase would have if it filled the whole pipe alone.
-- **Drift-flux model:** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
+- **[Drift-flux model](https://en.wikipedia.org/wiki/Two-phase_flow):** a model that combines average flow with extra gas motion relative to it. Gas can rise through liquid because it is lighter.
 - **[Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** the pressure change for each metre of pipe. Friction functions return the pressure loss per metre, in Pa/m.
-- **Multiplier:** a number that scales a reference pressure loss to estimate the two-phase loss. Check whether the reference uses each phase's own mass flow or the whole mass flow.
-- **Martinelli parameter:** a number that compares liquid and gas contributions in the [Lockhart-Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). `martinelli_parameter` uses pressure gradients; `lockhart_martinelli_xtt` uses quality and fluid properties.
+- **[Multiplier](https://en.wikipedia.org/wiki/Multiplication):** a number that scales a reference pressure loss to estimate the two-phase loss. Check whether the reference uses each phase's own mass flow or the whole mass flow.
+- **[Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter):** a number that compares liquid and gas contributions in the [Lockhart-Martinelli method](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter). `martinelli_parameter` uses pressure gradients; `lockhart_martinelli_xtt` uses quality and fluid properties.
 - **[Density](https://en.wikipedia.org/wiki/Density):** the mass of one cubic metre of a fluid. The unit is kg/m³.
 - **[Dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity):** how much a fluid resists shearing motion. The unit is Pa s.
 - **[Surface tension](https://en.wikipedia.org/wiki/Surface_tension):** force per unit length along the surface of a liquid. The unit is N/m.
@@ -91,6 +91,35 @@ They are not sources for the library's formulas.
 - **[SI units](https://en.wikipedia.org/wiki/International_System_of_Units):** the metre, kilogram, second and related units used on this page.
 - **Number type (`f32` or `f64`):** a [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) representation with 32 or 64 bits. The latter usually retains more digits.
 - **Error:** a function can return an `Error` instead of a result. `Error::InvalidInput` names an input that is wrong. `Error::NoValue` means that no finite result is available for the requested calculation.
+
+
+- **[Turbulent flow](https://en.wikipedia.org/wiki/Turbulence):** flow with irregular swirling motion.
+- **[Laminar flow](https://en.wikipedia.org/wiki/Laminar_flow):** flow in smooth layers.
+- **[Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient):** heat flow per area divided by the temperature difference that drives it. The unit is W/(m² K).
+- **[Heat flux](https://en.wikipedia.org/wiki/Heat_flux):** heat flow per area, in W/m².
+- **[Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling):** boiling in which bubbles form at a heated surface.
+- **[Condensation](https://en.wikipedia.org/wiki/Condensation):** gas turning into liquid; film condensation produces a liquid layer on a cooled surface.
+- **[Convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer)):** heat transport caused by moving fluid.
+- **[Reduced pressure](https://en.wikipedia.org/wiki/Reduced_properties):** pressure divided by the fluid's critical pressure, without units.
+- **[Molar mass](https://en.wikipedia.org/wiki/Molar_mass):** mass per mole of a substance; the Cooper function takes g/mol.
+- **[Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number):** a unit-free comparison of fluid motion with viscous resistance.
+- **[Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** a material property describing heat flow through a temperature gradient, in W/(m K).
+- **[Latent heat](https://en.wikipedia.org/wiki/Latent_heat):** energy per mass absorbed or released during a phase change, in J/kg here.
+- **[Subcooling](https://en.wikipedia.org/wiki/Subcooling):** temperature below the phase-change temperature; wall subcooling here is the condensation temperature minus wall temperature.
+- **[Surface roughness](https://en.wikipedia.org/wiki/Surface_roughness):** the size of small height variations on a surface; the Cooper function takes micrometres.
+- **[Critical flow](https://en.wikipedia.org/wiki/Choked_flow):** flow limited by conditions at a restriction.
+- **[Stagnation state](https://en.wikipedia.org/wiki/Stagnation_point):** a reference state with the flow brought to rest.
+- **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** repeated interval halving to find a root, where an expression equals zero.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a number that multiplies part of a formula.
+- **[Reciprocal](https://en.wikipedia.org/wiki/Multiplicative_inverse):** one divided by a number.
+- **[Power](https://en.wikipedia.org/wiki/Exponentiation):** a number raised to an exponent; a square uses exponent 2 and a cube uses exponent 3.
+- **[Square root](https://en.wikipedia.org/wiki/Square_root):** a nonnegative number whose square gives the original nonnegative number.
+- **[Cube root](https://en.wikipedia.org/wiki/Cube_root):** a number whose cube gives the original number.
+- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the exponent needed to obtain a number from a chosen base; `ln` uses base e and `log10` uses base 10.
+- **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function `exp(y)`, which raises e to the power `y`.
+- **[Finite number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number represented without infinity or the special invalid value called NaN.
+- **[Slice](https://en.wikipedia.org/wiki/Array_slicing):** a view of a sequence of values; batch inputs and outputs use slices of matching lengths.
+- **Kernel:** the arithmetic routine that processes batch entries. The default scalar routine handles one entry at a time; optional [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) routines handle several entries together.
 
 All functions use one consistent set of units that you choose.
 This page uses SI units.
@@ -142,6 +171,70 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** A number is not finite or is 0 or less (`Error::InvalidInput`). The gas density is not less than the liquid density. The gas viscosity is more than the liquid viscosity.
 
 **Method:** It checks each number and stores it without change.
+
+### `Phases::rho_liquid`
+
+**In plain words:** Gives back the liquid density stored in a checked fluid-property value.
+
+**More detail:** The result is the unchanged liquid [density](https://en.wikipedia.org/wiki/Density) supplied during construction. The method reads a stored property without estimating a new one. It retains the original number type and units.
+
+**How it fits:** Create the value with [`Phases::new`](#phasesnew). Use the returned property in your own calculations or pass the complete value to [`homogeneous_density`](#homogeneous_density).
+
+**Inputs:** A checked `Phases` value.
+
+**Result:** The stored liquid density, in its original unit (kg/m³ with SI inputs).
+
+**It fails when:** It does not return an error; construction has already checked the property.
+
+**Method:** It reads the corresponding field without changing it.
+
+### `Phases::rho_gas`
+
+**In plain words:** Gives back the gas density stored in a checked fluid-property value.
+
+**More detail:** The result is the unchanged gas [density](https://en.wikipedia.org/wiki/Density) supplied during construction. The method reads a stored property without estimating a new one. It retains the original number type and units.
+
+**How it fits:** Create the value with [`Phases::new`](#phasesnew). Use the returned property in your own calculations or pass the complete value to [`homogeneous_density`](#homogeneous_density).
+
+**Inputs:** A checked `Phases` value.
+
+**Result:** The stored gas density, in its original unit (kg/m³ with SI inputs).
+
+**It fails when:** It does not return an error; construction has already checked the property.
+
+**Method:** It reads the corresponding field without changing it.
+
+### `Phases::mu_liquid`
+
+**In plain words:** Gives back the liquid dynamic viscosity stored in a checked fluid-property value.
+
+**More detail:** The result is the unchanged liquid [dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity) supplied during construction. The method reads a stored property without estimating a new one. It retains the original number type and units.
+
+**How it fits:** Create the value with [`Phases::new`](#phasesnew). Use the returned property in your own calculations or pass the complete value to [`homogeneous_density`](#homogeneous_density).
+
+**Inputs:** A checked `Phases` value.
+
+**Result:** The stored liquid dynamic viscosity, in its original unit (Pa s with SI inputs).
+
+**It fails when:** It does not return an error; construction has already checked the property.
+
+**Method:** It reads the corresponding field without changing it.
+
+### `Phases::mu_gas`
+
+**In plain words:** Gives back the gas dynamic viscosity stored in a checked fluid-property value.
+
+**More detail:** The result is the unchanged gas [dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity) supplied during construction. The method reads a stored property without estimating a new one. It retains the original number type and units.
+
+**How it fits:** Create the value with [`Phases::new`](#phasesnew). Use the returned property in your own calculations or pass the complete value to [`homogeneous_density`](#homogeneous_density).
+
+**Inputs:** A checked `Phases` value.
+
+**Result:** The stored gas dynamic viscosity, in its original unit (Pa s with SI inputs).
+
+**It fails when:** It does not return an error; construction has already checked the property.
+
+**Method:** It reads the corresponding field without changing it.
 
 ### `slip_void_fraction`
 
