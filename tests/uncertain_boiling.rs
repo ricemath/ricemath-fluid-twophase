@@ -227,7 +227,9 @@ impl Rng {
 
 fn std_of(v: &[f64]) -> f64 {
     let mean = v.iter().sum::<f64>() / f64::from(u32::try_from(v.len()).unwrap());
-    (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / f64::from(u32::try_from(v.len() - 1).unwrap())).sqrt()
+    (v.iter().map(|y| (y - mean).powi(2)).sum::<f64>()
+        / f64::from(u32::try_from(v.len() - 1).unwrap()))
+    .sqrt()
 }
 
 /// Monte Carlo `std_dev` of `f` with inputs 0 and 1 correlated by `rho`.
