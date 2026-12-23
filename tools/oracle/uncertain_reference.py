@@ -193,6 +193,103 @@ F.update(
 )
 
 
+def _gronnerud(*a: Num) -> Num:
+    """Gronnerud multiplier from the formula of spec/gronnerud.yaml (x, phases, G, d, g)."""
+    x, rl, rg, ml, mg, G, d, g = a
+    fr = (G / rl) ** 2 / (g * d)
+    f = mpf(1) if fr >= 1 else fr ** mpf("0.3") + mpf("0.0055") * mp.log(1 / fr) ** 2
+    dp_fr = f * (x + 4 * (x ** mpf("1.8") - x**10 * sqrt(f)))
+    ratio = (rl / rg) / (ml / mg) ** mpf("0.25")
+    return 1 + dp_fr * (ratio - 1)
+
+
+def _msh(x: Num, a: Num, b: Num) -> Num:
+    """Muller-Steinhagen and Heck gradient."""
+    return (a + 2 * (b - a) * x) * (1 - x) ** (mpf(1) / 3) + b * x**3
+
+
+def _inv_momentum(x: Num, al: Num, rl: Num, rg: Num) -> Num:
+    """Inverse of the momentum density of the separated-flow model."""
+    return x * x / (al * rg) + (1 - x) ** 2 / ((1 - al) * rl)
+
+
+# Part 3: friedel numbers, gradient, separated, void_drift (the phases are four inputs).
+F.update(
+    {
+        "two_phase_froude_number": (
+            lambda G, rho, d, g: (G / rho) ** 2 / (g * d),
+            [[4.0, 2.0, 1.0, 2.0], [300.0, 40.0, 0.05, 9.81]],
+        ),
+        "two_phase_weber_number": (
+            lambda G, rho, d, s: G * G * d / (s * rho),
+            [[4.0, 2.0, 1.0, 2.0], [300.0, 40.0, 0.05, 0.07]],
+        ),
+        "friction_gradient": (
+            lambda f, G, d, rho: f * G * G / (2 * d * rho),
+            [[0.02, 300.0, 0.05, 50.0], [0.03, 80.0, 0.02, 900.0]],
+        ),
+        "muller_steinhagen_heck_gradient": (
+            _msh,
+            [[0.3, 100.0, 200.0], [0.9, 50.0, 400.0], [0.05, 10.0, 3.0]],
+        ),
+        "gronnerud_multiplier": (
+            _gronnerud,
+            [
+                [0.3, *PHASES, 300.0, 0.05, 9.81],
+                [0.6, *PHASES_B, 40.0, 0.02, 9.81],
+                [0.4, *PHASES, 3000.0, 0.01, 9.81],
+            ],
+        ),
+        "gronnerud_gradient": (
+            lambda x, rl, rg, ml, mg, dp, G, d, g: dp * _gronnerud(x, rl, rg, ml, mg, G, d, g),
+            [
+                [0.3, *PHASES, 100.0, 300.0, 0.05, 9.81],
+                [0.4, *PHASES_B, 25.0, 3000.0, 0.01, 9.81],
+            ],
+        ),
+        "void_weighted_density": (
+            _drop_mu(lambda al, rl, rg: al * rg + (1 - al) * rl, 1),
+            [[0.4, *PHASES], [0.85, *PHASES_B]],
+        ),
+        "momentum_density": (
+            _drop_mu(lambda x, al, rl, rg: 1 / _inv_momentum(x, al, rl, rg), 2),
+            [[0.3, 0.9, *PHASES], [0.1, 0.5, *PHASES_B]],
+        ),
+        "acceleration_pressure_change": (
+            lambda G, xi, ai, rli, rgi, _m1, _m2, xo, ao, rlo, rgo, _m3, _m4: (
+                G * G * (_inv_momentum(xo, ao, rlo, rgo) - _inv_momentum(xi, ai, rli, rgi))
+            ),
+            [[300.0, 0.1, 0.5, *PHASES, 0.3, 0.7, *PHASES_B]],
+        ),
+        "homogeneous_acceleration_pressure_change": (
+            lambda G, xi, rli, rgi, _m1, _m2, xo, rlo, rgo, _m3, _m4: (
+                G * G * (xo / rgo + (1 - xo) / rlo - xi / rgi - (1 - xi) / rli)
+            ),
+            [[300.0, 0.1, *PHASES, 0.3, *PHASES_B]],
+        ),
+        "hydrostatic_gradient": (
+            lambda al, rl, rg, _m1, _m2, g, s: (al * rg + (1 - al) * rl) * g * s,
+            [[0.4, *PHASES, 9.81, 0.5], [0.8, *PHASES_B, 9.81, -0.3]],
+        ),
+        "gas_velocity": (
+            lambda x, al, _rl, rg, _m1, _m2, G: G * x / (rg * al),
+            [[0.3, 0.9, *PHASES, 300.0], [0.1, 0.5, *PHASES_B, 100.0]],
+        ),
+        "liquid_velocity": (
+            lambda x, al, rl, _rg, _m1, _m2, G: G * (1 - x) / (rl * (1 - al)),
+            [[0.3, 0.9, *PHASES, 300.0], [0.1, 0.5, *PHASES_B, 100.0]],
+        ),
+        "drift_flux_void_fraction": (
+            _drop_mu(
+                lambda x, rl, rg, G, c0, vd: x / (c0 * (x + (1 - x) * rg / rl) + rg * vd / G),
+                1,
+            ),
+            [[0.3, *PHASES, 300.0, 1.2, 0.2], [0.6, *PHASES_B, 500.0, 1.1, 0.1]],
+        ),
+    }
+)
+
+
 def main(path: str) -> None:
     """Write the reference table to `path`."""
     lines = []
