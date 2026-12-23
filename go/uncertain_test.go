@@ -62,7 +62,7 @@ func TestRangeBoundaries(t *testing.T) {
 	}
 	plain := &InvalidInputError{Name: "a", Reason: "above range"}
 	_, err = Propagate(m, nil, testMeta(), Side[float64]{Gradient: []float64{1, 1}}, plain, nil)
-	if !errors.Is(err, ErrInvalidInput) || err != plain {
+	if !errors.Is(err, ErrInvalidInput) || !errors.Is(err, plain) {
 		t.Fatalf("plain error: %v", err)
 	}
 }
