@@ -4,6 +4,8 @@
 //! The test `plain_api_unchanged.rs` never writes the data.
 #[path = "plain_api_cases/sigs.rs"]
 mod sigs;
+#[path = "plain_api_cases/header.rs"]
+mod header;
 #[path = "plain_api_cases/results.rs"]
 mod results;
 
@@ -14,7 +16,7 @@ fn write_plain_api_data() {
 # result bits (res <type> <function> <point> <bits or err:input>).\n\
 # Written by: cargo test --offline --locked --test plain_api_write -- --ignored\n";
     let mut all = sigs::source_signatures();
-    all.extend(sigs::header_functions());
+    all.extend(header::header_functions());
     all.extend(results::result_lines());
     let text = all.join("\n") + "\n";
     std::fs::write("tests/data/plain_api.txt", format!("{header}{}", text)).unwrap();

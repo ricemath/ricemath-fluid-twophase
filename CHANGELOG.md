@@ -2,6 +2,10 @@
 
 This file lists what is new for a user in each release.
 
+## Unreleased
+
+- No change to any function or result. New test `tests/plain_api_unchanged.rs` pins the public signatures, the C header functions and the result bits of the plain scalar functions. New page `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. New timing of plain calls in `docs/benchmarks.md`.
+
 ## 0.1.2 (2026-12-14)
 
 - Optional `simd` feature: AVX2 batch kernels on supported x86-64 CPUs with std. ARM64 uses NEON, with or without std. Results keep the scalar bits. Other builds use scalar kernels.

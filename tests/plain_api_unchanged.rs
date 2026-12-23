@@ -5,6 +5,8 @@
 //! `cargo test --offline --locked --test plain_api_write -- --ignored`
 #[path = "plain_api_cases/sigs.rs"]
 mod sigs;
+#[path = "plain_api_cases/header.rs"]
+mod header;
 #[path = "plain_api_cases/results.rs"]
 mod results;
 
@@ -36,7 +38,7 @@ fn pinned_rust_signatures_unchanged() {
 
 #[test]
 fn pinned_c_header_functions_unchanged() {
-    check("capi ", &sigs::header_functions());
+    check("capi ", &header::header_functions());
 }
 
 #[test]
