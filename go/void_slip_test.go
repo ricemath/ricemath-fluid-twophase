@@ -95,6 +95,19 @@ var pendingGo = []string{
 	"gas_velocity_u", "gas_velocity_propagate",
 	"liquid_velocity_u", "liquid_velocity_propagate",
 	"drift_flux_void_fraction_u", "drift_flux_void_fraction_propagate",
+	"zivi_void_fraction_u", "zivi_void_fraction_propagate",
+	"chisholm_void_fraction_u", "chisholm_void_fraction_propagate",
+	"smith_void_fraction_u", "smith_void_fraction_propagate",
+	"armand_void_fraction_u", "armand_void_fraction_propagate",
+	"lockhart_martinelli_void_fraction_u", "lockhart_martinelli_void_fraction_propagate",
+	"fauske_void_fraction_u", "fauske_void_fraction_propagate",
+	"huq_loth_void_fraction_u", "huq_loth_void_fraction_propagate",
+	"baroczy_void_fraction_u", "baroczy_void_fraction_propagate",
+	"rouhani_axelsson_void_fraction_u", "rouhani_axelsson_void_fraction_propagate",
+	"gregory_scott_void_fraction_u", "gregory_scott_void_fraction_propagate",
+	"nicklin_wilkes_davidson_void_fraction_u", "nicklin_wilkes_davidson_void_fraction_propagate",
+	"dix_void_fraction_u", "dix_void_fraction_propagate",
+	"rouhani_axelsson_2_void_fraction_u", "rouhani_axelsson_2_void_fraction_propagate",
 }
 
 func rustGoVoidPorts() map[string]any {
