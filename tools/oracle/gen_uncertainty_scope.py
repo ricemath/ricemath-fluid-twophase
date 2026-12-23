@@ -335,16 +335,12 @@ def main() -> None:
         "- Every other function in scope has no seam: one formula over the whole input range."
     )
     lines.append(
-        (
-            "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
-            "the multiplier they scale; their"
-        )
+        "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
+        "the multiplier they scale; their"
     )
     lines.append(
-        (
-            "  step and slopes are those of the multiplier times `dp_liquid_only`. "
-            "Rows above show the multiplier."
-        )
+        "  step and slopes are those of the multiplier times `dp_liquid_only`. "
+        "Rows above show the multiplier."
     )
     del seamed
     Path("docs/uncertainty-scope.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
