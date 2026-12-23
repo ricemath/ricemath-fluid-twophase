@@ -32,6 +32,9 @@ use crate::phases::Phases;
 /// Smith's entrainment ratio `K` (the fraction of the liquid traveling with the gas).
 pub const SMITH_K: f64 = 0.4;
 
+/// Estimates the share of pipe area occupied by gas with the Zivi model.
+/// Use it when slip is to be estimated from phase densities.
+///
 /// The void fraction by Zivi's slip ratio `S = (rho_liquid / rho_gas).cbrt()`.
 ///
 /// # Usage
@@ -63,6 +66,7 @@ pub const SMITH_K: f64 = 0.4;
 /// - [`chisholm_void_fraction`]: quality-dependent slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -71,6 +75,9 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
     slip_void_fraction(x, phases, slip)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Chisholm model.
+/// Use it when slip is to vary with mass quality and phase densities.
+///
 /// The void fraction by Chisholm's slip ratio `S = (1 + x (rho_liquid / rho_gas - 1)).sqrt()`.
 ///
 /// # Usage
@@ -102,6 +109,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`zivi_void_fraction`]: density-only slip.
 /// - [`smith_void_fraction`]: slip with liquid entrainment.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -110,6 +118,9 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     slip_void_fraction(x, phases, slip)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Smith model.
+/// Use it when the slip estimate should include liquid entrainment.
+///
 /// The void fraction by Smith's slip ratio with [`SMITH_K`]:
 /// `q = K (1 - x)`, `S = K + (1 - K) ((x r + q) / (x + q)).sqrt()`, `r = rho_liquid / rho_gas`.
 ///
@@ -142,6 +153,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`chisholm_void_fraction`]: quality-dependent slip without Smith's entrainment term.
 /// - [`zivi_void_fraction`]: density-only slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -153,6 +165,9 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
     slip_void_fraction(x, phases, slip)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Armand model.
+/// Use it for a fixed scaling of the equal-speed estimate.
+///
 /// The void fraction by Armand's factor: `0.833` times the homogeneous void fraction.
 ///
 /// # Usage
@@ -183,12 +198,16 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// - [`homogeneous_void_fraction`]: the unscaled equal-velocity model.
 /// - [`zivi_void_fraction`]: density-dependent slip instead of a fixed factor.
 /// - [`smith_void_fraction`]: quality-dependent slip with liquid entrainment.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let alpha = homogeneous_void_fraction(x, phases)?;
     Ok(T::from_f64(0.833) * alpha)
 }
 
+/// Estimates the share of pipe area occupied by gas from the Lockhart-Martinelli parameter.
+/// Use it when both phase densities and viscosities are known.
+///
 /// The void fraction from the Lockhart-Martinelli parameter:
 /// `alpha = 1 / (1 + 0.28 t.powf(0.71))`, with
 /// `t = ((1 - x) / x).powf(0.9) (rho_gas / rho_liquid).sqrt() (mu_liquid / mu_gas).powf(0.1)`.
@@ -223,6 +242,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): the parameter itself.
 /// - [`zivi_void_fraction`]: density-only slip, without a viscosity dependence.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -235,6 +255,9 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
     Ok(T::ONE / (T::ONE + T::from_f64(0.28) * (t).powf(T::from_f64(0.71))))
 }
 
+/// Estimates the share of pipe area occupied by gas with the Fauske slip model.
+/// Use it when slip is to be estimated from the square root of the density ratio.
+///
 /// The void fraction by Fauske's slip ratio `S = (rho_liquid / rho_gas).sqrt()`.
 ///
 /// # Usage
@@ -264,12 +287,16 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 ///
 /// - [`zivi_void_fraction`]: cube-root slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let slip = value((phases.rho_liquid() / phases.rho_gas()).sqrt())?;
     slip_void_fraction(x, phases, slip)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Huq-Loth model.
+/// Use it for an estimate based on mass quality and phase densities.
+///
 /// The void fraction of Huq and Loth:
 /// `alpha = 1 - 2 (1 - x)^2 / (1 - 2 x + (1 + 4 x (1 - x) (r - 1)).sqrt())`, `r = rho_liquid / rho_gas`.
 ///
@@ -301,6 +328,7 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 ///
 /// - [`fauske_void_fraction`]: slip form from the density ratio.
 /// - [`baroczy_void_fraction`]: a form that uses the viscosities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let r = phases.rho_liquid() / phases.rho_gas();
@@ -311,6 +339,9 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
     value(alpha)
 }
 
+/// Estimates the share of pipe area occupied by gas with the Baroczy model.
+/// Use it when both density and viscosity ratios should affect the estimate.
+///
 /// The void fraction of Baroczy:
 /// `alpha = 1 / (1 + ((1 - x) / x)^0.74 (rho_gas / rho_liquid)^0.65 (mu_liquid / mu_gas)^0.13)`.
 ///
@@ -340,6 +371,7 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 ///
 /// - [`lockhart_martinelli_void_fraction`]: the same layout with other exponents.
 /// - [`huq_loth_void_fraction`]: density ratio only.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let t = ((T::ONE - x) / x).powf(T::from_f64(0.74))

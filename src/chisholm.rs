@@ -64,6 +64,9 @@ pub const CHISHOLM_C_TV: f64 = 10.0;
 /// Chisholm's `C = 5` for viscous liquid and viscous gas flow.
 pub const CHISHOLM_C_VV: f64 = 5.0;
 
+/// Computes a comparison parameter from the separate liquid and gas pressure gradients.
+/// Use it to supply the Chisholm multipliers.
+///
 /// The Martinelli parameter `X = sqrt(dp_liquid) / sqrt(dp_gas)`.
 ///
 /// Both gradients must be finite; `dp_liquid >= 0` and `dp_gas > 0`.
@@ -97,12 +100,16 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): from the quality, turbulent-turbulent.
 /// - [`chisholm_liquid_multiplier`]: liquid multiplier from this parameter.
 /// - [`chisholm_gas_multiplier`]: gas multiplier from this parameter.
+/// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_positive("dp_gas", dp_gas)?;
     Ok(dp_liquid.sqrt() / dp_gas.sqrt())
 }
 
+/// Computes a factor for two-phase frictional pressure loss.
+/// Use it to scale the gradient for the liquid flowing alone at its own flow rate.
+///
 /// The liquid two-phase multiplier `phi_l^2 = 1 + C / X + 1 / X^2`.
 ///
 /// `martinelli` (`X`) must be finite and positive; `c` must be finite and
@@ -139,6 +146,7 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// - [`lockhart_martinelli_gradient`]: the gradient in one call.
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): multiplies the liquid-only gradient.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -146,6 +154,9 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
     value(T::ONE + r * (c + r))
 }
 
+/// Computes a factor for two-phase frictional pressure loss.
+/// Use it to scale the gradient for the gas flowing alone at its own flow rate.
+///
 /// The gas two-phase multiplier `phi_g^2 = 1 + C X + X^2`.
 ///
 /// `martinelli` (`X`) and `c` must be finite and nonnegative.
@@ -180,12 +191,16 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// - [`chisholm_liquid_multiplier`]: multiplies the liquid-alone gradient.
 /// - [`lockhart_martinelli_gradient`]: the gradient in one call.
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
     check_non_negative("c", c)?;
     value(T::ONE + martinelli * (c + martinelli))
 }
 
+/// Estimates frictional pressure loss per unit pipe length.
+/// Use it when the separate liquid and gas gradients and a Chisholm coefficient are known.
+///
 /// The Lockhart-Martinelli frictional gradient:
 /// `dp_liquid + c * sqrt(dp_liquid) * sqrt(dp_gas) + dp_gas`.
 ///
@@ -223,6 +238,7 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// - [`chisholm_liquid_multiplier`]: the multiplier only.
 /// - [`muller_steinhagen_heck_gradient`](crate::muller_steinhagen_heck_gradient): from liquid-only and gas-only gradients.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): a multiplier of the liquid-only gradient.
+/// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_non_negative("dp_gas", dp_gas)?;
@@ -230,6 +246,9 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
     value(dp_liquid + c * dp_liquid.sqrt() * dp_gas.sqrt() + dp_gas)
 }
 
+/// Computes the coefficient used by the Chisholm B method.
+/// Use it to build that method’s two-phase pressure-loss multiplier.
+///
 /// Chisholm's piecewise B coefficient for `gamma = sqrt(dp_go) / sqrt(dp_lo)`.
 ///
 /// # Usage
@@ -254,6 +273,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 ///
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_gradient`].
+/// - Reading: [Coefficient](https://en.wikipedia.org/wiki/Coefficient), background on the method.
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
     check_positive("gamma", gamma)?;
     check_positive("mass_flux", mass_flux)?;
@@ -277,6 +297,9 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
     value(coefficient)
 }
 
+/// Estimates a factor for two-phase frictional pressure loss.
+/// Use it with a liquid-only gradient for the whole mass flow in the Chisholm B method.
+///
 /// Chisholm's liquid-only multiplier with the B coefficient and n = 0.25.
 ///
 /// # Usage
@@ -299,6 +322,7 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 ///
 /// # See also
 /// [`chisholm_b_coefficient`], [`chisholm_b_gradient`].
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_b_multiplier<T: Float>(
     x: T,
     dp_liquid_only: T,
@@ -321,6 +345,9 @@ pub fn chisholm_b_multiplier<T: Float>(
     )
 }
 
+/// Estimates frictional pressure loss per unit pipe length with the Chisholm B method.
+/// Use it when the whole-flow liquid-only and gas-only gradients are available.
+///
 /// Chisholm's B-method frictional gradient, `phi_lo^2 dp_liquid_only`.
 ///
 /// # Usage
@@ -341,6 +368,7 @@ pub fn chisholm_b_multiplier<T: Float>(
 ///
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_coefficient`].
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn chisholm_b_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,

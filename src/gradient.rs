@@ -20,6 +20,9 @@
 use crate::error::{Error, check_fraction, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Computes frictional pressure loss per unit pipe length for one fluid.
+/// Use it to supply a single-phase gradient to a two-phase correlation.
+///
 /// The single-phase frictional pressure gradient `f G^2 / (2 D rho)`.
 ///
 /// # Usage
@@ -53,6 +56,7 @@ use crate::float::Float;
 ///
 /// - [`muller_steinhagen_heck_gradient`]: combines whole-flow single-phase gradients.
 /// - [`crate::lockhart_martinelli_gradient`]: combines actual phase gradients.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn friction_gradient<T: Float>(
     darcy_f: T,
     mass_flux: T,
@@ -66,6 +70,9 @@ pub fn friction_gradient<T: Float>(
     value(darcy_f * mass_flux * (mass_flux / density) / (T::TWO * diameter))
 }
 
+/// Estimates frictional pressure loss per unit pipe length.
+/// Use it to combine whole-flow liquid-only and gas-only gradients with the Muller-Steinhagen-Heck method.
+///
 /// The two-phase frictional pressure gradient of Muller-Steinhagen and Heck.
 ///
 /// # Usage
@@ -100,6 +107,7 @@ pub fn friction_gradient<T: Float>(
 ///
 /// - [`friction_gradient`]: computes each whole-flow single-phase gradient.
 /// - [`crate::lockhart_martinelli_gradient`]: uses Chisholm's coefficient and phase gradients.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn muller_steinhagen_heck_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,
@@ -113,6 +121,9 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
     value((a + T::TWO * (b - a) * x) * (T::ONE - x).cbrt() + b * (x * x * x))
 }
 
+/// Estimates a factor for two-phase frictional pressure loss.
+/// Use it to scale a whole-flow liquid-only gradient with the Gronnerud method.
+///
 /// Gronnerud's two-phase friction multiplier, `phi_gd`.
 /// # Usage
 /// Quality `x` is in `[0, 1]`; `mass_flux`, `diameter` and `g` are finite and
@@ -131,6 +142,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// ```
 /// # See also
 /// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn gronnerud_multiplier<T: Float>(
     x: T,
     phases: crate::Phases<T>,
@@ -158,6 +170,9 @@ pub fn gronnerud_multiplier<T: Float>(
     value(T::ONE + dp_fr * (ratio - T::ONE))
 }
 
+/// Estimates frictional pressure loss per unit pipe length with the Gronnerud method.
+/// Use it when a whole-flow liquid-only gradient is known.
+///
 /// Gronnerud's frictional gradient from the whole-flow liquid-only gradient.
 /// # Usage
 /// Supply finite `dp_liquid_only >= 0` and the inputs of [`gronnerud_multiplier`]
@@ -175,6 +190,7 @@ pub fn gronnerud_multiplier<T: Float>(
 /// ```
 /// # See also
 /// [`friction_gradient`] can supply the liquid-only gradient.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn gronnerud_gradient<T: Float>(
     x: T,
     phases: crate::Phases<T>,

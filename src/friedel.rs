@@ -48,6 +48,9 @@ use crate::error::{Error, check_fraction, check_non_negative, check_positive, va
 use crate::float::Float;
 use crate::phases::Phases;
 
+/// Estimates a factor for two-phase frictional pressure loss.
+/// Use it to scale a liquid-only gradient for the whole mass flow with the Friedel method.
+///
 /// Friedel's liquid-only multiplier: `E + 3.24 F H / (Fr^0.045 We^0.035)`,
 /// with `E`, `F`, `H` and the homogeneous mixture numbers defined in the module doc.
 /// Friction factors must use the same convention (Darcy or Fanning).
@@ -91,6 +94,7 @@ use crate::phases::Phases;
 /// - [`two_phase_froude_number`]: the Froude number it uses.
 /// - [`two_phase_weber_number`]: the Weber number it uses.
 /// - [`friction_gradient`](crate::friction_gradient): a single-phase gradient from a Darcy factor.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn friedel_multiplier<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -127,6 +131,9 @@ pub fn friedel_multiplier<T: Float>(
     )
 }
 
+/// Compares mixture inertia with gravity through the Froude number.
+/// Use it as an input to the Friedel pressure-loss method.
+///
 /// The homogeneous mixture Froude number, `G^2 / (g D rho^2)`.
 ///
 /// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `g`
@@ -161,6 +168,7 @@ pub fn friedel_multiplier<T: Float>(
 /// - [`two_phase_weber_number`]: the Weber number of the mixture.
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
+/// - Reading: [Froude number](https://en.wikipedia.org/wiki/Froude_number), background on the method.
 pub fn two_phase_froude_number<T: Float>(
     mass_flux: T,
     density: T,
@@ -174,6 +182,9 @@ pub fn two_phase_froude_number<T: Float>(
     value(froude_unchecked(mass_flux, density, diameter, g))
 }
 
+/// Compares mixture inertia with surface tension through the Weber number.
+/// Use it as an input to the Friedel pressure-loss method.
+///
 /// The homogeneous mixture Weber number, `G^2 D / (sigma rho)`.
 ///
 /// `mass_flux` must be finite and nonnegative; `density`, `diameter`, and `sigma`
@@ -208,6 +219,7 @@ pub fn two_phase_froude_number<T: Float>(
 /// - [`two_phase_froude_number`]: the Froude number of the mixture.
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
+/// - Reading: [Weber number](https://en.wikipedia.org/wiki/Weber_number), background on the method.
 pub fn two_phase_weber_number<T: Float>(
     mass_flux: T,
     density: T,

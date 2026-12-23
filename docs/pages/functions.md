@@ -32,9 +32,9 @@ An error can name an incorrect input or report that no <abbr title="A finite res
 **Main topics:**
 
 - [<abbr title="Two-phase flow means that gas and liquid move together.">Two-phase flow</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): gas and liquid move through the same pipe.
-- <abbr title="A homogeneous model treats gas and liquid as one mixture moving at one speed.">Homogeneous models</abbr>: both fluids move at one speed in a simplified mixture.
-- <abbr title="Void fraction is the share of the pipe cross-section filled by gas.">Void fraction</abbr>: the gas occupies a share of the pipe area.
-- <abbr title="A drift-flux model combines the average flow with extra gas motion relative to it.">Drift-flux models</abbr>: gas can move relative to the average flow.
+- [<abbr title="A homogeneous model treats gas and liquid as one mixture moving at one speed.">Homogeneous models</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): both fluids move at one speed in a simplified mixture.
+- [<abbr title="Void fraction is the share of the pipe cross-section filled by gas.">Void fraction</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): the gas occupies a share of the pipe area.
+- [<abbr title="A drift-flux model combines the average flow with extra gas motion relative to it.">Drift-flux models</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): gas can move relative to the average flow.
 - [Flow quantities](https://en.wikipedia.org/wiki/Superficial_velocity): a <abbr title="Superficial velocity is the speed one phase would have if it alone filled the whole pipe area.">superficial velocity</abbr> expresses one fluid's flow using the whole pipe area.
 - [Frictional pressure loss](https://en.wikipedia.org/wiki/Pressure_drop): resistance to flow reduces pressure along a pipe.
 - [<abbr title="A separated-flow model allows gas and liquid to have different speeds.">Separated flow</abbr>](https://en.wikipedia.org/wiki/Two-phase_flow): each fluid has its own speed, which affects weight and changes in motion.

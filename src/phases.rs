@@ -22,6 +22,9 @@ pub struct Phases<T> {
 }
 
 impl<T: Real> Phases<T> {
+    /// Creates checked liquid and gas properties.
+    /// Use this before calling correlations that need both phases.
+    ///
     /// Makes the property set of the two phases from the liquid density `rho_liquid`, the
     /// gas density `rho_gas`, the liquid viscosity `mu_liquid` and the gas viscosity
     /// `mu_gas`, in one consistent set of units (for example kg/m^3 and Pa s).
@@ -64,6 +67,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::rho_gas`]: retrieves the checked gas density.
     /// - [`Self::mu_liquid`]: retrieves the checked liquid dynamic viscosity.
     /// - [`Self::mu_gas`]: retrieves the checked gas dynamic viscosity.
+    /// - Reading: [Phase (matter)](https://en.wikipedia.org/wiki/Phase_(matter)), background on the method.
     pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error> {
         check_positive("rho_liquid", rho_liquid.value())?;
         check_positive("rho_gas", rho_gas.value())?;
@@ -89,6 +93,9 @@ impl<T: Real> Phases<T> {
         })
     }
 
+    /// Returns the checked liquid density.
+    /// Use it in calculations that need the stored liquid property.
+    ///
     /// The liquid density.
     ///
     /// # Usage
@@ -116,11 +123,15 @@ impl<T: Real> Phases<T> {
     ///
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::rho_gas`]: retrieves the gas density.
+    /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
     #[must_use]
     pub fn rho_liquid(self) -> T {
         self.rho_liquid
     }
 
+    /// Returns the checked gas density.
+    /// Use it in calculations that need the stored gas property.
+    ///
     /// The gas density.
     ///
     /// # Usage
@@ -148,11 +159,15 @@ impl<T: Real> Phases<T> {
     ///
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::rho_liquid`]: retrieves the liquid density.
+    /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
     #[must_use]
     pub fn rho_gas(self) -> T {
         self.rho_gas
     }
 
+    /// Returns the checked liquid dynamic viscosity.
+    /// Use it in calculations of liquid flow resistance.
+    ///
     /// The liquid dynamic viscosity.
     ///
     /// # Usage
@@ -180,11 +195,15 @@ impl<T: Real> Phases<T> {
     ///
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::mu_gas`]: retrieves the gas dynamic viscosity.
+    /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
     #[must_use]
     pub fn mu_liquid(self) -> T {
         self.mu_liquid
     }
 
+    /// Returns the checked gas dynamic viscosity.
+    /// Use it in calculations of gas flow resistance.
+    ///
     /// The gas dynamic viscosity.
     ///
     /// # Usage
@@ -212,6 +231,7 @@ impl<T: Real> Phases<T> {
     ///
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::mu_liquid`]: retrieves the liquid dynamic viscosity.
+    /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
     #[must_use]
     pub fn mu_gas(self) -> T {
         self.mu_gas
