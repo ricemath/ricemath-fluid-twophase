@@ -437,3 +437,56 @@ test('Given every tool that the gate requires, when the setup is read, then each
     assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
   }
 });
+
+function mavenContract(text, cRelease) {
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /^  workflow_dispatch:$/m);
+  const publish = text.slice(text.indexOf('\n  publish:'));
+  assert.match(publish, /needs: \[package, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /if: steps.central.outputs.exists == 'false'/);
+  assert.match(publish, /if error.code != 404:/);
+  assert.match(publish, /Version already on Maven Central; publishing skipped/);
+  assert.match(publish, /ERROR: maven-central secret \$name is not set/);
+  assert.match(publish, /cmp java\/pom.xml distribution\/pom.xml/);
+  assert.match(publish, /-DtestedArtifactsDirectory="\$PWD\/distribution\/target"/);
+  assert.doesNotMatch(text.slice(0, text.indexOf('\n  publish:')), /\bdeploy\b|secrets\./);
+  for (const secret of ['MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD', 'MAVEN_GPG_PRIVATE_KEY', 'MAVEN_GPG_PASSPHRASE']) {
+    assert.ok(publish.includes(`secrets.${secret}`), `missing secret reference ${secret}`);
+  }
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
+  assert.deepEqual(matrix(text), matrix(cRelease), 'native matrix must match the C release runners and targets');
+  for (const [, os] of matrix(cRelease)) {
+    assert.ok(text.includes(`os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]`), `replay on ${os}`);
+  }
+  assert.match(text, /bash java\/check-jar.sh "distribution\/target\/ricemath-fluid-twophase-\$\{version\}.jar"/);
+}
+
+test('Given maven.yml, when checked, then only v tags publish a tested jar and all actions are pinned', () => {
+  mavenContract(readFileSync(new URL('maven.yml', import.meta.url), 'utf8'),
+    readFileSync(new URL('c-release.yml', import.meta.url), 'utf8'));
+});
+
+test('Given unsafe Maven workflow edits, when checked, then the contract rejects each edit', () => {
+  const workflow = readFileSync(new URL('maven.yml', import.meta.url), 'utf8');
+  const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
+  for (const [before, after] of [
+    ["tags: ['v*']", "tags: ['*']"],
+    ["github.event_name == 'push' && ", ''],
+    ['environment: maven-central', 'environment: other'],
+    ["if: steps.central.outputs.exists == 'false'", "if: always()"],
+    ['needs: [package, replay]', 'needs: [package]'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+    ['actions/checkout@', 'ricemath/checkout@'],
+    ['os: macos-15-intel', 'os: ubuntu-24.04'],
+    ['ERROR: maven-central secret $name is not set', 'missing'],
+  ]) {
+    assert.notEqual(workflow.replaceAll(before, after), workflow, `mutation applies: ${before}`);
+    assert.throws(() => mavenContract(workflow.replaceAll(before, after), cRelease), undefined, before);
+  }
+});
