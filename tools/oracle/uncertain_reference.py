@@ -51,6 +51,84 @@ F = {
 }
 
 
+def _leung_ratio(w):
+    """Root in (0, 1) of the Leung omega equation, found at 50 digits."""
+
+    def residual(r):
+        t = 1 - r
+        return r ** 2 + (w ** 2 - 2 * w) * t ** 2 + 2 * w ** 2 * mp.log(r) + 2 * w ** 2 * t
+
+    return mp.findroot(residual, (mpf("1e-12"), 1 - mpf("1e-12")), solver="illinois",
+                       tol=mpf(10) ** -48, maxsteps=300, verify=False)
+
+
+def _friedel(x, rl, rg, ml, mg, sig, G, d, fl, fg, g):
+    """Friedel multiplier from the formula of spec/friedel.yaml."""
+    w = 1 - x
+    r = rl / rg
+    rho_h = 1 / (x / rg + w / rl)
+    v = G / rho_h
+    fr = v * v / (g * d)
+    we = G * v * d / sig
+    e = w * w + x * x * r * (fg / fl)
+    f = x ** mpf("0.78") * w ** mpf("0.224")
+    h = r ** mpf("0.91") * (mg / ml) ** mpf("0.19") * ((ml - mg) / ml) ** mpf("0.7")
+    return e + mpf("3.24") * f * h / (fr ** mpf("0.045") * we ** mpf("0.035"))
+
+
+PHASES = [1000.0, 1.0, 1e-3, 1.8e-5]
+PHASES_B = [800.0, 5.0, 2e-4, 1e-5]
+
+# Part 2: critical_fittings, flow, friedel. Phases are four inputs: rho_liquid, rho_gas, mu_liquid, mu_gas.
+F.update({
+    "critical_pressure_ratio_leung": (_leung_ratio, [[1.0], [0.3], [4.0]]),
+    "critical_mass_flux_leung": (
+        lambda w, p0, rho0: _leung_ratio(w) * sqrt(p0 * rho0 / w),
+        [[1.0, 1.0e6, 800.0], [2.5, 3.0e6, 500.0]],
+    ),
+    "critical_slip_ratio_fauske": (lambda rl, rg: sqrt(rl / rg), [[1000.0, 10.0], [800.0, 2.0]]),
+    "critical_slip_ratio_moody": (lambda rl, rg: (rl / rg) ** (mpf(1) / 3), [[1000.0, 10.0], [800.0, 2.0]]),
+    "fitting_multiplier_homogeneous": (
+        lambda x, rl, rg: 1 + x * (rl / rg - 1), [[0.3, 1000.0, 1.0], [0.8, 700.0, 20.0]]),
+    "fitting_multiplier_chisholm": (
+        lambda x, rl, rg, b: 1 + (rl / rg - 1) * (b * x * (1 - x) + x * x),
+        [[0.3, 1000.0, 1.0, 5.0], [0.8, 700.0, 20.0, 2.0]],
+    ),
+    "drift_flux_quality": (
+        lambda al, rl, rg, ml, mg, G, c0, vd: al * (c0 * rg / rl + rg * vd / G)
+        / (1 - al * c0 * (rl - rg) / rl),
+        [[0.5, *PHASES, 300.0, 1.2, 0.2], [0.2, *PHASES_B, 500.0, 1.1, 0.1]],
+    ),
+    "total_superficial_velocity": (
+        lambda x, rl, rg, ml, mg, G: G * x / rg + G * (1 - x) / rl,
+        [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
+    ),
+    "superficial_gas_velocity": (
+        lambda x, rl, rg, ml, mg, G: G * x / rg,
+        [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
+    ),
+    "superficial_liquid_velocity": (
+        lambda x, rl, rg, ml, mg, G: G * (1 - x) / rl,
+        [[0.3, *PHASES, 300.0], [0.6, *PHASES_B, 100.0]],
+    ),
+    "equilibrium_quality": (
+        lambda h, hl, hg: (h - hl) / (hg - hl), [[2.0e5, 1.0e5, 2.7e6], [3.0e6, 1.0e5, 2.7e6]]),
+    "slip_quality": (
+        lambda al, rl, rg, ml, mg, s: al * s * rg / (al * s * rg + (1 - al) * rl),
+        [[0.6, *PHASES, 2.0], [0.2, *PHASES_B, 1.5]],
+    ),
+    "slip_ratio": (
+        lambda x, al, rl, rg, ml, mg: (x * (1 - al)) / ((1 - x) * al) * (rl / rg),
+        [[0.2, 0.7, *PHASES], [0.05, 0.4, *PHASES_B]],
+    ),
+    "friedel_multiplier": (
+        _friedel,
+        [[0.3, *PHASES, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81],
+         [0.7, *PHASES_B, 0.02, 500.0, 0.02, 0.03, 0.025, 9.81]],
+    ),
+})
+
+
 def main(path: str) -> None:
     """Write the reference table to `path`."""
     lines = []

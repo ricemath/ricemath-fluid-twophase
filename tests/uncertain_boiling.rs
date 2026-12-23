@@ -14,13 +14,13 @@ fn m(v: f64, rel: f64) -> Measured<f64> {
 }
 
 /// Run `_propagate` of the named function with the given standard deviations.
-fn propagate(name: &str, v: &[f64], s: &[f64]) -> (f64, f64, Vec<f64>) {
+fn propagate(name: &str, v: &[f64], s: &[f64]) -> Option<(f64, f64, Vec<f64>)> {
     macro_rules! go {
         ($f:ident, $n:literal) => {{
             let v: [f64; $n] = v.try_into().unwrap();
             let s: [f64; $n] = s.try_into().unwrap();
             let p = $f(&v, &s, None).unwrap();
-            (p.output.value, p.output.std_dev, p.gradient.to_vec())
+            Some((p.output.value, p.output.std_dev, p.gradient.to_vec()))
         }};
     }
     match name {
@@ -35,7 +35,8 @@ fn propagate(name: &str, v: &[f64], s: &[f64]) -> (f64, f64, Vec<f64>) {
         "chisholm_liquid_multiplier" => go!(chisholm_liquid_multiplier_propagate, 2),
         "chisholm_gas_multiplier" => go!(chisholm_gas_multiplier_propagate, 2),
         "lockhart_martinelli_gradient" => go!(lockhart_martinelli_gradient_propagate, 3),
-        _ => panic!("unknown {name}"),
+        // the rows of the other modules are replayed in tests/uncertain.rs
+        _ => None,
     }
 }
 
@@ -57,7 +58,9 @@ fn reference_replay_matches_mpmath() {
             .map(|s| s.parse().unwrap())
             .collect();
         let s: Vec<f64> = x.iter().map(|v| v * 0.01).collect();
-        let (v, sd, g) = propagate(f[0], &x, &s);
+        let Some((v, sd, g)) = propagate(f[0], &x, &s) else {
+            continue;
+        };
         assert!(close(v, value, 1e-9), "{} value {v} {value}", f[0]);
         for i in 0..n {
             assert!(
