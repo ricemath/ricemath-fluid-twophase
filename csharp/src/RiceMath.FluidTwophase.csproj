@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RiceMath.FluidTwophase</AssemblyName>
+    <RootNamespace>RiceMath.FluidTwophase</RootNamespace>
+    <Description>Two-phase flow functions over the ricemath_fluid_twophase_capi C library.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.FluidTwophase.Tests" />
+  </ItemGroup>
+</Project>
