@@ -56,7 +56,7 @@ use crate::phases::Phases;
 /// Friction factors must use the same convention (Darcy or Fanning).
 ///
 /// `x` must be finite in `[0, 1]`; all scalar arguments after `phases` must be
-/// finite and positive. Phase properties are checked by [`Phases::new`](crate::Phases::new).
+/// finite and positive. Phase properties are checked by [`Phases::new`].
 ///
 /// # Usage
 ///
@@ -385,7 +385,7 @@ fn friedel_multiplier_gradient(a: &[f64; 11]) -> [f64; 11] {
 }
 
 /// `friedel_multiplier` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Friedel two-phase multiplier.
 ///
 /// # Usage

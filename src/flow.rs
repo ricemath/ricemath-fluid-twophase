@@ -479,7 +479,7 @@ fn drift_flux_quality_gradient(a: &[f64; 8]) -> [f64; 8] {
 }
 
 /// `drift_flux_quality` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Quality from a drift-flux void fraction.
 ///
 /// # Usage
@@ -631,7 +631,7 @@ fn total_superficial_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 }
 
 /// `total_superficial_velocity` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Total superficial velocity.
 ///
 /// # Usage
@@ -764,7 +764,7 @@ fn superficial_gas_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 }
 
 /// `superficial_gas_velocity` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Superficial gas velocity.
 ///
 /// # Usage
@@ -897,7 +897,7 @@ fn superficial_liquid_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 }
 
 /// `superficial_liquid_velocity` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Superficial liquid velocity.
 ///
 /// # Usage
@@ -1011,7 +1011,7 @@ fn equilibrium_quality_gradient(a: &[f64; 3]) -> [f64; 3] {
 }
 
 /// `equilibrium_quality` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Equilibrium quality from the enthalpy.
 ///
 /// # Usage
@@ -1145,7 +1145,7 @@ fn slip_quality_gradient(a: &[f64; 6]) -> [f64; 6] {
 }
 
 /// `slip_quality` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Quality from a void fraction and a slip ratio.
 ///
 /// # Usage
@@ -1266,7 +1266,7 @@ fn slip_ratio_gradient(a: &[f64; 6]) -> [f64; 6] {
 }
 
 /// `slip_ratio` with an uncertainty: one [`Measured`] for each real input, in the order of the plain
-/// function (the phases as [`MeasuredPhases`](crate::uncertain::MeasuredPhases), made with `Phases::new_u`). The value has the bits of the plain result.
+/// function (the phases as [`MeasuredPhases`], made with `Phases::new_u`). The value has the bits of the plain result.
 /// Slip ratio from the quality and the void fraction.
 ///
 /// # Usage
