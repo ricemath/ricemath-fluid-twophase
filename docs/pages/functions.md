@@ -1239,9 +1239,9 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
+**In plain words:** Tells you which kernel the batch functions use: `scalar` without the `simd` feature or when SIMD is unavailable, `neon` on AArch64 with available SIMD, or `avx2` on other supported processors with available SIMD.
 
-**More detail:** The result names the arithmetic engine used by [batch calculations](https://en.wikipedia.org/wiki/Array_programming). The default build returns `scalar`, which handles one value at a time. With the optional `simd` feature, supported processors can return `avx2` or `neon`, which process several values together. The selected engine preserves the single-call result bits.
+**More detail:** The result names the arithmetic engine used by [batch calculations](https://en.wikipedia.org/wiki/Array_programming). The default build returns `scalar`, which handles one value at a time. With the optional `simd` feature, the crate returns `avx2` on x86-64 processors that support AVX2, or `neon` on ARM64 processors. Other targets, and processors without the required SIMD support, return `scalar`.
 
 **How it fits:** It describes the engine used by [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch) and [`homogeneous_density_batch`](#homogeneous_density_batch).
 

@@ -52,7 +52,7 @@ It adds AVX2 kernels on x86-64 with CPU support and NEON kernels on ARM64.
 They serve `homogeneous_void_fraction_batch`, `homogeneous_density_batch`,
 `mcadams_viscosity_batch`, and `slip_void_fraction_batch`, for `f32` and `f64`.
 Other targets use scalar kernels. On x86-64, AVX2 detection needs the `std` feature.
-Call `batch_kernel()` to check the active kernel.
+Call `batch_kernel()` to check the active kernel: it returns `scalar` without available SIMD, `avx2` on supported x86-64, or `neon` on supported ARM64.
 Each batch result has the same bits as its scalar function. Errors also stay the same.
 The SIMD kernels use unsafe intrinsics. Without `simd`, the crate forbids unsafe code.
 Speed depends on the workload. See the [measured benchmarks](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/benchmarks.md).
@@ -140,7 +140,7 @@ and `g` is gravitational acceleration (m/s²). Every `dp_*` input is a gradient 
 - [`homogeneous_density_batch`](#homogeneous_density_batch): returns Mixture densities (kg/m³); inputs x slice, phases, out. Batch form; same bits as the single call.
 - [`mcadams_viscosity_batch`](#mcadams_viscosity_batch): returns Mixture viscosities (Pa s); inputs x slice, phases, out. Batch form; same bits as the single call.
 - [`slip_void_fraction_batch`](#slip_void_fraction_batch): returns Gas void fractions (unitless); inputs x slice, phases, slip slice, out. Batch form; same bits as the single call.
-- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs none. Batch form; same bits as the single call.
+- [`batch_kernel`](#batch_kernel): returns `scalar`, `avx2` or `neon`; inputs none. `scalar` is used without SIMD support; `avx2` or `neon` is used when the `simd` feature and processor support it.
 - [`two_phase_weber_number`](#two_phase_weber_number): returns Weber number (unitless); inputs G, density (kg/m³), D, sigma. Supply homogeneous mixture density.
 - [`friction_gradient`](#friction_gradient): returns Single-phase frictional gradient (Pa/m); inputs darcy_f, G, D, density (kg/m³). Uses a Darcy friction factor.
 - [`muller_steinhagen_heck_gradient`](#muller_steinhagen_heck_gradient): returns Frictional gradient (Pa/m); inputs x, dp_liquid_only, dp_gas_only. Both input gradients use total mass flux.
@@ -2393,7 +2393,7 @@ Guides with more detail:
 
 #### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
+**In plain words:** Tells you which kernel the batch functions use: `scalar` without the `simd` feature or when SIMD is unavailable, `neon` on AArch64 with available SIMD, or `avx2` on other supported processors with available SIMD.
 
 ## Errors
 
