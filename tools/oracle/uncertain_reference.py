@@ -6,7 +6,7 @@ Usage: python3 -I tools/oracle/uncertain_reference.py <output.tsv>
 """
 import sys
 
-from mpmath import mp, mpf, sqrt, log10, diff
+from mpmath import diff, log10, mp, mpf, sqrt
 
 mp.dps = 50
 
