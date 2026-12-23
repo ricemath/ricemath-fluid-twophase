@@ -17,6 +17,14 @@ fn every_public_function_is_in_the_scope_table() {
         if !text.starts_with("pub fn ") {
             continue;
         }
+        // The uncertain forms and the `uncertain` module are not plain functions.
+        if key.starts_with("uncertain::")
+            || key.ends_with("_u")
+            || key.ends_with("_u_f32")
+            || key.ends_with("_propagate")
+        {
+            continue;
+        }
         count += 1;
         let prefix = format!("| `{key}` | ");
         let ok = doc.lines().any(|l| {
