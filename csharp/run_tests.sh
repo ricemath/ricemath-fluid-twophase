@@ -46,4 +46,4 @@ env -u RICEMATH_FLUID_TWOPHASE_LIB \
   RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/$results" \
   RICEMATH_FLUID_TWOPHASE_HEADER="$PWD/capi/include/ricemath_fluidtwophase.h" \
   RICEMATH_FLUID_TWOPHASE_README="$PWD/csharp/README.md" \
-  dotnet target/csharp/bin/RiceMath.FluidTwophase.Tests/Release/net10.0/RiceMath.FluidTwophase.Tests.dll
+  dotnet target/csharp/bin/RiceMath.FluidTwophase.Teststrue/Release/net10.0/RiceMath.FluidTwophase.Tests.dll
