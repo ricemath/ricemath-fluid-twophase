@@ -463,8 +463,26 @@ fn drift_flux_void_fraction_partials(a: &[f64; 8]) -> [f64; 8] {
 
 fn drift_flux_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "c0",
+            "drift_velocity",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "c0",
+            "drift_velocity"
+        ),
         a,
         &[1],
         &[0],

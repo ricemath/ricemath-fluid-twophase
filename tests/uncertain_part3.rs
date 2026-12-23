@@ -163,8 +163,9 @@ fn no_slope_at_x_one_is_unavailable_with_the_input() {
     let p = muller_steinhagen_heck_gradient_propagate(&[1.0, 100.0, 200.0], &[0.0; 3], None);
     assert!(matches!(p, Err(UncertainError::Unavailable(_))));
     // the slope is 0 at x = 1 when the coefficient a + 2 (b - a) is 0: finite, so a normal result
-    let p = muller_steinhagen_heck_gradient_propagate(&[1.0, 200.0, 100.0], &[0.01, 1.0, 1.0], None)
-        .unwrap();
+    let p =
+        muller_steinhagen_heck_gradient_propagate(&[1.0, 200.0, 100.0], &[0.01, 1.0, 1.0], None)
+            .unwrap();
     assert!(p.output.std_dev.is_finite());
 }
 

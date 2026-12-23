@@ -207,7 +207,7 @@ pub fn gronnerud_gradient<T: Float>(
 // ---- uncertain forms (module `crate::uncertain`) ----
 
 use crate::uncertain::{
-    Measured, MeasuredPhases, Propagated, Uncertain, UncertainError, Unavailable, eval, flat,
+    Measured, MeasuredPhases, Propagated, Unavailable, Uncertain, UncertainError, eval, flat,
     measure_all, meta_of, no_slope, run_p, run_u, std_of,
 };
 
@@ -392,7 +392,11 @@ pub fn muller_steinhagen_heck_gradient_u<T: Float>(
     run_u(
         m,
         &msh_meta(&a),
-        muller_steinhagen_heck_gradient::<T>(x.value(), dp_liquid_only.value(), dp_gas_only.value()),
+        muller_steinhagen_heck_gradient::<T>(
+            x.value(),
+            dp_liquid_only.value(),
+            dp_gas_only.value(),
+        ),
         msh_partials,
     )
 }
@@ -540,8 +544,26 @@ fn gron_partials<const N: usize>(
 
 fn gron_multiplier_meta(a: &[f64; 8]) -> crate::uncertain::Meta<8> {
     meta_of(
-        ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"],
-        no_slope!("x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"),
+        [
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "diameter",
+            "g",
+        ],
+        no_slope!(
+            "x",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+            "diameter",
+            "g"
+        ),
         a,
         &[1],
         &[0],
@@ -727,7 +749,11 @@ pub fn gronnerud_gradient_u<T: Float>(
     diameter: Measured<T>,
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let m: [Measured<T>; 9] = flat(&[&[x], &phases.parts(), &[dp_liquid_only, mass_flux, diameter, g]]);
+    let m: [Measured<T>; 9] = flat(&[
+        &[x],
+        &phases.parts(),
+        &[dp_liquid_only, mass_flux, diameter, g],
+    ]);
     let a = m.map(|v| v.value().to_f64());
     gron_run(
         m,

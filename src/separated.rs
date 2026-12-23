@@ -463,13 +463,29 @@ fn hydrostatic_partials(a: &[f64; 7]) -> [f64; 7] {
 fn gas_velocity_partials(a: &[f64; 7]) -> [f64; 7] {
     let [x, alpha, _, rg, _, _, g] = *a;
     let v = g * x / (rg * alpha);
-    [g / (rg * alpha), -v / alpha, 0.0, -v / rg, 0.0, 0.0, x / (rg * alpha)]
+    [
+        g / (rg * alpha),
+        -v / alpha,
+        0.0,
+        -v / rg,
+        0.0,
+        0.0,
+        x / (rg * alpha),
+    ]
 }
 
 fn liquid_velocity_partials(a: &[f64; 7]) -> [f64; 7] {
     let [x, alpha, rl, _, _, _, g] = *a;
     let v = g * (1.0 - x) / (rl * (1.0 - alpha));
-    [-g / (rl * (1.0 - alpha)), v / (1.0 - alpha), -v / rl, 0.0, 0.0, 0.0, (1.0 - x) / (rl * (1.0 - alpha))]
+    [
+        -g / (rl * (1.0 - alpha)),
+        v / (1.0 - alpha),
+        -v / rl,
+        0.0,
+        0.0,
+        0.0,
+        (1.0 - x) / (rl * (1.0 - alpha)),
+    ]
 }
 
 fn void_weighted_density_meta(a: &[f64; 5]) -> Meta<5> {
@@ -570,8 +586,24 @@ fn homogeneous_acceleration_meta(a: &[f64; 11]) -> Meta<11> {
 
 fn hydrostatic_meta(a: &[f64; 7]) -> Meta<7> {
     meta_of(
-        ["alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"],
-        no_slope!("alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"),
+        [
+            "alpha",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "g",
+            "sin_angle",
+        ],
+        no_slope!(
+            "alpha",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "g",
+            "sin_angle"
+        ),
         a,
         &[1],
         &[0, 6],
@@ -581,8 +613,24 @@ fn hydrostatic_meta(a: &[f64; 7]) -> Meta<7> {
 
 fn gas_velocity_meta(a: &[f64; 7]) -> Meta<7> {
     meta_of(
-        ["x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"],
-        no_slope!("x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"),
+        [
+            "x",
+            "alpha",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux",
+        ],
+        no_slope!(
+            "x",
+            "alpha",
+            "rho_liquid",
+            "rho_gas",
+            "mu_liquid",
+            "mu_gas",
+            "mass_flux"
+        ),
         a,
         &[2],
         &[0, 1],

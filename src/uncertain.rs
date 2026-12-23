@@ -452,9 +452,7 @@ pub(crate) fn meta_of<const N: usize>(
 }
 
 /// Flatten the parts of a call: the real inputs and the four phase inputs in plain order.
-pub(crate) fn flat<T: Float, const N: usize>(
-    parts: &[&[Measured<T>]],
-) -> [Measured<T>; N] {
+pub(crate) fn flat<T: Float, const N: usize>(parts: &[&[Measured<T>]]) -> [Measured<T>; N] {
     let mut out = [Measured::exact(T::ZERO); N];
     let mut k = 0;
     for p in parts {
