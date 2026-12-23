@@ -8,10 +8,42 @@ This library gives you the pressure drop, the void fraction and other values for
 
 You need Java 22 or newer. The package uses the Foreign Function and Memory API, which is final since Java 22. It needs no other package.
 
-1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`. This makes `libricemath_fluid_twophase_capi.so` (`.dylib` on macOS, `ricemath_fluid_twophase_capi.dll` on Windows) in `target/release`.
-2. Compile the package: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
-3. Tell the program where the library is. Use the system property `ricemath.fluid-twophase.lib`, else the environment variable `RICEMATH_FLUID_TWOPHASE_LIB`. Each names the library file. If neither is set, the package looks for a library packed in the jar, then in the system library path.
-4. Start Java with `--enable-native-access=ALL-UNNAMED`.
+Add the dependency (version 0.1.2) when it is published to Maven Central:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-twophase</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-fluid-twophase:0.1.2'
+```
+
+Start Java with `--enable-native-access=ALL-UNNAMED`. The jar contains the C library;
+you do not need a separate native installation. Supported platforms are Linux
+(glibc) x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.
+The loader reads `native/<os>-<arch>/<file>` from the jar, extracts it to a private
+process temporary directory, and unloads and removes it at JVM shutdown.
+
+To use a separately built C library, set `ricemath.fluid-twophase.lib` to its
+absolute filename, or set `RICEMATH_FLUID_TWOPHASE_LIB`. The property takes
+precedence over the environment variable, then the loader tries the jar.
+An absent platform produces an error naming the platform and the property.
+
+For an offline source build, use `tools/gate.sh`: its Java step uses `javac` and
+`jar`, with no Maven download. For Maven packaging, stage the native binaries in
+`java/src/main/resources/native/<os>-<arch>/`, then run `mvn -f java/pom.xml package`.
+The Maven workflow assembles all five platforms and tests the same jar on each.
+A manual workflow run builds and tests only. A `v*` tag can publish through the
+`maven-central` environment after tests pass. The environment needs
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY` and
+`MAVEN_GPG_PASSPHRASE`; missing values stop publishing with a clear error.
+An existing version on Maven Central is skipped.
 
 ## Example
 
