@@ -19,5 +19,5 @@ fn write_plain_api_data() {
     all.extend(header::header_functions());
     all.extend(results::result_lines());
     let text = all.join("\n") + "\n";
-    std::fs::write("tests/data/plain_api.txt", format!("{header}{}", text)).unwrap();
+    std::fs::write("tests/data/plain_api.txt", format!("{header}{text}")).unwrap();
 }

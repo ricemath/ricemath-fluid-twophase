@@ -65,40 +65,40 @@ fn row<T: Float>(out: &mut String, ty: &str, name: &str, i: usize, r: Result<T, 
     }
 }
 
-fn lines<T: Float>(ty: &str, out: &mut String) {
+macro_rules! c {
+    ($out:expr, $ty:expr, $i:expr, $n:literal, $e:expr) => {
+        row($out, $ty, $n, $i, $e)
+    };
+}
+
+#[rustfmt::skip]
+fn group_0<T: Float>(ty: &str, out: &mut String, i: usize, p: &Pt<T>) {
     let f = T::from_f64;
-    for i in 0..3 {
-        let p = point::<T>(i);
-        let (ph, x) = (p.ph, p.x);
-        let t = |a: [f64; 3]| f(a[i]);
-        macro_rules! c {
-            ($n:literal, $e:expr) => {
-                row(out, ty, $n, i, $e)
-            };
-        }
-        c!(
+    let t = |a: [f64; 3]| f(a[i]);
+    let (ph, x) = (p.ph, p.x);
+        c!(out, ty, i, 
             "slip_void_fraction",
             basic::slip_void_fraction(x, ph, p.slip)
         );
-        c!(
+        c!(out, ty, i, 
             "homogeneous_void_fraction",
             basic::homogeneous_void_fraction(x, ph)
         );
-        c!("homogeneous_density", basic::homogeneous_density(x, ph));
-        c!("mcadams_viscosity", basic::mcadams_viscosity(x, ph));
-        c!(
+        c!(out, ty, i, "homogeneous_density", basic::homogeneous_density(x, ph));
+        c!(out, ty, i, "mcadams_viscosity", basic::mcadams_viscosity(x, ph));
+        c!(out, ty, i, 
             "lockhart_martinelli_xtt",
             basic::lockhart_martinelli_xtt(x, ph)
         );
-        c!(
+        c!(out, ty, i, 
             "thom_void_fraction",
             thom_void_fraction(x, t([0.9, 0.8, 0.7]))
         );
-        c!(
+        c!(out, ty, i, 
             "thom_boiling_superheat",
             thom_boiling_superheat(t([2.0e5, 5.0e5, 8.0e5]), t([3.0e6, 7.0e6, 1.2e7]))
         );
-        c!(
+        c!(out, ty, i, 
             "cooper_pool_boiling_htc",
             cooper_pool_boiling_htc(
                 t([0.05, 0.2, 0.5]),
@@ -107,15 +107,15 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 t([1.0e4, 3.0e4, 6.0e4])
             )
         );
-        c!(
+        c!(out, ty, i, 
             "chen_enhancement_factor",
             chen_enhancement_factor(t([0.5, 2.0, 8.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "chen_suppression_factor",
             chen_suppression_factor(t([5.0e4, 2.0e5, 8.0e5]))
         );
-        c!(
+        c!(out, ty, i, 
             "nusselt_vertical_condensation_htc",
             nusselt_vertical_condensation_htc(
                 p.ph.rho_liquid(),
@@ -128,40 +128,47 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 t([5.0, 10.0, 20.0])
             )
         );
-        c!(
+        c!(out, ty, i, 
             "shah_condensation_htc",
             shah_condensation_htc(t([800.0, 1500.0, 3000.0]), x, t([0.1, 0.3, 0.6]))
         );
-        c!("martinelli_parameter", martinelli_parameter(p.dp_l, p.dp_g));
-        c!(
+}
+
+#[rustfmt::skip]
+fn group_1<T: Float>(ty: &str, out: &mut String, i: usize, p: &Pt<T>) {
+    let f = T::from_f64;
+    let t = |a: [f64; 3]| f(a[i]);
+    let (ph, x) = (p.ph, p.x);
+        c!(out, ty, i, "martinelli_parameter", martinelli_parameter(p.dp_l, p.dp_g));
+        c!(out, ty, i, 
             "chisholm_liquid_multiplier",
             chisholm_liquid_multiplier(t([0.5, 1.5, 4.0]), t([5.0, 12.0, 20.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "chisholm_gas_multiplier",
             chisholm_gas_multiplier(t([0.5, 1.5, 4.0]), t([5.0, 12.0, 20.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "lockhart_martinelli_gradient",
             lockhart_martinelli_gradient(p.dp_l, p.dp_g, t([5.0, 12.0, 20.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "chisholm_b_coefficient",
             chisholm_b_coefficient(t([10.0, 40.0, 150.0]), p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "chisholm_b_multiplier",
             chisholm_b_multiplier(x, p.dp_l, p.dp_g, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "chisholm_b_gradient",
             chisholm_b_gradient(x, p.dp_l, p.dp_g, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "critical_pressure_ratio_leung",
             critical_pressure_ratio_leung(t([1.5, 5.0, 20.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "critical_mass_flux_leung",
             critical_mass_flux_leung(
                 t([1.5, 5.0, 20.0]),
@@ -169,23 +176,30 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 t([500.0, 300.0, 100.0])
             )
         );
-        c!(
+        c!(out, ty, i, 
             "critical_slip_ratio_fauske",
             critical_slip_ratio_fauske(ph.rho_liquid(), ph.rho_gas())
         );
-        c!(
+        c!(out, ty, i, 
             "critical_slip_ratio_moody",
             critical_slip_ratio_moody(ph.rho_liquid(), ph.rho_gas())
         );
-        c!(
+        c!(out, ty, i, 
             "fitting_multiplier_homogeneous",
             fitting_multiplier_homogeneous(x, ph.rho_liquid(), ph.rho_gas())
         );
-        c!(
+}
+
+#[rustfmt::skip]
+fn group_2<T: Float>(ty: &str, out: &mut String, i: usize, p: &Pt<T>) {
+    let f = T::from_f64;
+    let t = |a: [f64; 3]| f(a[i]);
+    let (ph, x) = (p.ph, p.x);
+        c!(out, ty, i, 
             "fitting_multiplier_chisholm",
             fitting_multiplier_chisholm(x, ph.rho_liquid(), ph.rho_gas(), t([1.0, 1.5, 2.0]))
         );
-        c!(
+        c!(out, ty, i, 
             "drift_flux_quality",
             drift_flux_quality(
                 p.alpha,
@@ -195,19 +209,19 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 t([0.1, 0.2, 0.3])
             )
         );
-        c!(
+        c!(out, ty, i, 
             "total_superficial_velocity",
             total_superficial_velocity(x, ph, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "superficial_gas_velocity",
             superficial_gas_velocity(x, ph, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "superficial_liquid_velocity",
             superficial_liquid_velocity(x, ph, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "equilibrium_quality",
             equilibrium_quality(
                 t([1.2e6, 1.8e6, 2.4e6]),
@@ -215,9 +229,9 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 t([2.7e6, 2.8e6, 2.9e6])
             )
         );
-        c!("slip_quality", slip_quality(p.alpha, ph, p.slip));
-        c!("slip_ratio", slip_ratio(x, p.alpha, ph));
-        c!(
+        c!(out, ty, i, "slip_quality", slip_quality(p.alpha, ph, p.slip));
+        c!(out, ty, i, "slip_ratio", slip_ratio(x, p.alpha, ph));
+        c!(out, ty, i, 
             "friedel_multiplier",
             friedel_multiplier(
                 x,
@@ -230,33 +244,40 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 p.g
             )
         );
-        c!(
+        c!(out, ty, i, 
             "two_phase_froude_number",
             two_phase_froude_number(p.mass_flux, ph.rho_liquid(), p.d, p.g)
         );
-        c!(
+        c!(out, ty, i, 
             "two_phase_weber_number",
             two_phase_weber_number(p.mass_flux, ph.rho_liquid(), p.d, p.sigma)
         );
-        c!(
+        c!(out, ty, i, 
             "friction_gradient",
             friction_gradient(t([0.02, 0.025, 0.03]), p.mass_flux, p.d, ph.rho_liquid())
         );
-        c!(
+}
+
+#[rustfmt::skip]
+fn group_3<T: Float>(ty: &str, out: &mut String, i: usize, p: &Pt<T>) {
+    let f = T::from_f64;
+    let t = |a: [f64; 3]| f(a[i]);
+    let (ph, x) = (p.ph, p.x);
+        c!(out, ty, i, 
             "muller_steinhagen_heck_gradient",
             muller_steinhagen_heck_gradient(x, p.dp_l, p.dp_g)
         );
-        c!(
+        c!(out, ty, i, 
             "gronnerud_multiplier",
             gronnerud_multiplier(x, ph, p.mass_flux, p.d, p.g)
         );
-        c!(
+        c!(out, ty, i, 
             "gronnerud_gradient",
             gronnerud_gradient(x, ph, p.dp_l, p.mass_flux, p.d, p.g)
         );
-        c!("void_weighted_density", void_weighted_density(p.alpha, ph));
-        c!("momentum_density", momentum_density(x, p.alpha, ph));
-        c!(
+        c!(out, ty, i, "void_weighted_density", void_weighted_density(p.alpha, ph));
+        c!(out, ty, i, "momentum_density", momentum_density(x, p.alpha, ph));
+        c!(out, ty, i, 
             "acceleration_pressure_change",
             acceleration_pressure_change(
                 p.mass_flux,
@@ -268,54 +289,70 @@ fn lines<T: Float>(ty: &str, out: &mut String) {
                 p.ph2
             )
         );
-        c!(
+        c!(out, ty, i, 
             "homogeneous_acceleration_pressure_change",
             homogeneous_acceleration_pressure_change(p.mass_flux, x, ph, t([0.2, 0.5, 0.7]), p.ph2)
         );
-        c!(
+        c!(out, ty, i, 
             "hydrostatic_gradient",
             hydrostatic_gradient(p.alpha, ph, p.g, t([1.0, 0.5, 0.0]))
         );
-        c!("gas_velocity", gas_velocity(x, p.alpha, ph, p.mass_flux));
-        c!(
+        c!(out, ty, i, "gas_velocity", gas_velocity(x, p.alpha, ph, p.mass_flux));
+        c!(out, ty, i, 
             "liquid_velocity",
             liquid_velocity(x, p.alpha, ph, p.mass_flux)
         );
-        c!(
+        c!(out, ty, i, 
             "drift_flux_void_fraction",
             drift_flux_void_fraction(x, ph, p.mass_flux, t([1.1, 1.2, 1.15]), t([0.1, 0.2, 0.3]))
         );
-        c!(
+        c!(out, ty, i, 
             "rouhani_axelsson_void_fraction",
             rouhani_axelsson_void_fraction(x, ph, p.sigma, p.mass_flux, p.g)
         );
-        c!(
+}
+
+#[rustfmt::skip]
+fn group_4<T: Float>(ty: &str, out: &mut String, i: usize, p: &Pt<T>) {
+    let (ph, x) = (p.ph, p.x);
+        c!(out, ty, i, 
             "gregory_scott_void_fraction",
             gregory_scott_void_fraction(x, ph)
         );
-        c!(
+        c!(out, ty, i, 
             "nicklin_wilkes_davidson_void_fraction",
             nicklin_wilkes_davidson_void_fraction(x, ph, p.mass_flux, p.d, p.g)
         );
-        c!(
+        c!(out, ty, i, 
             "dix_void_fraction",
             dix_void_fraction(x, ph, p.sigma, p.mass_flux, p.g)
         );
-        c!(
+        c!(out, ty, i, 
             "rouhani_axelsson_2_void_fraction",
             rouhani_axelsson_2_void_fraction(x, ph, p.sigma, p.mass_flux, p.d, p.g)
         );
-        c!("zivi_void_fraction", zivi_void_fraction(x, ph));
-        c!("chisholm_void_fraction", chisholm_void_fraction(x, ph));
-        c!("smith_void_fraction", smith_void_fraction(x, ph));
-        c!("armand_void_fraction", armand_void_fraction(x, ph));
-        c!(
+        c!(out, ty, i, "zivi_void_fraction", zivi_void_fraction(x, ph));
+        c!(out, ty, i, "chisholm_void_fraction", chisholm_void_fraction(x, ph));
+        c!(out, ty, i, "smith_void_fraction", smith_void_fraction(x, ph));
+        c!(out, ty, i, "armand_void_fraction", armand_void_fraction(x, ph));
+        c!(out, ty, i, 
             "lockhart_martinelli_void_fraction",
             lockhart_martinelli_void_fraction(x, ph)
         );
-        c!("fauske_void_fraction", fauske_void_fraction(x, ph));
-        c!("huq_loth_void_fraction", huq_loth_void_fraction(x, ph));
-        c!("baroczy_void_fraction", baroczy_void_fraction(x, ph));
+        c!(out, ty, i, "fauske_void_fraction", fauske_void_fraction(x, ph));
+        c!(out, ty, i, "huq_loth_void_fraction", huq_loth_void_fraction(x, ph));
+        c!(out, ty, i, "baroczy_void_fraction", baroczy_void_fraction(x, ph));
+}
+
+fn lines<T: Float>(ty: &str, out: &mut String) {
+    for i in 0..3 {
+        let p = point::<T>(i);
+        let ph = p.ph;
+        group_0(ty, out, i, &p);
+        group_1(ty, out, i, &p);
+        group_2(ty, out, i, &p);
+        group_3(ty, out, i, &p);
+        group_4(ty, out, i, &p);
         // Phases accessors are plain scalar functions too.
         row::<T>(out, ty, "Phases::rho_liquid", i, Ok(ph.rho_liquid()));
         row::<T>(out, ty, "Phases::rho_gas", i, Ok(ph.rho_gas()));
