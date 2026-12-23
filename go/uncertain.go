@@ -250,43 +250,13 @@ func PropagateOutput[T Float](m []Measured[T], corr [][]float64, meta Meta, sele
 		}
 	}
 	std := stdOf(g, u, corr)
-	var warn *Warning
-	for i := range m {
-		v := float64(m[i].Value)
-		lo, hi := math.Inf(-1), math.Inf(1)
-		if i < len(meta.Lo) {
-			lo = meta.Lo[i]
-		}
-		if i < len(meta.Hi) {
-			hi = meta.Hi[i]
-		}
-		if u[i] > 0 && (v-2*u[i] < lo || v+2*u[i] > hi) {
-			warn = &Warning{Kind: WarningKindNearLimit, Input: nameAt(meta, i)}
-			break
-		}
-	}
+	warn := rangeWarning(m, u, meta)
 	scale := 1.0
 	if near := nearSeams(u, corr, seams); len(near) > 0 {
-		sel := float64(selected.Value)
-		maxU, step := std, 0.0
-		// every non-empty subset of the near seams flips to its other side; the changes add
-		for mask := 1; mask < 1<<len(near); mask++ {
-			val, grad := sel, append([]float64(nil), g...)
-			for k, s := range near {
-				if mask>>k&1 == 1 {
-					val += float64(s.Other.Value) - sel
-					for i := range grad {
-						grad[i] += float64(s.Other.Gradient[i]) - g[i]
-					}
-				}
-			}
-			maxU = math.Max(maxU, stdOf(grad, u, corr))
-			step = math.Max(step, math.Abs(val-sel))
+		total, err := seamStd(float64(selected.Value), g, u, corr, std, near)
+		if err != nil {
+			return unavailable[T](n, err)
 		}
-		if step > SeamStepRatio*maxU {
-			return unavailable[T](n, &UnavailableError{Reason: "the value jumps at the seam of input " + near[0].Input})
-		}
-		total := maxU + step
 		if std > 0 {
 			scale = total / std
 		}
@@ -342,4 +312,46 @@ func Classify[T Float](rs []Result[T]) error {
 		return first
 	}
 	return nil
+}
+
+func rangeWarning[T Float](m []Measured[T], u []float64, meta Meta) *Warning {
+	for i := range m {
+		v := float64(m[i].Value)
+		lo, hi := math.Inf(-1), math.Inf(1)
+		if i < len(meta.Lo) {
+			lo = meta.Lo[i]
+		}
+		if i < len(meta.Hi) {
+			hi = meta.Hi[i]
+		}
+		if u[i] > 0 && (v-2*u[i] < lo || v+2*u[i] > hi) {
+			return &Warning{Kind: WarningKindNearLimit, Input: nameAt(meta, i)}
+		}
+	}
+	return nil
+}
+
+// seamStd compares the selected side and every combination of flipped near seams, each with its full
+// correlated gradient. It returns u+s (u the largest side uncertainty, s the largest value step), or an
+// error when s is more than SeamStepRatio*u.
+func seamStd[T Float](sel float64, g, u []float64, corr [][]float64, std float64, near []Seam[T]) (float64, error) {
+	maxU, step := std, 0.0
+	// every non-empty subset of the near seams flips to its other side; the changes add
+	for mask := 1; mask < 1<<len(near); mask++ {
+		val, grad := sel, append([]float64(nil), g...)
+		for k, s := range near {
+			if mask>>k&1 == 1 {
+				val += float64(s.Other.Value) - sel
+				for i := range grad {
+					grad[i] += float64(s.Other.Gradient[i]) - g[i]
+				}
+			}
+		}
+		maxU = math.Max(maxU, stdOf(grad, u, corr))
+		step = math.Max(step, math.Abs(val-sel))
+	}
+	if step > SeamStepRatio*maxU {
+		return 0, &UnavailableError{Reason: "the value jumps at the seam of input " + near[0].Input}
+	}
+	return maxU + step, nil
 }
