@@ -36,8 +36,6 @@ final class Native {
     // by the JVM; callers must use --enable-native-access=ALL-UNNAMED.
     private static final MethodHandle FILE_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
         MethodType.methodType(SymbolLookup.class, Path.class, Arena.class), true);
-    private static final MethodHandle SYSTEM_LOOKUP = entryPoint(SymbolLookup.class, "libraryLookup",
-        MethodType.methodType(SymbolLookup.class, String.class, Arena.class), true);
     private static final MethodHandle DOWNCALL = entryPoint(Linker.class, "downcallHandle",
         MethodType.methodType(MethodHandle.class, MemorySegment.class, FunctionDescriptor.class,
             Linker.Option[].class), false).asFixedArity();
@@ -79,11 +77,11 @@ final class Native {
 
     static String fileName() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("mac") || os.contains("darwin")) {
+            return "lib" + BASE + ".dylib";
+        }
         if (os.contains("win")) {
             return BASE + ".dll";
-        }
-        if (os.contains("mac")) {
-            return "lib" + BASE + ".dylib";
         }
         return "lib" + BASE + ".so";
     }
@@ -111,19 +109,58 @@ final class Native {
         }
     }
 
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("mac") || os.contains("darwin")) {
+            os = "macos";
+        } else if (os.contains("win")) {
+            os = "windows";
+        } else if (os.contains("linux")) {
+            os = "linux";
+        }
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static void cleanup(Arena arena, Path file, Path dir) {
+        try {
+            arena.close();
+        } finally {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(dir);
+            } catch (IOException e) {
+                System.err.println("cannot remove extracted C library: " + e.getMessage());
+            }
+        }
+    }
+
     private static SymbolLookup fromJar(List<String> tried) {
-        String resource = "/native/" + fileName();
+        String resource = "/native/" + platform() + "/" + fileName();
         try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in == null) {
+                tried.add("jar has no " + resource);
                 return null;
             }
-            Path dir = Files.createTempDirectory("ricemath-fluid-twophase");
+            Path dir = Files.createTempDirectory("ricemath-fluid-twophase-");
             Path file = dir.resolve(fileName());
-            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-            file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
-            return fromFile("jar", file.toString(), tried);
-        } catch (IOException e) {
+            Arena arena = Arena.ofShared();
+            try {
+                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+                SymbolLookup loaded = (SymbolLookup) invoke(FILE_LOOKUP, file, arena);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> cleanup(arena, file, dir),
+                    "ricemath-native-cleanup"));
+                return loaded;
+            } catch (IOException | RuntimeException | Error e) {
+                cleanup(arena, file, dir);
+                throw e;
+            }
+        } catch (IOException | RuntimeException e) {
             tried.add("jar " + resource + ": " + e.getMessage());
             return null;
         }
@@ -144,14 +181,7 @@ final class Native {
             found = fromJar(tried);
         }
         if (found == null) {
-            try {
-                found = (SymbolLookup) invoke(SYSTEM_LOOKUP, fileName(), Arena.global());
-            } catch (RuntimeException e) {
-                tried.add("system path " + fileName() + ": " + e.getMessage());
-            }
-        }
-        if (found == null) {
-            throw new IllegalStateException("cannot load the C library; set the system property "
+            throw new IllegalStateException("cannot load the C library for platform " + platform() + "; set the system property "
                 + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file "
                 + fileName() + " (tried: " + String.join("; ", tried) + ")");
         }
