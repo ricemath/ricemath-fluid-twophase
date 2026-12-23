@@ -5,13 +5,13 @@
 ## In plain words
 
 This library estimates how much space gas takes up, how fast gas and liquid move, and how much pressure they lose as they flow together through a pipe.
-You supply the fluid properties and facts about the flow.
+You supply the <abbr title="Fluid properties describe the material, such as its density and viscosity.">fluid properties</abbr> and facts about the flow.
 
 Steam and water in a boiler tube are one example.
 Air and water in a pipe are another.
 These estimates help engineers choose pumps and pipe sizes.
 The library returns a number or an <abbr title="An error reports an invalid input or that no finite result is available.">error</abbr>.
-An error can name an incorrect input or report that no finite result is available.
+An error can name an incorrect input or report that no <abbr title="A finite result is a number other than infinity or the invalid value NaN.">finite</abbr> result is available.
 
 **What you can do with it:**
 
@@ -19,7 +19,7 @@ An error can name an incorrect input or report that no finite result is availabl
 - Estimate each fluid's speed with [`gas_velocity`](#gas_velocity) and [`liquid_velocity`](#liquid_velocity).
 - Estimate pressure loss per metre, called a <abbr title="A pressure gradient is the change in pressure per unit length along the pipe.">pressure gradient</abbr>, with [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient).
 - Estimate the mass in a given mixture volume with [`homogeneous_density`](#homogeneous_density), using <abbr title="Density is mass per unit volume.">density</abbr> for a model in which both fluids move at one speed.
-- Estimate the gas share of the mass flow, called <abbr title="Quality is the mass flow of gas divided by the total mass flow.">quality</abbr>, from heat-content inputs with [`equilibrium_quality`](#equilibrium_quality).
+- Estimate the gas share of the <abbr title="Mass flow rate is the mass passing a position each second.">mass flow</abbr>, called <abbr title="Quality is the mass flow of gas divided by the total mass flow.">quality</abbr>, from heat-content inputs with [`equilibrium_quality`](#equilibrium_quality).
 - Compare equal-speed and unequal-speed estimates with [`homogeneous_void_fraction`](#homogeneous_void_fraction) and [`zivi_void_fraction`](#zivi_void_fraction).
 
 **Who uses it:**
@@ -59,6 +59,7 @@ The drawing uses the example above; illustration, not to scale.
 The text and calculation give the same information if pictures are unavailable.
 Wikipedia links on this page are optional reading aids.
 They are not sources for the library's formulas.
+Where a named method has no dedicated article, its reading link explains the broader flow model or mathematical operation.
 
 ## Words to know
 
@@ -100,7 +101,7 @@ They are not sources for the library's formulas.
 - **[Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling):** boiling in which bubbles form at a heated surface.
 - **[Condensation](https://en.wikipedia.org/wiki/Condensation):** gas turning into liquid; film condensation produces a liquid layer on a cooled surface.
 - **[Convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer)):** heat transport caused by moving fluid.
-- **[Reduced pressure](https://en.wikipedia.org/wiki/Reduced_properties):** pressure divided by the fluid's critical pressure, without units.
+- **[Reduced pressure](https://en.wikipedia.org/wiki/Reduced_properties):** pressure divided by the fluid's [critical pressure](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)), without units.
 - **[Molar mass](https://en.wikipedia.org/wiki/Molar_mass):** mass per mole of a substance; the Cooper function takes g/mol.
 - **[Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number):** a unit-free comparison of fluid motion with viscous resistance.
 - **[Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** a material property describing heat flow through a temperature gradient, in W/(m K).
@@ -115,7 +116,7 @@ They are not sources for the library's formulas.
 - **[Power](https://en.wikipedia.org/wiki/Exponentiation):** a number raised to an exponent; a square uses exponent 2 and a cube uses exponent 3.
 - **[Square root](https://en.wikipedia.org/wiki/Square_root):** a nonnegative number whose square gives the original nonnegative number.
 - **[Cube root](https://en.wikipedia.org/wiki/Cube_root):** a number whose cube gives the original number.
-- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the exponent needed to obtain a number from a chosen base; `ln` uses base e and `log10` uses base 10.
+- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the exponent needed to obtain a number from a chosen base; `ln` uses base e (about 2.71828) and `log10` uses base 10.
 - **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function `exp(y)`, which raises e to the power `y`.
 - **[Finite number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number represented without infinity or the special invalid value called NaN.
 - **[Slice](https://en.wikipedia.org/wiki/Array_slicing):** a view of a sequence of values; batch inputs and outputs use slices of matching lengths.
@@ -1379,7 +1380,7 @@ The code checks input domains but does not check published correlation validity 
 
 **In plain words:** Estimates critical pressure divided by upstream reference pressure from a supplied flow parameter.
 
-**More detail:** The result is the pressure ratio for Leung's omega method of [critical flow](https://en.wikipedia.org/wiki/Choked_flow). The supplied omega parameter describes the mixture response used by that method. The code repeatedly halves an interval containing the solution, called [bisection](https://en.wikipedia.org/wiki/Bisection_method). It stops after at most 200 steps or when rounding prevents the midpoint from moving; this is not a bound on physical prediction error.
+**More detail:** The result is the pressure ratio for Leung's omega method of [critical flow](https://en.wikipedia.org/wiki/Choked_flow). It takes omega as an input rather than deriving it from fluid properties. The code repeatedly halves an interval containing the solution, called [bisection](https://en.wikipedia.org/wiki/Bisection_method). It stops after at most 200 steps or when rounding prevents the midpoint from moving; this is not a bound on physical prediction error.
 
 **How it fits:** [`critical_mass_flux_leung`](#critical_mass_flux_leung) uses this ratio to estimate critical mass flux. [`critical_slip_ratio_fauske`](#critical_slip_ratio_fauske) provides a separate critical-flow speed-ratio estimate.
 
