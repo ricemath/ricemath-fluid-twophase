@@ -1,0 +1,2 @@
+- Source and tests in csharp/ exist. Missing: csharp/README.md, gate.sh dotnet steps, check_pages entry, Languages lines, under-construction section.
+- Plan: write these, commit each part, run fast checks only.
