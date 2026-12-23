@@ -1,3 +1,0 @@
-- Source and tests in csharp/ exist. Missing: csharp/README.md, gate.sh dotnet steps, check_pages entry, Languages lines, under-construction section.
-- Plan: write these, commit each part, run fast checks only.
-- 2026-12-23T16:06:21Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, README.md, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-b40d12d452da486eb5a878c09bde27cf.md, fortran/README.md.
