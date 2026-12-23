@@ -181,7 +181,7 @@ fn near_limit_for_x_and_phases() {
     let r = huq_loth_void_fraction_u(Measured::new(0.99, 0.01).unwrap(), ph()).unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("x"));
     let near = Phases::new_u(
-        Measured::new(1.02, 0.01).unwrap(),
+        Measured::new(1.01, 0.01).unwrap(),
         Measured::new(1.0, 0.01).unwrap(),
         m(1e-3),
         m(1.8e-5),
@@ -214,7 +214,7 @@ fn infinite_slope_at_the_edge_is_unavailable_and_inside_is_normal() {
         baroczy_void_fraction_propagate(&v, &[0.0; 5], None),
         Err(UncertainError::Unavailable(_))
     ));
-    let r = baroczy_void_fraction_u(Measured::new(0.999, 0.0005).unwrap(), ph()).unwrap();
+    let r = baroczy_void_fraction_u(Measured::new(0.999, 0.0006).unwrap(), ph()).unwrap();
     assert!(r.std_dev.is_finite() && r.warning.is_some());
 }
 
