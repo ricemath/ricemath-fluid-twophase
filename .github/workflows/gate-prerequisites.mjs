@@ -421,7 +421,7 @@ test('Given every tool that the gate requires, when the setup is read, then each
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
     perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
     eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', fpm: 'fpm==',
-    java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
+    jar: 'openjdk-25-jdk-headless', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   };
   const needed = new Set();
   for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
@@ -461,9 +461,9 @@ function mavenContract(text, cRelease) {
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
   assert.deepEqual(matrix(text), matrix(cRelease), 'native matrix must match the C release runners and targets');
-  for (const [, os] of matrix(cRelease)) {
-    assert.ok(text.includes(`os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]`), `replay on ${os}`);
-  }
+  const replay = text.match(/os: \[([^\]]+)\]/);
+  assert.ok(replay, 'replay runner matrix exists');
+  assert.deepEqual(replay[1].split(', '), matrix(cRelease).map(([, os]) => os));
   assert.match(text, /bash java\/check-jar.sh "distribution\/target\/ricemath-fluid-twophase-\$\{version\}.jar"/);
 }
 
