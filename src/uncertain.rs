@@ -395,3 +395,155 @@ pub(crate) fn measure_all<const N: usize>(
     }
     Ok(out)
 }
+
+/// Run a `_u` form: `grad` gives the exact partial derivatives at the nominal point.
+pub(crate) fn run_u<T: Float, const N: usize>(
+    m: [Measured<T>; N],
+    meta: &Meta<N>,
+    plain: Result<T, Error>,
+    grad: impl FnOnce(&[f64; N]) -> [f64; N],
+) -> Result<Uncertain<T>, UncertainError> {
+    let a: [f64; N] = core::array::from_fn(|i| m[i].value.to_f64());
+    eval(m, None, meta, plain, grad(&a), None, false).map(|p| p.output)
+}
+
+/// Run a `_propagate` form: `grad` gives the exact partial derivatives at the nominal point.
+pub(crate) fn run_p<const N: usize>(
+    values: &[f64; N],
+    std_devs: &[f64; N],
+    correlation: Option<&[[f64; N]; N]>,
+    meta: &Meta<N>,
+    plain: Result<f64, Error>,
+    grad: impl FnOnce(&[f64; N]) -> [f64; N],
+) -> Result<Propagated<f64, N>, UncertainError> {
+    let m = measure_all(values, std_devs, &meta.names)?;
+    eval(m, correlation, meta, plain, grad(values), None, true)
+}
+
+/// The four properties of the two phases, each with a standard deviation: the uncertain form of
+/// [`crate::Phases`]. The nominal values are checked as `Phases::new` checks them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MeasuredPhases<T> {
+    nominal: crate::phases::Phases<T>,
+    rho_liquid: Measured<T>,
+    rho_gas: Measured<T>,
+    mu_liquid: Measured<T>,
+    mu_gas: Measured<T>,
+}
+
+impl<T: Float> MeasuredPhases<T> {
+    /// Make the uncertain phase properties, in the order of `Phases::new`.
+    ///
+    /// # Usage
+    ///
+    /// Use it where a `_u` function takes the phases. The nominal values must pass `Phases::new`.
+    ///
+    /// # Errors
+    ///
+    /// The error of `Phases::new` for the nominal values.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::{Measured, MeasuredPhases};
+    /// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+    /// let p = MeasuredPhases::new(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+    /// assert_eq!(p.phases().rho_gas(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`crate::Phases::new`]: the plain constructor.
+    pub fn new(
+        rho_liquid: Measured<T>,
+        rho_gas: Measured<T>,
+        mu_liquid: Measured<T>,
+        mu_gas: Measured<T>,
+    ) -> Result<Self, Error> {
+        let nominal = crate::phases::Phases::new(
+            rho_liquid.value,
+            rho_gas.value,
+            mu_liquid.value,
+            mu_gas.value,
+        )?;
+        Ok(Self {
+            nominal,
+            rho_liquid,
+            rho_gas,
+            mu_liquid,
+            mu_gas,
+        })
+    }
+
+    /// The nominal values as a plain `Phases`.
+    ///
+    /// # Usage
+    ///
+    /// Use it to call the plain function with the same nominal values.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::uncertain::{Measured, MeasuredPhases};
+    /// let m = |v: f64| Measured::exact(v);
+    /// let p = MeasuredPhases::new(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).unwrap();
+    /// assert_eq!(p.phases().rho_liquid(), 1000.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`MeasuredPhases::new`]: the constructor.
+    #[must_use]
+    pub fn phases(&self) -> crate::phases::Phases<T> {
+        self.nominal
+    }
+
+    pub(crate) fn parts(&self) -> [Measured<T>; 4] {
+        [self.rho_liquid, self.rho_gas, self.mu_liquid, self.mu_gas]
+    }
+}
+
+impl<T: Float> crate::phases::Phases<T> {
+    /// Make the uncertain phase properties: the same as `MeasuredPhases::new`.
+    ///
+    /// # Usage
+    ///
+    /// Use it to give the phases to a `_u` function; give one `Measured` for each property.
+    ///
+    /// # Errors
+    ///
+    /// The error of `Phases::new` for the nominal values.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_twophase::Phases;
+    /// use ricemath_fluid_twophase::uncertain::Measured;
+    /// let m = |v: f64| Measured::exact(v);
+    /// assert!(Phases::new_u(m(1000.0), m(1.0), m(1e-3), m(1.8e-5)).is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Phases::new`]: the plain constructor.
+    pub fn new_u(
+        rho_liquid: Measured<T>,
+        rho_gas: Measured<T>,
+        mu_liquid: Measured<T>,
+        mu_gas: Measured<T>,
+    ) -> Result<MeasuredPhases<T>, Error> {
+        MeasuredPhases::new(rho_liquid, rho_gas, mu_liquid, mu_gas)
+    }
+}
+
+/// Names of the four phase properties.
+pub(crate) const PHASE_NAMES: [&str; 4] = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
+
+/// Range of the four phase properties at the nominal point `p` (`rho_gas < rho_liquid`,
+/// `mu_gas <= mu_liquid`): low and high limit of each.
+pub(crate) fn phase_range(p: &[f64]) -> ([f64; 4], [f64; 4]) {
+    (
+        [p[1], 0.0, p[3], 0.0],
+        [f64::INFINITY, p[0], f64::INFINITY, p[2]],
+    )
+}
