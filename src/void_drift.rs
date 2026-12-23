@@ -648,7 +648,7 @@ fn dix_c0_partials(x: f64, rl: f64, rg: f64) -> [f64; 3] {
     if x == 0.0 {
         return [0.0; 3];
     }
-    if x == 1.0 {
+    if x >= 1.0 {
         return [f64::NEG_INFINITY, 0.0, 0.0];
     }
     let w = 1.0 - x;

@@ -457,7 +457,7 @@ fn fauske_void_fraction_partials(a: &[f64; 5]) -> [f64; 5] {
 /// Slopes of `1 / (1 + c t^e)` with `t` a product of powers: `dln` holds the slopes of `ln t`
 /// for the five inputs, `x_edge` is true where `ln t` has an infinite slope in `x` (`x` is 0 or 1).
 fn power_form_partials(x: f64, u: f64, e: f64, dln: [f64; 5]) -> [f64; 5] {
-    if x == 0.0 || x == 1.0 || !u.is_finite() {
+    if x <= 0.0 || x >= 1.0 || !u.is_finite() {
         // The slope in `x` is infinite at both ends; the other slopes are 0 (u is 0 or infinite).
         return [f64::INFINITY, 0.0, 0.0, 0.0, 0.0];
     }
