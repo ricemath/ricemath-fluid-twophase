@@ -5,6 +5,7 @@ The formulas are those of spec/ (boiling_condensation, chisholm); no Rust code i
 Usage: python3 -I tools/oracle/uncertain_reference.py <output.tsv>
 """
 import sys
+from pathlib import Path
 
 from mpmath import diff, log10, mp, mpf, sqrt
 
@@ -49,7 +50,8 @@ F = {
 }
 
 
-def main(path):
+def main(path: str) -> None:
+    """Write the reference table to `path`."""
     lines = []
     for name, (f, points) in F.items():
         for pt in points:
@@ -59,8 +61,11 @@ def main(path):
             row = [name, str(n)] + [repr(x) for x in pt] + [mp.nstr(f(*args), 40)]
             row += [mp.nstr(g, 40) for g in grad]
             lines.append("\t".join(row))
-    with open(path, "w") as out:
-        out.write("# uncertain_reference.tsv: function n inputs.. value derivatives.. (mpmath, 50 digits)\n")
+    with Path(path).open("w") as out:
+        out.write(
+            "# uncertain_reference.tsv: function n inputs.. value derivatives.."
+            " (mpmath, 50 digits)\n"
+        )
         out.write("\n".join(lines) + "\n")
 
 
