@@ -13,3 +13,4 @@ Go race-detector tests, benchmarks and cross builds passed; the isolated Go-modu
 Ada proved all 38 checks and passed all 34 AUnit tests. WebAssembly page tests and Python ctypes tests passed (137 passed, 5 skipped); the gate is building the Python extension next.
 The Python extension passed 284 tests, and fresh-wheel checks passed 8 plus 7 tests. Perl syntax and critic checks are clean; the gate continues through Perl formatting and tests.
 R package/readme/replay checks passed, as did Fortran’s 9174-row replay and the standalone Perl package smoke test. MATLAB lint checks passed; Octave tests are running before the final Excel and XLL steps.
+All 37 Excel Node tests passed and the add-in built. Windows static-library and XLL cross builds passed; the gate is completing XLL lint and its Wine harness.
