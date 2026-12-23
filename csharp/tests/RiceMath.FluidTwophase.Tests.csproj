@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.FluidTwophase.Tests</AssemblyName>
+    <RootNamespace>RiceMath.FluidTwophase.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.FluidTwophase.csproj" />
+  </ItemGroup>
+</Project>
