@@ -5,7 +5,10 @@
     <RootNamespace>RiceMath.FluidTwophase.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' != 'true'">
     <ProjectReference Include="../src/RiceMath.FluidTwophase.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' == 'true'">
+    <PackageReference Include="RiceMath.FluidTwophase" Version="$(Version)" />
   </ItemGroup>
 </Project>
