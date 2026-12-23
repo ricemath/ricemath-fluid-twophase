@@ -569,7 +569,7 @@ pub fn zivi_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        zivi_partials,
+        zivi_void_fraction_partials,
     )
 }
 
@@ -612,7 +612,7 @@ pub fn zivi_void_fraction_propagate(
         correlation,
         &zivi_void_fraction_meta(values),
         plain,
-        zivi_partials,
+        zivi_void_fraction_partials,
     )
 }
 
@@ -670,7 +670,7 @@ pub fn chisholm_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        chisholm_partials,
+        chisholm_void_fraction_partials,
     )
 }
 
@@ -713,7 +713,7 @@ pub fn chisholm_void_fraction_propagate(
         correlation,
         &chisholm_void_fraction_meta(values),
         plain,
-        chisholm_partials,
+        chisholm_void_fraction_partials,
     )
 }
 
@@ -771,7 +771,7 @@ pub fn smith_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        smith_partials,
+        smith_void_fraction_partials,
     )
 }
 
@@ -814,7 +814,7 @@ pub fn smith_void_fraction_propagate(
         correlation,
         &smith_void_fraction_meta(values),
         plain,
-        smith_partials,
+        smith_void_fraction_partials,
     )
 }
 
@@ -872,7 +872,7 @@ pub fn armand_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        armand_partials,
+        armand_void_fraction_partials,
     )
 }
 
@@ -915,7 +915,7 @@ pub fn armand_void_fraction_propagate(
         correlation,
         &armand_void_fraction_meta(values),
         plain,
-        armand_partials,
+        armand_void_fraction_partials,
     )
 }
 
@@ -973,7 +973,7 @@ pub fn lockhart_martinelli_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        lockhart_martinelli_partials,
+        lockhart_martinelli_void_fraction_partials,
     )
 }
 
@@ -1016,7 +1016,7 @@ pub fn lockhart_martinelli_void_fraction_propagate(
         correlation,
         &lockhart_martinelli_void_fraction_meta(values),
         plain,
-        lockhart_martinelli_partials,
+        lockhart_martinelli_void_fraction_partials,
     )
 }
 
@@ -1074,7 +1074,7 @@ pub fn fauske_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        fauske_partials,
+        fauske_void_fraction_partials,
     )
 }
 
@@ -1117,7 +1117,7 @@ pub fn fauske_void_fraction_propagate(
         correlation,
         &fauske_void_fraction_meta(values),
         plain,
-        fauske_partials,
+        fauske_void_fraction_partials,
     )
 }
 
@@ -1175,7 +1175,7 @@ pub fn huq_loth_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        huq_loth_partials,
+        huq_loth_void_fraction_partials,
     )
 }
 
@@ -1218,7 +1218,7 @@ pub fn huq_loth_void_fraction_propagate(
         correlation,
         &huq_loth_void_fraction_meta(values),
         plain,
-        huq_loth_partials,
+        huq_loth_void_fraction_partials,
     )
 }
 
@@ -1276,7 +1276,7 @@ pub fn baroczy_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        baroczy_partials,
+        baroczy_void_fraction_partials,
     )
 }
 
@@ -1319,6 +1319,6 @@ pub fn baroczy_void_fraction_propagate(
         correlation,
         &baroczy_void_fraction_meta(values),
         plain,
-        baroczy_partials,
+        baroczy_void_fraction_partials,
     )
 }

@@ -772,7 +772,7 @@ pub fn rouhani_axelsson_void_fraction_u<T: Float>(
             mass_flux.value(),
             g.value(),
         ),
-        rouhani_axelsson_partials,
+        rouhani_axelsson_void_fraction_partials,
     )
 }
 
@@ -815,7 +815,7 @@ pub fn rouhani_axelsson_void_fraction_propagate(
         correlation,
         &rouhani_axelsson_void_fraction_meta(values),
         plain,
-        rouhani_axelsson_partials,
+        rouhani_axelsson_void_fraction_partials,
     )
 }
 
@@ -873,7 +873,7 @@ pub fn gregory_scott_void_fraction_u<T: Float>(
             x.value(),
             phases.phases(),
         ),
-        gregory_scott_partials,
+        gregory_scott_void_fraction_partials,
     )
 }
 
@@ -916,7 +916,7 @@ pub fn gregory_scott_void_fraction_propagate(
         correlation,
         &gregory_scott_void_fraction_meta(values),
         plain,
-        gregory_scott_partials,
+        gregory_scott_void_fraction_partials,
     )
 }
 
@@ -980,7 +980,7 @@ pub fn nicklin_wilkes_davidson_void_fraction_u<T: Float>(
             diameter.value(),
             g.value(),
         ),
-        nicklin_wilkes_davidson_partials,
+        nicklin_wilkes_davidson_void_fraction_partials,
     )
 }
 
@@ -1023,7 +1023,7 @@ pub fn nicklin_wilkes_davidson_void_fraction_propagate(
         correlation,
         &nicklin_wilkes_davidson_void_fraction_meta(values),
         plain,
-        nicklin_wilkes_davidson_partials,
+        nicklin_wilkes_davidson_void_fraction_partials,
     )
 }
 
@@ -1087,7 +1087,7 @@ pub fn dix_void_fraction_u<T: Float>(
             mass_flux.value(),
             g.value(),
         ),
-        dix_partials,
+        dix_void_fraction_partials,
     )
 }
 
@@ -1130,7 +1130,7 @@ pub fn dix_void_fraction_propagate(
         correlation,
         &dix_void_fraction_meta(values),
         plain,
-        dix_partials,
+        dix_void_fraction_partials,
     )
 }
 
@@ -1196,7 +1196,7 @@ pub fn rouhani_axelsson_2_void_fraction_u<T: Float>(
             diameter.value(),
             g.value(),
         ),
-        rouhani_axelsson_2_partials,
+        rouhani_axelsson_2_void_fraction_partials,
     )
 }
 
@@ -1239,6 +1239,6 @@ pub fn rouhani_axelsson_2_void_fraction_propagate(
         correlation,
         &rouhani_axelsson_2_void_fraction_meta(values),
         plain,
-        rouhani_axelsson_2_partials,
+        rouhani_axelsson_2_void_fraction_partials,
     )
 }
