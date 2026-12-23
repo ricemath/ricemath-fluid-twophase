@@ -97,6 +97,7 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): from the quality, turbulent-turbulent.
 /// - [`chisholm_liquid_multiplier`]: liquid multiplier from this parameter.
 /// - [`chisholm_gas_multiplier`]: gas multiplier from this parameter.
+/// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_positive("dp_gas", dp_gas)?;
@@ -139,6 +140,7 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// - [`lockhart_martinelli_gradient`]: the gradient in one call.
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): multiplies the liquid-only gradient.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -180,6 +182,7 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// - [`chisholm_liquid_multiplier`]: multiplies the liquid-alone gradient.
 /// - [`lockhart_martinelli_gradient`]: the gradient in one call.
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -223,6 +226,7 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// - [`chisholm_liquid_multiplier`]: the multiplier only.
 /// - [`muller_steinhagen_heck_gradient`](crate::muller_steinhagen_heck_gradient): from liquid-only and gas-only gradients.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): a multiplier of the liquid-only gradient.
+/// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_non_negative("dp_gas", dp_gas)?;
@@ -254,6 +258,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 ///
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_gradient`].
+/// - Reading: [Coefficient](https://en.wikipedia.org/wiki/Coefficient), background on the method.
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
     check_positive("gamma", gamma)?;
     check_positive("mass_flux", mass_flux)?;
@@ -299,6 +304,7 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 ///
 /// # See also
 /// [`chisholm_b_coefficient`], [`chisholm_b_gradient`].
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn chisholm_b_multiplier<T: Float>(
     x: T,
     dp_liquid_only: T,
@@ -341,6 +347,7 @@ pub fn chisholm_b_multiplier<T: Float>(
 ///
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_coefficient`].
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn chisholm_b_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,

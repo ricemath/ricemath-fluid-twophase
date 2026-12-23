@@ -43,6 +43,7 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: the other Thom correlation, for wall superheat.
+/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
 pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_positive("gamma", gamma)?;
@@ -75,6 +76,7 @@ pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`thom_void_fraction`]: the Thom void fraction.
+/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
 pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, Error> {
     check_non_negative("heat_flux", heat_flux)?;
     check_non_negative("pressure", pressure)?;
@@ -109,6 +111,7 @@ pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, 
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: nucleate boiling wall superheat for water.
+/// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
 pub fn cooper_pool_boiling_htc<T: Float>(
     p_r: T,
     roughness_um: T,
@@ -154,6 +157,7 @@ pub fn cooper_pool_boiling_htc<T: Float>(
 /// # See also
 ///
 /// - [`chen_suppression_factor`]: the Chen suppression factor.
+/// - Reading: [Convection (heat transfer)](https://en.wikipedia.org/wiki/Convection_(heat_transfer)), background on the method.
 pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
     check_positive("x_tt", x_tt)?;
     let inverse = T::ONE / x_tt;
@@ -188,6 +192,7 @@ pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`chen_enhancement_factor`]: the Chen enhancement factor.
+/// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
 pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
     check_non_negative("re_tp", re_tp)?;
     value(T::ONE / (T::ONE + T::from_f64(2.53e-6) * re_tp.powf(T::from_f64(1.17))))
@@ -226,6 +231,7 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`shah_condensation_htc`]: in-tube condensation.
+/// - Reading: [Condensation](https://en.wikipedia.org/wiki/Condensation), background on the method.
 pub fn nusselt_vertical_condensation_htc<T: Float>(
     rho_liquid: T,
     rho_gas: T,
@@ -288,6 +294,7 @@ pub fn nusselt_vertical_condensation_htc<T: Float>(
 /// # See also
 ///
 /// - [`nusselt_vertical_condensation_htc`]: condensation on a vertical plate.
+/// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
 pub fn shah_condensation_htc<T: Float>(h_liquid: T, x: T, p_r: T) -> Result<T, Error> {
     check_non_negative("h_liquid", h_liquid)?;
     check_fraction("x", x, false)?;

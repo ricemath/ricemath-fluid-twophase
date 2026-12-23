@@ -89,6 +89,7 @@ use crate::phases::Phases;
 /// - [`rouhani_axelsson_void_fraction`]: estimates distribution and drift parameters.
 /// - [`crate::homogeneous_void_fraction`]: the `c0 = 1`, zero-drift limit.
 /// - [`crate::slip_void_fraction`]: uses a supplied gas-to-liquid velocity ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -145,6 +146,7 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`crate::homogeneous_void_fraction`]: assumes no slip between phases.
 /// - [`crate::zivi_void_fraction`]: estimates void fraction using densities without mass flux.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -206,6 +208,7 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`nicklin_wilkes_davidson_void_fraction`]: adds a drift velocity.
 /// - [`crate::homogeneous_void_fraction`]: the `c0 = 1`, zero-drift limit.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     // The drift term is zero, so the mass flux is any positive number.
@@ -246,6 +249,7 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`gregory_scott_void_fraction`]: the same form with no drift.
 /// - [`rouhani_axelsson_2_void_fraction`]: a distribution parameter that depends on `x`.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -301,6 +305,7 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`rouhani_axelsson_void_fraction`]: the same drift velocity form with another `c0`.
 /// - [`crate::homogeneous_void_fraction`]: the homogeneous void fraction `beta`.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn dix_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -363,6 +368,7 @@ pub fn dix_void_fraction<T: Float>(
 /// - [`rouhani_axelsson_void_fraction`]: the form with `c0 = 1 + 0.12 * (1 - x)`.
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`dix_void_fraction`]: another correlation from properties and mass flux.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,

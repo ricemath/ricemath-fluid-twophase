@@ -11,6 +11,7 @@ pub(crate) const CHUNK: usize = 64;
 
 /// The active kernel: `"neon"` on ARM64, `"avx2"` with CPU support, else `"scalar"`.
 /// It reports which batch kernel runs on this machine. Use it to log or test the code path.
+/// It reports which batch kernel runs on this machine. Use it to log or test the code path.
 ///
 /// # Usage
 ///
@@ -26,6 +27,7 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// - [`homogeneous_void_fraction_batch`](crate::homogeneous_void_fraction_batch): a batch function.
 /// - Reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) on English Wikipedia.
+/// - Reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), background on the method.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

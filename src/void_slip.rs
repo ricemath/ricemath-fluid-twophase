@@ -63,6 +63,7 @@ pub const SMITH_K: f64 = 0.4;
 /// - [`chisholm_void_fraction`]: quality-dependent slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -102,6 +103,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`zivi_void_fraction`]: density-only slip.
 /// - [`smith_void_fraction`]: slip with liquid entrainment.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -142,6 +144,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`chisholm_void_fraction`]: quality-dependent slip without Smith's entrainment term.
 /// - [`zivi_void_fraction`]: density-only slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -183,6 +186,7 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// - [`homogeneous_void_fraction`]: the unscaled equal-velocity model.
 /// - [`zivi_void_fraction`]: density-dependent slip instead of a fixed factor.
 /// - [`smith_void_fraction`]: quality-dependent slip with liquid entrainment.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let alpha = homogeneous_void_fraction(x, phases)?;
@@ -223,6 +227,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - [`lockhart_martinelli_xtt`](crate::lockhart_martinelli_xtt): the parameter itself.
 /// - [`zivi_void_fraction`]: density-only slip, without a viscosity dependence.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -264,6 +269,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 ///
 /// - [`zivi_void_fraction`]: cube-root slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let slip = value((phases.rho_liquid() / phases.rho_gas()).sqrt())?;
@@ -301,6 +307,7 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 ///
 /// - [`fauske_void_fraction`]: slip form from the density ratio.
 /// - [`baroczy_void_fraction`]: a form that uses the viscosities.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let r = phases.rho_liquid() / phases.rho_gas();
@@ -340,6 +347,7 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 ///
 /// - [`lockhart_martinelli_void_fraction`]: the same layout with other exponents.
 /// - [`huq_loth_void_fraction`]: density ratio only.
+/// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let t = ((T::ONE - x) / x).powf(T::from_f64(0.74))

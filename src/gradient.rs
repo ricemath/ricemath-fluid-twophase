@@ -53,6 +53,7 @@ use crate::float::Float;
 ///
 /// - [`muller_steinhagen_heck_gradient`]: combines whole-flow single-phase gradients.
 /// - [`crate::lockhart_martinelli_gradient`]: combines actual phase gradients.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn friction_gradient<T: Float>(
     darcy_f: T,
     mass_flux: T,
@@ -100,6 +101,7 @@ pub fn friction_gradient<T: Float>(
 ///
 /// - [`friction_gradient`]: computes each whole-flow single-phase gradient.
 /// - [`crate::lockhart_martinelli_gradient`]: uses Chisholm's coefficient and phase gradients.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn muller_steinhagen_heck_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,
@@ -131,6 +133,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// ```
 /// # See also
 /// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn gronnerud_multiplier<T: Float>(
     x: T,
     phases: crate::Phases<T>,
@@ -175,6 +178,7 @@ pub fn gronnerud_multiplier<T: Float>(
 /// ```
 /// # See also
 /// [`friction_gradient`] can supply the liquid-only gradient.
+/// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
 pub fn gronnerud_gradient<T: Float>(
     x: T,
     phases: crate::Phases<T>,

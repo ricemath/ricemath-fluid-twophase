@@ -91,6 +91,7 @@ use crate::phases::Phases;
 /// - [`two_phase_froude_number`]: the Froude number it uses.
 /// - [`two_phase_weber_number`]: the Weber number it uses.
 /// - [`friction_gradient`](crate::friction_gradient): a single-phase gradient from a Darcy factor.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn friedel_multiplier<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -161,6 +162,7 @@ pub fn friedel_multiplier<T: Float>(
 /// - [`two_phase_weber_number`]: the Weber number of the mixture.
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
+/// - Reading: [Froude number](https://en.wikipedia.org/wiki/Froude_number), background on the method.
 pub fn two_phase_froude_number<T: Float>(
     mass_flux: T,
     density: T,
@@ -208,6 +210,7 @@ pub fn two_phase_froude_number<T: Float>(
 /// - [`two_phase_froude_number`]: the Froude number of the mixture.
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
+/// - Reading: [Weber number](https://en.wikipedia.org/wiki/Weber_number), background on the method.
 pub fn two_phase_weber_number<T: Float>(
     mass_flux: T,
     density: T,

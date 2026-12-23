@@ -54,6 +54,7 @@ fn check_densities<T: Float>(rho_liquid: T, rho_gas: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`critical_mass_flux_leung`]: the mass flux from this ratio.
+/// - Reading: [Choked flow](https://en.wikipedia.org/wiki/Choked_flow), background on the method.
 pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error> {
     check_positive("w", w)?;
     let two = T::TWO;
@@ -104,6 +105,7 @@ pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`critical_pressure_ratio_leung`]: the critical pressure ratio.
+/// - Reading: [Mass flux](https://en.wikipedia.org/wiki/Mass_flux), background on the method.
 pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("p0", p0)?;
@@ -136,6 +138,7 @@ pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Err
 /// # See also
 ///
 /// - [`critical_slip_ratio_moody`]: the exponent 1/3 form.
+/// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
 pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error> {
     check_densities(rho_liquid, rho_gas)?;
     value((rho_liquid / rho_gas).sqrt())
@@ -166,6 +169,7 @@ pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result
 /// # See also
 ///
 /// - [`critical_slip_ratio_fauske`]: the exponent 1/2 form.
+/// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
 pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error> {
     check_densities(rho_liquid, rho_gas)?;
     value((rho_liquid / rho_gas).powf(T::ONE / T::from_f64(3.0)))
@@ -196,6 +200,7 @@ pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<
 /// # See also
 ///
 /// - [`fitting_multiplier_chisholm`]: the same with a `b` term.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn fitting_multiplier_homogeneous<T: Float>(
     x: T,
     rho_liquid: T,
@@ -232,6 +237,7 @@ pub fn fitting_multiplier_homogeneous<T: Float>(
 /// # See also
 ///
 /// - [`fitting_multiplier_homogeneous`]: the case `b = 1`.
+/// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 pub fn fitting_multiplier_chisholm<T: Float>(
     x: T,
     rho_liquid: T,
