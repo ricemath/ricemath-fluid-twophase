@@ -1420,7 +1420,7 @@ The code checks input domains but does not check published correlation validity 
 
 **How it fits:** Compare with [`critical_slip_ratio_moody`](#critical_slip_ratio_moody), which uses a cube root. [`fauske_void_fraction`](#fauske_void_fraction) uses the same density-based speed-ratio idea to estimate area share.
 
-**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit (kg/m³ with SI inputs), with `rho_liquid >= rho_gas`.
 
 **Result:** Slip ratio, no unit, at least 1 for finite arithmetic.
 
@@ -1436,7 +1436,7 @@ The code checks input domains but does not check published correlation validity 
 
 **How it fits:** Compare with [`critical_slip_ratio_fauske`](#critical_slip_ratio_fauske). [`zivi_void_fraction`](#zivi_void_fraction) uses a cube-root speed ratio to estimate area share.
 
-**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit (kg/m³ with SI inputs), with `rho_liquid >= rho_gas`.
 
 **Result:** Slip ratio, no unit, at least 1 for finite arithmetic.
 
@@ -1452,7 +1452,7 @@ The code checks input domains but does not check published correlation validity 
 
 **How it fits:** [`fitting_multiplier_chisholm`](#fitting_multiplier_chisholm) provides an alternative with a supplied coefficient. These local-loss factors have a different role from the pipe-length friction estimate in [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient).
 
-**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit (kg/m³ with SI inputs), with `rho_liquid >= rho_gas`.
 
 **Result:** Fitting-loss multiplier, no unit.
 
@@ -1468,7 +1468,7 @@ The code checks input domains but does not check published correlation validity 
 
 **How it fits:** Setting `b = 1` gives the same mathematical expression as [`fitting_multiplier_homogeneous`](#fitting_multiplier_homogeneous). [`chisholm_b_coefficient`](#chisholm_b_coefficient) belongs to the pipe-friction method and is not a fitting-coefficient lookup.
 
-**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`; finite `b >= 0`, no unit.
+**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit (kg/m³ with SI inputs), with `rho_liquid >= rho_gas`; finite `b >= 0`, no unit.
 
 **Result:** Fitting-loss multiplier, no unit.
 

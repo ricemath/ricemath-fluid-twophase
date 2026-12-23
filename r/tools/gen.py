@@ -111,21 +111,15 @@ def man_pages(functions: list[tuple[str, bool, list[tuple[str, str]]]]) -> dict[
         ["\\item{status}{The status of an error.}"],
         "A text, for example invalid_input.",
     )
-    expansion = [(name, args) for name, small, args in functions
-                 if not small and f"r/man/{name}.Rd" not in pages]
-    if expansion:
-        usages = [f"{name}({', '.join(a for _, a in args)}, single = FALSE)"
-                  for name, args in expansion]
-        arguments = dict.fromkeys(a for _, args in expansion for _, a in args)
-        items = [f"\\item{{{a}}}{{See r/README.md for the SI unit and domain of this input.}}"
-                 for a in arguments]
-        items.append("\\item{single}{TRUE to calculate with 32-bit numbers.}")
-        text = page("boiling_critical", "Boiling, condensation, critical flow and fitting methods.",
-                    "\n".join(usages), items, "A numeric result, or a fluidtwophase_error.")
-        aliases = "\n".join(f"\\alias{{{name}}}" for name, _ in expansion)
-        pages["r/man/boiling_critical.Rd"] = text.replace(
-            "\\alias{boiling_critical}", "\\alias{boiling_critical}\n" + aliases)
+    missing = {name for name, small, _ in functions if not small} - known_pages(pages)
+    if missing:
+        raise ValueError(f"Missing function documentation: {', '.join(sorted(missing))}")
     return pages
+
+
+def known_pages(pages: dict[str, str]) -> set[str]:
+    """Return the function names with their own generated manual page."""
+    return {pathlib.Path(path).stem for path in pages}
 
 
 def page(name: str, words: str, usage: str, items: list[str], value: str) -> str:
@@ -153,6 +147,9 @@ def arg_text(parts: dict[str, str], arg: str) -> str:
     for line in lines:
         if line.startswith("- ") and re.search(rf"`{arg}`", line.split(":")[0]):
             return line.split(":", 1)[1]
+    inputs = parts.get("Inputs", "").strip()
+    if inputs and not inputs.startswith("- ") and f"`{arg}`" in inputs:
+        return inputs
     return "See the description of the inputs in r/README.md."
 
 
@@ -160,11 +157,12 @@ def readme() -> str:
     """Fill the R README template with the function documentation."""
     template = (ROOT / "r/tools/README.template.md").read_text(encoding="utf-8")
     body, left_out = [], []
+    exported = {name for name, small, _ in header_functions() if not small}
     for title, parts in sections():
-        if title.endswith("_batch") or title == "batch_kernel":
+        name = "phases" if title == "Phases::new" else title
+        if title != "Phases::new" and name not in exported:
             left_out.append(title)
             continue
-        name = "phases" if title == "Phases::new" else title
         body.append(f"### `{name}`\n")
         for part in ("In plain words", "Inputs", "Result", "It fails when"):
             if part in parts:
@@ -197,6 +195,12 @@ def main() -> None:
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+    obsolete = ROOT / "r/man/boiling_critical.Rd"
+    if obsolete.exists():
+        if "--check" in sys.argv:
+            stale.append("r/man/boiling_critical.Rd (obsolete)")
+        else:
+            obsolete.unlink()
     if stale:
         sys.exit(f"r/tools/gen.py: not current: {', '.join(stale)}")
 
