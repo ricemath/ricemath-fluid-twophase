@@ -8,8 +8,8 @@
 thom_boiling_superheat(heat_flux, pressure, single = FALSE)
 }
 \arguments{
-\item{heat_flux}{See the description of the inputs in r/README.md.}
-\item{pressure}{See the description of the inputs in r/README.md.}
+\item{heat_flux}{Finite heat_flux >= 0 in W/m² and pressure >= 0 in Pa.}
+\item{pressure}{Finite heat_flux >= 0 in W/m² and pressure >= 0 in Pa.}
 \item{single}{TRUE to calculate with 32-bit numbers.}
 }
 \value{Wall superheat in K.}

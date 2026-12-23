@@ -148,7 +148,7 @@ def arg_text(parts: dict[str, str], arg: str) -> str:
         if line.startswith("- ") and re.search(rf"`{arg}`", line.split(":")[0]):
             return line.split(":", 1)[1]
     inputs = parts.get("Inputs", "").strip()
-    if inputs and not inputs.startswith("- ") and f"`{arg}`" in inputs:
+    if inputs and not inputs.startswith("- ") and re.search(rf"`{arg}(?:`|\s)", inputs):
         return inputs
     return "See the description of the inputs in r/README.md."
 

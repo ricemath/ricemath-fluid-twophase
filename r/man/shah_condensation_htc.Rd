@@ -8,7 +8,7 @@
 shah_condensation_htc(h_liquid, x, p_r, single = FALSE)
 }
 \arguments{
-\item{h_liquid}{See the description of the inputs in r/README.md.}
+\item{h_liquid}{Finite h_liquid >= 0 in W/(m² K), for the whole flow as liquid; x from 0 to 1; p_r strictly between 0 and 1; the last two have no unit.}
 \item{x}{Finite h_liquid >= 0 in W/(m² K), for the whole flow as liquid; x from 0 to 1; p_r strictly between 0 and 1; the last two have no unit.}
 \item{p_r}{Finite h_liquid >= 0 in W/(m² K), for the whole flow as liquid; x from 0 to 1; p_r strictly between 0 and 1; the last two have no unit.}
 \item{single}{TRUE to calculate with 32-bit numbers.}

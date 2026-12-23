@@ -8,7 +8,7 @@
 chen_suppression_factor(re_tp, single = FALSE)
 }
 \arguments{
-\item{re_tp}{See the description of the inputs in r/README.md.}
+\item{re_tp}{Finite re_tp >= 0, no unit, already scaled by the enhancement factor raised to 1.25.}
 \item{single}{TRUE to calculate with 32-bit numbers.}
 }
 \value{Suppression factor, no unit; zero input gives 1, and increasing input reduces the result toward zero.}

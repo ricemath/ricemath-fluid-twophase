@@ -11,7 +11,7 @@ fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, single = FALSE)
 \item{x}{Finite x from 0 to 1; finite positive rho_liquid and rho_gas in one density unit (kg/m³ with SI inputs), with rho_liquid >= rho_gas; finite b >= 0, no unit.}
 \item{rho_liquid}{Finite x from 0 to 1; finite positive rho_liquid and rho_gas in one density unit (kg/m³ with SI inputs), with rho_liquid >= rho_gas; finite b >= 0, no unit.}
 \item{rho_gas}{Finite x from 0 to 1; finite positive rho_liquid and rho_gas in one density unit (kg/m³ with SI inputs), with rho_liquid >= rho_gas; finite b >= 0, no unit.}
-\item{b}{See the description of the inputs in r/README.md.}
+\item{b}{Finite x from 0 to 1; finite positive rho_liquid and rho_gas in one density unit (kg/m³ with SI inputs), with rho_liquid >= rho_gas; finite b >= 0, no unit.}
 \item{single}{TRUE to calculate with 32-bit numbers.}
 }
 \value{Fitting-loss multiplier, no unit.}
