@@ -396,6 +396,9 @@ pub(crate) fn measure_all<const N: usize>(
     Ok(out)
 }
 
+/// A seam for `eval`: the step of the value and the name of the input that is near it.
+pub(crate) type Seam = Option<(f64, &'static str)>;
+
 /// Make the `Meta` of a function from its nominal values `a`. `ph` is the index of the four phase
 /// inputs (`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`) when there are some; `unit` lists the inputs
 /// with the range 0 to 1; `lows` sets other lower limits (an input not listed has the range 0 to infinity).
