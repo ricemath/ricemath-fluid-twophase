@@ -525,7 +525,7 @@ impl<T: Float> crate::phases::Phases<T> {
     ///
     /// # See also
     ///
-    /// - [`Phases::new`]: the plain constructor.
+    /// - [`Phases::new`](crate::Phases::new): the plain constructor.
     pub fn new_u(
         rho_liquid: Measured<T>,
         rho_gas: Measured<T>,
