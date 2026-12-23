@@ -7,14 +7,9 @@ Route O only: no code of the crate is called.
 """
 
 import re
-from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from mpmath import diff, log, mp, mpf, nstr, sqrt
-
-if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import mpf as Mpf
 
 mp.dps = 50
 REL_STD = mpf("0.01")  # typical std_dev of a result: 1 % of its value
@@ -66,15 +61,12 @@ def limits(sig: str, body: str) -> str:
             found.append(f"{lo} <= {name}" + ("" if "MAX" in hi else f" <= {hi}"))
     if "Phases<" in sig:
         found.append("Phases: all four properties > 0, rho_gas < rho_liquid")
-    seen = []
-    for f in found:
-        if f not in seen:
-            seen.append(f)
+    seen = list(dict.fromkeys(found))
     return "; ".join(seen) if seen else "none checked here (see callee)"
 
 
 # ---- seams ------------------------------------------------------------------------------------
-def b_branches() -> dict[str, Callable[[Mpf, Mpf], Mpf]]:
+def b_branches():
     """Return the branches of chisholm_b_coefficient as functions of (gamma, G)."""
     return {
         "G<=500": lambda _g, _G: mpf("4.8"),
@@ -86,23 +78,18 @@ def b_branches() -> dict[str, Callable[[Mpf, Mpf], Mpf]]:
     }
 
 
-def mult(Bf: Callable[[Mpf, Mpf], Mpf], x: Mpf) -> Callable[[Mpf, Mpf], Mpf]:
+def mult(Bf, x):
     """Wrap a B-coefficient branch as a multiplier at quality x."""
     return lambda g, G: (
         1 + (g * g - 1) * (Bf(g, G) * (x * (1 - x)) ** mpf("0.875") + x ** mpf("1.75"))
     )
 
 
-def seam(
-    left: Callable[..., Mpf],
-    right: Callable[..., Mpf],
-    var_index: int,
-    point: tuple[Mpf, ...],
-) -> tuple[Mpf, Mpf, Mpf, Mpf]:
+def seam(left, right, var_index: int, point):
     """Step (right - left) and the slopes of both branches at `point` along variable var_index."""
 
-    def along(f: Callable[..., Mpf]) -> Callable[[Mpf], Mpf]:
-        def h(v: Mpf) -> Mpf:
+    def along(f):
+        def h(v):
             p = list(point)
             p[var_index] = v
             return f(*p)
@@ -116,19 +103,17 @@ def seam(
     return step, diff(lf, v0), diff(rf, v0), value
 
 
-def verdict(step: Mpf, value: Mpf) -> str:
+def verdict(step, value) -> str:
     """Classify the step relative to the typical result uncertainty."""
     std = REL_STD * abs(value)
     return "corner" if abs(step) <= STEP_RULE * std else "jump"
 
 
 # Entries: function, seam, variable, point, step, slopes, value and verdict.
-SEAMS: list[tuple[str, str, str, str, Mpf, Mpf, Mpf, Mpf, str]] = []
+SEAMS = []
 
 
-def add(
-    func: str, desc: str, var: str, ptxt: str, res: tuple[Mpf, Mpf, Mpf, Mpf]
-) -> None:
+def add(func: str, desc: str, var: str, ptxt: str, res) -> None:
     """Append a seam measurement and its uncertainty classification."""
     step, sl, sr, val = res
     SEAMS.append((func, desc, var, ptxt, step, sl, sr, val, verdict(step, val)))
@@ -232,7 +217,7 @@ SEAMS.append(
 
 
 # gronnerud_multiplier at Froude = 1 (water and air, x = 0.3, d = 0.05 m, g = 9.80665): vary G.
-def gronnerud(G: Mpf, branch: str) -> Mpf:
+def gronnerud(G, branch: str):
     """Evaluate one branch of the Gronnerud multiplier at mass flux G."""
     rl, rg, ml, mg = mpf(998), mpf("1.2"), mpf("1e-3"), mpf("1.8e-5")
     d, g, x = mpf("0.05"), mpf("9.80665"), mpf("0.3")
@@ -384,10 +369,14 @@ def main() -> None:
     lines.extend(
         (
             "- Every other function in scope has no seam: one formula over the whole input range.",
-            "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
-            "the multiplier they scale; their",
-            "  step and slopes are those of the multiplier times `dp_liquid_only`. "
-            "Rows above show the multiplier.",
+            (
+                "- `chisholm_b_gradient` and `gronnerud_gradient` have the seams of "
+                "the multiplier they scale; their"
+            ),
+            (
+                "  step and slopes are those of the multiplier times `dp_liquid_only`. "
+                "Rows above show the multiplier."
+            ),
         )
     )
     Path("docs/uncertainty-scope.md").write_text(
