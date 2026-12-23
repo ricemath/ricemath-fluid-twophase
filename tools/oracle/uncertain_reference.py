@@ -10,6 +10,7 @@ from pathlib import Path
 from mpmath import diff, log10, mp, mpf, sqrt
 
 mp.prec = 170  # about 50 decimal digits
+assert mp.prec >= 170
 
 F = {
     "thom_void_fraction": (lambda x, g: g * x / (1 + x * (g - 1)), [[0.3, 20.0], [0.9, 3.5]]),
