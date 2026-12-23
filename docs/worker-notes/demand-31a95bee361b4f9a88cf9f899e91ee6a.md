@@ -5,3 +5,4 @@ The kernel docs were only outdated in the canonical functions page and README.
 I updated both shared paragraphs to state the feature, availability, and architecture conditions.
 Next I will verify generated page consistency and run the project gate.
 - 2026-12-23T07:18:01Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-31a95bee361b4f9a88cf9f899e91ee6a.md.
+- 2026-12-23T07:19:02Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-31a95bee361b4f9a88cf9f899e91ee6a.md.
