@@ -9,7 +9,7 @@ from pathlib import Path
 
 from mpmath import diff, log10, mp, mpf, sqrt
 
-mp.dps = 50
+mp.prec = 169  # about 50 decimal digits
 
 F = {
     "thom_void_fraction": (lambda x, g: g * x / (1 + x * (g - 1)), [[0.3, 20.0], [0.9, 3.5]]),
@@ -58,8 +58,8 @@ def main(path: str) -> None:
             args = [mpf(x) for x in pt]
             n = len(args)
             grad = [diff(f, args, tuple(1 if j == i else 0 for j in range(n))) for i in range(n)]
-            row = [name, str(n)] + [repr(x) for x in pt] + [mp.nstr(f(*args), 40)]
-            row += [mp.nstr(g, 40) for g in grad]
+            row: list[str] = [name, str(n), *(repr(x) for x in pt), str(mp.nstr(f(*args), 40))]
+            row += [str(mp.nstr(g, 40)) for g in grad]
             lines.append("\t".join(row))
     with Path(path).open("w") as out:
         out.write(
