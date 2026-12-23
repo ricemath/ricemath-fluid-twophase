@@ -2393,7 +2393,7 @@ Guides with more detail:
 
 #### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
+**In plain words:** Tells you which kernel the batch functions use: `scalar` without the `simd` feature or when SIMD is unavailable, `neon` on AArch64 with available SIMD, or `avx2` on other supported processors with available SIMD.
 
 ## Errors
 
