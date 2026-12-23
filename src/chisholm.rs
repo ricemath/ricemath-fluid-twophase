@@ -54,6 +54,12 @@ use crate::float::Float;
 use crate::uncertain::{
     Measured, Meta, Propagated, Uncertain, UncertainError, eval, measure_all, no_slope,
 };
+#[path = "chisholm_b_u.rs"]
+mod b_uncertain;
+pub use b_uncertain::{
+    chisholm_b_coefficient_propagate, chisholm_b_coefficient_u, chisholm_b_gradient_propagate,
+    chisholm_b_gradient_u, chisholm_b_multiplier_propagate, chisholm_b_multiplier_u,
+};
 
 /// Chisholm's `C = 20` for turbulent liquid and turbulent gas flow.
 pub const CHISHOLM_C_TT: f64 = 20.0;
