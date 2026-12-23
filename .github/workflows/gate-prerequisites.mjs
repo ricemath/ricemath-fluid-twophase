@@ -521,3 +521,18 @@ test('Given invalid Maven metadata, when the offline gate reads it, then each vi
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('Given a JDK on PATH without JAVA_HOME, when the runner selects Java, then it exports the detected home', () => {
+  const root = mkdtempSync(join(tmpdir(), 'runner-jdk-'));
+  try {
+    const env = { ...process.env, RUNNER_OS: 'Linux', RUNNER_ARCH: process.arch === 'arm64' ? 'ARM64' : 'X64',
+      GITHUB_ENV: join(root, 'env'), GITHUB_PATH: join(root, 'path') };
+    for (const name of Object.keys(env).filter((name) => name.startsWith('JAVA_HOME'))) delete env[name];
+    const result = spawnSync('bash', [resolve('java/runner-jdk.sh')], { env, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.match(readFileSync(join(root, 'env'), 'utf8'), /^JAVA_HOME=.+/);
+    assert.match(readFileSync(join(root, 'path'), 'utf8'), /\/bin\n$/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

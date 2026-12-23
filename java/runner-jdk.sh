@@ -13,6 +13,10 @@ for version in 25 24 23 22; do
     break
   fi
 done
+if [[ -z "${JAVA_HOME:-}" ]]; then
+  JAVA_HOME=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^[[:space:]]*java.home = //p')
+  export JAVA_HOME
+fi
 javac -version
 # Fail early instead of silently compiling with a pre-FFM JDK.
 major=$(javac -version 2>&1 | sed -E 's/^javac ([0-9]+).*/\1/')
