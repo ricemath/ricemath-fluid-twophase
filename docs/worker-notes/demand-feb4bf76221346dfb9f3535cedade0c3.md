@@ -1,0 +1,3 @@
+# Worker notes: demand-feb4bf76221346dfb9f3535cedade0c3
+
+- 2026-12-23T11:03:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: tests/uncertain_boiling.rs, tools/check_specs.py, tools/oracle/uncertain_reference.py.
