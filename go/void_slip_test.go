@@ -81,6 +81,20 @@ var pendingGo = []string{
 	"slip_quality_u", "slip_quality_propagate",
 	"slip_ratio_u", "slip_ratio_propagate",
 	"friedel_multiplier_u", "friedel_multiplier_propagate",
+	"two_phase_froude_number_u", "two_phase_froude_number_propagate",
+	"two_phase_weber_number_u", "two_phase_weber_number_propagate",
+	"friction_gradient_u", "friction_gradient_propagate",
+	"muller_steinhagen_heck_gradient_u", "muller_steinhagen_heck_gradient_propagate",
+	"gronnerud_multiplier_u", "gronnerud_multiplier_propagate",
+	"gronnerud_gradient_u", "gronnerud_gradient_propagate",
+	"void_weighted_density_u", "void_weighted_density_propagate",
+	"momentum_density_u", "momentum_density_propagate",
+	"acceleration_pressure_change_u", "acceleration_pressure_change_propagate",
+	"homogeneous_acceleration_pressure_change_u", "homogeneous_acceleration_pressure_change_propagate",
+	"hydrostatic_gradient_u", "hydrostatic_gradient_propagate",
+	"gas_velocity_u", "gas_velocity_propagate",
+	"liquid_velocity_u", "liquid_velocity_propagate",
+	"drift_flux_void_fraction_u", "drift_flux_void_fraction_propagate",
 }
 
 func rustGoVoidPorts() map[string]any {
