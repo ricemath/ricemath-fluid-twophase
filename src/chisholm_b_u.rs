@@ -99,7 +99,8 @@ fn b_seam<const N: usize>(
         }
         let dg = gb != gh;
         let dm = mb != mh;
-        if (dg && ug == 0.0) || (dm && um == 0.0) {
+        let inside = |x: f64, r: [f64; 2]| x > r[0] && x < r[1];
+        if (dg && ug == 0.0 && !inside(g, gb)) || (dm && um == 0.0 && !inside(mf, mb)) {
             continue;
         }
         let hit_g = g - 2.0 * ug <= gb[1] && g + 2.0 * ug >= gb[0];
