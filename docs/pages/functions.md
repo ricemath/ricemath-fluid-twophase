@@ -1085,6 +1085,12 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
+**Result:** `Ok(())` after filling the output list with one result or error per entry (gas area fraction, no unit).
+
+**It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
+
+**Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+
 ### `homogeneous_density_batch`
 
 **In plain words:** Does `homogeneous_density` for a whole slice of qualities in one call. Each result has the same bits as the single call.
@@ -1094,6 +1100,12 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **How it fits:** Use [`homogeneous_density`](#homogeneous_density) for one value or its input and result units. [`batch_kernel`](#batch_kernel) names the selected arithmetic engine.
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
+
+**Result:** `Ok(())` after filling the output list with one result or error per entry (density unit of `phases`).
+
+**It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
+
+**Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
 
 ### `mcadams_viscosity_batch`
 
@@ -1105,6 +1117,12 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Inputs:** a slice `x` of qualities, `phases`, and an output slice of the same length. A wrong length gives `BatchError`, and nothing is written.
 
+**Result:** `Ok(())` after filling the output list with one result or error per entry (viscosity unit of `phases`).
+
+**It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
+
+**Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+
 ### `slip_void_fraction_batch`
 
 **In plain words:** Does `slip_void_fraction` for a whole slice of qualities and slip ratios in one call. Each result has the same bits as the single call.
@@ -1115,6 +1133,12 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Inputs:** slices `x` and `slip` of the same length, `phases`, and an output slice of that length. A wrong length gives `BatchError`, and nothing is written.
 
+**Result:** `Ok(())` after filling the output list with one result or error per entry (gas area fraction, no unit).
+
+**It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
+
+**Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+
 ### `batch_kernel`
 
 **In plain words:** Tells you which kernel the batch functions use. Today the answer is `scalar`.
@@ -1122,6 +1146,237 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **More detail:** The result names the arithmetic engine used by [batch calculations](https://en.wikipedia.org/wiki/Array_programming). The default build returns `scalar`, which handles one value at a time. With the optional `simd` feature, supported processors can return `avx2` or `neon`, which process several values together. The selected engine preserves the single-call result bits.
 
 **How it fits:** It describes the engine used by [`homogeneous_void_fraction_batch`](#homogeneous_void_fraction_batch) and [`homogeneous_density_batch`](#homogeneous_density_batch).
+
+**Inputs:** None.
+
+**Result:** The engine name: `scalar`, `avx2` or `neon`, as described above.
+
+**It fails when:** It does not return an error.
+
+**Method:** It checks the build feature and processor support, then returns the selected engine name.
+
+
+## Boiling and condensation
+
+These functions live in `boiling_condensation`; use that module name before the function name in Rust.
+A [heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient) relates heat flow per area to a temperature difference.
+[Reduced pressure](https://en.wikipedia.org/wiki/Reduced_properties) is pressure divided by the fluid's critical pressure.
+The code checks input domains but does not check published correlation validity ranges.
+
+### `thom_void_fraction`
+
+**In plain words:** Estimates the gas area share from the gas mass share and a supplied coefficient.
+
+**More detail:** The Thom expression converts quality to area share with a coefficient that weights the gas contribution. It multiplies quality by that coefficient and divides by one plus quality times the coefficient minus one. It models [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow) without looking up a pressure-dependent coefficient table. Use the implemented expression to choose the coefficient convention rather than treating it as an interchangeable measured speed ratio.
+
+**How it fits:** Compare with [`slip_void_fraction`](#slip_void_fraction), which explicitly uses the gas-to-liquid speed ratio and both densities. [`thom_boiling_superheat`](#thom_boiling_superheat) estimates a temperature difference rather than area share.
+
+**Inputs:** `x`: quality from 0 to 1; `gamma`: a positive coefficient; both finite and without units.
+
+**Result:** Gas area share, no unit, from 0 to 1 for ordinary finite arithmetic.
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, checking `x` then `gamma`). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `gamma * x / (1 + x * (gamma - 1))`.
+
+### `thom_boiling_superheat`
+
+**In plain words:** Estimates how much hotter a water-boiling wall is than the boiling temperature.
+
+**More detail:** The result is a wall temperature difference for water in [nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), where bubbles form at the heated wall. Thom's method scales with the square root of heat flow per area. It reduces this estimate by an exponential factor as pressure increases. The code does not check a published pressure range.
+
+**How it fits:** [`cooper_pool_boiling_htc`](#cooper_pool_boiling_htc) estimates a heat transfer coefficient instead. [`equilibrium_quality`](#equilibrium_quality) uses enthalpies to estimate gas mass share.
+
+**Inputs:** Finite `heat_flux >= 0` in W/m² and `pressure >= 0` in Pa.
+
+**Result:** Wall superheat in K.
+
+**It fails when:** An input is not finite or is negative (`Error::InvalidInput`, checking heat flux then pressure). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `0.02265 * sqrt(heat_flux) * exp(-pressure / 8.7e6)`.
+
+### `cooper_pool_boiling_htc`
+
+**In plain words:** Estimates how readily a boiling pool transfers heat from a heated surface.
+
+**More detail:** The result relates heat flow per area to wall temperature difference in [nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling). Cooper's method combines powers of reduced pressure, heat flux and mass per mole, called [molar mass](https://en.wikipedia.org/wiki/Molar_mass). Surface roughness changes the pressure exponent through a base-ten logarithm. The code checks no published validity range.
+
+**How it fits:** Compare with [`thom_boiling_superheat`](#thom_boiling_superheat) for a water-specific temperature-difference estimate. [`chen_suppression_factor`](#chen_suppression_factor) describes a correction used when boiling occurs in moving flow.
+
+**Inputs:** Finite `p_r` strictly between 0 and 1; positive `roughness_um` in micrometres, `molar_mass` in g/mol and `heat_flux` in W/m².
+
+**Result:** Heat transfer coefficient in W/(m² K).
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `55 * p_r^(0.12 - 0.2 log10(roughness_um)) * (-log10(p_r))^(-0.55) * molar_mass^(-0.5) * heat_flux^0.67`.
+
+### `chen_enhancement_factor`
+
+**In plain words:** Estimates the factor used to increase the moving-liquid part of a boiling heat transfer estimate.
+
+**More detail:** The result is Chen's correction for the part of heat transport caused by moving fluid, or [convection](https://en.wikipedia.org/wiki/Convection_(heat_transfer)). It stays at one when the reciprocal Martinelli parameter is small enough. Otherwise it applies a fixed power to a shifted reciprocal parameter. The code checks no published validity range.
+
+**How it fits:** Obtain its input from [`lockhart_martinelli_xtt`](#lockhart_martinelli_xtt). Use it alongside [`chen_suppression_factor`](#chen_suppression_factor) when assembling a Chen calculation outside this function.
+
+**Inputs:** Finite positive `x_tt`, the Martinelli parameter, no unit.
+
+**Result:** Enhancement factor, no unit, at least 1 for ordinary finite arithmetic.
+
+**It fails when:** `x_tt` is not finite or positive (`Error::InvalidInput`). A nonfinite result gives `Error::NoValue`.
+
+**Method:** Return 1 if `1 / x_tt <= 0.1`; otherwise return `2.35 * (1 / x_tt + 0.213)^0.736`.
+
+### `chen_suppression_factor`
+
+**In plain words:** Estimates how much moving flow reduces the bubble-forming part of a boiling heat transfer estimate.
+
+**More detail:** The result is Chen's reduction factor for [nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling). It decreases as the supplied flow measure increases. This measure compares motion with viscous resistance and is called a [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number). The caller supplies the already scaled value, and the code checks no published validity range.
+
+**How it fits:** Use [`chen_enhancement_factor`](#chen_enhancement_factor) to obtain the companion factor. Apply its required scaling to the Reynolds input before this call.
+
+**Inputs:** Finite `re_tp >= 0`, no unit, already scaled by the enhancement factor raised to 1.25.
+
+**Result:** Suppression factor, no unit; zero input gives 1, and increasing input reduces the result toward zero.
+
+**It fails when:** `re_tp` is not finite or is negative (`Error::InvalidInput`). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `1 / (1 + 2.53e-6 * re_tp^1.17)`.
+
+### `nusselt_vertical_condensation_htc`
+
+**In plain words:** Estimates heat transfer through a liquid film formed when vapour condenses on a vertical plate.
+
+**More detail:** The result is a mean heat transfer coefficient for [film condensation](https://en.wikipedia.org/wiki/Condensation). Nusselt's method balances gravity-driven film flow with heat passing through the film. It takes a fourth root of grouped fluid properties, plate height and wall temperature difference. The model assumes smooth layered flow, called [laminar flow](https://en.wikipedia.org/wiki/Laminar_flow), with no drag from the vapour; the code does not check this flow condition.
+
+**How it fits:** [`shah_condensation_htc`](#shah_condensation_htc) estimates condensation inside a tube instead. These coefficients describe heat transfer, whereas [`hydrostatic_gradient`](#hydrostatic_gradient) describes a pressure contribution from fluid weight.
+
+**Inputs:** All finite and positive: `rho_liquid` and `rho_gas` in kg/m³, with `rho_gas < rho_liquid`; `mu_liquid` in Pa s; liquid thermal conductivity `k_liquid` in W/(m K); latent heat `h_fg` in J/kg; `g` in m/s²; plate height `length` in m; wall subcooling `delta_t` in K. Thermal conductivity measures heat flow through a temperature gradient; latent heat is energy per mass released by condensation; subcooling is how far the wall is below the condensation temperature.
+
+**Result:** Mean heat transfer coefficient in W/(m² K).
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `0.943 * (rho_liquid * (rho_liquid - rho_gas) * g * h_fg * k_liquid^3 / (mu_liquid * length * delta_t))^(1/4)`, with the products grouped as in the implementation.
+
+### `shah_condensation_htc`
+
+**In plain words:** Estimates heat transfer during condensation inside a tube from a liquid-only reference coefficient.
+
+**More detail:** The result scales the whole-flow liquid reference for Shah's [condensation](https://en.wikipedia.org/wiki/Condensation) model. It combines powers of gas mass share and liquid mass share with reduced pressure. The expression returns the reference coefficient at zero quality and zero at unit quality. The code checks no published validity range.
+
+**How it fits:** Compare with [`nusselt_vertical_condensation_htc`](#nusselt_vertical_condensation_htc) for a vertical plate. [`equilibrium_quality`](#equilibrium_quality) can supply a quality estimate if it lies in the required interval.
+
+**Inputs:** Finite `h_liquid >= 0` in W/(m² K), for the whole flow as liquid; `x` from 0 to 1; `p_r` strictly between 0 and 1; the last two have no unit.
+
+**Result:** Heat transfer coefficient in W/(m² K).
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, checking `h_liquid`, `x`, then `p_r`). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `h_liquid * ((1 - x)^0.8 + 3.8 * x^0.76 * (1 - x)^0.04 / p_r^0.38)`.
+
+## Critical flow and fittings
+
+These functions live in `critical_fittings`; use that module name before the function name in Rust.
+[Critical flow](https://en.wikipedia.org/wiki/Choked_flow) is flow limited by conditions at a restriction.
+A fitting is a pipe part such as an elbow or valve that contributes a local pressure loss.
+The code checks input domains but does not check published correlation validity ranges.
+
+### `critical_pressure_ratio_leung`
+
+**In plain words:** Estimates critical pressure divided by upstream reference pressure from a supplied flow parameter.
+
+**More detail:** The result is the pressure ratio for Leung's omega method of [critical flow](https://en.wikipedia.org/wiki/Choked_flow). The supplied omega parameter describes the mixture response used by that method. The code repeatedly halves an interval containing the solution, called [bisection](https://en.wikipedia.org/wiki/Bisection_method). It stops after at most 200 steps or when rounding prevents the midpoint from moving; this is not a bound on physical prediction error.
+
+**How it fits:** [`critical_mass_flux_leung`](#critical_mass_flux_leung) uses this ratio to estimate critical mass flux. [`critical_slip_ratio_fauske`](#critical_slip_ratio_fauske) provides a separate critical-flow speed-ratio estimate.
+
+**Inputs:** Finite positive omega parameter `w`, no unit.
+
+**Result:** Critical pressure ratio, no unit, intended between 0 and 1.
+
+**It fails when:** `w` is not finite or positive (`Error::InvalidInput`). The function checks whether its final value is finite (`Error::NoValue`); it does not report convergence or validate the physical applicability of `w`.
+
+**Method:** Find a root in `(0, 1)` of `r^2 + (w^2 - 2 * w) * (1 - r)^2 + 2 * w^2 * ln(r) + 2 * w^2 * (1 - r) = 0` by interval halving.
+
+### `critical_mass_flux_leung`
+
+**In plain words:** Estimates the limiting mass flow per pipe area from upstream properties and the supplied omega parameter.
+
+**More detail:** The result is Leung's mass flux estimate for [critical flow](https://en.wikipedia.org/wiki/Choked_flow). It multiplies the critical pressure ratio by the square root of upstream pressure times upstream density divided by omega. The upstream values describe the reference state with flow brought to rest, called the stagnation state. The code checks no published validity range.
+
+**How it fits:** It obtains the ratio from [`critical_pressure_ratio_leung`](#critical_pressure_ratio_leung). [`total_superficial_velocity`](#total_superficial_velocity) converts a supplied mass flux to volume flow per area under its stated inputs.
+
+**Inputs:** Finite positive `w` without units, stagnation pressure `p0` in Pa and stagnation density `rho0` in kg/m³.
+
+**Result:** Critical mass flux in kg/(m² s).
+
+**It fails when:** An input is not finite or positive (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `r * sqrt(p0 * rho0 / w)`, using the Leung critical pressure ratio `r`.
+
+### `critical_slip_ratio_fauske`
+
+**In plain words:** Estimates gas speed divided by liquid speed for the Fauske critical-flow model.
+
+**More detail:** The result is Fauske's [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)) estimate. It takes the square root of liquid density divided by gas density. Equal densities give a ratio of 1. The code checks no published validity range.
+
+**How it fits:** Compare with [`critical_slip_ratio_moody`](#critical_slip_ratio_moody), which uses a cube root. [`fauske_void_fraction`](#fauske_void_fraction) uses the same density-based speed-ratio idea to estimate area share.
+
+**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+
+**Result:** Slip ratio, no unit, at least 1 for finite arithmetic.
+
+**It fails when:** A density is not finite or positive, or gas density exceeds liquid density (`Error::InvalidInput`, checking liquid first). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `sqrt(rho_liquid / rho_gas)`.
+
+### `critical_slip_ratio_moody`
+
+**In plain words:** Estimates gas speed divided by liquid speed for the Moody critical-flow model.
+
+**More detail:** The result is Moody's [slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)) estimate. It raises the liquid-to-gas density ratio to the power one third. For unequal densities it gives a lower speed ratio than the square-root model. The code checks no published validity range.
+
+**How it fits:** Compare with [`critical_slip_ratio_fauske`](#critical_slip_ratio_fauske). [`zivi_void_fraction`](#zivi_void_fraction) uses a cube-root speed ratio to estimate area share.
+
+**Inputs:** Finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+
+**Result:** Slip ratio, no unit, at least 1 for finite arithmetic.
+
+**It fails when:** A density is not finite or positive, or gas density exceeds liquid density (`Error::InvalidInput`, checking liquid first). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `(rho_liquid / rho_gas)^(1/3)`.
+
+### `fitting_multiplier_homogeneous`
+
+**In plain words:** Estimates a local fitting-loss multiplier when both phases move at one speed.
+
+**More detail:** The result scales a liquid-reference fitting loss under the equal-speed model of [two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow). It adds one to quality times the density ratio minus one. Its quality endpoints give 1 and the liquid-to-gas density ratio. The code checks no published validity range.
+
+**How it fits:** [`fitting_multiplier_chisholm`](#fitting_multiplier_chisholm) provides an alternative with a supplied coefficient. These local-loss factors have a different role from the pipe-length friction estimate in [`lockhart_martinelli_gradient`](#lockhart_martinelli_gradient).
+
+**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`.
+
+**Result:** Fitting-loss multiplier, no unit.
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `1 + x * (rho_liquid / rho_gas - 1)`.
+
+### `fitting_multiplier_chisholm`
+
+**In plain words:** Estimates a local fitting-loss multiplier from quality, densities and a coefficient you supply.
+
+**More detail:** The result is the Chisholm B-form fitting [empirical relationship](https://en.wikipedia.org/wiki/Empirical_relationship). It combines a mixed gas-liquid quality term and squared quality, then scales by the density ratio minus one. The caller supplies the coefficient; the function contains no coefficient table. The code checks no published validity range.
+
+**How it fits:** Setting `b = 1` gives the same mathematical expression as [`fitting_multiplier_homogeneous`](#fitting_multiplier_homogeneous). [`chisholm_b_coefficient`](#chisholm_b_coefficient) belongs to the pipe-friction method and is not a fitting-coefficient lookup.
+
+**Inputs:** Finite `x` from 0 to 1; finite positive `rho_liquid` and `rho_gas` in one density unit, with `rho_liquid >= rho_gas`; finite `b >= 0`, no unit.
+
+**Result:** Fitting-loss multiplier, no unit.
+
+**It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
+
+**Method:** `1 + (rho_liquid / rho_gas - 1) * (b * x * (1 - x) + x^2)`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
