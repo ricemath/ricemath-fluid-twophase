@@ -16,7 +16,7 @@ assert field("id") == "RiceMath.FluidTwophase", field("id")
 assert field("version") == version, (field("version"), version)
 assert field("license") == "MIT OR Apache-2.0", field("license")
 assert field("readme") == "README.md", field("readme")
-assert field("projectUrl") == "https://ricemath.com", field("projectUrl")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
 repo = meta.find("n:metadata/n:repository", ns)
 assert repo is not None and repo.get("url"), "repository url is missing"
 assert not meta.findall("n:metadata/n:dependencies/n:group/n:dependency", ns), "the package has a dependency"
