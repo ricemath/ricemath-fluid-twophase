@@ -92,8 +92,10 @@ func TestSeamCornersWithLinkedInputs(t *testing.T) {
 		t.Fatalf("gradient not scaled: %v", r.Gradient)
 	}
 	// two nearby seams: the combination is also compared
-	two := append(seams, Seam[float64]{Input: "b", Margin: Side[float64]{Value: 0, Gradient: []float64{0, 1}},
-		Other: Side[float64]{Value: 5 + 1e-6, Gradient: []float64{10, 10}}})
+	two := append(seams, Seam[float64]{
+		Input: "b", Margin: Side[float64]{Value: 0, Gradient: []float64{0, 1}},
+		Other: Side[float64]{Value: 5 + 1e-6, Gradient: []float64{10, 10}},
+	})
 	r, err = Propagate(m, nil, testMeta(), sel, nil, two)
 	if err != nil || r.StdDev < math.Hypot(1, 2) {
 		t.Fatalf("combination: %v %v", r, err)
