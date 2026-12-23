@@ -1488,6 +1488,13 @@ Each function below also has a form with the ending `_u` and a form with the end
 - `equilibrium_quality_u`: limit: `h_gas` above `h_liquid`.
 - `slip_quality_u`, `slip_ratio_u`: limits: `x` and `alpha` from 0 to 1 (`slip_ratio` needs both strictly inside).
 - `friedel_multiplier_u`: limits: `x` from 0 to 1 and the phases. At `x = 0`, `x = 1`, or `mu_gas = mu_liquid` the slope is infinite: with a standard deviation above 0 for that input the output is unavailable and the reason names the input; inside the range near that edge the result is normal with `near_limit`.
+- `two_phase_froude_number_u`, `two_phase_weber_number_u`: limits: `mass_flux >= 0`; `density`, `diameter`, `g` or `sigma` above 0. The slopes are finite everywhere in the range.
+- `friction_gradient_u`: limits: `darcy_f`, `diameter`, `density` above 0, `mass_flux >= 0`.
+- `muller_steinhagen_heck_gradient_u`: limits: `x` from 0 to 1, `dp_liquid_only >= 0`, `dp_gas_only >= 0`. At `x = 1` the slope in `x` is infinite: with a standard deviation above 0 on `x` the output is unavailable and the reason names `x`; inside the range near that edge the result is normal with `near_limit`.
+- `gronnerud_multiplier_u`, `gronnerud_gradient_u`: limits: `x` from 0 to 1, `mass_flux`, `diameter`, `g` above 0 and the phases. Corner at Froude number 1 (the value is continuous, the slope changes): within 2 standard deviations of the Froude number from 1 the result has `near_limit` and the standard deviation of the side with the larger one plus the step. No output is unavailable.
+- `void_weighted_density_u`, `momentum_density_u`, `hydrostatic_gradient_u`, `gas_velocity_u`, `liquid_velocity_u`: limits: `x` and `alpha` from 0 to 1 (`momentum_density`, `gas_velocity` and `liquid_velocity` need `alpha` strictly inside), `sin_angle` from -1 to 1, `g > 0`, `mass_flux >= 0`, and the phases.
+- `acceleration_pressure_change_u`, `homogeneous_acceleration_pressure_change_u`: limits: `mass_flux > 0`, `x_in`, `x_out` (and for the first `alpha_in`, `alpha_out`) from 0 to 1, and the phases at inlet and outlet.
+- `drift_flux_void_fraction_u`: limits: `x` from 0 to 1, `mass_flux > 0`, `c0 >= 1`, `drift_velocity >= 0` and the phases.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
