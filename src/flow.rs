@@ -531,7 +531,7 @@ pub fn drift_flux_quality_u<T: Float>(
         c0,
         drift_velocity,
     ];
-    let a: [f64; 8] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 8] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &drift_flux_quality_meta(&a),
@@ -670,7 +670,7 @@ pub fn total_superficial_velocity_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let ph = phases.parts();
     let m = [x, ph[0], ph[1], ph[2], ph[3], mass_flux];
-    let a: [f64; 6] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 6] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &total_superficial_velocity_meta(&a),
@@ -752,7 +752,7 @@ fn superficial_gas_velocity_meta(a: &[f64; 6]) -> Meta<6> {
 }
 
 fn superficial_gas_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
-    let [x, rho_liquid, rho_gas, _mu_liquid, _mu_gas, mass_flux] = *a;
+    let [x, _rho_liquid, rho_gas, _mu_liquid, _mu_gas, mass_flux] = *a;
     [
         mass_flux / rho_gas,
         0.0,
@@ -803,7 +803,7 @@ pub fn superficial_gas_velocity_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let ph = phases.parts();
     let m = [x, ph[0], ph[1], ph[2], ph[3], mass_flux];
-    let a: [f64; 6] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 6] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &superficial_gas_velocity_meta(&a),
@@ -885,7 +885,7 @@ fn superficial_liquid_velocity_meta(a: &[f64; 6]) -> Meta<6> {
 }
 
 fn superficial_liquid_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
-    let [x, rho_liquid, rho_gas, _mu_liquid, _mu_gas, mass_flux] = *a;
+    let [x, rho_liquid, _rho_gas, _mu_liquid, _mu_gas, mass_flux] = *a;
     [
         -mass_flux / rho_liquid,
         -mass_flux * (1.0 - x) / (rho_liquid * rho_liquid),
@@ -936,7 +936,7 @@ pub fn superficial_liquid_velocity_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let ph = phases.parts();
     let m = [x, ph[0], ph[1], ph[2], ph[3], mass_flux];
-    let a: [f64; 6] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 6] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &superficial_liquid_velocity_meta(&a),
@@ -1048,7 +1048,7 @@ pub fn equilibrium_quality_u<T: Float>(
     h_gas: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [enthalpy, h_liquid, h_gas];
-    let a: [f64; 3] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 3] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &equilibrium_quality_meta(&a),
@@ -1184,7 +1184,7 @@ pub fn slip_quality_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let ph = phases.parts();
     let m = [alpha, ph[0], ph[1], ph[2], ph[3], slip];
-    let a: [f64; 6] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 6] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &slip_quality_meta(&a),
@@ -1305,7 +1305,7 @@ pub fn slip_ratio_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let ph = phases.parts();
     let m = [x, alpha, ph[0], ph[1], ph[2], ph[3]];
-    let a: [f64; 6] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 6] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &slip_ratio_meta(&a),

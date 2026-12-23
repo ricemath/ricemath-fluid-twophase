@@ -535,15 +535,3 @@ impl<T: Float> crate::phases::Phases<T> {
         MeasuredPhases::new(rho_liquid, rho_gas, mu_liquid, mu_gas)
     }
 }
-
-/// Names of the four phase properties.
-pub(crate) const PHASE_NAMES: [&str; 4] = ["rho_liquid", "rho_gas", "mu_liquid", "mu_gas"];
-
-/// Range of the four phase properties at the nominal point `p` (`rho_gas < rho_liquid`,
-/// `mu_gas <= mu_liquid`): low and high limit of each.
-pub(crate) fn phase_range(p: &[f64]) -> ([f64; 4], [f64; 4]) {
-    (
-        [p[1], 0.0, p[3], 0.0],
-        [f64::INFINITY, p[0], f64::INFINITY, p[2]],
-    )
-}

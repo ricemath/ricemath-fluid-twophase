@@ -446,7 +446,7 @@ pub fn friedel_multiplier_u<T: Float>(
         f_gas_only,
         g,
     ];
-    let a: [f64; 11] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 11] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &friedel_multiplier_meta(&a),

@@ -287,8 +287,7 @@ const CRITICAL_PRESSURE_RATIO_LEUNG_NAMES: [&str; 1] = ["w"];
 
 const CRITICAL_PRESSURE_RATIO_LEUNG_REASONS: [&str; 1] = no_slope!("w");
 
-fn critical_pressure_ratio_leung_meta(a: &[f64; 1]) -> Meta<1> {
-    let _ = a;
+fn critical_pressure_ratio_leung_meta() -> Meta<1> {
     Meta {
         names: CRITICAL_PRESSURE_RATIO_LEUNG_NAMES,
         reasons: CRITICAL_PRESSURE_RATIO_LEUNG_REASONS,
@@ -297,8 +296,8 @@ fn critical_pressure_ratio_leung_meta(a: &[f64; 1]) -> Meta<1> {
     }
 }
 
-fn critical_pressure_ratio_leung_gradient(a: &[f64; 1]) -> [f64; 1] {
-    let [w] = *a;
+fn critical_pressure_ratio_leung_gradient(a: [f64; 1]) -> [f64; 1] {
+    let [w] = a;
     let r = critical_pressure_ratio_leung::<f64>(w).unwrap_or(f64::NAN);
     [leung_ratio_slope(w, r)]
 }
@@ -337,12 +336,11 @@ pub fn critical_pressure_ratio_leung_u<T: Float>(
     w: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [w];
-    let a: [f64; 1] = core::array::from_fn(|i| m[i].value().to_f64());
     run_u(
         m,
-        &critical_pressure_ratio_leung_meta(&a),
+        &critical_pressure_ratio_leung_meta(),
         critical_pressure_ratio_leung::<T>(w.value()),
-        critical_pressure_ratio_leung_gradient,
+        |a| critical_pressure_ratio_leung_gradient(*a),
     )
 }
 
@@ -383,9 +381,9 @@ pub fn critical_pressure_ratio_leung_propagate(
         values,
         std_devs,
         correlation,
-        &critical_pressure_ratio_leung_meta(values),
+        &critical_pressure_ratio_leung_meta(),
         plain,
-        critical_pressure_ratio_leung_gradient,
+        |a| critical_pressure_ratio_leung_gradient(*a),
     )
 }
 
@@ -452,7 +450,7 @@ pub fn critical_mass_flux_leung_u<T: Float>(
     rho0: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [w, p0, rho0];
-    let a: [f64; 3] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 3] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &critical_mass_flux_leung_meta(&a),
@@ -560,7 +558,7 @@ pub fn critical_slip_ratio_fauske_u<T: Float>(
     rho_gas: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [rho_liquid, rho_gas];
-    let a: [f64; 2] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 2] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &critical_slip_ratio_fauske_meta(&a),
@@ -668,7 +666,7 @@ pub fn critical_slip_ratio_moody_u<T: Float>(
     rho_gas: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [rho_liquid, rho_gas];
-    let a: [f64; 2] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 2] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &critical_slip_ratio_moody_meta(&a),
@@ -781,7 +779,7 @@ pub fn fitting_multiplier_homogeneous_u<T: Float>(
     rho_gas: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [x, rho_liquid, rho_gas];
-    let a: [f64; 3] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 3] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &fitting_multiplier_homogeneous_meta(&a),
@@ -899,7 +897,7 @@ pub fn fitting_multiplier_chisholm_u<T: Float>(
     b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [x, rho_liquid, rho_gas, b];
-    let a: [f64; 4] = core::array::from_fn(|i| m[i].value().to_f64());
+    let a: [f64; 4] = m.map(|v| v.value().to_f64());
     run_u(
         m,
         &fitting_multiplier_chisholm_meta(&a),
