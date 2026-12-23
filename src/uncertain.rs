@@ -396,6 +396,74 @@ pub(crate) fn measure_all<const N: usize>(
     Ok(out)
 }
 
+/// The standard deviation of an output with gradient `g`, standard deviations `u` and correlation `corr`.
+pub(crate) fn std_of<const N: usize>(
+    g: &[f64; N],
+    u: &[f64; N],
+    corr: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let mut var = 0.0;
+    for i in 0..N {
+        for j in 0..N {
+            let r = match corr {
+                Some(r) => r[i][j],
+                None => f64::from(u8::from(i == j)),
+            };
+            var += g[i] * g[j] * u[i] * u[j] * r;
+        }
+    }
+    libm::sqrt(if var > 0.0 { var } else { 0.0 })
+}
+
+/// A seam for `eval`: the step of the value and the name of the input that is near it.
+pub(crate) type Seam = Option<(f64, &'static str)>;
+
+/// Make the `Meta` of a function from its nominal values `a`. `ph` is the index of the four phase
+/// inputs (`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`) when there are some; `unit` lists the inputs
+/// with the range 0 to 1; `lows` sets other lower limits (an input not listed has the range 0 to infinity).
+pub(crate) fn meta_of<const N: usize>(
+    names: [&'static str; N],
+    reasons: [&'static str; N],
+    a: &[f64; N],
+    phases: &[usize],
+    unit: &[usize],
+    lows: &[(usize, f64)],
+) -> Meta<N> {
+    let mut lo = [0.0; N];
+    let mut hi = [f64::INFINITY; N];
+    for &p in phases {
+        lo[p] = a[p + 1];
+        hi[p + 1] = a[p];
+        lo[p + 2] = a[p + 3];
+        hi[p + 3] = a[p + 2];
+    }
+    for &i in unit {
+        hi[i] = 1.0;
+    }
+    for &(i, v) in lows {
+        lo[i] = v;
+    }
+    Meta {
+        names,
+        reasons,
+        lo,
+        hi,
+    }
+}
+
+/// Flatten the parts of a call: the real inputs and the four phase inputs in plain order.
+pub(crate) fn flat<T: Float, const N: usize>(parts: &[&[Measured<T>]]) -> [Measured<T>; N] {
+    let mut out = [Measured::exact(T::ZERO); N];
+    let mut k = 0;
+    for p in parts {
+        for v in *p {
+            out[k] = *v;
+            k += 1;
+        }
+    }
+    out
+}
+
 /// Run a `_u` form: `grad` gives the exact partial derivatives at the nominal point.
 pub(crate) fn run_u<T: Float, const N: usize>(
     m: [Measured<T>; N],

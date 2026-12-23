@@ -510,3 +510,232 @@ pub fn friedel_multiplier_propagate(
         friedel_multiplier_gradient,
     )
 }
+
+// ---- Froude and Weber numbers with an uncertainty ----
+
+use crate::uncertain::meta_of;
+
+const FROUDE_NAMES: [&str; 4] = ["mass_flux", "density", "diameter", "g"];
+const WEBER_NAMES: [&str; 4] = ["mass_flux", "density", "diameter", "sigma"];
+
+/// Exact partial derivatives of the Froude number `(G / rho)^2 / (g D)`.
+fn froude_gradient(a: &[f64; 4]) -> [f64; 4] {
+    let [mass_flux, density, diameter, g] = *a;
+    let f = froude_unchecked(mass_flux, density, diameter, g);
+    [
+        2.0 * mass_flux / (density * density * g * diameter),
+        -2.0 * f / density,
+        -f / diameter,
+        -f / g,
+    ]
+}
+
+/// Exact partial derivatives of the Weber number `G^2 D / (sigma rho)`.
+fn weber_gradient(a: &[f64; 4]) -> [f64; 4] {
+    let [mass_flux, density, diameter, sigma] = *a;
+    let w = weber_unchecked(mass_flux, density, diameter, sigma);
+    [
+        2.0 * mass_flux * diameter / (sigma * density),
+        -w / density,
+        w / diameter,
+        -w / sigma,
+    ]
+}
+
+/// `two_phase_froude_number` with an uncertainty: one [`Measured`] for each real input, in the order of the
+/// plain function. The value has the bits of the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `mass_flux`, `density`, `diameter` and `g` to the Froude number.
+/// The plain call is unchanged. A standard deviation has the unit of its input. A nominal value within
+/// 2 standard deviations of a limit of its range gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_froude_number_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = two_phase_froude_number_u(m(4.0), m(2.0), m(1.0), m(2.0)).unwrap();
+/// assert_eq!(r.value, 2.0);
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`two_phase_froude_number`]: the plain call.
+pub fn two_phase_froude_number_u<T: Float>(
+    mass_flux: Measured<T>,
+    density: Measured<T>,
+    diameter: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m = [mass_flux, density, diameter, g];
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &froude_meta(&a),
+        two_phase_froude_number::<T>(
+            mass_flux.value(),
+            density.value(),
+            diameter.value(),
+            g.value(),
+        ),
+        froude_gradient,
+    )
+}
+
+fn froude_meta(a: &[f64; 4]) -> Meta<4> {
+    meta_of(
+        FROUDE_NAMES,
+        no_slope!("mass_flux", "density", "diameter", "g"),
+        a,
+        &[],
+        &[],
+        &[],
+    )
+}
+
+fn weber_meta(a: &[f64; 4]) -> Meta<4> {
+    meta_of(
+        WEBER_NAMES,
+        no_slope!("mass_flux", "density", "diameter", "sigma"),
+        a,
+        &[],
+        &[],
+        &[],
+    )
+}
+
+/// `two_phase_froude_number` with arrays of values and standard deviations and an optional correlation
+/// matrix. It gives the output and the full gradient, also of an exact input.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_froude_number_propagate;
+/// let p = two_phase_froude_number_propagate(&[4.0, 2.0, 1.0, 2.0], &[0.04, 0.02, 0.01, 0.02], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`two_phase_froude_number`]: the plain call.
+pub fn two_phase_froude_number_propagate(
+    values: &[f64; 4],
+    std_devs: &[f64; 4],
+    correlation: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &froude_meta(values),
+        two_phase_froude_number::<f64>(values[0], values[1], values[2], values[3]),
+        froude_gradient,
+    )
+}
+
+/// `two_phase_weber_number` with an uncertainty: one [`Measured`] for each real input, in the order of the
+/// plain function. The value has the bits of the plain result.
+///
+/// # Usage
+///
+/// Use it to carry the uncertainty of `mass_flux`, `density`, `diameter` and `sigma` to the Weber number.
+/// The plain call is unchanged. A standard deviation has the unit of its input. A nominal value within
+/// 2 standard deviations of a limit of its range gives the `near_limit` warning.
+///
+/// # Errors
+///
+/// The error of the plain call, or [`UncertainError::Unavailable`] when an input with a standard
+/// deviation has no finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_weber_number_u;
+/// use ricemath_fluid_twophase::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = two_phase_weber_number_u(m(4.0), m(2.0), m(1.0), m(2.0)).unwrap();
+/// assert_eq!(r.value, 4.0);
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`two_phase_weber_number`]: the plain call.
+pub fn two_phase_weber_number_u<T: Float>(
+    mass_flux: Measured<T>,
+    density: Measured<T>,
+    diameter: Measured<T>,
+    sigma: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let m = [mass_flux, density, diameter, sigma];
+    let a = m.map(|v| v.value().to_f64());
+    run_u(
+        m,
+        &weber_meta(&a),
+        two_phase_weber_number::<T>(
+            mass_flux.value(),
+            density.value(),
+            diameter.value(),
+            sigma.value(),
+        ),
+        weber_gradient,
+    )
+}
+
+/// `two_phase_weber_number` with arrays of values and standard deviations and an optional correlation
+/// matrix. It gives the output and the full gradient, also of an exact input.
+///
+/// # Usage
+///
+/// Use it when the inputs are in arrays, in the order of the plain function. The matrix must be
+/// symmetric, with a diagonal of 1, and positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], the error of the plain
+/// call, or [`UncertainError::Unavailable`] when a slope is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_twophase::friedel::two_phase_weber_number_propagate;
+/// let p = two_phase_weber_number_propagate(&[4.0, 2.0, 1.0, 2.0], &[0.04, 0.02, 0.01, 0.02], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`two_phase_weber_number`]: the plain call.
+pub fn two_phase_weber_number_propagate(
+    values: &[f64; 4],
+    std_devs: &[f64; 4],
+    correlation: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &weber_meta(values),
+        two_phase_weber_number::<f64>(values[0], values[1], values[2], values[3]),
+        weber_gradient,
+    )
+}
