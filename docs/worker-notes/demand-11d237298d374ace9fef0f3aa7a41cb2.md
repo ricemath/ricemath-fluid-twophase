@@ -9,3 +9,4 @@ Raw comparisons now pass using system Git: all 13 changed Rust files preserve ev
 All 70 public functions now pass opening-usage and related-reading checks. Page checks, overview tests and Rustdoc pass; the gate has passed the ordinary Rust suite and is continuing through feature and binding checks. No runtime source lines or R files changed.
 The gate passed no_std tests, 72 doctests, AVX2/scalar checks, and ARM64 NEON batch tests under qemu. Waiting for the remaining language-binding and documentation checks; no further source edits are needed.
 Warnings-as-errors Rustdoc, microcontroller builds, and C smoke/replay/example checks passed. The gate is now running Go race-detector tests after clean Go lint checks; no new failure or source change.
+Go race-detector tests, benchmarks and cross builds passed; the isolated Go-module check is running. Continuing to wait for the declared gate rather than changing its checks.
