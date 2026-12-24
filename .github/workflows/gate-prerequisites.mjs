@@ -296,7 +296,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /id: auth\n/);
   assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v[\d.]+/);
   const steps = publish.split(/^      - /m).slice(1);
-  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  const publishSteps = steps.filter((step) => /^run: cargo publish --locked$/m.test(step));
   assert.equal(publishSteps.length, 1, 'exactly one cargo publish step exists');
   assert.match(publishSteps[0], /^        if: steps\.exists\.outputs\.found == 'false'$/m);
   assert.match(publishSteps[0], /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}$/m);
