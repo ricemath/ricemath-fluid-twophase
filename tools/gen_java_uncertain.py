@@ -8,6 +8,7 @@ Run: python3 -I tools/gen_java_uncertain.py [--check]
 
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,7 +77,7 @@ def method(name: str, names: list[str]) -> str:
 def build() -> str:
     """Return the text of FluidTwophase.java with the generated block."""
     text = TARGET.read_text()
-    body = "".join(method(n, i) for n, i in rows())
+    body = "".join(starmap(method, rows()))
     block = BEGIN + body + END
     if BEGIN in text:
         head, rest = text.split(BEGIN, 1)
