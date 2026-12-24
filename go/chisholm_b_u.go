@@ -61,7 +61,8 @@ func clampF(x, lo, hi float64) float64 { return math.Min(math.Max(x, lo), hi) }
 // value step is the largest step to any hit region (as in the Rust code). It is a seam only when
 // the best standard deviation is above 0.
 func bSeams[T Float](point [2]float64, sds [2]float64, u []float64, corr [][]float64,
-	value func(k int, g, mf float64) float64, grad func(k int) []float64, selVal float64) []Seam[T] {
+	value func(k int, g, mf float64) float64, grad func(k int) []float64, selVal float64,
+) []Seam[T] {
 	g, mf := point[0], point[1]
 	ug, um := sds[0], sds[1]
 	home := bHome(g, mf)

@@ -65,8 +65,10 @@ func MomentumDensityPropagate[T Float](values, stdDevs []T, corr [][]float64) (R
 	return momentumDensityU[T]().propagate(values, stdDevs, corr)
 }
 
-var accelerationNames = []string{"mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in",
-	"x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"}
+var accelerationNames = []string{
+	"mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in",
+	"x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out",
+}
 
 func accelerationPressureChangeU[T Float]() ufunc[T] {
 	return ufunc[T]{
@@ -108,8 +110,10 @@ func AccelerationPressureChangePropagate[T Float](values, stdDevs []T, corr [][]
 	return accelerationPressureChangeU[T]().propagate(values, stdDevs, corr)
 }
 
-var homogeneousAccelerationNames = []string{"mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in",
-	"x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"}
+var homogeneousAccelerationNames = []string{
+	"mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in",
+	"x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out",
+}
 
 func homogeneousAccelerationPressureChangeU[T Float]() ufunc[T] {
 	return ufunc[T]{
