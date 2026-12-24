@@ -21,7 +21,10 @@ for (const match of source.matchAll(/export function (\w+)\(([^)]*)\): number/g)
   const [, name, params] = match;
   shapes.set(
     name ?? "",
-    (params ?? "").split(",").map((part): boolean => part.includes("Phases")),
+    (params ?? "")
+      .split(",")
+      .filter((part): boolean => part.trim() !== "")
+      .map((part): boolean => part.includes("Phases")),
   );
 }
 const table = await readFile(
@@ -54,7 +57,6 @@ await test("Given the reference table, When the _U functions run, Then value and
     const devs = inputs.map((x): number => Math.abs(x) * 1e-6 + 1e-12);
     const out = fn(...group(inputs, shape), ...group(devs, shape)) as (number | string)[][];
     const row = out[0] as (number | string)[];
-    if (name.startsWith("cooper")) console.log(JSON.stringify([group(inputs, shape), group(devs, shape), shape]));
     const variance = gradient.reduce((sum, g, i): number => sum + (g * (devs[i] ?? 0)) ** 2, 0);
     const plainValue = plainFns[name]?.(...group(inputs, shape)) as number;
     assert.ok(Object.is(row[0], plainValue), `${name}: value bits equal the plain call`);
