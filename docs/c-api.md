@@ -2353,3 +2353,23 @@ invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured calls (`_u` and `_f32_u`)
+
+The optional header `ricemath_fluid_twophase_uncertain.h` also declares
+`rm_fluid_twophase_<name>_u` (double) and `rm_fluid_twophase_<name>_f32_u` (float) for every function
+that has a `_propagate` form. The parameter order is the plain order. Each real input is an
+`rm_measured` (`value`, `std_dev`); each phases pointer is a `rm_fluid_twophase_phases_u` (or
+`_f32_u`) with four `rm_measured` fields; the result is one `rm_measured_out` (`value`, `std_dev`,
+`note`); the error detail stays last. The inputs are independent.
+
+Frozen layout: `rm_measured` is 16 bytes (`std_dev` at offset 8; float form 8 bytes, offset 4).
+`rm_measured_out` is 24 bytes (`note` at offset 16; float form 12 bytes, offset 8). Each type has its
+own include guard (`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED`,
+`RM_MEASURED_OUT_F32_DEFINED`), so another ricemath header can define the same types.
+
+Always inspect `note`: 0 means nothing to report; otherwise it is kind + 256 * (input position + 1);
+use `rm_fluidtwophase_note_text` for the static text. The calls give the same bits as the
+`_propagate` calls. On any status other than 0 the output memory is unchanged; a bad `std_dev` gives
+kind 1 with the field name `std_dev`. The five functions of module `basic` and `phases_new` have no
+measured form.

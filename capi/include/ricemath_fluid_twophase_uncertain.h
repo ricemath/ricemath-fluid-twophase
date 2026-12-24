@@ -37,6 +37,24 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+#ifndef RM_FLUID_TWOPHASE_PHASES_U_DEFINED
+#define RM_FLUID_TWOPHASE_PHASES_U_DEFINED
+typedef struct { rm_measured rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_u;
+typedef struct {
+  rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas;
+} rm_fluid_twophase_phases_f32_u;
+#endif
+/* Measured calls: rm_fluid_twophase_<name>_u (double) and rm_fluid_twophase_<name>_f32_u (float).
+ * Same parameter order as the plain call; each real input is an rm_measured (value, std_dev);
+ * each phases pointer points to rm_fluid_twophase_phases_u (four rm_measured fields); the one
+ * result is *out (rm_measured_out: value, std_dev, note); error detail stays last. FROZEN LAYOUT:
+ * rm_measured is {value, std_dev} (16 bytes, offsets 0 and 8; f32: 8 bytes, 0 and 4);
+ * rm_measured_out is {value, std_dev, note} (24 bytes, note at offset 16; f32: 12 bytes, note at
+ * offset 8). Always inspect note: 0 nothing to report, else kind + 256 * (input position + 1)
+ * (see rm_fluidtwophase_note_text). The inputs are independent. Status, null pointers (kind 3 at
+ * the argument position of a required phases or out pointer), bad std_dev (kind 1, field
+ * "std_dev"), and the rule that out is written only on status 0 are as for _propagate. The five
+ * functions of module basic and phases_new have no measured form. */
 const char *rm_fluidtwophase_note_text(int32_t note);
 const char *rm_fluid_twophase_note_text(int32_t note);
 /* zivi_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
@@ -259,6 +277,116 @@ int32_t rm_fluidtwophase_huq_loth_void_fraction_propagate_f32(const float *value
 int32_t rm_fluidtwophase_baroczy_void_fraction_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
 /* baroczy_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
 int32_t rm_fluidtwophase_baroczy_void_fraction_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_zivi_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_zivi_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_smith_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_smith_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_armand_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_armand_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_martinelli_parameter_u(rm_measured dp_liquid, rm_measured dp_gas, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_martinelli_parameter_f32_u(rm_measured_f32 dp_liquid, rm_measured_f32 dp_gas, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_liquid_multiplier_u(rm_measured martinelli, rm_measured c, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_liquid_multiplier_f32_u(rm_measured_f32 martinelli, rm_measured_f32 c, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_gas_multiplier_u(rm_measured martinelli, rm_measured c, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_gas_multiplier_f32_u(rm_measured_f32 martinelli, rm_measured_f32 c, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_gradient_u(rm_measured dp_liquid, rm_measured dp_gas, rm_measured c, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_gradient_f32_u(rm_measured_f32 dp_liquid, rm_measured_f32 dp_gas, rm_measured_f32 c, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_equilibrium_quality_u(rm_measured enthalpy, rm_measured h_liquid, rm_measured h_gas, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_equilibrium_quality_f32_u(rm_measured_f32 enthalpy, rm_measured_f32 h_liquid, rm_measured_f32 h_gas, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_two_phase_froude_number_u(rm_measured mass_flux, rm_measured density, rm_measured diameter, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_two_phase_froude_number_f32_u(rm_measured_f32 mass_flux, rm_measured_f32 density, rm_measured_f32 diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_two_phase_weber_number_u(rm_measured mass_flux, rm_measured density, rm_measured diameter, rm_measured sigma, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_two_phase_weber_number_f32_u(rm_measured_f32 mass_flux, rm_measured_f32 density, rm_measured_f32 diameter, rm_measured_f32 sigma, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_friction_gradient_u(rm_measured darcy_f, rm_measured mass_flux, rm_measured diameter, rm_measured density, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_friction_gradient_f32_u(rm_measured_f32 darcy_f, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 density, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_muller_steinhagen_heck_gradient_u(rm_measured x, rm_measured dp_liquid_only, rm_measured dp_gas_only, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_muller_steinhagen_heck_gradient_f32_u(rm_measured_f32 x, rm_measured_f32 dp_liquid_only, rm_measured_f32 dp_gas_only, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_superficial_gas_velocity_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_superficial_gas_velocity_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_superficial_liquid_velocity_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_superficial_liquid_velocity_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_quality_u(rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured slip, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_quality_f32_u(rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 slip, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_ratio_u(rm_measured x, rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_ratio_f32_u(rm_measured_f32 x, rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_friedel_multiplier_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured sigma, rm_measured mass_flux, rm_measured diameter, rm_measured f_liquid_only, rm_measured f_gas_only, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_friedel_multiplier_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 sigma, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 f_liquid_only, rm_measured_f32 f_gas_only, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_void_weighted_density_u(rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_void_weighted_density_f32_u(rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_momentum_density_u(rm_measured x, rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_momentum_density_f32_u(rm_measured_f32 x, rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_hydrostatic_gradient_u(rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured g, rm_measured sin_angle, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_hydrostatic_gradient_f32_u(rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 g, rm_measured_f32 sin_angle, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gas_velocity_u(rm_measured x, rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gas_velocity_f32_u(rm_measured_f32 x, rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_liquid_velocity_u(rm_measured x, rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_liquid_velocity_f32_u(rm_measured_f32 x, rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_drift_flux_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured c0, rm_measured drift_velocity, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_drift_flux_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_f32 c0, rm_measured_f32 drift_velocity, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_rouhani_axelsson_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured sigma, rm_measured mass_flux, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_rouhani_axelsson_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 sigma, rm_measured_f32 mass_flux, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_coefficient_u(rm_measured gamma, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_coefficient_f32_u(rm_measured_f32 gamma, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_multiplier_u(rm_measured x, rm_measured dp_liquid_only, rm_measured dp_gas_only, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_multiplier_f32_u(rm_measured_f32 x, rm_measured_f32 dp_liquid_only, rm_measured_f32 dp_gas_only, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_gradient_u(rm_measured x, rm_measured dp_liquid_only, rm_measured dp_gas_only, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chisholm_b_gradient_f32_u(rm_measured_f32 x, rm_measured_f32 dp_liquid_only, rm_measured_f32 dp_gas_only, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_drift_flux_quality_u(rm_measured alpha, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured c0, rm_measured drift_velocity, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_drift_flux_quality_f32_u(rm_measured_f32 alpha, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_f32 c0, rm_measured_f32 drift_velocity, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_total_superficial_velocity_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_total_superficial_velocity_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_thom_void_fraction_u(rm_measured x, rm_measured gamma, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_thom_void_fraction_f32_u(rm_measured_f32 x, rm_measured_f32 gamma, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_thom_boiling_superheat_u(rm_measured heat_flux, rm_measured pressure, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_thom_boiling_superheat_f32_u(rm_measured_f32 heat_flux, rm_measured_f32 pressure, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_cooper_pool_boiling_htc_u(rm_measured p_r, rm_measured roughness_um, rm_measured molar_mass, rm_measured heat_flux, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_cooper_pool_boiling_htc_f32_u(rm_measured_f32 p_r, rm_measured_f32 roughness_um, rm_measured_f32 molar_mass, rm_measured_f32 heat_flux, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chen_enhancement_factor_u(rm_measured x_tt, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chen_enhancement_factor_f32_u(rm_measured_f32 x_tt, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chen_suppression_factor_u(rm_measured re_tp, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_chen_suppression_factor_f32_u(rm_measured_f32 re_tp, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_nusselt_vertical_condensation_htc_u(rm_measured rho_liquid, rm_measured rho_gas, rm_measured mu_liquid, rm_measured k_liquid, rm_measured h_fg, rm_measured g, rm_measured length, rm_measured delta_t, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_nusselt_vertical_condensation_htc_f32_u(rm_measured_f32 rho_liquid, rm_measured_f32 rho_gas, rm_measured_f32 mu_liquid, rm_measured_f32 k_liquid, rm_measured_f32 h_fg, rm_measured_f32 g, rm_measured_f32 length, rm_measured_f32 delta_t, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_shah_condensation_htc_u(rm_measured h_liquid, rm_measured x, rm_measured p_r, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_shah_condensation_htc_f32_u(rm_measured_f32 h_liquid, rm_measured_f32 x, rm_measured_f32 p_r, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_pressure_ratio_leung_u(rm_measured w, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_pressure_ratio_leung_f32_u(rm_measured_f32 w, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_mass_flux_leung_u(rm_measured w, rm_measured p0, rm_measured rho0, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_mass_flux_leung_f32_u(rm_measured_f32 w, rm_measured_f32 p0, rm_measured_f32 rho0, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_slip_ratio_fauske_u(rm_measured rho_liquid, rm_measured rho_gas, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_slip_ratio_fauske_f32_u(rm_measured_f32 rho_liquid, rm_measured_f32 rho_gas, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_slip_ratio_moody_u(rm_measured rho_liquid, rm_measured rho_gas, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_critical_slip_ratio_moody_f32_u(rm_measured_f32 rho_liquid, rm_measured_f32 rho_gas, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fitting_multiplier_homogeneous_u(rm_measured x, rm_measured rho_liquid, rm_measured rho_gas, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fitting_multiplier_homogeneous_f32_u(rm_measured_f32 x, rm_measured_f32 rho_liquid, rm_measured_f32 rho_gas, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fitting_multiplier_chisholm_u(rm_measured x, rm_measured rho_liquid, rm_measured rho_gas, rm_measured b, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fitting_multiplier_chisholm_f32_u(rm_measured_f32 x, rm_measured_f32 rho_liquid, rm_measured_f32 rho_gas, rm_measured_f32 b, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gronnerud_multiplier_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured diameter, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gronnerud_multiplier_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gronnerud_gradient_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured dp_liquid_only, rm_measured mass_flux, rm_measured diameter, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gronnerud_gradient_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 dp_liquid_only, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_acceleration_pressure_change_u(rm_measured mass_flux, rm_measured x_in, rm_measured alpha_in, const rm_fluid_twophase_phases_u *phases_in, rm_measured x_out, rm_measured alpha_out, const rm_fluid_twophase_phases_u *phases_out, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_acceleration_pressure_change_f32_u(rm_measured_f32 mass_flux, rm_measured_f32 x_in, rm_measured_f32 alpha_in, const rm_fluid_twophase_phases_f32_u *phases_in, rm_measured_f32 x_out, rm_measured_f32 alpha_out, const rm_fluid_twophase_phases_f32_u *phases_out, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_acceleration_pressure_change_u(rm_measured mass_flux, rm_measured x_in, const rm_fluid_twophase_phases_u *phases_in, rm_measured x_out, const rm_fluid_twophase_phases_u *phases_out, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_acceleration_pressure_change_f32_u(rm_measured_f32 mass_flux, rm_measured_f32 x_in, const rm_fluid_twophase_phases_f32_u *phases_in, rm_measured_f32 x_out, const rm_fluid_twophase_phases_f32_u *phases_out, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gregory_scott_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_gregory_scott_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured mass_flux, rm_measured diameter, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_dix_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured sigma, rm_measured mass_flux, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_dix_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 sigma, rm_measured_f32 mass_flux, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_rouhani_axelsson_2_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured sigma, rm_measured mass_flux, rm_measured diameter, rm_measured g, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_rouhani_axelsson_2_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 sigma, rm_measured_f32 mass_flux, rm_measured_f32 diameter, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fauske_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_fauske_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_huq_loth_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_huq_loth_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_baroczy_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_baroczy_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
