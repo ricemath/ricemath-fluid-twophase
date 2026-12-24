@@ -1,8 +1,10 @@
 //! Uncertainty propagation at the C boundary: `<function>_propagate` and `<function>_propagate_f32`.
 //! No formulas here: each export calls the `_propagate` function of the core crate (computed in
 //! `f64`; the `f32` forms round each output once). Output memory is written only on status 0.
+#[cfg(feature = "std")]
+use crate::RM_FLUIDTWOPHASE_PANIC;
 use crate::{
-    Fault, RM_FLUIDTWOPHASE_INVALID_INPUT, RM_FLUIDTWOPHASE_NULL_POINTER, RM_FLUIDTWOPHASE_PANIC,
+    Fault, RM_FLUIDTWOPHASE_INVALID_INPUT, RM_FLUIDTWOPHASE_NULL_POINTER,
     RM_FLUIDTWOPHASE_UNKNOWN_ERROR, RmFluidtwophaseErrorDetail, fault_of, finish,
 };
 use core::ffi::c_char;
