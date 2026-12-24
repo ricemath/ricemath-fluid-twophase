@@ -46,6 +46,16 @@ def adapter(name: str, args: list[str], *, single: bool) -> tuple[str, int]:
     return "\n".join([*lines, "    }", "    return status;", "}"]), index
 
 
+def propagate_adapter(name: str) -> str:
+    """Emit the independent-input propagation call of one function."""
+    return "\n".join([
+        f"static int32_t prop_{name}(const double *v, const double *s, double *value,",
+        "    double *std_dev, int32_t *note, double *grad,",
+        "    rm_fluidtwophase_error_detail *detail) {",
+        f"    return rm_fluidtwophase_{name}_propagate(v, s, NULL, value, std_dev, note,",
+        "        grad, detail);", "}"])
+
+
 def wrapper(name: str, args: list[str]) -> str:
     """Emit a namespace function with usage, units, result and error help."""
     names = [arg.split()[-1].lstrip("*") for arg in args]
@@ -103,8 +113,12 @@ def generated() -> dict[Path, str]:
         for single in (False, True):
             code, count = adapter(name, args, single=single)
             table.append(code)
+        prop = "NULL"
+        if name in propagated:
+            table.append(propagate_adapter(name))
+            prop = f"prop_{name}"
         entries.append(f'    {{"{name}", {count}, {int(name == "phases_new")}, '
-                       f"call_{name}, call_{name}_f32}}")
+                       f"call_{name}, call_{name}_f32, {prop}}}")
         output[DEST / "+ricemath/+fluidtwophase" / f"{name}.m"] = wrapper(name, args)
     table += ["static const Entry entries[] = {", ",\n".join(entries), "};", ""]
     output[DEST / "ricemath_fluidtwophase_mex_table.h"] = "\n".join(table)

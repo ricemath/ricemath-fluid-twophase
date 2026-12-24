@@ -13,6 +13,14 @@ function [result, err] = ricemath_fluidtwophase_call(name, varargin)
             args{end + 1} = value;
         end
     end
+    if ~all(cellfun(@isnumeric, args))
+        % A nonnumeric argument: pass structs on to the gateway, which checks them.
+        [result, err] = ricemath_fluidtwophase_mex(name, args{:});
+        if nargout < 2 && ~isempty(err)
+            error(['ricemath:fluidtwophase:', err.kind_name], '%s', err.message);
+        end
+        return
+    end
     shape = 0;
     precision = 'double';
     for index = 1:numel(args)
