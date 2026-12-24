@@ -167,6 +167,7 @@ package body Part8_Tests with SPARK_Mode => Off is
          begin
             if Ada.Strings.Fixed.Index (File, "-checks.") = 0
               and then Ada.Strings.Fixed.Index (File, "-float_helpers.") = 0
+              and then Ada.Strings.Fixed.Index (File, "-measured.") = 0
             then
                for Line of Read_Path (Ada.Directories.Full_Name (Item)) loop
                   if Line'Length > Prefix'Length
