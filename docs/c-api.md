@@ -2373,3 +2373,39 @@ use `rm_fluidtwophase_note_text` for the static text. The calls give the same bi
 `_propagate` calls. On any status other than 0 the output memory is unchanged; a bad `std_dev` gives
 kind 1 with the field name `std_dev`. The five functions of module `basic` and `phases_new` have no
 measured form.
+
+## Numbers with an uncertainty
+
+Use the optional header `ricemath_fluid_twophase_uncertain.h` when an input is a measurement with a standard deviation. The release archive holds both headers. The plain header and the plain calls do not change.
+
+The plain call and the measured call of `zivi_void_fraction` side by side:
+
+```c
+/* plain: numbers in, number out */
+rm_fluidtwophase_zivi_void_fraction(0.1, &p, &plain, NULL);
+
+/* measured: each input has a value and a std_dev; the result has a note */
+rm_fluid_twophase_zivi_void_fraction_u(x, &m, &out, NULL);
+```
+
+Read `out.note` after every call, also when the status is 0. A note of 0 means nothing to report. Kind 1 is `near_limit`: an input is within two standard deviations of a limit. Kind 2 is `unavailable`: the output has no value. A bad `std_dev` gives an error status and leaves the output unchanged. `rm_fluidtwophase_note_text(note)` gives a static text.
+
+The example is [capi/examples/uncertain.c](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/examples/uncertain.c). The `rm_fluid_twophase_<name>_f32_u` calls do the same in float.
+
+<!-- expected output of capi/examples/uncertain.c -->
+```text
+plain: 0.938365521399099
+measured: 0.938365521399099 +- 0.00642619
+measured: note 0 (nothing to report)
+near the limit: status=0
+near the limit: note kind=1 input=0 text=near_limit: input 1 is within two standard deviations of a limit or a seam
+bad std_dev: status=513 kept=1
+linked: 0.938365521399099 +- 0.00644672 d/dx=0.642619
+linked: note 0 (nothing to report)
+```
+
+The lower-level form is `rm_fluidtwophase_zivi_void_fraction_propagate`. It takes the inputs as arrays and an optional `corr` matrix for inputs that are linked. The example ends with this call:
+
+```c
+rm_fluidtwophase_zivi_void_fraction_propagate(values, sds, corr, &value, &sd, &note, grad, NULL);
+```

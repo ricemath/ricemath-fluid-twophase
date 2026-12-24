@@ -399,6 +399,9 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/t
 target/capi/propagate tests/data/uncertain_reference.tsv capi/include/ricemath_fluidtwophase.h
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/measured.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/measured
 target/capi/measured tests/data/uncertain_reference.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/uncertain.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain > target/capi/uncertain.out
+test -s target/capi/uncertain.out
 target/capi/smoke
 step "C library: SVERIF replay of the fixture stream, fresh points and error calls (D5.2, D5.4, D5.5, D5.10, D5.13)"
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results.tsv
