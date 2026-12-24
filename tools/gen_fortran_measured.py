@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write fortran/src/ricemath_fluid_twophase_measured.f90 from the plain Fortran interfaces and the C header.
 
 Run: python3 -I tools/gen_fortran_measured.py. The output is generated; do not edit it by hand.

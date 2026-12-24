@@ -56,3 +56,20 @@ fn generated_fortran_files_are_current() {
         assert_eq!(new, old, "{f} is not current");
     }
 }
+
+#[test]
+fn readme_shows_plain_calls_first_then_the_measured_section() {
+    // Given the Fortran README, when read, then plain examples come before the uncertainty section,
+    // which shows the note text and says that plain calls do not change.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let text = std::fs::read_to_string(root.join("fortran/README.md")).unwrap();
+    let plain = text.find("## Example").unwrap();
+    let section = text.find("## Numbers with an uncertainty").unwrap();
+    let release = text.find("## Release notes").unwrap();
+    assert!(plain < section && section < release);
+    assert!(!text[..section].to_lowercase().contains("uncertain"));
+    let body = &text[section..release];
+    assert!(body.contains("Plain calls do not change."));
+    assert!(body.contains("rm_note_text"));
+    assert!(body.contains("_propagate"));
+}
