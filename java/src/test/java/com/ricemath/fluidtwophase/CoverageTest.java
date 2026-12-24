@@ -67,9 +67,30 @@ public final class CoverageTest {
             }
             Check.that(found, "Java method " + java + (f32 ? " (float form)" : " (double form)") + " for " + name);
         }
+        String uncertain = Files.readString(Path.of("capi/include/ricemath_fluid_twophase_uncertain.h"),
+            StandardCharsets.UTF_8);
+        Matcher u = Pattern.compile("rm_fluidtwophase_(\\w+)_propagate\\(").matcher(uncertain);
+        int propagating = 0;
+        while (u.find()) {
+            String java = camel(u.group(1));
+            propagating++;
+            boolean measured = false;
+            boolean arrays = false;
+            for (Method method : FluidTwophase.class.getMethods()) {
+                measured |= method.getName().equals(java) && method.getReturnType() == MeasuredResult.class
+                    && Arrays.stream(method.getParameterTypes()).allMatch(t -> t == Measured.class);
+                arrays |= method.getName().equals(java + "Propagate") && method.getReturnType() == MeasuredResult.class
+                    && Arrays.equals(method.getParameterTypes(), new Class<?>[] {double[].class, double[].class,
+                        double[][].class});
+            }
+            Check.that(measured, "Measured overload " + java);
+            Check.that(arrays, "Propagate method " + java + "Propagate");
+        }
+        Check.that(propagating == 55, "the uncertain header lists 55 functions, found " + propagating);
         for (Method method : FluidTwophase.class.getDeclaredMethods()) {
             if (Modifier.isPublic(method.getModifiers())) {
-                Check.that(expectedMethods.contains(method.getName()),
+                String base = method.getName().replaceFirst("Propagate$", "");
+                Check.that(expectedMethods.contains(base),
                     "public method " + method.getName() + " has a function in the header");
             }
         }
