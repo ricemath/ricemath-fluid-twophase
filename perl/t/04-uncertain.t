@@ -39,8 +39,10 @@ sub plain_arguments {
 
 sub measured_phases {
     my ( $phases, $fraction ) = @_;
-    return { map { $_ => { value => $phases->{$_}, std_dev => abs( $phases->{$_} ) * $fraction } }
-            keys %{$phases} };
+    return {
+        map { $_ => { value => $phases->{$_}, std_dev => abs( $phases->{$_} ) * $fraction } }
+            keys %{$phases}
+    };
 }
 
 sub measured_call {
@@ -54,7 +56,9 @@ sub measured_call {
 my @rows;
 open my $handle, '<', "$root/tests/data/uncertain_reference.tsv"
     or croak "cannot open reference: $!";
-while ( my $line = <$handle> ) {
+my @lines = <$handle>;
+close $handle or croak "cannot close reference: $!";
+for my $line (@lines) {
     chomp $line;
     next if $line =~ /\A\#/x || !length $line;
     my ( $name, $n, @rest ) = split /\t/x, $line;
@@ -67,7 +71,6 @@ while ( my $line = <$handle> ) {
         grad   => [ @rest[ $n + 1 .. $n + $n ] ]
         };
 }
-close $handle or croak "cannot close reference: $!";
 ok( scalar @rows, 'reference rows read' );
 
 # Scenario Perl reference calculations and Perl independent variance.
