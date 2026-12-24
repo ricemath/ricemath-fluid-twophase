@@ -13,6 +13,8 @@ type ufunc[T Float] struct {
 	// gradF is used instead of grad when set; f is the plain value as float64 (NaN after a plain error).
 	gradF func(a []float64, f float64) []float64
 	seams func(v []T, a []float64) []Seam[T]
+	// seamsU is used for seams that need the standard deviations (checked) and the correlation matrix.
+	seamsU func(a, u []float64, corr [][]float64) []Seam[T]
 }
 
 func (f ufunc[T]) run(m []Measured[T], corr [][]float64, strict bool) (Result[T], error) {
@@ -50,6 +52,14 @@ func (f ufunc[T]) run(m []Measured[T], corr [][]float64, strict bool) (Result[T]
 	var seams []Seam[T]
 	if f.seams != nil && perr == nil {
 		seams = f.seams(v, a)
+	}
+	if f.seamsU != nil && perr == nil && ValidateStdDevs(m, f.names) == nil &&
+		(corr == nil || (len(corr) == n && CheckCorrelation(corr) == nil)) {
+		u := make([]float64, n)
+		for i := range m {
+			u[i] = float64(m[i].StdDev)
+		}
+		seams = f.seamsU(a, u, corr)
 	}
 	res := PropagateOutput(m, corr, meta, Side[T]{Value: val, Gradient: gt}, perr, seams)
 	if res.Err == nil && strict {
