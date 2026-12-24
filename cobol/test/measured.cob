@@ -299,6 +299,7 @@
                MOVE 0.000001 TO NEAR-REL
                MOVE 1.0E-300 TO NEAR-FLOOR
                PERFORM NEAR
+               IF CK-OK NOT = "Y" DISPLAY REF-NAME NEAR-A " " NEAR-B END-IF
                MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": correlated std_dev"
                    DELIMITED BY SIZE INTO CK-WHAT
