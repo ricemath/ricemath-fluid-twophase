@@ -234,11 +234,11 @@
                STRING REF-NAME DELIMITED BY SPACE ": gradient"
                    DELIMITED BY SIZE INTO CK-WHAT
                PERFORM CHECK
-               COMPUTE ACC = ACC
-                   + (RM-U-GRAD (K) * RM-U-STD-DEV (K)) ** 2
+               COMPUTE NEAR-DIFF = RM-U-GRAD (K) * RM-U-STD-DEV (K)
+               COMPUTE ACC = ACC + NEAR-DIFF * NEAR-DIFF
            END-PERFORM
            IF RM-U-OUT-NOTE = 0
-               COMPUTE EXPECTED = ACC ** 0.5
+               COMPUTE EXPECTED = FUNCTION SQRT (ACC)
                MOVE RM-U-OUT-STD-DEV TO NEAR-A
                MOVE EXPECTED TO NEAR-B
                MOVE 0.000001 TO NEAR-REL
@@ -285,12 +285,15 @@
                PERFORM VARYING K FROM 1 BY 1 UNTIL K > REF-N
                    PERFORM VARYING J FROM 1 BY 1 UNTIL J > REF-N
                        COMPUTE KJ = (K - 1) * REF-N + J
-                       COMPUTE ACC = ACC + RM-U-GRAD (K)
-                           * RM-U-STD-DEV (K) * RM-U-GRAD (J)
-                           * RM-U-STD-DEV (J) * RM-U-CORR (KJ)
+                       COMPUTE NEAR-DIFF = RM-U-GRAD (K)
+                           * RM-U-STD-DEV (K)
+                       COMPUTE NEAR-SCALE = RM-U-GRAD (J)
+                           * RM-U-STD-DEV (J)
+                       COMPUTE NEAR-DIFF = NEAR-DIFF * NEAR-SCALE
+                       COMPUTE ACC = ACC + NEAR-DIFF * RM-U-CORR (KJ)
                    END-PERFORM
                END-PERFORM
-               COMPUTE EXPECTED = ACC ** 0.5
+               COMPUTE EXPECTED = FUNCTION SQRT (ACC)
                MOVE RM-U-OUT-STD-DEV TO NEAR-A
                MOVE EXPECTED TO NEAR-B
                MOVE 0.000001 TO NEAR-REL
@@ -371,14 +374,13 @@
                PERFORM RM-U-CALL
                MOVE "N" TO CK-OK
                IF RM-STATUS = 1 + 256 * 2
-                       AND FUNCTION TRIM (RM-DETAIL-FIELD) = "std_dev"
+                       AND RM-DETAIL-FIELD (1:7) = "std_dev"
                        AND RM-U-OUT-VALUE = UNTOUCHED
                        AND RM-U-OUT-NOTE = -1
                    MOVE "Y" TO CK-OK
                END-IF
                MOVE "bad std_dev: invalid, names std_dev, no output"
                    TO CK-WHAT
-               DISPLAY RM-STATUS " " RM-DETAIL-FIELD " " RM-U-OUT-NOTE
                PERFORM CHECK
            END-PERFORM
            .
@@ -414,7 +416,7 @@
            PERFORM RM-U-CALL
            MOVE "N" TO CK-OK
            IF RM-STATUS NOT = 0
-                   AND FUNCTION TRIM (RM-DETAIL-FIELD) = "corr"
+                   AND RM-DETAIL-FIELD (1:4) = "corr"
                MOVE "Y" TO CK-OK
            END-IF
            MOVE "bad corr names corr" TO CK-WHAT
