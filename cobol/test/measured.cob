@@ -202,6 +202,7 @@
            IF RM-STATUS = 0
                MOVE "Y" TO CK-OK
            END-IF
+           MOVE SPACES TO CK-WHAT
            STRING REF-NAME DELIMITED BY SPACE ": status"
                DELIMITED BY SIZE INTO CK-WHAT
            PERFORM CHECK
@@ -217,6 +218,7 @@
            MOVE 0.000000001 TO NEAR-REL
            MOVE 1.0E-300 TO NEAR-FLOOR
            PERFORM NEAR
+           MOVE SPACES TO CK-WHAT
            STRING REF-NAME DELIMITED BY SPACE ": value"
                DELIMITED BY SIZE INTO CK-WHAT
            PERFORM CHECK
@@ -228,6 +230,7 @@
                MOVE 0.000001 TO NEAR-REL
                MOVE 0.001 TO NEAR-FLOOR
                PERFORM NEAR
+               MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": gradient"
                    DELIMITED BY SIZE INTO CK-WHAT
                PERFORM CHECK
@@ -241,6 +244,7 @@
                MOVE 0.000001 TO NEAR-REL
                MOVE 1.0E-300 TO NEAR-FLOOR
                PERFORM NEAR
+               MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": std_dev"
                    DELIMITED BY SIZE INTO CK-WHAT
                PERFORM CHECK
@@ -261,6 +265,7 @@
                    AND RM-U-OUT-VALUE = VALUE-SAVE
                MOVE "Y" TO CK-OK
            END-IF
+           MOVE SPACES TO CK-WHAT
            STRING REF-NAME DELIMITED BY SPACE ": identity equals none"
                DELIMITED BY SIZE INTO CK-WHAT
            PERFORM CHECK
@@ -291,6 +296,7 @@
                MOVE 0.000001 TO NEAR-REL
                MOVE 1.0E-300 TO NEAR-FLOOR
                PERFORM NEAR
+               MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": correlated std_dev"
                    DELIMITED BY SIZE INTO CK-WHAT
                PERFORM CHECK
@@ -306,6 +312,7 @@
                IF RM-U-OUT-VALUE = VALUE-SAVE AND RM-U-OUT-STD-DEV = 0
                    MOVE "Y" TO CK-OK
                END-IF
+               MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": exact inputs"
                    DELIMITED BY SIZE INTO CK-WHAT
                PERFORM CHECK
@@ -371,6 +378,7 @@
                END-IF
                MOVE "bad std_dev: invalid, names std_dev, no output"
                    TO CK-WHAT
+               DISPLAY RM-STATUS " " RM-DETAIL-FIELD " " RM-U-OUT-NOTE
                PERFORM CHECK
            END-PERFORM
            .
