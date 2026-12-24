@@ -41,10 +41,16 @@ fn archive_copies_both_headers_and_builds_both_samples() {
     assert!(wf.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
     assert!(wf.contains("capi/tests/smoke.c"));
     assert!(wf.contains("capi/examples/uncertain.c"));
-    assert!(root().join("capi/include/ricemath_fluidtwophase.h").exists());
-    assert!(root()
-        .join("capi/include/ricemath_fluid_twophase_uncertain.h")
-        .exists());
+    assert!(
+        root()
+            .join("capi/include/ricemath_fluidtwophase.h")
+            .exists()
+    );
+    assert!(
+        root()
+            .join("capi/include/ricemath_fluid_twophase_uncertain.h")
+            .exists()
+    );
 }
 
 /// Names that a header declares: an identifier before "(" on a declaration line.
@@ -116,15 +122,22 @@ fn page_keeps_plain_first_and_shows_side_by_side_calls() {
         .find("\n## Numbers with an uncertainty\n")
         .expect("section");
     assert!(plain_at < section_at);
-    assert_eq!(text.matches("\n## Numbers with an uncertainty\n").count(), 1);
+    assert_eq!(
+        text.matches("\n## Numbers with an uncertainty\n").count(),
+        1
+    );
     let sec = page_section();
     assert!(sec.contains("rm_fluidtwophase_zivi_void_fraction(0.1"));
     assert!(sec.contains("rm_fluid_twophase_zivi_void_fraction_u("));
     for word in ["note", "near_limit", "unavailable", "status"] {
         assert!(sec.contains(word), "{word}");
     }
-    let linked = sec.find("rm_fluidtwophase_zivi_void_fraction_propagate").expect("linked");
-    let measured = sec.rfind("rm_fluid_twophase_zivi_void_fraction_u(").expect("measured");
+    let linked = sec
+        .find("rm_fluidtwophase_zivi_void_fraction_propagate")
+        .expect("linked");
+    let measured = sec
+        .rfind("rm_fluid_twophase_zivi_void_fraction_u(")
+        .expect("measured");
     assert!(measured < linked, "linked-input form comes last");
 }
 
@@ -141,7 +154,11 @@ fn example_runs_and_matches_the_page() {
         .arg(&exe)
         .output()
         .expect("cc");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&exe).output().expect("example");
     assert!(run.status.success());
     let got = String::from_utf8_lossy(&run.stdout).to_string();
