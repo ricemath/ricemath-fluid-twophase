@@ -1,5 +1,7 @@
 package fluidtwophase
 
+import "math"
+
 // withPhases checks the four phase values in v[0:4] as NewPhases does and calls f.
 func withPhases[T Float](v []T, f func(Phases[T]) (T, error)) (T, error) {
 	p, err := NewPhases(v[0], v[1], v[2], v[3])
@@ -122,7 +124,7 @@ func equilibriumQualityU[T Float]() ufunc[T] {
 		names: names,
 		meta: func(a []float64) Meta {
 			m := rangeMeta(names, a, nil, nil, nil)
-			inf := 1.0 / zeroF
+			inf := math.Inf(1)
 			m.Lo = []float64{-inf, -inf, a[1]}
 			m.Hi = []float64{inf, a[2], inf}
 			return m
