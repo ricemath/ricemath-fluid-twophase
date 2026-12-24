@@ -1,0 +1,27 @@
+with "../../ricemath_fluid_twophase.gpr";
+
+--  The measured overloads call the C library of the capi crate:
+--  cargo build -p ricemath-fluid-twophase-capi, then pass its directory in
+--  RICEMATH_CAPI_DIR (for example target/debug).
+project Measured_Tests is
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+   Capi := external ("RICEMATH_CAPI_DIR", "target/debug");
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/measured_tests";
+   for Exec_Dir use Obj & "/measured_tests";
+   for Main use ("measured_tests.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+
+   package Linker is
+      for Default_Switches ("Ada") use
+        (Capi & "/libricemath_fluid_twophase_capi.a",
+         "-lpthread", "-ldl", "-lm");
+   end Linker;
+end Measured_Tests;

@@ -156,6 +156,7 @@ package body Part8_Tests with SPARK_Mode => Off is
       Search : Ada.Directories.Search_Type;
       Item   : Ada.Directories.Directory_Entry_Type;
       Count  : Natural := 0;
+      Overloads : Boolean := False;
       Prefix : constant String := "   function ";
    begin
       Check_Function (Doc, "New_Phases");
@@ -167,9 +168,16 @@ package body Part8_Tests with SPARK_Mode => Off is
          begin
             if Ada.Strings.Fixed.Index (File, "-checks.") = 0
               and then Ada.Strings.Fixed.Index (File, "-float_helpers.") = 0
+              and then Ada.Strings.Fixed.Index (File, "-measured.") = 0
             then
+               Overloads := False;
                for Line of Read_Path (Ada.Directories.Full_Name (Item)) loop
-                  if Line'Length > Prefix'Length
+                  --  Measured overloads share the plain names: count plain ones only.
+                  if Ada.Strings.Fixed.Index (Line, "Measured overloads") > 0 then
+                     Overloads := True;
+                  end if;
+                  if not Overloads
+                    and then Line'Length > Prefix'Length
                     and then Line (Line'First .. Line'First + Prefix'Length - 1) = Prefix
                   then
                      declare
