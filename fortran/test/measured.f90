@@ -74,7 +74,7 @@ contains
     type(rm_measured_result) :: r1, r2, r3
     integer :: unit, ios, n, i, status
     call get_environment_variable("RICEMATH_UNCERTAIN_REFERENCE", path, status=ios)
-    if (ios /= 0) error stop "RICEMATH_UNCERTAIN_REFERENCE is not set"
+    if (ios /= 0) path = "../tests/data/uncertain_reference.tsv"
     open (newunit=unit, file=trim(path), status="old", action="read", iostat=ios)
     if (ios /= 0) error stop "cannot open the reference table"
     do
@@ -119,7 +119,7 @@ contains
       r3 = fresh()
       status = call_by_name(trim(name), v(1:n), 0 * s(1:n), r3)
       if (status == RM_OK) then
-        call check(same_bits(r3%value, r1%value) .and. r3%std_dev == 0.0_c_double, &
+        call check(same_bits(r3%value, r1%value) .and. abs(r3%std_dev) <= 0.0_c_double, &
                    trim(name) // ": exact inputs")
       end if
     end do
@@ -171,12 +171,12 @@ contains
       status = rm_martinelli_parameter(rm_measured(10.0_c_double, bad(k)), rm_exact(5.0_c_double), r, detail=detail)
       call check(status == RM_INVALID_INPUT, "bad std_dev status")
       call check(field_of(detail) == "std_dev", "bad std_dev names std_dev")
-      call check(r%value == untouched .and. r%note == -1, "no output on error")
+      call check(same_bits(r%value, untouched) .and. r%note == -1, "no output on error")
     end do
     ! Negative zero is a valid exact deviation.
     r = fresh()
     status = rm_martinelli_parameter(rm_measured(10.0_c_double, bad(4)), rm_exact(5.0_c_double), r)
-    call check(status == RM_OK .and. r%std_dev == 0.0_c_double, "negative zero deviation is exact")
+    call check(status == RM_OK .and. abs(r%std_dev) <= 0.0_c_double, "negative zero deviation is exact")
     ! A matrix of the wrong shape, or not positive semidefinite, is invalid input of corr.
     c3 = 0
     r = fresh()
@@ -206,7 +206,7 @@ contains
     call check(status == RM_OK, "near limit keeps status 0")
     call check(rm_note_kind(r) == RM_NOTE_NEAR_LIMIT .and. rm_note_input(r) == 1, "near_limit names x")
     call check(rm_note_text(r) /= "", "note text is not empty")
-    call check(rm_is_available(r) .and. r%std_dev == r%std_dev, "near limit result is complete")
+    call check(rm_is_available(r) .and. abs(r%std_dev) <= huge(1.0_c_double), "near limit result is complete")
     status = rm_phases_new(1000.0_c_double, 1.2_c_double, 1.0e-3_c_double, 1.8e-5_c_double, ph)
     plain_status = rm_zivi_void_fraction(1.5_c_double, ph, plain, plain_detail)
     r = fresh()
@@ -224,12 +224,12 @@ contains
     r = fresh()
     status = rm_chisholm_b_coefficient(rm_exact(5.0_c_double), rm_measured(500.0_c_double, 10.0_c_double), r)
     call check(status == RM_OK .and. rm_note_kind(r) == RM_NOTE_NEAR_LIMIT, "corner warns")
-    call check(r%std_dev > 0.0_c_double .and. r%std_dev == r%std_dev, "corner has a finite std_dev")
-    call check(all(r%grad == r%grad), "corner gradient is finite")
+    call check(r%std_dev > 0.0_c_double .and. abs(r%std_dev) <= huge(1.0_c_double), "corner has a finite std_dev")
+    call check(all(abs(r%grad) <= huge(1.0_c_double)), "corner gradient is finite")
     ! u = 0 on the seam: no warning, zero deviation, no division by zero.
     r = fresh()
     status = rm_chisholm_b_coefficient(rm_exact(5.0_c_double), rm_exact(500.0_c_double), r)
-    call check(status == RM_OK .and. r%note == 0 .and. r%std_dev == 0.0_c_double, "u = 0 at a seam")
+    call check(status == RM_OK .and. r%note == 0 .and. abs(r%std_dev) <= 0.0_c_double, "u = 0 at a seam")
     ! Just outside the seam interval: no warning.
     r = fresh()
     status = rm_chisholm_b_coefficient(rm_exact(5.0_c_double), rm_measured(700.0_c_double, 1.0_c_double), r)
@@ -238,14 +238,14 @@ contains
     r = fresh()
     status = rm_chisholm_b_coefficient(rm_measured(9.5_c_double, 0.1_c_double), rm_exact(300.0_c_double), r)
     call check(status == RM_UNAVAILABLE, "jump: status unavailable")
-    call check(r%value == untouched .and. r%note == -1, "jump: no output written")
+    call check(same_bits(r%value, untouched) .and. r%note == -1, "jump: no output written")
     ! Correlated inputs whose corner crosses the seam: gamma and mass_flux linked.
     r = fresh()
     status = rm_chisholm_b_coefficient(rm_measured(5.0_c_double, 0.05_c_double), &
                                        rm_measured(500.0_c_double, 10.0_c_double), r, &
                                        corr=reshape([1.0_c_double, 0.5_c_double, 0.5_c_double, 1.0_c_double], [2, 2]))
     call check(status == RM_OK .or. status == RM_UNAVAILABLE, "correlated seam has a defined status")
-    if (status == RM_OK) call check(r%std_dev == r%std_dev, "correlated seam std_dev is finite")
+    if (status == RM_OK) call check(abs(r%std_dev) <= huge(1.0_c_double), "correlated seam std_dev is finite")
   end subroutine seams
 
   ! Given an input where the slope does not exist, then the call reports unavailable; exact inputs work.
@@ -260,12 +260,12 @@ contains
                                    rm_exact(300.0_c_double), rm_exact(0.05_c_double), rm_exact(0.02_c_double), &
                                    rm_exact(0.02_c_double), rm_exact(9.81_c_double), r)
     call check(status == RM_UNAVAILABLE, "x = 0 with std_dev: unavailable")
-    call check(r%value == untouched, "unavailable: out unchanged")
+    call check(same_bits(r%value, untouched), "unavailable: out unchanged")
     r = fresh()
     status = rm_friedel_multiplier(rm_exact(0.0_c_double), mp, rm_exact(0.07_c_double), &
                                    rm_exact(300.0_c_double), rm_exact(0.05_c_double), rm_exact(0.02_c_double), &
                                    rm_exact(0.02_c_double), rm_exact(9.81_c_double), r)
-    call check(status == RM_OK .and. r%std_dev == 0.0_c_double, "x = 0 exact: plain value, zero deviation")
+    call check(status == RM_OK .and. abs(r%std_dev) <= 0.0_c_double, "x = 0 exact: plain value, zero deviation")
   end subroutine unavailable_outputs
 
   ! Given correlated inputs, then std_dev follows sqrt(g' C g) for a ratio of two numbers.
