@@ -40,7 +40,9 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #ifndef RM_FLUID_TWOPHASE_PHASES_U_DEFINED
 #define RM_FLUID_TWOPHASE_PHASES_U_DEFINED
 typedef struct { rm_measured rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_u;
-typedef struct { rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_f32_u;
+typedef struct {
+  rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas;
+} rm_fluid_twophase_phases_f32_u;
 #endif
 /* Measured calls: rm_fluid_twophase_<name>_u (double) and rm_fluid_twophase_<name>_f32_u (float).
  * Same parameter order as the plain call; each real input is an rm_measured (value, std_dev);

@@ -3,7 +3,7 @@
 /// Measured call of `zivi_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_zivi_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -15,7 +15,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_zivi_void_fraction_u(x: M64, phases: 
 /// Measured call of `zivi_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_zivi_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_zivi_void_fraction_f32_u(x: M32, phas
 /// Measured call of `chisholm_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -39,7 +39,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_void_fraction_u(x: M64, phas
 /// Measured call of `chisholm_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -51,7 +51,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_void_fraction_f32_u(x: M32, 
 /// Measured call of `smith_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_smith_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -63,7 +63,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_smith_void_fraction_u(x: M64, phases:
 /// Measured call of `smith_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_smith_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -75,7 +75,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_smith_void_fraction_f32_u(x: M32, pha
 /// Measured call of `armand_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_armand_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -87,7 +87,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_armand_void_fraction_u(x: M64, phases
 /// Measured call of `armand_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_armand_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -99,7 +99,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_armand_void_fraction_f32_u(x: M32, ph
 /// Measured call of `lockhart_martinelli_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -111,7 +111,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_void_fraction_u(x
 /// Measured call of `lockhart_martinelli_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -123,7 +123,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_void_fraction_f32
 /// Measured call of `martinelli_parameter` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_martinelli_parameter_u(dp_liquid: M64, dp_gas: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(dp_liquid), Part::One(dp_gas)];
@@ -135,7 +135,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_martinelli_parameter_u(dp_liquid: M64
 /// Measured call of `martinelli_parameter` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_martinelli_parameter_f32_u(dp_liquid: M32, dp_gas: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(dp_liquid), Part::One(dp_gas)];
@@ -147,7 +147,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_martinelli_parameter_f32_u(dp_liquid:
 /// Measured call of `chisholm_liquid_multiplier` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_liquid_multiplier_u(martinelli: M64, c: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(martinelli), Part::One(c)];
@@ -159,7 +159,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_liquid_multiplier_u(martinel
 /// Measured call of `chisholm_liquid_multiplier` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_liquid_multiplier_f32_u(martinelli: M32, c: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(martinelli), Part::One(c)];
@@ -171,7 +171,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_liquid_multiplier_f32_u(mart
 /// Measured call of `chisholm_gas_multiplier` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_gas_multiplier_u(martinelli: M64, c: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(martinelli), Part::One(c)];
@@ -183,7 +183,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_gas_multiplier_u(martinelli:
 /// Measured call of `chisholm_gas_multiplier` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_gas_multiplier_f32_u(martinelli: M32, c: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(martinelli), Part::One(c)];
@@ -195,7 +195,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_gas_multiplier_f32_u(martine
 /// Measured call of `lockhart_martinelli_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_gradient_u(dp_liquid: M64, dp_gas: M64, c: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(dp_liquid), Part::One(dp_gas), Part::One(c)];
@@ -207,7 +207,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_gradient_u(dp_liq
 /// Measured call of `lockhart_martinelli_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_gradient_f32_u(dp_liquid: M32, dp_gas: M32, c: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(dp_liquid), Part::One(dp_gas), Part::One(c)];
@@ -219,7 +219,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_lockhart_martinelli_gradient_f32_u(dp
 /// Measured call of `equilibrium_quality` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_equilibrium_quality_u(enthalpy: M64, h_liquid: M64, h_gas: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(enthalpy), Part::One(h_liquid), Part::One(h_gas)];
@@ -231,7 +231,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_equilibrium_quality_u(enthalpy: M64, 
 /// Measured call of `equilibrium_quality` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_equilibrium_quality_f32_u(enthalpy: M32, h_liquid: M32, h_gas: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(enthalpy), Part::One(h_liquid), Part::One(h_gas)];
@@ -243,7 +243,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_equilibrium_quality_f32_u(enthalpy: M
 /// Measured call of `two_phase_froude_number` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_two_phase_froude_number_u(mass_flux: M64, density: M64, diameter: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(density), Part::One(diameter), Part::One(g)];
@@ -255,7 +255,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_two_phase_froude_number_u(mass_flux: 
 /// Measured call of `two_phase_froude_number` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_two_phase_froude_number_f32_u(mass_flux: M32, density: M32, diameter: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(density), Part::One(diameter), Part::One(g)];
@@ -267,7 +267,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_two_phase_froude_number_f32_u(mass_fl
 /// Measured call of `two_phase_weber_number` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_two_phase_weber_number_u(mass_flux: M64, density: M64, diameter: M64, sigma: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(density), Part::One(diameter), Part::One(sigma)];
@@ -279,7 +279,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_two_phase_weber_number_u(mass_flux: M
 /// Measured call of `two_phase_weber_number` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_two_phase_weber_number_f32_u(mass_flux: M32, density: M32, diameter: M32, sigma: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(density), Part::One(diameter), Part::One(sigma)];
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_two_phase_weber_number_f32_u(mass_flu
 /// Measured call of `friction_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_friction_gradient_u(darcy_f: M64, mass_flux: M64, diameter: M64, density: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(darcy_f), Part::One(mass_flux), Part::One(diameter), Part::One(density)];
@@ -303,7 +303,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_friction_gradient_u(darcy_f: M64, mas
 /// Measured call of `friction_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_friction_gradient_f32_u(darcy_f: M32, mass_flux: M32, diameter: M32, density: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(darcy_f), Part::One(mass_flux), Part::One(diameter), Part::One(density)];
@@ -315,7 +315,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_friction_gradient_f32_u(darcy_f: M32,
 /// Measured call of `muller_steinhagen_heck_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_muller_steinhagen_heck_gradient_u(x: M64, dp_liquid_only: M64, dp_gas_only: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only)];
@@ -327,7 +327,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_muller_steinhagen_heck_gradient_u(x: 
 /// Measured call of `muller_steinhagen_heck_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_muller_steinhagen_heck_gradient_f32_u(x: M32, dp_liquid_only: M32, dp_gas_only: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only)];
@@ -339,7 +339,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_muller_steinhagen_heck_gradient_f32_u
 /// Measured call of `superficial_gas_velocity` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_superficial_gas_velocity_u(x: M64, phases: *const P64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -351,7 +351,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_superficial_gas_velocity_u(x: M64, ph
 /// Measured call of `superficial_gas_velocity` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_superficial_gas_velocity_f32_u(x: M32, phases: *const P32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -363,7 +363,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_superficial_gas_velocity_f32_u(x: M32
 /// Measured call of `superficial_liquid_velocity` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_superficial_liquid_velocity_u(x: M64, phases: *const P64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -375,7 +375,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_superficial_liquid_velocity_u(x: M64,
 /// Measured call of `superficial_liquid_velocity` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_superficial_liquid_velocity_f32_u(x: M32, phases: *const P32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -387,7 +387,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_superficial_liquid_velocity_f32_u(x: 
 /// Measured call of `slip_quality` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_slip_quality_u(alpha: M64, phases: *const P64, slip: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(slip)];
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_slip_quality_u(alpha: M64, phases: *c
 /// Measured call of `slip_quality` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_slip_quality_f32_u(alpha: M32, phases: *const P32, slip: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(slip)];
@@ -411,7 +411,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_slip_quality_f32_u(alpha: M32, phases
 /// Measured call of `slip_ratio` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_slip_ratio_u(x: M64, alpha: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases")];
@@ -423,7 +423,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_slip_ratio_u(x: M64, alpha: M64, phas
 /// Measured call of `slip_ratio` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_slip_ratio_f32_u(x: M32, alpha: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases")];
@@ -435,7 +435,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_slip_ratio_f32_u(x: M32, alpha: M32, 
 /// Measured call of `friedel_multiplier` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_friedel_multiplier_u(x: M64, phases: *const P64, sigma: M64, mass_flux: M64, diameter: M64, f_liquid_only: M64, f_gas_only: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(diameter), Part::One(f_liquid_only), Part::One(f_gas_only), Part::One(g)];
@@ -447,7 +447,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_friedel_multiplier_u(x: M64, phases: 
 /// Measured call of `friedel_multiplier` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_friedel_multiplier_f32_u(x: M32, phases: *const P32, sigma: M32, mass_flux: M32, diameter: M32, f_liquid_only: M32, f_gas_only: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(diameter), Part::One(f_liquid_only), Part::One(f_gas_only), Part::One(g)];
@@ -459,7 +459,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_friedel_multiplier_f32_u(x: M32, phas
 /// Measured call of `void_weighted_density` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_void_weighted_density_u(alpha: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases")];
@@ -471,7 +471,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_void_weighted_density_u(alpha: M64, p
 /// Measured call of `void_weighted_density` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_void_weighted_density_f32_u(alpha: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases")];
@@ -483,7 +483,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_void_weighted_density_f32_u(alpha: M3
 /// Measured call of `momentum_density` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_momentum_density_u(x: M64, alpha: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases")];
@@ -495,7 +495,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_momentum_density_u(x: M64, alpha: M64
 /// Measured call of `momentum_density` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_momentum_density_f32_u(x: M32, alpha: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases")];
@@ -507,7 +507,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_momentum_density_f32_u(x: M32, alpha:
 /// Measured call of `hydrostatic_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_hydrostatic_gradient_u(alpha: M64, phases: *const P64, g: M64, sin_angle: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(g), Part::One(sin_angle)];
@@ -519,7 +519,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_hydrostatic_gradient_u(alpha: M64, ph
 /// Measured call of `hydrostatic_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_hydrostatic_gradient_f32_u(alpha: M32, phases: *const P32, g: M32, sin_angle: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(g), Part::One(sin_angle)];
@@ -531,7 +531,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_hydrostatic_gradient_f32_u(alpha: M32
 /// Measured call of `gas_velocity` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gas_velocity_u(x: M64, alpha: M64, phases: *const P64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -543,7 +543,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gas_velocity_u(x: M64, alpha: M64, ph
 /// Measured call of `gas_velocity` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gas_velocity_f32_u(x: M32, alpha: M32, phases: *const P32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -555,7 +555,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gas_velocity_f32_u(x: M32, alpha: M32
 /// Measured call of `liquid_velocity` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_liquid_velocity_u(x: M64, alpha: M64, phases: *const P64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -567,7 +567,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_liquid_velocity_u(x: M64, alpha: M64,
 /// Measured call of `liquid_velocity` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_liquid_velocity_f32_u(x: M32, alpha: M32, phases: *const P32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -579,7 +579,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_liquid_velocity_f32_u(x: M32, alpha: 
 /// Measured call of `drift_flux_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_void_fraction_u(x: M64, phases: *const P64, mass_flux: M64, c0: M64, drift_velocity: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(c0), Part::One(drift_velocity)];
@@ -591,7 +591,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_void_fraction_u(x: M64, ph
 /// Measured call of `drift_flux_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_void_fraction_f32_u(x: M32, phases: *const P32, mass_flux: M32, c0: M32, drift_velocity: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(c0), Part::One(drift_velocity)];
@@ -603,7 +603,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_void_fraction_f32_u(x: M32
 /// Measured call of `rouhani_axelsson_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_void_fraction_u(x: M64, phases: *const P64, sigma: M64, mass_flux: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(g)];
@@ -615,7 +615,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_void_fraction_u(x: M
 /// Measured call of `rouhani_axelsson_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_void_fraction_f32_u(x: M32, phases: *const P32, sigma: M32, mass_flux: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(g)];
@@ -627,7 +627,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_void_fraction_f32_u(
 /// Measured call of `chisholm_b_coefficient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_coefficient_u(gamma: M64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(gamma), Part::One(mass_flux)];
@@ -639,7 +639,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_coefficient_u(gamma: M64, 
 /// Measured call of `chisholm_b_coefficient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_coefficient_f32_u(gamma: M32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(gamma), Part::One(mass_flux)];
@@ -651,7 +651,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_coefficient_f32_u(gamma: M
 /// Measured call of `chisholm_b_multiplier` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_multiplier_u(x: M64, dp_liquid_only: M64, dp_gas_only: M64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only), Part::One(mass_flux)];
@@ -663,7 +663,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_multiplier_u(x: M64, dp_li
 /// Measured call of `chisholm_b_multiplier` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_multiplier_f32_u(x: M32, dp_liquid_only: M32, dp_gas_only: M32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only), Part::One(mass_flux)];
@@ -675,7 +675,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_multiplier_f32_u(x: M32, d
 /// Measured call of `chisholm_b_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_gradient_u(x: M64, dp_liquid_only: M64, dp_gas_only: M64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only), Part::One(mass_flux)];
@@ -687,7 +687,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_gradient_u(x: M64, dp_liqu
 /// Measured call of `chisholm_b_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_gradient_f32_u(x: M32, dp_liquid_only: M32, dp_gas_only: M32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(dp_liquid_only), Part::One(dp_gas_only), Part::One(mass_flux)];
@@ -699,7 +699,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chisholm_b_gradient_f32_u(x: M32, dp_
 /// Measured call of `drift_flux_quality` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_quality_u(alpha: M64, phases: *const P64, mass_flux: M64, c0: M64, drift_velocity: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(c0), Part::One(drift_velocity)];
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_quality_u(alpha: M64, phas
 /// Measured call of `drift_flux_quality` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_quality_f32_u(alpha: M32, phases: *const P32, mass_flux: M32, c0: M32, drift_velocity: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(alpha), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(c0), Part::One(drift_velocity)];
@@ -723,7 +723,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_drift_flux_quality_f32_u(alpha: M32, 
 /// Measured call of `total_superficial_velocity` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_total_superficial_velocity_u(x: M64, phases: *const P64, mass_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -735,7 +735,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_total_superficial_velocity_u(x: M64, 
 /// Measured call of `total_superficial_velocity` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_total_superficial_velocity_f32_u(x: M32, phases: *const P32, mass_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux)];
@@ -747,7 +747,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_total_superficial_velocity_f32_u(x: M
 /// Measured call of `thom_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_thom_void_fraction_u(x: M64, gamma: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(gamma)];
@@ -759,7 +759,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_thom_void_fraction_u(x: M64, gamma: M
 /// Measured call of `thom_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_thom_void_fraction_f32_u(x: M32, gamma: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(gamma)];
@@ -771,7 +771,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_thom_void_fraction_f32_u(x: M32, gamm
 /// Measured call of `thom_boiling_superheat` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_thom_boiling_superheat_u(heat_flux: M64, pressure: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(heat_flux), Part::One(pressure)];
@@ -783,7 +783,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_thom_boiling_superheat_u(heat_flux: M
 /// Measured call of `thom_boiling_superheat` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_thom_boiling_superheat_f32_u(heat_flux: M32, pressure: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(heat_flux), Part::One(pressure)];
@@ -795,7 +795,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_thom_boiling_superheat_f32_u(heat_flu
 /// Measured call of `cooper_pool_boiling_htc` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_cooper_pool_boiling_htc_u(p_r: M64, roughness_um: M64, molar_mass: M64, heat_flux: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(p_r), Part::One(roughness_um), Part::One(molar_mass), Part::One(heat_flux)];
@@ -807,7 +807,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_cooper_pool_boiling_htc_u(p_r: M64, r
 /// Measured call of `cooper_pool_boiling_htc` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_cooper_pool_boiling_htc_f32_u(p_r: M32, roughness_um: M32, molar_mass: M32, heat_flux: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(p_r), Part::One(roughness_um), Part::One(molar_mass), Part::One(heat_flux)];
@@ -819,7 +819,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_cooper_pool_boiling_htc_f32_u(p_r: M3
 /// Measured call of `chen_enhancement_factor` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chen_enhancement_factor_u(x_tt: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x_tt)];
@@ -831,7 +831,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chen_enhancement_factor_u(x_tt: M64, 
 /// Measured call of `chen_enhancement_factor` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chen_enhancement_factor_f32_u(x_tt: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x_tt)];
@@ -843,7 +843,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chen_enhancement_factor_f32_u(x_tt: M
 /// Measured call of `chen_suppression_factor` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chen_suppression_factor_u(re_tp: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(re_tp)];
@@ -855,7 +855,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chen_suppression_factor_u(re_tp: M64,
 /// Measured call of `chen_suppression_factor` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_chen_suppression_factor_f32_u(re_tp: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(re_tp)];
@@ -867,7 +867,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_chen_suppression_factor_f32_u(re_tp: 
 /// Measured call of `nusselt_vertical_condensation_htc` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_nusselt_vertical_condensation_htc_u(rho_liquid: M64, rho_gas: M64, mu_liquid: M64, k_liquid: M64, h_fg: M64, g: M64, length: M64, delta_t: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas), Part::One(mu_liquid), Part::One(k_liquid), Part::One(h_fg), Part::One(g), Part::One(length), Part::One(delta_t)];
@@ -879,7 +879,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_nusselt_vertical_condensation_htc_u(r
 /// Measured call of `nusselt_vertical_condensation_htc` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_nusselt_vertical_condensation_htc_f32_u(rho_liquid: M32, rho_gas: M32, mu_liquid: M32, k_liquid: M32, h_fg: M32, g: M32, length: M32, delta_t: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas), Part::One(mu_liquid), Part::One(k_liquid), Part::One(h_fg), Part::One(g), Part::One(length), Part::One(delta_t)];
@@ -891,7 +891,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_nusselt_vertical_condensation_htc_f32
 /// Measured call of `shah_condensation_htc` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_shah_condensation_htc_u(h_liquid: M64, x: M64, p_r: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(h_liquid), Part::One(x), Part::One(p_r)];
@@ -903,7 +903,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_shah_condensation_htc_u(h_liquid: M64
 /// Measured call of `shah_condensation_htc` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_shah_condensation_htc_f32_u(h_liquid: M32, x: M32, p_r: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(h_liquid), Part::One(x), Part::One(p_r)];
@@ -915,7 +915,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_shah_condensation_htc_f32_u(h_liquid:
 /// Measured call of `critical_pressure_ratio_leung` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_pressure_ratio_leung_u(w: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(w)];
@@ -927,7 +927,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_pressure_ratio_leung_u(w: M6
 /// Measured call of `critical_pressure_ratio_leung` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_pressure_ratio_leung_f32_u(w: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(w)];
@@ -939,7 +939,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_pressure_ratio_leung_f32_u(w
 /// Measured call of `critical_mass_flux_leung` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_mass_flux_leung_u(w: M64, p0: M64, rho0: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(w), Part::One(p0), Part::One(rho0)];
@@ -951,7 +951,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_mass_flux_leung_u(w: M64, p0
 /// Measured call of `critical_mass_flux_leung` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_mass_flux_leung_f32_u(w: M32, p0: M32, rho0: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(w), Part::One(p0), Part::One(rho0)];
@@ -963,7 +963,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_mass_flux_leung_f32_u(w: M32
 /// Measured call of `critical_slip_ratio_fauske` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_fauske_u(rho_liquid: M64, rho_gas: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas)];
@@ -975,7 +975,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_fauske_u(rho_liqu
 /// Measured call of `critical_slip_ratio_fauske` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_fauske_f32_u(rho_liquid: M32, rho_gas: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas)];
@@ -987,7 +987,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_fauske_f32_u(rho_
 /// Measured call of `critical_slip_ratio_moody` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_moody_u(rho_liquid: M64, rho_gas: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas)];
@@ -999,7 +999,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_moody_u(rho_liqui
 /// Measured call of `critical_slip_ratio_moody` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_moody_f32_u(rho_liquid: M32, rho_gas: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(rho_liquid), Part::One(rho_gas)];
@@ -1011,7 +1011,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_critical_slip_ratio_moody_f32_u(rho_l
 /// Measured call of `fitting_multiplier_homogeneous` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_homogeneous_u(x: M64, rho_liquid: M64, rho_gas: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(rho_liquid), Part::One(rho_gas)];
@@ -1023,7 +1023,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_homogeneous_u(x: M
 /// Measured call of `fitting_multiplier_homogeneous` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_homogeneous_f32_u(x: M32, rho_liquid: M32, rho_gas: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(rho_liquid), Part::One(rho_gas)];
@@ -1035,7 +1035,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_homogeneous_f32_u(
 /// Measured call of `fitting_multiplier_chisholm` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_chisholm_u(x: M64, rho_liquid: M64, rho_gas: M64, b: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(rho_liquid), Part::One(rho_gas), Part::One(b)];
@@ -1047,7 +1047,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_chisholm_u(x: M64,
 /// Measured call of `fitting_multiplier_chisholm` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_chisholm_f32_u(x: M32, rho_liquid: M32, rho_gas: M32, b: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::One(rho_liquid), Part::One(rho_gas), Part::One(b)];
@@ -1059,7 +1059,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fitting_multiplier_chisholm_f32_u(x: 
 /// Measured call of `gronnerud_multiplier` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_multiplier_u(x: M64, phases: *const P64, mass_flux: M64, diameter: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1071,7 +1071,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_multiplier_u(x: M64, phases
 /// Measured call of `gronnerud_multiplier` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_multiplier_f32_u(x: M32, phases: *const P32, mass_flux: M32, diameter: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1083,7 +1083,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_multiplier_f32_u(x: M32, ph
 /// Measured call of `gronnerud_gradient` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_gradient_u(x: M64, phases: *const P64, dp_liquid_only: M64, mass_flux: M64, diameter: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(dp_liquid_only), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1095,7 +1095,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_gradient_u(x: M64, phases: 
 /// Measured call of `gronnerud_gradient` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_gradient_f32_u(x: M32, phases: *const P32, dp_liquid_only: M32, mass_flux: M32, diameter: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(dp_liquid_only), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1107,7 +1107,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gronnerud_gradient_f32_u(x: M32, phas
 /// Measured call of `acceleration_pressure_change` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_acceleration_pressure_change_u(mass_flux: M64, x_in: M64, alpha_in: M64, phases_in: *const P64, x_out: M64, alpha_out: M64, phases_out: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(x_in), Part::One(alpha_in), Part::Phases(phases_in, "phases_in"), Part::One(x_out), Part::One(alpha_out), Part::Phases(phases_out, "phases_out")];
@@ -1119,7 +1119,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_acceleration_pressure_change_u(mass_f
 /// Measured call of `acceleration_pressure_change` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_acceleration_pressure_change_f32_u(mass_flux: M32, x_in: M32, alpha_in: M32, phases_in: *const P32, x_out: M32, alpha_out: M32, phases_out: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(x_in), Part::One(alpha_in), Part::Phases(phases_in, "phases_in"), Part::One(x_out), Part::One(alpha_out), Part::Phases(phases_out, "phases_out")];
@@ -1131,7 +1131,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_acceleration_pressure_change_f32_u(ma
 /// Measured call of `homogeneous_acceleration_pressure_change` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_homogeneous_acceleration_pressure_change_u(mass_flux: M64, x_in: M64, phases_in: *const P64, x_out: M64, phases_out: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(x_in), Part::Phases(phases_in, "phases_in"), Part::One(x_out), Part::Phases(phases_out, "phases_out")];
@@ -1143,7 +1143,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_homogeneous_acceleration_pressure_cha
 /// Measured call of `homogeneous_acceleration_pressure_change` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_homogeneous_acceleration_pressure_change_f32_u(mass_flux: M32, x_in: M32, phases_in: *const P32, x_out: M32, phases_out: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(mass_flux), Part::One(x_in), Part::Phases(phases_in, "phases_in"), Part::One(x_out), Part::Phases(phases_out, "phases_out")];
@@ -1155,7 +1155,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_homogeneous_acceleration_pressure_cha
 /// Measured call of `gregory_scott_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gregory_scott_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1167,7 +1167,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gregory_scott_void_fraction_u(x: M64,
 /// Measured call of `gregory_scott_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_gregory_scott_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1179,7 +1179,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_gregory_scott_void_fraction_f32_u(x: 
 /// Measured call of `nicklin_wilkes_davidson_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction_u(x: M64, phases: *const P64, mass_flux: M64, diameter: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1191,7 +1191,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction
 /// Measured call of `nicklin_wilkes_davidson_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction_f32_u(x: M32, phases: *const P32, mass_flux: M32, diameter: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1203,7 +1203,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_nicklin_wilkes_davidson_void_fraction
 /// Measured call of `dix_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_dix_void_fraction_u(x: M64, phases: *const P64, sigma: M64, mass_flux: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(g)];
@@ -1215,7 +1215,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_dix_void_fraction_u(x: M64, phases: *
 /// Measured call of `dix_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_dix_void_fraction_f32_u(x: M32, phases: *const P32, sigma: M32, mass_flux: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(g)];
@@ -1227,7 +1227,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_dix_void_fraction_f32_u(x: M32, phase
 /// Measured call of `rouhani_axelsson_2_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_2_void_fraction_u(x: M64, phases: *const P64, sigma: M64, mass_flux: M64, diameter: M64, g: M64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1239,7 +1239,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_2_void_fraction_u(x:
 /// Measured call of `rouhani_axelsson_2_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_2_void_fraction_f32_u(x: M32, phases: *const P32, sigma: M32, mass_flux: M32, diameter: M32, g: M32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases"), Part::One(sigma), Part::One(mass_flux), Part::One(diameter), Part::One(g)];
@@ -1251,7 +1251,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_rouhani_axelsson_2_void_fraction_f32_
 /// Measured call of `fauske_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fauske_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1263,7 +1263,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fauske_void_fraction_u(x: M64, phases
 /// Measured call of `fauske_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_fauske_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1275,7 +1275,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_fauske_void_fraction_f32_u(x: M32, ph
 /// Measured call of `huq_loth_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_huq_loth_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1287,7 +1287,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_huq_loth_void_fraction_u(x: M64, phas
 /// Measured call of `huq_loth_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_huq_loth_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1299,7 +1299,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_huq_loth_void_fraction_f32_u(x: M32, 
 /// Measured call of `baroczy_void_fraction` (f64).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_baroczy_void_fraction_u(x: M64, phases: *const P64, out: *mut O64, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];
@@ -1311,7 +1311,7 @@ pub unsafe extern "C" fn rm_fluid_twophase_baroczy_void_fraction_u(x: M64, phase
 /// Measured call of `baroczy_void_fraction` (f32).
 ///
 /// # Safety
-/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.
+/// Phases pointers and `out` follow the C header; `detail` is null or writable.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_fluid_twophase_baroczy_void_fraction_f32_u(x: M32, phases: *const P32, out: *mut O32, detail: *mut Detail) -> i32 {
     let parts = [Part::One(x), Part::Phases(phases, "phases")];

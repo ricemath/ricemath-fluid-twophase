@@ -66,7 +66,9 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #ifndef RM_FLUID_TWOPHASE_PHASES_U_DEFINED
 #define RM_FLUID_TWOPHASE_PHASES_U_DEFINED
 typedef struct { rm_measured rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_u;
-typedef struct { rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_f32_u;
+typedef struct {
+  rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas;
+} rm_fluid_twophase_phases_f32_u;
 #endif
 /* Measured calls: rm_fluid_twophase_<name>_u (double) and rm_fluid_twophase_<name>_f32_u (float).
  * Same parameter order as the plain call; each real input is an rm_measured (value, std_dev);
@@ -129,10 +131,10 @@ def header(funcs: list) -> str:
                 f"int32_t *out_note, {t} *out_grad, rm_fluidtwophase_error_detail *detail);"
             )
     for name, _mod, kinds, _names in funcs:
-        for t, suf in (("double", ""), ("float", "_f32")):
+        for suf in ("", "_f32"):
             m = "rm_measured" + suf
             params = []
-            for kind, a in zip(kinds, ARGS[name]):
+            for kind, a in zip(kinds, ARGS[name], strict=True):
                 params.append(
                     f"{m} {a}" if kind == "real" else f"const rm_fluid_twophase_phases{suf}_u *{a}"
                 )
@@ -163,7 +165,7 @@ def measured(funcs: list) -> str:
         for suf, w in (("", "64"), ("_f32", "32")):
             t = "f" + w
             params, parts = [], []
-            for kind, a in zip(kinds, ARGS[name]):
+            for kind, a in zip(kinds, ARGS[name], strict=True):
                 if kind == "real":
                     params.append(f"{a}: M{w}")
                     parts.append(f"Part::One({a})")
@@ -174,13 +176,15 @@ def measured(funcs: list) -> str:
             out.append(
                 f"/// Measured call of `{name}` ({t}).\n"
                 "///\n/// # Safety\n"
-                "/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.\n"
+                "/// Phases pointers and `out` follow the C header; `detail` is null or writable.\n"
                 "#[unsafe(no_mangle)]\n"
-                f"pub unsafe extern \"C\" fn rm_fluid_twophase_{name}{suf}_u({', '.join(params)}) -> i32 {{\n"
+                f'pub unsafe extern "C" fn rm_fluid_twophase_{name}{suf}_u('
+                f"{', '.join(params)}) -> i32 {{\n"
                 f"    let parts = [{', '.join(parts)}];\n"
-                f'    let names: [&\'static str; {len(names)}] = [{quoted}];\n'
+                f"    let names: [&'static str; {len(names)}] = [{quoted}];\n"
                 "    // SAFETY: the caller guarantees the pointer rules of this export.\n"
-                f"    unsafe {{ measured_call::<{t}, {len(names)}, {len(parts)}>(&parts, out, &names, "
+                f"    unsafe {{ measured_call::<{t}, {len(names)}, {len(parts)}>("
+                "&parts, out, &names, "
                 f"ricemath_fluid_twophase::{mod}::{name}_propagate, detail) }}\n"
                 "}\n"
             )
@@ -222,7 +226,7 @@ def measured_table(funcs: list) -> str:
     """Return the C test table of measured wrappers (both precisions)."""
     out = [f"/* {GEN} */\n"]
     for name, _mod, kinds, _names in funcs:
-        for t, suf in (("double", ""), ("float", "_f32")):
+        for suf in ("", "_f32"):
             body, call, k = [], [], 0
             for kind in kinds:
                 if kind == "real":
@@ -234,11 +238,15 @@ def measured_table(funcs: list) -> str:
                     call.append(f"&p{k}")
                     k += 4
             out.append(
-                f"static int32_t meas_{name}{suf}(const rm_measured{suf} *m, rm_measured_out{suf} *o, "
+                f"static int32_t meas_{name}{suf}(const rm_measured{suf} *m, "
+                f"rm_measured_out{suf} *o, "
                 f"rm_fluidtwophase_error_detail *d) {{ {' '.join(body)} "
                 f"return rm_fluid_twophase_{name}{suf}_u({', '.join(call)}, o, d); }}"
             )
-    out.append("static const struct mentry { const char *name; int n; meas_fn meas; meas32_fn meas32; } MTABLE[] = {")
+    out.append(
+        "static const struct mentry { const char *name; int n; meas_fn meas; "
+        "meas32_fn meas32; } MTABLE[] = {"
+    )
     for name, _mod, _kinds, names in funcs:
         out.append(f'  {{"{name}", {len(names)}, meas_{name}, meas_{name}_f32}},')
     out.append("};")
