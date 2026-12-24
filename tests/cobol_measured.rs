@@ -37,7 +37,8 @@ fn every_propagate_function_has_a_u_entry() {
     // Given the C header, when the copybook is read, then every _propagate export has an entry.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let header =
-        std::fs::read_to_string(root.join("capi/include/ricemath_fluid_twophase_uncertain.h")).unwrap();
+        std::fs::read_to_string(root.join("capi/include/ricemath_fluid_twophase_uncertain.h"))
+            .unwrap();
     let copy = std::fs::read_to_string(root.join("cobol/copy/RMTWOPHP.cpy")).unwrap();
     let mut count = 0;
     for line in header.lines() {
@@ -45,7 +46,10 @@ fn every_propagate_function_has_a_u_entry() {
             let name = rest.split('(').next().unwrap();
             if name.ends_with("_propagate") {
                 count += 1;
-                assert!(copy.contains(&format!("\"rm_fluidtwophase_{name}\"")), "{name}");
+                assert!(
+                    copy.contains(&format!("\"rm_fluidtwophase_{name}\"")),
+                    "{name}"
+                );
             }
         }
     }
@@ -81,7 +85,14 @@ fn cobol_package_checks_pass() {
     let lib = work.join("lib");
     std::fs::create_dir_all(&lib).unwrap();
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-fluid-twophase-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-fluid-twophase-capi",
+        ])
         .current_dir(root)
         .output()
         .expect("build the C library");
@@ -101,9 +112,16 @@ fn cobol_package_checks_pass() {
         .current_dir(root)
         .output()
         .expect("run cobc");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe)
-        .env("RICEMATH_UNCERTAIN_REFERENCE", root.join("tests/data/uncertain_reference.tsv"))
+        .env(
+            "RICEMATH_UNCERTAIN_REFERENCE",
+            root.join("tests/data/uncertain_reference.tsv"),
+        )
         .output()
         .expect("run the test");
     let text = String::from_utf8_lossy(&run.stdout);
