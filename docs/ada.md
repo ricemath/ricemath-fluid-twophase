@@ -1862,3 +1862,19 @@ Estimate a fitting pressure multiplier with a supplied Chisholm coefficient.
 ```ada
 R : constant Model.Result := Model.Fitting_Multiplier_Chisholm (1.0, 1000.0, 1.0, 5.0);
 ```
+
+## Numbers with a measured uncertainty (Void_Slip)
+
+The eight `Void_Slip` functions have a second form that takes `Measured` inputs (a value and a `Std_Dev`).
+The plain form is unchanged: it has the same signature, errors, result bits and speed as before.
+
+**Measured call:** the inputs follow the order of the plain call. `Measured_Phases` holds the four properties, each as `Measured`. The correlation of the inputs is identity unless you pass a 5 × 5 `Correlation_Matrix` as the last argument. The call goes to the C `_propagate` export of the capi crate, so the program links the capi library.
+
+**Result:** a `Measured.Outcome`. When `Success` is true, `Data` holds the value, `Std_Dev`, the gradient (one entry for each input) and a `Note`. `Measured.Note_Of` gives the note: `Near_Limit` (success; `Input` is the position of the input, 1 for x) or `Unavailable`. Reading `Value` or `Std_Dev` of an unavailable output raises `Measured.Unavailable_Value`. `Measured.Image` shows the value, the deviation and the note as text. When `Success` is false, `Failure` holds the error of the plain call, or an `Invalid_Input` that names `std_dev` or `corr`.
+
+```ada
+R : constant Model.M.Outcome := Model.Zivi_Void_Fraction ((0.3, 0.01), Phases_Measured);
+--  R.Data: Measured.Value, Measured.Std_Dev, Measured.Gradient, Measured.Image (R.Data, Model.Input_Names)
+```
+
+A test for this form is `ada/tests/measured/measured_tests.adb` (project `measured_tests.gpr`). The other functions of `docs/uncertainty-scope.md` have no Ada measured form yet.
