@@ -2,9 +2,9 @@ package Math::RiceMath::FluidTwophase::FFI;
 use strict;
 use warnings;
 
-use Carp ();
+use Carp           ();
 use File::Basename qw(dirname);
-use Scalar::Util ();
+use Scalar::Util   ();
 use File::Spec;
 use Math::RiceMath::FluidTwophase::Error;
 
@@ -158,8 +158,10 @@ sub _split_measured {
         reason => "RiceMath Uncertain object for $name refused: its correlations would be lost; "
             . 'pass { value => ..., std_dev => ... } and use the gradient for correlated inputs'
     ) if Scalar::Util::blessed($item);
-    _invalid( field => $name, reason => "$name must be a number or { value => ..., std_dev => ... }" )
-        if ref $item ne 'HASH' || !exists $item->{value};
+    _invalid(
+        field  => $name,
+        reason => "$name must be a number or { value => ..., std_dev => ... }"
+    ) if ref $item ne 'HASH' || !exists $item->{value};
     return ( $item->{value}, $item->{std_dev} // 0 );
 }
 
@@ -172,7 +174,8 @@ sub _flatten {
         my $item = $values->[$i];
         if ( $kind =~ /\Aphases(_.*)?\z/x ) {
             my $suffix = $1 // q{};
-            _invalid( field => $kind, reason => "$kind must be a hash reference" ) if ref $item ne 'HASH';
+            _invalid( field => $kind, reason => "$kind must be a hash reference" )
+                if ref $item ne 'HASH';
             for my $field (@phase_fields) {
                 my $name = $field . $suffix;
                 _invalid( field => $name, reason => "$name is missing" ) if !exists $item->{$field};
@@ -197,7 +200,7 @@ sub _has_measured {
     for my $i ( 0 .. $#{$arguments} ) {
         my $item = $values->[$i];
         if ( $arguments->[$i] =~ /\Aphases/x ) {
-            return 1 if ref $item eq 'HASH' && grep { ref } values %{$item};
+            return 1 if ref $item eq 'HASH' && grep {ref} values %{$item};
         }
         elsif ( ref $item ) {
             return 1;
@@ -211,8 +214,8 @@ sub _note_warning {
     return if !$note;
     my $kind     = $note % 256;
     my $position = int( $note / 256 );
-    my $input    = $position ? $names->[ $position - 1 ] : undef;
-    my $label    = $kind == 1 ? 'near_limit' : 'unavailable';
+    my $input    = $position  ? $names->[ $position - 1 ] : undef;
+    my $label    = $kind == 1 ? 'near_limit'              : 'unavailable';
     return { kind => $label, input => $input };
 }
 
@@ -229,8 +232,8 @@ sub attach {
         my $fixed = $small ? 'float' : 'double';
         $ffi->attach(
             [ $c_name . '_propagate' => "Math::RiceMath::FluidTwophase::_propagate_$name" ],
-            [   "${fixed}[$count]", "${fixed}[$count]", 'opaque', "$fixed*", "$fixed*",
-                'sint32*',          "${fixed}[$count]", $detail_type
+            [   "${fixed}[$count]", "${fixed}[$count]", 'opaque',           "$fixed*",
+                "$fixed*",          'sint32*',          "${fixed}[$count]", $detail_type
             ],
             'sint32'
         );
@@ -244,10 +247,7 @@ sub attach {
         sub {
             my ( $native, @values ) = @_;
             if ( _has_measured( $arguments, \@values ) ) {
-                return _measured_call(
-                    $name, $propagate_name, $arguments, \@values,
-                    $propagate
-                );
+                return _measured_call( $name, $propagate_name, $arguments, \@values, $propagate );
             }
             for my $i ( 0 .. $#{$arguments} ) {
                 next if $arguments->[$i] !~ /\Aphases/x;
@@ -273,6 +273,7 @@ sub _measured_call {
     my $detail = Math::RiceMath::FluidTwophase::FFI::Detail->new;
     my $native = \&{$propagate_name};
     my $status = $native->( $v, $s, undef, \$value, \$std_dev, \$note, $grad, $detail );
+
     if ($status) {
         Math::RiceMath::FluidTwophase::Error->from_detail($detail) if $status != 6;
         my $reason = $detail->reason;
