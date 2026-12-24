@@ -16,7 +16,7 @@ pub const RM_FLUIDTWOPHASE_UNAVAILABLE: i32 = 6;
 /// Note kind: an input is near a limit or a seam.
 const NOTE_NEAR_LIMIT: i32 = 1;
 
-type Core<const N: usize> =
+pub(crate) type Core<const N: usize> =
     fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
 
 /// The pointers of one call, in argument order.
@@ -38,11 +38,11 @@ pub struct Ptrs<T> {
     pub out_grad: *mut T,
 }
 
-struct Done<const N: usize> {
-    value: f64,
-    std_dev: f64,
-    note: i32,
-    grad: [f64; N],
+pub(crate) struct Done<const N: usize> {
+    pub(crate) value: f64,
+    pub(crate) std_dev: f64,
+    pub(crate) note: i32,
+    pub(crate) grad: [f64; N],
 }
 
 fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
@@ -71,7 +71,7 @@ fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
     }
 }
 
-fn compute<const N: usize>(
+pub(crate) fn compute<const N: usize>(
     values: [f64; N],
     std_devs: [f64; N],
     matrix: Option<[[f64; N]; N]>,
@@ -119,7 +119,7 @@ unsafe fn write<T>(p: *mut T, i: usize, v: T) {
     unsafe { *q = v };
 }
 
-fn null_fault(position: i32, field: &'static str) -> Fault {
+pub(crate) fn null_fault(position: i32, field: &'static str) -> Fault {
     Fault {
         code: RM_FLUIDTWOPHASE_NULL_POINTER + 256 * (position + 1),
         field,

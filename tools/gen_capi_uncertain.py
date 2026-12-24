@@ -63,6 +63,22 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+#ifndef RM_FLUID_TWOPHASE_PHASES_U_DEFINED
+#define RM_FLUID_TWOPHASE_PHASES_U_DEFINED
+typedef struct { rm_measured rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_u;
+typedef struct { rm_measured_f32 rho_liquid, rho_gas, mu_liquid, mu_gas; } rm_fluid_twophase_phases_f32_u;
+#endif
+/* Measured calls: rm_fluid_twophase_<name>_u (double) and rm_fluid_twophase_<name>_f32_u (float).
+ * Same parameter order as the plain call; each real input is an rm_measured (value, std_dev);
+ * each phases pointer points to rm_fluid_twophase_phases_u (four rm_measured fields); the one
+ * result is *out (rm_measured_out: value, std_dev, note); error detail stays last. FROZEN LAYOUT:
+ * rm_measured is {value, std_dev} (16 bytes, offsets 0 and 8; f32: 8 bytes, 0 and 4);
+ * rm_measured_out is {value, std_dev, note} (24 bytes, note at offset 16; f32: 12 bytes, note at
+ * offset 8). Always inspect note: 0 nothing to report, else kind + 256 * (input position + 1)
+ * (see rm_fluidtwophase_note_text). The inputs are independent. Status, null pointers (kind 3 at
+ * the argument position of a required phases or out pointer), bad std_dev (kind 1, field
+ * "std_dev"), and the rule that out is written only on status 0 are as for _propagate. The five
+ * functions of module basic and phases_new have no measured form. */
 const char *rm_fluidtwophase_note_text(int32_t note);
 const char *rm_fluid_twophase_note_text(int32_t note);""".replace("__GEN__", GEN)
 
@@ -76,6 +92,9 @@ def module_of(name: str) -> str:
     raise SystemExit("no _propagate for " + name)
 
 
+ARGS = {}
+
+
 def parse() -> list:
     """Read the plain header: (name, module, kinds, flat input names) of each function."""
     funcs = []
@@ -85,6 +104,7 @@ def parse() -> list:
             continue
         args = [a.strip() for a in m.group(2).split(", ")][:-2]
         kinds, names = [], []
+        ARGS[m.group(1)] = [a.split()[-1].lstrip("*") for a in args]
         for a in args:
             if a.startswith("const rm_fluidtwophase_phases"):
                 suffix = a.split("*")[1].strip()[len("phases") :]
@@ -108,6 +128,16 @@ def header(funcs: list) -> str:
                 f"const {t} *std_devs, const {t} *corr, {t} *out_value, {t} *out_std_dev, "
                 f"int32_t *out_note, {t} *out_grad, rm_fluidtwophase_error_detail *detail);"
             )
+    for name, _mod, kinds, _names in funcs:
+        for t, suf in (("double", ""), ("float", "_f32")):
+            m = "rm_measured" + suf
+            params = []
+            for kind, a in zip(kinds, ARGS[name]):
+                params.append(
+                    f"{m} {a}" if kind == "real" else f"const rm_fluid_twophase_phases{suf}_u *{a}"
+                )
+            params += [f"rm_measured_out{suf} *out", "rm_fluidtwophase_error_detail *detail"]
+            out.append(f"int32_t rm_fluid_twophase_{name}{suf}_u({', '.join(params)});")
     out.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
     return "\n".join(out)
 
@@ -123,6 +153,38 @@ def rust(funcs: list) -> str:
             f"ricemath_fluid_twophase::{mod}::{name}_propagate, {len(names)}, [{quoted}]);"
         )
     return "\n".join(out) + "\n"
+
+
+def measured(funcs: list) -> str:
+    """Return the Rust list of measured exports."""
+    out = [f"// {GEN}\n"]
+    for name, mod, kinds, names in funcs:
+        quoted = ", ".join(f'"{n}"' for n in names)
+        for suf, w in (("", "64"), ("_f32", "32")):
+            t = "f" + w
+            params, parts = [], []
+            for kind, a in zip(kinds, ARGS[name]):
+                if kind == "real":
+                    params.append(f"{a}: M{w}")
+                    parts.append(f"Part::One({a})")
+                else:
+                    params.append(f"{a}: *const P{w}")
+                    parts.append(f'Part::Phases({a}, "{a}")')
+            params += [f"out: *mut O{w}", "detail: *mut Detail"]
+            out.append(
+                f"/// Measured call of `{name}` ({t}).\n"
+                "///\n/// # Safety\n"
+                "/// Phases pointers and `out` follow the rules of the C header; `detail` is null or writable.\n"
+                "#[unsafe(no_mangle)]\n"
+                f"pub unsafe extern \"C\" fn rm_fluid_twophase_{name}{suf}_u({', '.join(params)}) -> i32 {{\n"
+                f"    let parts = [{', '.join(parts)}];\n"
+                f'    let names: [&\'static str; {len(names)}] = [{quoted}];\n'
+                "    // SAFETY: the caller guarantees the pointer rules of this export.\n"
+                f"    unsafe {{ measured_call::<{t}, {len(names)}, {len(parts)}>(&parts, out, &names, "
+                f"ricemath_fluid_twophase::{mod}::{name}_propagate, detail) }}\n"
+                "}\n"
+            )
+    return "\n".join(out)
 
 
 def table(funcs: list) -> str:
@@ -162,6 +224,7 @@ def main() -> None:
     files = {
         "capi/include/ricemath_fluid_twophase_uncertain.h": header(funcs),
         "capi/src/uncertain_list.rs": rust(funcs),
+        "capi/src/measured_list.rs": measured(funcs),
         "capi/tests/propagate_table.h": table(funcs),
     }
     for rel, text in files.items():
