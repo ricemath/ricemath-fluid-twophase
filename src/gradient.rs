@@ -477,13 +477,16 @@ fn gron_side(a: &[f64; 8], left: bool) -> (f64, [f64; 8], f64) {
     (m, grad, fr)
 }
 
+/// Sets `arr[i]` to `v` when `i` is in range.
+fn put<const N: usize>(arr: &mut [f64; N], i: usize, v: f64) {
+    if let Some(slot) = arr.get_mut(i) {
+        *slot = v;
+    }
+}
+
 /// The gradient of the output of the Gronnerud multiplier (`N` = 8) or gradient (`N` = 9, with
 /// `dp_liquid_only` at index 5) and the seam, as `eval` wants them. The seam is where `Fr = 1`: the
 /// step of the value is calculated at run time; the gradient of the side with the larger `std_dev` is used.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size arrays; the indices are constants below 8 or 9 or come from `src`"
-)]
 fn gron_partials<const N: usize>(
     a: &[f64; N],
     u: &[f64; N],
@@ -491,16 +494,20 @@ fn gron_partials<const N: usize>(
 ) -> Result<([f64; N], crate::uncertain::Seam), UncertainError> {
     let has_dp = N == 9;
     let src = |i: usize| if has_dp && i >= 5 { i + 1 } else { i };
-    let a8: [f64; 8] = core::array::from_fn(|i| a[src(i)]);
-    let scale = if has_dp { a[5] } else { 1.0 };
+    let a8: [f64; 8] = core::array::from_fn(|i| a.get(src(i)).copied().unwrap_or(0.0));
+    let scale = if has_dp {
+        a.get(5).copied().unwrap_or(1.0)
+    } else {
+        1.0
+    };
     let build = |left: bool| {
         let (m, g8, fr) = gron_side(&a8, left);
         let mut g = [0.0; N];
         for (i, gi) in g8.iter().enumerate() {
-            g[src(i)] = gi * scale;
+            put(&mut g, src(i), gi * scale);
         }
         if has_dp {
-            g[5] = m;
+            put(&mut g, 5, m);
         }
         (g, fr)
     };
@@ -511,10 +518,10 @@ fn gron_partials<const N: usize>(
     let (mut best, fr) = build(home_left);
     // gradient of Fr
     let mut gf = [0.0; N];
-    gf[src(1)] = -2.0 * fr / a8[1];
-    gf[src(5)] = 2.0 * fr / a8[5];
-    gf[src(6)] = -fr / a8[6];
-    gf[src(7)] = -fr / a8[7];
+    put(&mut gf, src(1), -2.0 * fr / a8[1]);
+    put(&mut gf, src(5), 2.0 * fr / a8[5]);
+    put(&mut gf, src(6), -fr / a8[6]);
+    put(&mut gf, src(7), -fr / a8[7]);
     let sd_fr = std_of(&gf, u, corr);
     if libm::fabs(fr - 1.0) > 2.0 * sd_fr {
         return Ok((best, None));
