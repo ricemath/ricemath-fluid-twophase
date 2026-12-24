@@ -3,6 +3,7 @@
 The table is taken from capi/src/uncertain_list.rs (written by tools/gen_capi_uncertain.py) and the
 function numbers of wasm/src/lib.rs. Run: python3 -I tools/gen_wasm_uncertain.py [--check]
 """
+
 import re
 import sys
 from pathlib import Path
@@ -18,7 +19,8 @@ def build() -> str:
     numbers = {name: i for i, name in enumerate(re.findall(r'c"([a-z0-9_]+)"', block))}
     rows = []
     pattern = re.compile(
-        r'propagate!\("[^"]*", \w+, \w+, ricemath_fluid_twophase::([\w:]+)_propagate, (\d+), \[([^\]]*)\]\);'
+        r'propagate!\("[^"]*", \w+, \w+, ricemath_fluid_twophase::([\w:]+)_propagate, '
+        r"(\d+), \[([^\]]*)\]\);"
     )
     for line in (ROOT / "capi/src/uncertain_list.rs").read_text().splitlines():
         m = pattern.match(line)
@@ -26,9 +28,14 @@ def build() -> str:
             path, n, names = m.groups()
             rows.append((numbers[path.split("::")[-1]], path, n, names))
     rows.sort()
-    out = [f"        {num} => run::<{n}>(args, [{names}], {path}_propagate),\n" for num, path, n, names in rows]
-    head = "#[rustfmt::skip]\nfn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n"
-    return HEADER + head + "    Some(match function {\n" + "".join(out) + "        _ => return None,\n    })\n}\n"
+    lines = [HEADER, "#[rustfmt::skip]\n"]
+    lines.append("fn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n")
+    lines.append("    Some(match function {\n")
+    for num, path, n, names in rows:
+        call = f"run::<{n}>(args, [{names}], {path}_propagate)"
+        lines.append(f"        {num} => {call},\n")
+    lines.append("        _ => return None,\n    })\n}\n")
+    return "".join(lines)
 
 
 if __name__ == "__main__":
