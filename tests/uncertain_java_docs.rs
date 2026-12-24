@@ -25,6 +25,8 @@ fn section_shows_plain_and_measured_calls_and_unchanged_plain_calls() {
     assert!(section.contains("Plain calls do not change"));
     assert!(section.contains("// Plain call"));
     assert!(section.contains("FluidTwophase.thomVoidFraction(0.3, 20.0)"));
-    assert!(section.contains("thomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2))"));
+    assert!(
+        section.contains("thomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2))")
+    );
     assert!(section.contains("near_limit"));
 }
