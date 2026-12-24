@@ -3,9 +3,11 @@
 //! core `_propagate` function as the `_propagate` exports, so values, notes and errors agree.
 //! Output memory is written only on status 0.
 #[cfg(feature = "std")]
+use crate::Fault;
+#[cfg(feature = "std")]
 use crate::RM_FLUIDTWOPHASE_PANIC;
 use crate::uncertain::{Core, compute, null_fault};
-use crate::{Fault, RmFluidtwophaseErrorDetail, finish};
+use crate::{RmFluidtwophaseErrorDetail, finish};
 use ricemath_fluid_twophase::Float;
 
 /// A value with its standard deviation. Frozen layout: `value` at offset 0, `std_dev` after it.
