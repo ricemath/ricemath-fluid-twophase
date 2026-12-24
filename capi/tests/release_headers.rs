@@ -9,10 +9,12 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(test)]
 fn read(path: &str) -> String {
     std::fs::read_to_string(root().join(path)).expect(path)
 }
 
+#[cfg(test)]
 fn library() -> PathBuf {
     let exe = std::env::current_exe().expect("test exe");
     let name = "libricemath_fluid_twophase_capi.a";
@@ -95,7 +97,7 @@ fn every_declared_symbol_is_in_the_library_and_no_export_is_lost() {
     assert!(unc.iter().any(|n| n == "rm_fluidtwophase_note_text"));
     // Each `_propagate` has both measured forms, as the scope page lists the in-scope functions.
     let scope = read("docs/uncertainty-scope.md");
-    assert!(!scope.is_empty());
+    assert!(scope.contains("uncertain"));
     let n = unc.iter().filter(|n| n.ends_with("_propagate")).count();
     assert_eq!(unc.iter().filter(|n| n.ends_with("_f32_u")).count(), n);
     assert_eq!(
@@ -106,6 +108,7 @@ fn every_declared_symbol_is_in_the_library_and_no_export_is_lost() {
     );
 }
 
+#[cfg(test)]
 fn page_section() -> String {
     let text = read("docs/c-api.md");
     let (_, tail) = text
