@@ -1,7 +1,9 @@
 with Interfaces.C;
 with System;
 
-package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
+package body Ricemath_Fluid_Twophase.Measured
+  with SPARK_Mode => Off
+is
 
    use type Interfaces.C.char;
    use type Interfaces.C.size_t;
@@ -51,13 +53,13 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    function Note_Text (N : Note; Names : Name_List) return String is
    begin
       case N.Kind is
-         when No_Note =>
+         when No_Note     =>
             return "";
 
          when Unavailable =>
             return "unavailable";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             if N.Input in Names'Range then
                return "near_limit: " & Names (N.Input).all;
             else
@@ -95,50 +97,67 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
          Text : String (1 .. Last);
       begin
          for I in 1 .. Last loop
-            Text (I) := Character (Chars (Chars'First + Interfaces.C.size_t (I - 1)));
+            Text (I) :=
+              Character (Chars (Chars'First + Interfaces.C.size_t (I - 1)));
          end loop;
          return Text;
       end;
    end To_Ada;
 
    function Clip (S : String) return String
-   is (if S'Length > Max_Text then S (S'First .. S'First + Max_Text - 1) else S);
+   is (if S'Length > Max_Text
+       then S (S'First .. S'First + Max_Text - 1)
+       else S);
 
    function Zivi_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name => "rm_fluidtwophase_zivi_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_zivi_void_fraction_propagate";
    function Chisholm_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name =>
-          "rm_fluidtwophase_chisholm_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_void_fraction_propagate";
    function Smith_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name => "rm_fluidtwophase_smith_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_smith_void_fraction_propagate";
    function Armand_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name => "rm_fluidtwophase_armand_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_armand_void_fraction_propagate";
    function Lockhart_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name =>
-          "rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate";
    function Fauske_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name => "rm_fluidtwophase_fauske_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_fauske_void_fraction_propagate";
    function Huq_Loth_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name =>
-          "rm_fluidtwophase_huq_loth_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_huq_loth_void_fraction_propagate";
    function Baroczy_C
      (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
-   with Import, Convention => C,
-        External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
 
    --  Weak: a program that never calls a measured overload links without the
    --  capi library.
@@ -155,20 +174,21 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
    is (case Fn is
-         when Zivi_Void_Fraction => Zivi_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Void_Fraction =>
+         when Zivi_Void_Fraction                =>
+           Zivi_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_Void_Fraction            =>
            Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Smith_Void_Fraction =>
+         when Smith_Void_Fraction               =>
            Smith_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Armand_Void_Fraction =>
+         when Armand_Void_Fraction              =>
            Armand_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Lockhart_Martinelli_Void_Fraction =>
            Lockhart_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fauske_Void_Fraction =>
+         when Fauske_Void_Fraction              =>
            Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Huq_Loth_Void_Fraction =>
+         when Huq_Loth_Void_Fraction            =>
            Huq_Loth_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Baroczy_Void_Fraction =>
+         when Baroczy_Void_Fraction             =>
            Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Propagate
@@ -200,33 +220,44 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
       Kind     : Natural;
    begin
       if Names'Length /= N then
-         return (Success => False,
-                 N       => N,
-                 Failure => Invalid_Input_Error ("names", "wrong length"));
+         return
+           (Success => False,
+            N       => N,
+            Failure => Invalid_Input_Error ("names", "wrong length"));
       end if;
       for I in 1 .. N loop
          Values (I) := Inputs (Inputs'First + I - 1).Value;
          Devs (I) := Inputs (Inputs'First + I - 1).Std_Dev;
       end loop;
       if Correlation'Length (1) /= 0 or else Correlation'Length (2) /= 0 then
-         if Correlation'Length (1) /= N or else Correlation'Length (2) /= N then
-            return (Success => False,
-                    N       => N,
-                    Failure => Invalid_Input_Error ("corr", "wrong size"));
+         if Correlation'Length (1) /= N or else Correlation'Length (2) /= N
+         then
+            return
+              (Success => False,
+               N       => N,
+               Failure => Invalid_Input_Error ("corr", "wrong size"));
          end if;
          for R in 1 .. N loop
             for C in 1 .. N loop
                Matrix ((R - 1) * N + C) :=
-                 Correlation (Correlation'First (1) + R - 1,
-                              Correlation'First (2) + C - 1);
+                 Correlation
+                   (Correlation'First (1) + R - 1,
+                    Correlation'First (2) + C - 1);
             end loop;
          end loop;
          Corr_Ptr := Matrix (1)'Address;
       end if;
       Status :=
-        Call_C (Fn, Values (1)'Address, Devs (1)'Address, Corr_Ptr,
-            Out_Val'Address, Out_Dev'Address, Out_Note'Address,
-            Grad (1)'Address, Detail'Address);
+        Call_C
+          (Fn,
+           Values (1)'Address,
+           Devs (1)'Address,
+           Corr_Ptr,
+           Out_Val'Address,
+           Out_Dev'Address,
+           Out_Note'Address,
+           Grad (1)'Address,
+           Detail'Address);
       if Status = 0 then
          Kind := Natural (Out_Note) mod 256;
          return
@@ -239,28 +270,28 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
                Stored_Note    =>
                  (Kind  =>
                     (case Kind is
-                       when 1 => Near_Limit,
-                       when 2 => Unavailable,
+                       when 1      => Near_Limit,
+                       when 2      => Unavailable,
                        when others => No_Note),
                   Input => Natural (Out_Note) / 256),
                Stored_Grad    => Grad));
       elsif Status = Status_Unavailable then
-         return (Success => False,
-                 N       => N,
-                 Failure =>
-                   No_Value_Error (Clip (To_Ada (Detail.Reason))));
+         return
+           (Success => False,
+            N       => N,
+            Failure => No_Value_Error (Clip (To_Ada (Detail.Reason))));
       elsif Status = Status_Invalid_Input then
-         return (Success => False,
-                 N       => N,
-                 Failure =>
-                   Invalid_Input_Error
-                     (Clip (To_Ada (Detail.Field)),
-                      Clip (To_Ada (Detail.Reason))));
+         return
+           (Success => False,
+            N       => N,
+            Failure =>
+              Invalid_Input_Error
+                (Clip (To_Ada (Detail.Field)), Clip (To_Ada (Detail.Reason))));
       else
-         return (Success => False,
-                 N       => N,
-                 Failure =>
-                   No_Value_Error (Clip (To_Ada (Detail.Reason))));
+         return
+           (Success => False,
+            N       => N,
+            Failure => No_Value_Error (Clip (To_Ada (Detail.Reason))));
       end if;
    end Propagate;
 

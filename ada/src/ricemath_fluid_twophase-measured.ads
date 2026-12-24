@@ -2,7 +2,9 @@
 --  propagation (the _propagate exports of the capi crate).
 --  Plain calls do not change: a plain function never uses this package.
 
-package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
+package Ricemath_Fluid_Twophase.Measured
+  with SPARK_Mode => Off
+is
 
    type C_Int is new Integer;
 
@@ -64,7 +66,10 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    function Image (R : Measured_Result; Names : Name_List) return String;
 
    --  Result of a measured call: the output, or the error of the plain call.
-   type Outcome (Success : Boolean; N : Natural) is record
+   type Outcome
+     (Success : Boolean;
+      N       : Natural)
+   is record
       case Success is
          when True =>
             Data : Measured_Result (N);

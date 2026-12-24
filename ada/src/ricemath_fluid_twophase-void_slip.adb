@@ -109,56 +109,56 @@ is
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Zivi_Void_Fraction, X, Ph, M.No_Correlation));
    function Zivi_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Zivi_Void_Fraction, X, Ph, Correlation));
    function Chisholm_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Chisholm_Void_Fraction, X, Ph, M.No_Correlation));
    function Chisholm_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Chisholm_Void_Fraction, X, Ph, Correlation));
    function Smith_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Smith_Void_Fraction, X, Ph, M.No_Correlation));
    function Smith_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Smith_Void_Fraction, X, Ph, Correlation));
    function Armand_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Armand_Void_Fraction, X, Ph, M.No_Correlation));
    function Armand_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Armand_Void_Fraction, X, Ph, Correlation));
    function Lockhart_Martinelli_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Lockhart_Martinelli_Void_Fraction, X, Ph, M.No_Correlation));
    function Lockhart_Martinelli_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Lockhart_Martinelli_Void_Fraction, X, Ph, Correlation));
    function Fauske_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Fauske_Void_Fraction, X, Ph, M.No_Correlation));
    function Fauske_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Fauske_Void_Fraction, X, Ph, Correlation));
    function Huq_Loth_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Huq_Loth_Void_Fraction, X, Ph, M.No_Correlation));
    function Huq_Loth_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Huq_Loth_Void_Fraction, X, Ph, Correlation));
    function Baroczy_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (Run (M.Baroczy_Void_Fraction, X, Ph, M.No_Correlation));
    function Baroczy_Void_Fraction
-     (X  : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (Run (M.Baroczy_Void_Fraction, X, Ph, Correlation));
 end Ricemath_Fluid_Twophase.Void_Slip;
