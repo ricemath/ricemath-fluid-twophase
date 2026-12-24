@@ -99,8 +99,9 @@ pub unsafe fn measured_call<T: Float, const N: usize, const A: usize>(
         let at = i32::try_from(A).unwrap_or(0);
         return finish(Err(null_fault(at, "out")), detail);
     }
-    let values: [f64; N] = core::array::from_fn(|i| flat[i].value.to_f64());
-    let std_devs: [f64; N] = core::array::from_fn(|i| flat[i].std_dev.to_f64());
+    let values: [f64; N] = core::array::from_fn(|i| flat.get(i).map_or(0.0, |m| m.value.to_f64()));
+    let std_devs: [f64; N] =
+        core::array::from_fn(|i| flat.get(i).map_or(0.0, |m| m.std_dev.to_f64()));
     #[cfg(feature = "std")]
     let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
         compute(values, std_devs, None, names, func)
