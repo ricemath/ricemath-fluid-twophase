@@ -10,11 +10,13 @@ cp target/release/libricemath_fluid_twophase_capi.a "$work/lib/"
 cargo run --offline --locked -j "${CARGO_BUILD_JOBS:-4}" --quiet -p ricemath-fluid-twophase-wasm \
   --example fixture_results > "$work/fixture_results.tsv"
 export RICEMATH_FLUID_TWOPHASE_RESULTS="$work/fixture_results.tsv"
+export RICEMATH_UNCERTAIN_REFERENCE="$PWD/tests/data/uncertain_reference.tsv"
 flags="-std=f2018 -Wall -Wextra -Werror -pedantic -fcheck=all -g"
 cd fortran
 fpm test --flag "$flags" --link-flag "-L$work/lib" | tee "$work/tests.out"
 # Both programs must reach their last line.
 grep -qx 'api: all checks passed' "$work/tests.out"
+grep -qx 'measured: all checks passed' "$work/tests.out"
 grep -Eqx 'replay: [1-9][0-9]* rows, 0 failures' "$work/tests.out"
 # The first run may print build messages; the second prints only the output of the example.
 fpm run --example example --flag "$flags" --link-flag "-L$work/lib" > /dev/null
