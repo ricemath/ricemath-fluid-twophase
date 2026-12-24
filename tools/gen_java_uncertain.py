@@ -32,7 +32,8 @@ def rows() -> list[tuple[str, list[str]]]:
         if m:
             names = re.findall(r'"([a-z0-9_]+)"', m.group(3))
             if len(names) != int(m.group(2)):
-                raise SystemExit(f"input count differs for {m.group(1)}")
+                msg = f"input count differs for {m.group(1)}"
+                raise SystemExit(msg)
             found.append((m.group(1), names))
     return found
 
@@ -42,17 +43,23 @@ def method(name: str, names: list[str]) -> str:
     java = camel(name)
     literal = "new String[] {" + ", ".join(f'"{n}"' for n in names) + "}"
     params = [camel(n) for n in names]
-    docs = "".join(f"     * @param {p} the measured input {{@code {n}}}\n" for p, n in zip(params, names))
+    docs = "".join(
+        f"     * @param {p} the measured input {{@code {n}}}\n"
+        for p, n in zip(params, names, strict=True)
+    )
     signature = ", ".join(f"Measured {p}" for p in params)
     args = ", ".join(params)
     return (
         "\n    /**\n"
-        f"     * Propagates the uncertainty of the inputs through {{@code {name}}} with independent inputs.\n"
-        "     * The inputs are in the order of the plain method; a phases value is its four properties.\n"
+        "     * Propagates the uncertainty of the inputs through "
+        f"{{@code {name}}} with independent inputs.\n"
+        "     * The inputs are in the order of the plain method; "
+        "a phases value is its four properties.\n"
         "     *\n"
         f"{docs}"
         "     * @return the value, the standard deviation, the gradient and the warnings\n"
-        "     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable\n"
+        "     * @throws FluidTwophaseException when the C library rejects an input "
+        "or the output is unavailable\n"
         "     */\n"
         f"    public static MeasuredResult {java}({signature}) {{\n"
         f'        return Propagation.propagate("{name}", {literal},\n'
@@ -65,9 +72,11 @@ def method(name: str, names: list[str]) -> str:
         "     * @param stdDevs the standard deviation of each input\n"
         "     * @param correlation the correlation matrix, or null for independent inputs\n"
         "     * @return the value, the standard deviation, the gradient and the warnings\n"
-        "     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable\n"
+        "     * @throws FluidTwophaseException when the C library rejects an input "
+        "or the output is unavailable\n"
         "     */\n"
-        f"    public static MeasuredResult {java}Propagate(double[] values, double[] stdDevs, double[][] correlation) {{\n"
+        f"    public static MeasuredResult {java}Propagate(double[] values, "
+        "double[] stdDevs, double[][] correlation) {\n"
         f'        return Propagation.propagate("{name}", {literal},\n'
         "            values, stdDevs, correlation, true);\n"
         "    }\n"
@@ -85,7 +94,8 @@ def build() -> str:
         return head + block + tail
     stripped = text.rstrip()
     if not stripped.endswith("}"):
-        raise SystemExit("FluidTwophase.java does not end with a brace")
+        msg = "FluidTwophase.java does not end with a brace"
+        raise SystemExit(msg)
     return stripped[:-1].rstrip() + "\n\n" + block + "}\n"
 
 
@@ -94,7 +104,8 @@ def check_names() -> None:
     text = TARGET.read_text()
     for name, _ in rows():
         if f"public static double {camel(name)}(" not in text:
-            raise SystemExit(f"no plain Java method for {name}")
+            msg = f"no plain Java method for {name}"
+            raise SystemExit(msg)
 
 
 if __name__ == "__main__":
