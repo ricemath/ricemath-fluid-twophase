@@ -3,22 +3,15 @@ package fluidtwophase
 import "math"
 
 // The six formula regions of the B coefficient as boxes in (gamma, mass_flux).
+var bInf = math.Inf(1)
+
 var bBoxes = [6][2][2]float64{
 	{{0, 9.5}, {0, 500}},
 	{{0, 9.5}, {500, 1900}},
-	{{0, 9.5}, {1900, math.MaxFloat64 * 2}},
+	{{0, 9.5}, {1900, bInf}},
 	{{9.5, 28}, {0, 600}},
-	{{9.5, 28}, {600, math.MaxFloat64 * 2}},
-	{{28, math.MaxFloat64 * 2}, {0, math.MaxFloat64 * 2}},
-}
-
-func init() {
-	// math.MaxFloat64*2 overflows at compile time only for constants; set the infinities here.
-	inf := math.Inf(1)
-	bBoxes[2][1][1] = inf
-	bBoxes[4][1][1] = inf
-	bBoxes[5][0][1] = inf
-	bBoxes[5][1][1] = inf
+	{{9.5, 28}, {600, bInf}},
+	{{28, bInf}, {0, bInf}},
 }
 
 // bHome is the region used by the plain function.

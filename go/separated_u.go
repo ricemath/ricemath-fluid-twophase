@@ -22,7 +22,7 @@ func voidWeightedDensityU[T Float]() ufunc[T] {
 		names: voidWeightedDensityNames,
 		meta:  func(a []float64) Meta { return rangeMeta(voidWeightedDensityNames, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return VoidWeightedDensity(v[0], p) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return VoidWeightedDensity(v[0], p) })
 		},
 		grad: func(a []float64) []float64 { return []float64{a[2] - a[1], 1.0 - a[0], a[0], 0, 0} },
 	}
@@ -45,7 +45,7 @@ func momentumDensityU[T Float]() ufunc[T] {
 		names: momentumDensityNames,
 		meta:  func(a []float64) Meta { return rangeMeta(momentumDensityNames, a, []int{2}, []int{0, 1}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[2:6], func(p Phases[T]) (T, error) { return MomentumDensity(v[0], v[1], p) })
+			return usePhases(v[2:6], func(p Phases[T]) (T, error) { return MomentumDensity(v[0], v[1], p) })
 		},
 		grad: func(a []float64) []float64 {
 			s, d := inverseMomentumDensity(a[0], a[1], a[2], a[3])
@@ -160,7 +160,7 @@ func hydrostaticGradientU[T Float]() ufunc[T] {
 			return rangeMeta(hydrostaticNames, a, []int{1}, []int{0, 6}, map[int]float64{6: -1})
 		},
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return HydrostaticGradient(v[0], p, v[5], v[6]) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return HydrostaticGradient(v[0], p, v[5], v[6]) })
 		},
 		grad: func(a []float64) []float64 {
 			alpha, rl, rg, g, s := a[0], a[1], a[2], a[5], a[6]
@@ -187,7 +187,7 @@ func velocityU[T Float](f func(T, T, Phases[T], T) (T, error), grad func(a []flo
 		names: velocityNames,
 		meta:  func(a []float64) Meta { return rangeMeta(velocityNames, a, []int{2}, []int{0, 1}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[2:6], func(p Phases[T]) (T, error) { return f(v[0], v[1], p, v[6]) })
+			return usePhases(v[2:6], func(p Phases[T]) (T, error) { return f(v[0], v[1], p, v[6]) })
 		},
 		grad: grad,
 	}

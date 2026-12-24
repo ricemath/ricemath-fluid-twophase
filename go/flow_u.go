@@ -3,7 +3,7 @@ package fluidtwophase
 import "math"
 
 // withPhases checks the four phase values in v[0:4] as NewPhases does and calls f.
-func withPhases[T Float](v []T, f func(Phases[T]) (T, error)) (T, error) {
+func usePhases[T Float](v []T, f func(Phases[T]) (T, error)) (T, error) {
 	p, err := NewPhases(v[0], v[1], v[2], v[3])
 	if err != nil {
 		return 0, err
@@ -20,7 +20,7 @@ func driftFluxQualityU[T Float]() ufunc[T] {
 			return rangeMeta(driftFluxQualityNames, a, []int{1}, []int{0}, map[int]float64{6: 1})
 		},
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return DriftFluxQuality(v[0], p, v[5], v[6], v[7]) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return DriftFluxQuality(v[0], p, v[5], v[6], v[7]) })
 		},
 		grad: func(a []float64) []float64 {
 			alpha, rhoL, rhoG, massFlux, c0, dv := a[0], a[1], a[2], a[5], a[6], a[7]
@@ -61,7 +61,7 @@ func superficialU[T Float](f func(T, Phases[T], T) (T, error), grad func(a []flo
 		names: superficialNames,
 		meta:  func(a []float64) Meta { return rangeMeta(superficialNames, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return f(v[0], p, v[5]) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return f(v[0], p, v[5]) })
 		},
 		grad: grad,
 	}
@@ -155,7 +155,7 @@ func slipQualityU[T Float]() ufunc[T] {
 		names: slipQualityNames,
 		meta:  func(a []float64) Meta { return rangeMeta(slipQualityNames, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return SlipQuality(v[0], p, v[5]) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return SlipQuality(v[0], p, v[5]) })
 		},
 		grad: func(a []float64) []float64 {
 			alpha, rl, rg, slip := a[0], a[1], a[2], a[5]
@@ -191,7 +191,7 @@ func slipRatioU[T Float]() ufunc[T] {
 		names: slipRatioNames,
 		meta:  func(a []float64) Meta { return rangeMeta(slipRatioNames, a, []int{2}, []int{0, 1}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[2:6], func(p Phases[T]) (T, error) { return SlipRatio(v[0], v[1], p) })
+			return usePhases(v[2:6], func(p Phases[T]) (T, error) { return SlipRatio(v[0], v[1], p) })
 		},
 		grad: func(a []float64) []float64 {
 			x, alpha, rl, rg := a[0], a[1], a[2], a[3]

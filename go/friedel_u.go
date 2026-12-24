@@ -68,7 +68,7 @@ func friedelMultiplierU[T Float]() ufunc[T] {
 		names: friedelNames,
 		meta:  func(a []float64) Meta { return rangeMeta(friedelNames, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) {
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) {
 				return FriedelMultiplier(v[0], p, v[5], v[6], v[7], v[8], v[9], v[10])
 			})
 		},

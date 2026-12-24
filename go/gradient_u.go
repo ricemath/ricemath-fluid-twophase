@@ -137,7 +137,7 @@ func gronnerudU[T Float](hasDp bool) ufunc[T] {
 		meta:  func(a []float64) Meta { return rangeMeta(names, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
 			// phases are at indices 1..4 in both forms
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) {
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) {
 				if hasDp {
 					return GronnerudGradient(v[0], p, v[5], v[6], v[7], v[8])
 				}
