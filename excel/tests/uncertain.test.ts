@@ -56,7 +56,7 @@ await test("Given the reference table, When the _U functions run, Then value and
     // A 1e-6 relative std_dev keeps the call away from every seam and every limit.
     const devs = inputs.map((x): number => Math.abs(x) * 1e-6 + 1e-12);
     const out = fn(...group(inputs, shape), ...group(devs, shape)) as (number | string)[][];
-    const row = out[0]!;
+    const [row = []] = out;
     const variance = gradient.reduce((sum, g, i): number => sum + (g * (devs[i] ?? 0)) ** 2, 0);
     const plainValue = plainFns[name]?.(...group(inputs, shape)) as number;
     assert.ok(Object.is(row[0], plainValue), `${name}: value bits equal the plain call`);
@@ -75,8 +75,9 @@ await test("Given empty or zero std_dev cells, When called, Then std_dev is 0 an
   const phases: Phases = [1000, 1, 1e-3, 1.8e-5];
   const zero: Phases = [0, 0, 0, 0];
   const out = uncertain.homogeneous_density_u(0.3, phases, 0, zero);
-  assert.deepEqual(out[0]?.slice(1), [0, ""]);
-  assert.ok(Object.is(out[0]?.[0], plain.homogeneous_density(0.3, phases)));
+  const [first = []] = out;
+  assert.deepEqual(first.slice(1), [0, ""]);
+  assert.ok(Object.is(first[0], plain.homogeneous_density(0.3, phases)));
   const blank = uncertain.homogeneous_density_u(
     0.3,
     phases,
@@ -100,5 +101,6 @@ await test("Given a bad std_dev, When called, Then the error names std_dev", ():
 await test("Given x near 1, When called, Then the note holds the near_limit warning", (): void => {
   const phases: Phases = [1000, 1, 1e-3, 1.8e-5];
   const out = uncertain.homogeneous_density_u(0.999, phases, 0.01, [0, 0, 0, 0]);
-  assert.equal(out[0]?.[2], "near_limit: x");
+  const [warned = []] = out;
+  assert.equal(warned[2], "near_limit: x");
 });
