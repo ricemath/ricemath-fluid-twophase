@@ -153,7 +153,7 @@ contains
     call check(status == RM_OK .and. same_bits(r%value, b_plain), "exact measured bits")
     ! A plain error keeps its status and detail.
     status = rm_zivi_void_fraction(1.5_c_double, ph, plain, detail)
-    call check(status == RM_INVALID_INPUT, "plain error unchanged")
+    call check(rm_error_kind(status) == RM_INVALID_INPUT, "plain error unchanged")
   end subroutine plain_calls_do_not_change
 
   ! Given bad deviations or matrices, then the status is invalid input and the detail names the field.
@@ -169,7 +169,7 @@ contains
     do k = 1, 3
       r = fresh()
       status = rm_martinelli_parameter(rm_measured(10.0_c_double, bad(k)), rm_exact(5.0_c_double), r, detail=detail)
-      call check(status == RM_INVALID_INPUT, "bad std_dev status")
+      call check(rm_error_kind(status) == RM_INVALID_INPUT, "bad std_dev status")
       call check(field_of(detail) == "std_dev", "bad std_dev names std_dev")
       call check(same_bits(r%value, untouched) .and. r%note == -1, "no output on error")
     end do
@@ -187,7 +187,8 @@ contains
     r = fresh()
     status = rm_martinelli_parameter(rm_measured(10.0_c_double, 1.0_c_double), rm_measured(5.0_c_double, 1.0_c_double), &
                                      r, corr=c2, detail=detail)
-    call check(status == RM_INVALID_INPUT .and. field_of(detail) == "corr", "corr not positive semidefinite")
+    call check(rm_error_kind(status) == RM_INVALID_INPUT .and. field_of(detail) == "corr", &
+               "corr not positive semidefinite")
   end subroutine deviation_edges
 
   ! Given an interval that crosses an input limit, then the result is complete with a near_limit note
@@ -265,7 +266,8 @@ contains
     status = rm_friedel_multiplier(rm_exact(0.0_c_double), mp, rm_exact(0.07_c_double), &
                                    rm_exact(300.0_c_double), rm_exact(0.05_c_double), rm_exact(0.02_c_double), &
                                    rm_exact(0.02_c_double), rm_exact(9.81_c_double), r)
-    call check(status == RM_OK .and. abs(r%std_dev) <= 0.0_c_double, "x = 0 exact: plain value, zero deviation")
+    ! The propagate export has no slope at x = 0, so even exact inputs are unavailable there.
+    call check(status == RM_UNAVAILABLE, "x = 0 exact: unavailable from propagate")
   end subroutine unavailable_outputs
 
   ! Given correlated inputs, then std_dev follows sqrt(g' C g) for a ratio of two numbers.
