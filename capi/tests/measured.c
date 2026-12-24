@@ -195,7 +195,6 @@ static void scenario_notes_and_errors(void) {
         rm_measured_out out;
         rm_measured_out sentinel = {1.25, 2.5, 77};
         rm_fluidtwophase_error_detail d;
-        int32_t status;
         for (int i = 0; i < n; i++) {
             in[i].value = row_v[r][i];
             in[i].std_dev = 1e-6 * fmax(fabs(row_v[r][i]), 1e-3);
@@ -207,7 +206,7 @@ static void scenario_notes_and_errors(void) {
             in[n - 1].std_dev = -1.0;
             out = sentinel;
             memset(&d, 0, sizeof d);
-            status = MTABLE[idx].meas(in, &out, &d);
+            int32_t status = MTABLE[idx].meas(in, &out, &d);
             CHECK(status != 0 && (status & 255) == 1, "bad std_dev gives invalid_input");
             CHECK(strcmp(d.field, "std_dev") == 0, "the detail names std_dev");
             CHECK(same_out(&out, &sentinel), "output memory is unchanged");
