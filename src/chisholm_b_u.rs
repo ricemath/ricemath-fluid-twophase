@@ -1,13 +1,9 @@
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays with indices below N; region boxes compare exactly because they are constants"
-)]
 use super::{chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier};
 use crate::error::Error;
 use crate::float::Float;
 use crate::uncertain::{
-    Measured, Meta, Propagated, Unavailable, Uncertain, UncertainError, eval, measure_all, no_slope,
+    Measured, Meta, Propagated, Unavailable, Uncertain, UncertainError, eval, measure_all,
+    no_slope, std_of,
 };
 
 // ---- uncertain forms of the B method ----
@@ -21,6 +17,13 @@ const B_BOXES: [([f64; 2], [f64; 2]); 6] = [
     ([9.5, 28.0], [600.0, f64::INFINITY]),
     ([28.0, f64::INFINITY], [0.0, f64::INFINITY]),
 ];
+
+/// Whether two region ranges are the same constants (exact bit equality, no float comparison).
+fn same_range(a: [f64; 2], b: [f64; 2]) -> bool {
+    a.iter()
+        .zip(b.iter())
+        .all(|(x, y)| x.to_bits() == y.to_bits())
+}
 
 /// The region used by the plain function.
 fn b_home(g: f64, mass_flux: f64) -> usize {
@@ -58,21 +61,6 @@ fn b_side(k: usize, g: f64, mf: f64) -> (f64, f64, f64) {
     }
 }
 
-/// Standard deviation of the output for the gradient `grad` and the standard deviations `u`.
-fn b_std<const N: usize>(grad: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match corr {
-                Some(r) => r[i][j],
-                None => f64::from(u8::from(i == j)),
-            };
-            var += grad[i] * grad[j] * u[i] * u[j] * r;
-        }
-    }
-    libm::sqrt(if var > 0.0 { var } else { 0.0 })
-}
-
 type BSeam = Option<(f64, &'static str)>;
 
 /// Seam analysis of the B regions. `sds` are the standard deviations of gamma and of
@@ -89,16 +77,16 @@ fn b_seam<const N: usize>(
     let (ug, um) = sds;
     let home = b_home(g, mf);
     let mut best = grad(home);
-    let mut u_best = b_std(&best, u, corr);
+    let mut u_best = std_of(&best, u, corr);
     let mut step = 0.0_f64;
     let mut input = None;
-    let (gh, mh) = B_BOXES[home];
+    let (gh, mh) = B_BOXES.get(home).copied().unwrap_or(B_BOXES[0]);
     for (k, &(gb, mb)) in B_BOXES.iter().enumerate() {
         if k == home {
             continue;
         }
-        let dg = gb != gh;
-        let dm = mb != mh;
+        let dg = !same_range(gb, gh);
+        let dm = !same_range(mb, mh);
         let inside = |x: f64, r: [f64; 2]| x > r[0] && x < r[1];
         if (dg && ug == 0.0 && !inside(g, gb)) || (dm && um == 0.0 && !inside(mf, mb)) {
             continue;
@@ -112,7 +100,7 @@ fn b_seam<const N: usize>(
         let mc = mf.clamp(mb[0].max(f64::MIN_POSITIVE), mb[1]);
         step = step.max(libm::fabs(value(k, gc, mc) - value(home, gc, mc)));
         let gk = grad(k);
-        let uk = b_std(&gk, u, corr);
+        let uk = std_of(&gk, u, corr);
         if uk > u_best {
             u_best = uk;
             best = gk;
@@ -282,14 +270,14 @@ fn chisholm_b_multiplier_uncertain<T: Float>(
     strict: bool,
     scaled: bool,
 ) -> Result<Propagated<T, 4>, UncertainError> {
-    let a: [f64; 4] = core::array::from_fn(|i| m[i].value().to_f64());
-    let u: [f64; 4] = core::array::from_fn(|i| m[i].std_dev().to_f64());
+    let a: [f64; 4] = m.map(|x| x.value().to_f64());
+    let u: [f64; 4] = m.map(|x| x.std_dev().to_f64());
     if let Err(e) = plain {
         return Err(UncertainError::Plain(e));
     }
     let gamma = libm::sqrt(a[2]) / libm::sqrt(a[1]);
     let dgamma = [0.0, -gamma / (2.0 * a[1]), gamma / (2.0 * a[2]), 0.0];
-    let ug = b_std(&dgamma, &u, corr);
+    let ug = std_of(&dgamma, &u, corr);
     let side = |k: usize| b_mult_side(k, &a, scaled).1;
     let value = |k: usize, g: f64, mf: f64| {
         let moved = [a[0], a[1], g * g * a[1], mf];
