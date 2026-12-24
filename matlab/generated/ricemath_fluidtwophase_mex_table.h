@@ -143,6 +143,12 @@ static int32_t call_zivi_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_zivi_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_zivi_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_chisholm_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -162,6 +168,12 @@ static int32_t call_chisholm_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_chisholm_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_smith_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -183,6 +195,12 @@ static int32_t call_smith_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_smith_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_smith_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_armand_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -202,6 +220,12 @@ static int32_t call_armand_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_armand_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_armand_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_lockhart_martinelli_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -223,6 +247,12 @@ static int32_t call_lockhart_martinelli_void_fraction_f32(size_t k, const mxArra
     }
     return status;
 }
+static int32_t prop_lockhart_martinelli_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_martinelli_parameter(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -240,6 +270,12 @@ static int32_t call_martinelli_parameter_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_martinelli_parameter(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_martinelli_parameter_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_chisholm_liquid_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -259,6 +295,12 @@ static int32_t call_chisholm_liquid_multiplier_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_chisholm_liquid_multiplier(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_liquid_multiplier_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_chisholm_gas_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -276,6 +318,12 @@ static int32_t call_chisholm_gas_multiplier_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_chisholm_gas_multiplier(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_gas_multiplier_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_lockhart_martinelli_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -295,6 +343,12 @@ static int32_t call_lockhart_martinelli_gradient_f32(size_t k, const mxArray **a
     }
     return status;
 }
+static int32_t prop_lockhart_martinelli_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_lockhart_martinelli_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_equilibrium_quality(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -312,6 +366,12 @@ static int32_t call_equilibrium_quality_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_equilibrium_quality(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_equilibrium_quality_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_two_phase_froude_number(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -331,6 +391,12 @@ static int32_t call_two_phase_froude_number_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_two_phase_froude_number(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_two_phase_froude_number_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_two_phase_weber_number(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -348,6 +414,12 @@ static int32_t call_two_phase_weber_number_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_two_phase_weber_number(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_two_phase_weber_number_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_friction_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -367,6 +439,12 @@ static int32_t call_friction_gradient_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_friction_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_friction_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_muller_steinhagen_heck_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -384,6 +462,12 @@ static int32_t call_muller_steinhagen_heck_gradient_f32(size_t k, const mxArray 
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_muller_steinhagen_heck_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_muller_steinhagen_heck_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_superficial_gas_velocity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -405,6 +489,12 @@ static int32_t call_superficial_gas_velocity_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_superficial_gas_velocity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_superficial_gas_velocity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_superficial_liquid_velocity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -424,6 +514,12 @@ static int32_t call_superficial_liquid_velocity_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_superficial_liquid_velocity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_superficial_liquid_velocity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_slip_quality(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -445,6 +541,12 @@ static int32_t call_slip_quality_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_slip_quality(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_slip_quality_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_slip_ratio(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p2 = {((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k], ((const double *)mxGetData(a[5]))[k]};
@@ -464,6 +566,12 @@ static int32_t call_slip_ratio_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_slip_ratio(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_slip_ratio_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_friedel_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -485,6 +593,12 @@ static int32_t call_friedel_multiplier_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_friedel_multiplier(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_friedel_multiplier_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_void_weighted_density(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -504,6 +618,12 @@ static int32_t call_void_weighted_density_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_void_weighted_density(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_void_weighted_density_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_momentum_density(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -525,6 +645,12 @@ static int32_t call_momentum_density_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_momentum_density(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_momentum_density_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_hydrostatic_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -544,6 +670,12 @@ static int32_t call_hydrostatic_gradient_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_hydrostatic_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_hydrostatic_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_gas_velocity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -565,6 +697,12 @@ static int32_t call_gas_velocity_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_gas_velocity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_gas_velocity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_liquid_velocity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p2 = {((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k], ((const double *)mxGetData(a[5]))[k]};
@@ -584,6 +722,12 @@ static int32_t call_liquid_velocity_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_liquid_velocity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_liquid_velocity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_drift_flux_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -605,6 +749,12 @@ static int32_t call_drift_flux_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_drift_flux_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_drift_flux_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_rouhani_axelsson_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -625,6 +775,12 @@ static int32_t call_rouhani_axelsson_void_fraction_f32(size_t k, const mxArray *
     }
     return status;
 }
+static int32_t prop_rouhani_axelsson_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_rouhani_axelsson_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_chisholm_b_coefficient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -642,6 +798,12 @@ static int32_t call_chisholm_b_coefficient_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_chisholm_b_coefficient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_b_coefficient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_chisholm_b_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -661,6 +823,12 @@ static int32_t call_chisholm_b_multiplier_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_chisholm_b_multiplier(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_b_multiplier_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_chisholm_b_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -678,6 +846,12 @@ static int32_t call_chisholm_b_gradient_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_chisholm_b_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chisholm_b_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_drift_flux_quality(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -699,6 +873,12 @@ static int32_t call_drift_flux_quality_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_drift_flux_quality(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_drift_flux_quality_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_total_superficial_velocity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -719,6 +899,12 @@ static int32_t call_total_superficial_velocity_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_total_superficial_velocity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_total_superficial_velocity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_thom_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -736,6 +922,12 @@ static int32_t call_thom_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_thom_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_thom_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_thom_boiling_superheat(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -755,6 +947,12 @@ static int32_t call_thom_boiling_superheat_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_thom_boiling_superheat(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_thom_boiling_superheat_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_cooper_pool_boiling_htc(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -772,6 +970,12 @@ static int32_t call_cooper_pool_boiling_htc_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_cooper_pool_boiling_htc(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_cooper_pool_boiling_htc_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_chen_enhancement_factor(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -791,6 +995,12 @@ static int32_t call_chen_enhancement_factor_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_chen_enhancement_factor(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chen_enhancement_factor_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_chen_suppression_factor(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -808,6 +1018,12 @@ static int32_t call_chen_suppression_factor_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_chen_suppression_factor(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_chen_suppression_factor_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_nusselt_vertical_condensation_htc(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -827,6 +1043,12 @@ static int32_t call_nusselt_vertical_condensation_htc_f32(size_t k, const mxArra
     }
     return status;
 }
+static int32_t prop_nusselt_vertical_condensation_htc(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_nusselt_vertical_condensation_htc_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_shah_condensation_htc(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -844,6 +1066,12 @@ static int32_t call_shah_condensation_htc_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_shah_condensation_htc(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_shah_condensation_htc_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_critical_pressure_ratio_leung(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -863,6 +1091,12 @@ static int32_t call_critical_pressure_ratio_leung_f32(size_t k, const mxArray **
     }
     return status;
 }
+static int32_t prop_critical_pressure_ratio_leung(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_critical_pressure_ratio_leung_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_critical_mass_flux_leung(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -880,6 +1114,12 @@ static int32_t call_critical_mass_flux_leung_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_critical_mass_flux_leung(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_critical_mass_flux_leung_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_critical_slip_ratio_fauske(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -899,6 +1139,12 @@ static int32_t call_critical_slip_ratio_fauske_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_critical_slip_ratio_fauske(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_critical_slip_ratio_fauske_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_critical_slip_ratio_moody(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -916,6 +1162,12 @@ static int32_t call_critical_slip_ratio_moody_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_critical_slip_ratio_moody(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_critical_slip_ratio_moody_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_fitting_multiplier_homogeneous(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -935,6 +1187,12 @@ static int32_t call_fitting_multiplier_homogeneous_f32(size_t k, const mxArray *
     }
     return status;
 }
+static int32_t prop_fitting_multiplier_homogeneous(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_fitting_multiplier_homogeneous_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_fitting_multiplier_chisholm(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     double result = {0};
@@ -952,6 +1210,12 @@ static int32_t call_fitting_multiplier_chisholm_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_fitting_multiplier_chisholm(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_fitting_multiplier_chisholm_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_gronnerud_multiplier(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -973,6 +1237,12 @@ static int32_t call_gronnerud_multiplier_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_gronnerud_multiplier(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_gronnerud_multiplier_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_gronnerud_gradient(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -992,6 +1262,12 @@ static int32_t call_gronnerud_gradient_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_gronnerud_gradient(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_gronnerud_gradient_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_acceleration_pressure_change(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -1015,6 +1291,12 @@ static int32_t call_acceleration_pressure_change_f32(size_t k, const mxArray **a
     }
     return status;
 }
+static int32_t prop_acceleration_pressure_change(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_acceleration_pressure_change_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_homogeneous_acceleration_pressure_change(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p2 = {((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k], ((const double *)mxGetData(a[5]))[k]};
@@ -1037,6 +1319,12 @@ static int32_t call_homogeneous_acceleration_pressure_change_f32(size_t k, const
     }
     return status;
 }
+static int32_t prop_homogeneous_acceleration_pressure_change(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_homogeneous_acceleration_pressure_change_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_gregory_scott_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -1056,6 +1344,12 @@ static int32_t call_gregory_scott_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_gregory_scott_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_gregory_scott_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_nicklin_wilkes_davidson_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -1077,6 +1371,12 @@ static int32_t call_nicklin_wilkes_davidson_void_fraction_f32(size_t k, const mx
     }
     return status;
 }
+static int32_t prop_nicklin_wilkes_davidson_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_dix_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -1096,6 +1396,12 @@ static int32_t call_dix_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_dix_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_dix_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_rouhani_axelsson_2_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -1117,6 +1423,12 @@ static int32_t call_rouhani_axelsson_2_void_fraction_f32(size_t k, const mxArray
     }
     return status;
 }
+static int32_t prop_rouhani_axelsson_2_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_rouhani_axelsson_2_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_fauske_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -1136,6 +1448,12 @@ static int32_t call_fauske_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_fauske_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_fauske_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_huq_loth_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -1157,6 +1475,12 @@ static int32_t call_huq_loth_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_huq_loth_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_huq_loth_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_baroczy_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -1177,66 +1501,72 @@ static int32_t call_baroczy_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_baroczy_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_baroczy_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static const Entry entries[] = {
-    {"phases_new", 4, 1, call_phases_new, call_phases_new_f32},
-    {"homogeneous_void_fraction", 5, 0, call_homogeneous_void_fraction, call_homogeneous_void_fraction_f32},
-    {"homogeneous_density", 5, 0, call_homogeneous_density, call_homogeneous_density_f32},
-    {"mcadams_viscosity", 5, 0, call_mcadams_viscosity, call_mcadams_viscosity_f32},
-    {"lockhart_martinelli_xtt", 5, 0, call_lockhart_martinelli_xtt, call_lockhart_martinelli_xtt_f32},
-    {"slip_void_fraction", 6, 0, call_slip_void_fraction, call_slip_void_fraction_f32},
-    {"zivi_void_fraction", 5, 0, call_zivi_void_fraction, call_zivi_void_fraction_f32},
-    {"chisholm_void_fraction", 5, 0, call_chisholm_void_fraction, call_chisholm_void_fraction_f32},
-    {"smith_void_fraction", 5, 0, call_smith_void_fraction, call_smith_void_fraction_f32},
-    {"armand_void_fraction", 5, 0, call_armand_void_fraction, call_armand_void_fraction_f32},
-    {"lockhart_martinelli_void_fraction", 5, 0, call_lockhart_martinelli_void_fraction, call_lockhart_martinelli_void_fraction_f32},
-    {"martinelli_parameter", 2, 0, call_martinelli_parameter, call_martinelli_parameter_f32},
-    {"chisholm_liquid_multiplier", 2, 0, call_chisholm_liquid_multiplier, call_chisholm_liquid_multiplier_f32},
-    {"chisholm_gas_multiplier", 2, 0, call_chisholm_gas_multiplier, call_chisholm_gas_multiplier_f32},
-    {"lockhart_martinelli_gradient", 3, 0, call_lockhart_martinelli_gradient, call_lockhart_martinelli_gradient_f32},
-    {"equilibrium_quality", 3, 0, call_equilibrium_quality, call_equilibrium_quality_f32},
-    {"two_phase_froude_number", 4, 0, call_two_phase_froude_number, call_two_phase_froude_number_f32},
-    {"two_phase_weber_number", 4, 0, call_two_phase_weber_number, call_two_phase_weber_number_f32},
-    {"friction_gradient", 4, 0, call_friction_gradient, call_friction_gradient_f32},
-    {"muller_steinhagen_heck_gradient", 3, 0, call_muller_steinhagen_heck_gradient, call_muller_steinhagen_heck_gradient_f32},
-    {"superficial_gas_velocity", 6, 0, call_superficial_gas_velocity, call_superficial_gas_velocity_f32},
-    {"superficial_liquid_velocity", 6, 0, call_superficial_liquid_velocity, call_superficial_liquid_velocity_f32},
-    {"slip_quality", 6, 0, call_slip_quality, call_slip_quality_f32},
-    {"slip_ratio", 6, 0, call_slip_ratio, call_slip_ratio_f32},
-    {"friedel_multiplier", 11, 0, call_friedel_multiplier, call_friedel_multiplier_f32},
-    {"void_weighted_density", 5, 0, call_void_weighted_density, call_void_weighted_density_f32},
-    {"momentum_density", 6, 0, call_momentum_density, call_momentum_density_f32},
-    {"hydrostatic_gradient", 7, 0, call_hydrostatic_gradient, call_hydrostatic_gradient_f32},
-    {"gas_velocity", 7, 0, call_gas_velocity, call_gas_velocity_f32},
-    {"liquid_velocity", 7, 0, call_liquid_velocity, call_liquid_velocity_f32},
-    {"drift_flux_void_fraction", 8, 0, call_drift_flux_void_fraction, call_drift_flux_void_fraction_f32},
-    {"rouhani_axelsson_void_fraction", 8, 0, call_rouhani_axelsson_void_fraction, call_rouhani_axelsson_void_fraction_f32},
-    {"chisholm_b_coefficient", 2, 0, call_chisholm_b_coefficient, call_chisholm_b_coefficient_f32},
-    {"chisholm_b_multiplier", 4, 0, call_chisholm_b_multiplier, call_chisholm_b_multiplier_f32},
-    {"chisholm_b_gradient", 4, 0, call_chisholm_b_gradient, call_chisholm_b_gradient_f32},
-    {"drift_flux_quality", 8, 0, call_drift_flux_quality, call_drift_flux_quality_f32},
-    {"total_superficial_velocity", 6, 0, call_total_superficial_velocity, call_total_superficial_velocity_f32},
-    {"thom_void_fraction", 2, 0, call_thom_void_fraction, call_thom_void_fraction_f32},
-    {"thom_boiling_superheat", 2, 0, call_thom_boiling_superheat, call_thom_boiling_superheat_f32},
-    {"cooper_pool_boiling_htc", 4, 0, call_cooper_pool_boiling_htc, call_cooper_pool_boiling_htc_f32},
-    {"chen_enhancement_factor", 1, 0, call_chen_enhancement_factor, call_chen_enhancement_factor_f32},
-    {"chen_suppression_factor", 1, 0, call_chen_suppression_factor, call_chen_suppression_factor_f32},
-    {"nusselt_vertical_condensation_htc", 8, 0, call_nusselt_vertical_condensation_htc, call_nusselt_vertical_condensation_htc_f32},
-    {"shah_condensation_htc", 3, 0, call_shah_condensation_htc, call_shah_condensation_htc_f32},
-    {"critical_pressure_ratio_leung", 1, 0, call_critical_pressure_ratio_leung, call_critical_pressure_ratio_leung_f32},
-    {"critical_mass_flux_leung", 3, 0, call_critical_mass_flux_leung, call_critical_mass_flux_leung_f32},
-    {"critical_slip_ratio_fauske", 2, 0, call_critical_slip_ratio_fauske, call_critical_slip_ratio_fauske_f32},
-    {"critical_slip_ratio_moody", 2, 0, call_critical_slip_ratio_moody, call_critical_slip_ratio_moody_f32},
-    {"fitting_multiplier_homogeneous", 3, 0, call_fitting_multiplier_homogeneous, call_fitting_multiplier_homogeneous_f32},
-    {"fitting_multiplier_chisholm", 4, 0, call_fitting_multiplier_chisholm, call_fitting_multiplier_chisholm_f32},
-    {"gronnerud_multiplier", 8, 0, call_gronnerud_multiplier, call_gronnerud_multiplier_f32},
-    {"gronnerud_gradient", 9, 0, call_gronnerud_gradient, call_gronnerud_gradient_f32},
-    {"acceleration_pressure_change", 13, 0, call_acceleration_pressure_change, call_acceleration_pressure_change_f32},
-    {"homogeneous_acceleration_pressure_change", 11, 0, call_homogeneous_acceleration_pressure_change, call_homogeneous_acceleration_pressure_change_f32},
-    {"gregory_scott_void_fraction", 5, 0, call_gregory_scott_void_fraction, call_gregory_scott_void_fraction_f32},
-    {"nicklin_wilkes_davidson_void_fraction", 8, 0, call_nicklin_wilkes_davidson_void_fraction, call_nicklin_wilkes_davidson_void_fraction_f32},
-    {"dix_void_fraction", 8, 0, call_dix_void_fraction, call_dix_void_fraction_f32},
-    {"rouhani_axelsson_2_void_fraction", 9, 0, call_rouhani_axelsson_2_void_fraction, call_rouhani_axelsson_2_void_fraction_f32},
-    {"fauske_void_fraction", 5, 0, call_fauske_void_fraction, call_fauske_void_fraction_f32},
-    {"huq_loth_void_fraction", 5, 0, call_huq_loth_void_fraction, call_huq_loth_void_fraction_f32},
-    {"baroczy_void_fraction", 5, 0, call_baroczy_void_fraction, call_baroczy_void_fraction_f32}
+    {"phases_new", 4, 1, call_phases_new, call_phases_new_f32, NULL, "rho_liquid,rho_gas,mu_liquid,mu_gas"},
+    {"homogeneous_void_fraction", 5, 0, call_homogeneous_void_fraction, call_homogeneous_void_fraction_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"homogeneous_density", 5, 0, call_homogeneous_density, call_homogeneous_density_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"mcadams_viscosity", 5, 0, call_mcadams_viscosity, call_mcadams_viscosity_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"lockhart_martinelli_xtt", 5, 0, call_lockhart_martinelli_xtt, call_lockhart_martinelli_xtt_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"slip_void_fraction", 6, 0, call_slip_void_fraction, call_slip_void_fraction_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,slip"},
+    {"zivi_void_fraction", 5, 0, call_zivi_void_fraction, call_zivi_void_fraction_f32, prop_zivi_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"chisholm_void_fraction", 5, 0, call_chisholm_void_fraction, call_chisholm_void_fraction_f32, prop_chisholm_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"smith_void_fraction", 5, 0, call_smith_void_fraction, call_smith_void_fraction_f32, prop_smith_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"armand_void_fraction", 5, 0, call_armand_void_fraction, call_armand_void_fraction_f32, prop_armand_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"lockhart_martinelli_void_fraction", 5, 0, call_lockhart_martinelli_void_fraction, call_lockhart_martinelli_void_fraction_f32, prop_lockhart_martinelli_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"martinelli_parameter", 2, 0, call_martinelli_parameter, call_martinelli_parameter_f32, prop_martinelli_parameter, "dp_liquid,dp_gas"},
+    {"chisholm_liquid_multiplier", 2, 0, call_chisholm_liquid_multiplier, call_chisholm_liquid_multiplier_f32, prop_chisholm_liquid_multiplier, "martinelli,c"},
+    {"chisholm_gas_multiplier", 2, 0, call_chisholm_gas_multiplier, call_chisholm_gas_multiplier_f32, prop_chisholm_gas_multiplier, "martinelli,c"},
+    {"lockhart_martinelli_gradient", 3, 0, call_lockhart_martinelli_gradient, call_lockhart_martinelli_gradient_f32, prop_lockhart_martinelli_gradient, "dp_liquid,dp_gas,c"},
+    {"equilibrium_quality", 3, 0, call_equilibrium_quality, call_equilibrium_quality_f32, prop_equilibrium_quality, "enthalpy,h_liquid,h_gas"},
+    {"two_phase_froude_number", 4, 0, call_two_phase_froude_number, call_two_phase_froude_number_f32, prop_two_phase_froude_number, "mass_flux,density,diameter,g"},
+    {"two_phase_weber_number", 4, 0, call_two_phase_weber_number, call_two_phase_weber_number_f32, prop_two_phase_weber_number, "mass_flux,density,diameter,sigma"},
+    {"friction_gradient", 4, 0, call_friction_gradient, call_friction_gradient_f32, prop_friction_gradient, "darcy_f,mass_flux,diameter,density"},
+    {"muller_steinhagen_heck_gradient", 3, 0, call_muller_steinhagen_heck_gradient, call_muller_steinhagen_heck_gradient_f32, prop_muller_steinhagen_heck_gradient, "x,dp_liquid_only,dp_gas_only"},
+    {"superficial_gas_velocity", 6, 0, call_superficial_gas_velocity, call_superficial_gas_velocity_f32, prop_superficial_gas_velocity, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux"},
+    {"superficial_liquid_velocity", 6, 0, call_superficial_liquid_velocity, call_superficial_liquid_velocity_f32, prop_superficial_liquid_velocity, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux"},
+    {"slip_quality", 6, 0, call_slip_quality, call_slip_quality_f32, prop_slip_quality, "alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,slip"},
+    {"slip_ratio", 6, 0, call_slip_ratio, call_slip_ratio_f32, prop_slip_ratio, "x,alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"friedel_multiplier", 11, 0, call_friedel_multiplier, call_friedel_multiplier_f32, prop_friedel_multiplier, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,sigma,mass_flux,diameter,f_liquid_only,f_gas_only,g"},
+    {"void_weighted_density", 5, 0, call_void_weighted_density, call_void_weighted_density_f32, prop_void_weighted_density, "alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"momentum_density", 6, 0, call_momentum_density, call_momentum_density_f32, prop_momentum_density, "x,alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"hydrostatic_gradient", 7, 0, call_hydrostatic_gradient, call_hydrostatic_gradient_f32, prop_hydrostatic_gradient, "alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,g,sin_angle"},
+    {"gas_velocity", 7, 0, call_gas_velocity, call_gas_velocity_f32, prop_gas_velocity, "x,alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux"},
+    {"liquid_velocity", 7, 0, call_liquid_velocity, call_liquid_velocity_f32, prop_liquid_velocity, "x,alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux"},
+    {"drift_flux_void_fraction", 8, 0, call_drift_flux_void_fraction, call_drift_flux_void_fraction_f32, prop_drift_flux_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux,c0,drift_velocity"},
+    {"rouhani_axelsson_void_fraction", 8, 0, call_rouhani_axelsson_void_fraction, call_rouhani_axelsson_void_fraction_f32, prop_rouhani_axelsson_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,sigma,mass_flux,g"},
+    {"chisholm_b_coefficient", 2, 0, call_chisholm_b_coefficient, call_chisholm_b_coefficient_f32, prop_chisholm_b_coefficient, "gamma,mass_flux"},
+    {"chisholm_b_multiplier", 4, 0, call_chisholm_b_multiplier, call_chisholm_b_multiplier_f32, prop_chisholm_b_multiplier, "x,dp_liquid_only,dp_gas_only,mass_flux"},
+    {"chisholm_b_gradient", 4, 0, call_chisholm_b_gradient, call_chisholm_b_gradient_f32, prop_chisholm_b_gradient, "x,dp_liquid_only,dp_gas_only,mass_flux"},
+    {"drift_flux_quality", 8, 0, call_drift_flux_quality, call_drift_flux_quality_f32, prop_drift_flux_quality, "alpha,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux,c0,drift_velocity"},
+    {"total_superficial_velocity", 6, 0, call_total_superficial_velocity, call_total_superficial_velocity_f32, prop_total_superficial_velocity, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux"},
+    {"thom_void_fraction", 2, 0, call_thom_void_fraction, call_thom_void_fraction_f32, prop_thom_void_fraction, "x,gamma"},
+    {"thom_boiling_superheat", 2, 0, call_thom_boiling_superheat, call_thom_boiling_superheat_f32, prop_thom_boiling_superheat, "heat_flux,pressure"},
+    {"cooper_pool_boiling_htc", 4, 0, call_cooper_pool_boiling_htc, call_cooper_pool_boiling_htc_f32, prop_cooper_pool_boiling_htc, "p_r,roughness_um,molar_mass,heat_flux"},
+    {"chen_enhancement_factor", 1, 0, call_chen_enhancement_factor, call_chen_enhancement_factor_f32, prop_chen_enhancement_factor, "x_tt"},
+    {"chen_suppression_factor", 1, 0, call_chen_suppression_factor, call_chen_suppression_factor_f32, prop_chen_suppression_factor, "re_tp"},
+    {"nusselt_vertical_condensation_htc", 8, 0, call_nusselt_vertical_condensation_htc, call_nusselt_vertical_condensation_htc_f32, prop_nusselt_vertical_condensation_htc, "rho_liquid,rho_gas,mu_liquid,k_liquid,h_fg,g,length,delta_t"},
+    {"shah_condensation_htc", 3, 0, call_shah_condensation_htc, call_shah_condensation_htc_f32, prop_shah_condensation_htc, "h_liquid,x,p_r"},
+    {"critical_pressure_ratio_leung", 1, 0, call_critical_pressure_ratio_leung, call_critical_pressure_ratio_leung_f32, prop_critical_pressure_ratio_leung, "w"},
+    {"critical_mass_flux_leung", 3, 0, call_critical_mass_flux_leung, call_critical_mass_flux_leung_f32, prop_critical_mass_flux_leung, "w,p0,rho0"},
+    {"critical_slip_ratio_fauske", 2, 0, call_critical_slip_ratio_fauske, call_critical_slip_ratio_fauske_f32, prop_critical_slip_ratio_fauske, "rho_liquid,rho_gas"},
+    {"critical_slip_ratio_moody", 2, 0, call_critical_slip_ratio_moody, call_critical_slip_ratio_moody_f32, prop_critical_slip_ratio_moody, "rho_liquid,rho_gas"},
+    {"fitting_multiplier_homogeneous", 3, 0, call_fitting_multiplier_homogeneous, call_fitting_multiplier_homogeneous_f32, prop_fitting_multiplier_homogeneous, "x,rho_liquid,rho_gas"},
+    {"fitting_multiplier_chisholm", 4, 0, call_fitting_multiplier_chisholm, call_fitting_multiplier_chisholm_f32, prop_fitting_multiplier_chisholm, "x,rho_liquid,rho_gas,b"},
+    {"gronnerud_multiplier", 8, 0, call_gronnerud_multiplier, call_gronnerud_multiplier_f32, prop_gronnerud_multiplier, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux,diameter,g"},
+    {"gronnerud_gradient", 9, 0, call_gronnerud_gradient, call_gronnerud_gradient_f32, prop_gronnerud_gradient, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,dp_liquid_only,mass_flux,diameter,g"},
+    {"acceleration_pressure_change", 13, 0, call_acceleration_pressure_change, call_acceleration_pressure_change_f32, prop_acceleration_pressure_change, "mass_flux,x_in,alpha_in,phases_in.rho_liquid,phases_in.rho_gas,phases_in.mu_liquid,phases_in.mu_gas,x_out,alpha_out,phases_out.rho_liquid,phases_out.rho_gas,phases_out.mu_liquid,phases_out.mu_gas"},
+    {"homogeneous_acceleration_pressure_change", 11, 0, call_homogeneous_acceleration_pressure_change, call_homogeneous_acceleration_pressure_change_f32, prop_homogeneous_acceleration_pressure_change, "mass_flux,x_in,phases_in.rho_liquid,phases_in.rho_gas,phases_in.mu_liquid,phases_in.mu_gas,x_out,phases_out.rho_liquid,phases_out.rho_gas,phases_out.mu_liquid,phases_out.mu_gas"},
+    {"gregory_scott_void_fraction", 5, 0, call_gregory_scott_void_fraction, call_gregory_scott_void_fraction_f32, prop_gregory_scott_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"nicklin_wilkes_davidson_void_fraction", 8, 0, call_nicklin_wilkes_davidson_void_fraction, call_nicklin_wilkes_davidson_void_fraction_f32, prop_nicklin_wilkes_davidson_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,mass_flux,diameter,g"},
+    {"dix_void_fraction", 8, 0, call_dix_void_fraction, call_dix_void_fraction_f32, prop_dix_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,sigma,mass_flux,g"},
+    {"rouhani_axelsson_2_void_fraction", 9, 0, call_rouhani_axelsson_2_void_fraction, call_rouhani_axelsson_2_void_fraction_f32, prop_rouhani_axelsson_2_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,sigma,mass_flux,diameter,g"},
+    {"fauske_void_fraction", 5, 0, call_fauske_void_fraction, call_fauske_void_fraction_f32, prop_fauske_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"huq_loth_void_fraction", 5, 0, call_huq_loth_void_fraction, call_huq_loth_void_fraction_f32, prop_huq_loth_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"baroczy_void_fraction", 5, 0, call_baroczy_void_fraction, call_baroczy_void_fraction_f32, prop_baroczy_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"}
 };
