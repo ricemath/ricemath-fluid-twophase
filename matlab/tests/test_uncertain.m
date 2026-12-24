@@ -24,7 +24,7 @@ end
 %!            flat = flat(2:end);
 %!        end
 %!    end
-%!end
+%!endfunction
 
 %!test
 %! % Reference rows: value, independent std_dev and gradient in argument order.

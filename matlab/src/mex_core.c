@@ -127,7 +127,7 @@ static mxArray *evaluate_uncertain(const Entry *entry, int nrhs, const mxArray *
             const size_t length = stop != NULL ? (size_t)(stop - start) : strlen(start);
             (void)snprintf(label, sizeof(label), "%.*s", (int)length, start);
         }
-        mexWarnMsgIdAndTxt("ricemath:fluidtwophase:near_limit", "near_limit: input %s: %s", label,
+        mexWarnMsgIdAndTxt("ricemath:fluidtwophase:near_limit", "input %s: %s", label,
                            rm_fluidtwophase_note_text(note));
     }
     return result;
