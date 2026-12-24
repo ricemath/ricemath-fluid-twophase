@@ -10,6 +10,8 @@ type ufunc[T Float] struct {
 	meta  func(a []float64) Meta
 	plain func(v []T) (T, error)
 	grad  func(a []float64) []float64
+	// gradF is used instead of grad when set; f is the plain value as float64 (NaN after a plain error).
+	gradF func(a []float64, f float64) []float64
 	seams func(v []T, a []float64) []Seam[T]
 }
 
@@ -31,7 +33,16 @@ func (f ufunc[T]) run(m []Measured[T], corr [][]float64, strict bool) (Result[T]
 		meta = rangeMeta(f.names, a, nil, nil, nil)
 	}
 	val, perr := f.plain(v)
-	g := f.grad(a)
+	var g []float64
+	if f.gradF != nil {
+		fv := math.NaN()
+		if perr == nil {
+			fv = float64(val)
+		}
+		g = f.gradF(a, fv)
+	} else {
+		g = f.grad(a)
+	}
 	gt := make([]T, n)
 	for i := range g {
 		gt[i] = T(g[i])
