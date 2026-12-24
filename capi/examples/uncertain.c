@@ -18,8 +18,8 @@ int main(void) {
     rm_measured x;
     rm_measured_out out;
     double plain;
-    double values[5] = {0.1, 958.35, 0.5975, 2.82e-4, 1.227e-5};
-    double sds[5] = {0.01, 1.0, 0.001, 1.0e-6, 1.0e-7};
+    const double values[5] = {0.1, 958.35, 0.5975, 2.82e-4, 1.227e-5};
+    const double sds[5] = {0.01, 1.0, 0.001, 1.0e-6, 1.0e-7};
     double corr[25];
     double value;
     double sd;
