@@ -5,6 +5,7 @@ This file lists what is new for a user in each release.
 ## Unreleased
 
 - C library: the release has archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows); the normal archive stays baseline. See `docs/c-api.md`.
+- COBOL: `cobol/README.md` is a user page that lists every function. The COBOL tests replay the 13 boiling, condensation and critical-flow functions (`thom_void_fraction`, `thom_boiling_superheat`, `cooper_pool_boiling_htc`, `chen_enhancement_factor`, `chen_suppression_factor`, `shah_condensation_htc`, `nusselt_vertical_condensation_htc`, `critical_slip_ratio_moody`, `critical_slip_ratio_fauske`, `critical_pressure_ratio_leung`, `critical_mass_flux_leung`, `fitting_multiplier_homogeneous`, `fitting_multiplier_chisholm`) against the reference data, and the gate runs them.
 - COBOL: the copybooks `RMTWOPHU` and `RMTWOPHP` add `-U` calls (`PERFORM RM-U-CALL`) for 55 functions over the C `_propagate` exports, with result gradients and note text. Plain calls do not change. See `cobol/README.md`.
 - Fortran: the module `ricemath_fluid_twophase_measured` adds measured forms of the same function names (`rm_measured`, `rm_measured_phases`, `rm_measured_result`, `rm_note_text`) for 55 functions over the C `_propagate` exports. Plain calls do not change. New section "Numbers with an uncertainty" in `fortran/README.md`.
 
