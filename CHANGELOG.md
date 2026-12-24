@@ -8,6 +8,7 @@ This file lists what is new for a user in each release.
 
 - JavaScript and TypeScript: every function accepts numbers and `{ value, stdDev }` records in the same call and returns `value`, `stdDev` and `gradient`. Plain calls do not change. The inputs are independent; a RiceMath `Uncertain` object is refused. New section "Uncertain inputs" in `docs/wasm.md` and `wasm/js/README.md`; new module exports `rm_fluidtwophase_wasm_propagate` and `_propagate_f32`.
 - Java: 55 functions have a same-name method with one `Measured` for each input and a method ending in `Propagate` with arrays and a correlation matrix. Plain methods do not change.
+- Java: new side-by-side plain and measured example in `java/README.md`; plain calls do not change.
 - Perl: every function that has a C `_propagate` form accepts numbers and `{ value => ..., std_dev => ... }` records in the same call and returns `value`, `std_dev` and `gradient`. Plain calls do not change. New section "Uncertain inputs" in `docs/perl.md`.
 - C library: `rm_fluidtwophase_<name>_propagate` and `_propagate_f32` for 55 functions, the header `ricemath_fluid_twophase_uncertain.h` and `rm_fluidtwophase_note_text`.
 - C library: the release archive holds `ricemath_fluid_twophase_uncertain.h` next to the plain header. New section "Numbers with an uncertainty" in `docs/c-api.md` with a C example.
