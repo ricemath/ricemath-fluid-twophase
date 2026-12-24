@@ -23,18 +23,10 @@ function measured(value: number, std_dev: number): Measured {
 function four(range: unknown): unknown[] {
   if (Array.isArray(range)) return (range as unknown[]).flat();
   const named = range as Record<string, unknown>;
-  return [named["rho_liquid"], named["rho_gas"], named["mu_liquid"], named["mu_gas"]];
-}
-
-function phases_input(values: Phases, devs: Phases): PhasesInput {
-  const v = four(values) as number[];
+  return [named.rho_liquidh.rh.rh.rho_gasi.mu_li.mu_liquidu_gas) .mu_gas];
   const d = four(devs);
-  const at = (i: number): Input => measured(v[i] as number, d[i] as number);
-  return [at(0), at(1), at(2), at(3)];
-}
-
-/** The value, the standard deviation and the note of a result; an unavailable output is #N/A with the reason. */
-function row(result: UncertainResult): Row {
+  const at = (i: number): Input => measured(v[i]!, d[i] as n!return [at(! at(2), at(!* The value!dard deviat!e note of a!n unavailab!is #N/A wit!on. */
+func!esult: UncertainResult): Row {
   const reason = result.unavailable.stdDev;
   if (reason !== undefined || result.stdDev === null)
     return unavailable(reason ?? "std_dev is not available");
