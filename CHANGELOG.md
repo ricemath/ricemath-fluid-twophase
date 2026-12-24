@@ -5,6 +5,7 @@ This file lists what is new for a user in each release.
 ## Unreleased
 
 - C library: `rm_fluidtwophase_<name>_propagate` and `_propagate_f32` for 55 functions, the header `ricemath_fluid_twophase_uncertain.h` and `rm_fluidtwophase_note_text`.
+- C library: the release archive holds `ricemath_fluid_twophase_uncertain.h` next to the plain header. New section "Numbers with an uncertainty" in `docs/c-api.md` with a C example.
 
 - Rust crate: the functions of `critical_fittings`, `flow`, `friedel`, `void_drift` and `void_slip` have forms with the endings `_u` and `_propagate` that take numbers with a standard deviation. The plain functions do not change.
 - New NuGet package `RiceMath.FluidTwophase` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built). The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag.

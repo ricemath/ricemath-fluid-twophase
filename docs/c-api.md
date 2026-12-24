@@ -2394,7 +2394,14 @@ The example is [capi/examples/uncertain.c](https://github.com/ricemath/ricemath-
 
 <!-- expected output of capi/examples/uncertain.c -->
 ```text
-TBD
+plain: 0.938365521399099
+measured: 0.938365521399099 +- 0.00642619
+measured: note 0 (nothing to report)
+near the limit: status=0
+near the limit: note kind=1 input=0 text=near_limit: input 1 is within two standard deviations of a limit or a seam
+bad std_dev: status=513 kept=1
+linked: 0.938365521399099 +- 0.00644672 d/dx=0.642619
+linked: note 0 (nothing to report)
 ```
 
 The lower-level form is `rm_fluidtwophase_zivi_void_fraction_propagate`. It takes the inputs as arrays and an optional `corr` matrix for inputs that are linked. The example ends with this call:
