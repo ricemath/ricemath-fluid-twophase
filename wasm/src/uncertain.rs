@@ -77,9 +77,11 @@ fn run<const N: usize>(
 
 include!("uncertain_list.rs");
 
+type Six = [f64; 6];
+
 /// Partial derivatives of `1 / (1 + (1-x)/x * s * rho_gas/rho_liquid)` for the slip `s`.
-fn slip_chain(a: &[f64], s: f64) -> [f64; 6] {
-    let (x, rho_liquid, rho_gas) = (a[0], a[1], a[2]);
+fn slip_chain(a: &Six, s: f64) -> Six {
+    let [x, rho_liquid, rho_gas, ..] = *a;
     let w = 1.0 - x;
     let top = rho_liquid * x;
     let d = top + s * w * rho_gas;
@@ -94,39 +96,56 @@ fn slip_chain(a: &[f64], s: f64) -> [f64; 6] {
     ]
 }
 
-/// Partial derivatives of `g / (x + (1-x) g/h)`, `g` at index `ig` and `h` at index `ih`.
-fn ratio_mean(a: &[f64], ig: usize, ih: usize) -> [f64; 6] {
-    let (x, g, h) = (a[0], a[ig], a[ih]);
+/// Partial derivatives of `g / (x + (1-x) g/h)`; `g` is the density (or viscosity) of the liquid or
+/// gas side, `h` the other one. `viscosity` selects the viscosity instead of the density.
+fn ratio_mean(a: &Six, viscosity: bool) -> Six {
+    let [x, rho_liquid, rho_gas, mu_liquid, mu_gas, _] = *a;
+    let (g, h) = if viscosity {
+        (mu_gas, mu_liquid)
+    } else {
+        (rho_gas, rho_liquid)
+    };
     let w = 1.0 - x;
     let den = x + w * (g / h);
-    let mut out = [0.0; 6];
-    out[0] = -g * (1.0 - g / h) / (den * den);
-    out[ig] = 1.0 / den - g * (w / h) / (den * den);
-    out[ih] = w * g * g / (h * h * den * den);
-    out
+    let d_g = 1.0 / den - g * (w / h) / (den * den);
+    let d_h = w * g * g / (h * h * den * den);
+    let d_x = -g * (1.0 - g / h) / (den * den);
+    if viscosity {
+        [d_x, 0.0, 0.0, d_h, d_g, 0.0]
+    } else {
+        [d_x, d_h, d_g, 0.0, 0.0, 0.0]
+    }
 }
 
-fn basic_gradient(function: u32, a: &[f64], y: f64) -> [f64; 6] {
+fn basic_gradient(function: u32, a: &Six, y: f64) -> Six {
     match function {
         0 => slip_chain(a, 1.0),
-        1 => ratio_mean(a, 2, 1),
-        2 => ratio_mean(a, 4, 3),
+        1 => ratio_mean(a, false),
+        2 => ratio_mean(a, true),
         3 => {
-            let x = a[0];
+            let [x, rho_liquid, rho_gas, mu_liquid, mu_gas, _] = *a;
             if x <= 0.0 || x >= 1.0 || !y.is_finite() {
                 return [f64::INFINITY, 0.0, 0.0, 0.0, 0.0, 0.0];
             }
             [
                 -0.9 * y / (x * (1.0 - x)),
-                -y / (2.0 * a[1]),
-                y / (2.0 * a[2]),
-                0.1 * y / a[3],
-                -0.1 * y / a[4],
+                -y / (2.0 * rho_liquid),
+                y / (2.0 * rho_gas),
+                0.1 * y / mu_liquid,
+                -0.1 * y / mu_gas,
                 0.0,
             ]
         }
-        _ => slip_chain(a, a[5]),
+        _ => slip_chain(a, a.get(5).copied().unwrap_or(1.0)),
     }
+}
+
+fn padded(part: &[f64]) -> Six {
+    let mut out = [0.0; 6];
+    for (slot, v) in out.iter_mut().zip(part) {
+        *slot = *v;
+    }
+    out
 }
 
 /// The five basic functions: the plain call, its derivatives, independent variance, range note.
@@ -135,8 +154,8 @@ fn basic(function: u32, args: &[f64]) -> Result<Done, Fault> {
     if args.len() != 2 * n {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    let (a, u) = args.split_at(n);
-    if u.iter().any(|d| !d.is_finite() || *d < 0.0) {
+    let (values, devs) = args.split_at(n);
+    if devs.iter().any(|d| !d.is_finite() || *d < 0.0) {
         return Err(own(
             BAD_STD_DEV,
             "std_dev",
@@ -144,27 +163,39 @@ fn basic(function: u32, args: &[f64]) -> Result<Done, Fault> {
         ));
     }
     let mut y = Vec::new();
-    call::<f64>(function, a, &mut y)?;
+    call::<f64>(function, values, &mut y)?;
     let value = y.first().copied().unwrap_or(f64::NAN);
-    let g = basic_gradient(function, a, value);
+    let (a, u) = (padded(values), padded(devs));
+    let g = basic_gradient(function, &a, value);
     let mut var = 0.0;
-    for i in 0..n {
-        if u[i] > 0.0 {
-            if !g[i].is_finite() {
+    for (gi, ui) in g.iter().zip(&u) {
+        if *ui > 0.0 {
+            if !gi.is_finite() {
                 return Err(own(
                     RM_FLUIDTWOPHASE_WASM_UNAVAILABLE,
                     "",
                     "the partial derivative is not finite",
                 ));
             }
-            var += g[i] * g[i] * u[i] * u[i];
+            var += gi * gi * ui * ui;
         }
     }
-    let mut lo = [0.0; 6];
-    let mut hi = [f64::INFINITY; 6];
-    (lo[1], hi[2], lo[3], hi[4], hi[0]) = (a[2], a[1], a[4], a[3], 1.0);
-    let note = (0..n)
-        .position(|i| u[i] > 0.0 && (a[i] - 2.0 * u[i] < lo[i] || a[i] + 2.0 * u[i] > hi[i]))
+    let [_, rho_liquid, rho_gas, mu_liquid, mu_gas, _] = a;
+    let lo = [0.0, rho_gas, 0.0, mu_gas, 0.0, 0.0];
+    let hi = [
+        1.0,
+        f64::INFINITY,
+        rho_liquid,
+        f64::INFINITY,
+        mu_liquid,
+        f64::INFINITY,
+    ];
+    let note = a
+        .iter()
+        .zip(&u)
+        .zip(lo.iter().zip(&hi))
+        .take(n)
+        .position(|((v, d), (low, high))| *d > 0.0 && (v - 2.0 * d < *low || v + 2.0 * d > *high))
         .map_or(0.0, |i| f64::from(u32::try_from(i + 1).unwrap_or(0)));
     let std_dev = var.sqrt();
     if !std_dev.is_finite() {
@@ -178,7 +209,7 @@ fn basic(function: u32, args: &[f64]) -> Result<Done, Fault> {
         value,
         std_dev,
         note,
-        grad: g[..n].to_vec(),
+        grad: g.iter().take(n).copied().collect(),
     })
 }
 
