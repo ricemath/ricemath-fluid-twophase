@@ -53,13 +53,8 @@ func (f ufunc[T]) run(m []Measured[T], corr [][]float64, strict bool) (Result[T]
 	if f.seams != nil && perr == nil {
 		seams = f.seams(v, a)
 	}
-	if f.seamsU != nil && perr == nil && ValidateStdDevs(m, f.names) == nil &&
-		(corr == nil || (len(corr) == n && CheckCorrelation(corr) == nil)) {
-		u := make([]float64, n)
-		for i := range m {
-			u[i] = float64(m[i].StdDev)
-		}
-		seams = f.seamsU(a, u, corr)
+	if perr == nil {
+		seams = f.checkedSeams(m, a, corr, seams)
 	}
 	res := PropagateOutput(m, corr, meta, Side[T]{Value: val, Gradient: gt}, perr, seams)
 	if res.Err == nil && strict {
@@ -71,6 +66,21 @@ func (f ufunc[T]) run(m []Measured[T], corr [][]float64, strict bool) (Result[T]
 		}
 	}
 	return res, Classify([]Result[T]{res})
+}
+
+// checkedSeams replaces the seams with those that need the standard deviations, when these inputs
+// and the correlation matrix are valid.
+func (f ufunc[T]) checkedSeams(m []Measured[T], a []float64, corr [][]float64, seams []Seam[T]) []Seam[T] {
+	n := len(f.names)
+	if f.seamsU == nil || ValidateStdDevs(m, f.names) != nil ||
+		(corr != nil && (len(corr) != n || CheckCorrelation(corr) != nil)) {
+		return seams
+	}
+	u := make([]float64, n)
+	for i := range m {
+		u[i] = float64(m[i].StdDev)
+	}
+	return f.seamsU(a, u, corr)
 }
 
 func (f ufunc[T]) propagate(values, stdDevs []T, corr [][]float64) (Result[T], error) {

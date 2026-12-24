@@ -150,7 +150,7 @@ func gronnerudU[T Float](hasDp bool) ufunc[T] {
 			m, g8, _ := gronSide(a8, fr < 1.0)
 			return gronFull(m, g8, hasDp, scaleOf(a))
 		},
-		seams: func(v []T, a []float64) []Seam[T] {
+		seams: func(_ []T, a []float64) []Seam[T] {
 			a8 := a8of(a)
 			scale := scaleOf(a)
 			_, _, fr := gronSide(a8, false)

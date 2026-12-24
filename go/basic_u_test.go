@@ -76,7 +76,7 @@ func TestBasicUDiagnostics(t *testing.T) {
 	r, err := LockhartMartinelliXttU(Measured[float64]{Value: 0, StdDev: 0.01}, p)
 	var no *NoValueError
 	var un *UnavailableError
-	if err == nil || !math.IsNaN(r.Value) || !(errors.As(err, &no) || errors.As(err, &un) || errors.As(err, &in)) {
+	if err == nil || !math.IsNaN(r.Value) || (!errors.As(err, &no) && !errors.As(err, &un) && !errors.As(err, &in)) {
 		t.Fatalf("xtt at x=0: %v %v", r, err)
 	}
 	_, err = McadamsViscosityPropagate([]float64{0.3, 800, 5, 2e-4, 1.5e-5}, []float64{-1, 0, 0, 0, 0}, nil)

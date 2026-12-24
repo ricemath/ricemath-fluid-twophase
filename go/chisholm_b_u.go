@@ -74,7 +74,6 @@ func bSeams[T Float](point [2]float64, sds [2]float64, u []float64, corr [][]flo
 	stepSign := 1.0
 	input := ""
 	gh, mh := bBoxes[home][0], bBoxes[home][1]
-	inside := func(x float64, r [2]float64) bool { return x > r[0] && x < r[1] }
 	for k, box := range bBoxes {
 		if k == home {
 			continue
@@ -82,12 +81,7 @@ func bSeams[T Float](point [2]float64, sds [2]float64, u []float64, corr [][]flo
 		gb, mb := box[0], box[1]
 		dg := gb != gh
 		dm := mb != mh
-		if (dg && ug == 0 && !inside(g, gb)) || (dm && um == 0 && !inside(mf, mb)) {
-			continue
-		}
-		hitG := g-2.0*ug <= gb[1] && g+2.0*ug >= gb[0]
-		hitM := mf-2.0*um <= mb[1] && mf+2.0*um >= mb[0]
-		if !(hitG && hitM) {
+		if bSkipBox(g, mf, ug, um, gb, mb, dg, dm) {
 			continue
 		}
 		gc := clampF(g, math.Max(gb[0], 0x1p-1022), gb[1])
@@ -228,3 +222,16 @@ func ChisholmBGradientU[T Float](x, dpLiquidOnly, dpGasOnly, massFlux Measured[T
 func ChisholmBGradientPropagate[T Float](values, stdDevs []T, corr [][]float64) (Result[T], error) {
 	return chisholmBMultiplierU[T](true).propagate(values, stdDevs, corr)
 }
+
+// bSkipBox reports that a box cannot be a seam side: an exact input lies outside it, or the
+// two-standard-deviation window of an input does not touch it.
+func bSkipBox(g, mf, ug, um float64, gb, mb [2]float64, dg, dm bool) bool {
+	if (dg && ug == 0 && !bInside(g, gb)) || (dm && um == 0 && !bInside(mf, mb)) {
+		return true
+	}
+	hitG := g-2.0*ug <= gb[1] && g+2.0*ug >= gb[0]
+	hitM := mf-2.0*um <= mb[1] && mf+2.0*um >= mb[0]
+	return !hitG || !hitM
+}
+
+func bInside(x float64, r [2]float64) bool { return x > r[0] && x < r[1] }

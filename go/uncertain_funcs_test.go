@@ -81,26 +81,25 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		t.Skip("reference table is not next to the module")
 	}
 	rows := 0
+	num := func(s string) float64 {
+		v, e := strconv.ParseFloat(s, 64)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return v
+	}
 	for _, line := range strings.Split(string(raw), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		f := strings.Split(line, "\t")
 		n, _ := strconv.Atoi(f[1])
-		num := func(s string) float64 {
-			v, e := strconv.ParseFloat(s, 64)
-			if e != nil {
-				t.Fatal(e)
-			}
-			return v
-		}
 		x := make([]float64, n)
 		s := make([]float64, n)
 		for i := range x {
 			x[i] = num(f[2+i])
 			s[i] = math.Abs(x[i] * 0.01)
 		}
-		value := num(f[2+n])
 		fn, ok := propagators[f[0]]
 		if !ok {
 			t.Errorf("no Go function for %s", f[0])
@@ -111,8 +110,8 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			t.Errorf("%s %v: %v", f[0], x, err)
 			continue
 		}
-		if !relClose(r.Value, value, 1e-9) {
-			t.Errorf("%s value %v want %v", f[0], r.Value, value)
+		if !relClose(r.Value, num(f[2+n]), 1e-9) {
+			t.Errorf("%s value %v want %v", f[0], r.Value, num(f[2+n]))
 		}
 		var v float64
 		for i := 0; i < n; i++ {

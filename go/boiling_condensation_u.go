@@ -167,7 +167,7 @@ func chenEnhancementFactorU[T Float]() ufunc[T] {
 			}
 			return []float64{0}
 		},
-		seams: func(v []T, a []float64) []Seam[T] {
+		seams: func(_ []T, a []float64) []Seam[T] {
 			x := a[0]
 			if !(x > 0) || math.IsInf(x, 0) {
 				return nil
