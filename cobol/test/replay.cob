@@ -18,7 +18,7 @@
        WORKING-STORAGE SECTION.
        COPY RMTWOPH.
        COPY RMFLOAT.
-       01 PHASES-RAW REDEFINES RM-PHASES PIC X(32).
+       01 PHASES-RAW          PIC X(32).
        01 PHASES-OUT.
           05 RM-OUT-RHO-LIQUID COMP-2.
           05 RM-OUT-RHO-GAS    COMP-2.
@@ -132,7 +132,7 @@
            STOP RUN.
 
        ONE-LINE.
-           IF RESULTS-LINE (1:2) = "R" & TAB
+           IF RESULTS-LINE (1:1) = "R" AND RESULTS-LINE (2:1) = TAB
                ADD 1 TO ROWS
                PERFORM CHECK-ROW
            ELSE
@@ -243,7 +243,8 @@
            SUBTRACT 16 FROM HEX-FROM.
 
        LOAD-PHASES.
-           MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-RAW.
+           MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-RAW
+           MOVE PHASES-RAW TO RM-PHASES.
 
        LOAD-PHASES-OUT.
            MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-OUT-RAW.
