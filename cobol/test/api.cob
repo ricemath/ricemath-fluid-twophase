@@ -92,14 +92,14 @@
            COMPUTE DIFF = RM-RHO-LIQUID - 998.2
            MOVE "rho_liquid is stored" TO CK-WHAT
            MOVE "N" TO CK-OK
-           IF DIFF < 1E-9 AND DIFF > -1E-9
+           IF DIFF < 1.0E-9 AND DIFF > -1.0E-9
                MOVE "Y" TO CK-OK
            END-IF
            PERFORM CHECK
            COMPUTE DIFF = RM-MU-GAS - 1.81E-5
            MOVE "mu_gas is stored" TO CK-WHAT
            MOVE "N" TO CK-OK
-           IF DIFF < 1E-17 AND DIFF > -1E-17
+           IF DIFF < 1.0E-17 AND DIFF > -1.0E-17
                MOVE "Y" TO CK-OK
            END-IF
            PERFORM CHECK
@@ -167,7 +167,7 @@
            COMPUTE DIFF = RM-F32-MU-GAS - 1.81E-5
            MOVE "32-bit mu_gas is stored" TO CK-WHAT
            MOVE "N" TO CK-OK
-           IF DIFF < 1E-10 AND DIFF > -1E-10
+           IF DIFF < 1.0E-10 AND DIFF > -1.0E-10
                MOVE "Y" TO CK-OK
            END-IF
            PERFORM CHECK.
@@ -321,7 +321,7 @@
            COMPUTE DIFF = OUT-D - 22
            MOVE "the constant C is 20" TO CK-WHAT
            MOVE "N" TO CK-OK
-           IF RM-STATUS = RM-OK AND DIFF < 1E-12 AND DIFF > -1E-12
+           IF RM-STATUS = RM-OK AND DIFF < 1.0E-12 AND DIFF > -1.0E-12
                MOVE "Y" TO CK-OK
            END-IF
            PERFORM CHECK.

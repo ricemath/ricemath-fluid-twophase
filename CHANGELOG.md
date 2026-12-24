@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- COBOL: the copybooks `RMTWOPHU` and `RMTWOPHP` add `-U` calls (`PERFORM RM-U-CALL`) for 55 functions over the C `_propagate` exports, with result gradients and note text. Plain calls do not change. See `cobol/README.md`.
 - Fortran: the module `ricemath_fluid_twophase_measured` adds measured forms of the same function names (`rm_measured`, `rm_measured_phases`, `rm_measured_result`, `rm_note_text`) for 55 functions over the C `_propagate` exports. Plain calls do not change. New section "Numbers with an uncertainty" in `fortran/README.md`.
 
 - JavaScript and TypeScript: every function accepts numbers and `{ value, stdDev }` records in the same call and returns `value`, `stdDev` and `gradient`. Plain calls do not change. The inputs are independent; a RiceMath `Uncertain` object is refused. New section "Uncertain inputs" in `docs/wasm.md` and `wasm/js/README.md`; new module exports `rm_fluidtwophase_wasm_propagate` and `_propagate_f32`.
