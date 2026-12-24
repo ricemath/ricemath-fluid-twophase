@@ -3,17 +3,16 @@
 with Ada.Command_Line;
 with Ada.Text_IO;
 with Ricemath_Fluid_Twophase;
-with Ricemath_Fluid_Twophase.Basic;
 with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Void_Slip;
 
 procedure Measured_Tests is
    package RFT renames Ricemath_Fluid_Twophase;
    package P64 is new RFT.Phases (Long_Float);
-   package B64 is new RFT.Basic (Long_Float, P64);
    package V64 is new RFT.Void_Slip (Long_Float, P64);
    package M renames RFT.Measured;
    use type M.Note_Kind;
+   use type RFT.Error_Kind;
 
    Failures : Natural := 0;
 
