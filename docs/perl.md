@@ -1798,6 +1798,74 @@ printf "%.6g\n", fitting_multiplier_chisholm(1.0, 1000.0, 1.0, 5.0);
 1000
 ```
 
+## Uncertain inputs
+
+Plain calls do not change. A call with numbers returns a number, as before. The same function also
+accepts a measured input: a hash reference `{ value => ..., std_dev => ... }`. You can mix numbers and
+records in argument order. A number is exact (its deviation is 0). Each of the four `phases` values can
+be a record too.
+
+Plain call and call with an uncertainty, side by side:
+
+```perl
+use Math::RiceMath::FluidTwophase qw(zivi_void_fraction);
+
+# Plain call: returns a number.
+my $plain = zivi_void_fraction( 0.3,
+    { rho_liquid => 1000, rho_gas => 1.2, mu_liquid => 1e-3, mu_gas => 1e-5 } );
+# 0.9743274377599358
+
+# Same call with an uncertainty: returns a hash reference.
+my $r = zivi_void_fraction(
+    { value => 0.3, std_dev => 0.01 },
+    {   rho_liquid => { value => 1000, std_dev => 5 },
+        rho_gas    => { value => 1.2,  std_dev => 0.06 },
+        mu_liquid  => 1e-3,
+        mu_gas     => 1e-5,
+    }
+);
+# $r->{value}     0.9743274377599358 (the bits of the plain call)
+# $r->{std_dev}   0.0014563337840676845
+# $r->{gradient}  [0.11911181803854418, 0.00001667565452539618, -0.013896378771163485, 0, 0]
+```
+
+The result has `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. `gradient` has one partial
+derivative for each input in the order of the plain call (the four `phases` values count as four), also
+for an exact input. `std_dev` keeps the unit of the value. A temperature deviation is a difference.
+
+**The inputs are independent.** The module treats each record as its own, unrelated measurement:
+the variance is the sum of the squares of each gradient entry times its deviation. The module takes no
+correlation. A RiceMath `Uncertain` object is refused with an error, because its correlations would be
+lost. If two inputs are correlated, use the gradient `g`, the deviations `s` and your correlation
+matrix `C`: the variance is the sum over all `i` and `j` of `g[i] * g[j] * s[i] * s[j] * C[i][j]`.
+
+```perl
+# rho_liquid and rho_gas (entries 1 and 2) have a correlation of 0.5.
+my @s = ( 0.01, 5, 0.06, 0, 0 );
+my $variance = 0;
+for my $i ( 0 .. 4 ) {
+    for my $j ( 0 .. 4 ) {
+        my $c = $i == $j ? 1 : ( $i + $j == 3 && $i * $j == 2 ) ? 0.5 : 0;
+        $variance += $r->{gradient}[$i] * $r->{gradient}[$j] * $s[$i] * $s[$j] * $c;
+    }
+}
+my $std_dev = sqrt $variance;
+# 0.0014322669887818782
+```
+
+Errors and notes:
+
+- A negative, infinite or NaN `std_dev` dies with an `InvalidInput` error. The reason names `std_dev`.
+- A nominal value out of range dies with the same error as the plain call.
+- If the nominal value is valid but its interval of two standard deviations leaves the range, or the
+  value is near a formula seam, the full result comes back and `carp` prints `near_limit: input`.
+  `warnings` holds `{ kind => 'near_limit', input => ... }`.
+- Near a formula seam with a small step (at most 0.01 times the largest deviation of the output),
+  the module compares all side combinations and widens `std_dev`. Near a seam with a larger step,
+  the function dies with the reason in the error, because no output is left.
+- `slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity` and
+  `lockhart_martinelli_xtt` take numbers only. A record for them dies with an `InvalidInput` error.
+
 ## Errors
 
 A failed call throws an object. Its class is under `Math::RiceMath::FluidTwophase::Error::`, and all classes derive from `Math::RiceMath::FluidTwophase::Error`. Catch it with `eval`. Save `$@` at once. Check `ref` and `->isa` before you use the fields. Rethrow an exception that you do not expect. A badly formed `phases` argument (for example a missing key) can cause a plain Perl error before the C call.
