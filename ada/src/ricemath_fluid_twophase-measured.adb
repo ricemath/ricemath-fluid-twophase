@@ -3,7 +3,8 @@ with System;
 
 package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
 
-   use type System.Address;
+   use type Interfaces.C.char;
+   use type Interfaces.C.size_t;
 
    --  Same layout as rm_fluidtwophase_error_detail of the C header.
    type C_Detail is record

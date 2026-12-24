@@ -23,7 +23,7 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    type Correlation_Matrix is
      array (Positive range <>, Positive range <>) of Long_Float;
    No_Correlation : constant Correlation_Matrix (1 .. 0, 1 .. 0) :=
-     (others => (others => 0.0));
+     [others => [others => 0.0]];
 
    --  Measured phases: the four properties of Phases, each with a deviation.
    type Measured_Phases is record
@@ -46,7 +46,7 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
 
    --  One output. Value and Std_Dev raise Unavailable_Value when the
    --  note kind is Unavailable.
-   type Measured_Result (N : Natural := 0) is private;
+   type Measured_Result (N : Natural) is private;
 
    function Value (R : Measured_Result) return Long_Float;
    function Std_Dev (R : Measured_Result) return Long_Float;
@@ -64,7 +64,7 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    function Image (R : Measured_Result; Names : Name_List) return String;
 
    --  Result of a measured call: the output, or the error of the plain call.
-   type Outcome (Success : Boolean := True; N : Natural := 0) is record
+   type Outcome (Success : Boolean; N : Natural) is record
       case Success is
          when True =>
             Data : Measured_Result (N);
@@ -94,7 +94,7 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
 
 private
 
-   type Measured_Result (N : Natural := 0) is record
+   type Measured_Result (N : Natural) is record
       Stored_Value   : Long_Float := 0.0;
       Stored_Std_Dev : Long_Float := 0.0;
       Stored_Note    : Note;
