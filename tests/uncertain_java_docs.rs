@@ -8,7 +8,9 @@ const PAGE: &str = "java/README.md";
 fn plain_example_comes_before_the_uncertainty_section() {
     let page = fs::read_to_string(PAGE).expect("page");
     let example = page.find("## Example").expect("example");
-    let section = page.find("## Numbers with an uncertainty").expect("section");
+    let section = page
+        .find("## Numbers with an uncertainty")
+        .expect("section");
     assert!(example < section);
     assert!(!page[..section].to_lowercase().contains("uncertain"));
 }
@@ -16,7 +18,9 @@ fn plain_example_comes_before_the_uncertainty_section() {
 #[test]
 fn section_shows_plain_and_measured_calls_and_unchanged_plain_calls() {
     let page = fs::read_to_string(PAGE).expect("page");
-    let section = &page[page.find("## Numbers with an uncertainty").expect("section")..];
+    let section = &page[page
+        .find("## Numbers with an uncertainty")
+        .expect("section")..];
     let section = &section[..section.find("\n## Functions that").expect("end")];
     assert!(section.contains("Plain calls do not change"));
     assert!(section.contains("// Plain call"));
