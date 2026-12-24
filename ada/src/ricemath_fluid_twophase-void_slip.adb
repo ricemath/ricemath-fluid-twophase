@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Twophase.Float_Helpers;
+with System;
 --  SPARK_Mode is Off: IEEE floating-point arithmetic.
 
 package body Ricemath_Fluid_Twophase.Void_Slip
@@ -91,4 +92,112 @@ is
           (Validation.Fraction ("x", X),
            Validation.Finite_Value (1.0 / (1.0 + T)));
    end Baroczy_Void_Fraction;
+
+   --  Measured overloads: the C exports of the capi crate.
+   subtype C_Fn is M.C_Propagate;
+
+   function Zivi_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_zivi_void_fraction_propagate";
+   function Chisholm_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_chisholm_void_fraction_propagate";
+   function Smith_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_smith_void_fraction_propagate";
+   function Armand_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_armand_void_fraction_propagate";
+   function Lockhart_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate";
+   function Fauske_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_fauske_void_fraction_propagate";
+   function Huq_Loth_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_huq_loth_void_fraction_propagate";
+   function Baroczy_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return M.C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
+
+   --  Inputs in the order of the plain call, then the C export.
+   function Run
+     (Fn          : C_Fn;
+      X           : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (Fn,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Input_Names));
+
+   function Zivi_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Zivi_C'Access, X, Ph, M.No_Correlation));
+   function Zivi_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Zivi_C'Access, X, Ph, Correlation));
+   function Chisholm_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Chisholm_C'Access, X, Ph, M.No_Correlation));
+   function Chisholm_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Chisholm_C'Access, X, Ph, Correlation));
+   function Smith_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Smith_C'Access, X, Ph, M.No_Correlation));
+   function Smith_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Smith_C'Access, X, Ph, Correlation));
+   function Armand_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Armand_C'Access, X, Ph, M.No_Correlation));
+   function Armand_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Armand_C'Access, X, Ph, Correlation));
+   function Lockhart_Martinelli_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Lockhart_C'Access, X, Ph, M.No_Correlation));
+   function Lockhart_Martinelli_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Lockhart_C'Access, X, Ph, Correlation));
+   function Fauske_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Fauske_C'Access, X, Ph, M.No_Correlation));
+   function Fauske_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Fauske_C'Access, X, Ph, Correlation));
+   function Huq_Loth_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Huq_Loth_C'Access, X, Ph, M.No_Correlation));
+   function Huq_Loth_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Huq_Loth_C'Access, X, Ph, Correlation));
+   function Baroczy_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (Run (Baroczy_C'Access, X, Ph, M.No_Correlation));
+   function Baroczy_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (Run (Baroczy_C'Access, X, Ph, Correlation));
 end Ricemath_Fluid_Twophase.Void_Slip;

@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Twophase.Basic;
+with Ricemath_Fluid_Twophase.Measured;
 --  SPARK_Mode is Off: slip correlations use IEEE floating-point arithmetic.
 
 generic
@@ -36,4 +37,68 @@ package Ricemath_Fluid_Twophase.Void_Slip with SPARK_Mode => Off is
    --  alpha = 1/(1+T), T = ((1-x)/x)^0.74*(rho_g/rho_l)^0.65*(mu_l/mu_g)^0.13.
    function Baroczy_Void_Fraction
      (X : Real; Ph : Properties.Phases) return Result;
+
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call. The correlation of the inputs is identity unless given
+   --  (5 x 5, row-major: x, rho_liquid, rho_gas, mu_liquid, mu_gas).
+   --  The C _propagate export does the work. The result is the measured
+   --  output with its gradient and note, or the error of the plain call.
+   --  The plain functions above do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Zivi_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Zivi_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Chisholm_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Chisholm_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Smith_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Smith_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Armand_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Armand_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Lockhart_Martinelli_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Lockhart_Martinelli_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Fauske_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Fauske_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Huq_Loth_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Huq_Loth_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Baroczy_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Baroczy_Void_Fraction
+     (X  : M.Measured; Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+
+   --  Names of the five inputs, for Image and Note_Text.
+   Input_Names : constant M.Name_List;
+
+private
+   Name_X  : aliased constant String := "x";
+   Name_RL : aliased constant String := "rho_liquid";
+   Name_RG : aliased constant String := "rho_gas";
+   Name_ML : aliased constant String := "mu_liquid";
+   Name_MG : aliased constant String := "mu_gas";
+   Input_Names : constant M.Name_List :=
+     [Name_X'Unchecked_Access, Name_RL'Unchecked_Access,
+      Name_RG'Unchecked_Access, Name_ML'Unchecked_Access,
+      Name_MG'Unchecked_Access];
 end Ricemath_Fluid_Twophase.Void_Slip;
