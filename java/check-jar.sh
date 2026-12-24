@@ -15,6 +15,6 @@ export RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/target/java/fixture_results.tsv"
 if [[ "${RUNNER_OS:-}" == Windows || "${OS:-}" == Windows_NT ]]; then
   export RICEMATH_FLUID_TWOPHASE_RESULTS="$(cygpath -w "$RICEMATH_FLUID_TWOPHASE_RESULTS")"
 fi
-for test in CoverageTest ReplayTest ErrorTest LoaderTest; do
+for test in CoverageTest ReplayTest ErrorTest LoaderTest MeasuredTest; do
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$classpath" "com.ricemath.fluidtwophase.$test"
 done
