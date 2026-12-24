@@ -7,7 +7,7 @@
 typedef int32_t (*Element)(size_t, const mxArray **, const mxArray *, rm_fluidtwophase_error_detail *);
 typedef int32_t (*Propagate)(const double *, const double *, double *, double *, int32_t *, double *,
                              rm_fluidtwophase_error_detail *);
-typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; Propagate prop; } Entry;
+typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; Propagate prop; const char *labels; } Entry;
 enum { MAX_UNCERTAIN_INPUTS = 32 };
 #include "ricemath_fluidtwophase_mex_table.h"
 static const char *phase_fields[] = {"rho_liquid", "rho_gas", "mu_liquid", "mu_gas"};
@@ -116,7 +116,19 @@ static mxArray *evaluate_uncertain(const Entry *entry, int nrhs, const mxArray *
     mxSetField(result, 0, "gradient", grad);
     mxSetField(result, 0, "unavailable", mxCreateString(kind == 2 ? rm_fluidtwophase_note_text(note) : ""));
     if (kind == 1) {
-        mexWarnMsgIdAndTxt("ricemath:fluidtwophase:near_limit", "%s", rm_fluidtwophase_note_text(note));
+        char label[96] = "";
+        const char *start = entry->labels;
+        for (int32_t skip = note / 256 - 1; skip > 0 && start != NULL; --skip) {
+            start = strchr(start, ',');
+            if (start != NULL) { ++start; }
+        }
+        if (start != NULL && note >= 256) {
+            const char *stop = strchr(start, ',');
+            const size_t length = stop != NULL ? (size_t)(stop - start) : strlen(start);
+            (void)snprintf(label, sizeof(label), "%.*s", (int)length, start);
+        }
+        mexWarnMsgIdAndTxt("ricemath:fluidtwophase:near_limit", "near_limit: input %s: %s", label,
+                           rm_fluidtwophase_note_text(note));
     }
     return result;
 }

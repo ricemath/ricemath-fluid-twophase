@@ -114,11 +114,15 @@ def generated() -> dict[Path, str]:
             code, count = adapter(name, args, single=single)
             table.append(code)
         prop = "NULL"
+        labels = []
+        for arg in args:
+            label = arg.split()[-1].lstrip("*")
+            labels += [f"{label}.{field}" for field in FIELDS] if "*" in arg else [label]
         if name in propagated:
             table.append(propagate_adapter(name))
             prop = f"prop_{name}"
         entries.append(f'    {{"{name}", {count}, {int(name == "phases_new")}, '
-                       f"call_{name}, call_{name}_f32, {prop}}}")
+                       f'call_{name}, call_{name}_f32, {prop}, "{",".join(labels)}"}}')
         output[DEST / "+ricemath/+fluidtwophase" / f"{name}.m"] = wrapper(name, args)
     table += ["static const Entry entries[] = {", ",\n".join(entries), "};", ""]
     output[DEST / "ricemath_fluidtwophase_mex_table.h"] = "\n".join(table)
