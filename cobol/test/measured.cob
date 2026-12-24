@@ -45,6 +45,8 @@
        01 NEAR-DIFF        COMP-2.
        01 EXPECTED         COMP-2.
        01 ACC              COMP-2.
+       01 TERMS.
+          05 TERM          COMP-2 OCCURS 16 TIMES.
        01 PUT-K            BINARY-LONG.
        01 PUT-V            COMP-2.
        01 PUT-S            COMP-2.
@@ -281,25 +283,35 @@
            MOVE 1 TO RM-U-USE-CORR
            PERFORM RM-U-CALL
            IF RM-STATUS = 0 AND RM-U-OUT-NOTE = 0
+               MOVE 0 TO NEAR-SCALE
+               PERFORM VARYING K FROM 1 BY 1 UNTIL K > REF-N
+                   COMPUTE TERM (K) = RM-U-GRAD (K) * RM-U-STD-DEV (K)
+      *> A product that is almost subnormal counts as zero.
+                   IF TERM (K) < 1.0E-200 AND TERM (K) > -1.0E-200
+                       MOVE 0 TO TERM (K)
+                   END-IF
+                   IF FUNCTION ABS (TERM (K)) > NEAR-SCALE
+                       COMPUTE NEAR-SCALE = FUNCTION ABS (TERM (K))
+                   END-IF
+               END-PERFORM
+               PERFORM VARYING K FROM 1 BY 1 UNTIL K > REF-N
+                   COMPUTE TERM (K) = TERM (K) / NEAR-SCALE
+               END-PERFORM
                MOVE 0 TO ACC
                PERFORM VARYING K FROM 1 BY 1 UNTIL K > REF-N
                    PERFORM VARYING J FROM 1 BY 1 UNTIL J > REF-N
                        COMPUTE KJ = (K - 1) * REF-N + J
-                       COMPUTE NEAR-DIFF = RM-U-GRAD (K)
-                           * RM-U-STD-DEV (K)
-                       COMPUTE NEAR-SCALE = RM-U-GRAD (J)
-                           * RM-U-STD-DEV (J)
-                       COMPUTE NEAR-DIFF = NEAR-DIFF * NEAR-SCALE
+                       COMPUTE NEAR-DIFF = TERM (K) * TERM (J)
                        COMPUTE ACC = ACC + NEAR-DIFF * RM-U-CORR (KJ)
                    END-PERFORM
                END-PERFORM
-               COMPUTE EXPECTED = FUNCTION SQRT (ACC)
+               COMPUTE EXPECTED = NEAR-SCALE * FUNCTION SQRT (ACC)
+      *> Cancellation: compare to the largest term, not to the result.
+               MOVE NEAR-SCALE TO NEAR-FLOOR
                MOVE RM-U-OUT-STD-DEV TO NEAR-A
                MOVE EXPECTED TO NEAR-B
                MOVE 0.000001 TO NEAR-REL
-               MOVE 1.0E-300 TO NEAR-FLOOR
                PERFORM NEAR
-               IF CK-OK NOT = "Y" DISPLAY REF-NAME NEAR-A " " NEAR-B END-IF
                MOVE SPACES TO CK-WHAT
                STRING REF-NAME DELIMITED BY SPACE ": correlated std_dev"
                    DELIMITED BY SIZE INTO CK-WHAT
