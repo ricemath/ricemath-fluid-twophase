@@ -457,10 +457,13 @@ function mavenContract(text, cRelease) {
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
-  assert.deepEqual(matrix(text), matrix(cRelease), 'native matrix must match the C release runners and targets');
+  // The jar and package builds use the baseline C archives only, without Windows on ARM64.
+  const baseline = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline\n/g)]
+    .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(matrix(text), baseline, 'native matrix must match the C release runners and targets');
   const replay = text.match(/os: \[([^\]]+)\]/);
   assert.ok(replay, 'replay runner matrix exists');
-  assert.deepEqual(replay[1].split(', '), matrix(cRelease).map(([, os]) => os));
+  assert.deepEqual(replay[1].split(', '), baseline.map(([, os]) => os));
   assert.match(text, /bash java\/check-jar.sh "distribution\/target\/ricemath-fluid-twophase-\$\{version\}.jar"/);
 }
 
@@ -485,7 +488,10 @@ function nugetContract(text, cRelease) {
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
-  assert.deepEqual(matrix(text), matrix(cRelease), 'native matrix must match the C release runners and targets');
+  // The jar and package builds use the baseline C archives only, without Windows on ARM64.
+  const baseline = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline\n/g)]
+    .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(matrix(text), baseline, 'native matrix must match the C release runners and targets');
   assert.match(text, /bash csharp\/replay_package.sh /);
 }
 
