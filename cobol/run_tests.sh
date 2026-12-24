@@ -44,3 +44,5 @@ block() {
 }
 block "expected output of cobol/example/example.cob" | diff -u - "$work/example.out"
 block "source of cobol/example/example.cob" | diff -u - cobol/example/example.cob
+block "expected output of cobol/example/measured.cob" | diff -u - "$work/measured_example.out"
+block "source of cobol/example/measured.cob" | diff -u - cobol/example/measured.cob
