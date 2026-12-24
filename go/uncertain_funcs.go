@@ -132,10 +132,6 @@ func (p MeasuredPhases[T]) parts() []Measured[T] {
 	return []Measured[T]{p.RhoLiquid, p.RhoGas, p.MuLiquid, p.MuGas}
 }
 
-func phasesOf[T Float](v []T) Phases[T] {
-	return Phases[T]{rhoLiquid: v[0], rhoGas: v[1], muLiquid: v[2], muGas: v[3]}
-}
-
 var phaseNames = []string{"rho_liquid", "rho_gas", "mu_liquid", "mu_gas"}
 
 func cat[X any](parts ...[]X) []X {
