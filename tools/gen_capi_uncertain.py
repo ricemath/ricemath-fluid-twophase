@@ -133,12 +133,11 @@ def header(funcs: list) -> str:
     for name, _mod, kinds, _names in funcs:
         for suf in ("", "_f32"):
             m = "rm_measured" + suf
-            params = []
-            for kind, a in zip(kinds, ARGS[name], strict=True):
-                params.append(
-                    f"{m} {a}" if kind == "real" else f"const rm_fluid_twophase_phases{suf}_u *{a}"
-                )
-            params += [f"rm_measured_out{suf} *out", "rm_fluidtwophase_error_detail *detail"]
+            params = [
+                f"{m} {a}" if kind == "real" else f"const rm_fluid_twophase_phases{suf}_u *{a}"
+                for kind, a in zip(kinds, ARGS[name], strict=True)
+            ]
+            params +=[f"rm_measured_out{suf} *out", "rm_fluidtwophase_error_detail *detail"]
             out.append(f"int32_t rm_fluid_twophase_{name}{suf}_u({', '.join(params)});")
     out.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
     return "\n".join(out)
