@@ -1,4 +1,10 @@
-import type { Input, Measured, Phases, PhasesInput, UncertainResult } from "../../wasm/js/fluid-twophase.js";
+import type {
+  Input,
+  Measured,
+  Phases,
+  PhasesInput,
+  UncertainResult,
+} from "../../wasm/js/fluid-twophase.js";
 import { call, engine, unavailable } from "./engine.ts";
 
 /** One row of a cell range: value, standard deviation, note. */
@@ -30,7 +36,8 @@ function phases_input(values: Phases, devs: Phases): PhasesInput {
 /** The value, the standard deviation and the note of a result; an unavailable output is #N/A with the reason. */
 function row(result: UncertainResult): Row {
   const reason = result.unavailable.stdDev;
-  if (reason !== undefined || result.stdDev === null) return unavailable(reason ?? "std_dev is not available");
+  if (reason !== undefined || result.stdDev === null)
+    return unavailable(reason ?? "std_dev is not available");
   const warning = result.warnings[0];
   return [[result.value, result.stdDev, warning ? `near_limit: ${warning.input}` : ""]];
 }
@@ -46,8 +53,23 @@ function row(result: UncertainResult): Row {
  * @param slip_std_dev Standard deviation of slip, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function slip_void_fraction_u(x: number, phases: Phases, slip: number, x_std_dev: number, phases_std_dev: Phases, slip_std_dev: number): Row {
-  return call((): Row => row(engine().f64.slipVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(slip, slip_std_dev))));
+export function slip_void_fraction_u(
+  x: number,
+  phases: Phases,
+  slip: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  slip_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.slipVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(slip, slip_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -59,8 +81,20 @@ export function slip_void_fraction_u(x: number, phases: Phases, slip: number, x_
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function homogeneous_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.homogeneousVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function homogeneous_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.homogeneousVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -72,8 +106,17 @@ export function homogeneous_void_fraction_u(x: number, phases: Phases, x_std_dev
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function homogeneous_density_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.homogeneousDensity(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function homogeneous_density_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.homogeneousDensity(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -85,8 +128,17 @@ export function homogeneous_density_u(x: number, phases: Phases, x_std_dev: numb
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function mcadams_viscosity_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.mcadamsViscosity(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function mcadams_viscosity_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.mcadamsViscosity(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -98,8 +150,20 @@ export function mcadams_viscosity_u(x: number, phases: Phases, x_std_dev: number
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function lockhart_martinelli_xtt_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.lockhartMartinelliXtt(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function lockhart_martinelli_xtt_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.lockhartMartinelliXtt(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -111,8 +175,20 @@ export function lockhart_martinelli_xtt_u(x: number, phases: Phases, x_std_dev: 
  * @param dp_gas_std_dev Standard deviation of dp_gas, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function martinelli_parameter_u(dp_liquid: number, dp_gas: number, dp_liquid_std_dev: number, dp_gas_std_dev: number): Row {
-  return call((): Row => row(engine().f64.martinelliParameter(measured(dp_liquid, dp_liquid_std_dev), measured(dp_gas, dp_gas_std_dev))));
+export function martinelli_parameter_u(
+  dp_liquid: number,
+  dp_gas: number,
+  dp_liquid_std_dev: number,
+  dp_gas_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.martinelliParameter(
+        measured(dp_liquid, dp_liquid_std_dev),
+        measured(dp_gas, dp_gas_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -124,8 +200,20 @@ export function martinelli_parameter_u(dp_liquid: number, dp_gas: number, dp_liq
  * @param c_std_dev Standard deviation of c, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_liquid_multiplier_u(martinelli: number, c: number, martinelli_std_dev: number, c_std_dev: number): Row {
-  return call((): Row => row(engine().f64.chisholmLiquidMultiplier(measured(martinelli, martinelli_std_dev), measured(c, c_std_dev))));
+export function chisholm_liquid_multiplier_u(
+  martinelli: number,
+  c: number,
+  martinelli_std_dev: number,
+  c_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmLiquidMultiplier(
+        measured(martinelli, martinelli_std_dev),
+        measured(c, c_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -137,8 +225,20 @@ export function chisholm_liquid_multiplier_u(martinelli: number, c: number, mart
  * @param c_std_dev Standard deviation of c, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_gas_multiplier_u(martinelli: number, c: number, martinelli_std_dev: number, c_std_dev: number): Row {
-  return call((): Row => row(engine().f64.chisholmGasMultiplier(measured(martinelli, martinelli_std_dev), measured(c, c_std_dev))));
+export function chisholm_gas_multiplier_u(
+  martinelli: number,
+  c: number,
+  martinelli_std_dev: number,
+  c_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmGasMultiplier(
+        measured(martinelli, martinelli_std_dev),
+        measured(c, c_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -152,8 +252,23 @@ export function chisholm_gas_multiplier_u(martinelli: number, c: number, martine
  * @param c_std_dev Standard deviation of c, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function lockhart_martinelli_gradient_u(dp_liquid: number, dp_gas: number, c: number, dp_liquid_std_dev: number, dp_gas_std_dev: number, c_std_dev: number): Row {
-  return call((): Row => row(engine().f64.lockhartMartinelliGradient(measured(dp_liquid, dp_liquid_std_dev), measured(dp_gas, dp_gas_std_dev), measured(c, c_std_dev))));
+export function lockhart_martinelli_gradient_u(
+  dp_liquid: number,
+  dp_gas: number,
+  c: number,
+  dp_liquid_std_dev: number,
+  dp_gas_std_dev: number,
+  c_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.lockhartMartinelliGradient(
+        measured(dp_liquid, dp_liquid_std_dev),
+        measured(dp_gas, dp_gas_std_dev),
+        measured(c, c_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -165,8 +280,20 @@ export function lockhart_martinelli_gradient_u(dp_liquid: number, dp_gas: number
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_b_coefficient_u(gamma: number, mass_flux: number, gamma_std_dev: number, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.chisholmBCoefficient(measured(gamma, gamma_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function chisholm_b_coefficient_u(
+  gamma: number,
+  mass_flux: number,
+  gamma_std_dev: number,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmBCoefficient(
+        measured(gamma, gamma_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -182,8 +309,26 @@ export function chisholm_b_coefficient_u(gamma: number, mass_flux: number, gamma
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_b_multiplier_u(x: number, dp_liquid_only: number, dp_gas_only: number, mass_flux: number, x_std_dev: number, dp_liquid_only_std_dev: number, dp_gas_only_std_dev: number, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.chisholmBMultiplier(measured(x, x_std_dev), measured(dp_liquid_only, dp_liquid_only_std_dev), measured(dp_gas_only, dp_gas_only_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function chisholm_b_multiplier_u(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+  mass_flux: number,
+  x_std_dev: number,
+  dp_liquid_only_std_dev: number,
+  dp_gas_only_std_dev: number,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmBMultiplier(
+        measured(x, x_std_dev),
+        measured(dp_liquid_only, dp_liquid_only_std_dev),
+        measured(dp_gas_only, dp_gas_only_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -199,8 +344,26 @@ export function chisholm_b_multiplier_u(x: number, dp_liquid_only: number, dp_ga
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_b_gradient_u(x: number, dp_liquid_only: number, dp_gas_only: number, mass_flux: number, x_std_dev: number, dp_liquid_only_std_dev: number, dp_gas_only_std_dev: number, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.chisholmBGradient(measured(x, x_std_dev), measured(dp_liquid_only, dp_liquid_only_std_dev), measured(dp_gas_only, dp_gas_only_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function chisholm_b_gradient_u(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+  mass_flux: number,
+  x_std_dev: number,
+  dp_liquid_only_std_dev: number,
+  dp_gas_only_std_dev: number,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmBGradient(
+        measured(x, x_std_dev),
+        measured(dp_liquid_only, dp_liquid_only_std_dev),
+        measured(dp_gas_only, dp_gas_only_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -218,8 +381,29 @@ export function chisholm_b_gradient_u(x: number, dp_liquid_only: number, dp_gas_
  * @param drift_velocity_std_dev Standard deviation of drift_velocity, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function drift_flux_quality_u(alpha: number, phases: Phases, mass_flux: number, c0: number, drift_velocity: number, alpha_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number, c0_std_dev: number, drift_velocity_std_dev: number): Row {
-  return call((): Row => row(engine().f64.driftFluxQuality(measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev), measured(c0, c0_std_dev), measured(drift_velocity, drift_velocity_std_dev))));
+export function drift_flux_quality_u(
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+  c0: number,
+  drift_velocity: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+  c0_std_dev: number,
+  drift_velocity_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.driftFluxQuality(
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(c0, c0_std_dev),
+        measured(drift_velocity, drift_velocity_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -233,8 +417,23 @@ export function drift_flux_quality_u(alpha: number, phases: Phases, mass_flux: n
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function total_superficial_velocity_u(x: number, phases: Phases, mass_flux: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.totalSuperficialVelocity(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function total_superficial_velocity_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.totalSuperficialVelocity(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -248,8 +447,23 @@ export function total_superficial_velocity_u(x: number, phases: Phases, mass_flu
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function superficial_gas_velocity_u(x: number, phases: Phases, mass_flux: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.superficialGasVelocity(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function superficial_gas_velocity_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.superficialGasVelocity(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -263,8 +477,23 @@ export function superficial_gas_velocity_u(x: number, phases: Phases, mass_flux:
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function superficial_liquid_velocity_u(x: number, phases: Phases, mass_flux: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.superficialLiquidVelocity(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function superficial_liquid_velocity_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.superficialLiquidVelocity(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -278,8 +507,23 @@ export function superficial_liquid_velocity_u(x: number, phases: Phases, mass_fl
  * @param h_gas_std_dev Standard deviation of h_gas, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function equilibrium_quality_u(enthalpy: number, h_liquid: number, h_gas: number, enthalpy_std_dev: number, h_liquid_std_dev: number, h_gas_std_dev: number): Row {
-  return call((): Row => row(engine().f64.equilibriumQuality(measured(enthalpy, enthalpy_std_dev), measured(h_liquid, h_liquid_std_dev), measured(h_gas, h_gas_std_dev))));
+export function equilibrium_quality_u(
+  enthalpy: number,
+  h_liquid: number,
+  h_gas: number,
+  enthalpy_std_dev: number,
+  h_liquid_std_dev: number,
+  h_gas_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.equilibriumQuality(
+        measured(enthalpy, enthalpy_std_dev),
+        measured(h_liquid, h_liquid_std_dev),
+        measured(h_gas, h_gas_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -293,8 +537,23 @@ export function equilibrium_quality_u(enthalpy: number, h_liquid: number, h_gas:
  * @param slip_std_dev Standard deviation of slip, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function slip_quality_u(alpha: number, phases: Phases, slip: number, alpha_std_dev: number, phases_std_dev: Phases, slip_std_dev: number): Row {
-  return call((): Row => row(engine().f64.slipQuality(measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev), measured(slip, slip_std_dev))));
+export function slip_quality_u(
+  alpha: number,
+  phases: Phases,
+  slip: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+  slip_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.slipQuality(
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(slip, slip_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -308,8 +567,23 @@ export function slip_quality_u(alpha: number, phases: Phases, slip: number, alph
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function slip_ratio_u(x: number, alpha: number, phases: Phases, x_std_dev: number, alpha_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.slipRatio(measured(x, x_std_dev), measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev))));
+export function slip_ratio_u(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  x_std_dev: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.slipRatio(
+        measured(x, x_std_dev),
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -333,8 +607,38 @@ export function slip_ratio_u(x: number, alpha: number, phases: Phases, x_std_dev
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function friedel_multiplier_u(x: number, phases: Phases, sigma: number, mass_flux: number, diameter: number, f_liquid_only: number, f_gas_only: number, g: number, x_std_dev: number, phases_std_dev: Phases, sigma_std_dev: number, mass_flux_std_dev: number, diameter_std_dev: number, f_liquid_only_std_dev: number, f_gas_only_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.friedelMultiplier(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(sigma, sigma_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(f_liquid_only, f_liquid_only_std_dev), measured(f_gas_only, f_gas_only_std_dev), measured(g, g_std_dev))));
+export function friedel_multiplier_u(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  diameter: number,
+  f_liquid_only: number,
+  f_gas_only: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  sigma_std_dev: number,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  f_liquid_only_std_dev: number,
+  f_gas_only_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.friedelMultiplier(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(sigma, sigma_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(f_liquid_only, f_liquid_only_std_dev),
+        measured(f_gas_only, f_gas_only_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -350,8 +654,26 @@ export function friedel_multiplier_u(x: number, phases: Phases, sigma: number, m
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function two_phase_froude_number_u(mass_flux: number, density: number, diameter: number, g: number, mass_flux_std_dev: number, density_std_dev: number, diameter_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.twoPhaseFroudeNumber(measured(mass_flux, mass_flux_std_dev), measured(density, density_std_dev), measured(diameter, diameter_std_dev), measured(g, g_std_dev))));
+export function two_phase_froude_number_u(
+  mass_flux: number,
+  density: number,
+  diameter: number,
+  g: number,
+  mass_flux_std_dev: number,
+  density_std_dev: number,
+  diameter_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.twoPhaseFroudeNumber(
+        measured(mass_flux, mass_flux_std_dev),
+        measured(density, density_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -367,8 +689,26 @@ export function two_phase_froude_number_u(mass_flux: number, density: number, di
  * @param sigma_std_dev Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function two_phase_weber_number_u(mass_flux: number, density: number, diameter: number, sigma: number, mass_flux_std_dev: number, density_std_dev: number, diameter_std_dev: number, sigma_std_dev: number): Row {
-  return call((): Row => row(engine().f64.twoPhaseWeberNumber(measured(mass_flux, mass_flux_std_dev), measured(density, density_std_dev), measured(diameter, diameter_std_dev), measured(sigma, sigma_std_dev))));
+export function two_phase_weber_number_u(
+  mass_flux: number,
+  density: number,
+  diameter: number,
+  sigma: number,
+  mass_flux_std_dev: number,
+  density_std_dev: number,
+  diameter_std_dev: number,
+  sigma_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.twoPhaseWeberNumber(
+        measured(mass_flux, mass_flux_std_dev),
+        measured(density, density_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(sigma, sigma_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -384,8 +724,26 @@ export function two_phase_weber_number_u(mass_flux: number, density: number, dia
  * @param density_std_dev Standard deviation of density, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function friction_gradient_u(darcy_f: number, mass_flux: number, diameter: number, density: number, darcy_f_std_dev: number, mass_flux_std_dev: number, diameter_std_dev: number, density_std_dev: number): Row {
-  return call((): Row => row(engine().f64.frictionGradient(measured(darcy_f, darcy_f_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(density, density_std_dev))));
+export function friction_gradient_u(
+  darcy_f: number,
+  mass_flux: number,
+  diameter: number,
+  density: number,
+  darcy_f_std_dev: number,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  density_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.frictionGradient(
+        measured(darcy_f, darcy_f_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(density, density_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -399,8 +757,23 @@ export function friction_gradient_u(darcy_f: number, mass_flux: number, diameter
  * @param dp_gas_only_std_dev Standard deviation of dp_gas_only, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function muller_steinhagen_heck_gradient_u(x: number, dp_liquid_only: number, dp_gas_only: number, x_std_dev: number, dp_liquid_only_std_dev: number, dp_gas_only_std_dev: number): Row {
-  return call((): Row => row(engine().f64.mullerSteinhagenHeckGradient(measured(x, x_std_dev), measured(dp_liquid_only, dp_liquid_only_std_dev), measured(dp_gas_only, dp_gas_only_std_dev))));
+export function muller_steinhagen_heck_gradient_u(
+  x: number,
+  dp_liquid_only: number,
+  dp_gas_only: number,
+  x_std_dev: number,
+  dp_liquid_only_std_dev: number,
+  dp_gas_only_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.mullerSteinhagenHeckGradient(
+        measured(x, x_std_dev),
+        measured(dp_liquid_only, dp_liquid_only_std_dev),
+        measured(dp_gas_only, dp_gas_only_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -418,8 +791,29 @@ export function muller_steinhagen_heck_gradient_u(x: number, dp_liquid_only: num
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function gronnerud_multiplier_u(x: number, phases: Phases, mass_flux: number, diameter: number, g: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number, diameter_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.gronnerudMultiplier(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(g, g_std_dev))));
+export function gronnerud_multiplier_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.gronnerudMultiplier(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -439,8 +833,32 @@ export function gronnerud_multiplier_u(x: number, phases: Phases, mass_flux: num
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function gronnerud_gradient_u(x: number, phases: Phases, dp_liquid_only: number, mass_flux: number, diameter: number, g: number, x_std_dev: number, phases_std_dev: Phases, dp_liquid_only_std_dev: number, mass_flux_std_dev: number, diameter_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.gronnerudGradient(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(dp_liquid_only, dp_liquid_only_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(g, g_std_dev))));
+export function gronnerud_gradient_u(
+  x: number,
+  phases: Phases,
+  dp_liquid_only: number,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  dp_liquid_only_std_dev: number,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.gronnerudGradient(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(dp_liquid_only, dp_liquid_only_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -452,8 +870,20 @@ export function gronnerud_gradient_u(x: number, phases: Phases, dp_liquid_only: 
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function void_weighted_density_u(alpha: number, phases: Phases, alpha_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.voidWeightedDensity(measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev))));
+export function void_weighted_density_u(
+  alpha: number,
+  phases: Phases,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.voidWeightedDensity(
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -467,8 +897,23 @@ export function void_weighted_density_u(alpha: number, phases: Phases, alpha_std
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function momentum_density_u(x: number, alpha: number, phases: Phases, x_std_dev: number, alpha_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.momentumDensity(measured(x, x_std_dev), measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev))));
+export function momentum_density_u(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  x_std_dev: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.momentumDensity(
+        measured(x, x_std_dev),
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -490,8 +935,35 @@ export function momentum_density_u(x: number, alpha: number, phases: Phases, x_s
  * @param phases_out_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function acceleration_pressure_change_u(mass_flux: number, x_in: number, alpha_in: number, phases_in: Phases, x_out: number, alpha_out: number, phases_out: Phases, mass_flux_std_dev: number, x_in_std_dev: number, alpha_in_std_dev: number, phases_in_std_dev: Phases, x_out_std_dev: number, alpha_out_std_dev: number, phases_out_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.accelerationPressureChange(measured(mass_flux, mass_flux_std_dev), measured(x_in, x_in_std_dev), measured(alpha_in, alpha_in_std_dev), phases_input(phases_in, phases_in_std_dev), measured(x_out, x_out_std_dev), measured(alpha_out, alpha_out_std_dev), phases_input(phases_out, phases_out_std_dev))));
+export function acceleration_pressure_change_u(
+  mass_flux: number,
+  x_in: number,
+  alpha_in: number,
+  phases_in: Phases,
+  x_out: number,
+  alpha_out: number,
+  phases_out: Phases,
+  mass_flux_std_dev: number,
+  x_in_std_dev: number,
+  alpha_in_std_dev: number,
+  phases_in_std_dev: Phases,
+  x_out_std_dev: number,
+  alpha_out_std_dev: number,
+  phases_out_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.accelerationPressureChange(
+        measured(mass_flux, mass_flux_std_dev),
+        measured(x_in, x_in_std_dev),
+        measured(alpha_in, alpha_in_std_dev),
+        phases_input(phases_in, phases_in_std_dev),
+        measured(x_out, x_out_std_dev),
+        measured(alpha_out, alpha_out_std_dev),
+        phases_input(phases_out, phases_out_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -509,8 +981,29 @@ export function acceleration_pressure_change_u(mass_flux: number, x_in: number, 
  * @param phases_out_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function homogeneous_acceleration_pressure_change_u(mass_flux: number, x_in: number, phases_in: Phases, x_out: number, phases_out: Phases, mass_flux_std_dev: number, x_in_std_dev: number, phases_in_std_dev: Phases, x_out_std_dev: number, phases_out_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.homogeneousAccelerationPressureChange(measured(mass_flux, mass_flux_std_dev), measured(x_in, x_in_std_dev), phases_input(phases_in, phases_in_std_dev), measured(x_out, x_out_std_dev), phases_input(phases_out, phases_out_std_dev))));
+export function homogeneous_acceleration_pressure_change_u(
+  mass_flux: number,
+  x_in: number,
+  phases_in: Phases,
+  x_out: number,
+  phases_out: Phases,
+  mass_flux_std_dev: number,
+  x_in_std_dev: number,
+  phases_in_std_dev: Phases,
+  x_out_std_dev: number,
+  phases_out_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.homogeneousAccelerationPressureChange(
+        measured(mass_flux, mass_flux_std_dev),
+        measured(x_in, x_in_std_dev),
+        phases_input(phases_in, phases_in_std_dev),
+        measured(x_out, x_out_std_dev),
+        phases_input(phases_out, phases_out_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -526,8 +1019,26 @@ export function homogeneous_acceleration_pressure_change_u(mass_flux: number, x_
  * @param sin_angle_std_dev Standard deviation of sin_angle, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function hydrostatic_gradient_u(alpha: number, phases: Phases, g: number, sin_angle: number, alpha_std_dev: number, phases_std_dev: Phases, g_std_dev: number, sin_angle_std_dev: number): Row {
-  return call((): Row => row(engine().f64.hydrostaticGradient(measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev), measured(g, g_std_dev), measured(sin_angle, sin_angle_std_dev))));
+export function hydrostatic_gradient_u(
+  alpha: number,
+  phases: Phases,
+  g: number,
+  sin_angle: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+  g_std_dev: number,
+  sin_angle_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.hydrostaticGradient(
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(g, g_std_dev),
+        measured(sin_angle, sin_angle_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -543,8 +1054,26 @@ export function hydrostatic_gradient_u(alpha: number, phases: Phases, g: number,
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function gas_velocity_u(x: number, alpha: number, phases: Phases, mass_flux: number, x_std_dev: number, alpha_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.gasVelocity(measured(x, x_std_dev), measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function gas_velocity_u(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+  x_std_dev: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.gasVelocity(
+        measured(x, x_std_dev),
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -560,8 +1089,26 @@ export function gas_velocity_u(x: number, alpha: number, phases: Phases, mass_fl
  * @param mass_flux_std_dev Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function liquid_velocity_u(x: number, alpha: number, phases: Phases, mass_flux: number, x_std_dev: number, alpha_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.liquidVelocity(measured(x, x_std_dev), measured(alpha, alpha_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev))));
+export function liquid_velocity_u(
+  x: number,
+  alpha: number,
+  phases: Phases,
+  mass_flux: number,
+  x_std_dev: number,
+  alpha_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.liquidVelocity(
+        measured(x, x_std_dev),
+        measured(alpha, alpha_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -579,8 +1126,29 @@ export function liquid_velocity_u(x: number, alpha: number, phases: Phases, mass
  * @param drift_velocity_std_dev Standard deviation of drift_velocity, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function drift_flux_void_fraction_u(x: number, phases: Phases, mass_flux: number, c0: number, drift_velocity: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number, c0_std_dev: number, drift_velocity_std_dev: number): Row {
-  return call((): Row => row(engine().f64.driftFluxVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev), measured(c0, c0_std_dev), measured(drift_velocity, drift_velocity_std_dev))));
+export function drift_flux_void_fraction_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  c0: number,
+  drift_velocity: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+  c0_std_dev: number,
+  drift_velocity_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.driftFluxVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(c0, c0_std_dev),
+        measured(drift_velocity, drift_velocity_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -598,8 +1166,29 @@ export function drift_flux_void_fraction_u(x: number, phases: Phases, mass_flux:
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function rouhani_axelsson_void_fraction_u(x: number, phases: Phases, sigma: number, mass_flux: number, g: number, x_std_dev: number, phases_std_dev: Phases, sigma_std_dev: number, mass_flux_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.rouhaniAxelssonVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(sigma, sigma_std_dev), measured(mass_flux, mass_flux_std_dev), measured(g, g_std_dev))));
+export function rouhani_axelsson_void_fraction_u(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  sigma_std_dev: number,
+  mass_flux_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.rouhaniAxelssonVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(sigma, sigma_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -611,8 +1200,20 @@ export function rouhani_axelsson_void_fraction_u(x: number, phases: Phases, sigm
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function gregory_scott_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.gregoryScottVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function gregory_scott_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.gregoryScottVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -630,8 +1231,29 @@ export function gregory_scott_void_fraction_u(x: number, phases: Phases, x_std_d
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function nicklin_wilkes_davidson_void_fraction_u(x: number, phases: Phases, mass_flux: number, diameter: number, g: number, x_std_dev: number, phases_std_dev: Phases, mass_flux_std_dev: number, diameter_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.nicklinWilkesDavidsonVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(g, g_std_dev))));
+export function nicklin_wilkes_davidson_void_fraction_u(
+  x: number,
+  phases: Phases,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.nicklinWilkesDavidsonVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -649,8 +1271,29 @@ export function nicklin_wilkes_davidson_void_fraction_u(x: number, phases: Phase
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function dix_void_fraction_u(x: number, phases: Phases, sigma: number, mass_flux: number, g: number, x_std_dev: number, phases_std_dev: Phases, sigma_std_dev: number, mass_flux_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.dixVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(sigma, sigma_std_dev), measured(mass_flux, mass_flux_std_dev), measured(g, g_std_dev))));
+export function dix_void_fraction_u(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  sigma_std_dev: number,
+  mass_flux_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.dixVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(sigma, sigma_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -670,8 +1313,32 @@ export function dix_void_fraction_u(x: number, phases: Phases, sigma: number, ma
  * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function rouhani_axelsson_2_void_fraction_u(x: number, phases: Phases, sigma: number, mass_flux: number, diameter: number, g: number, x_std_dev: number, phases_std_dev: Phases, sigma_std_dev: number, mass_flux_std_dev: number, diameter_std_dev: number, g_std_dev: number): Row {
-  return call((): Row => row(engine().f64.rouhaniAxelsson2VoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev), measured(sigma, sigma_std_dev), measured(mass_flux, mass_flux_std_dev), measured(diameter, diameter_std_dev), measured(g, g_std_dev))));
+export function rouhani_axelsson_2_void_fraction_u(
+  x: number,
+  phases: Phases,
+  sigma: number,
+  mass_flux: number,
+  diameter: number,
+  g: number,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+  sigma_std_dev: number,
+  mass_flux_std_dev: number,
+  diameter_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.rouhaniAxelsson2VoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+        measured(sigma, sigma_std_dev),
+        measured(mass_flux, mass_flux_std_dev),
+        measured(diameter, diameter_std_dev),
+        measured(g, g_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -683,8 +1350,17 @@ export function rouhani_axelsson_2_void_fraction_u(x: number, phases: Phases, si
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function zivi_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.ziviVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function zivi_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.ziviVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -696,8 +1372,20 @@ export function zivi_void_fraction_u(x: number, phases: Phases, x_std_dev: numbe
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chisholm_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.chisholmVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function chisholm_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.chisholmVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -709,8 +1397,17 @@ export function chisholm_void_fraction_u(x: number, phases: Phases, x_std_dev: n
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function smith_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.smithVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function smith_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.smithVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -722,8 +1419,17 @@ export function smith_void_fraction_u(x: number, phases: Phases, x_std_dev: numb
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function armand_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.armandVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function armand_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.armandVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -735,8 +1441,20 @@ export function armand_void_fraction_u(x: number, phases: Phases, x_std_dev: num
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function lockhart_martinelli_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.lockhartMartinelliVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function lockhart_martinelli_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.lockhartMartinelliVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -748,8 +1466,17 @@ export function lockhart_martinelli_void_fraction_u(x: number, phases: Phases, x
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function fauske_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.fauskeVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function fauske_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.fauskeVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev)),
+    ),
+  );
 }
 
 /**
@@ -761,8 +1488,20 @@ export function fauske_void_fraction_u(x: number, phases: Phases, x_std_dev: num
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function huq_loth_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.huqLothVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function huq_loth_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.huqLothVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -774,8 +1513,20 @@ export function huq_loth_void_fraction_u(x: number, phases: Phases, x_std_dev: n
  * @param phases_std_dev Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function baroczy_void_fraction_u(x: number, phases: Phases, x_std_dev: number, phases_std_dev: Phases): Row {
-  return call((): Row => row(engine().f64.baroczyVoidFraction(measured(x, x_std_dev), phases_input(phases, phases_std_dev))));
+export function baroczy_void_fraction_u(
+  x: number,
+  phases: Phases,
+  x_std_dev: number,
+  phases_std_dev: Phases,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.baroczyVoidFraction(
+        measured(x, x_std_dev),
+        phases_input(phases, phases_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -787,8 +1538,15 @@ export function baroczy_void_fraction_u(x: number, phases: Phases, x_std_dev: nu
  * @param gamma_std_dev Standard deviation of gamma, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function thom_void_fraction_u(x: number, gamma: number, x_std_dev: number, gamma_std_dev: number): Row {
-  return call((): Row => row(engine().f64.thomVoidFraction(measured(x, x_std_dev), measured(gamma, gamma_std_dev))));
+export function thom_void_fraction_u(
+  x: number,
+  gamma: number,
+  x_std_dev: number,
+  gamma_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(engine().f64.thomVoidFraction(measured(x, x_std_dev), measured(gamma, gamma_std_dev))),
+  );
 }
 
 /**
@@ -800,8 +1558,20 @@ export function thom_void_fraction_u(x: number, gamma: number, x_std_dev: number
  * @param pressure_std_dev Standard deviation of pressure, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function thom_boiling_superheat_u(heat_flux: number, pressure: number, heat_flux_std_dev: number, pressure_std_dev: number): Row {
-  return call((): Row => row(engine().f64.thomBoilingSuperheat(measured(heat_flux, heat_flux_std_dev), measured(pressure, pressure_std_dev))));
+export function thom_boiling_superheat_u(
+  heat_flux: number,
+  pressure: number,
+  heat_flux_std_dev: number,
+  pressure_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.thomBoilingSuperheat(
+        measured(heat_flux, heat_flux_std_dev),
+        measured(pressure, pressure_std_dev),
+      ),
+    ),
+  );
 }
 
 /**
@@ -817,6 +1587,24 @@ export function thom_boiling_superheat_u(heat_flux: number, pressure: number, he
  * @param heat_flux_std_dev Standard deviation of heat_flux, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function cooper_pool_boiling_htc_u(p_r: number, roughness_um: number, molar_mass: number, heat_flux: number, p_r_std_dev: number, roughness_um_std_dev: number, molar_mass_std_dev: number, heat_flux_std_dev: number): Row {
-  return call((): Row => row(engine().f64.cooperPoolBoilingHtc(measured(p_r, p_r_std_dev), measured(roughness_um, roughness_um_std_dev), measured(molar_mass, molar_mass_std_dev), measured(heat_flux, heat_flux_std_dev))));
+export function cooper_pool_boiling_htc_u(
+  p_r: number,
+  roughness_um: number,
+  molar_mass: number,
+  heat_flux: number,
+  p_r_std_dev: number,
+  roughness_um_std_dev: number,
+  molar_mass_std_dev: number,
+  heat_flux_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.cooperPoolBoilingHtc(
+        measured(p_r, p_r_std_dev),
+        measured(roughness_um, roughness_um_std_dev),
+        measured(molar_mass, molar_mass_std_dev),
+        measured(heat_flux, heat_flux_std_dev),
+      ),
+    ),
+  );
 }
