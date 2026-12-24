@@ -34,8 +34,25 @@ static void check(int ok, const char *what, int line) {
     }
 }
 
-static int bits64(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
-static int bits32(float a, float b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int bits64(double a, double b) {
+    uint64_t x = 0;
+    uint64_t y = 0;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+
+static int bits32(float a, float b) {
+    uint32_t x = 0;
+    uint32_t y = 0;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+
+static int same_out(const rm_measured_out *a, const rm_measured_out *b) {
+    return bits64(a->value, b->value) && bits64(a->std_dev, b->std_dev) && a->note == b->note;
+}
 
 static int index_of(const char *name) {
     for (size_t i = 0; i < TABLE_LEN; i++) {
@@ -106,10 +123,14 @@ static void load_rows(const char *path) {
     }
     while (rows < 400 && fgets(line, sizeof line, f) != NULL) {
         const char *name = strtok(line, "\t\n");
-        int idx;
+        int idx = -1;
         int count = 0;
         double field[2 * MAXN + 4] = {0};
-        if (name == NULL || name[0] == '#' || (idx = index_of(name)) < 0) {
+        if (name == NULL || name[0] == '#') {
+            continue;
+        }
+        idx = index_of(name);
+        if (idx < 0) {
             continue;
         }
         (void)strtok(NULL, "\t\n");
@@ -189,17 +210,17 @@ static void scenario_notes_and_errors(void) {
             status = MTABLE[idx].meas(in, &out, &d);
             CHECK(status != 0 && (status & 255) == 1, "bad std_dev gives invalid_input");
             CHECK(strcmp(d.field, "std_dev") == 0, "the detail names std_dev");
-            CHECK(memcmp(&out, &sentinel, sizeof out) == 0, "output memory is unchanged");
+            CHECK(same_out(&out, &sentinel), "output memory is unchanged");
             in[n - 1] = saved;
             in[0].std_dev = NAN;
             out = sentinel;
             CHECK(MTABLE[idx].meas(in, &out, NULL) != 0, "NaN std_dev fails");
-            CHECK(memcmp(&out, &sentinel, sizeof out) == 0, "output unchanged after NaN std_dev");
+            CHECK(same_out(&out, &sentinel), "output unchanged after NaN std_dev");
             in[0].std_dev = 0.0;
             in[0].value = NAN;
             out = sentinel;
             CHECK(MTABLE[idx].meas(in, &out, NULL) != 0, "NaN nominal fails");
-            CHECK(memcmp(&out, &sentinel, sizeof out) == 0, "output unchanged after bad input");
+            CHECK(same_out(&out, &sentinel), "output unchanged after bad input");
         }
     }
     {
@@ -213,7 +234,7 @@ static void scenario_notes_and_errors(void) {
         CHECK((s & 255) == 3 && s >> 8 == 3, "NULL out is kind 3 at its argument position");
         s = rm_fluid_twophase_zivi_void_fraction_u(x, NULL, &out, &d);
         CHECK((s & 255) == 3 && s >> 8 == 2, "NULL phases is kind 3 at argument 2");
-        CHECK(memcmp(&out, &sentinel, sizeof out) == 0, "output unchanged after NULL phases");
+        CHECK(same_out(&out, &sentinel), "output unchanged after NULL phases");
         CHECK(rm_fluid_twophase_zivi_void_fraction_u(x, &ph, &out, NULL) == 0, "valid call, no detail");
     }
 }
