@@ -279,6 +279,54 @@ final class Native {
             o.get(ValueLayout.JAVA_FLOAT, 8), o.get(ValueLayout.JAVA_FLOAT, 12)), args);
     }
 
+    /** Calls rm_fluidtwophase_&lt;name&gt;_propagate with independent inputs. */
+    static MeasuredResult propagate(String name, String[] inputNames, Measured[] inputs, boolean withGradient) {
+        int n = inputs.length;
+        String symbol = PREFIX + name + "_propagate";
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment values = arena.allocate(8L * n, 8);
+            MemorySegment devs = arena.allocate(8L * n, 8);
+            for (int i = 0; i < n; i++) {
+                values.setAtIndex(ValueLayout.JAVA_DOUBLE, i, inputs[i].value());
+                devs.setAtIndex(ValueLayout.JAVA_DOUBLE, i, inputs[i].stdDev());
+            }
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment grad = withGradient ? arena.allocate(8L * n, 8) : MemorySegment.NULL;
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8);
+            MethodHandle h = HANDLES.get(symbol);
+            if (h == null) {
+                MemorySegment address = lookup().find(symbol)
+                    .orElseThrow(() -> new IllegalStateException("the C library has no function " + symbol));
+                MemoryLayout[] layouts = new MemoryLayout[8];
+                java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
+                MethodHandle made = downcall(address, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+                MethodHandle old = HANDLES.putIfAbsent(symbol, made);
+                h = old == null ? made : old;
+            }
+            int status;
+            try {
+                status = (Integer) h.invokeWithArguments(values, devs, MemorySegment.NULL, out.asSlice(0, 8),
+                    out.asSlice(8, 8), out.asSlice(16, 4), grad, detail);
+            } catch (RuntimeException | Error e) {
+                throw e;
+            } catch (Throwable t) {
+                throw new IllegalStateException("the call of " + symbol + " failed", t);
+            }
+            if (status != 0) {
+                throw FluidTwophaseException.fromDetail(status, detail);
+            }
+            double[] g = null;
+            if (withGradient) {
+                g = new double[n];
+                for (int i = 0; i < n; i++) {
+                    g[i] = grad.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+                }
+            }
+            return MeasuredResult.fromNote(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8),
+                out.get(ValueLayout.JAVA_INT, 16), g, inputNames, name);
+        }
+    }
+
     static String version() {
         MemorySegment address = lookup().find(PREFIX + "version")
             .orElseThrow(() -> new IllegalStateException("the C library has no function version"));

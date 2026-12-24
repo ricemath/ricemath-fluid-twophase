@@ -10,6 +10,8 @@ public enum ErrorKind {
     NULL_POINTER,
     /** The library caught a panic. */
     PANIC,
+    /** The only output of a propagation call is unavailable, or an unavailable output was read. */
+    UNAVAILABLE,
     /** The library gave a kind that this package does not know. */
     UNKNOWN_ERROR;
 
@@ -20,6 +22,7 @@ public enum ErrorKind {
             case 2 -> NO_VALUE;
             case 3 -> NULL_POINTER;
             case 4 -> PANIC;
+            case 6 -> UNAVAILABLE;
             default -> UNKNOWN_ERROR;
         };
     }

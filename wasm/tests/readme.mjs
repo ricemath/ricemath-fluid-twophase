@@ -16,7 +16,7 @@ const run = (file, args, cwd) => execFileSync(file, args, { cwd, encoding: 'utf8
 const OLD_REPOSITORY_NAME = 'ricemath-fluid-twophase-rust';
 const SECTIONS = [
   '# @ricemath/fluid-twophase, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
+  '## Uncertain inputs', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 
 /** Lines of the README that name the old repository name, as "line N: text". */
