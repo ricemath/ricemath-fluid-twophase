@@ -34,3 +34,8 @@ main = "measured.f90"
 name = "example"
 source-dir = "example"
 main = "example.f90"
+
+[[example]]
+name = "measured_example"
+source-dir = "example"
+main = "measured.f90"

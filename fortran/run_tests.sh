@@ -21,6 +21,8 @@ grep -Eqx 'replay: [1-9][0-9]* rows, 0 failures' "$work/tests.out"
 # The first run may print build messages; the second prints only the output of the example.
 fpm run --example example --flag "$flags" --link-flag "-L$work/lib" > /dev/null
 fpm run --example example --flag "$flags" --link-flag "-L$work/lib" > "$work/example.out"
+fpm run --example measured_example --flag "$flags" --link-flag "-L$work/lib" > /dev/null
+fpm run --example measured_example --flag "$flags" --link-flag "-L$work/lib" > "$work/measured_example.out"
 block() {
   awk -v mark="<!-- $1 -->" '
     $0 == mark { marked = 1; next }
@@ -31,3 +33,5 @@ block() {
 }
 block "expected output of fortran/example/example.f90" | diff -u - "$work/example.out"
 block "source of fortran/example/example.f90" | diff -u - example/example.f90
+block "expected output of fortran/example/measured.f90" | diff -u - "$work/measured_example.out"
+block "source of fortran/example/measured.f90" | diff -u - example/measured.f90
