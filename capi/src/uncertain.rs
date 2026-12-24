@@ -72,21 +72,49 @@ fn fault_of_uncertain(e: &UncertainError, names: &[&str]) -> Fault {
 fn compute<const N: usize>(
     values: [f64; N],
     std_devs: [f64; N],
-    corr: Option<[[f64; N]; N]>,
+    matrix: Option<[[f64; N]; N]>,
     names: &[&'static str; N],
-    core: Core<N>,
+    func: Core<N>,
 ) -> Result<Done<N>, Fault> {
-    let p = core(&values, &std_devs, corr.as_ref()).map_err(|e| fault_of_uncertain(&e, names))?;
-    let note = p.output.warning.map_or(0, |w| {
-        let position = names.iter().position(|n| *n == w.input).map_or(0, |i| i + 1);
+    let out =
+        func(&values, &std_devs, matrix.as_ref()).map_err(|e| fault_of_uncertain(&e, names))?;
+    let note = out.output.warning.map_or(0, |w| {
+        let position = names
+            .iter()
+            .position(|n| *n == w.input)
+            .map_or(0, |i| i + 1);
         NOTE_NEAR_LIMIT + 256 * i32::try_from(position).unwrap_or(0)
     });
     Ok(Done {
-        value: p.output.value,
-        std_dev: p.output.std_dev,
+        value: out.output.value,
+        std_dev: out.output.std_dev,
         note,
-        grad: p.gradient,
+        grad: out.gradient,
     })
+}
+
+/// Read element `i` as `f64`.
+///
+/// # Safety
+/// `p` is valid for a read at offset `i`.
+unsafe fn read<T: Float>(p: *const T, i: usize) -> f64 {
+    // SAFETY: the caller guarantees the read.
+    // SAFETY: the offset stays inside the caller's array.
+    let q = unsafe { p.add(i) };
+    // SAFETY: q is valid for a read.
+    unsafe { (*q).to_f64() }
+}
+
+/// Write element `i`.
+///
+/// # Safety
+/// `p` is valid for a write at offset `i`.
+unsafe fn write<T>(p: *mut T, i: usize, v: T) {
+    // SAFETY: the caller guarantees the write.
+    // SAFETY: the offset stays inside the caller's array.
+    let q = unsafe { p.add(i) };
+    // SAFETY: q is valid for a write.
+    unsafe { *q = v };
 }
 
 fn null_fault(position: i32, field: &'static str) -> Fault {
@@ -105,7 +133,7 @@ fn null_fault(position: i32, field: &'static str) -> Fault {
 pub unsafe fn propagate_call<T: Float, const N: usize>(
     p: &Ptrs<T>,
     names: &[&'static str; N],
-    core: Core<N>,
+    func: Core<N>,
     detail: *mut RmFluidtwophaseErrorDetail,
 ) -> i32 {
     let required = [
@@ -121,16 +149,16 @@ pub unsafe fn propagate_call<T: Float, const N: usize>(
         }
     }
     // SAFETY: values and std_devs are nonnull and the caller guarantees N readable numbers.
-    let values: [f64; N] = core::array::from_fn(|i| unsafe { (*p.values.add(i)).to_f64() });
+    let values: [f64; N] = core::array::from_fn(|i| unsafe { read(p.values, i) });
     // SAFETY: as above for std_devs.
-    let std_devs: [f64; N] = core::array::from_fn(|i| unsafe { (*p.std_devs.add(i)).to_f64() });
-    let corr = (!p.corr.is_null()).then(|| {
+    let std_devs: [f64; N] = core::array::from_fn(|i| unsafe { read(p.std_devs, i) });
+    let matrix = (!p.corr.is_null()).then(|| {
         // SAFETY: a nonnull corr has N * N readable numbers, row-major.
-        core::array::from_fn(|i| core::array::from_fn(|j| unsafe { (*p.corr.add(i * N + j)).to_f64() }))
+        core::array::from_fn(|i| core::array::from_fn(|j| unsafe { read(p.corr, i * N + j) }))
     });
     #[cfg(feature = "std")]
     let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
-        compute(values, std_devs, corr, names, core)
+        compute(values, std_devs, matrix, names, func)
     })) {
         Ok(r) => r,
         Err(_) => Err(Fault {
@@ -140,18 +168,19 @@ pub unsafe fn propagate_call<T: Float, const N: usize>(
         }),
     };
     #[cfg(not(feature = "std"))]
-    let result = compute(values, std_devs, corr, names, core);
+    let result = compute(values, std_devs, matrix, names, func);
     match result {
         Ok(done) => {
             // SAFETY: the required output pointers are nonnull and writable (checked above).
-            unsafe {
-                *p.out_value = T::from_f64(done.value);
-                *p.out_std_dev = T::from_f64(done.std_dev);
-                *p.out_note = done.note;
-                if !p.out_grad.is_null() {
-                    for (i, g) in done.grad.iter().enumerate() {
-                        *p.out_grad.add(i) = T::from_f64(*g);
-                    }
+            unsafe { write(p.out_value, 0, T::from_f64(done.value)) };
+            // SAFETY: as above.
+            unsafe { write(p.out_std_dev, 0, T::from_f64(done.std_dev)) };
+            // SAFETY: as above.
+            unsafe { write(p.out_note, 0, done.note) };
+            if !p.out_grad.is_null() {
+                for (i, g) in done.grad.iter().enumerate() {
+                    // SAFETY: a nonnull out_grad has N writable numbers.
+                    unsafe { write(p.out_grad, i, T::from_f64(*g)) };
                 }
             }
             finish(Ok(()), detail)
@@ -196,8 +225,10 @@ macro_rules! texts {
         [$(concat!($label, ": input ", $n, " is within two standard deviations of a limit or a seam\0")),*]
     };
 }
-const NEAR: [&str; 16] = texts!("near_limit"; "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15" "16");
-const GONE: [&str; 16] = texts!("unavailable"; "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15" "16");
+const NEAR: [&str; 16] =
+    texts!("near_limit"; "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15" "16");
+const GONE: [&str; 16] =
+    texts!("unavailable"; "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15" "16");
 
 fn note_str(note: i32) -> &'static str {
     let kind = note & 255;

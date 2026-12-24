@@ -26,7 +26,11 @@ fn c99_propagate_scenarios_pass() {
         .arg(&out)
         .output()
         .expect("cc runs");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&out)
         .arg(root.join("tests/data/uncertain_reference.tsv"))
         .arg(capi.join("include/ricemath_fluidtwophase.h"))
