@@ -285,10 +285,13 @@
            IF RM-STATUS = 0 AND RM-U-OUT-NOTE = 0
                MOVE 0 TO NEAR-SCALE
                PERFORM VARYING K FROM 1 BY 1 UNTIL K > REF-N
-                   COMPUTE TERM (K) = RM-U-GRAD (K) * RM-U-STD-DEV (K)
-      *> A product that is almost subnormal counts as zero.
-                   IF TERM (K) < 1.0E-200 AND TERM (K) > -1.0E-200
+      *> A gradient of -0 or a product near zero counts as zero.
+                   IF RM-U-GRAD (K) < 1.0E-250
+                           AND RM-U-GRAD (K) > -1.0E-250
                        MOVE 0 TO TERM (K)
+                   ELSE
+                       COMPUTE TERM (K)
+                           = RM-U-GRAD (K) * RM-U-STD-DEV (K)
                    END-IF
                    IF FUNCTION ABS (TERM (K)) > NEAR-SCALE
                        COMPUTE NEAR-SCALE = FUNCTION ABS (TERM (K))
