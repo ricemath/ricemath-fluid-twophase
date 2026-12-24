@@ -218,6 +218,33 @@ def table(funcs: list) -> str:
     return "\n".join(out) + "\n"
 
 
+def measured_table(funcs: list) -> str:
+    """Return the C test table of measured wrappers (both precisions)."""
+    out = [f"/* {GEN} */\n"]
+    for name, _mod, kinds, _names in funcs:
+        for t, suf in (("double", ""), ("float", "_f32")):
+            body, call, k = [], [], 0
+            for kind in kinds:
+                if kind == "real":
+                    call.append(f"m[{k}]")
+                    k += 1
+                else:
+                    fields = ", ".join(f"m[{k + i}]" for i in range(4))
+                    body.append(f"rm_fluid_twophase_phases{suf}_u p{k} = {{{fields}}};")
+                    call.append(f"&p{k}")
+                    k += 4
+            out.append(
+                f"static int32_t meas_{name}{suf}(const rm_measured{suf} *m, rm_measured_out{suf} *o, "
+                f"rm_fluidtwophase_error_detail *d) {{ {' '.join(body)} "
+                f"return rm_fluid_twophase_{name}{suf}_u({', '.join(call)}, o, d); }}"
+            )
+    out.append("static const struct mentry { const char *name; int n; meas_fn meas; meas32_fn meas32; } MTABLE[] = {")
+    for name, _mod, _kinds, names in funcs:
+        out.append(f'  {{"{name}", {len(names)}, meas_{name}, meas_{name}_f32}},')
+    out.append("};")
+    return "\n".join(out) + "\n"
+
+
 def main() -> None:
     """Write the files, or check them with --check."""
     funcs = parse()
@@ -226,6 +253,7 @@ def main() -> None:
         "capi/src/uncertain_list.rs": rust(funcs),
         "capi/src/measured_list.rs": measured(funcs),
         "capi/tests/propagate_table.h": table(funcs),
+        "capi/tests/measured_table.h": measured_table(funcs),
     }
     for rel, text in files.items():
         path = ROOT / rel
