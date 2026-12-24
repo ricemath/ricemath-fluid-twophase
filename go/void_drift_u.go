@@ -51,7 +51,7 @@ func driftU[T Float](names []string, plain func(v []T, p Phases[T]) (T, error), 
 		names: names,
 		meta:  func(a []float64) Meta { return rangeMeta(names, a, []int{1}, []int{0}, lows) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return plain(v, p) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return plain(v, p) })
 		},
 		grad: grad,
 	}

@@ -35,7 +35,7 @@ func voidSlipU[T Float](f func(T, Phases[T]) (T, error), grad func(a []float64) 
 		names: voidSlipNames,
 		meta:  func(a []float64) Meta { return rangeMeta(voidSlipNames, a, []int{1}, []int{0}, nil) },
 		plain: func(v []T) (T, error) {
-			return withPhases(v[1:5], func(p Phases[T]) (T, error) { return f(v[0], p) })
+			return usePhases(v[1:5], func(p Phases[T]) (T, error) { return f(v[0], p) })
 		},
 		grad: grad,
 	}
