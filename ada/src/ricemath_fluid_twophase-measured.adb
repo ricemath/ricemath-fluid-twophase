@@ -1,4 +1,5 @@
 with Interfaces.C;
+with System;
 
 package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
 
@@ -102,8 +103,64 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    function Clip (S : String) return String
    is (if S'Length > Max_Text then S (S'First .. S'First + Max_Text - 1) else S);
 
+   function Zivi_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_zivi_void_fraction_propagate";
+   function Chisholm_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_chisholm_void_fraction_propagate";
+   function Smith_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_smith_void_fraction_propagate";
+   function Armand_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_armand_void_fraction_propagate";
+   function Lockhart_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate";
+   function Fauske_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_fauske_void_fraction_propagate";
+   function Huq_Loth_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name =>
+          "rm_fluidtwophase_huq_loth_void_fraction_propagate";
+   function Baroczy_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with Import, Convention => C,
+        External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
+
+   function Call_C
+     (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
+      return C_Int
+   is (case Fn is
+         when Zivi_Void_Fraction => Zivi_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_Void_Fraction =>
+           Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Smith_Void_Fraction =>
+           Smith_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Armand_Void_Fraction =>
+           Armand_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Lockhart_Martinelli_Void_Fraction =>
+           Lockhart_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Fauske_Void_Fraction =>
+           Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Huq_Loth_Void_Fraction =>
+           Huq_Loth_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Baroczy_Void_Fraction =>
+           Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D));
+
    function Propagate
-     (Fn          : C_Propagate;
+     (Fn          : Function_Id;
       Inputs      : Measured_Array;
       Correlation : Correlation_Matrix;
       Names       : Name_List) return Outcome
@@ -155,7 +212,7 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
          Corr_Ptr := Matrix (1)'Address;
       end if;
       Status :=
-        Fn (Values (1)'Address, Devs (1)'Address, Corr_Ptr,
+        Call_C (Fn, Values (1)'Address, Devs (1)'Address, Corr_Ptr,
             Out_Val'Address, Out_Dev'Address, Out_Note'Address,
             Grad (1)'Address, Detail'Address);
       if Status = 0 then

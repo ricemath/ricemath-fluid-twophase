@@ -2,8 +2,6 @@
 --  propagation (the _propagate exports of the capi crate).
 --  Plain calls do not change: a plain function never uses this package.
 
-with System;
-
 package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
 
    type C_Int is new Integer;
@@ -76,17 +74,20 @@ package Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
       end case;
    end record;
 
-   --  The C export. All pointers are System.Address.
-   type C_Propagate is
-     access function
-       (Values, Std_Devs, Corr : System.Address;
-        Out_Value, Out_Std_Dev, Out_Note, Out_Grad : System.Address;
-        Detail : System.Address) return C_Int
-   with Convention => C;
+   --  The C _propagate exports used by the Ada overloads.
+   type Function_Id is
+     (Zivi_Void_Fraction,
+      Chisholm_Void_Fraction,
+      Smith_Void_Fraction,
+      Armand_Void_Fraction,
+      Lockhart_Martinelli_Void_Fraction,
+      Fauske_Void_Fraction,
+      Huq_Loth_Void_Fraction,
+      Baroczy_Void_Fraction);
 
    --  Call one C export. Names has one entry for each input.
    function Propagate
-     (Fn          : C_Propagate;
+     (Fn          : Function_Id;
       Inputs      : Measured_Array;
       Correlation : Correlation_Matrix;
       Names       : Name_List) return Outcome;
