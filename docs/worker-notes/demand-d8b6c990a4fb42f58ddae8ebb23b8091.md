@@ -19,3 +19,4 @@ Plan: README Java already has uncertainty section; add side-by-side plain/measur
 - 2026-12-24T22:16:44Z launcher: no commit for 60 s; 1149 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d8b6c990a4fb42f58ddae8ebb23b8091.md, java/README.md, tests/uncertain_java_docs.rs.
 - 2026-12-24T22:17:44Z launcher: no commit for 60 s; 1210 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d8b6c990a4fb42f58ddae8ebb23b8091.md, java/README.md, tests/uncertain_java_docs.rs.
 - 2026-12-24T22:18:45Z launcher: no commit for 60 s; 1270 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d8b6c990a4fb42f58ddae8ebb23b8091.md, java/README.md, tests/uncertain_java_docs.rs.
+Done: README edited, test added, gate green.
