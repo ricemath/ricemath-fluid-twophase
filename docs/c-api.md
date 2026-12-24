@@ -2202,6 +2202,17 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 
 - **Method:** It uses the power-law formula of Baroczy.
 
+## Uncertainty propagation
+
+Include `ricemath_fluid_twophase_uncertain.h` (it includes the plain header, which does not change). Each function with an uncertain form has `rm_fluidtwophase_<name>_propagate` and `rm_fluidtwophase_<name>_propagate_f32`. The five functions of the basic module have no such form yet.
+
+- `values` and `std_devs` hold the N real inputs in the order of the plain call. A phases struct counts as its four fields. A standard deviation is not negative, not infinite and not NaN.
+- `corr` is NULL (independent inputs) or N times N numbers, row-major, symmetric, with a diagonal of 1.
+- `out_value`, `out_std_dev` and `out_note` get one number each. `out_grad` is NULL or gets N partial derivatives, also of exact inputs.
+- `out_note` is 0, or `kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: an input is within two standard deviations of a limit, or a seam is near. Kind 2 is `unavailable`. A call with a note returns status 0. `rm_fluidtwophase_note_text(note)` gives a static text.
+- A jump at a seam leaves no output: the status is `RM_FLUIDTWOPHASE_UNAVAILABLE` (6). A bad `std_dev` is kind 1 at argument 2 with field `std_dev`. A bad `corr` is kind 1 at argument 3.
+- After any status other than 0, no output buffer is written.
+
 ## Errors
 
 Success is 0. For an error, the status is `kind + 256 * (k + 1)`, where `k` is the zero-based position of the bad argument. If no argument is named, the status is the bare `kind`. To get `k`, use `code / 256 - 1`. For example, a bad `x` at position 0 gives 257. A bad viscosity inside `phases` at position 1 gives 513.
