@@ -51,7 +51,7 @@ int main(void) {
     out.value = 7.0; out.std_dev = 7.0; out.note = 7;
     code = rm_fluid_twophase_zivi_void_fraction_u(x, &m, &out, NULL);
     (void)printf("bad std_dev: status=%" PRId32 " kept=%d\n", code,
-        (int)(out.value == 7.0 && out.std_dev == 7.0 && out.note == 7));
+        out.value == 7.0 && out.std_dev == 7.0 && out.note == 7);
     /* Lower level: the same function with inputs that are linked by corr. */
     for (i = 0; i < 25; i++) { corr[i] = (i % 6 == 0) ? 1.0 : 0.0; }
     corr[1] = 0.5; corr[5] = 0.5;
