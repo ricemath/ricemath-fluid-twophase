@@ -11,3 +11,4 @@ tests pass; committing; running gate
 - 2026-12-24T04:48:47Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/examples/uncertain.c, capi/tests/release_headers.rs, docs/c-api.md, docs/worker-notes/demand-ae71a9a385ec468bacea852a28456ecf.md, tools/gate.sh.
 - 2026-12-24T04:49:48Z launcher: no commit for 60 s; 815 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/examples/uncertain.c, capi/tests/release_headers.rs, docs/c-api.md, docs/worker-notes/demand-ae71a9a385ec468bacea852a28456ecf.md, tools/gate.sh.
 gate running in background after lint fixes (clippy, tidy, cppcheck); polling
+- 2026-12-24T04:51:48Z launcher: no commit for 60 s; 936 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/examples/uncertain.c, capi/tests/release_headers.rs, docs/c-api.md, docs/worker-notes/demand-ae71a9a385ec468bacea852a28456ecf.md, tools/gate.sh.
