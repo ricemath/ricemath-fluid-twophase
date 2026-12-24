@@ -5,6 +5,7 @@ use Exporter 'import';
 use Math::RiceMath::FluidTwophase::FFI;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
+our %ARGUMENTS;
 my $ffi       = Math::RiceMath::FluidTwophase::FFI::load();
 my @functions = map { [ split /\s+/x ] } split /\n/x, <<'FUNCTIONS';
 slip_void_fraction rm_fluidtwophase_slip_void_fraction x phases slip
@@ -71,6 +72,7 @@ FUNCTIONS
 
 for my $row (@functions) {
     my ( $name, $c_name, @arguments ) = @{$row};
+    $ARGUMENTS{$name} = \@arguments;
     for my $small ( 0, 1 ) {
         my $suffix = $small ? '_f32' : q{};
         Math::RiceMath::FluidTwophase::FFI::attach(
