@@ -173,7 +173,7 @@ static void correlated_corners(void) {
  * an unaffected input range stays valid. */
 static void partial_jump(void) {
     const struct entry *e = find("chisholm_b_coefficient");
-    double v[2] = {9.5, 300.0}, u[2] = {0.0, 3.0}, value = 7.0, sd = 7.0, g[2] = {7.0, 7.0};
+    double v[2] = {9.5, 300.0}, u[2] = {0.1, 3.0}, value = 7.0, sd = 7.0, g[2] = {7.0, 7.0};
     int32_t note = 77;
     rm_fluidtwophase_error_detail d;
     int32_t status = e->prop(v, u, NULL, &value, &sd, &note, g, &d);
@@ -220,7 +220,7 @@ static void atomic_errors(void) {
     CHECK(UNTOUCHED(), "outputs unchanged after NULL pointers");
     {
         const struct entry *j = find("chisholm_b_coefficient");
-        double jv[2] = {9.5, 300.0}, ju[2] = {0.0, 3.0};
+        double jv[2] = {9.5, 300.0}, ju[2] = {0.1, 3.0};
         CHECK(j->prop(jv, ju, NULL, &value, &sd, &note, g, &d) == RM_FLUIDTWOPHASE_UNAVAILABLE, "jump");
         CHECK(UNTOUCHED(), "outputs unchanged after a jump");
     }
