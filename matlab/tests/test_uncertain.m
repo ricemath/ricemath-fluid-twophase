@@ -29,7 +29,8 @@ end
 %!test
 %! % Reference rows: value, independent std_dev and gradient in argument order.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-%! lines = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'uncertain_reference.tsv'))), "\n");
+%! path = fullfile(root, 'tests', 'data', 'uncertain_reference.tsv');
+%! lines = strsplit(strtrim(fileread(path)), "\n");
 %! warning('off', 'ricemath:fluidtwophase:near_limit');
 %! seen = {};
 %! for index = 1:numel(lines)
@@ -68,7 +69,8 @@ end
 %! bad = {-1, Inf, NaN};
 %! for index = 1:numel(bad)
 %!     try
-%!         ricemath.fluidtwophase.thom_void_fraction(struct('value', 0.3, 'std_dev', bad{index}), 20.0);
+%!         wrong = struct('value', 0.3, 'std_dev', bad{index});
+%!         ricemath.fluidtwophase.thom_void_fraction(wrong, 20.0);
 %!         error('test:missing_error', 'Expected an invalid input');
 %!     catch err
 %!         assert(strcmp(err.identifier, 'ricemath:fluidtwophase:invalid_input'));
@@ -94,7 +96,8 @@ end
 %! % A nominal value inside two std_dev of its limit returns the result and warns near_limit.
 %! lastwarn('');
 %! warning('on', 'ricemath:fluidtwophase:near_limit');
-%! result = ricemath.fluidtwophase.thom_void_fraction(struct('value', 0.995, 'std_dev', 0.01), 20.0);
+%! near = struct('value', 0.995, 'std_dev', 0.01);
+%! result = ricemath.fluidtwophase.thom_void_fraction(near, 20.0);
 %! [~, identifier] = lastwarn();
 %! assert(strcmp(identifier, 'ricemath:fluidtwophase:near_limit'));
 %! assert(isfinite(result.value) && isfinite(result.std_dev));
