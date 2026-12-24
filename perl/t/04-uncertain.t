@@ -119,3 +119,4 @@ for my $row (@rows) {
 }
 
 done_testing;
+1;
