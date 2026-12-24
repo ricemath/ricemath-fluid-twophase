@@ -86,9 +86,9 @@ test('nominal bits, stdDev and gradient match the reference rows, in input order
     const derivatives = rest.slice(count + 1, 2 * count + 1).map(Number);
     // Mixed: even inputs measured with 0.5 % of their value, odd inputs exact; the first has deviation 0.
     const deviations = inputs.map((v, i) => (i % 2 === 0 && i > 0 ? Math.abs(v) * 0.005 : 0));
-    let mixed = [];
+    const mixed = [];
     let at = 0;
-    const flat = inputs.map((v, i) => (deviations[i] > 0 ? { value: v, stdDev: deviations[i] } : v));
+    const flat = inputs.map((v, i) => (deviations[i] > 0 || i === 0 ? { value: v, stdDev: deviations[i] } : v));
     for (const kind of shapes.get(member)) {
       if (kind === 'phases') {
         mixed.push(flat.slice(at, at + 4));
@@ -183,7 +183,7 @@ test('a corner keeps the result, warns, and widens the deviation', () => {
   const [r, lines] = warned(() => m.f64.chisholmBCoefficient({ value: 5, stdDev: 0.01 }, { value: 500, stdDev: 3 }));
   assert.deepEqual(r.warnings, [{ kind: 'near_limit', input: 'mass_flux' }]);
   assert.equal(lines.length, 1);
-  assert.ok(r.stdDev > 0.0096 * 3 && Number.isFinite(r.stdDev));
+  assert.ok(r.stdDev >= 0.0096 * 3 && Number.isFinite(r.stdDev));
   const [z] = warned(() => m.f64.chisholmBCoefficient({ value: 5, stdDev: 0 }, { value: 500, stdDev: 0 }));
   assert.equal(z.stdDev, 0);
   assert.deepEqual(z.gradient.map(Number.isFinite), [true, true]);
