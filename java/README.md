@@ -94,6 +94,28 @@ INVALID_INPUT 0
 
 The program does not stop. The quality `x` must be from 0 to 1.
 
+## Numbers with an uncertainty
+
+The 55 functions that the C header `ricemath_fluid_twophase_uncertain.h` lists have two more forms. The plain
+methods do not change.
+
+- Same name, one `Measured` for each input in the order of the plain method. A `Phases` value is its four
+  properties (`rhoLiquid`, `rhoGas`, `muLiquid`, `muGas`). The result is a `MeasuredResult`.
+- The name with the ending `Propagate`: `double[] values`, `double[] stdDevs` and a `double[][]` correlation
+  matrix, or `null` for independent inputs. Standard deviations have the unit of their input (a temperature
+  difference for a temperature).
+
+Both forms call the C function `_propagate` and give the same nominal bits as the plain method. A nominal input
+outside its range throws `FluidTwophaseException`. An input whose two-standard-deviation interval leaves its range
+gives a full result with the warning `near_limit` and one `System.Logger` WARNING. A jump at a seam makes the
+output unavailable; `value()` and `stdDev()` then throw. `tools/gen_java_uncertain.py` writes these methods.
+
+```java
+MeasuredResult r = FluidTwophase.thomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2));
+double value = r.value();
+double stdDev = r.stdDev();
+```
+
 ## Functions that are not Java methods
 
 Each other function of the C header is a Java method. These three are not, for the reasons given:

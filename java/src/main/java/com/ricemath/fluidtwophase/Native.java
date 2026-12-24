@@ -281,14 +281,47 @@ final class Native {
 
     /** Calls rm_fluidtwophase_&lt;name&gt;_propagate with independent inputs. */
     static MeasuredResult propagate(String name, String[] inputNames, Measured[] inputs, boolean withGradient) {
-        int n = inputs.length;
+        double[] v = new double[inputs.length];
+        double[] s = new double[inputs.length];
+        for (int i = 0; i < inputs.length; i++) {
+            v[i] = inputs[i].value();
+            s[i] = inputs[i].stdDev();
+        }
+        return propagate(name, inputNames, v, s, null, withGradient);
+    }
+
+    /** Calls rm_fluidtwophase_&lt;name&gt;_propagate; corr is null or an n by n matrix. */
+    static MeasuredResult propagate(String name, String[] inputNames, double[] nominal, double[] deviations,
+        double[][] corr, boolean withGradient) {
+        int n = nominal.length;
+        if (deviations.length != n) {
+            throw FluidTwophaseException.invalid(1, "std_devs", "expected " + n + " standard deviations");
+        }
+        if (corr != null) {
+            boolean square = corr.length == n;
+            for (int i = 0; square && i < n; i++) {
+                square = corr[i] != null && corr[i].length == n;
+            }
+            if (!square) {
+                throw FluidTwophaseException.invalid(2, "corr", "expected a " + n + " by " + n + " matrix");
+            }
+        }
         String symbol = PREFIX + name + "_propagate";
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment values = arena.allocate(8L * n, 8);
             MemorySegment devs = arena.allocate(8L * n, 8);
             for (int i = 0; i < n; i++) {
-                values.setAtIndex(ValueLayout.JAVA_DOUBLE, i, inputs[i].value());
-                devs.setAtIndex(ValueLayout.JAVA_DOUBLE, i, inputs[i].stdDev());
+                values.setAtIndex(ValueLayout.JAVA_DOUBLE, i, nominal[i]);
+                devs.setAtIndex(ValueLayout.JAVA_DOUBLE, i, deviations[i]);
+            }
+            MemorySegment matrix = MemorySegment.NULL;
+            if (corr != null) {
+                matrix = arena.allocate(8L * n * n, 8);
+                for (int i = 0; i < n; i++) {
+                    for (int j = 0; j < n; j++) {
+                        matrix.setAtIndex(ValueLayout.JAVA_DOUBLE, (long) i * n + j, corr[i][j]);
+                    }
+                }
             }
             MemorySegment out = arena.allocate(24, 8);
             MemorySegment grad = withGradient ? arena.allocate(8L * n, 8) : MemorySegment.NULL;
@@ -305,7 +338,7 @@ final class Native {
             }
             int status;
             try {
-                status = (Integer) h.invokeWithArguments(values, devs, MemorySegment.NULL, out.asSlice(0, 8),
+                status = (Integer) h.invokeWithArguments(values, devs, matrix, out.asSlice(0, 8),
                     out.asSlice(8, 8), out.asSlice(16, 4), grad, detail);
             } catch (RuntimeException | Error e) {
                 throw e;
