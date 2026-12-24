@@ -25,7 +25,17 @@ name = "replay"
 source-dir = "test"
 main = "replay.f90"
 
+[[test]]
+name = "measured"
+source-dir = "test"
+main = "measured.f90"
+
 [[example]]
 name = "example"
 source-dir = "example"
 main = "example.f90"
+
+[[example]]
+name = "measured_example"
+source-dir = "example"
+main = "measured.f90"

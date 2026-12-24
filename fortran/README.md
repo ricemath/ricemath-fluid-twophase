@@ -972,6 +972,69 @@ Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch
 
 To calculate many values, call the function for one value in a loop.
 
+## Numbers with an uncertainty
+
+Use this section when an input is a measurement with a standard deviation. The plain calls above do not change: they have the same names, arguments, errors, result bits and speed as before. Add `use ricemath_fluid_twophase_measured` to also use the measured form. Each name that has a measured form takes the same inputs in the same order, but each real input is an `rm_measured` (`value`, `std_dev`) and each `phases` input is an `rm_measured_phases` (four `rm_measured` fields; make exact ones with `rm_exact`). The result is an `rm_measured_result`. The call is `status = rm_zivi_void_fraction(x, phases, result [, corr] [, detail])`, where `corr` is an optional N by N correlation matrix of the inputs (omitted means independent inputs; a phases input counts as four). The call goes to the `_propagate` exports of the C library.
+
+- `result%value` is the plain result, `result%std_dev` is its standard deviation and `result%grad(i)` is the slope for input `i`, in the order of the call.
+- Read the note with `rm_note_text(result)`, `rm_note_kind(result)` and `rm_note_input(result)`. `RM_NOTE_NEAR_LIMIT` means that the input `rm_note_input` is within two standard deviations of a limit or a seam; the result is complete. `rm_is_available(result)` is false when the output is unavailable.
+- An input with `std_dev` zero is exact and adds nothing. A negative, infinite or NaN `std_dev`, or a `corr` that is not a valid matrix, gives `RM_INVALID_INPUT` with `detail%field` `std_dev` or `corr`. A nominal input that the plain call rejects gives the same status and detail as the plain call.
+- When the only output is unavailable (for example at a jump of the formula), the status is `RM_UNAVAILABLE` and `result` is not changed.
+- Functions that have no measured form: `rm_phases_new`, `rm_slip_void_fraction`, `rm_homogeneous_void_fraction`, `rm_homogeneous_density`, `rm_mcadams_viscosity` and `rm_lockhart_martinelli_xtt`. The measured form takes `real(c_double)` only.
+
+The same quality, as a plain call and as a measured call:
+
+<!-- source of fortran/example/measured.f90 -->
+```fortran
+program measured_example
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use ricemath_fluid_twophase
+  use ricemath_fluid_twophase_measured
+  implicit none
+  type(rm_phases) :: water_air
+  type(rm_measured_phases) :: water_air_m
+  type(rm_measured_result) :: result
+  real(c_double) :: alpha
+  integer(c_int32_t) :: status
+
+  status = rm_phases_new(998.2_c_double, 1.204_c_double, 1.002e-3_c_double, 1.81e-5_c_double, &
+                         water_air)
+  if (status /= RM_OK) error stop "the phases are wrong"
+  water_air_m = rm_measured_phases(rm_exact(998.2_c_double), rm_exact(1.204_c_double), &
+                                   rm_exact(1.002e-3_c_double), rm_exact(1.81e-5_c_double))
+
+  ! The plain call.
+  status = rm_zivi_void_fraction(0.3_c_double, water_air, alpha)
+  if (status /= RM_OK) error stop "no result"
+  print "(a,f6.4)", "plain: ", alpha
+
+  ! The same name with a measured quality: 0.3 with a deviation of 0.01.
+  status = rm_zivi_void_fraction(rm_measured(0.3_c_double, 0.01_c_double), water_air_m, result)
+  if (status /= RM_OK) error stop "no result"
+  print "(a,f6.4,a,f6.4)", "measured: ", result%value, " +/- ", result%std_dev
+  print "(a,f7.4)", "slope for x: ", result%grad(1)
+
+  ! A quality of 1 with a deviation reaches the limit of x. The result is complete and has a note.
+  status = rm_zivi_void_fraction(rm_measured(1.0_c_double, 0.01_c_double), water_air_m, result)
+  if (status /= RM_OK) error stop "no result"
+  print "(2a)", "note: ", rm_note_text(result)
+  print "(a,i0)", "input: ", rm_note_input(result)
+end program measured_example
+```
+
+Output:
+
+<!-- expected output of fortran/example/measured.f90 -->
+```text
+plain: 0.9742
+measured: 0.9742 +/- 0.0012
+slope for x:  0.1195
+note: near_limit: input 1 is within two standard deviations of a limit or a seam
+input: 1
+```
+
+Plain calls do not change.
+
 ## Release notes
 
 ### 0.1.1
