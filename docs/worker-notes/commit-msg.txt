@@ -1,8 +1,0 @@
-Count only plain Ada functions in the docs/ada.md coverage test
-
-The Part 8 test counted the measured overloads and the Measured package
-as public functions, so it found 76 instead of 60. It now skips the
-Measured package and the overload section of each unit.
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
