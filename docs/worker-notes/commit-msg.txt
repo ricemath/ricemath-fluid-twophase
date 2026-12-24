@@ -1,8 +1,0 @@
-TWOPH-UNCERTAIN-06-ADA-FORTRAN-COBOL-1: Ada Measured package and Void_Slip measured overloads
-
-Add Ricemath_Fluid_Twophase.Measured (Measured, Outcome, Note, Image, Unavailable_Value,
-C _propagate binding) and measured overloads for the eight Void_Slip functions.
-Plain calls are unchanged. Weak C imports keep the plain test build linking.
-Docs section in docs/ada.md; test program ada/tests/measured/.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
