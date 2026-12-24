@@ -42,23 +42,34 @@ LD_LIBRARY_PATH=target/release ./prog
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-twophase/releases).
-The workflow builds archives for these targets:
+The workflow builds 10 archives. The normal archive of each target is built for the baseline processor. Use it unless you know the processor level of every machine that runs your program.
 
-| Target | Archive type |
-|---|---|
-| `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| `x86_64-apple-darwin` | `.tar.gz` |
-| `aarch64-apple-darwin` | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | `.zip` |
+| Archive | Target | Level | Archive type |
+|---|---|---|---|
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu` (normal, recommended) | `x86_64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-unknown-linux-gnu` (normal, recommended) | `aarch64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-apple-darwin` (normal, recommended) | `x86_64-apple-darwin` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-apple-darwin` (normal, recommended) | `aarch64-apple-darwin` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc` (normal, recommended) | `x86_64-pc-windows-msvc` | baseline | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-pc-windows-msvc` (normal, recommended) | `aarch64-pc-windows-msvc` | baseline | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | `.zip` |
 
-The archive name is `ricemath-fluid-twophase-capi-<version>-<target>.tar.gz`.
-Windows uses `ricemath-fluid-twophase-capi-<version>-<target>.zip`.
+The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each one is replayed against the baseline results before release. If the build machine has no `x86-64-v4` processor, the archive is built and not run, and the release text says so.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v2`, `x86-64-v3` or `x86-64-v4` with `(supported, searched)`.
+A program stops with an illegal instruction on a processor below the level of its archive.
+
+The archive name is `ricemath-fluid-twophase-capi-<version>-<target>.tar.gz`, and for a level archive `ricemath-fluid-twophase-capi-<version>-<target>-<level>.tar.gz`.
+Windows uses `.zip` in the same way.
 Each archive has a folder with the same name, without the archive extension.
 The folder has `include/ricemath_fluidtwophase.h`, shared and static libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 On Windows, `lib/` also has the DLL import library (`.dll.lib`).
 
-Download `SHA256SUMS.txt` and all five archives from the same release into one folder.
+Download `SHA256SUMS.txt` and all 10 archives from the same release into one folder.
 Run this command in that folder with a SHA256 tool:
 
 ```sh

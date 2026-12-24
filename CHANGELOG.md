@@ -5,7 +5,7 @@ This file lists what is new for a user in each release.
 ## Unreleased
 
 - Excel add-in: 50 functions with `_U` at the end take a standard deviation for each input and give a row of value, standard deviation and note. Existing formulas do not change.
-
+- C library: the release has archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows); the normal archive stays baseline. See `docs/c-api.md`.
 - COBOL: the copybooks `RMTWOPHU` and `RMTWOPHP` add `-U` calls (`PERFORM RM-U-CALL`) for 55 functions over the C `_propagate` exports, with result gradients and note text. Plain calls do not change. See `cobol/README.md`.
 - Fortran: the module `ricemath_fluid_twophase_measured` adds measured forms of the same function names (`rm_measured`, `rm_measured_phases`, `rm_measured_result`, `rm_note_text`) for 55 functions over the C `_propagate` exports. Plain calls do not change. New section "Numbers with an uncertainty" in `fortran/README.md`.
 

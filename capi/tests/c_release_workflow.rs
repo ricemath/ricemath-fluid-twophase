@@ -3,12 +3,13 @@
 use std::{fs, path::Path};
 
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read_repo(path: &str) -> std::io::Result<String> {
@@ -129,5 +130,32 @@ fn prebuilt_documentation_names_archives_targets_and_verification()
     {
         assert!(docs.contains(required), "missing {required}");
     }
+    Ok(())
+}
+
+#[test]
+fn workflow_has_ten_entries_level_flags_and_count() -> Result<(), Box<dyn core::error::Error>> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    let (build, release) = workflow
+        .split_once("\n  release:\n")
+        .ok_or("no release job")?;
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("            level: baseline\n").count(), 6);
+    assert_eq!(build.matches("            level: x86-64-v3\n").count(), 2);
+    assert_eq!(build.matches("            level: x86-64-v4\n").count(), 2);
+    assert!(build.contains("            os: windows-11-arm\n"));
+    assert!(build.contains("-C target-cpu=${LEVEL} -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("VC.Tools.ARM64"));
+    assert!(build.contains("built and not run"));
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+    let docs = read_repo("docs/c-api.md")?;
+    let normal = docs
+        .find("-x86_64-unknown-linux-gnu` (normal")
+        .ok_or("no normal row")?;
+    let level = docs.find("x86-64-v3` | `.tar.gz`").ok_or("no level row")?;
+    assert!(normal < level);
     Ok(())
 }
