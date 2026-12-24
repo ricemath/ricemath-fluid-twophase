@@ -56,7 +56,7 @@ await test("Given the reference table, When the _U functions run, Then value and
     // A 1e-6 relative std_dev keeps the call away from every seam and every limit.
     const devs = inputs.map((x): number => Math.abs(x) * 1e-6 + 1e-12);
     const out = fn(...group(inputs, shape), ...group(devs, shape)) as (number | string)[][];
-    const row = out[0] as (number | string)[];
+    const row = out[0]!;
     const variance = gradient.reduce((sum, g, i): number => sum + (g * (devs[i] ?? 0)) ** 2, 0);
     const plainValue = plainFns[name]?.(...group(inputs, shape)) as number;
     assert.ok(Object.is(row[0], plainValue), `${name}: value bits equal the plain call`);
