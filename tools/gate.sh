@@ -392,6 +392,11 @@ cargo build --offline --locked $J --release -p ricemath-fluid-twophase-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/smoke
+step "C library: uncertain header is generated"
+python3 -I tools/gen_capi_uncertain.py --check
+step "C library: C99 propagation test"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/propagate.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/propagate
+target/capi/propagate tests/data/uncertain_reference.tsv capi/include/ricemath_fluidtwophase.h
 target/capi/smoke
 step "C library: SVERIF replay of the fixture stream, fresh points and error calls (D5.2, D5.4, D5.5, D5.10, D5.13)"
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results.tsv

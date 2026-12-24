@@ -8,17 +8,18 @@ extern "C" {
 #endif
 /* Uncertainty propagation. Each <function>_propagate takes the N real inputs in the order of the
  * plain call (each phases struct as its four fields: rho_liquid, rho_gas, mu_liquid, mu_gas, with
- * the suffix of the argument name), so values and std_devs have N entries. corr is NULL (independent
- * inputs) or N*N row-major with unit diagonal, symmetric, positive semidefinite. Outputs: one
- * out_value, out_std_dev and out_note; out_grad is NULL or N numbers (output by input, row-major,
- * one output row). A call with a note returns status 0. Note: 0 nothing to report; else
- * kind + 256 * (input position + 1); kind 1 near_limit, kind 2 unavailable (value and std_dev are
- * NaN); kind alone is a seam with no named input. The f32 forms read and write float and compute
- * in double. Status: as the plain header, and 6 RM_FLUIDTWOPHASE_UNAVAILABLE when the only output
- * is unavailable (a jump). A bad std_dev gives kind 1 at argument 2 (std_devs), field "std_dev";
- * a bad corr kind 1 at argument 3, field "corr". Required NULL pointers (values, std_devs,
- * out_value, out_std_dev, out_note) give kind 3. On any status other than 0 no output is written.
- * Static text for a note: rm_fluidtwophase_note_text (alias rm_fluid_twophase_note_text). */
+ * the suffix of the argument name), so values and std_devs have N entries. corr is NULL
+ * (independent inputs) or N*N row-major with unit diagonal, symmetric, positive semidefinite.
+ * Outputs: one out_value, out_std_dev and out_note; out_grad is NULL or N numbers (output by
+ * input, row-major, one output row). A call with a note returns status 0. Note: 0 nothing to
+ * report; else kind + 256 * (input position + 1); kind 1 near_limit, kind 2 unavailable (value
+ * and std_dev are NaN); kind alone is a seam with no named input. The f32 forms read and write
+ * float and compute in double. Status: as the plain header, and 6 RM_FLUIDTWOPHASE_UNAVAILABLE
+ * when the only output is unavailable (a jump). A bad std_dev gives kind 1 at argument 2
+ * (std_devs), field "std_dev"; a bad corr kind 1 at argument 3, field "corr". Required NULL
+ * pointers (values, std_devs, out_value, out_std_dev, out_note) give kind 3. On any status other
+ * than 0 no output is written. Static text for a note: rm_fluidtwophase_note_text (alias
+ * rm_fluid_twophase_note_text). */
 #define RM_FLUIDTWOPHASE_UNAVAILABLE 6
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
