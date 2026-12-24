@@ -27,12 +27,21 @@ static int failures = 0;
         }                                                                       \
     } while (0)
 
-static const struct entry *find(const char *name) {
+static const struct entry *lookup(const char *name) {
     size_t i;
     for (i = 0; i < TABLE_LEN; i++) {
         if (strcmp(TABLE[i].name, name) == 0) return &TABLE[i];
     }
     return NULL;
+}
+
+static const struct entry *find(const char *name) {
+    const struct entry *e = lookup(name);
+    if (e == NULL) {
+        printf("FAIL no function %s in the table\n", name);
+        exit(2);
+    }
+    return e;
 }
 
 static int near(double a, double b, double rel) {
@@ -49,7 +58,7 @@ static void reference_propagation(const char *path) {
     CHECK(f != NULL, "reference file opens");
     if (f == NULL) return;
     while (fgets(line, sizeof line, f) != NULL) {
-        double field[2 * MAXN + 4];
+        double field[2 * MAXN + 4] = {0};
         const struct entry *e;
         char *tok;
         int count = 0, n, i;
@@ -58,7 +67,7 @@ static void reference_propagation(const char *path) {
         if (line[0] == '#') continue;
         tok = strtok(line, "\t\n");
         if (tok == NULL) continue;
-        e = find(tok);
+        e = lookup(tok);
         if (e == NULL) continue;
         strtok(NULL, "\t\n");
         while ((tok = strtok(NULL, "\t\n")) != NULL && count < 2 * MAXN + 4) field[count++] = strtod(tok, NULL);
