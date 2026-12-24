@@ -45,6 +45,19 @@ public final class FluidTwophaseException extends RuntimeException {
         this.foundValue = foundValue;
     }
 
+    /** Makes an INVALID_INPUT error for a value checked in Java. */
+    static FluidTwophaseException invalid(int position, String field, String reason) {
+        return new FluidTwophaseException(ErrorKind.INVALID_INPUT, position, field, reason, null, null, null, null,
+            null);
+    }
+
+    /** Makes the error of a read of an unavailable output; the field is the output, the reason names the input. */
+    static FluidTwophaseException unavailable(String output, String input) {
+        return new FluidTwophaseException(ErrorKind.UNAVAILABLE, -1, output,
+            input.isEmpty() ? "output is unavailable" : "output is unavailable because of " + input, null, null,
+            null, null, null);
+    }
+
     /** Reads the C error detail (208 bytes) and the status of a failed call. */
     static FluidTwophaseException fromDetail(int status, MemorySegment detail) {
         ErrorKind kind = ErrorKind.fromStatus(status);
