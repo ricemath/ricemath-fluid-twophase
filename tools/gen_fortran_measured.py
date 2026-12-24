@@ -196,14 +196,30 @@ def header_counts():
     return {m.group(1): int(m.group(2)) for m in re.finditer(r"/\* (\w+): N = (\d+): ", HEADER.read_text())}
 
 
+def wrap_list(prefix, items, per=3):
+    """Lines of `prefix [a, b, ...]` with free-form continuation, each line short."""
+    lines = []
+    for k in range(0, len(items), per):
+        lines.append(", ".join(items[k:k + per]))
+    out = []
+    for k, text in enumerate(lines):
+        head = f"    {prefix} [" if k == 0 else "      "
+        tail = ", &" if k < len(lines) - 1 else "]"
+        out.append(head + text + tail)
+    return out
+
+
 def one_function(n, args, count):
     flat = []
     for a, k in args:
         flat += [f"{a}%{p}" for p in PHASES] if k == "phases" else [a]
     assert len(flat) == count, (n, len(flat), count)
     nn = count
-    decl = ", ".join(a for a, _ in args)
-    o = [f"  function m_{n}({decl}, out, corr, detail) result(status)"]
+    o = [f"  function m_{n}( &"]
+    names = [a for a, _ in args] + ["out", "corr", "detail"]
+    for k in range(0, len(names), 6):
+        o.append("      " + ", ".join(names[k:k + 6]) + (", &" if k + 6 < len(names) else " &"))
+    o.append("      ) result(status)")
     for a, k in args:
         o.append(f"    type({'rm_measured_phases' if k == 'phases' else 'rm_measured'}), intent(in) :: {a}")
     o += [
@@ -211,28 +227,30 @@ def one_function(n, args, count):
         "    real(c_double), intent(in), optional :: corr(:, :)",
         "    type(rm_error_detail), intent(out), optional :: detail",
         "    integer(c_int32_t) :: status",
-        f"    real(c_double), target :: v({nn}), s({nn}), g({nn}), flat({nn * nn})",
-        "    real(c_double) :: value, std_dev",
-        "    integer(c_int32_t) :: note",
-        "    logical :: has_corr, ok",
-        f"    v = [{', '.join(f + '%value' for f in flat)}]",
-        f"    s = [{', '.join(f + '%std_dev' for f in flat)}]",
-        f"    call prepare_corr({nn}, corr, flat, has_corr, ok)",
-        "    if (.not. ok) then",
+        f"    real(c_double), target :: w_v({nn}), w_s({nn}), w_g({nn}), w_flat({nn * nn})",
+        "    real(c_double) :: w_value, w_sd",
+        "    integer(c_int32_t) :: w_note",
+        "    logical :: w_has, w_ok",
+    ]
+    o += wrap_list("w_v =", [f + "%value" for f in flat])
+    o += wrap_list("w_s =", [f + "%std_dev" for f in flat])
+    o += [
+        f"    call prepare_corr({nn}, corr, w_flat, w_has, w_ok)",
+        "    if (.not. w_ok) then",
         "      call bad_corr(detail)",
         "      status = RM_INVALID_INPUT",
         "      return",
         "    end if",
-        "    if (has_corr) then",
-        f"      status = c_{n}_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)",
+        "    if (w_has) then",
+        f"      status = c_{n}_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)",
         "    else",
-        f"      status = c_{n}_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)",
+        f"      status = c_{n}_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)",
         "    end if",
         "    if (status /= RM_OK) return",
-        "    out%value = value",
-        "    out%std_dev = std_dev",
-        "    out%note = note",
-        "    out%grad = g",
+        "    out%value = w_value",
+        "    out%std_dev = w_sd",
+        "    out%note = w_note",
+        "    out%grad = w_g",
         f"  end function m_{n}",
         "",
     ]
@@ -252,8 +270,8 @@ def main():
     o += ["", "  interface"]
     for n in names:
         o += [
-            f"    function c_{n}_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &",
-            "        detail) result(status) &",
+            f"    function c_{n}_propagate(values, std_devs, corr, out_value, out_std_dev, &",
+            "        out_note, out_grad, detail) result(status) &",
             f'        bind(c, name="rm_fluidtwophase_{n}_propagate")',
             "      import :: c_int32_t, c_double, c_ptr, rm_error_detail",
             "      real(c_double), intent(in) :: values(*), std_devs(*)",

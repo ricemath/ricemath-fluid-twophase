@@ -270,8 +270,8 @@ module ricemath_fluid_twophase_measured
   end interface rm_zivi_void_fraction
 
   interface
-    function c_acceleration_pressure_change_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_acceleration_pressure_change_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_acceleration_pressure_change_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -281,8 +281,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_acceleration_pressure_change_propagate
-    function c_armand_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_armand_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_armand_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -292,8 +292,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_armand_void_fraction_propagate
-    function c_baroczy_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_baroczy_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_baroczy_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -303,8 +303,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_baroczy_void_fraction_propagate
-    function c_chen_enhancement_factor_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chen_enhancement_factor_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chen_enhancement_factor_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -314,8 +314,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chen_enhancement_factor_propagate
-    function c_chen_suppression_factor_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chen_suppression_factor_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chen_suppression_factor_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -325,8 +325,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chen_suppression_factor_propagate
-    function c_chisholm_b_coefficient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_b_coefficient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_b_coefficient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -336,8 +336,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_b_coefficient_propagate
-    function c_chisholm_b_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_b_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_b_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -347,8 +347,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_b_gradient_propagate
-    function c_chisholm_b_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_b_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_b_multiplier_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -358,8 +358,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_b_multiplier_propagate
-    function c_chisholm_gas_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_gas_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_gas_multiplier_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -369,8 +369,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_gas_multiplier_propagate
-    function c_chisholm_liquid_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_liquid_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_liquid_multiplier_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -380,8 +380,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_liquid_multiplier_propagate
-    function c_chisholm_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_chisholm_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_chisholm_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -391,8 +391,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_chisholm_void_fraction_propagate
-    function c_cooper_pool_boiling_htc_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_cooper_pool_boiling_htc_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_cooper_pool_boiling_htc_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -402,8 +402,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_cooper_pool_boiling_htc_propagate
-    function c_critical_mass_flux_leung_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_critical_mass_flux_leung_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_critical_mass_flux_leung_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -413,8 +413,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_critical_mass_flux_leung_propagate
-    function c_critical_pressure_ratio_leung_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_critical_pressure_ratio_leung_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_critical_pressure_ratio_leung_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -424,8 +424,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_critical_pressure_ratio_leung_propagate
-    function c_critical_slip_ratio_fauske_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_critical_slip_ratio_fauske_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_critical_slip_ratio_fauske_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -435,8 +435,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_critical_slip_ratio_fauske_propagate
-    function c_critical_slip_ratio_moody_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_critical_slip_ratio_moody_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_critical_slip_ratio_moody_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -446,8 +446,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_critical_slip_ratio_moody_propagate
-    function c_dix_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_dix_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_dix_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -457,8 +457,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_dix_void_fraction_propagate
-    function c_drift_flux_quality_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_drift_flux_quality_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_drift_flux_quality_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -468,8 +468,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_drift_flux_quality_propagate
-    function c_drift_flux_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_drift_flux_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_drift_flux_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -479,8 +479,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_drift_flux_void_fraction_propagate
-    function c_equilibrium_quality_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_equilibrium_quality_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_equilibrium_quality_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -490,8 +490,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_equilibrium_quality_propagate
-    function c_fauske_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_fauske_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_fauske_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -501,8 +501,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_fauske_void_fraction_propagate
-    function c_fitting_multiplier_chisholm_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_fitting_multiplier_chisholm_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_fitting_multiplier_chisholm_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -512,8 +512,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_fitting_multiplier_chisholm_propagate
-    function c_fitting_multiplier_homogeneous_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_fitting_multiplier_homogeneous_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_fitting_multiplier_homogeneous_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -523,8 +523,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_fitting_multiplier_homogeneous_propagate
-    function c_friction_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_friction_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_friction_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -534,8 +534,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_friction_gradient_propagate
-    function c_friedel_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_friedel_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_friedel_multiplier_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -545,8 +545,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_friedel_multiplier_propagate
-    function c_gas_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_gas_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_gas_velocity_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -556,8 +556,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_gas_velocity_propagate
-    function c_gregory_scott_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_gregory_scott_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_gregory_scott_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -567,8 +567,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_gregory_scott_void_fraction_propagate
-    function c_gronnerud_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_gronnerud_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_gronnerud_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -578,8 +578,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_gronnerud_gradient_propagate
-    function c_gronnerud_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_gronnerud_multiplier_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_gronnerud_multiplier_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -589,8 +589,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_gronnerud_multiplier_propagate
-    function c_homogeneous_acceleration_pressure_change_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_homogeneous_acceleration_pressure_change_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_homogeneous_acceleration_pressure_change_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -600,8 +600,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_homogeneous_acceleration_pressure_change_propagate
-    function c_huq_loth_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_huq_loth_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_huq_loth_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -611,8 +611,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_huq_loth_void_fraction_propagate
-    function c_hydrostatic_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_hydrostatic_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_hydrostatic_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -622,8 +622,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_hydrostatic_gradient_propagate
-    function c_liquid_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_liquid_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_liquid_velocity_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -633,8 +633,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_liquid_velocity_propagate
-    function c_lockhart_martinelli_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_lockhart_martinelli_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_lockhart_martinelli_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -644,8 +644,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_lockhart_martinelli_gradient_propagate
-    function c_lockhart_martinelli_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_lockhart_martinelli_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -655,8 +655,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_lockhart_martinelli_void_fraction_propagate
-    function c_martinelli_parameter_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_martinelli_parameter_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_martinelli_parameter_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -666,8 +666,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_martinelli_parameter_propagate
-    function c_momentum_density_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_momentum_density_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_momentum_density_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -677,8 +677,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_momentum_density_propagate
-    function c_muller_steinhagen_heck_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_muller_steinhagen_heck_gradient_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_muller_steinhagen_heck_gradient_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -688,8 +688,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_muller_steinhagen_heck_gradient_propagate
-    function c_nicklin_wilkes_davidson_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_nicklin_wilkes_davidson_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -699,8 +699,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_nicklin_wilkes_davidson_void_fraction_propagate
-    function c_nusselt_vertical_condensation_htc_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_nusselt_vertical_condensation_htc_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_nusselt_vertical_condensation_htc_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -710,8 +710,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_nusselt_vertical_condensation_htc_propagate
-    function c_rouhani_axelsson_2_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_rouhani_axelsson_2_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_rouhani_axelsson_2_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -721,8 +721,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_rouhani_axelsson_2_void_fraction_propagate
-    function c_rouhani_axelsson_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_rouhani_axelsson_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_rouhani_axelsson_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -732,8 +732,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_rouhani_axelsson_void_fraction_propagate
-    function c_shah_condensation_htc_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_shah_condensation_htc_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_shah_condensation_htc_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -743,8 +743,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_shah_condensation_htc_propagate
-    function c_slip_quality_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_slip_quality_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_slip_quality_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -754,8 +754,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_slip_quality_propagate
-    function c_slip_ratio_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_slip_ratio_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_slip_ratio_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -765,8 +765,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_slip_ratio_propagate
-    function c_smith_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_smith_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_smith_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -776,8 +776,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_smith_void_fraction_propagate
-    function c_superficial_gas_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_superficial_gas_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_superficial_gas_velocity_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -787,8 +787,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_superficial_gas_velocity_propagate
-    function c_superficial_liquid_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_superficial_liquid_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_superficial_liquid_velocity_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -798,8 +798,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_superficial_liquid_velocity_propagate
-    function c_thom_boiling_superheat_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_thom_boiling_superheat_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_thom_boiling_superheat_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -809,8 +809,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_thom_boiling_superheat_propagate
-    function c_thom_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_thom_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_thom_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -820,8 +820,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_thom_void_fraction_propagate
-    function c_total_superficial_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_total_superficial_velocity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_total_superficial_velocity_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -831,8 +831,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_total_superficial_velocity_propagate
-    function c_two_phase_froude_number_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_two_phase_froude_number_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_two_phase_froude_number_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -842,8 +842,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_two_phase_froude_number_propagate
-    function c_two_phase_weber_number_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_two_phase_weber_number_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_two_phase_weber_number_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -853,8 +853,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_two_phase_weber_number_propagate
-    function c_void_weighted_density_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_void_weighted_density_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_void_weighted_density_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -864,8 +864,8 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_void_weighted_density_propagate
-    function c_zivi_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, out_note, out_grad, &
-        detail) result(status) &
+    function c_zivi_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_zivi_void_fraction_propagate")
       import :: c_int32_t, c_double, c_ptr, rm_error_detail
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -963,7 +963,10 @@ contains
     end if
   end subroutine bad_corr
 
-  function m_acceleration_pressure_change(mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, phases_out, out, corr, detail) result(status)
+  function m_acceleration_pressure_change( &
+      mass_flux, x_in, alpha_in, phases_in, x_out, alpha_out, &
+      phases_out, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured), intent(in) :: x_in
     type(rm_measured), intent(in) :: alpha_in
@@ -975,184 +978,209 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(13), s(13), g(13), flat(169)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [mass_flux%value, x_in%value, alpha_in%value, phases_in%rho_liquid%value, phases_in%rho_gas%value, phases_in%mu_liquid%value, phases_in%mu_gas%value, x_out%value, alpha_out%value, phases_out%rho_liquid%value, phases_out%rho_gas%value, phases_out%mu_liquid%value, phases_out%mu_gas%value]
-    s = [mass_flux%std_dev, x_in%std_dev, alpha_in%std_dev, phases_in%rho_liquid%std_dev, phases_in%rho_gas%std_dev, phases_in%mu_liquid%std_dev, phases_in%mu_gas%std_dev, x_out%std_dev, alpha_out%std_dev, phases_out%rho_liquid%std_dev, phases_out%rho_gas%std_dev, phases_out%mu_liquid%std_dev, phases_out%mu_gas%std_dev]
-    call prepare_corr(13, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(13), w_s(13), w_g(13), w_flat(169)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [mass_flux%value, x_in%value, alpha_in%value, &
+      phases_in%rho_liquid%value, phases_in%rho_gas%value, phases_in%mu_liquid%value, &
+      phases_in%mu_gas%value, x_out%value, alpha_out%value, &
+      phases_out%rho_liquid%value, phases_out%rho_gas%value, phases_out%mu_liquid%value, &
+      phases_out%mu_gas%value]
+    w_s = [mass_flux%std_dev, x_in%std_dev, alpha_in%std_dev, &
+      phases_in%rho_liquid%std_dev, phases_in%rho_gas%std_dev, phases_in%mu_liquid%std_dev, &
+      phases_in%mu_gas%std_dev, x_out%std_dev, alpha_out%std_dev, &
+      phases_out%rho_liquid%std_dev, phases_out%rho_gas%std_dev, phases_out%mu_liquid%std_dev, &
+      phases_out%mu_gas%std_dev]
+    call prepare_corr(13, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_acceleration_pressure_change_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_acceleration_pressure_change_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_acceleration_pressure_change_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_acceleration_pressure_change_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_acceleration_pressure_change
 
-  function m_armand_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_armand_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_armand_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_armand_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_armand_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_armand_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_armand_void_fraction
 
-  function m_baroczy_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_baroczy_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_baroczy_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_baroczy_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_baroczy_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_baroczy_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_baroczy_void_fraction
 
-  function m_chen_enhancement_factor(x_tt, out, corr, detail) result(status)
+  function m_chen_enhancement_factor( &
+      x_tt, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x_tt
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), s(1), g(1), flat(1)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x_tt%value]
-    s = [x_tt%std_dev]
-    call prepare_corr(1, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(1), w_s(1), w_g(1), w_flat(1)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x_tt%value]
+    w_s = [x_tt%std_dev]
+    call prepare_corr(1, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chen_enhancement_factor_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chen_enhancement_factor_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chen_enhancement_factor_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chen_enhancement_factor_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chen_enhancement_factor
 
-  function m_chen_suppression_factor(re_tp, out, corr, detail) result(status)
+  function m_chen_suppression_factor( &
+      re_tp, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: re_tp
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), s(1), g(1), flat(1)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [re_tp%value]
-    s = [re_tp%std_dev]
-    call prepare_corr(1, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(1), w_s(1), w_g(1), w_flat(1)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [re_tp%value]
+    w_s = [re_tp%std_dev]
+    call prepare_corr(1, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chen_suppression_factor_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chen_suppression_factor_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chen_suppression_factor_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chen_suppression_factor_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chen_suppression_factor
 
-  function m_chisholm_b_coefficient(gamma, mass_flux, out, corr, detail) result(status)
+  function m_chisholm_b_coefficient( &
+      gamma, mass_flux, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: gamma
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [gamma%value, mass_flux%value]
-    s = [gamma%std_dev, mass_flux%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [gamma%value, mass_flux%value]
+    w_s = [gamma%std_dev, mass_flux%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_b_coefficient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_b_coefficient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_b_coefficient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_b_coefficient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_b_coefficient
 
-  function m_chisholm_b_gradient(x, dp_liquid_only, dp_gas_only, mass_flux, out, corr, detail) result(status)
+  function m_chisholm_b_gradient( &
+      x, dp_liquid_only, dp_gas_only, mass_flux, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: dp_liquid_only
     type(rm_measured), intent(in) :: dp_gas_only
@@ -1161,31 +1189,36 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, dp_liquid_only%value, dp_gas_only%value, mass_flux%value]
-    s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev, mass_flux%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, dp_liquid_only%value, dp_gas_only%value, &
+      mass_flux%value]
+    w_s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev, &
+      mass_flux%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_b_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_b_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_b_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_b_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_b_gradient
 
-  function m_chisholm_b_multiplier(x, dp_liquid_only, dp_gas_only, mass_flux, out, corr, detail) result(status)
+  function m_chisholm_b_multiplier( &
+      x, dp_liquid_only, dp_gas_only, mass_flux, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: dp_liquid_only
     type(rm_measured), intent(in) :: dp_gas_only
@@ -1194,124 +1227,137 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, dp_liquid_only%value, dp_gas_only%value, mass_flux%value]
-    s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev, mass_flux%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, dp_liquid_only%value, dp_gas_only%value, &
+      mass_flux%value]
+    w_s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev, &
+      mass_flux%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_b_multiplier_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_b_multiplier_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_b_multiplier_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_b_multiplier_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_b_multiplier
 
-  function m_chisholm_gas_multiplier(martinelli, c, out, corr, detail) result(status)
+  function m_chisholm_gas_multiplier( &
+      martinelli, c, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: martinelli
     type(rm_measured), intent(in) :: c
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [martinelli%value, c%value]
-    s = [martinelli%std_dev, c%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [martinelli%value, c%value]
+    w_s = [martinelli%std_dev, c%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_gas_multiplier_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_gas_multiplier_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_gas_multiplier_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_gas_multiplier_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_gas_multiplier
 
-  function m_chisholm_liquid_multiplier(martinelli, c, out, corr, detail) result(status)
+  function m_chisholm_liquid_multiplier( &
+      martinelli, c, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: martinelli
     type(rm_measured), intent(in) :: c
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [martinelli%value, c%value]
-    s = [martinelli%std_dev, c%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [martinelli%value, c%value]
+    w_s = [martinelli%std_dev, c%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_liquid_multiplier_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_liquid_multiplier_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_liquid_multiplier_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_liquid_multiplier_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_liquid_multiplier
 
-  function m_chisholm_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_chisholm_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_chisholm_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_chisholm_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_chisholm_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_chisholm_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_chisholm_void_fraction
 
-  function m_cooper_pool_boiling_htc(p_r, roughness_um, molar_mass, heat_flux, out, corr, detail) result(status)
+  function m_cooper_pool_boiling_htc( &
+      p_r, roughness_um, molar_mass, heat_flux, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: p_r
     type(rm_measured), intent(in) :: roughness_um
     type(rm_measured), intent(in) :: molar_mass
@@ -1320,31 +1366,35 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [p_r%value, roughness_um%value, molar_mass%value, heat_flux%value]
-    s = [p_r%std_dev, roughness_um%std_dev, molar_mass%std_dev, heat_flux%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [p_r%value, roughness_um%value, molar_mass%value, &
+      heat_flux%value]
+    w_s = [p_r%std_dev, roughness_um%std_dev, molar_mass%std_dev, &
+      heat_flux%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_cooper_pool_boiling_htc_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_cooper_pool_boiling_htc_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_cooper_pool_boiling_htc_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_cooper_pool_boiling_htc_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_cooper_pool_boiling_htc
 
-  function m_critical_mass_flux_leung(w, p0, rho0, out, corr, detail) result(status)
+  function m_critical_mass_flux_leung( &
+      w, p0, rho0, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: w
     type(rm_measured), intent(in) :: p0
     type(rm_measured), intent(in) :: rho0
@@ -1352,123 +1402,132 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [w%value, p0%value, rho0%value]
-    s = [w%std_dev, p0%std_dev, rho0%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [w%value, p0%value, rho0%value]
+    w_s = [w%std_dev, p0%std_dev, rho0%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_critical_mass_flux_leung_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_critical_mass_flux_leung_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_critical_mass_flux_leung_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_critical_mass_flux_leung_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_critical_mass_flux_leung
 
-  function m_critical_pressure_ratio_leung(w, out, corr, detail) result(status)
+  function m_critical_pressure_ratio_leung( &
+      w, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: w
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(1), s(1), g(1), flat(1)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [w%value]
-    s = [w%std_dev]
-    call prepare_corr(1, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(1), w_s(1), w_g(1), w_flat(1)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [w%value]
+    w_s = [w%std_dev]
+    call prepare_corr(1, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_critical_pressure_ratio_leung_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_critical_pressure_ratio_leung_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_critical_pressure_ratio_leung_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_critical_pressure_ratio_leung_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_critical_pressure_ratio_leung
 
-  function m_critical_slip_ratio_fauske(rho_liquid, rho_gas, out, corr, detail) result(status)
+  function m_critical_slip_ratio_fauske( &
+      rho_liquid, rho_gas, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: rho_liquid
     type(rm_measured), intent(in) :: rho_gas
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [rho_liquid%value, rho_gas%value]
-    s = [rho_liquid%std_dev, rho_gas%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [rho_liquid%value, rho_gas%value]
+    w_s = [rho_liquid%std_dev, rho_gas%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_critical_slip_ratio_fauske_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_critical_slip_ratio_fauske_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_critical_slip_ratio_fauske_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_critical_slip_ratio_fauske_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_critical_slip_ratio_fauske
 
-  function m_critical_slip_ratio_moody(rho_liquid, rho_gas, out, corr, detail) result(status)
+  function m_critical_slip_ratio_moody( &
+      rho_liquid, rho_gas, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: rho_liquid
     type(rm_measured), intent(in) :: rho_gas
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [rho_liquid%value, rho_gas%value]
-    s = [rho_liquid%std_dev, rho_gas%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [rho_liquid%value, rho_gas%value]
+    w_s = [rho_liquid%std_dev, rho_gas%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_critical_slip_ratio_moody_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_critical_slip_ratio_moody_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_critical_slip_ratio_moody_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_critical_slip_ratio_moody_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_critical_slip_ratio_moody
 
-  function m_dix_void_fraction(x, phases, sigma, mass_flux, g, out, corr, detail) result(status)
+  function m_dix_void_fraction( &
+      x, phases, sigma, mass_flux, g, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: sigma
@@ -1478,31 +1537,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, sigma%value, mass_flux%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, mass_flux%std_dev, g%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, sigma%value, &
+      mass_flux%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, &
+      mass_flux%std_dev, g%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_dix_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_dix_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_dix_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_dix_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_dix_void_fraction
 
-  function m_drift_flux_quality(alpha, phases, mass_flux, c0, drift_velocity, out, corr, detail) result(status)
+  function m_drift_flux_quality( &
+      alpha, phases, mass_flux, c0, drift_velocity, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -1512,31 +1578,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, c0%value, drift_velocity%value]
-    s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, c0%std_dev, drift_velocity%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, &
+      c0%value, drift_velocity%value]
+    w_s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, &
+      c0%std_dev, drift_velocity%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_drift_flux_quality_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_drift_flux_quality_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_drift_flux_quality_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_drift_flux_quality_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_drift_flux_quality
 
-  function m_drift_flux_void_fraction(x, phases, mass_flux, c0, drift_velocity, out, corr, detail) result(status)
+  function m_drift_flux_void_fraction( &
+      x, phases, mass_flux, c0, drift_velocity, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -1546,31 +1619,37 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, c0%value, drift_velocity%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, c0%std_dev, drift_velocity%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, &
+      c0%value, drift_velocity%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, &
+      c0%std_dev, drift_velocity%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_drift_flux_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_drift_flux_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_drift_flux_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_drift_flux_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_drift_flux_void_fraction
 
-  function m_equilibrium_quality(enthalpy, h_liquid, h_gas, out, corr, detail) result(status)
+  function m_equilibrium_quality( &
+      enthalpy, h_liquid, h_gas, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: enthalpy
     type(rm_measured), intent(in) :: h_liquid
     type(rm_measured), intent(in) :: h_gas
@@ -1578,62 +1657,69 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [enthalpy%value, h_liquid%value, h_gas%value]
-    s = [enthalpy%std_dev, h_liquid%std_dev, h_gas%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [enthalpy%value, h_liquid%value, h_gas%value]
+    w_s = [enthalpy%std_dev, h_liquid%std_dev, h_gas%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_equilibrium_quality_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_equilibrium_quality_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_equilibrium_quality_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_equilibrium_quality_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_equilibrium_quality
 
-  function m_fauske_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_fauske_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_fauske_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_fauske_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_fauske_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_fauske_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_fauske_void_fraction
 
-  function m_fitting_multiplier_chisholm(x, rho_liquid, rho_gas, b, out, corr, detail) result(status)
+  function m_fitting_multiplier_chisholm( &
+      x, rho_liquid, rho_gas, b, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: rho_liquid
     type(rm_measured), intent(in) :: rho_gas
@@ -1642,31 +1728,35 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, rho_liquid%value, rho_gas%value, b%value]
-    s = [x%std_dev, rho_liquid%std_dev, rho_gas%std_dev, b%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, rho_liquid%value, rho_gas%value, &
+      b%value]
+    w_s = [x%std_dev, rho_liquid%std_dev, rho_gas%std_dev, &
+      b%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_fitting_multiplier_chisholm_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_fitting_multiplier_chisholm_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_fitting_multiplier_chisholm_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_fitting_multiplier_chisholm_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_fitting_multiplier_chisholm
 
-  function m_fitting_multiplier_homogeneous(x, rho_liquid, rho_gas, out, corr, detail) result(status)
+  function m_fitting_multiplier_homogeneous( &
+      x, rho_liquid, rho_gas, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: rho_liquid
     type(rm_measured), intent(in) :: rho_gas
@@ -1674,31 +1764,34 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, rho_liquid%value, rho_gas%value]
-    s = [x%std_dev, rho_liquid%std_dev, rho_gas%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, rho_liquid%value, rho_gas%value]
+    w_s = [x%std_dev, rho_liquid%std_dev, rho_gas%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_fitting_multiplier_homogeneous_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_fitting_multiplier_homogeneous_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_fitting_multiplier_homogeneous_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_fitting_multiplier_homogeneous_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_fitting_multiplier_homogeneous
 
-  function m_friction_gradient(darcy_f, mass_flux, diameter, density, out, corr, detail) result(status)
+  function m_friction_gradient( &
+      darcy_f, mass_flux, diameter, density, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: darcy_f
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured), intent(in) :: diameter
@@ -1707,31 +1800,36 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [darcy_f%value, mass_flux%value, diameter%value, density%value]
-    s = [darcy_f%std_dev, mass_flux%std_dev, diameter%std_dev, density%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [darcy_f%value, mass_flux%value, diameter%value, &
+      density%value]
+    w_s = [darcy_f%std_dev, mass_flux%std_dev, diameter%std_dev, &
+      density%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_friction_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_friction_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_friction_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_friction_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_friction_gradient
 
-  function m_friedel_multiplier(x, phases, sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g, out, corr, detail) result(status)
+  function m_friedel_multiplier( &
+      x, phases, sigma, mass_flux, diameter, f_liquid_only, &
+      f_gas_only, g, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: sigma
@@ -1744,31 +1842,40 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(11), s(11), g(11), flat(121)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, sigma%value, mass_flux%value, diameter%value, f_liquid_only%value, f_gas_only%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, mass_flux%std_dev, diameter%std_dev, f_liquid_only%std_dev, f_gas_only%std_dev, g%std_dev]
-    call prepare_corr(11, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(11), w_s(11), w_g(11), w_flat(121)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, sigma%value, &
+      mass_flux%value, diameter%value, f_liquid_only%value, &
+      f_gas_only%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, &
+      mass_flux%std_dev, diameter%std_dev, f_liquid_only%std_dev, &
+      f_gas_only%std_dev, g%std_dev]
+    call prepare_corr(11, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_friedel_multiplier_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_friedel_multiplier_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_friedel_multiplier_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_friedel_multiplier_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_friedel_multiplier
 
-  function m_gas_velocity(x, alpha, phases, mass_flux, out, corr, detail) result(status)
+  function m_gas_velocity( &
+      x, alpha, phases, mass_flux, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
@@ -1777,62 +1884,73 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(7), s(7), g(7), flat(49)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
-    s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
-    call prepare_corr(7, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(7), w_s(7), w_g(7), w_flat(49)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, alpha%value, phases%rho_liquid%value, &
+      phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, &
+      mass_flux%value]
+    w_s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, &
+      phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, &
+      mass_flux%std_dev]
+    call prepare_corr(7, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_gas_velocity_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_gas_velocity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_gas_velocity_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_gas_velocity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_gas_velocity
 
-  function m_gregory_scott_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_gregory_scott_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_gregory_scott_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_gregory_scott_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_gregory_scott_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_gregory_scott_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_gregory_scott_void_fraction
 
-  function m_gronnerud_gradient(x, phases, dp_liquid_only, mass_flux, diameter, g, out, corr, detail) result(status)
+  function m_gronnerud_gradient( &
+      x, phases, dp_liquid_only, mass_flux, diameter, g, &
+      out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: dp_liquid_only
@@ -1843,31 +1961,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(9), s(9), g(9), flat(81)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, dp_liquid_only%value, mass_flux%value, diameter%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, dp_liquid_only%std_dev, mass_flux%std_dev, diameter%std_dev, g%std_dev]
-    call prepare_corr(9, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(9), w_s(9), w_g(9), w_flat(81)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, dp_liquid_only%value, &
+      mass_flux%value, diameter%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, dp_liquid_only%std_dev, &
+      mass_flux%std_dev, diameter%std_dev, g%std_dev]
+    call prepare_corr(9, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_gronnerud_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_gronnerud_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_gronnerud_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_gronnerud_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_gronnerud_gradient
 
-  function m_gronnerud_multiplier(x, phases, mass_flux, diameter, g, out, corr, detail) result(status)
+  function m_gronnerud_multiplier( &
+      x, phases, mass_flux, diameter, g, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -1877,31 +2002,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, diameter%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, diameter%std_dev, g%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, &
+      diameter%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, &
+      diameter%std_dev, g%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_gronnerud_multiplier_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_gronnerud_multiplier_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_gronnerud_multiplier_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_gronnerud_multiplier_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_gronnerud_multiplier
 
-  function m_homogeneous_acceleration_pressure_change(mass_flux, x_in, phases_in, x_out, phases_out, out, corr, detail) result(status)
+  function m_homogeneous_acceleration_pressure_change( &
+      mass_flux, x_in, phases_in, x_out, phases_out, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured), intent(in) :: x_in
     type(rm_measured_phases), intent(in) :: phases_in
@@ -1911,62 +2043,75 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(11), s(11), g(11), flat(121)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [mass_flux%value, x_in%value, phases_in%rho_liquid%value, phases_in%rho_gas%value, phases_in%mu_liquid%value, phases_in%mu_gas%value, x_out%value, phases_out%rho_liquid%value, phases_out%rho_gas%value, phases_out%mu_liquid%value, phases_out%mu_gas%value]
-    s = [mass_flux%std_dev, x_in%std_dev, phases_in%rho_liquid%std_dev, phases_in%rho_gas%std_dev, phases_in%mu_liquid%std_dev, phases_in%mu_gas%std_dev, x_out%std_dev, phases_out%rho_liquid%std_dev, phases_out%rho_gas%std_dev, phases_out%mu_liquid%std_dev, phases_out%mu_gas%std_dev]
-    call prepare_corr(11, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(11), w_s(11), w_g(11), w_flat(121)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [mass_flux%value, x_in%value, phases_in%rho_liquid%value, &
+      phases_in%rho_gas%value, phases_in%mu_liquid%value, phases_in%mu_gas%value, &
+      x_out%value, phases_out%rho_liquid%value, phases_out%rho_gas%value, &
+      phases_out%mu_liquid%value, phases_out%mu_gas%value]
+    w_s = [mass_flux%std_dev, x_in%std_dev, phases_in%rho_liquid%std_dev, &
+      phases_in%rho_gas%std_dev, phases_in%mu_liquid%std_dev, phases_in%mu_gas%std_dev, &
+      x_out%std_dev, phases_out%rho_liquid%std_dev, phases_out%rho_gas%std_dev, &
+      phases_out%mu_liquid%std_dev, phases_out%mu_gas%std_dev]
+    call prepare_corr(11, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_homogeneous_acceleration_pressure_change_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_homogeneous_acceleration_pressure_change_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_homogeneous_acceleration_pressure_change_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_homogeneous_acceleration_pressure_change_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_homogeneous_acceleration_pressure_change
 
-  function m_huq_loth_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_huq_loth_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_huq_loth_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_huq_loth_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_huq_loth_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_huq_loth_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_huq_loth_void_fraction
 
-  function m_hydrostatic_gradient(alpha, phases, g, sin_angle, out, corr, detail) result(status)
+  function m_hydrostatic_gradient( &
+      alpha, phases, g, sin_angle, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: g
@@ -1975,31 +2120,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(7), s(7), g(7), flat(49)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, g%value, sin_angle%value]
-    s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, g%std_dev, sin_angle%std_dev]
-    call prepare_corr(7, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(7), w_s(7), w_g(7), w_flat(49)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, g%value, &
+      sin_angle%value]
+    w_s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, g%std_dev, &
+      sin_angle%std_dev]
+    call prepare_corr(7, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_hydrostatic_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_hydrostatic_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_hydrostatic_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_hydrostatic_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_hydrostatic_gradient
 
-  function m_liquid_velocity(x, alpha, phases, mass_flux, out, corr, detail) result(status)
+  function m_liquid_velocity( &
+      x, alpha, phases, mass_flux, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
@@ -2008,31 +2160,37 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(7), s(7), g(7), flat(49)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
-    s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
-    call prepare_corr(7, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(7), w_s(7), w_g(7), w_flat(49)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, alpha%value, phases%rho_liquid%value, &
+      phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, &
+      mass_flux%value]
+    w_s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, &
+      phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, &
+      mass_flux%std_dev]
+    call prepare_corr(7, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_liquid_velocity_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_liquid_velocity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_liquid_velocity_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_liquid_velocity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_liquid_velocity
 
-  function m_lockhart_martinelli_gradient(dp_liquid, dp_gas, c, out, corr, detail) result(status)
+  function m_lockhart_martinelli_gradient( &
+      dp_liquid, dp_gas, c, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: dp_liquid
     type(rm_measured), intent(in) :: dp_gas
     type(rm_measured), intent(in) :: c
@@ -2040,93 +2198,101 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [dp_liquid%value, dp_gas%value, c%value]
-    s = [dp_liquid%std_dev, dp_gas%std_dev, c%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [dp_liquid%value, dp_gas%value, c%value]
+    w_s = [dp_liquid%std_dev, dp_gas%std_dev, c%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_lockhart_martinelli_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_lockhart_martinelli_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_lockhart_martinelli_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_lockhart_martinelli_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_lockhart_martinelli_gradient
 
-  function m_lockhart_martinelli_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_lockhart_martinelli_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_lockhart_martinelli_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_lockhart_martinelli_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_lockhart_martinelli_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_lockhart_martinelli_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_lockhart_martinelli_void_fraction
 
-  function m_martinelli_parameter(dp_liquid, dp_gas, out, corr, detail) result(status)
+  function m_martinelli_parameter( &
+      dp_liquid, dp_gas, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: dp_liquid
     type(rm_measured), intent(in) :: dp_gas
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [dp_liquid%value, dp_gas%value]
-    s = [dp_liquid%std_dev, dp_gas%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [dp_liquid%value, dp_gas%value]
+    w_s = [dp_liquid%std_dev, dp_gas%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_martinelli_parameter_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_martinelli_parameter_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_martinelli_parameter_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_martinelli_parameter_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_martinelli_parameter
 
-  function m_momentum_density(x, alpha, phases, out, corr, detail) result(status)
+  function m_momentum_density( &
+      x, alpha, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
@@ -2134,31 +2300,35 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, alpha%value, phases%rho_liquid%value, &
+      phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, &
+      phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_momentum_density_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_momentum_density_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_momentum_density_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_momentum_density_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_momentum_density
 
-  function m_muller_steinhagen_heck_gradient(x, dp_liquid_only, dp_gas_only, out, corr, detail) result(status)
+  function m_muller_steinhagen_heck_gradient( &
+      x, dp_liquid_only, dp_gas_only, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: dp_liquid_only
     type(rm_measured), intent(in) :: dp_gas_only
@@ -2166,31 +2336,34 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, dp_liquid_only%value, dp_gas_only%value]
-    s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, dp_liquid_only%value, dp_gas_only%value]
+    w_s = [x%std_dev, dp_liquid_only%std_dev, dp_gas_only%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_muller_steinhagen_heck_gradient_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_muller_steinhagen_heck_gradient_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_muller_steinhagen_heck_gradient_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_muller_steinhagen_heck_gradient_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_muller_steinhagen_heck_gradient
 
-  function m_nicklin_wilkes_davidson_void_fraction(x, phases, mass_flux, diameter, g, out, corr, detail) result(status)
+  function m_nicklin_wilkes_davidson_void_fraction( &
+      x, phases, mass_flux, diameter, g, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -2200,31 +2373,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, diameter%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, diameter%std_dev, g%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value, &
+      diameter%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev, &
+      diameter%std_dev, g%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_nicklin_wilkes_davidson_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_nicklin_wilkes_davidson_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_nicklin_wilkes_davidson_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_nicklin_wilkes_davidson_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_nicklin_wilkes_davidson_void_fraction
 
-  function m_nusselt_vertical_condensation_htc(rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, length, delta_t, out, corr, detail) result(status)
+  function m_nusselt_vertical_condensation_htc( &
+      rho_liquid, rho_gas, mu_liquid, k_liquid, h_fg, g, &
+      length, delta_t, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: rho_liquid
     type(rm_measured), intent(in) :: rho_gas
     type(rm_measured), intent(in) :: mu_liquid
@@ -2237,31 +2417,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [rho_liquid%value, rho_gas%value, mu_liquid%value, k_liquid%value, h_fg%value, g%value, length%value, delta_t%value]
-    s = [rho_liquid%std_dev, rho_gas%std_dev, mu_liquid%std_dev, k_liquid%std_dev, h_fg%std_dev, g%std_dev, length%std_dev, delta_t%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [rho_liquid%value, rho_gas%value, mu_liquid%value, &
+      k_liquid%value, h_fg%value, g%value, &
+      length%value, delta_t%value]
+    w_s = [rho_liquid%std_dev, rho_gas%std_dev, mu_liquid%std_dev, &
+      k_liquid%std_dev, h_fg%std_dev, g%std_dev, &
+      length%std_dev, delta_t%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_nusselt_vertical_condensation_htc_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_nusselt_vertical_condensation_htc_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_nusselt_vertical_condensation_htc_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_nusselt_vertical_condensation_htc_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_nusselt_vertical_condensation_htc
 
-  function m_rouhani_axelsson_2_void_fraction(x, phases, sigma, mass_flux, diameter, g, out, corr, detail) result(status)
+  function m_rouhani_axelsson_2_void_fraction( &
+      x, phases, sigma, mass_flux, diameter, g, &
+      out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: sigma
@@ -2272,31 +2459,38 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(9), s(9), g(9), flat(81)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, sigma%value, mass_flux%value, diameter%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, mass_flux%std_dev, diameter%std_dev, g%std_dev]
-    call prepare_corr(9, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(9), w_s(9), w_g(9), w_flat(81)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, sigma%value, &
+      mass_flux%value, diameter%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, &
+      mass_flux%std_dev, diameter%std_dev, g%std_dev]
+    call prepare_corr(9, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_rouhani_axelsson_2_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_rouhani_axelsson_2_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_rouhani_axelsson_2_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_rouhani_axelsson_2_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_rouhani_axelsson_2_void_fraction
 
-  function m_rouhani_axelsson_void_fraction(x, phases, sigma, mass_flux, g, out, corr, detail) result(status)
+  function m_rouhani_axelsson_void_fraction( &
+      x, phases, sigma, mass_flux, g, out, &
+      corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: sigma
@@ -2306,31 +2500,37 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(8), s(8), g(8), flat(64)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, sigma%value, mass_flux%value, g%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, mass_flux%std_dev, g%std_dev]
-    call prepare_corr(8, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(8), w_s(8), w_g(8), w_flat(64)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, sigma%value, &
+      mass_flux%value, g%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, sigma%std_dev, &
+      mass_flux%std_dev, g%std_dev]
+    call prepare_corr(8, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_rouhani_axelsson_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_rouhani_axelsson_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_rouhani_axelsson_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_rouhani_axelsson_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_rouhani_axelsson_void_fraction
 
-  function m_shah_condensation_htc(h_liquid, x, p_r, out, corr, detail) result(status)
+  function m_shah_condensation_htc( &
+      h_liquid, x, p_r, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: h_liquid
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: p_r
@@ -2338,31 +2538,33 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(3), s(3), g(3), flat(9)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [h_liquid%value, x%value, p_r%value]
-    s = [h_liquid%std_dev, x%std_dev, p_r%std_dev]
-    call prepare_corr(3, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(3), w_s(3), w_g(3), w_flat(9)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [h_liquid%value, x%value, p_r%value]
+    w_s = [h_liquid%std_dev, x%std_dev, p_r%std_dev]
+    call prepare_corr(3, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_shah_condensation_htc_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_shah_condensation_htc_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_shah_condensation_htc_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_shah_condensation_htc_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_shah_condensation_htc
 
-  function m_slip_quality(alpha, phases, slip, out, corr, detail) result(status)
+  function m_slip_quality( &
+      alpha, phases, slip, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: slip
@@ -2370,31 +2572,35 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, slip%value]
-    s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, slip%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, slip%value]
+    w_s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, slip%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_slip_quality_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_slip_quality_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_slip_quality_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_slip_quality_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_slip_quality
 
-  function m_slip_ratio(x, alpha, phases, out, corr, detail) result(status)
+  function m_slip_ratio( &
+      x, alpha, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
@@ -2402,62 +2608,70 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, alpha%value, phases%rho_liquid%value, &
+      phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, alpha%std_dev, phases%rho_liquid%std_dev, &
+      phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_slip_ratio_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_slip_ratio_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_slip_ratio_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_slip_ratio_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_slip_ratio
 
-  function m_smith_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_smith_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_smith_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_smith_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_smith_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_smith_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_smith_void_fraction
 
-  function m_superficial_gas_velocity(x, phases, mass_flux, out, corr, detail) result(status)
+  function m_superficial_gas_velocity( &
+      x, phases, mass_flux, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -2465,31 +2679,35 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_superficial_gas_velocity_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_superficial_gas_velocity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_superficial_gas_velocity_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_superficial_gas_velocity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_superficial_gas_velocity
 
-  function m_superficial_liquid_velocity(x, phases, mass_flux, out, corr, detail) result(status)
+  function m_superficial_liquid_velocity( &
+      x, phases, mass_flux, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -2497,93 +2715,101 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_superficial_liquid_velocity_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_superficial_liquid_velocity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_superficial_liquid_velocity_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_superficial_liquid_velocity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_superficial_liquid_velocity
 
-  function m_thom_boiling_superheat(heat_flux, pressure, out, corr, detail) result(status)
+  function m_thom_boiling_superheat( &
+      heat_flux, pressure, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: heat_flux
     type(rm_measured), intent(in) :: pressure
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [heat_flux%value, pressure%value]
-    s = [heat_flux%std_dev, pressure%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [heat_flux%value, pressure%value]
+    w_s = [heat_flux%std_dev, pressure%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_thom_boiling_superheat_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_thom_boiling_superheat_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_thom_boiling_superheat_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_thom_boiling_superheat_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_thom_boiling_superheat
 
-  function m_thom_void_fraction(x, gamma, out, corr, detail) result(status)
+  function m_thom_void_fraction( &
+      x, gamma, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured), intent(in) :: gamma
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(2), s(2), g(2), flat(4)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, gamma%value]
-    s = [x%std_dev, gamma%std_dev]
-    call prepare_corr(2, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(2), w_s(2), w_g(2), w_flat(4)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, gamma%value]
+    w_s = [x%std_dev, gamma%std_dev]
+    call prepare_corr(2, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_thom_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_thom_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_thom_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_thom_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_thom_void_fraction
 
-  function m_total_superficial_velocity(x, phases, mass_flux, out, corr, detail) result(status)
+  function m_total_superficial_velocity( &
+      x, phases, mass_flux, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured), intent(in) :: mass_flux
@@ -2591,31 +2817,36 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(6), s(6), g(6), flat(36)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
-    call prepare_corr(6, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, mass_flux%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, mass_flux%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_total_superficial_velocity_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_total_superficial_velocity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_total_superficial_velocity_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_total_superficial_velocity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_total_superficial_velocity
 
-  function m_two_phase_froude_number(mass_flux, density, diameter, g, out, corr, detail) result(status)
+  function m_two_phase_froude_number( &
+      mass_flux, density, diameter, g, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured), intent(in) :: density
     type(rm_measured), intent(in) :: diameter
@@ -2624,31 +2855,36 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [mass_flux%value, density%value, diameter%value, g%value]
-    s = [mass_flux%std_dev, density%std_dev, diameter%std_dev, g%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [mass_flux%value, density%value, diameter%value, &
+      g%value]
+    w_s = [mass_flux%std_dev, density%std_dev, diameter%std_dev, &
+      g%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_two_phase_froude_number_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_two_phase_froude_number_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_two_phase_froude_number_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_two_phase_froude_number_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_two_phase_froude_number
 
-  function m_two_phase_weber_number(mass_flux, density, diameter, sigma, out, corr, detail) result(status)
+  function m_two_phase_weber_number( &
+      mass_flux, density, diameter, sigma, out, corr, &
+      detail &
+      ) result(status)
     type(rm_measured), intent(in) :: mass_flux
     type(rm_measured), intent(in) :: density
     type(rm_measured), intent(in) :: diameter
@@ -2657,90 +2893,100 @@ contains
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(4), s(4), g(4), flat(16)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [mass_flux%value, density%value, diameter%value, sigma%value]
-    s = [mass_flux%std_dev, density%std_dev, diameter%std_dev, sigma%std_dev]
-    call prepare_corr(4, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(4), w_s(4), w_g(4), w_flat(16)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [mass_flux%value, density%value, diameter%value, &
+      sigma%value]
+    w_s = [mass_flux%std_dev, density%std_dev, diameter%std_dev, &
+      sigma%std_dev]
+    call prepare_corr(4, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_two_phase_weber_number_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_two_phase_weber_number_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_two_phase_weber_number_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_two_phase_weber_number_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_two_phase_weber_number
 
-  function m_void_weighted_density(alpha, phases, out, corr, detail) result(status)
+  function m_void_weighted_density( &
+      alpha, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: alpha
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [alpha%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [alpha%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_void_weighted_density_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_void_weighted_density_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_void_weighted_density_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_void_weighted_density_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_void_weighted_density
 
-  function m_zivi_void_fraction(x, phases, out, corr, detail) result(status)
+  function m_zivi_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
     type(rm_measured), intent(in) :: x
     type(rm_measured_phases), intent(in) :: phases
     type(rm_measured_result), intent(inout) :: out
     real(c_double), intent(in), optional :: corr(:, :)
     type(rm_error_detail), intent(out), optional :: detail
     integer(c_int32_t) :: status
-    real(c_double), target :: v(5), s(5), g(5), flat(25)
-    real(c_double) :: value, std_dev
-    integer(c_int32_t) :: note
-    logical :: has_corr, ok
-    v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, phases%mu_liquid%value, phases%mu_gas%value]
-    s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
-    call prepare_corr(5, corr, flat, has_corr, ok)
-    if (.not. ok) then
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
       call bad_corr(detail)
       status = RM_INVALID_INPUT
       return
     end if
-    if (has_corr) then
-      status = c_zivi_void_fraction_propagate(v, s, c_loc(flat), value, std_dev, note, g, detail)
+    if (w_has) then
+      status = c_zivi_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
     else
-      status = c_zivi_void_fraction_propagate(v, s, c_null_ptr, value, std_dev, note, g, detail)
+      status = c_zivi_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
     end if
     if (status /= RM_OK) return
-    out%value = value
-    out%std_dev = std_dev
-    out%note = note
-    out%grad = g
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
   end function m_zivi_void_fraction
 
 end module ricemath_fluid_twophase_measured
