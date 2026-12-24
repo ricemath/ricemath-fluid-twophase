@@ -39,7 +39,7 @@ fn replay<T: Float>(
         let mut results = Vec::new();
         let (status, field) = match call::<T>(u32::try_from(function)?, &args, &mut results) {
             Ok(()) => (0, String::new()),
-            Err(Fault::BadCall(reason)) => {
+            Err(Fault::BadCall(reason) | Fault::Own { reason, .. }) => {
                 return Err(format!("{file}:{line_number}: {reason}").into());
             }
             Err(Fault::Core(fault)) => {
