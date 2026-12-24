@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(test)]
 fn library_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test exe");
     let lib_name = "libricemath_fluid_twophase_capi.a";
@@ -28,6 +29,7 @@ fn capi() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(test)]
 fn run_cc(compiler: &str, std: &str, extra: &[&str], src: &str, out: &Path, link: bool) {
     let dir = library_dir();
     let mut cmd = Command::new(compiler);
