@@ -1980,6 +1980,10 @@ fn dts_functions() -> Vec<(String, Vec<String>)> {
         .skip(1)
         .filter_map(|l| {
             let l = l.trim();
+            // Each member has the plain overload first and a measured overload second: read the plain one.
+            if !l.ends_with("): number;") {
+                return None;
+            }
             let open = l.find('(')?;
             let close = l.find("):")?;
             let params = l[open + 1..close]

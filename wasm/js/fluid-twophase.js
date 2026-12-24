@@ -117,6 +117,9 @@ const EXPANSION_MEMBERS = [
 ];
 
 const PHASE_KEYS = ['rho_liquid', 'rho_gas', 'mu_liquid', 'mu_gas'];
+const UNAVAILABLE_STATUS = 6;
+const CORRELATION_LOSS =
+  'a RiceMath Uncertain object is not accepted because its correlations would be lost; pass a { value, stdDev } record';
 const decoder = new TextDecoder();
 
 /**
@@ -140,6 +143,63 @@ function flatten(value) {
   if (Array.isArray(value)) return [...value];
   const phases = /** @type {Record<string, number>} */ (value);
   return PHASE_KEYS.map((key) => phases[key]);
+}
+
+/**
+ * Labels of the flattened inputs of a function, in argument order.
+ * @param {string} spec
+ * @returns {{labels: string[], slots: Array<string[] | null>}}
+ */
+function labelsOf(spec) {
+  const slots = spec.split(' ').map((n) => (n.startsWith('phases') ? PHASE_KEYS.map((k) => k + n.slice(6)) : null));
+  const labels = spec.split(' ').flatMap((n, i) => slots[i] ?? [n]);
+  return { labels, slots };
+}
+
+/**
+ * True for a { value, stdDev } record and for any other object that has a `value` (a RiceMath Uncertain).
+ * Called only for an argument or a phase entry that is not a number.
+ * @param {unknown} x
+ */
+function isMeasured(x) {
+  return typeof x === 'object' && x !== null && !Array.isArray(x) && 'value' in x;
+}
+
+/**
+ * True when an argument that is not a number holds a measured entry. A list or object of phases holds
+ * numbers on the plain path, so the entries are looked at only after a nonnumeric argument is found.
+ * @param {ReadonlyArray<unknown>} args
+ */
+function needsUncertainty(args) {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (typeof arg === 'number') continue;
+    if (isMeasured(arg)) return true;
+    if (typeof arg === 'object' && arg !== null) {
+      const entries = Array.isArray(arg) ? arg : PHASE_KEYS.map((k) => /** @type {any} */ (arg)[k]);
+      for (const entry of entries) if (typeof entry !== 'number' && isMeasured(entry)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Reads one entry: a number is exact, a plain { value, stdDev } record is measured.
+ * @param {any} x
+ * @param {string} label
+ * @param {(input: string, reason: string) => Error} reject
+ * @returns {[number, number]}
+ */
+function readMeasured(x, label, reject) {
+  if (typeof x === 'number') return [x, 0];
+  if (!isMeasured(x)) return [x, 0];
+  const proto = Object.getPrototypeOf(x);
+  if (proto !== Object.prototype && proto !== null) throw reject(label, CORRELATION_LOSS);
+  const { value, stdDev } = x;
+  if (typeof stdDev !== 'number' || !Number.isFinite(stdDev) || stdDev < 0) {
+    throw reject(label, `std_dev of input ${label} is negative, infinite or NaN`);
+  }
+  return [value, stdDev];
 }
 
 /**
@@ -178,8 +238,81 @@ function precision(exports, functionNames, single) {
       return out.length === 1 ? out[0] : Object.freeze(Array.from(out));
     },
   });
-  for (const [member, name] of [...MEMBERS, ...EXPANSION_MEMBERS]) {
-    object[member] = (...args) => object.call(name, args);
+  const propagate = single ? 'rm_fluidtwophase_wasm_propagate_f32' : 'rm_fluidtwophase_wasm_propagate';
+  /**
+   * Same-name call with measured inputs: numbers and { value, stdDev } records, in argument order.
+   * @param {string} name
+   * @param {{labels: string[], slots: Array<string[] | null>}} shape
+   * @param {ReadonlyArray<any>} args
+   */
+  const measuredCall = (name, shape, args) => {
+    const number = functionNames.indexOf(name);
+    const reject = (/** @type {string} */ input, /** @type {string} */ reason) => fail(STATUS.INVALID_INPUT, input, reason);
+    /** @type {number[]} */
+    const values = [];
+    /** @type {number[]} */
+    const devs = [];
+    let at = 0;
+    args.forEach((arg, i) => {
+      const slot = shape.slots[i];
+      if (slot === null || slot === undefined) {
+        const [v, d] = readMeasured(arg, shape.labels[at], reject);
+        values.push(v);
+        devs.push(d);
+        at += 1;
+        return;
+      }
+      slot.forEach((label, k) => {
+        const entry = Array.isArray(arg) ? arg[k] : arg?.[PHASE_KEYS[k]];
+        const [v, d] = readMeasured(entry, label, reject);
+        values.push(v);
+        devs.push(d);
+      });
+      at += slot.length;
+    });
+    const all = [...values, ...devs];
+    const address = exports.rm_fluidtwophase_wasm_args(all.length);
+    new Float64Array(memory.buffer, address, all.length).set(all);
+    const status = exports[propagate](number);
+    const kind = status & 255;
+    if (status !== 0 && kind !== UNAVAILABLE_STATUS) {
+      const detail = exports.rm_fluidtwophase_wasm_error_ptr();
+      throw fail(status, cString(memory, detail + 48, 32), cString(memory, detail + 80, 128));
+    }
+    /** @type {Record<string, string>} */
+    const unavailable = {};
+    /** @type {Array<{kind: string, input: string}>} */
+    const warnings = [];
+    let value;
+    let stdDev = null;
+    let gradient = null;
+    if (status === 0) {
+      const out = new Float64Array(memory.buffer, exports.rm_fluidtwophase_wasm_result_ptr(), exports.rm_fluidtwophase_wasm_result_len());
+      [value, stdDev] = out;
+      gradient = Object.freeze(Array.from(out.subarray(3)));
+      const note = out[2];
+      if (note > 0) {
+        const input = shape.labels[note - 1];
+        warnings.push(Object.freeze({ kind: 'near_limit', input }));
+        console.warn(`near_limit: ${input}`);
+      }
+    } else {
+      const reason = cString(memory, exports.rm_fluidtwophase_wasm_error_ptr() + 80, 128);
+      unavailable.stdDev = reason;
+      unavailable.gradient = reason;
+      value = object.call(name, values);
+    }
+    return Object.freeze({
+      value,
+      stdDev,
+      gradient,
+      warnings: Object.freeze(warnings),
+      unavailable: Object.freeze(unavailable),
+    });
+  };
+  for (const [member, name, spec] of [...MEMBERS, ...EXPANSION_MEMBERS]) {
+    const shape = labelsOf(spec);
+    object[member] = (...args) => (needsUncertainty(args) ? measuredCall(name, shape, args) : object.call(name, args));
   }
   return Object.freeze(object);
 }
