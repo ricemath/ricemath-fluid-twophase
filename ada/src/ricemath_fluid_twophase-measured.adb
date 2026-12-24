@@ -140,6 +140,17 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
    with Import, Convention => C,
         External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
 
+   --  Weak: a program that never calls a measured overload links without the
+   --  capi library.
+   pragma Weak_External (Zivi_C);
+   pragma Weak_External (Chisholm_C);
+   pragma Weak_External (Smith_C);
+   pragma Weak_External (Armand_C);
+   pragma Weak_External (Lockhart_C);
+   pragma Weak_External (Fauske_C);
+   pragma Weak_External (Huq_Loth_C);
+   pragma Weak_External (Baroczy_C);
+
    function Call_C
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
