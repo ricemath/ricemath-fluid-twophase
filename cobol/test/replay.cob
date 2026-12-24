@@ -62,7 +62,7 @@
        01 COL-RESULT          PIC X(40).
        01 COL-STATUS          PIC X(12).
        01 COL-FIELD           PIC X(64).
-       01 FUNCTION-ID         BINARY-LONG.
+       01 FUNC-NO         BINARY-LONG.
        01 N                   BINARY-LONG.
        01 I                   BINARY-LONG.
        01 PK                  BINARY-LONG.
@@ -150,15 +150,15 @@
                INTO COL-ROW COL-PRECISION COL-ID COL-LABEL COL-BITS
                     COL-RESULT COL-STATUS COL-FIELD
            END-UNSTRING
-           MOVE FUNCTION NUMVAL (COL-ID) TO FUNCTION-ID
+           MOVE FUNCTION NUMVAL (COL-ID) TO FUNC-NO
            MOVE FUNCTION NUMVAL (COL-STATUS) TO WANT-STATUS
-           IF FUNCTION-ID < 0 OR FUNCTION-ID > 59
+           IF FUNC-NO < 0 OR FUNC-NO > 59
                DISPLAY "FAIL: " FUNCTION TRIM (COL-LABEL)
                    ": unknown function"
                PERFORM FAIL-ROW
                EXIT PARAGRAPH
            END-IF
-           MOVE INPUT-COUNT (FUNCTION-ID + 1) TO N
+           MOVE INPUT-COUNT (FUNC-NO + 1) TO N
            COMPUTE BITS-LENGTH =
                FUNCTION LENGTH (FUNCTION TRIM (COL-BITS))
            IF BITS-LENGTH NOT = 17 * N - 1
@@ -187,7 +187,7 @@
                MOVE 1 TO PRECISION-K
                PERFORM CALL-F64
            END-IF
-           ADD 1 TO SEEN (FUNCTION-ID + 1, PRECISION-K)
+           ADD 1 TO SEEN (FUNC-NO + 1, PRECISION-K)
            IF RM-STATUS NOT = WANT-STATUS
                DISPLAY "FAIL: " FUNCTION TRIM (COL-LABEL)
                    ": status differs"
@@ -261,7 +261,7 @@
            MOVE XV (PK + 3) TO RM-OUT-F32-MU-GAS.
 
        CALL-F64.
-           EVALUATE FUNCTION-ID
+           EVALUATE FUNC-NO
              WHEN 0
                MOVE 2 TO PK
                PERFORM LOAD-PHASES
@@ -897,7 +897,7 @@
            END-EVALUATE.
 
        CALL-F32.
-           EVALUATE FUNCTION-ID
+           EVALUATE FUNC-NO
              WHEN 0
                MOVE 2 TO PK
                PERFORM LOAD-PHASES-F32
