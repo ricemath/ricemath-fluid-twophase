@@ -25,8 +25,8 @@ def build() -> str:
             path, n, names = m.groups()
             rows.append((numbers[path.split("::")[-1]], path, n, names))
     rows.sort()
-    out = [f"    {num} => run::<{n}>(args, [{names}], {path}_propagate),\n" for num, path, n, names in rows]
-    return HEADER + "fn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n    Some(match function {\n" + "".join(out) + "        _ => return None,\n    })\n}\n"
+    out = [f"        {num} => run::<{n}>(args, [{names}], {path}_propagate),\n" for num, path, n, names in rows]
+    return HEADER + "#[rustfmt::skip]\nfn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n    Some(match function {\n" + "".join(out) + "        _ => return None,\n    })\n}\n"
 
 
 if __name__ == "__main__":

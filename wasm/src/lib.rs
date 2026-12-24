@@ -1,6 +1,7 @@
 //! Plain C ABI for WebAssembly: one numbered call export for f64 and one for f32, no import.
 //! The host writes the argument list, calls, then reads the result list or the error record.
 //! The module has no formula of its own: `call` runs the core function.
+mod uncertain;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_fluid_twophase::{Error, Float, Phases};
@@ -86,6 +87,15 @@ pub enum Fault {
     BadCall(&'static str),
     /// A core error with its C code and detail.
     Core(ricemath_fluid_twophase_capi::Fault),
+    /// An error of an uncertain call: the code, the field and the reason.
+    Own {
+        /// Status code.
+        code: i32,
+        /// Name of the failing input, or empty.
+        field: &'static str,
+        /// What is wrong.
+        reason: &'static str,
+    },
 }
 
 /// Argument names of a function of this part. `phases` stands for four values.
@@ -336,17 +346,27 @@ const EMPTY_DETAIL: RmFluidtwophaseErrorDetail = RmFluidtwophaseErrorDetail {
     reason: [0; 128],
 };
 
+fn text_detail(code: i32, field: &str, reason: &str) -> RmFluidtwophaseErrorDetail {
+    let mut detail = EMPTY_DETAIL;
+    detail.code = code;
+    for (slot, byte) in detail.field.iter_mut().zip(field.bytes().take(31)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes().take(127)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    detail
+}
+
 fn detail_of(fault: &Fault) -> RmFluidtwophaseErrorDetail {
     match fault {
         Fault::Core(f) => f.detail(),
-        Fault::BadCall(reason) => {
-            let mut detail = EMPTY_DETAIL;
-            detail.code = RM_FLUIDTWOPHASE_WASM_BAD_CALL;
-            for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes().take(127)) {
-                *slot = c_char::from_ne_bytes([byte]);
-            }
-            detail
-        }
+        Fault::BadCall(reason) => text_detail(RM_FLUIDTWOPHASE_WASM_BAD_CALL, "", reason),
+        Fault::Own {
+            code,
+            field,
+            reason,
+        } => text_detail(*code, field, reason),
     }
 }
 
@@ -387,6 +407,22 @@ fn run_call<T: Float>(function: u32) -> i32 {
     })
 }
 
+fn run_propagate<T: Float>(function: u32) -> i32 {
+    with_state(RM_FLUIDTWOPHASE_WASM_BAD_CALL, |s| {
+        match uncertain::propagate::<T>(function, &s.args, &mut s.result) {
+            Ok(()) => {
+                s.detail = EMPTY_DETAIL;
+                0
+            }
+            Err(fault) => {
+                s.result.clear();
+                s.detail = detail_of(&fault);
+                s.detail.code
+            }
+        }
+    })
+}
+
 /// Sizes the argument list to `count` values and returns its address (0 if `count` is too large).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidtwophase_wasm_args(count: u32) -> u32 {
@@ -411,6 +447,22 @@ pub extern "C" fn rm_fluidtwophase_wasm_call(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidtwophase_wasm_call_f32(function: u32) -> i32 {
     run_call::<f32>(function)
+}
+
+/// Propagates uncertainty through function number `function` in f64, with independent inputs.
+/// The argument list holds the values of the plain call, then one standard deviation for each value.
+/// The result list is the value, the standard deviation, the note (0 or the position, from 1, of
+/// the input of a `near_limit` warning) and one partial derivative for each value. Status 6 means
+/// that the standard deviation of the output is not available (the reason is in the detail record).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidtwophase_wasm_propagate(function: u32) -> i32 {
+    run_propagate::<f64>(function)
+}
+
+/// Same as `rm_fluidtwophase_wasm_propagate`, each argument and output rounded to f32.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidtwophase_wasm_propagate_f32(function: u32) -> i32 {
+    run_propagate::<f32>(function)
 }
 
 /// Address of the result list (f64 values).
