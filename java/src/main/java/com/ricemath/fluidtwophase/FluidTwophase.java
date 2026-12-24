@@ -1651,4 +1651,1717 @@ public final class FluidTwophase {
         return Native.realF32("baroczy_void_fraction_f32", x, phases);
     }
 
+    // BEGIN GENERATED UNCERTAIN OVERLOADS (python3 -I tools/gen_java_uncertain.py)
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code zivi_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult ziviVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("zivi_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code zivi_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult ziviVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("zivi_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("chisholm_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code smith_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult smithVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("smith_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code smith_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult smithVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("smith_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code armand_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult armandVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("armand_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code armand_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult armandVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("armand_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code lockhart_martinelli_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult lockhartMartinelliVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("lockhart_martinelli_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code lockhart_martinelli_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult lockhartMartinelliVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("lockhart_martinelli_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code martinelli_parameter} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param dpLiquid the measured input {@code dp_liquid}
+     * @param dpGas the measured input {@code dp_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult martinelliParameter(Measured dpLiquid, Measured dpGas) {
+        return Propagation.propagate("martinelli_parameter", new String[] {"dp_liquid", "dp_gas"},
+            new Measured[] {dpLiquid, dpGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code martinelli_parameter}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult martinelliParameterPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("martinelli_parameter", new String[] {"dp_liquid", "dp_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_liquid_multiplier} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param martinelli the measured input {@code martinelli}
+     * @param c the measured input {@code c}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmLiquidMultiplier(Measured martinelli, Measured c) {
+        return Propagation.propagate("chisholm_liquid_multiplier", new String[] {"martinelli", "c"},
+            new Measured[] {martinelli, c}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_liquid_multiplier}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmLiquidMultiplierPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_liquid_multiplier", new String[] {"martinelli", "c"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_gas_multiplier} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param martinelli the measured input {@code martinelli}
+     * @param c the measured input {@code c}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmGasMultiplier(Measured martinelli, Measured c) {
+        return Propagation.propagate("chisholm_gas_multiplier", new String[] {"martinelli", "c"},
+            new Measured[] {martinelli, c}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_gas_multiplier}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmGasMultiplierPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_gas_multiplier", new String[] {"martinelli", "c"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code lockhart_martinelli_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param dpLiquid the measured input {@code dp_liquid}
+     * @param dpGas the measured input {@code dp_gas}
+     * @param c the measured input {@code c}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult lockhartMartinelliGradient(Measured dpLiquid, Measured dpGas, Measured c) {
+        return Propagation.propagate("lockhart_martinelli_gradient", new String[] {"dp_liquid", "dp_gas", "c"},
+            new Measured[] {dpLiquid, dpGas, c}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code lockhart_martinelli_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult lockhartMartinelliGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("lockhart_martinelli_gradient", new String[] {"dp_liquid", "dp_gas", "c"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code equilibrium_quality} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param enthalpy the measured input {@code enthalpy}
+     * @param hLiquid the measured input {@code h_liquid}
+     * @param hGas the measured input {@code h_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult equilibriumQuality(Measured enthalpy, Measured hLiquid, Measured hGas) {
+        return Propagation.propagate("equilibrium_quality", new String[] {"enthalpy", "h_liquid", "h_gas"},
+            new Measured[] {enthalpy, hLiquid, hGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code equilibrium_quality}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult equilibriumQualityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("equilibrium_quality", new String[] {"enthalpy", "h_liquid", "h_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code two_phase_froude_number} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param massFlux the measured input {@code mass_flux}
+     * @param density the measured input {@code density}
+     * @param diameter the measured input {@code diameter}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult twoPhaseFroudeNumber(Measured massFlux, Measured density, Measured diameter, Measured g) {
+        return Propagation.propagate("two_phase_froude_number", new String[] {"mass_flux", "density", "diameter", "g"},
+            new Measured[] {massFlux, density, diameter, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code two_phase_froude_number}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult twoPhaseFroudeNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("two_phase_froude_number", new String[] {"mass_flux", "density", "diameter", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code two_phase_weber_number} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param massFlux the measured input {@code mass_flux}
+     * @param density the measured input {@code density}
+     * @param diameter the measured input {@code diameter}
+     * @param sigma the measured input {@code sigma}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult twoPhaseWeberNumber(Measured massFlux, Measured density, Measured diameter, Measured sigma) {
+        return Propagation.propagate("two_phase_weber_number", new String[] {"mass_flux", "density", "diameter", "sigma"},
+            new Measured[] {massFlux, density, diameter, sigma}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code two_phase_weber_number}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult twoPhaseWeberNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("two_phase_weber_number", new String[] {"mass_flux", "density", "diameter", "sigma"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code friction_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param darcyF the measured input {@code darcy_f}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param density the measured input {@code density}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult frictionGradient(Measured darcyF, Measured massFlux, Measured diameter, Measured density) {
+        return Propagation.propagate("friction_gradient", new String[] {"darcy_f", "mass_flux", "diameter", "density"},
+            new Measured[] {darcyF, massFlux, diameter, density}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code friction_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult frictionGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("friction_gradient", new String[] {"darcy_f", "mass_flux", "diameter", "density"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code muller_steinhagen_heck_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param dpLiquidOnly the measured input {@code dp_liquid_only}
+     * @param dpGasOnly the measured input {@code dp_gas_only}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult mullerSteinhagenHeckGradient(Measured x, Measured dpLiquidOnly, Measured dpGasOnly) {
+        return Propagation.propagate("muller_steinhagen_heck_gradient", new String[] {"x", "dp_liquid_only", "dp_gas_only"},
+            new Measured[] {x, dpLiquidOnly, dpGasOnly}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code muller_steinhagen_heck_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult mullerSteinhagenHeckGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("muller_steinhagen_heck_gradient", new String[] {"x", "dp_liquid_only", "dp_gas_only"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code superficial_gas_velocity} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult superficialGasVelocity(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux) {
+        return Propagation.propagate("superficial_gas_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code superficial_gas_velocity}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult superficialGasVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("superficial_gas_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code superficial_liquid_velocity} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult superficialLiquidVelocity(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux) {
+        return Propagation.propagate("superficial_liquid_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code superficial_liquid_velocity}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult superficialLiquidVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("superficial_liquid_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code slip_quality} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param slip the measured input {@code slip}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult slipQuality(Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured slip) {
+        return Propagation.propagate("slip_quality", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip"},
+            new Measured[] {alpha, rhoLiquid, rhoGas, muLiquid, muGas, slip}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code slip_quality}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult slipQualityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("slip_quality", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code slip_ratio} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult slipRatio(Measured x, Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("slip_ratio", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, alpha, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code slip_ratio}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult slipRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("slip_ratio", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code friedel_multiplier} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param sigma the measured input {@code sigma}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param fLiquidOnly the measured input {@code f_liquid_only}
+     * @param fGasOnly the measured input {@code f_gas_only}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult friedelMultiplier(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured sigma, Measured massFlux, Measured diameter, Measured fLiquidOnly, Measured fGasOnly, Measured g) {
+        return Propagation.propagate("friedel_multiplier", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "f_liquid_only", "f_gas_only", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, sigma, massFlux, diameter, fLiquidOnly, fGasOnly, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code friedel_multiplier}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult friedelMultiplierPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("friedel_multiplier", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "f_liquid_only", "f_gas_only", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code void_weighted_density} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult voidWeightedDensity(Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("void_weighted_density", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {alpha, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code void_weighted_density}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult voidWeightedDensityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("void_weighted_density", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code momentum_density} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult momentumDensity(Measured x, Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("momentum_density", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, alpha, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code momentum_density}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult momentumDensityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("momentum_density", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code hydrostatic_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param g the measured input {@code g}
+     * @param sinAngle the measured input {@code sin_angle}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult hydrostaticGradient(Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured g, Measured sinAngle) {
+        return Propagation.propagate("hydrostatic_gradient", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"},
+            new Measured[] {alpha, rhoLiquid, rhoGas, muLiquid, muGas, g, sinAngle}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code hydrostatic_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult hydrostaticGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("hydrostatic_gradient", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gas_velocity} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gasVelocity(Measured x, Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux) {
+        return Propagation.propagate("gas_velocity", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            new Measured[] {x, alpha, rhoLiquid, rhoGas, muLiquid, muGas, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gas_velocity}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gasVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gas_velocity", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code liquid_velocity} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult liquidVelocity(Measured x, Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux) {
+        return Propagation.propagate("liquid_velocity", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            new Measured[] {x, alpha, rhoLiquid, rhoGas, muLiquid, muGas, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code liquid_velocity}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult liquidVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("liquid_velocity", new String[] {"x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code drift_flux_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param c0 the measured input {@code c0}
+     * @param driftVelocity the measured input {@code drift_velocity}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult driftFluxVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux, Measured c0, Measured driftVelocity) {
+        return Propagation.propagate("drift_flux_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux, c0, driftVelocity}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code drift_flux_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult driftFluxVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("drift_flux_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code rouhani_axelsson_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param sigma the measured input {@code sigma}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult rouhaniAxelssonVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured sigma, Measured massFlux, Measured g) {
+        return Propagation.propagate("rouhani_axelsson_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, sigma, massFlux, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code rouhani_axelsson_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult rouhaniAxelssonVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("rouhani_axelsson_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_coefficient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param gamma the measured input {@code gamma}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBCoefficient(Measured gamma, Measured massFlux) {
+        return Propagation.propagate("chisholm_b_coefficient", new String[] {"gamma", "mass_flux"},
+            new Measured[] {gamma, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_coefficient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_b_coefficient", new String[] {"gamma", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_multiplier} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param dpLiquidOnly the measured input {@code dp_liquid_only}
+     * @param dpGasOnly the measured input {@code dp_gas_only}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBMultiplier(Measured x, Measured dpLiquidOnly, Measured dpGasOnly, Measured massFlux) {
+        return Propagation.propagate("chisholm_b_multiplier", new String[] {"x", "dp_liquid_only", "dp_gas_only", "mass_flux"},
+            new Measured[] {x, dpLiquidOnly, dpGasOnly, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_multiplier}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBMultiplierPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_b_multiplier", new String[] {"x", "dp_liquid_only", "dp_gas_only", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param dpLiquidOnly the measured input {@code dp_liquid_only}
+     * @param dpGasOnly the measured input {@code dp_gas_only}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBGradient(Measured x, Measured dpLiquidOnly, Measured dpGasOnly, Measured massFlux) {
+        return Propagation.propagate("chisholm_b_gradient", new String[] {"x", "dp_liquid_only", "dp_gas_only", "mass_flux"},
+            new Measured[] {x, dpLiquidOnly, dpGasOnly, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chisholm_b_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chisholmBGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chisholm_b_gradient", new String[] {"x", "dp_liquid_only", "dp_gas_only", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code drift_flux_quality} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param alpha the measured input {@code alpha}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param c0 the measured input {@code c0}
+     * @param driftVelocity the measured input {@code drift_velocity}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult driftFluxQuality(Measured alpha, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux, Measured c0, Measured driftVelocity) {
+        return Propagation.propagate("drift_flux_quality", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"},
+            new Measured[] {alpha, rhoLiquid, rhoGas, muLiquid, muGas, massFlux, c0, driftVelocity}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code drift_flux_quality}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult driftFluxQualityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("drift_flux_quality", new String[] {"alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code total_superficial_velocity} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult totalSuperficialVelocity(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux) {
+        return Propagation.propagate("total_superficial_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code total_superficial_velocity}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult totalSuperficialVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("total_superficial_velocity", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code thom_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param gamma the measured input {@code gamma}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult thomVoidFraction(Measured x, Measured gamma) {
+        return Propagation.propagate("thom_void_fraction", new String[] {"x", "gamma"},
+            new Measured[] {x, gamma}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code thom_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult thomVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("thom_void_fraction", new String[] {"x", "gamma"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code thom_boiling_superheat} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param heatFlux the measured input {@code heat_flux}
+     * @param pressure the measured input {@code pressure}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult thomBoilingSuperheat(Measured heatFlux, Measured pressure) {
+        return Propagation.propagate("thom_boiling_superheat", new String[] {"heat_flux", "pressure"},
+            new Measured[] {heatFlux, pressure}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code thom_boiling_superheat}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult thomBoilingSuperheatPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("thom_boiling_superheat", new String[] {"heat_flux", "pressure"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code cooper_pool_boiling_htc} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param pR the measured input {@code p_r}
+     * @param roughnessUm the measured input {@code roughness_um}
+     * @param molarMass the measured input {@code molar_mass}
+     * @param heatFlux the measured input {@code heat_flux}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult cooperPoolBoilingHtc(Measured pR, Measured roughnessUm, Measured molarMass, Measured heatFlux) {
+        return Propagation.propagate("cooper_pool_boiling_htc", new String[] {"p_r", "roughness_um", "molar_mass", "heat_flux"},
+            new Measured[] {pR, roughnessUm, molarMass, heatFlux}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code cooper_pool_boiling_htc}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult cooperPoolBoilingHtcPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("cooper_pool_boiling_htc", new String[] {"p_r", "roughness_um", "molar_mass", "heat_flux"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chen_enhancement_factor} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param xTt the measured input {@code x_tt}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chenEnhancementFactor(Measured xTt) {
+        return Propagation.propagate("chen_enhancement_factor", new String[] {"x_tt"},
+            new Measured[] {xTt}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chen_enhancement_factor}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chenEnhancementFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chen_enhancement_factor", new String[] {"x_tt"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chen_suppression_factor} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param reTp the measured input {@code re_tp}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chenSuppressionFactor(Measured reTp) {
+        return Propagation.propagate("chen_suppression_factor", new String[] {"re_tp"},
+            new Measured[] {reTp}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code chen_suppression_factor}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult chenSuppressionFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("chen_suppression_factor", new String[] {"re_tp"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code nusselt_vertical_condensation_htc} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param kLiquid the measured input {@code k_liquid}
+     * @param hFg the measured input {@code h_fg}
+     * @param g the measured input {@code g}
+     * @param length the measured input {@code length}
+     * @param deltaT the measured input {@code delta_t}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult nusseltVerticalCondensationHtc(Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured kLiquid, Measured hFg, Measured g, Measured length, Measured deltaT) {
+        return Propagation.propagate("nusselt_vertical_condensation_htc", new String[] {"rho_liquid", "rho_gas", "mu_liquid", "k_liquid", "h_fg", "g", "length", "delta_t"},
+            new Measured[] {rhoLiquid, rhoGas, muLiquid, kLiquid, hFg, g, length, deltaT}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code nusselt_vertical_condensation_htc}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult nusseltVerticalCondensationHtcPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("nusselt_vertical_condensation_htc", new String[] {"rho_liquid", "rho_gas", "mu_liquid", "k_liquid", "h_fg", "g", "length", "delta_t"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code shah_condensation_htc} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param hLiquid the measured input {@code h_liquid}
+     * @param x the measured input {@code x}
+     * @param pR the measured input {@code p_r}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult shahCondensationHtc(Measured hLiquid, Measured x, Measured pR) {
+        return Propagation.propagate("shah_condensation_htc", new String[] {"h_liquid", "x", "p_r"},
+            new Measured[] {hLiquid, x, pR}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code shah_condensation_htc}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult shahCondensationHtcPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("shah_condensation_htc", new String[] {"h_liquid", "x", "p_r"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_pressure_ratio_leung} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param w the measured input {@code w}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalPressureRatioLeung(Measured w) {
+        return Propagation.propagate("critical_pressure_ratio_leung", new String[] {"w"},
+            new Measured[] {w}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_pressure_ratio_leung}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalPressureRatioLeungPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("critical_pressure_ratio_leung", new String[] {"w"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_mass_flux_leung} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param w the measured input {@code w}
+     * @param p0 the measured input {@code p0}
+     * @param rho0 the measured input {@code rho0}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalMassFluxLeung(Measured w, Measured p0, Measured rho0) {
+        return Propagation.propagate("critical_mass_flux_leung", new String[] {"w", "p0", "rho0"},
+            new Measured[] {w, p0, rho0}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_mass_flux_leung}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalMassFluxLeungPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("critical_mass_flux_leung", new String[] {"w", "p0", "rho0"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_slip_ratio_fauske} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalSlipRatioFauske(Measured rhoLiquid, Measured rhoGas) {
+        return Propagation.propagate("critical_slip_ratio_fauske", new String[] {"rho_liquid", "rho_gas"},
+            new Measured[] {rhoLiquid, rhoGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_slip_ratio_fauske}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalSlipRatioFauskePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("critical_slip_ratio_fauske", new String[] {"rho_liquid", "rho_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_slip_ratio_moody} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalSlipRatioMoody(Measured rhoLiquid, Measured rhoGas) {
+        return Propagation.propagate("critical_slip_ratio_moody", new String[] {"rho_liquid", "rho_gas"},
+            new Measured[] {rhoLiquid, rhoGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code critical_slip_ratio_moody}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult criticalSlipRatioMoodyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("critical_slip_ratio_moody", new String[] {"rho_liquid", "rho_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fitting_multiplier_homogeneous} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fittingMultiplierHomogeneous(Measured x, Measured rhoLiquid, Measured rhoGas) {
+        return Propagation.propagate("fitting_multiplier_homogeneous", new String[] {"x", "rho_liquid", "rho_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fitting_multiplier_homogeneous}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fittingMultiplierHomogeneousPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("fitting_multiplier_homogeneous", new String[] {"x", "rho_liquid", "rho_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fitting_multiplier_chisholm} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param b the measured input {@code b}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fittingMultiplierChisholm(Measured x, Measured rhoLiquid, Measured rhoGas, Measured b) {
+        return Propagation.propagate("fitting_multiplier_chisholm", new String[] {"x", "rho_liquid", "rho_gas", "b"},
+            new Measured[] {x, rhoLiquid, rhoGas, b}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fitting_multiplier_chisholm}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fittingMultiplierChisholmPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("fitting_multiplier_chisholm", new String[] {"x", "rho_liquid", "rho_gas", "b"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gronnerud_multiplier} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gronnerudMultiplier(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux, Measured diameter, Measured g) {
+        return Propagation.propagate("gronnerud_multiplier", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux, diameter, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gronnerud_multiplier}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gronnerudMultiplierPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gronnerud_multiplier", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gronnerud_gradient} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param dpLiquidOnly the measured input {@code dp_liquid_only}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gronnerudGradient(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured dpLiquidOnly, Measured massFlux, Measured diameter, Measured g) {
+        return Propagation.propagate("gronnerud_gradient", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "dp_liquid_only", "mass_flux", "diameter", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, dpLiquidOnly, massFlux, diameter, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gronnerud_gradient}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gronnerudGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gronnerud_gradient", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "dp_liquid_only", "mass_flux", "diameter", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code acceleration_pressure_change} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param massFlux the measured input {@code mass_flux}
+     * @param xIn the measured input {@code x_in}
+     * @param alphaIn the measured input {@code alpha_in}
+     * @param rhoLiquidIn the measured input {@code rho_liquid_in}
+     * @param rhoGasIn the measured input {@code rho_gas_in}
+     * @param muLiquidIn the measured input {@code mu_liquid_in}
+     * @param muGasIn the measured input {@code mu_gas_in}
+     * @param xOut the measured input {@code x_out}
+     * @param alphaOut the measured input {@code alpha_out}
+     * @param rhoLiquidOut the measured input {@code rho_liquid_out}
+     * @param rhoGasOut the measured input {@code rho_gas_out}
+     * @param muLiquidOut the measured input {@code mu_liquid_out}
+     * @param muGasOut the measured input {@code mu_gas_out}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult accelerationPressureChange(Measured massFlux, Measured xIn, Measured alphaIn, Measured rhoLiquidIn, Measured rhoGasIn, Measured muLiquidIn, Measured muGasIn, Measured xOut, Measured alphaOut, Measured rhoLiquidOut, Measured rhoGasOut, Measured muLiquidOut, Measured muGasOut) {
+        return Propagation.propagate("acceleration_pressure_change", new String[] {"mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"},
+            new Measured[] {massFlux, xIn, alphaIn, rhoLiquidIn, rhoGasIn, muLiquidIn, muGasIn, xOut, alphaOut, rhoLiquidOut, rhoGasOut, muLiquidOut, muGasOut}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code acceleration_pressure_change}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult accelerationPressureChangePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("acceleration_pressure_change", new String[] {"mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code homogeneous_acceleration_pressure_change} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param massFlux the measured input {@code mass_flux}
+     * @param xIn the measured input {@code x_in}
+     * @param rhoLiquidIn the measured input {@code rho_liquid_in}
+     * @param rhoGasIn the measured input {@code rho_gas_in}
+     * @param muLiquidIn the measured input {@code mu_liquid_in}
+     * @param muGasIn the measured input {@code mu_gas_in}
+     * @param xOut the measured input {@code x_out}
+     * @param rhoLiquidOut the measured input {@code rho_liquid_out}
+     * @param rhoGasOut the measured input {@code rho_gas_out}
+     * @param muLiquidOut the measured input {@code mu_liquid_out}
+     * @param muGasOut the measured input {@code mu_gas_out}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult homogeneousAccelerationPressureChange(Measured massFlux, Measured xIn, Measured rhoLiquidIn, Measured rhoGasIn, Measured muLiquidIn, Measured muGasIn, Measured xOut, Measured rhoLiquidOut, Measured rhoGasOut, Measured muLiquidOut, Measured muGasOut) {
+        return Propagation.propagate("homogeneous_acceleration_pressure_change", new String[] {"mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"},
+            new Measured[] {massFlux, xIn, rhoLiquidIn, rhoGasIn, muLiquidIn, muGasIn, xOut, rhoLiquidOut, rhoGasOut, muLiquidOut, muGasOut}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code homogeneous_acceleration_pressure_change}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult homogeneousAccelerationPressureChangePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("homogeneous_acceleration_pressure_change", new String[] {"mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gregory_scott_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gregoryScottVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("gregory_scott_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code gregory_scott_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult gregoryScottVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gregory_scott_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code nicklin_wilkes_davidson_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult nicklinWilkesDavidsonVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured massFlux, Measured diameter, Measured g) {
+        return Propagation.propagate("nicklin_wilkes_davidson_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, massFlux, diameter, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code nicklin_wilkes_davidson_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult nicklinWilkesDavidsonVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("nicklin_wilkes_davidson_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code dix_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param sigma the measured input {@code sigma}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult dixVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured sigma, Measured massFlux, Measured g) {
+        return Propagation.propagate("dix_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, sigma, massFlux, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code dix_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult dixVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("dix_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code rouhani_axelsson_2_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @param sigma the measured input {@code sigma}
+     * @param massFlux the measured input {@code mass_flux}
+     * @param diameter the measured input {@code diameter}
+     * @param g the measured input {@code g}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult rouhaniAxelsson2VoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas, Measured sigma, Measured massFlux, Measured diameter, Measured g) {
+        return Propagation.propagate("rouhani_axelsson_2_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas, sigma, massFlux, diameter, g}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code rouhani_axelsson_2_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult rouhaniAxelsson2VoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("rouhani_axelsson_2_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fauske_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fauskeVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("fauske_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code fauske_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fauskeVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("fauske_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code huq_loth_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult huqLothVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("huq_loth_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code huq_loth_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult huqLothVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("huq_loth_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code baroczy_void_fraction} with independent inputs.
+     * The inputs are in the order of the plain method; a phases value is its four properties.
+     *
+     * @param x the measured input {@code x}
+     * @param rhoLiquid the measured input {@code rho_liquid}
+     * @param rhoGas the measured input {@code rho_gas}
+     * @param muLiquid the measured input {@code mu_liquid}
+     * @param muGas the measured input {@code mu_gas}
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult baroczyVoidFraction(Measured x, Measured rhoLiquid, Measured rhoGas, Measured muLiquid, Measured muGas) {
+        return Propagation.propagate("baroczy_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            new Measured[] {x, rhoLiquid, rhoGas, muLiquid, muGas}, true);
+    }
+
+    /**
+     * Propagates the uncertainty of the inputs through {@code baroczy_void_fraction}.
+     *
+     * @param values the nominal inputs in the order of the plain method
+     * @param stdDevs the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws FluidTwophaseException when the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult baroczyVoidFractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("baroczy_void_fraction", new String[] {"x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"},
+            values, stdDevs, correlation, true);
+    }
+    // END GENERATED UNCERTAIN OVERLOADS
 }
