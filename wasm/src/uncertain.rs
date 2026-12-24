@@ -8,12 +8,12 @@
 //! The note is 0, or the position (from 1) of the input named by a `near_limit` warning.
 use super::{Fault, call};
 use ricemath_fluid_twophase::uncertain::{Propagated, UncertainError};
-use ricemath_fluid_twophase::{boiling_condensation, chisholm, critical_fittings, flow, friedel};
 use ricemath_fluid_twophase::{Float, gradient, separated, void_drift, void_slip};
+use ricemath_fluid_twophase::{boiling_condensation, chisholm, critical_fittings, flow, friedel};
 use ricemath_fluid_twophase_capi::fault_of;
 
 /// Status of an output that has no correct standard deviation.
-pub const RM_FLUIDTWOPHASE_WASM_UNAVAILABLE: i32 = 6;
+const RM_FLUIDTWOPHASE_WASM_UNAVAILABLE: i32 = 6;
 const INVALID_INPUT: i32 = 1;
 const BAD_STD_DEV: i32 = INVALID_INPUT + 256 * 2;
 const BAD_CORRELATION: i32 = INVALID_INPUT + 256 * 3;
@@ -56,7 +56,8 @@ fn run<const N: usize>(
     func: Core<N>,
 ) -> Result<Done, Fault> {
     let (values, std_devs) = args.split_at(args.len() / 2);
-    let values = <[f64; N]>::try_from(values).map_err(|_| Fault::BadCall("wrong argument count"))?;
+    let values =
+        <[f64; N]>::try_from(values).map_err(|_| Fault::BadCall("wrong argument count"))?;
     let std_devs =
         <[f64; N]>::try_from(std_devs).map_err(|_| Fault::BadCall("wrong argument count"))?;
     let out = func(&values, &std_devs, None).map_err(|e| fault_of_uncertain(&e, &names))?;
@@ -75,8 +76,6 @@ fn run<const N: usize>(
 }
 
 include!("uncertain_list.rs");
-
-const BASIC_NAMES: [&str; 6] = ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip"];
 
 /// Partial derivatives of `1 / (1 + (1-x)/x * s * rho_gas/rho_liquid)` for the slip `s`.
 fn slip_chain(a: &[f64], s: f64) -> [f64; 6] {
@@ -192,7 +191,11 @@ fn rounded<T: Float>(x: f64) -> f64 {
 ///
 /// # Errors
 /// `BadCall` for a wrong count or an unknown number; `Core` or `Own` for an error of the call.
-pub fn propagate<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+pub(crate) fn propagate<T: Float>(
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
     out.clear();
     if args.len() > super::MAX_VALUES {
         return Err(Fault::BadCall("too many values"));

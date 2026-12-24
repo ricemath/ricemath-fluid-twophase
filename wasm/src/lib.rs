@@ -408,8 +408,9 @@ fn run_call<T: Float>(function: u32) -> i32 {
 }
 
 fn run_propagate<T: Float>(function: u32) -> i32 {
-    with_state(RM_FLUIDTWOPHASE_WASM_BAD_CALL, |s| {
-        match uncertain::propagate::<T>(function, &s.args, &mut s.result) {
+    with_state(
+        RM_FLUIDTWOPHASE_WASM_BAD_CALL,
+        |s| match uncertain::propagate::<T>(function, &s.args, &mut s.result) {
             Ok(()) => {
                 s.detail = EMPTY_DETAIL;
                 0
@@ -419,8 +420,8 @@ fn run_propagate<T: Float>(function: u32) -> i32 {
                 s.detail = detail_of(&fault);
                 s.detail.code
             }
-        }
-    })
+        },
+    )
 }
 
 /// Sizes the argument list to `count` values and returns its address (0 if `count` is too large).
