@@ -1613,6 +1613,41 @@ fprintf('%s\n', ricemath.fluidtwophase.version());
 
 - **Method:** It returns the version text of the compiled library.
 
+## Uncertain inputs
+
+A plain call takes numbers and returns a number. It does not change.
+
+A second form takes a number with a measured spread. Give it as a scalar struct with the fields `value` and
+`std_dev`. You can mix numbers and structs in one call, in the usual argument order. A plain number counts as exact
+(`std_dev` 0). The call returns a struct with `value`, `std_dev`, `gradient` and `unavailable`.
+
+```matlab
+% Plain call: one number.
+alpha = ricemath.fluidtwophase.thom_void_fraction(0.3, 20);
+% Same function name with a measured quality: a struct.
+x = struct('value', 0.3, 'std_dev', 0.01);
+result = ricemath.fluidtwophase.thom_void_fraction(x, 20);
+fprintf('%.6g +/- %.3g\n', result.value, result.std_dev);
+```
+
+`result.value` is the plain result. `result.gradient` is a row with the derivative of the result with respect to each
+input, in argument order. A phases struct takes a number or a measured struct in each of its four fields.
+
+The inputs are independent. The library does not know if two measured inputs depend on each other. It computes
+`std_dev` as the square root of the sum of the squared products of each gradient entry and its input `std_dev`. For
+inputs that depend on each other, use `gradient` and your own covariance: the variance is `g * C * g'`, where `g` is
+the gradient row and `C` is the covariance matrix of the inputs. A `std_dev` has the unit of its input. For a
+temperature, it is a difference.
+
+These inputs give an error with the identifier `ricemath:fluidtwophase:invalid_input`: a struct array, a missing
+field, a negative, infinite or NaN `std_dev` (the message names `std_dev`), and a value outside the range of the
+function. If a value is within two `std_dev` of a limit, you get the full result and the warning
+`ricemath:fluidtwophase:near_limit`. The message names the input. If a step in the formula is too large to
+estimate, the result is NaN and `unavailable` holds the reason. If no result is left, the call throws an error.
+
+MATLAB cannot tell a RiceMath `Uncertain` handle that is stored in a plain double from a plain number. Pass a struct
+with `value` and `std_dev` for a measured input.
+
 ## Errors
 
 - **One output:** `result = ricemath.fluidtwophase.<function>(...)` throws an error when the library reports an error. The identifier is one of `ricemath:fluidtwophase:invalid_input` (an input is wrong), `ricemath:fluidtwophase:no_value` (the inputs are good, but the result has no finite value), `ricemath:fluidtwophase:null_pointer`, `ricemath:fluidtwophase:panic` or `ricemath:fluidtwophase:unknown_error`. The message is the text of the library. Catch it with `try ... catch err`, then read `err.identifier` and `err.message`.
