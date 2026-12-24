@@ -9,9 +9,19 @@ fn c99_propagate_scenarios_pass() {
     let root = capi.parent().expect("workspace root").to_path_buf();
     let exe = std::env::current_exe().expect("test exe");
     let lib_name = "libricemath_fluid_twophase_capi.a";
+    let find = |d: &std::path::Path| -> Option<PathBuf> {
+        if d.join(lib_name).exists() {
+            return Some(d.to_path_buf());
+        }
+        let build = d.join("build").join("ricemath-fluid-twophase-capi");
+        std::fs::read_dir(build).ok()?.flatten().find_map(|e| {
+            let out = e.path().join("out");
+            out.join(lib_name).exists().then_some(out)
+        })
+    };
     let profile_dir = exe
         .ancestors()
-        .find(|d| d.join(lib_name).exists())
+        .find_map(find)
         .expect("static library near the test executable");
     let lib = profile_dir.join(lib_name);
     let out = profile_dir.join("propagate_c_test");
