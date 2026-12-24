@@ -1,9 +1,13 @@
 import { load } from "../../wasm/js/fluid-twophase.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (typeof functions)[keyof typeof functions]): void;
+  associate(
+    id: string,
+    fn: (typeof functions)[keyof typeof functions] | (typeof uncertain)[keyof typeof uncertain],
+  ): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -69,6 +73,56 @@ const associations = {
   FAUSKE_VOID_FRACTION: functions.fauske_void_fraction,
   HUQ_LOTH_VOID_FRACTION: functions.huq_loth_void_fraction,
   BAROCZY_VOID_FRACTION: functions.baroczy_void_fraction,
+  SLIP_VOID_FRACTION_U: uncertain.slip_void_fraction_u,
+  HOMOGENEOUS_VOID_FRACTION_U: uncertain.homogeneous_void_fraction_u,
+  HOMOGENEOUS_DENSITY_U: uncertain.homogeneous_density_u,
+  MCADAMS_VISCOSITY_U: uncertain.mcadams_viscosity_u,
+  LOCKHART_MARTINELLI_XTT_U: uncertain.lockhart_martinelli_xtt_u,
+  MARTINELLI_PARAMETER_U: uncertain.martinelli_parameter_u,
+  CHISHOLM_LIQUID_MULTIPLIER_U: uncertain.chisholm_liquid_multiplier_u,
+  CHISHOLM_GAS_MULTIPLIER_U: uncertain.chisholm_gas_multiplier_u,
+  LOCKHART_MARTINELLI_GRADIENT_U: uncertain.lockhart_martinelli_gradient_u,
+  CHISHOLM_B_COEFFICIENT_U: uncertain.chisholm_b_coefficient_u,
+  CHISHOLM_B_MULTIPLIER_U: uncertain.chisholm_b_multiplier_u,
+  CHISHOLM_B_GRADIENT_U: uncertain.chisholm_b_gradient_u,
+  DRIFT_FLUX_QUALITY_U: uncertain.drift_flux_quality_u,
+  TOTAL_SUPERFICIAL_VELOCITY_U: uncertain.total_superficial_velocity_u,
+  SUPERFICIAL_GAS_VELOCITY_U: uncertain.superficial_gas_velocity_u,
+  SUPERFICIAL_LIQUID_VELOCITY_U: uncertain.superficial_liquid_velocity_u,
+  EQUILIBRIUM_QUALITY_U: uncertain.equilibrium_quality_u,
+  SLIP_QUALITY_U: uncertain.slip_quality_u,
+  SLIP_RATIO_U: uncertain.slip_ratio_u,
+  FRIEDEL_MULTIPLIER_U: uncertain.friedel_multiplier_u,
+  TWO_PHASE_FROUDE_NUMBER_U: uncertain.two_phase_froude_number_u,
+  TWO_PHASE_WEBER_NUMBER_U: uncertain.two_phase_weber_number_u,
+  FRICTION_GRADIENT_U: uncertain.friction_gradient_u,
+  MULLER_STEINHAGEN_HECK_GRADIENT_U: uncertain.muller_steinhagen_heck_gradient_u,
+  GRONNERUD_MULTIPLIER_U: uncertain.gronnerud_multiplier_u,
+  GRONNERUD_GRADIENT_U: uncertain.gronnerud_gradient_u,
+  VOID_WEIGHTED_DENSITY_U: uncertain.void_weighted_density_u,
+  MOMENTUM_DENSITY_U: uncertain.momentum_density_u,
+  ACCELERATION_PRESSURE_CHANGE_U: uncertain.acceleration_pressure_change_u,
+  HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE_U: uncertain.homogeneous_acceleration_pressure_change_u,
+  HYDROSTATIC_GRADIENT_U: uncertain.hydrostatic_gradient_u,
+  GAS_VELOCITY_U: uncertain.gas_velocity_u,
+  LIQUID_VELOCITY_U: uncertain.liquid_velocity_u,
+  DRIFT_FLUX_VOID_FRACTION_U: uncertain.drift_flux_void_fraction_u,
+  ROUHANI_AXELSSON_VOID_FRACTION_U: uncertain.rouhani_axelsson_void_fraction_u,
+  GREGORY_SCOTT_VOID_FRACTION_U: uncertain.gregory_scott_void_fraction_u,
+  NICKLIN_WILKES_DAVIDSON_VOID_FRACTION_U: uncertain.nicklin_wilkes_davidson_void_fraction_u,
+  DIX_VOID_FRACTION_U: uncertain.dix_void_fraction_u,
+  ROUHANI_AXELSSON_2_VOID_FRACTION_U: uncertain.rouhani_axelsson_2_void_fraction_u,
+  ZIVI_VOID_FRACTION_U: uncertain.zivi_void_fraction_u,
+  CHISHOLM_VOID_FRACTION_U: uncertain.chisholm_void_fraction_u,
+  SMITH_VOID_FRACTION_U: uncertain.smith_void_fraction_u,
+  ARMAND_VOID_FRACTION_U: uncertain.armand_void_fraction_u,
+  LOCKHART_MARTINELLI_VOID_FRACTION_U: uncertain.lockhart_martinelli_void_fraction_u,
+  FAUSKE_VOID_FRACTION_U: uncertain.fauske_void_fraction_u,
+  HUQ_LOTH_VOID_FRACTION_U: uncertain.huq_loth_void_fraction_u,
+  BAROCZY_VOID_FRACTION_U: uncertain.baroczy_void_fraction_u,
+  THOM_VOID_FRACTION_U: uncertain.thom_void_fraction_u,
+  THOM_BOILING_SUPERHEAT_U: uncertain.thom_boiling_superheat_u,
+  COOPER_POOL_BOILING_HTC_U: uncertain.cooper_pool_boiling_htc_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_fluid_twophase_wasm.wasm", import.meta.url));
