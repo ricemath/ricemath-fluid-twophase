@@ -28,9 +28,12 @@ def build() -> str:
             path, n, names = m.groups()
             rows.append((numbers[path.split("::")[-1]], path, n, names))
     rows.sort()
-    lines = [HEADER, "#[rustfmt::skip]\n"]
-    lines.append("fn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n")
-    lines.append("    Some(match function {\n")
+    lines = [
+        HEADER,
+        "#[rustfmt::skip]\n",
+        "fn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {\n",
+        "    Some(match function {\n",
+    ]
     for num, path, n, names in rows:
         call = f"run::<{n}>(args, [{names}], {path}_propagate)"
         lines.append(f"        {num} => {call},\n")
