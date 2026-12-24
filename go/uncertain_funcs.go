@@ -112,7 +112,7 @@ func rangeMeta(names []string, a []float64, phases, unit []int, lows map[int]flo
 
 // MeasuredPhases holds the four phase properties, each with a standard deviation.
 type MeasuredPhases[T Float] struct {
-	nominal                             Phases[T]
+	nominal                            Phases[T]
 	RhoLiquid, RhoGas, MuLiquid, MuGas Measured[T]
 }
 

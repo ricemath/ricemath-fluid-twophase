@@ -12,61 +12,61 @@ import (
 type propFn func(values, stdDevs []float64, corr [][]float64) (Result[float64], error)
 
 var propagators = map[string]propFn{
-	"martinelli_parameter":                    MartinelliParameterPropagate[float64],
-	"chisholm_liquid_multiplier":              ChisholmLiquidMultiplierPropagate[float64],
-	"chisholm_gas_multiplier":                 ChisholmGasMultiplierPropagate[float64],
-	"lockhart_martinelli_gradient":            LockhartMartinelliGradientPropagate[float64],
-	"chisholm_b_coefficient":                  ChisholmBCoefficientPropagate[float64],
-	"chisholm_b_multiplier":                   ChisholmBMultiplierPropagate[float64],
-	"chisholm_b_gradient":                     ChisholmBGradientPropagate[float64],
-	"thom_void_fraction":                      ThomVoidFractionPropagate[float64],
-	"thom_boiling_superheat":                  ThomBoilingSuperheatPropagate[float64],
-	"cooper_pool_boiling_htc":                 CooperPoolBoilingHTCPropagate[float64],
-	"chen_enhancement_factor":                 ChenEnhancementFactorPropagate[float64],
-	"chen_suppression_factor":                 ChenSuppressionFactorPropagate[float64],
-	"nusselt_vertical_condensation_htc":       NusseltVerticalCondensationHTCPropagate[float64],
-	"shah_condensation_htc":                   ShahCondensationHTCPropagate[float64],
-	"critical_pressure_ratio_leung":           CriticalPressureRatioLeungPropagate[float64],
-	"critical_mass_flux_leung":                CriticalMassFluxLeungPropagate[float64],
-	"critical_slip_ratio_fauske":              CriticalSlipRatioFauskePropagate[float64],
-	"critical_slip_ratio_moody":               CriticalSlipRatioMoodyPropagate[float64],
-	"fitting_multiplier_homogeneous":          FittingMultiplierHomogeneousPropagate[float64],
-	"fitting_multiplier_chisholm":             FittingMultiplierChisholmPropagate[float64],
-	"drift_flux_quality":                      DriftFluxQualityPropagate[float64],
-	"total_superficial_velocity":              TotalSuperficialVelocityPropagate[float64],
-	"superficial_gas_velocity":                SuperficialGasVelocityPropagate[float64],
-	"superficial_liquid_velocity":             SuperficialLiquidVelocityPropagate[float64],
-	"equilibrium_quality":                     EquilibriumQualityPropagate[float64],
-	"slip_quality":                            SlipQualityPropagate[float64],
-	"slip_ratio":                              SlipRatioPropagate[float64],
-	"friedel_multiplier":                      FriedelMultiplierPropagate[float64],
-	"two_phase_froude_number":                 TwoPhaseFroudeNumberPropagate[float64],
-	"two_phase_weber_number":                  TwoPhaseWeberNumberPropagate[float64],
-	"friction_gradient":                       FrictionGradientPropagate[float64],
-	"muller_steinhagen_heck_gradient":         MullerSteinhagenHeckGradientPropagate[float64],
-	"gronnerud_multiplier":                    GronnerudMultiplierPropagate[float64],
-	"gronnerud_gradient":                      GronnerudGradientPropagate[float64],
-	"void_weighted_density":                   VoidWeightedDensityPropagate[float64],
-	"momentum_density":                        MomentumDensityPropagate[float64],
-	"acceleration_pressure_change":            AccelerationPressureChangePropagate[float64],
+	"martinelli_parameter":                     MartinelliParameterPropagate[float64],
+	"chisholm_liquid_multiplier":               ChisholmLiquidMultiplierPropagate[float64],
+	"chisholm_gas_multiplier":                  ChisholmGasMultiplierPropagate[float64],
+	"lockhart_martinelli_gradient":             LockhartMartinelliGradientPropagate[float64],
+	"chisholm_b_coefficient":                   ChisholmBCoefficientPropagate[float64],
+	"chisholm_b_multiplier":                    ChisholmBMultiplierPropagate[float64],
+	"chisholm_b_gradient":                      ChisholmBGradientPropagate[float64],
+	"thom_void_fraction":                       ThomVoidFractionPropagate[float64],
+	"thom_boiling_superheat":                   ThomBoilingSuperheatPropagate[float64],
+	"cooper_pool_boiling_htc":                  CooperPoolBoilingHTCPropagate[float64],
+	"chen_enhancement_factor":                  ChenEnhancementFactorPropagate[float64],
+	"chen_suppression_factor":                  ChenSuppressionFactorPropagate[float64],
+	"nusselt_vertical_condensation_htc":        NusseltVerticalCondensationHTCPropagate[float64],
+	"shah_condensation_htc":                    ShahCondensationHTCPropagate[float64],
+	"critical_pressure_ratio_leung":            CriticalPressureRatioLeungPropagate[float64],
+	"critical_mass_flux_leung":                 CriticalMassFluxLeungPropagate[float64],
+	"critical_slip_ratio_fauske":               CriticalSlipRatioFauskePropagate[float64],
+	"critical_slip_ratio_moody":                CriticalSlipRatioMoodyPropagate[float64],
+	"fitting_multiplier_homogeneous":           FittingMultiplierHomogeneousPropagate[float64],
+	"fitting_multiplier_chisholm":              FittingMultiplierChisholmPropagate[float64],
+	"drift_flux_quality":                       DriftFluxQualityPropagate[float64],
+	"total_superficial_velocity":               TotalSuperficialVelocityPropagate[float64],
+	"superficial_gas_velocity":                 SuperficialGasVelocityPropagate[float64],
+	"superficial_liquid_velocity":              SuperficialLiquidVelocityPropagate[float64],
+	"equilibrium_quality":                      EquilibriumQualityPropagate[float64],
+	"slip_quality":                             SlipQualityPropagate[float64],
+	"slip_ratio":                               SlipRatioPropagate[float64],
+	"friedel_multiplier":                       FriedelMultiplierPropagate[float64],
+	"two_phase_froude_number":                  TwoPhaseFroudeNumberPropagate[float64],
+	"two_phase_weber_number":                   TwoPhaseWeberNumberPropagate[float64],
+	"friction_gradient":                        FrictionGradientPropagate[float64],
+	"muller_steinhagen_heck_gradient":          MullerSteinhagenHeckGradientPropagate[float64],
+	"gronnerud_multiplier":                     GronnerudMultiplierPropagate[float64],
+	"gronnerud_gradient":                       GronnerudGradientPropagate[float64],
+	"void_weighted_density":                    VoidWeightedDensityPropagate[float64],
+	"momentum_density":                         MomentumDensityPropagate[float64],
+	"acceleration_pressure_change":             AccelerationPressureChangePropagate[float64],
 	"homogeneous_acceleration_pressure_change": HomogeneousAccelerationPressureChangePropagate[float64],
-	"hydrostatic_gradient":                    HydrostaticGradientPropagate[float64],
-	"gas_velocity":                            GasVelocityPropagate[float64],
-	"liquid_velocity":                         LiquidVelocityPropagate[float64],
-	"drift_flux_void_fraction":                DriftFluxVoidFractionPropagate[float64],
-	"rouhani_axelsson_void_fraction":          RouhaniAxelssonVoidFractionPropagate[float64],
-	"gregory_scott_void_fraction":             GregoryScottVoidFractionPropagate[float64],
-	"nicklin_wilkes_davidson_void_fraction":   NicklinWilkesDavidsonVoidFractionPropagate[float64],
-	"dix_void_fraction":                       DixVoidFractionPropagate[float64],
-	"rouhani_axelsson_2_void_fraction":        RouhaniAxelsson2VoidFractionPropagate[float64],
-	"zivi_void_fraction":                      ZiviVoidFractionPropagate[float64],
-	"chisholm_void_fraction":                  ChisholmVoidFractionPropagate[float64],
-	"smith_void_fraction":                     SmithVoidFractionPropagate[float64],
-	"armand_void_fraction":                    ArmandVoidFractionPropagate[float64],
-	"lockhart_martinelli_void_fraction":       LockhartMartinelliVoidFractionPropagate[float64],
-	"fauske_void_fraction":                    FauskeVoidFractionPropagate[float64],
-	"huq_loth_void_fraction":                  HuqLothVoidFractionPropagate[float64],
-	"baroczy_void_fraction":                   BaroczyVoidFractionPropagate[float64],
+	"hydrostatic_gradient":                     HydrostaticGradientPropagate[float64],
+	"gas_velocity":                             GasVelocityPropagate[float64],
+	"liquid_velocity":                          LiquidVelocityPropagate[float64],
+	"drift_flux_void_fraction":                 DriftFluxVoidFractionPropagate[float64],
+	"rouhani_axelsson_void_fraction":           RouhaniAxelssonVoidFractionPropagate[float64],
+	"gregory_scott_void_fraction":              GregoryScottVoidFractionPropagate[float64],
+	"nicklin_wilkes_davidson_void_fraction":    NicklinWilkesDavidsonVoidFractionPropagate[float64],
+	"dix_void_fraction":                        DixVoidFractionPropagate[float64],
+	"rouhani_axelsson_2_void_fraction":         RouhaniAxelsson2VoidFractionPropagate[float64],
+	"zivi_void_fraction":                       ZiviVoidFractionPropagate[float64],
+	"chisholm_void_fraction":                   ChisholmVoidFractionPropagate[float64],
+	"smith_void_fraction":                      SmithVoidFractionPropagate[float64],
+	"armand_void_fraction":                     ArmandVoidFractionPropagate[float64],
+	"lockhart_martinelli_void_fraction":        LockhartMartinelliVoidFractionPropagate[float64],
+	"fauske_void_fraction":                     FauskeVoidFractionPropagate[float64],
+	"huq_loth_void_fraction":                   HuqLothVoidFractionPropagate[float64],
+	"baroczy_void_fraction":                    BaroczyVoidFractionPropagate[float64],
 }
 
 func relClose(a, b, rel float64) bool {
@@ -87,12 +87,18 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		}
 		f := strings.Split(line, "\t")
 		n, _ := strconv.Atoi(f[1])
-		num := func(s string) float64 { v, e := strconv.ParseFloat(s, 64); if e != nil { t.Fatal(e) }; return v }
+		num := func(s string) float64 {
+			v, e := strconv.ParseFloat(s, 64)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return v
+		}
 		x := make([]float64, n)
 		s := make([]float64, n)
 		for i := range x {
 			x[i] = num(f[2+i])
-			s[i] = x[i] * 0.01
+			s[i] = math.Abs(x[i] * 0.01)
 		}
 		value := num(f[2+n])
 		fn, ok := propagators[f[0]]
