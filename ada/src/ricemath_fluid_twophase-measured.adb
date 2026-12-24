@@ -109,10 +109,10 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
       Names       : Name_List) return Outcome
    is
       N        : constant Natural := Inputs'Length;
-      Values   : array (1 .. N) of aliased Long_Float;
-      Devs     : array (1 .. N) of aliased Long_Float;
-      Matrix   : array (1 .. N * N) of aliased Long_Float := [others => 0.0];
-      Grad     : array (1 .. N) of aliased Long_Float := [others => 0.0];
+      Values   : Gradient_Vector (1 .. N) := [others => 0.0];
+      Devs     : Gradient_Vector (1 .. N) := [others => 0.0];
+      Matrix   : Gradient_Vector (1 .. N * N) := [others => 0.0];
+      Grad     : Gradient_Vector (1 .. N) := [others => 0.0];
       Out_Val  : aliased Long_Float := 0.0;
       Out_Dev  : aliased Long_Float := 0.0;
       Out_Note : aliased C_Int := 0;
@@ -174,7 +174,7 @@ package body Ricemath_Fluid_Twophase.Measured with SPARK_Mode => Off is
                        when 2 => Unavailable,
                        when others => No_Note),
                   Input => Natural (Out_Note) / 256),
-               Stored_Grad    => Gradient_Vector (Grad)));
+               Stored_Grad    => Grad));
       elsif Status = Status_Unavailable then
          return (Success => False,
                  N       => N,
