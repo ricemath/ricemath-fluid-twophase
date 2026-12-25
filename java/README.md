@@ -110,9 +110,16 @@ outside its range throws `FluidTwophaseException`. An input whose two-standard-d
 gives a full result with the warning `near_limit` and one `System.Logger` WARNING. A jump at a seam makes the
 output unavailable; `value()` and `stdDev()` then throw. `tools/gen_java_uncertain.py` writes these methods.
 
+Plain calls do not change: a plain call with `double` or `float` arguments needs no cast and gives the same bits
+as before. The two calls below use the same method name. The measured call takes the arguments in the plain order.
+
 ```java
+// Plain call
+double plain = FluidTwophase.thomVoidFraction(0.3, 20.0);
+
+// Same name, with a measured value for each input
 MeasuredResult r = FluidTwophase.thomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2));
-double value = r.value();
+double value = r.value();   // has the same bits as plain
 double stdDev = r.stdDev();
 ```
 
