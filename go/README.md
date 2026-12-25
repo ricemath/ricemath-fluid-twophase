@@ -1978,11 +1978,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates the gas area share from the gas mass share and a supplied coefficient.
 
-- **Call:**
-
-  ```go
-  func ThomVoidFraction[T Float](x, gamma T) (T, error)
-  ```
+- **Call:** `func ThomVoidFraction[T Float](x, gamma T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2013,11 +2009,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates how much hotter a water-boiling wall is than the boiling temperature.
 
-- **Call:**
-
-  ```go
-  func ThomBoilingSuperheat[T Float](heatFlux, pressure T) (T, error)
-  ```
+- **Call:** `func ThomBoilingSuperheat[T Float](heatFlux, pressure T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2048,11 +2040,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates how readily a boiling pool transfers heat from a heated surface.
 
-- **Call:**
-
-  ```go
-  func CooperPoolBoilingHTC[T Float](pR, roughnessUm, molarMass, heatFlux T) (T, error)
-  ```
+- **Call:** `func CooperPoolBoilingHTC[T Float](pR, roughnessUm, molarMass, heatFlux T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2085,11 +2073,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates the factor used to increase the moving-liquid part of a boiling heat transfer estimate.
 
-- **Call:**
-
-  ```go
-  func ChenEnhancementFactor[T Float](xTt T) (T, error)
-  ```
+- **Call:** `func ChenEnhancementFactor[T Float](xTt T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2119,11 +2103,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates how much moving flow reduces the bubble-forming part of a boiling heat transfer estimate.
 
-- **Call:**
-
-  ```go
-  func ChenSuppressionFactor[T Float](reTp T) (T, error)
-  ```
+- **Call:** `func ChenSuppressionFactor[T Float](reTp T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2153,11 +2133,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates heat transfer through a liquid film formed when vapour condenses on a vertical plate.
 
-- **Call:**
-
-  ```go
-  func NusseltVerticalCondensationHTC[T Float](rhoLiquid, rhoGas, muLiquid, kLiquid, hFg, g, length, deltaT T) (T, error)
-  ```
+- **Call:** `func NusseltVerticalCondensationHTC[T Float](rhoLiquid, rhoGas, muLiquid, kLiquid, hFg, g, length, deltaT T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2194,11 +2170,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates heat transfer during condensation inside a tube from a liquid-only reference coefficient.
 
-- **Call:**
-
-  ```go
-  func ShahCondensationHTC[T Float](hLiquid, x, pR T) (T, error)
-  ```
+- **Call:** `func ShahCondensationHTC[T Float](hLiquid, x, pR T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2230,11 +2202,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates critical pressure divided by upstream reference pressure from a supplied flow parameter.
 
-- **Call:**
-
-  ```go
-  func CriticalPressureRatioLeung[T Float](w T) (T, error)
-  ```
+- **Call:** `func CriticalPressureRatioLeung[T Float](w T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2264,11 +2232,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates the limiting mass flow per pipe area from upstream properties and the supplied omega parameter.
 
-- **Call:**
-
-  ```go
-  func CriticalMassFluxLeung[T Float](w, p0, rho0 T) (T, error)
-  ```
+- **Call:** `func CriticalMassFluxLeung[T Float](w, p0, rho0 T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2300,11 +2264,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates gas speed divided by liquid speed for the Fauske critical-flow model.
 
-- **Call:**
-
-  ```go
-  func CriticalSlipRatioFauske[T Float](rhoLiquid, rhoGas T) (T, error)
-  ```
+- **Call:** `func CriticalSlipRatioFauske[T Float](rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2335,11 +2295,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates gas speed divided by liquid speed for the Moody critical-flow model.
 
-- **Call:**
-
-  ```go
-  func CriticalSlipRatioMoody[T Float](rhoLiquid, rhoGas T) (T, error)
-  ```
+- **Call:** `func CriticalSlipRatioMoody[T Float](rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2370,11 +2326,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates a local fitting-loss multiplier when both phases move at one speed.
 
-- **Call:**
-
-  ```go
-  func FittingMultiplierHomogeneous[T Float](x, rhoLiquid, rhoGas T) (T, error)
-  ```
+- **Call:** `func FittingMultiplierHomogeneous[T Float](x, rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
@@ -2406,11 +2358,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **In plain words:** Estimates a local fitting-loss multiplier from quality, densities and a coefficient you supply.
 
-- **Call:**
-
-  ```go
-  func FittingMultiplierChisholm[T Float](x, rhoLiquid, rhoGas, b T) (T, error)
-  ```
+- **Call:** `func FittingMultiplierChisholm[T Float](x, rhoLiquid, rhoGas, b T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
 
 - **Inputs:**
 
