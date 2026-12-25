@@ -357,9 +357,7 @@ pub(crate) fn eval<T: Float, const N: usize>(
     let v: [f64; N] = m.map(|x| x.value.to_f64());
     for ((g, ui), reason) in grad.iter().zip(&u).zip(&meta.reasons) {
         if !g.is_finite() && (strict || *ui > 0.0) {
-            return Err(UncertainError::Unavailable(Unavailable {
-                reason,
-            }));
+            return Err(UncertainError::Unavailable(Unavailable { reason }));
         }
     }
     let mut var = 0.0;
