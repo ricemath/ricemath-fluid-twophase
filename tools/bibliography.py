@@ -349,7 +349,10 @@ def references_block(reg: Register, name: str, e: dict) -> list[str]:
 
 def _ticks(line: str) -> str:
     """Put a name with a capital inside a word (McAdams) in backticks, as clippy asks."""
-    return re.sub(r"\b([A-Z][a-z]+[A-Z]\w*)\b", r"`\1`", line)
+    parts = line.split("`")
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"\b([A-Z][a-z]+[A-Z]\w*)\b", r"`\1`", parts[i])
+    return "`".join(parts)
 
 
 def patch_rust(reg: Register, rel: str, names: list[str]) -> str:

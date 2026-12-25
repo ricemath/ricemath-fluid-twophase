@@ -58,7 +58,7 @@ Public functions: 197. Complete: 85. Open gaps: 112.
 
 ## mcadams1942
 
-- Work: McAdams, W. H. (1942). Vaporization inside horizontal tubes (McAdams and others; the other authors are not recorded here).
+- Work: McAdams, W. H. (1942). Vaporization inside horizontal tubes.
 - Publication data checked: no.
 - Read state: not read by anyone here.
 - Functions: `mcadams_viscosity` (formula, locator missing).

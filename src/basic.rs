@@ -223,7 +223,7 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// # References
 ///
 /// - Kind: published. Method: `docs/methods/basic.md#mcadams_viscosity`.
-/// - formula: McAdams (1942), Vaporization inside horizontal tubes (McAdams and others; the other authors are not recorded here); locator missing; not read by anyone here.
+/// - formula: `McAdams` (1942), Vaporization inside horizontal tubes; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
