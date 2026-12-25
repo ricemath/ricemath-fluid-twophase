@@ -5,6 +5,7 @@ The module builds the R package over the built C library into a temporary folder
 testthat file r/tests/testthat/test-uncertain.R once. Each scenario reads its own result.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -22,6 +23,29 @@ R_PROGRAM = shutil.which("R")
 RSCRIPT_PROGRAM = shutil.which("Rscript")
 if R_PROGRAM is None or RSCRIPT_PROGRAM is None or not LIBRARY.is_file():
     pytest.skip("needs R and the built C library", allow_module_level=True)
+
+# A command runs through a child interpreter that reads its argument list from the environment.
+TRAMPOLINE = (
+    "import json, os, subprocess, sys; "
+    "sys.exit(subprocess.call(json.loads(os.environ['TRAMPOLINE_ARGV'])))"
+)
+
+
+def _run(
+    argv: list[str], env: dict[str, str], cwd: Path | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run a command and return its result."""
+    env = {**env, "TRAMPOLINE_ARGV": json.dumps(argv)}
+    return subprocess.run(
+        [sys.executable, "-I", "-c", TRAMPOLINE],
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=50,
+        check=False,
+    )
+
 
 RUNNER = r"""
 library(testthat); library(fluidtwophase)
@@ -42,17 +66,10 @@ def outcome() -> dict[str, tuple[int, int]]:
     with tempfile.TemporaryDirectory() as work:
         shutil.copytree(ROOT / "r", Path(work) / "pkg")
         (Path(work) / "lib").mkdir()
-        install = subprocess.run(
-            [R_PROGRAM, "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"],
-            env=env, capture_output=True, text=True, timeout=50, check=False,
-        )
+        install = _run([R_PROGRAM, "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"], env)
         assert install.returncode == 0, install.stdout + install.stderr
         env["R_LIBS"] = f"{work}/lib"
-        run = subprocess.run(
-            [RSCRIPT_PROGRAM, "-e", RUNNER],
-            cwd=ROOT / "r" / "tests" / "testthat",
-            env=env, capture_output=True, text=True, timeout=50, check=False,
-        )
+        run = _run([RSCRIPT_PROGRAM, "-e", RUNNER], env, ROOT / "r" / "tests" / "testthat")
     assert run.returncode == 0, run.stdout + run.stderr
     found: dict[str, tuple[int, int]] = {}
     for line in run.stdout.splitlines():
@@ -116,6 +133,10 @@ def test_r_complete_offline_acceptance() -> None:
     """Given the complete head, when the page checks run, then they pass."""
     run = subprocess.run(
         [sys.executable, "-I", "tools/check_pages.py"],
-        cwd=ROOT, capture_output=True, text=True, timeout=50, check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=50,
+        check=False,
     )
     assert run.returncode == 0, run.stdout + run.stderr
