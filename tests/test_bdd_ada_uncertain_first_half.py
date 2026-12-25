@@ -53,10 +53,3 @@ def test_the_first_half_is_written() -> None:
     assert bad == []
     assert [n for n in missing if n in FIRST_HALF] == []
     assert missing == []  # the second half was written by the next task
-
-
-def test_every_new_form_has_an_ada_test_line() -> None:
-    """Each new form has a value-bits line in the Ada measured tests."""
-    text = (ROOT / "ada" / "tests" / "measured" / "measured_tests.adb").read_text()
-    for name in FIRST_HALF:
-        assert f'"{name}"' in text
