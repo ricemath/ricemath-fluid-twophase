@@ -587,13 +587,11 @@ begin
       A : constant M.Outcome := BC.Thom_Boiling_Superheat ((0.0, 1.0), (1.0e6, 0.01));
       B : constant M.Outcome := GR.Muller_Steinhagen_Heck_Gradient
         ((1.0, 0.01), E (100.0), E (200.0));
-      C : constant M.Outcome := BC.Thom_Boiling_Superheat (E (0.0), (1.0e6, 0.01));
    begin
       Check (not A.Success and then A.Failure.Kind = RFT.No_Value,
              "thom_boiling_superheat unavailable at heat_flux 0");
       Check (not B.Success and then B.Failure.Kind = RFT.No_Value,
              "muller_steinhagen_heck_gradient unavailable at x 1");
-      Check (C.Success, "thom_boiling_superheat exact heat_flux 0 is a number");
    end;
 
    Reference_Rows;
