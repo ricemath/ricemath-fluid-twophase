@@ -43,6 +43,12 @@ static int32_t call_homogeneous_void_fraction_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_homogeneous_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_homogeneous_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_homogeneous_density(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -62,6 +68,12 @@ static int32_t call_homogeneous_density_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_homogeneous_density(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_homogeneous_density_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_mcadams_viscosity(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -83,6 +95,12 @@ static int32_t call_mcadams_viscosity_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_mcadams_viscosity(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_mcadams_viscosity_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_lockhart_martinelli_xtt(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -103,6 +121,12 @@ static int32_t call_lockhart_martinelli_xtt_f32(size_t k, const mxArray **a,
     }
     return status;
 }
+static int32_t prop_lockhart_martinelli_xtt(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_lockhart_martinelli_xtt_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
+}
 static int32_t call_slip_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
     const rm_fluidtwophase_phases p1 = {((const double *)mxGetData(a[1]))[k], ((const double *)mxGetData(a[2]))[k], ((const double *)mxGetData(a[3]))[k], ((const double *)mxGetData(a[4]))[k]};
@@ -122,6 +146,12 @@ static int32_t call_slip_void_fraction_f32(size_t k, const mxArray **a,
         ((float *)mxGetData(out))[k] = result;
     }
     return status;
+}
+static int32_t prop_slip_void_fraction(const double *v, const double *s, double *value,
+    double *std_dev, int32_t *note, double *grad,
+    rm_fluidtwophase_error_detail *detail) {
+    return rm_fluidtwophase_slip_void_fraction_propagate(v, s, NULL, value, std_dev, note,
+        grad, detail);
 }
 static int32_t call_zivi_void_fraction(size_t k, const mxArray **a,
     const mxArray *out, rm_fluidtwophase_error_detail *detail) {
@@ -1509,11 +1539,11 @@ static int32_t prop_baroczy_void_fraction(const double *v, const double *s, doub
 }
 static const Entry entries[] = {
     {"phases_new", 4, 1, call_phases_new, call_phases_new_f32, NULL, "rho_liquid,rho_gas,mu_liquid,mu_gas"},
-    {"homogeneous_void_fraction", 5, 0, call_homogeneous_void_fraction, call_homogeneous_void_fraction_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
-    {"homogeneous_density", 5, 0, call_homogeneous_density, call_homogeneous_density_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
-    {"mcadams_viscosity", 5, 0, call_mcadams_viscosity, call_mcadams_viscosity_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
-    {"lockhart_martinelli_xtt", 5, 0, call_lockhart_martinelli_xtt, call_lockhart_martinelli_xtt_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
-    {"slip_void_fraction", 6, 0, call_slip_void_fraction, call_slip_void_fraction_f32, NULL, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,slip"},
+    {"homogeneous_void_fraction", 5, 0, call_homogeneous_void_fraction, call_homogeneous_void_fraction_f32, prop_homogeneous_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"homogeneous_density", 5, 0, call_homogeneous_density, call_homogeneous_density_f32, prop_homogeneous_density, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"mcadams_viscosity", 5, 0, call_mcadams_viscosity, call_mcadams_viscosity_f32, prop_mcadams_viscosity, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"lockhart_martinelli_xtt", 5, 0, call_lockhart_martinelli_xtt, call_lockhart_martinelli_xtt_f32, prop_lockhart_martinelli_xtt, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
+    {"slip_void_fraction", 6, 0, call_slip_void_fraction, call_slip_void_fraction_f32, prop_slip_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas,slip"},
     {"zivi_void_fraction", 5, 0, call_zivi_void_fraction, call_zivi_void_fraction_f32, prop_zivi_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
     {"chisholm_void_fraction", 5, 0, call_chisholm_void_fraction, call_chisholm_void_fraction_f32, prop_chisholm_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},
     {"smith_void_fraction", 5, 0, call_smith_void_fraction, call_smith_void_fraction_f32, prop_smith_void_fraction, "x,phases.rho_liquid,phases.rho_gas,phases.mu_liquid,phases.mu_gas"},

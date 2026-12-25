@@ -41,12 +41,16 @@ module ricemath_fluid_twophase_measured
   public :: rm_gronnerud_gradient
   public :: rm_gronnerud_multiplier
   public :: rm_homogeneous_acceleration_pressure_change
+  public :: rm_homogeneous_density
+  public :: rm_homogeneous_void_fraction
   public :: rm_huq_loth_void_fraction
   public :: rm_hydrostatic_gradient
   public :: rm_liquid_velocity
   public :: rm_lockhart_martinelli_gradient
   public :: rm_lockhart_martinelli_void_fraction
+  public :: rm_lockhart_martinelli_xtt
   public :: rm_martinelli_parameter
+  public :: rm_mcadams_viscosity
   public :: rm_momentum_density
   public :: rm_muller_steinhagen_heck_gradient
   public :: rm_nicklin_wilkes_davidson_void_fraction
@@ -56,6 +60,7 @@ module ricemath_fluid_twophase_measured
   public :: rm_shah_condensation_htc
   public :: rm_slip_quality
   public :: rm_slip_ratio
+  public :: rm_slip_void_fraction
   public :: rm_smith_void_fraction
   public :: rm_superficial_gas_velocity
   public :: rm_superficial_liquid_velocity
@@ -194,6 +199,12 @@ module ricemath_fluid_twophase_measured
   interface rm_homogeneous_acceleration_pressure_change
     module procedure m_homogeneous_acceleration_pressure_change
   end interface rm_homogeneous_acceleration_pressure_change
+  interface rm_homogeneous_density
+    module procedure m_homogeneous_density
+  end interface rm_homogeneous_density
+  interface rm_homogeneous_void_fraction
+    module procedure m_homogeneous_void_fraction
+  end interface rm_homogeneous_void_fraction
   interface rm_huq_loth_void_fraction
     module procedure m_huq_loth_void_fraction
   end interface rm_huq_loth_void_fraction
@@ -209,9 +220,15 @@ module ricemath_fluid_twophase_measured
   interface rm_lockhart_martinelli_void_fraction
     module procedure m_lockhart_martinelli_void_fraction
   end interface rm_lockhart_martinelli_void_fraction
+  interface rm_lockhart_martinelli_xtt
+    module procedure m_lockhart_martinelli_xtt
+  end interface rm_lockhart_martinelli_xtt
   interface rm_martinelli_parameter
     module procedure m_martinelli_parameter
   end interface rm_martinelli_parameter
+  interface rm_mcadams_viscosity
+    module procedure m_mcadams_viscosity
+  end interface rm_mcadams_viscosity
   interface rm_momentum_density
     module procedure m_momentum_density
   end interface rm_momentum_density
@@ -239,6 +256,9 @@ module ricemath_fluid_twophase_measured
   interface rm_slip_ratio
     module procedure m_slip_ratio
   end interface rm_slip_ratio
+  interface rm_slip_void_fraction
+    module procedure m_slip_void_fraction
+  end interface rm_slip_void_fraction
   interface rm_smith_void_fraction
     module procedure m_smith_void_fraction
   end interface rm_smith_void_fraction
@@ -601,6 +621,28 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_homogeneous_acceleration_pressure_change_propagate
+    function c_homogeneous_density_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_homogeneous_density_propagate")
+      import :: c_int32_t, c_double, c_ptr, rm_error_detail
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_homogeneous_density_propagate
+    function c_homogeneous_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_homogeneous_void_fraction_propagate")
+      import :: c_int32_t, c_double, c_ptr, rm_error_detail
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_homogeneous_void_fraction_propagate
     function c_huq_loth_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
         out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_huq_loth_void_fraction_propagate")
@@ -656,6 +698,17 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_lockhart_martinelli_void_fraction_propagate
+    function c_lockhart_martinelli_xtt_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_lockhart_martinelli_xtt_propagate")
+      import :: c_int32_t, c_double, c_ptr, rm_error_detail
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_lockhart_martinelli_xtt_propagate
     function c_martinelli_parameter_propagate(values, std_devs, corr, out_value, out_std_dev, &
         out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_martinelli_parameter_propagate")
@@ -667,6 +720,17 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_martinelli_parameter_propagate
+    function c_mcadams_viscosity_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_mcadams_viscosity_propagate")
+      import :: c_int32_t, c_double, c_ptr, rm_error_detail
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_mcadams_viscosity_propagate
     function c_momentum_density_propagate(values, std_devs, corr, out_value, out_std_dev, &
         out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_momentum_density_propagate")
@@ -766,6 +830,17 @@ module ricemath_fluid_twophase_measured
       type(rm_error_detail), intent(out), optional :: detail
       integer(c_int32_t) :: status
     end function c_slip_ratio_propagate
+    function c_slip_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
+        out_note, out_grad, detail) result(status) &
+        bind(c, name="rm_fluidtwophase_slip_void_fraction_propagate")
+      import :: c_int32_t, c_double, c_ptr, rm_error_detail
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
+      integer(c_int32_t), intent(out) :: out_note
+      type(rm_error_detail), intent(out), optional :: detail
+      integer(c_int32_t) :: status
+    end function c_slip_void_fraction_propagate
     function c_smith_void_fraction_propagate(values, std_devs, corr, out_value, out_std_dev, &
         out_note, out_grad, detail) result(status) &
         bind(c, name="rm_fluidtwophase_smith_void_fraction_propagate")
@@ -2074,6 +2149,76 @@ contains
     out%grad = w_g
   end function m_homogeneous_acceleration_pressure_change
 
+  function m_homogeneous_density( &
+      x, phases, out, corr, detail &
+      ) result(status)
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_phases), intent(in) :: phases
+    type(rm_measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_error_detail), intent(out), optional :: detail
+    integer(c_int32_t) :: status
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
+      call bad_corr(detail)
+      status = RM_INVALID_INPUT
+      return
+    end if
+    if (w_has) then
+      status = c_homogeneous_density_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
+    else
+      status = c_homogeneous_density_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
+    end if
+    if (status /= RM_OK) return
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
+  end function m_homogeneous_density
+
+  function m_homogeneous_void_fraction( &
+      x, phases, out, corr, detail &
+      ) result(status)
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_phases), intent(in) :: phases
+    type(rm_measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_error_detail), intent(out), optional :: detail
+    integer(c_int32_t) :: status
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
+      call bad_corr(detail)
+      status = RM_INVALID_INPUT
+      return
+    end if
+    if (w_has) then
+      status = c_homogeneous_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
+    else
+      status = c_homogeneous_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
+    end if
+    if (status /= RM_OK) return
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
+  end function m_homogeneous_void_fraction
+
   function m_huq_loth_void_fraction( &
       x, phases, out, corr, detail &
       ) result(status)
@@ -2258,6 +2403,41 @@ contains
     out%grad = w_g
   end function m_lockhart_martinelli_void_fraction
 
+  function m_lockhart_martinelli_xtt( &
+      x, phases, out, corr, detail &
+      ) result(status)
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_phases), intent(in) :: phases
+    type(rm_measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_error_detail), intent(out), optional :: detail
+    integer(c_int32_t) :: status
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
+      call bad_corr(detail)
+      status = RM_INVALID_INPUT
+      return
+    end if
+    if (w_has) then
+      status = c_lockhart_martinelli_xtt_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
+    else
+      status = c_lockhart_martinelli_xtt_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
+    end if
+    if (status /= RM_OK) return
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
+  end function m_lockhart_martinelli_xtt
+
   function m_martinelli_parameter( &
       dp_liquid, dp_gas, out, corr, detail &
       ) result(status)
@@ -2290,6 +2470,41 @@ contains
     out%note = w_note
     out%grad = w_g
   end function m_martinelli_parameter
+
+  function m_mcadams_viscosity( &
+      x, phases, out, corr, detail &
+      ) result(status)
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_phases), intent(in) :: phases
+    type(rm_measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_error_detail), intent(out), optional :: detail
+    integer(c_int32_t) :: status
+    real(c_double), target :: w_v(5), w_s(5), w_g(5), w_flat(25)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev]
+    call prepare_corr(5, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
+      call bad_corr(detail)
+      status = RM_INVALID_INPUT
+      return
+    end if
+    if (w_has) then
+      status = c_mcadams_viscosity_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
+    else
+      status = c_mcadams_viscosity_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
+    end if
+    if (status /= RM_OK) return
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
+  end function m_mcadams_viscosity
 
   function m_momentum_density( &
       x, alpha, phases, out, corr, detail &
@@ -2634,6 +2849,42 @@ contains
     out%note = w_note
     out%grad = w_g
   end function m_slip_ratio
+
+  function m_slip_void_fraction( &
+      x, phases, slip, out, corr, detail &
+      ) result(status)
+    type(rm_measured), intent(in) :: x
+    type(rm_measured_phases), intent(in) :: phases
+    type(rm_measured), intent(in) :: slip
+    type(rm_measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: corr(:, :)
+    type(rm_error_detail), intent(out), optional :: detail
+    integer(c_int32_t) :: status
+    real(c_double), target :: w_v(6), w_s(6), w_g(6), w_flat(36)
+    real(c_double) :: w_value, w_sd
+    integer(c_int32_t) :: w_note
+    logical :: w_has, w_ok
+    w_v = [x%value, phases%rho_liquid%value, phases%rho_gas%value, &
+      phases%mu_liquid%value, phases%mu_gas%value, slip%value]
+    w_s = [x%std_dev, phases%rho_liquid%std_dev, phases%rho_gas%std_dev, &
+      phases%mu_liquid%std_dev, phases%mu_gas%std_dev, slip%std_dev]
+    call prepare_corr(6, corr, w_flat, w_has, w_ok)
+    if (.not. w_ok) then
+      call bad_corr(detail)
+      status = RM_INVALID_INPUT
+      return
+    end if
+    if (w_has) then
+      status = c_slip_void_fraction_propagate(w_v, w_s, c_loc(w_flat), w_value, w_sd, w_note, w_g, detail)
+    else
+      status = c_slip_void_fraction_propagate(w_v, w_s, c_null_ptr, w_value, w_sd, w_note, w_g, detail)
+    end if
+    if (status /= RM_OK) return
+    out%value = w_value
+    out%std_dev = w_sd
+    out%note = w_note
+    out%grad = w_g
+  end function m_slip_void_fraction
 
   function m_smith_void_fraction( &
       x, phases, out, corr, detail &

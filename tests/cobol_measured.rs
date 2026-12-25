@@ -53,7 +53,7 @@ fn every_propagate_function_has_a_u_entry() {
             }
         }
     }
-    assert_eq!(count, 55);
+    assert_eq!(count, 60);
 }
 
 #[test]
