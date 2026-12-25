@@ -315,15 +315,17 @@ def patch_functions_page(reg: Register, text: str) -> str:
         if header is not None:
             name = header
             e = reg.entry(name)
-            body = [ln for ln in block if not ln.startswith("**Sources:**")]
-            while body and body[-1].strip() == "" and len(body) > 1:
-                body.pop()
-            while len(body) > 1 and body[-1].strip() == "" and body[-2].strip() == "":
-                body.pop()
-            tail = [""] if e is None or True else []
-            if e is not None:
-                body = body + ["", "**Sources:** " + sources_text(reg, name, e, "../")]
-            out.extend(body + tail)
+            if e is None:
+                out.extend(block)
+            else:
+                body = [ln for ln in block if not ln.startswith("**Sources:**")]
+                while len(body) > 1 and body[-1].strip() == "":
+                    body.pop()
+                while len(body) > 1 and body[-1].strip() == "" and body[-2].strip() == "":
+                    body.pop()
+                while body and body[-1].strip() == "":
+                    body.pop()
+                out.extend(body + ["", "**Sources:** " + sources_text(reg, name, e, "../"), ""])
         else:
             out.extend(block)
         block = []
@@ -435,6 +437,8 @@ def render(reg: Register) -> dict[str, str]:
 
 def main(argv: list[str]) -> int:
     root = root_dir()
+    if "--root" in argv:
+        root = pathlib.Path(argv[argv.index("--root") + 1]).resolve()
     reg = Register(root)
     if "--write" in argv:
         for rel, text in render(reg).items():
