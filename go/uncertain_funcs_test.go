@@ -38,6 +38,7 @@ var propagators = map[string]propFn{
 	"superficial_liquid_velocity":              SuperficialLiquidVelocityPropagate[float64],
 	"equilibrium_quality":                      EquilibriumQualityPropagate[float64],
 	"slip_quality":                             SlipQualityPropagate[float64],
+"homogeneous_void_fraction":                HomogeneousVoidFractionPropagate[float64], "homogeneous_density":                      HomogeneousDensityPropagate[float64], "mcadams_viscosity":                        McadamsViscosityPropagate[float64], "lockhart_martinelli_xtt":                  LockhartMartinelliXttPropagate[float64],
 	"slip_ratio":                               SlipRatioPropagate[float64],
 	"friedel_multiplier":                       FriedelMultiplierPropagate[float64],
 	"two_phase_froude_number":                  TwoPhaseFroudeNumberPropagate[float64],

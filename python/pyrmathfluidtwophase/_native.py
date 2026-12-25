@@ -3,6 +3,7 @@
 
 import ctypes
 import functools
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -62,7 +63,7 @@ FIXED = {
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that `load` looks at."""
+    """The C library is in none of the four places that `load` looks at."""
 
 
 class Detail(ctypes.Structure):
@@ -105,15 +106,35 @@ def library_name() -> str:
     return "libricemath_fluid_twophase_capi.so"
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or spec.origin is None:
+        return None
+    return Path(spec.origin)
+
+
 def library_path() -> Path:
-    """Return the path named by the environment, else the bundled file, else the build path."""
+    """Return the first existing place: the environment, `_lib/`, the build path, the module file.
+
+    When no place holds a file, return the build path, which the error text names with the others.
+    """
     named = os.environ.get(ENVIRONMENT)
     if named:
         return Path(named)
     bundled = BUNDLED / library_name()
     if bundled.is_file():
         return bundled
-    return ROOT / "target" / "release" / library_name()
+    built = ROOT / "target" / "release" / library_name()
+    if built.is_file():
+        return built
+    module = module_file()
+    if module is not None and module.is_file():
+        return module
+    return built
 
 
 @functools.cache
@@ -124,7 +145,8 @@ def load() -> ctypes.CDLL:
         msg = (
             f"library not found at {path}; set {ENVIRONMENT} to a path, "
             f"or install a wheel that holds {BUNDLED / library_name()}, "
-            f"or build it to {ROOT / 'target' / 'release'}"
+            f"or build it to {ROOT / 'target' / 'release'}, "
+            f"or install the module file {module_file()}"
         )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))

@@ -147,7 +147,13 @@ for position, start in enumerate(starts):
 if "publish" not in jobs:
     fail("the job publish is missing")
 publish = jobs["publish"]
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose artifacts are all named extra-... is not published, so publish need not wait for it.
+def extra_only(body):
+    uploads = re.findall(r"upload-artifact@[^\n]*\n\s+with:\n\s+name:\s*(\S+)", body)
+    return bool(uploads) and all(name.startswith("extra-") for name in uploads)
+
+
+build_jobs = [name for name in jobs if name != "publish" and not extra_only(jobs[name])]
 if not build_jobs:
     fail("no build job before publish")
 
@@ -182,6 +188,37 @@ for number, line in enumerate(lines, start=1):
     if re.match(r"^\s*(?:-\s*)?uses:", line) and not PIN.match(line):
         fail(f"line {number} is not pinned to a 40-hex commit with a version comment: {line}")
 PY
+
+step "python source package: keep list, free-threaded check, archive content, install without the C library"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is out of date (python3 -I tools/gen_keep.py)"
+nice -n 10 cargo check --offline --locked -j 2 --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded ||
+  fail "python/pyo3 does not check with the feature free-threaded"
+SDIST_START=$SECONDS
+SDIST_DIR=$(mktemp -d)
+bash tools/python/make_sdist.sh "$SDIST_DIR" || fail "the Python source package was not built"
+python3 -I - "$SDIST_DIR" <<'PY'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: source package: expected one .tar.gz, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        sys.exit(f"gate: ERROR: source package: {needed} is missing")
+banned = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if banned:
+    sys.exit(f"gate: ERROR: source package: built files in the archive: {banned}")
+print(f"source package: {len(names)} files, no built library")
+PY
+SDIST_RESULTS="$SDIST_DIR/fixture_results.tsv"
+cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > "$SDIST_RESULTS"
+bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$SDIST_RESULTS" || fail "the source package does not install and replay"
+echo "source package seconds: $((SECONDS - SDIST_START))"
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
