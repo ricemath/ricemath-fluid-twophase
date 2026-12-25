@@ -2,6 +2,26 @@
 
 This file lists what is new for a user in each release.
 
+## Unreleased
+
+- Excel add-in: 50 functions with `_U` at the end take a standard deviation for each input and give a row of value, standard deviation and note. Existing formulas do not change.
+- C library: the release has archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows); the normal archive stays baseline. See `docs/c-api.md`.
+- COBOL: `cobol/README.md` is a user page that lists every function. The COBOL tests replay the 13 boiling, condensation and critical-flow functions (`thom_void_fraction`, `thom_boiling_superheat`, `cooper_pool_boiling_htc`, `chen_enhancement_factor`, `chen_suppression_factor`, `shah_condensation_htc`, `nusselt_vertical_condensation_htc`, `critical_slip_ratio_moody`, `critical_slip_ratio_fauske`, `critical_pressure_ratio_leung`, `critical_mass_flux_leung`, `fitting_multiplier_homogeneous`, `fitting_multiplier_chisholm`) against the reference data, and the gate runs them.
+- COBOL: the copybooks `RMTWOPHU` and `RMTWOPHP` add `-U` calls (`PERFORM RM-U-CALL`) for 55 functions over the C `_propagate` exports, with result gradients and note text. Plain calls do not change. See `cobol/README.md`.
+- Fortran: the module `ricemath_fluid_twophase_measured` adds measured forms of the same function names (`rm_measured`, `rm_measured_phases`, `rm_measured_result`, `rm_note_text`) for 55 functions over the C `_propagate` exports. Plain calls do not change. New section "Numbers with an uncertainty" in `fortran/README.md`.
+
+- MATLAB and Octave: every function that has a C `_propagate` form accepts numbers and scalar structs with `value` and `std_dev` in the same call and returns a struct with `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. The inputs are independent; use `gradient` for correlated inputs.
+- JavaScript and TypeScript: every function accepts numbers and `{ value, stdDev }` records in the same call and returns `value`, `stdDev` and `gradient`. Plain calls do not change. The inputs are independent; a RiceMath `Uncertain` object is refused. New section "Uncertain inputs" in `docs/wasm.md` and `wasm/js/README.md`; new module exports `rm_fluidtwophase_wasm_propagate` and `_propagate_f32`.
+- Java: 55 functions have a same-name method with one `Measured` for each input and a method ending in `Propagate` with arrays and a correlation matrix. Plain methods do not change.
+- Java: new side-by-side plain and measured example in `java/README.md`; plain calls do not change.
+- Perl: every function that has a C `_propagate` form accepts numbers and `{ value => ..., std_dev => ... }` records in the same call and returns `value`, `std_dev` and `gradient`. Plain calls do not change. New section "Uncertain inputs" in `docs/perl.md`.
+- C library: `rm_fluidtwophase_<name>_propagate` and `_propagate_f32` for 55 functions, the header `ricemath_fluid_twophase_uncertain.h` and `rm_fluidtwophase_note_text`.
+- C library: the release archive holds `ricemath_fluid_twophase_uncertain.h` next to the plain header. New section "Numbers with an uncertainty" in `docs/c-api.md` with a C example.
+
+- Rust crate: the functions of `critical_fittings`, `flow`, `friedel`, `void_drift` and `void_slip` have forms with the endings `_u` and `_propagate` that take numbers with a standard deviation. The plain functions do not change.
+- New NuGet package `RiceMath.FluidTwophase` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (win-arm64 is not built). The workflow `nuget.yml` builds and tests it, and publishes on a `v*` tag.
+- No change to any function or result. New test `tests/plain_api_unchanged.rs` pins the public signatures, the C header functions and the result bits of the plain scalar functions. New page `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers. New timing of plain calls in `docs/benchmarks.md`.
+
 ## 0.1.2 (2026-12-14)
 
 - Optional `simd` feature: AVX2 batch kernels on supported x86-64 CPUs with std. ARM64 uses NEON, with or without std. Results keep the scalar bits. Other builds use scalar kernels.

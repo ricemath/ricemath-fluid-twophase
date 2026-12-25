@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
@@ -278,61 +278,57 @@ test('Given a bad package list or a failing cargo, when the crates.io package st
 
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n/m);
   assert.equal((workflow.match(/^on:/gm) || []).length, 1);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal((workflow.match(/secrets\./g) || []).length, 1);
+  assert.doesNotMatch(workflow, /secrets\./);
   const jobs = workflow.split(/^  (?=[\w-]+:\n)/m).slice(1);
   const publish = jobs.find((job) => job.startsWith('publish-crate:\n'));
   const check = jobs.find((job) => job.startsWith('check:\n'));
   assert.ok(check && publish, 'jobs check and publish-crate exist');
-  assert.match(publish, /^    permissions:\n      contents: read$/m);
+  assert.doesNotMatch(check, /tools\/gate\.sh/);
+  assert.match(check, /cargo test --workspace --locked --release/);
+  assert.match(check, /cargo package --locked/);
   assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^      id-token: write$/m);
   assert.match(publish, /id: exists/);
+  assert.match(publish, /id: auth\n/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@[0-9a-f]{40} # v[\d.]+/);
   const steps = publish.split(/^      - /m).slice(1);
-  const publishSteps = steps.filter((step) => /^        run: cargo publish --locked$/m.test(step));
+  const publishSteps = steps.filter((step) => /^run: cargo publish --locked$/m.test(step));
   assert.equal(publishSteps.length, 1, 'exactly one cargo publish step exists');
-  const publishStep = publishSteps[0];
-  assert.match(publishStep, /^if: steps\.exists\.outputs\.found == 'false'$/m);
-  assert.match(publishStep, /\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
-  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(publishSteps[0], /^        if: steps\.exists\.outputs\.found == 'false'$/m);
+  assert.match(publishSteps[0], /^        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}$/m);
   const uses = workflow.match(/uses: .*/g);
   assert.ok(uses.length >= 4);
-  for (const line of uses) assert.match(line, /^uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v[\d.]+$/, line);
-  const ci = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
-  for (const line of ci.match(/uses: .*/g)) assert.ok(check.includes(line), `check job pins ${line}`);
+  for (const line of uses) assert.match(line, /^uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # (v[\d.]+|stable)$/, line);
 }
 
-test('Given the release workflow, when inspected, then it publishes only from a v tag with the organization token in the publish step', () => {
+test('Given the release workflow, when inspected, then it publishes only from a v tag with trusted publishing and no stored token', () => {
   checkReleaseWorkflow(readFileSync(new URL('release.yml', import.meta.url), 'utf8'));
 });
 
-test('Given a token at job level or in a second step, when the release workflow is checked, then it fails', () => {
+test('Given a stored token secret in the release workflow, when it is checked, then it fails', () => {
   const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
-  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const tokenEnv = '          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}\n';
   assert.ok(workflow.includes(tokenEnv), 'publish step token exists before mutation');
-  const withoutToken = workflow.replace(tokenEnv, '');
-  const jobEnv = '    environment: crates-io\n    permissions:\n      contents: read\n    env:\n';
-  assert.ok(withoutToken.includes(jobEnv), 'publish job environment exists before mutation');
-  const atJobLevel = withoutToken.replace(jobEnv,
-    jobEnv + '      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
-  const inSecondStep = withoutToken + '      - run: echo second step\n' + tokenEnv;
-  for (const changed of [atJobLevel, inSecondStep, workflow + '      - run: echo second step\n' + tokenEnv]) {
-    assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
-  }
+  const stored = workflow.replace(tokenEnv, '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  assert.throws(() => checkReleaseWorkflow(stored), { code: 'ERR_ASSERTION' });
 });
 
-test('Given the publish command and token in another job, when the release workflow is checked, then it fails', () => {
+test('Given the check job running the full gate, when the release workflow is checked, then it fails', () => {
   const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
-  const publishStep = "      - if: steps.exists.outputs.found == 'false'\n"
-    + '        run: cargo publish --locked\n'
-    + '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
-  assert.ok(workflow.includes(publishStep), 'publish step exists before mutation');
-  const changed = workflow.replace(publishStep, '')
-    + '  other-job:\n    runs-on: ubuntu-24.04\n    steps:\n' + publishStep;
+  const changed = workflow.replace('      - run: cargo package --locked\n',
+    '      - run: nice -n 10 tools/gate.sh\n      - run: cargo package --locked\n');
+  assert.notEqual(changed, workflow, 'check job mutated');
+  assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
+});
+
+test('Given the publish job without id-token write, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(new URL('release.yml', import.meta.url), 'utf8');
+  const changed = workflow.replace('      id-token: write\n', '');
+  assert.notEqual(changed, workflow, 'id-token line mutated');
   assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
 });
 
@@ -382,7 +378,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     for (const packageName of [
       'gcc-aarch64-linux-gnu', 'qemu-user', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
       'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
-      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran',
+      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran', 'gnucobol3', 'openjdk-25-jdk-headless',
     ]) {
       assert.ok(apt?.split(' ').includes(packageName), packageName);
     }
@@ -420,7 +416,9 @@ test('Given every tool that the gate requires, when the setup is read, then each
     'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
     perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', fpm: 'fpm==',
+    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', cobc: 'gnucobol3', fpm: 'fpm==',
+    dotnet: 'dotnet-sdk-10.0',
+    jar: 'openjdk-25-jdk-headless', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   };
   const needed = new Set();
   for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
@@ -434,5 +432,153 @@ test('Given every tool that the gate requires, when the setup is read, then each
   }
   for (const module of ['setuptools', 'wheel']) {
     assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
+  }
+});
+
+function mavenContract(text, cRelease) {
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /^  workflow_dispatch:$/m);
+  const publish = text.slice(text.indexOf('\n  publish:'));
+  assert.match(publish, /needs: \[package, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /if: steps.central.outputs.exists == 'false'/);
+  assert.match(publish, /if error.code != 404:/);
+  assert.match(publish, /Version already on Maven Central; publishing skipped/);
+  assert.match(publish, /ERROR: maven-central secret \$name is not set/);
+  assert.match(publish, /cmp java\/pom.xml distribution\/pom.xml/);
+  assert.match(publish, /-DtestedArtifactsDirectory="\$PWD\/distribution\/target"/);
+  assert.doesNotMatch(text.slice(0, text.indexOf('\n  publish:')), /\bdeploy\b|secrets\./);
+  for (const secret of ['MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD', 'MAVEN_GPG_PRIVATE_KEY', 'MAVEN_GPG_PASSPHRASE']) {
+    assert.ok(publish.includes(`secrets.${secret}`), `missing secret reference ${secret}`);
+  }
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
+  // The jar and package builds use the baseline C archives only, without Windows on ARM64.
+  const baseline = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline\n/g)]
+    .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(matrix(text), baseline, 'native matrix must match the C release runners and targets');
+  const replay = text.match(/os: \[([^\]]+)\]/);
+  assert.ok(replay, 'replay runner matrix exists');
+  assert.deepEqual(replay[1].split(', '), baseline.map(([, os]) => os));
+  assert.match(text, /bash java\/check-jar.sh "distribution\/target\/ricemath-fluid-twophase-\$\{version\}.jar"/);
+}
+
+test('Given maven.yml, when checked, then only v tags publish a tested jar and all actions are pinned', () => {
+  mavenContract(readFileSync(new URL('maven.yml', import.meta.url), 'utf8'),
+    readFileSync(new URL('c-release.yml', import.meta.url), 'utf8'));
+});
+
+function nugetContract(text, cRelease) {
+  assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /^  workflow_dispatch:$/m);
+  const publish = text.slice(text.indexOf('\n  publish:'));
+  assert.match(publish, /needs: \[package, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: nuget\n/);
+  assert.match(publish, /if: steps.nuget.outputs.exists == 'false'/);
+  assert.match(publish, /Version already on NuGet; publishing skipped/);
+  assert.match(publish, /ERROR: nuget secret NUGET_API_KEY is not set/);
+  assert.doesNotMatch(text.slice(0, text.indexOf('\n  publish:')), /nuget push|secrets\./);
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
+  // The jar and package builds use the baseline C archives only, without Windows on ARM64.
+  const baseline = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline\n/g)]
+    .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(matrix(text), baseline, 'native matrix must match the C release runners and targets');
+  assert.match(text, /bash csharp\/replay_package.sh /);
+}
+
+test('Given nuget.yml, when checked, then only v tags publish a tested package and all actions are pinned', () => {
+  nugetContract(readFileSync(new URL('nuget.yml', import.meta.url), 'utf8'),
+    readFileSync(new URL('c-release.yml', import.meta.url), 'utf8'));
+});
+
+test('Given unsafe NuGet workflow edits, when checked, then the contract rejects each edit', () => {
+  const workflow = readFileSync(new URL('nuget.yml', import.meta.url), 'utf8');
+  const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
+  for (const [before, after] of [
+    ["tags: ['v*']", "tags: ['*']"],
+    ["github.event_name == 'push' && ", ''],
+    ['environment: nuget\n', 'environment: other\n'],
+    ["if: steps.nuget.outputs.exists == 'false'", 'if: always()'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+    ['actions/checkout@', 'ricemath/checkout@'],
+    ['os: macos-15-intel', 'os: ubuntu-24.04'],
+    ['ERROR: nuget secret NUGET_API_KEY is not set', 'missing'],
+  ]) {
+    assert.notEqual(workflow.replaceAll(before, after), workflow, `mutation applies: ${before}`);
+    assert.throws(() => nugetContract(workflow.replaceAll(before, after), cRelease), undefined, before);
+  }
+});
+
+test('Given unsafe Maven workflow edits, when checked, then the contract rejects each edit', () => {
+  const workflow = readFileSync(new URL('maven.yml', import.meta.url), 'utf8');
+  const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
+  for (const [before, after] of [
+    ["tags: ['v*']", "tags: ['*']"],
+    ["github.event_name == 'push' && ", ''],
+    ['environment: maven-central', 'environment: other'],
+    ["if: steps.central.outputs.exists == 'false'", "if: always()"],
+    ['needs: [package, replay]', 'needs: [package]'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+    ['actions/checkout@', 'ricemath/checkout@'],
+    ['os: macos-15-intel', 'os: ubuntu-24.04'],
+    ['ERROR: maven-central secret $name is not set', 'missing'],
+  ]) {
+    assert.notEqual(workflow.replaceAll(before, after), workflow, `mutation applies: ${before}`);
+    assert.throws(() => mavenContract(workflow.replaceAll(before, after), cRelease), undefined, before);
+  }
+});
+
+test('Given invalid Maven metadata, when the offline gate reads it, then each violation is rejected', () => {
+  const pom = readFileSync(new URL('../../java/pom.xml', import.meta.url), 'utf8');
+  const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+  const start = gate.indexOf('step "Java Maven metadata and workflow contract"');
+  const end = gate.indexOf('\nstep ', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const root = mkdtempSync(join(tmpdir(), 'gate-maven-'));
+  try {
+    mkdirSync(join(root, 'java'));
+    writeFileSync(join(root, 'Cargo.toml'), cargo);
+    const variants = [
+      pom,
+      pom.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>'),
+      pom.replace('<name>RiceMath Fluid Twophase</name>', ''),
+      pom.replace('<name>MIT</name>', '<name>Other</name>'),
+      pom.replace('<goal>jar-no-fork</goal>', '<goal>other</goal>'),
+      pom.replace('</project>', '<dependencies><dependency/></dependencies></project>'),
+      pom.replace('</project>', ''),
+    ];
+    for (const [index, contents] of variants.entries()) {
+      writeFileSync(join(root, 'java/pom.xml'), contents);
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status === 0, index === 0, `variant ${index}: ${result.stderr}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Given a JDK on PATH without JAVA_HOME, when the runner selects Java, then it exports the detected home', () => {
+  const root = mkdtempSync(join(tmpdir(), 'runner-jdk-'));
+  try {
+    const env = { ...process.env, RUNNER_OS: 'Linux', RUNNER_ARCH: process.arch === 'arm64' ? 'ARM64' : 'X64',
+      GITHUB_ENV: join(root, 'env'), GITHUB_PATH: join(root, 'path') };
+    for (const name of Object.keys(env).filter((name) => name.startsWith('JAVA_HOME'))) delete env[name];
+    const result = spawnSync('bash', [resolve('java/runner-jdk.sh')], { env, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.match(readFileSync(join(root, 'env'), 'utf8'), /^JAVA_HOME=.+/);
+    assert.match(readFileSync(join(root, 'path'), 'utf8'), /\/bin\n$/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

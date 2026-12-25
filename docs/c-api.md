@@ -1,6 +1,6 @@
 # ricemath-fluid-twophase, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
@@ -42,23 +42,34 @@ LD_LIBRARY_PATH=target/release ./prog
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-twophase/releases).
-The workflow builds archives for these targets:
+The workflow builds 10 archives. The normal archive of each target is built for the baseline processor. Use it unless you know the processor level of every machine that runs your program.
 
-| Target | Archive type |
-|---|---|
-| `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| `x86_64-apple-darwin` | `.tar.gz` |
-| `aarch64-apple-darwin` | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | `.zip` |
+| Archive | Target | Level | Archive type |
+|---|---|---|---|
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu` (normal, recommended) | `x86_64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-unknown-linux-gnu` (normal, recommended) | `aarch64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-apple-darwin` (normal, recommended) | `x86_64-apple-darwin` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-apple-darwin` (normal, recommended) | `aarch64-apple-darwin` | baseline | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc` (normal, recommended) | `x86_64-pc-windows-msvc` | baseline | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-aarch64-pc-windows-msvc` (normal, recommended) | `aarch64-pc-windows-msvc` | baseline | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` | `.tar.gz` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` | `.zip` |
+| `ricemath-fluid-twophase-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | `.zip` |
 
-The archive name is `ricemath-fluid-twophase-capi-<version>-<target>.tar.gz`.
-Windows uses `ricemath-fluid-twophase-capi-<version>-<target>.zip`.
+The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each one is replayed against the baseline results before release. If the build machine has no `x86-64-v4` processor, the archive is built and not run, and the release text says so.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows `x86-64-v2`, `x86-64-v3` or `x86-64-v4` with `(supported, searched)`.
+A program stops with an illegal instruction on a processor below the level of its archive.
+
+The archive name is `ricemath-fluid-twophase-capi-<version>-<target>.tar.gz`, and for a level archive `ricemath-fluid-twophase-capi-<version>-<target>-<level>.tar.gz`.
+Windows uses `.zip` in the same way.
 Each archive has a folder with the same name, without the archive extension.
 The folder has `include/ricemath_fluidtwophase.h`, shared and static libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 On Windows, `lib/` also has the DLL import library (`.dll.lib`).
 
-Download `SHA256SUMS.txt` and all five archives from the same release into one folder.
+Download `SHA256SUMS.txt` and all 10 archives from the same release into one folder.
 Run this command in that folder with a SHA256 tool:
 
 ```sh
@@ -2202,6 +2213,17 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 
 - **Method:** It uses the power-law formula of Baroczy.
 
+## Uncertainty propagation
+
+Include `ricemath_fluid_twophase_uncertain.h` (it includes the plain header, which does not change). Each function with an uncertain form has `rm_fluidtwophase_<name>_propagate` and `rm_fluidtwophase_<name>_propagate_f32`. The five functions of the basic module have no such form yet.
+
+- `values` and `std_devs` hold the N real inputs in the order of the plain call. A phases struct counts as its four fields. A standard deviation is not negative, not infinite and not NaN.
+- `corr` is NULL (independent inputs) or N times N numbers, row-major, symmetric, with a diagonal of 1.
+- `out_value`, `out_std_dev` and `out_note` get one number each. `out_grad` is NULL or gets N partial derivatives, also of exact inputs.
+- `out_note` is 0, or `kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: an input is within two standard deviations of a limit, or a seam is near. Kind 2 is `unavailable`. A call with a note returns status 0. `rm_fluidtwophase_note_text(note)` gives a static text.
+- A jump at a seam leaves no output: the status is `RM_FLUIDTWOPHASE_UNAVAILABLE` (6). A bad `std_dev` is kind 1 at argument 2 with field `std_dev`. A bad `corr` is kind 1 at argument 3.
+- After any status other than 0, no output buffer is written.
+
 ## Errors
 
 Success is 0. For an error, the status is `kind + 256 * (k + 1)`, where `k` is the zero-based position of the bad argument. If no argument is named, the status is the bare `kind`. To get `k`, use `code / 256 - 1`. For example, a bad `x` at position 0 gives 257. A bad viscosity inside `phases` at position 1 gives 513.
@@ -2342,3 +2364,59 @@ invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured calls (`_u` and `_f32_u`)
+
+The optional header `ricemath_fluid_twophase_uncertain.h` also declares
+`rm_fluid_twophase_<name>_u` (double) and `rm_fluid_twophase_<name>_f32_u` (float) for every function
+that has a `_propagate` form. The parameter order is the plain order. Each real input is an
+`rm_measured` (`value`, `std_dev`); each phases pointer is a `rm_fluid_twophase_phases_u` (or
+`_f32_u`) with four `rm_measured` fields; the result is one `rm_measured_out` (`value`, `std_dev`,
+`note`); the error detail stays last. The inputs are independent.
+
+Frozen layout: `rm_measured` is 16 bytes (`std_dev` at offset 8; float form 8 bytes, offset 4).
+`rm_measured_out` is 24 bytes (`note` at offset 16; float form 12 bytes, offset 8). Each type has its
+own include guard (`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED`,
+`RM_MEASURED_OUT_F32_DEFINED`), so another ricemath header can define the same types.
+
+Always inspect `note`: 0 means nothing to report; otherwise it is kind + 256 * (input position + 1);
+use `rm_fluidtwophase_note_text` for the static text. The calls give the same bits as the
+`_propagate` calls. On any status other than 0 the output memory is unchanged; a bad `std_dev` gives
+kind 1 with the field name `std_dev`. The five functions of module `basic` and `phases_new` have no
+measured form.
+
+## Numbers with an uncertainty
+
+Use the optional header `ricemath_fluid_twophase_uncertain.h` when an input is a measurement with a standard deviation. The release archive holds both headers. The plain header and the plain calls do not change.
+
+The plain call and the measured call of `zivi_void_fraction` side by side:
+
+```c
+/* plain: numbers in, number out */
+rm_fluidtwophase_zivi_void_fraction(0.1, &p, &plain, NULL);
+
+/* measured: each input has a value and a std_dev; the result has a note */
+rm_fluid_twophase_zivi_void_fraction_u(x, &m, &out, NULL);
+```
+
+Read `out.note` after every call, also when the status is 0. A note of 0 means nothing to report. Kind 1 is `near_limit`: an input is within two standard deviations of a limit. Kind 2 is `unavailable`: the output has no value. A bad `std_dev` gives an error status and leaves the output unchanged. `rm_fluidtwophase_note_text(note)` gives a static text.
+
+The example is [capi/examples/uncertain.c](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/examples/uncertain.c). The `rm_fluid_twophase_<name>_f32_u` calls do the same in float.
+
+<!-- expected output of capi/examples/uncertain.c -->
+```text
+plain: 0.938365521399099
+measured: 0.938365521399099 +- 0.00642619
+measured: note 0 (nothing to report)
+near the limit: status=0
+near the limit: note kind=1 input=0 text=near_limit: input 1 is within two standard deviations of a limit or a seam
+bad std_dev: status=513 kept=1
+linked: 0.938365521399099 +- 0.00644672 d/dx=0.642619
+linked: note 0 (nothing to report)
+```
+
+The lower-level form is `rm_fluidtwophase_zivi_void_fraction_propagate`. It takes the inputs as arrays and an optional `corr` matrix for inputs that are linked. The example ends with this call:
+
+```c
+rm_fluidtwophase_zivi_void_fraction_propagate(values, sds, corr, &value, &sd, &note, grad, NULL);
+```

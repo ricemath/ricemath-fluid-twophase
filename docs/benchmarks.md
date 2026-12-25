@@ -68,3 +68,27 @@ Run the table and README regression with:
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --bench batch benchmark_document_has_complete_table
 ```
+
+## Plain scalar calls
+
+This table gives the time of one plain call (no uncertainty) at the head of the row
+`TWOPH-UNCERTAIN-01`. It is the reference for later work that adds uncertain numbers.
+A caller who does not want uncertainty must see no change in these times.
+
+Method: `cargo test --offline --locked --release --bench plain_calls plain_call_timings -- --ignored --nocapture`.
+Each sample runs 2,000,000 calls in a loop. The quality cycles through 997 interior values,
+(i + 0.5) / 997. Phase properties: densities 1000 and 1, viscosities 0.001 and 0.000018.
+The loop passes inputs and outputs through black_box and sums the results.
+The time is the median of five samples after one warm-up run, in nanoseconds per call,
+and includes the loop and the sum. Default compiler target settings, no SIMD feature.
+Processor: Intel Xeon E5-2699 v4 (Broadwell). Short samples vary by several nanoseconds
+from run to run; compare only runs on the same processor.
+
+| Plain function | Type | ns per call |
+|---|---|---|
+| homogeneous_void_fraction | f64 | 12.526 |
+| homogeneous_void_fraction | f32 | 8.222 |
+| homogeneous_density | f64 | 7.107 |
+| homogeneous_density | f32 | 8.321 |
+| mcadams_viscosity | f64 | 7.140 |
+| mcadams_viscosity | f32 | 8.477 |

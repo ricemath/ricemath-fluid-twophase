@@ -1980,6 +1980,10 @@ fn dts_functions() -> Vec<(String, Vec<String>)> {
         .skip(1)
         .filter_map(|l| {
             let l = l.trim();
+            // Each member has the plain overload first and a measured overload second: read the plain one.
+            if !l.ends_with("): number;") {
+                return None;
+            }
             let open = l.find('(')?;
             let close = l.find("):")?;
             let params = l[open + 1..close]
@@ -2291,6 +2295,10 @@ fn pub_fns() -> Vec<PubFn> {
                 .chars()
                 .take_while(|c| c.is_alphanumeric() || *c == '_')
                 .collect();
+            // The uncertain forms have their own tests (tests/uncertain_*.rs).
+            if name.ends_with("_u") || name.ends_with("_u_f32") || name.ends_with("_propagate") {
+                continue;
+            }
             let mut doc = Vec::new();
             for prev in lines[..i].iter().rev() {
                 let t = prev.trim_start();
@@ -2450,6 +2458,8 @@ fn fixture_files() -> Vec<(String, String)> {
     // critical_fittings.tsv belongs to a planned module with its own layout; tests/critical_fittings_prereq.rs checks it.
     let mut v = files_in(&["tests/fixtures", "tests/data"], "tsv");
     v.retain(|(p, _)| !p.ends_with("/critical_fittings.tsv"));
+    // uncertain_reference.tsv has its own layout; tests/uncertain.rs and tests/uncertain_boiling.rs replay it.
+    v.retain(|(p, _)| !p.ends_with("/uncertain_reference.tsv"));
     v
 }
 

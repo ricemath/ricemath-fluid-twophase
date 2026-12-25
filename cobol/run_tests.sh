@@ -22,11 +22,17 @@ build() {
 build api cobol/test/api.cob
 build replay cobol/test/replay.cob
 build example cobol/example/example.cob
+build measured cobol/test/measured.cob
+build measured_example cobol/example/measured.cob
 "$work/api" | tee "$work/tests.out"
 "$work/replay" | tee -a "$work/tests.out"
 # Both programs must reach their last line.
 grep -qx 'api: all checks passed' "$work/tests.out"
 grep -Eqx 'replay: [1-9][0-9]* rows, 0 failures' "$work/tests.out"
+# The -U test reads every row of the reference table.
+RICEMATH_UNCERTAIN_REFERENCE="$PWD/tests/data/uncertain_reference.tsv" "$work/measured" | tee "$work/measured.out"
+grep -qx 'measured: all checks passed' "$work/measured.out"
+"$work/measured_example" > "$work/measured_example.out"
 "$work/example" > "$work/example.out"
 block() {
   awk -v mark="<!-- $1 -->" '
@@ -38,3 +44,5 @@ block() {
 }
 block "expected output of cobol/example/example.cob" | diff -u - "$work/example.out"
 block "source of cobol/example/example.cob" | diff -u - cobol/example/example.cob
+block "expected output of cobol/example/measured.cob" | diff -u - "$work/measured_example.out"
+block "source of cobol/example/measured.cob" | diff -u - cobol/example/measured.cob

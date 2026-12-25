@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RiceMath.FluidTwophase</AssemblyName>
+    <RootNamespace>RiceMath.FluidTwophase</RootNamespace>
+    <Description>Two-phase flow functions over the ricemath_fluid_twophase_capi C library.</Description>
+    <PackageId>RiceMath.FluidTwophase</PackageId>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-twophase</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>fluid;two-phase;pipe-flow;pressure-drop</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeStage>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="" Visible="false" />
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.FluidTwophase.Tests" />
+  </ItemGroup>
+</Project>

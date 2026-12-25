@@ -3,8 +3,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "ricemath_fluidtwophase.h"
+#include "ricemath_fluid_twophase_uncertain.h"
 typedef int32_t (*Element)(size_t, const mxArray **, const mxArray *, rm_fluidtwophase_error_detail *);
-typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; } Entry;
+typedef int32_t (*Propagate)(const double *, const double *, double *, double *, int32_t *, double *,
+                             rm_fluidtwophase_error_detail *);
+typedef struct { const char *name; int inputs; int phases; Element wide; Element narrow; Propagate prop; const char *labels; } Entry;
+enum { MAX_UNCERTAIN_INPUTS = 32 };
 #include "ricemath_fluidtwophase_mex_table.h"
 static const char *phase_fields[] = {"rho_liquid", "rho_gas", "mu_liquid", "mu_gas"};
 static const size_t entry_count = sizeof(entries) / sizeof(entries[0]);
@@ -58,8 +62,83 @@ static mxArray *make_error(const rm_fluidtwophase_error_detail *detail) {
     }
     return result;
 }
+static int scalar_number(const mxArray *value, double *out) {
+    if ((mxGetClassID(value) != mxDOUBLE_CLASS && mxGetClassID(value) != mxSINGLE_CLASS) ||
+        mxIsComplex(value) || mxIsSparse(value) || mxGetNumberOfElements(value) != 1) { return 0; }
+    *out = mxGetScalar(value);
+    return 1;
+}
+static void read_measured(const mxArray *arg, double *value, double *std_dev) {
+    *std_dev = 0.0;
+    if (mxIsStruct(arg)) {
+        if (mxGetNumberOfElements(arg) != 1) {
+            bad_call("Struct arrays are not accepted: pass one scalar struct with value and std_dev");
+            return;
+        }
+        const mxArray *field_value = mxGetField(arg, 0, "value");
+        const mxArray *field_dev = mxGetField(arg, 0, "std_dev");
+        if (field_value == NULL || field_dev == NULL || !scalar_number(field_value, value) ||
+            !scalar_number(field_dev, std_dev)) {
+            bad_call("A measured input needs real scalar fields value and std_dev");
+        }
+        return;
+    }
+    if (!scalar_number(arg, value)) {
+        bad_call("Uncertain calls take real scalar numbers or scalar structs with value and std_dev");
+    }
+}
+static mxArray *evaluate_uncertain(const Entry *entry, int nrhs, const mxArray *prhs[], mxArray **error) {
+    if (entry->prop == NULL) { bad_call("This function has no uncertain form"); return NULL; }
+    if (nrhs - 1 != entry->inputs || entry->inputs > MAX_UNCERTAIN_INPUTS) {
+        bad_call("Wrong argument count"); return NULL;
+    }
+    double values[MAX_UNCERTAIN_INPUTS] = {0};
+    double std_devs[MAX_UNCERTAIN_INPUTS] = {0};
+    double gradient[MAX_UNCERTAIN_INPUTS] = {0};
+    for (int arg = 0; arg < entry->inputs; ++arg) {
+        read_measured(prhs[arg + 1], &values[arg], &std_devs[arg]);
+    }
+    double value = 0.0;
+    double std_dev = 0.0;
+    int32_t note = 0;
+    rm_fluidtwophase_error_detail detail = {0};
+    if (entry->prop(values, std_devs, &value, &std_dev, &note, gradient, &detail) != 0) {
+        *error = make_error(&detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *grad = mxCreateDoubleMatrix(1, (mwSize)entry->inputs, mxREAL);
+    (void)memcpy(mxGetPr(grad), gradient, (size_t)entry->inputs * sizeof(double));
+    const int32_t kind = note % 256;
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(std_dev));
+    mxSetField(result, 0, "gradient", grad);
+    mxSetField(result, 0, "unavailable", mxCreateString(kind == 2 ? rm_fluidtwophase_note_text(note) : ""));
+    if (kind == 1) {
+        char label[96] = "";
+        const char *start = entry->labels;
+        for (int32_t skip = note / 256 - 1; skip > 0 && start != NULL; --skip) {
+            start = strchr(start, ',');
+            if (start != NULL) { ++start; }
+        }
+        if (start != NULL && note >= 256) {
+            const char *stop = strchr(start, ',');
+            const size_t length = stop != NULL ? (size_t)(stop - start) : strlen(start);
+            (void)snprintf(label, sizeof(label), "%.*s", (int)length, start);
+        }
+        mexWarnMsgIdAndTxt("ricemath:fluidtwophase:near_limit", "input %s: %s", label,
+                           rm_fluidtwophase_note_text(note));
+    }
+    return result;
+}
 static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[], mxArray **error) {
     if (nrhs - 1 != entry->inputs) { bad_call("Wrong argument count"); return NULL; }
+    for (int arg = 1; arg < nrhs; ++arg) {
+        if (!mxIsNumeric(prhs[arg]) && !mxIsLogical(prhs[arg])) {
+            return evaluate_uncertain(entry, nrhs, prhs, error);
+        }
+    }
     const mxArray *first = prhs[1];
     const mxClassID type = mxGetClassID(first);
     const size_t count = mxGetNumberOfElements(first);

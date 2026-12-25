@@ -73,6 +73,7 @@ pub mod flow;
 pub mod friedel;
 pub mod gradient;
 pub mod separated;
+pub mod uncertain;
 pub mod void_drift;
 pub mod void_slip;
 

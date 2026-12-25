@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img" aria-labelledby="title description">
+  <title id="title">Useful routes through the function groups</title>
+  <desc id="description">Checked phase properties and quality feed one chosen void-fraction model. Its result feeds actual speeds, density and hydrostatic pressure. A separate friction route uses reference gradients. Inlet and outlet states feed acceleration pressure change. Illustration, not to scale.</desc>
+  <rect x="2" y="2" width="896" height="536" rx="16" fill="#fff" stroke="#334155" stroke-width="3"/>
+  <g fill="#eff6ff" stroke="#1e3a8a" stroke-width="2">
+    <rect x="26" y="65" width="250" height="80" rx="8"/>
+    <rect x="326" y="65" width="250" height="80" rx="8"/>
+    <rect x="626" y="65" width="248" height="80" rx="8"/>
+    <rect x="326" y="215" width="548" height="85" rx="8"/>
+    <rect x="26" y="355" width="390" height="82" rx="8"/>
+    <rect x="486" y="355" width="388" height="82" rx="8"/>
+  </g>
+  <g fill="none" stroke="#1e3a8a" stroke-width="3">
+    <path d="M276 105 H320 M309 98 L320 105 L309 112"/>
+    <path d="M576 105 H620 M609 98 L620 105 L609 112"/>
+    <path d="M750 145 V209 M743 198 L750 209 L757 198"/>
+    <path d="M416 396 H480 M469 389 L480 396 L469 403"/>
+  </g>
+  <g font-family="sans-serif" font-size="18" fill="#172554">
+    <text x="26" y="37" font-size="23">Choose a route for the quantity you need</text>
+    <text x="42" y="96">Phases::new + quality</text>
+    <text x="42" y="123" font-size="16">Supply fluid properties</text>
+    <text x="342" y="96">Choose an area model</text>
+    <text x="342" y="123" font-size="16">Equal speed, slip or drift</text>
+    <text x="642" y="96">Gas area share</text>
+    <text x="642" y="123" font-size="16">Void fraction alpha</text>
+    <text x="342" y="246">Actual speeds, density, fluid weight</text>
+    <text x="342" y="278" font-size="16">Add mass flux, quality, gravity or slope as needed</text>
+    <text x="26" y="335">Separate friction route</text>
+    <text x="42" y="385">friction_gradient</text>
+    <text x="42" y="414" font-size="16">Use the method's reference mass flux</text>
+    <text x="502" y="385">Choose a friction method</text>
+    <text x="502" y="414" font-size="16">Combine gradients or apply a multiplier</text>
+    <text x="26" y="479">Inlet and outlet states also feed acceleration pressure change.</text>
+    <text x="26" y="515" font-size="16">Illustration, not to scale. Alternative models are not steps in series.</text>
+  </g>
+</svg>

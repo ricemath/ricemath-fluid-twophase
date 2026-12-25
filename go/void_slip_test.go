@@ -38,11 +38,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := rustGoVoidPorts()
 	names := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
 	seen := make(map[string]bool)
+	pending := make(map[string]bool)
+	for _, name := range pendingGo {
+		pending[name] = true
+	}
+	seenPending := make(map[string]bool)
 	for _, module := range strings.Fields("basic chisholm flow friedel gradient separated void_drift void_slip") {
 		source := repoFile(t, "src/"+module+".rs")
 		code, _, _ := strings.Cut(string(source), "#[cfg(test)]")
 		for _, match := range names.FindAllStringSubmatch(code, -1) {
 			name := match[1]
+			if pending[name] {
+				seenPending[name] = true
+				continue
+			}
 			checkTest(t, ports[name] != nil, "Rust function %s has no Go port", name)
 			seen[name] = true
 		}
@@ -51,6 +60,54 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		checkTest(t, seen[name], "Go map has no Rust function: %s", name)
 	}
+	for _, name := range pendingGo {
+		checkTest(t, ports[name] == nil, "pendingGo lists %s, which has a Go function: remove it from the list", name)
+		checkTest(t, seenPending[name], "pendingGo lists %s, which is no longer in Rust", name)
+	}
+}
+
+// pendingGo lists the Rust functions of the uncertain forms (`_u` and `_propagate`) that Go does not have yet.
+// The Go row for uncertain numbers empties this list.
+var pendingGo = []string{
+	"martinelli_parameter_u", "martinelli_parameter_propagate",
+	"chisholm_liquid_multiplier_u", "chisholm_liquid_multiplier_propagate",
+	"chisholm_gas_multiplier_u", "chisholm_gas_multiplier_propagate",
+	"lockhart_martinelli_gradient_u", "lockhart_martinelli_gradient_propagate",
+	"drift_flux_quality_u", "drift_flux_quality_propagate",
+	"total_superficial_velocity_u", "total_superficial_velocity_propagate",
+	"superficial_gas_velocity_u", "superficial_gas_velocity_propagate",
+	"superficial_liquid_velocity_u", "superficial_liquid_velocity_propagate",
+	"equilibrium_quality_u", "equilibrium_quality_propagate",
+	"slip_quality_u", "slip_quality_propagate",
+	"slip_ratio_u", "slip_ratio_propagate",
+	"friedel_multiplier_u", "friedel_multiplier_propagate",
+	"two_phase_froude_number_u", "two_phase_froude_number_propagate",
+	"two_phase_weber_number_u", "two_phase_weber_number_propagate",
+	"friction_gradient_u", "friction_gradient_propagate",
+	"muller_steinhagen_heck_gradient_u", "muller_steinhagen_heck_gradient_propagate",
+	"gronnerud_multiplier_u", "gronnerud_multiplier_propagate",
+	"gronnerud_gradient_u", "gronnerud_gradient_propagate",
+	"void_weighted_density_u", "void_weighted_density_propagate",
+	"momentum_density_u", "momentum_density_propagate",
+	"acceleration_pressure_change_u", "acceleration_pressure_change_propagate",
+	"homogeneous_acceleration_pressure_change_u", "homogeneous_acceleration_pressure_change_propagate",
+	"hydrostatic_gradient_u", "hydrostatic_gradient_propagate",
+	"gas_velocity_u", "gas_velocity_propagate",
+	"liquid_velocity_u", "liquid_velocity_propagate",
+	"drift_flux_void_fraction_u", "drift_flux_void_fraction_propagate",
+	"zivi_void_fraction_u", "zivi_void_fraction_propagate",
+	"chisholm_void_fraction_u", "chisholm_void_fraction_propagate",
+	"smith_void_fraction_u", "smith_void_fraction_propagate",
+	"armand_void_fraction_u", "armand_void_fraction_propagate",
+	"lockhart_martinelli_void_fraction_u", "lockhart_martinelli_void_fraction_propagate",
+	"fauske_void_fraction_u", "fauske_void_fraction_propagate",
+	"huq_loth_void_fraction_u", "huq_loth_void_fraction_propagate",
+	"baroczy_void_fraction_u", "baroczy_void_fraction_propagate",
+	"rouhani_axelsson_void_fraction_u", "rouhani_axelsson_void_fraction_propagate",
+	"gregory_scott_void_fraction_u", "gregory_scott_void_fraction_propagate",
+	"nicklin_wilkes_davidson_void_fraction_u", "nicklin_wilkes_davidson_void_fraction_propagate",
+	"dix_void_fraction_u", "dix_void_fraction_propagate",
+	"rouhani_axelsson_2_void_fraction_u", "rouhani_axelsson_2_void_fraction_propagate",
 }
 
 func rustGoVoidPorts() map[string]any {

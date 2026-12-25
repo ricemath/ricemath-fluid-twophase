@@ -1,6 +1,6 @@
 # ricemath-fluid-twophase, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
@@ -1612,6 +1612,41 @@ fprintf('%s\n', ricemath.fluidtwophase.version());
 ```
 
 - **Method:** It returns the version text of the compiled library.
+
+## Uncertain inputs
+
+A plain call takes numbers and returns a number. It does not change.
+
+A second form takes a number with a measured spread. Give it as a scalar struct with the fields `value` and
+`std_dev`. You can mix numbers and structs in one call, in the usual argument order. A plain number counts as exact
+(`std_dev` 0). The call returns a struct with `value`, `std_dev`, `gradient` and `unavailable`.
+
+```matlab
+% Plain call: one number.
+alpha = ricemath.fluidtwophase.thom_void_fraction(0.3, 20);
+% Same function name with a measured quality: a struct.
+x = struct('value', 0.3, 'std_dev', 0.01);
+result = ricemath.fluidtwophase.thom_void_fraction(x, 20);
+fprintf('%.6g +/- %.3g\n', result.value, result.std_dev);
+```
+
+`result.value` is the plain result. `result.gradient` is a row with the derivative of the result with respect to each
+input, in argument order. A phases struct takes a number or a measured struct in each of its four fields.
+
+The inputs are independent. The library does not know if two measured inputs depend on each other. It computes
+`std_dev` as the square root of the sum of the squared products of each gradient entry and its input `std_dev`. For
+inputs that depend on each other, use `gradient` and your own covariance: the variance is `g * C * g'`, where `g` is
+the gradient row and `C` is the covariance matrix of the inputs. A `std_dev` has the unit of its input. For a
+temperature, it is a difference.
+
+These inputs give an error with the identifier `ricemath:fluidtwophase:invalid_input`: a struct array, a missing
+field, a negative, infinite or NaN `std_dev` (the message names `std_dev`), and a value outside the range of the
+function. If a value is within two `std_dev` of a limit, you get the full result and the warning
+`ricemath:fluidtwophase:near_limit`. The message names the input. If a step in the formula is too large to
+estimate, the result is NaN and `unavailable` holds the reason. If no result is left, the call throws an error.
+
+MATLAB cannot tell a RiceMath `Uncertain` handle that is stored in a plain double from a plain number. Pass a struct
+with `value` and `std_dev` for a measured input.
 
 ## Errors
 

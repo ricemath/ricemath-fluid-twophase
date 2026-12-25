@@ -215,6 +215,44 @@ field: x; reason: outside its interval
 error: invalid input x: outside its interval
 ```
 
+## Uncertainty
+
+Each plain function has a `U` form that takes a `Measured` value (a value and its standard deviation) for each input
+and returns a `Result` with the value, `StdDev` and `Gradient`. `Exact(v)` is a number with standard deviation 0.
+The slice form `<Name>Propagate` also takes a correlation matrix.
+
+The table shows the plain call and the corresponding `U` call. Plain calls do not change: their signatures, results
+and errors are the same as before. The `U` call gives the same nominal value, bit for bit, and adds the standard deviation.
+
+| Plain call | `U` call |
+|---|---|
+| `FrictionGradient(f, g, d, rho)` | `FrictionGradientU(f, g, d, rho)` with `Measured[T]` arguments |
+| `SlipVoidFraction(x, phases, s)` | `SlipVoidFractionU(x, phases, s)` with `MeasuredPhases[T]` |
+
+```go
+plain, err := fluidtwophase.FrictionGradient(0.02, 300.0, 0.05, 40.0)
+if err != nil {
+	panic(err)
+}
+res, err := fluidtwophase.FrictionGradientU(
+	fluidtwophase.Exact(0.02),
+	fluidtwophase.Exact(300.0),
+	fluidtwophase.Exact(0.05),
+	fluidtwophase.Measured[float64]{Value: 40.0, StdDev: 2.0},
+)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("same nominal value: %t\n", res.Value == plain)
+fmt.Printf("has std_dev: %t\n", res.StdDev > 0)
+```
+
+<!-- expected output of go/example_uncertain_test.go -->
+```text
+same nominal value: true
+has std_dev: true
+```
+
 ## cgo package
 
 The optional package `fluidtwophasecgo` returns the Rust results through the C library:

@@ -1,6 +1,6 @@
 # @ricemath/fluid-twophase, for JavaScript and TypeScript
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/under-construction.md#vb)
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong.
 
@@ -1643,6 +1643,62 @@ console.log(f32.homogeneousAccelerationPressureChange(300, 0.1, [1000, 1.2, 0.00
 ### `fittingMultiplierChisholm`
 
 `module.f64.fittingMultiplierChisholm(x, rhoLiquid, rhoGas, b)` calls `fitting_multiplier_chisholm`; `module.f32` selects f32. Scalar SI inputs, results and errors match Rust.
+
+## Uncertain inputs
+
+Plain calls do not change. A call with numbers returns a number, as before. The same member also accepts
+a measured input: a record `{ value, stdDev }`. You can mix numbers and records in argument order. A
+number is exact (its deviation is 0). A `phases` list or object may hold records too.
+
+Plain call and call with an uncertainty, side by side:
+
+```js
+const phases = [1000, 1.2, 1e-3, 1e-5];
+
+// Plain call: returns a number.
+f64.ziviVoidFraction(0.3, phases);
+// 0.9743274377599358
+
+// Same call with an uncertainty: returns an object.
+const r = f64.ziviVoidFraction(
+  { value: 0.3, stdDev: 0.01 },
+  [{ value: 1000, stdDev: 5 }, { value: 1.2, stdDev: 0.06 }, 1e-3, 1e-5],
+);
+// r.value     0.9743274377599358 (the bits of the plain call)
+// r.stdDev    0.0014563337840676845
+// r.gradient  [0.11911181803854418, 0.00001667565452539618, -0.013896378771163485, 0, 0]
+```
+
+The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. `gradient` has one partial
+derivative for each input in the order of the plain call (the four `phases` values count as four), also
+for an exact input. `stdDev` keeps the unit of the value. A temperature deviation is a difference.
+
+**The inputs are independent.** The module treats each record as its own, unrelated measurement:
+the variance is the sum of the squares of each gradient entry times its deviation. The module takes no
+correlation. A RiceMath `Uncertain` object is refused with an error, because its correlations would be
+lost. If two inputs are correlated, use the gradient `g`, the deviations `s` and your correlation
+matrix `C`: the variance is the sum over all `i` and `j` of `g[i] * g[j] * s[i] * s[j] * C[i][j]`.
+
+```js
+// rho_liquid and rho_gas (entries 1 and 2) have a correlation of 0.5.
+const s = [0.01, 5, 0.06, 0, 0];
+const c = (i, j) => (i === j ? 1 : (i + j === 3 && i * j === 2 ? 0.5 : 0));
+let variance = 0;
+r.gradient.forEach((gi, i) => r.gradient.forEach((gj, j) => { variance += gi * gj * s[i] * s[j] * c(i, j); }));
+Math.sqrt(variance);
+// 0.0014322669887818782
+```
+
+Errors and notes:
+
+- A negative, infinite or NaN `stdDev` throws `FluidTwophaseError` with the reason `std_dev of input ... is negative, infinite or NaN`.
+- A nominal value out of range throws the same error as the plain call.
+- If the nominal value is valid but its interval of two standard deviations leaves the range, or the
+  value is near a formula seam, the full result comes back with `warnings: [{ kind: 'near_limit', input }]`,
+  and `console.warn` prints `near_limit: input`.
+- Near a formula seam with a small step (at most 0.01 times the largest deviation of the output),
+  the module compares all side combinations and widens `stdDev`. Near a seam with a larger step,
+  `stdDev` and `gradient` are `null` and `unavailable` holds the reason; `value` stays normal.
 
 ## Errors
 
