@@ -108,6 +108,24 @@ It prints:
 error: invalid input x: outside its interval
 ```
 
+## Numbers with an uncertainty
+
+Read this section after the plain calls above. The plain calls do not change. If an input is measured, give it as a value and a standard deviation, in the order of the plain function:
+
+```rust
+use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction};
+use ricemath_fluid_twophase::basic::homogeneous_void_fraction_u;
+use ricemath_fluid_twophase::uncertain::Measured;
+let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
+let plain = homogeneous_void_fraction(0.01, phases).unwrap();
+let exact = Measured::exact;
+let phases_u = Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
+let measured = homogeneous_void_fraction_u(Measured::new(0.01, 0.002).unwrap(), phases_u).unwrap();
+// measured.value has the bits of plain; measured.std_dev is 0.0166
+```
+
+Read the [guide on numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and correlated inputs.
+
 ## Functions
 
 The table is the index of all free functions of the crate. Each name links to its section below.

@@ -57,7 +57,9 @@ BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["java/README.md", "csharp/README.md"]
 PAGES += ["fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
+PAGES += ["docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
+NO_FUNCTIONS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
 
 
@@ -170,7 +172,7 @@ def check(root: pathlib.Path) -> list[str]:
             continue
         rel = path.relative_to(root).as_posix()
         errors.extend(_check_text(rel, path.name, text))
-        if path.name != "under-construction.md":
+        if path.name not in NO_FUNCTIONS:
             errors.extend(_check_functions(rel, text, funcs, reference))
     return errors
 

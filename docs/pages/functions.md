@@ -1499,6 +1499,15 @@ Each function below also has a form with the ending `_u` and a form with the end
 - `zivi_void_fraction_u`, `chisholm_void_fraction_u`, `smith_void_fraction_u`, `armand_void_fraction_u`, `fauske_void_fraction_u`, `huq_loth_void_fraction_u`, `gregory_scott_void_fraction_u`: limits: `x` from 0 to 1 and the phases. No corner and no jump: the formulas have no seam, and the slopes are finite on the whole range.
 - `lockhart_martinelli_void_fraction_u`, `baroczy_void_fraction_u`, `dix_void_fraction_u`: limits: `x` from 0 to 1 and the phases (`dix` also needs `sigma`, `mass_flux` and `g` above 0). The slope in `x` is infinite at `x = 0` and `x = 1` (for `dix` at `x = 1`): with a standard deviation above 0 on `x` there, the output is unavailable and the reason names `x`; inside the range near that edge the result is normal with `near_limit`.
 - `rouhani_axelsson_void_fraction_u`, `nicklin_wilkes_davidson_void_fraction_u`, `rouhani_axelsson_2_void_fraction_u`: limits: `x` from 0 to 1, `mass_flux`, `g` (and `sigma` or `diameter` where the function has them) above 0, and the phases. No corner and no jump.
+- `thom_void_fraction_u`: limits: `x` from 0 to 1, `gamma > 0`. No corner and no jump.
+- `thom_boiling_superheat_u`: limits: `heat_flux >= 0`, `pressure >= 0`. No corner and no jump.
+- `cooper_pool_boiling_htc_u`: limits: `p_r` strictly between 0 and 1, `roughness_um`, `molar_mass`, `heat_flux` above 0. No corner and no jump.
+- `chen_enhancement_factor_u`: limit: `x_tt > 0`. Jump where `1/x_tt = 0.1` (`x_tt = 10`): the formula changes and the value steps. Within 2 standard deviations of `x_tt` of that point the output is unavailable and the reason names `x_tt`.
+- `chen_suppression_factor_u`: limit: `re_tp >= 0`. No corner and no jump.
+- `nusselt_vertical_condensation_htc_u`: limits: all eight inputs above 0. No corner and no jump.
+- `shah_condensation_htc_u`: limits: `h_liquid >= 0`, `x` from 0 to 1, `p_r` strictly between 0 and 1. No corner and no jump.
+- `martinelli_parameter_u`, `chisholm_liquid_multiplier_u`, `chisholm_gas_multiplier_u`, `lockhart_martinelli_gradient_u`: limits: `dp_liquid >= 0`, `dp_gas > 0` for the first; `martinelli > 0` (liquid) or `>= 0` (gas) and `c >= 0` for the multipliers; `dp_liquid`, `dp_gas`, `c >= 0` for the gradient. No corner and no jump.
+- `chisholm_b_coefficient_u`, `chisholm_b_multiplier_u`, `chisholm_b_gradient_u`: limits: `gamma > 0`, `mass_flux > 0`; the last two also need `x` from 0 to 1 and `dp_liquid_only`, `dp_gas_only` above 0. The coefficient is a table, so the formula changes at `gamma = 9.5`, `gamma = 28` and at mass fluxes 500, 600 and 1900. Corner: `mass_flux = 500` with `gamma <= 9.5` (the value is continuous, the slope changes): the result has `near_limit` and the larger standard deviation plus the step. Every other seam is a jump: within 2 standard deviations the output is unavailable and the reason names `gamma` or `mass_flux`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
