@@ -446,6 +446,37 @@ is
      Convention    => C,
      External_Name => "rm_fluidtwophase_two_phase_weber_number_propagate";
 
+   function Slip_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_slip_void_fraction_propagate";
+   function Homogeneous_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_homogeneous_void_fraction_propagate";
+   function Homogeneous_Density_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_homogeneous_density_propagate";
+   function Mcadams_Viscosity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_mcadams_viscosity_propagate";
+   function Lockhart_Martinelli_Xtt_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_lockhart_martinelli_xtt_propagate";
+
    --  Weak: a program that never calls a measured overload links without the
    --  capi library.
    pragma Weak_External (Zivi_C);
@@ -503,6 +534,11 @@ is
    pragma Weak_External (Total_Superficial_Velocity_C);
    pragma Weak_External (Two_Phase_Froude_Number_C);
    pragma Weak_External (Two_Phase_Weber_Number_C);
+   pragma Weak_External (Slip_Void_Fraction_C);
+   pragma Weak_External (Homogeneous_Void_Fraction_C);
+   pragma Weak_External (Homogeneous_Density_C);
+   pragma Weak_External (Mcadams_Viscosity_C);
+   pragma Weak_External (Lockhart_Martinelli_Xtt_C);
 
    function Call_C
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
@@ -617,7 +653,17 @@ is
          when Two_Phase_Froude_Number =>
            Two_Phase_Froude_Number_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Two_Phase_Weber_Number =>
-           Two_Phase_Weber_Number_C (V, S, C, O_V, O_S, O_N, O_G, D));
+           Two_Phase_Weber_Number_C (V, S, C, O_V, O_S, O_N, O_G, D)
+         when Slip_Void_Fraction =>
+           Slip_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D)
+         when Homogeneous_Void_Fraction =>
+           Homogeneous_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D)
+         when Homogeneous_Density =>
+           Homogeneous_Density_C (V, S, C, O_V, O_S, O_N, O_G, D)
+         when Mcadams_Viscosity =>
+           Mcadams_Viscosity_C (V, S, C, O_V, O_S, O_N, O_G, D)
+         when Lockhart_Martinelli_Xtt =>
+           Lockhart_Martinelli_Xtt_C (V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Propagate
      (Fn          : Function_Id;

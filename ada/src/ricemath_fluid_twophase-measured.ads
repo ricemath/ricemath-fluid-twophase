@@ -135,7 +135,12 @@ is
       Superficial_Liquid_Velocity,
       Total_Superficial_Velocity,
       Two_Phase_Froude_Number,
-      Two_Phase_Weber_Number);
+      Two_Phase_Weber_Number,
+      Slip_Void_Fraction,
+      Homogeneous_Void_Fraction,
+      Homogeneous_Density,
+      Mcadams_Viscosity,
+      Lockhart_Martinelli_Xtt);
 
    --  Call one C export. Names has one entry for each input.
    function Propagate
