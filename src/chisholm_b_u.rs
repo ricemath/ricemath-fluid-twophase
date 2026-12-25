@@ -199,6 +199,8 @@ fn chisholm_b_coefficient_uncertain<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_b_coefficient`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_coefficient`; see its References.
 pub fn chisholm_b_coefficient_u<T: Float>(
     gamma: Measured<T>,
     mass_flux: Measured<T>,
@@ -231,6 +233,8 @@ pub fn chisholm_b_coefficient_u<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_b_coefficient`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_coefficient`; see its References.
 pub fn chisholm_b_coefficient_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -333,6 +337,8 @@ fn chisholm_b_multiplier_uncertain<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_b_multiplier`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_multiplier`; see its References.
 pub fn chisholm_b_multiplier_u<T: Float>(
     x: Measured<T>,
     dp_liquid_only: Measured<T>,
@@ -374,6 +380,8 @@ pub fn chisholm_b_multiplier_u<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_b_multiplier`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_multiplier`; see its References.
 pub fn chisholm_b_multiplier_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],
@@ -414,6 +422,8 @@ pub fn chisholm_b_multiplier_propagate(
 /// # See also
 ///
 /// - [`chisholm_b_gradient`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_gradient`; see its References.
 pub fn chisholm_b_gradient_u<T: Float>(
     x: Measured<T>,
     dp_liquid_only: Measured<T>,
@@ -455,6 +465,8 @@ pub fn chisholm_b_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_b_gradient`]: the plain call.
+/// # References
+/// - Same method as `chisholm_b_gradient`; see its References.
 pub fn chisholm_b_gradient_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],

@@ -1,10 +1,7 @@
 mcadams_viscosity	source not read: mcadams1942, locator missing
 mcadams_viscosity_u	same as `mcadams_viscosity`: source not read: mcadams1942, locator missing
 mcadams_viscosity_propagate	same as `mcadams_viscosity`: source not read: mcadams1942, locator missing
-homogeneous_void_fraction_batch	next part
-homogeneous_density_batch	next part
-mcadams_viscosity_batch	next part
-slip_void_fraction_batch	next part
+mcadams_viscosity_batch	same as `mcadams_viscosity`: source not read: mcadams1942, locator missing
 thom_boiling_superheat	source not read: thom1965, locator missing
 cooper_pool_boiling_htc	source not read: cooper1984, locator missing
 chen_enhancement_factor	source not read: chen1966, locator missing
@@ -35,12 +32,12 @@ chisholm_gas_multiplier_u	same as `chisholm_gas_multiplier`: source not read: ch
 chisholm_gas_multiplier_propagate	same as `chisholm_gas_multiplier`: source not read: chisholm1967, locator missing
 lockhart_martinelli_gradient_u	same as `lockhart_martinelli_gradient`: source not read: chisholm1967, locator missing
 lockhart_martinelli_gradient_propagate	same as `lockhart_martinelli_gradient`: source not read: chisholm1967, locator missing
-chisholm_b_coefficient_u	next part
-chisholm_b_coefficient_propagate	next part
-chisholm_b_multiplier_u	next part
-chisholm_b_multiplier_propagate	next part
-chisholm_b_gradient_u	next part
-chisholm_b_gradient_propagate	next part
+chisholm_b_coefficient_u	same as `chisholm_b_coefficient`: source not read: chisholm1973, locator missing
+chisholm_b_coefficient_propagate	same as `chisholm_b_coefficient`: source not read: chisholm1973, locator missing
+chisholm_b_multiplier_u	same as `chisholm_b_multiplier`: source not read: chisholm1973, locator missing
+chisholm_b_multiplier_propagate	same as `chisholm_b_multiplier`: source not read: chisholm1973, locator missing
+chisholm_b_gradient_u	same as `chisholm_b_gradient`: source not read: chisholm1973, locator missing
+chisholm_b_gradient_propagate	same as `chisholm_b_gradient`: source not read: chisholm1973, locator missing
 critical_pressure_ratio_leung	source not read: leung1986, locator missing
 critical_mass_flux_leung	source not read: leung1986, locator missing
 critical_slip_ratio_fauske	source not read: fauske1962, locator missing
@@ -68,45 +65,45 @@ gronnerud_multiplier_u	same as `gronnerud_multiplier`: source not read: gronneru
 gronnerud_multiplier_propagate	same as `gronnerud_multiplier`: source not read: gronnerud, locator missing
 gronnerud_gradient_u	same as `gronnerud_gradient`: source not read: gronnerud, locator missing
 gronnerud_gradient_propagate	same as `gronnerud_gradient`: source not read: gronnerud, locator missing
-drift_flux_void_fraction	next part
-rouhani_axelsson_void_fraction	next part
-gregory_scott_void_fraction	next part
-nicklin_wilkes_davidson_void_fraction	next part
-dix_void_fraction	next part
-rouhani_axelsson_2_void_fraction	next part
-drift_flux_void_fraction_u	next part
-drift_flux_void_fraction_propagate	next part
-rouhani_axelsson_void_fraction_u	next part
-rouhani_axelsson_void_fraction_propagate	next part
-gregory_scott_void_fraction_u	next part
-gregory_scott_void_fraction_propagate	next part
-nicklin_wilkes_davidson_void_fraction_u	next part
-nicklin_wilkes_davidson_void_fraction_propagate	next part
-dix_void_fraction_u	next part
-dix_void_fraction_propagate	next part
-rouhani_axelsson_2_void_fraction_u	next part
-rouhani_axelsson_2_void_fraction_propagate	next part
-zivi_void_fraction	next part
-chisholm_void_fraction	next part
-smith_void_fraction	next part
-armand_void_fraction	next part
-lockhart_martinelli_void_fraction	next part
-fauske_void_fraction	next part
-huq_loth_void_fraction	next part
-baroczy_void_fraction	next part
-zivi_void_fraction_u	next part
-zivi_void_fraction_propagate	next part
-chisholm_void_fraction_u	next part
-chisholm_void_fraction_propagate	next part
-smith_void_fraction_u	next part
-smith_void_fraction_propagate	next part
-armand_void_fraction_u	next part
-armand_void_fraction_propagate	next part
-lockhart_martinelli_void_fraction_u	next part
-lockhart_martinelli_void_fraction_propagate	next part
-fauske_void_fraction_u	next part
-fauske_void_fraction_propagate	next part
-huq_loth_void_fraction_u	next part
-huq_loth_void_fraction_propagate	next part
-baroczy_void_fraction_u	next part
-baroczy_void_fraction_propagate	next part
+drift_flux_void_fraction	source not read: zuber1965, locator missing
+rouhani_axelsson_void_fraction	source not read: rouhani1970, steiner1993, locator missing
+gregory_scott_void_fraction	source not read: gregory-scott, locator missing
+nicklin_wilkes_davidson_void_fraction	source not read: nicklin-wilkes-davidson, locator missing
+dix_void_fraction	source not read: dix, locator missing
+rouhani_axelsson_2_void_fraction	no source named for this form in the spec; rouhani1970 is the first form only, not read
+drift_flux_void_fraction_u	same as `drift_flux_void_fraction`: source not read: zuber1965, locator missing
+drift_flux_void_fraction_propagate	same as `drift_flux_void_fraction`: source not read: zuber1965, locator missing
+rouhani_axelsson_void_fraction_u	same as `rouhani_axelsson_void_fraction`: source not read: rouhani1970, steiner1993, locator missing
+rouhani_axelsson_void_fraction_propagate	same as `rouhani_axelsson_void_fraction`: source not read: rouhani1970, steiner1993, locator missing
+gregory_scott_void_fraction_u	same as `gregory_scott_void_fraction`: source not read: gregory-scott, locator missing
+gregory_scott_void_fraction_propagate	same as `gregory_scott_void_fraction`: source not read: gregory-scott, locator missing
+nicklin_wilkes_davidson_void_fraction_u	same as `nicklin_wilkes_davidson_void_fraction`: source not read: nicklin-wilkes-davidson, locator missing
+nicklin_wilkes_davidson_void_fraction_propagate	same as `nicklin_wilkes_davidson_void_fraction`: source not read: nicklin-wilkes-davidson, locator missing
+dix_void_fraction_u	same as `dix_void_fraction`: source not read: dix, locator missing
+dix_void_fraction_propagate	same as `dix_void_fraction`: source not read: dix, locator missing
+rouhani_axelsson_2_void_fraction_u	same as `rouhani_axelsson_2_void_fraction`: no source named for this form in the spec; rouhani1970 is the first form only, not read
+rouhani_axelsson_2_void_fraction_propagate	same as `rouhani_axelsson_2_void_fraction`: no source named for this form in the spec; rouhani1970 is the first form only, not read
+zivi_void_fraction	source not read: zivi1964, locator missing
+chisholm_void_fraction	source not read: chisholm-slip, locator missing
+smith_void_fraction	source not read: smith1969, locator missing
+armand_void_fraction	source not read: armand1946, locator missing
+lockhart_martinelli_void_fraction	source not read: butterworth1975, locator missing
+fauske_void_fraction	source not read: fauske-slip, locator missing
+huq_loth_void_fraction	source not read: huq-loth, locator missing
+baroczy_void_fraction	source not read: baroczy, locator missing
+zivi_void_fraction_u	same as `zivi_void_fraction`: source not read: zivi1964, locator missing
+zivi_void_fraction_propagate	same as `zivi_void_fraction`: source not read: zivi1964, locator missing
+chisholm_void_fraction_u	same as `chisholm_void_fraction`: source not read: chisholm-slip, locator missing
+chisholm_void_fraction_propagate	same as `chisholm_void_fraction`: source not read: chisholm-slip, locator missing
+smith_void_fraction_u	same as `smith_void_fraction`: source not read: smith1969, locator missing
+smith_void_fraction_propagate	same as `smith_void_fraction`: source not read: smith1969, locator missing
+armand_void_fraction_u	same as `armand_void_fraction`: source not read: armand1946, locator missing
+armand_void_fraction_propagate	same as `armand_void_fraction`: source not read: armand1946, locator missing
+lockhart_martinelli_void_fraction_u	same as `lockhart_martinelli_void_fraction`: source not read: butterworth1975, locator missing
+lockhart_martinelli_void_fraction_propagate	same as `lockhart_martinelli_void_fraction`: source not read: butterworth1975, locator missing
+fauske_void_fraction_u	same as `fauske_void_fraction`: source not read: fauske-slip, locator missing
+fauske_void_fraction_propagate	same as `fauske_void_fraction`: source not read: fauske-slip, locator missing
+huq_loth_void_fraction_u	same as `huq_loth_void_fraction`: source not read: huq-loth, locator missing
+huq_loth_void_fraction_propagate	same as `huq_loth_void_fraction`: source not read: huq-loth, locator missing
+baroczy_void_fraction_u	same as `baroczy_void_fraction`: source not read: baroczy, locator missing
+baroczy_void_fraction_propagate	same as `baroczy_void_fraction`: source not read: baroczy, locator missing

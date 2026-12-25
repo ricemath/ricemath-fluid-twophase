@@ -4,7 +4,7 @@ Each work below is a source of a method of this library.
 The read state tells whether anyone read the work here.
 A work that nobody read does not close the source of a function.
 
-Public functions: 197. Complete: 85. Open gaps: 112.
+Public functions: 197. Complete: 88. Open gaps: 109.
 
 ## chisholm1973
 - Work: Chisholm, D. (1973). Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels.
@@ -99,3 +99,73 @@ Public functions: 197. Complete: 85. Open gaps: 112.
 - Publication data checked: no.
 - Read state: not read by anyone here.
 - Functions: `gronnerud_multiplier` (formula, locator missing); `gronnerud_gradient` (formula, locator missing).
+## zuber1965
+- Work: Zuber, N., Findlay, J. A. (1965). Average volumetric concentration in two-phase flow systems (the title as the spec of void_drift names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `drift_flux_void_fraction` (formula, locator missing).
+## rouhani1970
+- Work: Rouhani, S. Z., Axelsson, E. (1970). Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of void_drift names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `rouhani_axelsson_void_fraction` (formula, locator missing); `rouhani_axelsson_2_void_fraction` (formula, locator missing).
+## steiner1993
+- Work: Steiner, D. (1993). VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of void_drift names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `rouhani_axelsson_void_fraction` (formula, locator missing).
+## gregory-scott
+- Work: Gregory, Scott (n.d.). Gregory and Scott, void fraction with C0 = 1.19 (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `gregory_scott_void_fraction` (formula, locator missing).
+## nicklin-wilkes-davidson
+- Work: Nicklin, Wilkes, Davidson (n.d.). Nicklin, Wilkes and Davidson, drift velocity of a bubble (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `nicklin_wilkes_davidson_void_fraction` (formula, locator missing).
+## dix
+- Work: Dix (n.d.). Dix, distribution parameter (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `dix_void_fraction` (formula, locator missing).
+## zivi1964
+- Work: Zivi, S. M. (1964). Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of void_slip names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `zivi_void_fraction` (formula, locator missing).
+## chisholm-slip
+- Work: Chisholm, D. (1973). The slip ratio of two-phase flow (the title as the spec of void_slip names it; the year 1973 is as commonly cited).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `chisholm_void_fraction` (formula, locator missing).
+## smith1969
+- Work: Smith, S. L. (1969). Void fractions in two-phase flow (the title as the spec of void_slip names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `smith_void_fraction` (formula, locator missing).
+## armand1946
+- Work: Armand, A. A. (1946). The resistance during the movement of a two-phase system in horizontal pipes (the title as the spec of void_slip names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `armand_void_fraction` (formula, locator missing).
+## butterworth1975
+- Work: Butterworth, D. (1975). A comparison of some void-fraction relationships for co-current gas-liquid flow (the title as the spec of void_slip names it).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `lockhart_martinelli_void_fraction` (formula, locator missing).
+## fauske-slip
+- Work: Fauske (n.d.). Fauske, slip ratio sqrt(rho_l / rho_g) (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `fauske_void_fraction` (formula, locator missing).
+## huq-loth
+- Work: Huq, Loth (n.d.). Huq and Loth, void fraction (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `huq_loth_void_fraction` (formula, locator missing).
+## baroczy
+- Work: Baroczy (n.d.). Baroczy, void fraction (the year and title are not recorded in this repository).
+- Publication data checked: no.
+- Read state: not read by anyone here.
+- Functions: `baroczy_void_fraction` (formula, locator missing).
