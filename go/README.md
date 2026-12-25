@@ -6,7 +6,7 @@
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
-This page is for the Go package `fluidtwophase`. It has 47 flow functions and the constructor `NewPhases`. It uses only the Go standard library.
+This page is for the Go package `fluidtwophase`. It has 60 flow functions and the constructor `NewPhases`. It uses only the Go standard library.
 
 ## Install
 
@@ -1973,6 +1973,419 @@ Use consistent units in each call. All units are SI: density in kg/m³, viscosit
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `ThomVoidFraction`
+
+- **In plain words:** Estimates the gas area share from the gas mass share and a supplied coefficient.
+
+- **Call:** `func ThomVoidFraction[T Float](x, gamma T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality | From 0 to 1, both included. |
+  | `gamma` | `T` | none | The coefficient of Thom | Finite and more than 0. |
+
+- **Result:** type `T`. The void fraction, no unit, from 0 to 1.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.ThomVoidFraction(0.1, 5.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("ThomVoidFraction: %.10g\n", result)
+  ```
+
+  ```text
+  ThomVoidFraction: 0.3571428571
+  ```
+
+### `ThomBoilingSuperheat`
+
+- **In plain words:** Estimates how much hotter a water-boiling wall is than the boiling temperature.
+
+- **Call:** `func ThomBoilingSuperheat[T Float](heatFlux, pressure T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `heatFlux` | `T` | W/m² | The heat flow for each unit of area | Finite, 0 or more. |
+  | `pressure` | `T` | Pa | The pressure | Finite, 0 or more. |
+
+- **Result:** type `T`. The wall superheat, in K.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.ThomBoilingSuperheat(100000.0, 7000000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("ThomBoilingSuperheat: %.10g\n", result)
+  ```
+
+  ```text
+  ThomBoilingSuperheat: 3.203582146
+  ```
+
+### `CooperPoolBoilingHTC`
+
+- **In plain words:** Estimates how readily a boiling pool transfers heat from a heated surface.
+
+- **Call:** `func CooperPoolBoilingHTC[T Float](pR, roughnessUm, molarMass, heatFlux T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pR` | `T` | none | The reduced pressure | Finite, more than 0 and less than 1. |
+  | `roughnessUm` | `T` | µm | The roughness of the surface | Finite and more than 0. |
+  | `molarMass` | `T` | g/mol | The molar mass | Finite and more than 0. |
+  | `heatFlux` | `T` | W/m² | The heat flow for each unit of area | Finite and more than 0. |
+
+- **Result:** type `T`. The heat transfer coefficient, in W/(m² K).
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.CooperPoolBoilingHTC(0.1, 1.0, 18.015, 100000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("CooperPoolBoilingHTC: %.10g\n", result)
+  ```
+
+  ```text
+  CooperPoolBoilingHTC: 22006.22537
+  ```
+
+### `ChenEnhancementFactor`
+
+- **In plain words:** Estimates the factor used to increase the moving-liquid part of a boiling heat transfer estimate.
+
+- **Call:** `func ChenEnhancementFactor[T Float](xTt T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `xTt` | `T` | none | The Martinelli parameter | Finite and more than 0. |
+
+- **Result:** type `T`. The enhancement factor, no unit, 1 or more.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.ChenEnhancementFactor(0.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("ChenEnhancementFactor: %.10g\n", result)
+  ```
+
+  ```text
+  ChenEnhancementFactor: 4.21671436
+  ```
+
+### `ChenSuppressionFactor`
+
+- **In plain words:** Estimates how much moving flow reduces the bubble-forming part of a boiling heat transfer estimate.
+
+- **Call:** `func ChenSuppressionFactor[T Float](reTp T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `reTp` | `T` | none | The two-phase Reynolds number, already scaled by the enhancement factor to the power 1.25 | Finite, 0 or more. |
+
+- **Result:** type `T`. The suppression factor, no unit. Input 0 gives 1.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.ChenSuppressionFactor(50000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("ChenSuppressionFactor: %.10g\n", result)
+  ```
+
+  ```text
+  ChenSuppressionFactor: 0.5567915329
+  ```
+
+### `NusseltVerticalCondensationHTC`
+
+- **In plain words:** Estimates heat transfer through a liquid film formed when vapour condenses on a vertical plate.
+
+- **Call:** `func NusseltVerticalCondensationHTC[T Float](rhoLiquid, rhoGas, muLiquid, kLiquid, hFg, g, length, deltaT T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rhoLiquid` | `T` | kg/m³ | The density of the liquid | Finite and more than 0. More than `rho_gas`. |
+  | `rhoGas` | `T` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `muLiquid` | `T` | Pa s | The viscosity of the liquid | Finite and more than 0. |
+  | `kLiquid` | `T` | W/(m K) | The thermal conductivity of the liquid | Finite and more than 0. |
+  | `hFg` | `T` | J/kg | The latent heat | Finite and more than 0. |
+  | `g` | `T` | m/s² | The gravity | Finite and more than 0. |
+  | `length` | `T` | m | The height of the plate | Finite and more than 0. |
+  | `deltaT` | `T` | K | The wall subcooling | Finite and more than 0. |
+
+- **Result:** type `T`. The mean heat transfer coefficient, in W/(m² K).
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.NusseltVerticalCondensationHTC(958.35, 0.5975, 0.000282, 0.68, 2257000.0, 9.81, 1.0, 10.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("NusseltVerticalCondensationHTC: %.10g\n", result)
+  ```
+
+  ```text
+  NusseltVerticalCondensationHTC: 6506.172927
+  ```
+
+### `ShahCondensationHTC`
+
+- **In plain words:** Estimates heat transfer during condensation inside a tube from a liquid-only reference coefficient.
+
+- **Call:** `func ShahCondensationHTC[T Float](hLiquid, x, pR T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hLiquid` | `T` | W/(m² K) | The coefficient for the whole flow as liquid | Finite, 0 or more. |
+  | `x` | `T` | none | The quality | From 0 to 1, both included. |
+  | `pR` | `T` | none | The reduced pressure | Finite, more than 0 and less than 1. |
+
+- **Result:** type `T`. The heat transfer coefficient, in W/(m² K).
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.ShahCondensationHTC(5000.0, 0.3, 0.1)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("ShahCondensationHTC: %.10g\n", result)
+  ```
+
+  ```text
+  ShahCondensationHTC: 21754.53183
+  ```
+
+### `CriticalPressureRatioLeung`
+
+- **In plain words:** Estimates critical pressure divided by upstream reference pressure from a supplied flow parameter.
+
+- **Call:** `func CriticalPressureRatioLeung[T Float](w T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `w` | `T` | none | The omega parameter | Finite and more than 0. |
+
+- **Result:** type `T`. The critical pressure ratio, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.CriticalPressureRatioLeung(2.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("CriticalPressureRatioLeung: %.10g\n", result)
+  ```
+
+  ```text
+  CriticalPressureRatioLeung: 0.6925040665
+  ```
+
+### `CriticalMassFluxLeung`
+
+- **In plain words:** Estimates the limiting mass flow per pipe area from upstream properties and the supplied omega parameter.
+
+- **Call:** `func CriticalMassFluxLeung[T Float](w, p0, rho0 T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `w` | `T` | none | The omega parameter | Finite and more than 0. |
+  | `p0` | `T` | Pa | The stagnation pressure | Finite and more than 0. |
+  | `rho0` | `T` | kg/m³ | The stagnation density | Finite and more than 0. |
+
+- **Result:** type `T`. The critical mass flux, in kg/(m² s).
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.CriticalMassFluxLeung(2.0, 1000000.0, 500.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("CriticalMassFluxLeung: %.10g\n", result)
+  ```
+
+  ```text
+  CriticalMassFluxLeung: 10949.45069
+  ```
+
+### `CriticalSlipRatioFauske`
+
+- **In plain words:** Estimates gas speed divided by liquid speed for the Fauske critical-flow model.
+
+- **Call:** `func CriticalSlipRatioFauske[T Float](rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rhoLiquid` | `T` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rhoGas` | `T` | kg/m³ | The density of the gas | Finite and more than 0. |
+
+- **Result:** type `T`. The slip ratio, no unit, 1 or more.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.CriticalSlipRatioFauske(958.35, 0.5975)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("CriticalSlipRatioFauske: %.10g\n", result)
+  ```
+
+  ```text
+  CriticalSlipRatioFauske: 40.049133
+  ```
+
+### `CriticalSlipRatioMoody`
+
+- **In plain words:** Estimates gas speed divided by liquid speed for the Moody critical-flow model.
+
+- **Call:** `func CriticalSlipRatioMoody[T Float](rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rhoLiquid` | `T` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rhoGas` | `T` | kg/m³ | The density of the gas | Finite and more than 0. |
+
+- **Result:** type `T`. The slip ratio, no unit, 1 or more.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.CriticalSlipRatioMoody(958.35, 0.5975)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("CriticalSlipRatioMoody: %.10g\n", result)
+  ```
+
+  ```text
+  CriticalSlipRatioMoody: 11.70564671
+  ```
+
+### `FittingMultiplierHomogeneous`
+
+- **In plain words:** Estimates a local fitting-loss multiplier when both phases move at one speed.
+
+- **Call:** `func FittingMultiplierHomogeneous[T Float](x, rhoLiquid, rhoGas T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality | From 0 to 1, both included. |
+  | `rhoLiquid` | `T` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rhoGas` | `T` | kg/m³ | The density of the gas | Finite and more than 0. |
+
+- **Result:** type `T`. The fitting-loss multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.FittingMultiplierHomogeneous(0.1, 958.35, 0.5975)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("FittingMultiplierHomogeneous: %.10g\n", result)
+  ```
+
+  ```text
+  FittingMultiplierHomogeneous: 161.2933054
+  ```
+
+### `FittingMultiplierChisholm`
+
+- **In plain words:** Estimates a local fitting-loss multiplier from quality, densities and a coefficient you supply.
+
+- **Call:** `func FittingMultiplierChisholm[T Float](x, rhoLiquid, rhoGas, b T) (T, error)`. `T` is `float64` or `float32`. All arguments of one call have the same type `T`.
+
+- **Inputs:**
+
+  | Name | Go type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | none | The quality | From 0 to 1, both included. |
+  | `rhoLiquid` | `T` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rhoGas` | `T` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `b` | `T` | none | The coefficient that you supply | Finite, 0 or more. |
+
+- **Result:** type `T`. The fitting-loss multiplier, no unit.
+
+- **Errors:** An input is not finite or is outside the range above (`*InvalidInputError`). The result is too big for the number type (`*NoValueError`). Test the cause with `errors.Is(err, fluidtwophase.ErrInvalidInput)` or `errors.Is(err, fluidtwophase.ErrNoValue)`. For an invalid input, correct the input that `InvalidInputError.Name` names. For no value, use inputs that give a result that fits the number type.
+
+- **Example:**
+
+  ```go
+  result, err := fluidtwophase.FittingMultiplierChisholm(0.1, 958.35, 0.5975, 1.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("FittingMultiplierChisholm: %.10g\n", result)
+  ```
+
+  ```text
+  FittingMultiplierChisholm: 233.4252929
+  ```
 
 ## Errors
 

@@ -2213,6 +2213,510 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 
 - **Method:** It uses the power-law formula of Baroczy.
 
+### `thom_void_fraction`
+
+- **In plain words:** Estimates the gas area share from the gas mass share and a supplied coefficient.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_thom_void_fraction(double x, double gamma, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_thom_void_fraction_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double` | none | The quality | From 0 to 1, both included. |
+  | `gamma` | `double` | none | The coefficient of Thom | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The void fraction, no unit, from 0 to 1.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_thom_void_fraction(0.1, 5.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  0.357142857142857
+  ```
+
+### `thom_boiling_superheat`
+
+- **In plain words:** Estimates how much hotter a water-boiling wall is than the boiling temperature.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_thom_boiling_superheat(double heat_flux, double pressure, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_thom_boiling_superheat_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `heat_flux` | `double` | W/m² | The heat flow for each unit of area | Finite, 0 or more. |
+  | `pressure` | `double` | Pa | The pressure | Finite, 0 or more. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The wall superheat, in K.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_thom_boiling_superheat(100000.0, 7000000.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  3.20358214579494
+  ```
+
+### `cooper_pool_boiling_htc`
+
+- **In plain words:** Estimates how readily a boiling pool transfers heat from a heated surface.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_cooper_pool_boiling_htc(double p_r, double roughness_um, double molar_mass, double heat_flux, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_cooper_pool_boiling_htc_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p_r` | `double` | none | The reduced pressure | Finite, more than 0 and less than 1. |
+  | `roughness_um` | `double` | µm | The roughness of the surface | Finite and more than 0. |
+  | `molar_mass` | `double` | g/mol | The molar mass | Finite and more than 0. |
+  | `heat_flux` | `double` | W/m² | The heat flow for each unit of area | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The heat transfer coefficient, in W/(m² K).
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_cooper_pool_boiling_htc(0.1, 1.0, 18.015, 100000.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  22006.2253662142
+  ```
+
+### `chen_enhancement_factor`
+
+- **In plain words:** Estimates the factor used to increase the moving-liquid part of a boiling heat transfer estimate.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_chen_enhancement_factor(double x_tt, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_chen_enhancement_factor_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x_tt` | `double` | none | The Martinelli parameter | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The enhancement factor, no unit, 1 or more.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_chen_enhancement_factor(0.5, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  4.21671435995529
+  ```
+
+### `chen_suppression_factor`
+
+- **In plain words:** Estimates how much moving flow reduces the bubble-forming part of a boiling heat transfer estimate.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_chen_suppression_factor(double re_tp, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_chen_suppression_factor_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re_tp` | `double` | none | The two-phase Reynolds number, already scaled by the enhancement factor to the power 1.25 | Finite, 0 or more. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The suppression factor, no unit. Input 0 gives 1.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_chen_suppression_factor(50000.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  0.556791532898835
+  ```
+
+### `nusselt_vertical_condensation_htc`
+
+- **In plain words:** Estimates heat transfer through a liquid film formed when vapour condenses on a vertical plate.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_nusselt_vertical_condensation_htc(double rho_liquid, double rho_gas, double mu_liquid, double k_liquid, double h_fg, double g, double length, double delta_t, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_nusselt_vertical_condensation_htc_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho_liquid` | `double` | kg/m³ | The density of the liquid | Finite and more than 0. More than `rho_gas`. |
+  | `rho_gas` | `double` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `mu_liquid` | `double` | Pa s | The viscosity of the liquid | Finite and more than 0. |
+  | `k_liquid` | `double` | W/(m K) | The thermal conductivity of the liquid | Finite and more than 0. |
+  | `h_fg` | `double` | J/kg | The latent heat | Finite and more than 0. |
+  | `g` | `double` | m/s² | The gravity | Finite and more than 0. |
+  | `length` | `double` | m | The height of the plate | Finite and more than 0. |
+  | `delta_t` | `double` | K | The wall subcooling | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The mean heat transfer coefficient, in W/(m² K).
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_nusselt_vertical_condensation_htc(958.35, 0.5975, 0.000282, 0.68, 2257000.0, 9.81, 1.0, 10.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  6506.1729269369
+  ```
+
+### `shah_condensation_htc`
+
+- **In plain words:** Estimates heat transfer during condensation inside a tube from a liquid-only reference coefficient.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_shah_condensation_htc(double h_liquid, double x, double p_r, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_shah_condensation_htc_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `h_liquid` | `double` | W/(m² K) | The coefficient for the whole flow as liquid | Finite, 0 or more. |
+  | `x` | `double` | none | The quality | From 0 to 1, both included. |
+  | `p_r` | `double` | none | The reduced pressure | Finite, more than 0 and less than 1. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The heat transfer coefficient, in W/(m² K).
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_shah_condensation_htc(5000.0, 0.3, 0.1, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  21754.5318338906
+  ```
+
+### `critical_pressure_ratio_leung`
+
+- **In plain words:** Estimates critical pressure divided by upstream reference pressure from a supplied flow parameter.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_critical_pressure_ratio_leung(double w, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_critical_pressure_ratio_leung_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `w` | `double` | none | The omega parameter | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The critical pressure ratio, no unit.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_critical_pressure_ratio_leung(2.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  0.69250406645275
+  ```
+
+### `critical_mass_flux_leung`
+
+- **In plain words:** Estimates the limiting mass flow per pipe area from upstream properties and the supplied omega parameter.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_critical_mass_flux_leung(double w, double p0, double rho0, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_critical_mass_flux_leung_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `w` | `double` | none | The omega parameter | Finite and more than 0. |
+  | `p0` | `double` | Pa | The stagnation pressure | Finite and more than 0. |
+  | `rho0` | `double` | kg/m³ | The stagnation density | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The critical mass flux, in kg/(m² s).
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_critical_mass_flux_leung(2.0, 1000000.0, 500.0, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  10949.4506945964
+  ```
+
+### `critical_slip_ratio_fauske`
+
+- **In plain words:** Estimates gas speed divided by liquid speed for the Fauske critical-flow model.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_critical_slip_ratio_fauske(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_critical_slip_ratio_fauske_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho_liquid` | `double` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rho_gas` | `double` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The slip ratio, no unit, 1 or more.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_critical_slip_ratio_fauske(958.35, 0.5975, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  40.049133004265
+  ```
+
+### `critical_slip_ratio_moody`
+
+- **In plain words:** Estimates gas speed divided by liquid speed for the Moody critical-flow model.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_critical_slip_ratio_moody(double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_critical_slip_ratio_moody_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho_liquid` | `double` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rho_gas` | `double` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The slip ratio, no unit, 1 or more.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_critical_slip_ratio_moody(958.35, 0.5975, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  11.7056467115626
+  ```
+
+### `fitting_multiplier_homogeneous`
+
+- **In plain words:** Estimates a local fitting-loss multiplier when both phases move at one speed.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_fitting_multiplier_homogeneous(double x, double rho_liquid, double rho_gas, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_fitting_multiplier_homogeneous_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double` | none | The quality | From 0 to 1, both included. |
+  | `rho_liquid` | `double` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rho_gas` | `double` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The fitting-loss multiplier, no unit.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_fitting_multiplier_homogeneous(0.1, 958.35, 0.5975, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  161.293305439331
+  ```
+
+### `fitting_multiplier_chisholm`
+
+- **In plain words:** Estimates a local fitting-loss multiplier from quality, densities and a coefficient you supply.
+
+- **Call:**
+
+  ```c
+  int32_t rm_fluidtwophase_fitting_multiplier_chisholm(double x, double rho_liquid, double rho_gas, double b, double *out, rm_fluidtwophase_error_detail *detail);
+  ```
+
+  Single precision: `rm_fluidtwophase_fitting_multiplier_chisholm_f32` takes `float` in place of `double`.
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double` | none | The quality | From 0 to 1, both included. |
+  | `rho_liquid` | `double` | kg/m³ | The density of the liquid | Finite and more than 0. Not less than `rho_gas`. |
+  | `rho_gas` | `double` | kg/m³ | The density of the gas | Finite and more than 0. |
+  | `b` | `double` | none | The coefficient that you supply | Finite, 0 or more. |
+  | `out` | `double *` | see Result | Where the function writes the result. | Not null. Left unchanged on error. |
+  | `detail` | `rm_fluidtwophase_error_detail *` | none | Optional error details. | May be null. You own the memory. |
+
+- **Result:** The status code (`int32_t`, 0 is success). On success, `*out` (`double`) holds the value. The fitting-loss multiplier, no unit.
+- **Errors:**
+  - Cause: An input is not finite or is outside the range above (`RM_FLUIDTWOPHASE_INVALID_INPUT`). The result is too big for the number type (`RM_FLUIDTWOPHASE_NO_VALUE`).
+  - Correct: read `detail->field` and `detail->reason`, and the argument position `code / 256 - 1`, then change that input.
+  - `RM_FLUIDTWOPHASE_NULL_POINTER`: `out` is null. Pass a valid pointer.
+- **Example:**
+
+  ```c
+  double out;
+  if (rm_fluidtwophase_fitting_multiplier_chisholm(0.1, 958.35, 0.5975, 1.5, &out, NULL) == 0) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  ```text
+  233.425292887029
+  ```
+
 ## Uncertainty propagation
 
 Include `ricemath_fluid_twophase_uncertain.h` (it includes the plain header, which does not change). Each function with an uncertain form has `rm_fluidtwophase_<name>_propagate` and `rm_fluidtwophase_<name>_propagate_f32`. The five functions of the basic module (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) have them too. Only `phases_new` has no such form; it makes the input record.

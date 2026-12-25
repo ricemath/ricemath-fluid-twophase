@@ -80,8 +80,8 @@ func TestReadmeQuickStartProgramsPrintTheShownOutput(t *testing.T) {
 
 func TestReadmeFunctionExamplesPrintTheShownOutput(t *testing.T) {
 	_, snippets := readmeExamples(t)
-	if len(snippets) != 48 {
-		t.Fatalf("go/README.md: got %d function examples, want 48", len(snippets))
+	if len(snippets) != 61 {
+		t.Fatalf("go/README.md: got %d function examples, want 61", len(snippets))
 	}
 	var source strings.Builder
 	source.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tfluidtwophase \"" + readmeModule + "\"\n)\n\n")
@@ -118,7 +118,7 @@ func TestReadmeHasASectionForEveryFunction(t *testing.T) {
 			t.Fatalf("go/README.md: no plain-words line for %s", rustName)
 		}
 	}
-	if got := strings.Count(page, "\n### `"); got != 48 {
-		t.Errorf("go/README.md: got %d function sections, want 48", got)
+	if got := strings.Count(page, "\n### `"); got != 61 {
+		t.Errorf("go/README.md: got %d function sections, want 61", got)
 	}
 }
