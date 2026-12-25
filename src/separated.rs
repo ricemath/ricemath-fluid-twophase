@@ -49,9 +49,7 @@ use crate::phases::Phases;
 /// - [`momentum_density`]: effective density for momentum transport.
 /// - [`crate::homogeneous_density`]: density from mass quality with no slip.
 /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
-///
 /// # References
-///
 /// - Kind: definition. Method: `docs/methods/separated.md#void_weighted_density`.
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
@@ -99,9 +97,7 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// - [`void_weighted_density`]: mixture mass per volume.
 /// - [`crate::homogeneous_void_fraction`]: no-slip void fraction for a known quality.
 /// - Reading: [Momentum](https://en.wikipedia.org/wiki/Momentum), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#momentum_density`.
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -149,9 +145,7 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
 /// - [`momentum_density`]: separated-flow state density.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#acceleration_pressure_change`.
 pub fn acceleration_pressure_change<T: Float>(
     mass_flux: T,
@@ -205,9 +199,7 @@ pub fn acceleration_pressure_change<T: Float>(
 /// - [`acceleration_pressure_change`]: separated-flow form.
 /// - [`crate::basic::homogeneous_density`]: density used for each state.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#homogeneous_acceleration_pressure_change`.
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
     mass_flux: T,
@@ -264,9 +256,7 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// - [`void_weighted_density`]: density used in the gravity term.
 /// - [`crate::friction_gradient`]: single-phase friction contribution.
 /// - Reading: [Hydrostatics](https://en.wikipedia.org/wiki/Hydrostatics), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#hydrostatic_gradient`.
 pub fn hydrostatic_gradient<T: Float>(
     alpha: T,
@@ -323,9 +313,7 @@ pub fn hydrostatic_gradient<T: Float>(
 /// - [`liquid_velocity`]: true liquid speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#gas_velocity`.
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -376,9 +364,7 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// - [`gas_velocity`]: true gas speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/separated.md#liquid_velocity`.
 pub fn liquid_velocity<T: Float>(
     x: T,
@@ -696,9 +682,7 @@ fn gas_velocity_meta(a: &[f64; 7]) -> Meta<7> {
 /// # See also
 ///
 /// - [`void_weighted_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `void_weighted_density`; see its References.
 pub fn void_weighted_density_u<T: Float>(
     alpha: Measured<T>,
@@ -740,9 +724,7 @@ pub fn void_weighted_density_u<T: Float>(
 /// # See also
 ///
 /// - [`void_weighted_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `void_weighted_density`; see its References.
 pub fn void_weighted_density_propagate(
     values: &[f64; 5],
@@ -791,9 +773,7 @@ pub fn void_weighted_density_propagate(
 /// # See also
 ///
 /// - [`momentum_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `momentum_density`; see its References.
 pub fn momentum_density_u<T: Float>(
     x: Measured<T>,
@@ -836,9 +816,7 @@ pub fn momentum_density_u<T: Float>(
 /// # See also
 ///
 /// - [`momentum_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `momentum_density`; see its References.
 pub fn momentum_density_propagate(
     values: &[f64; 6],
@@ -887,9 +865,7 @@ pub fn momentum_density_propagate(
 /// # See also
 ///
 /// - [`acceleration_pressure_change`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `acceleration_pressure_change`; see its References.
 pub fn acceleration_pressure_change_u<T: Float>(
     mass_flux: Measured<T>,
@@ -949,9 +925,7 @@ pub fn acceleration_pressure_change_u<T: Float>(
 /// # See also
 ///
 /// - [`acceleration_pressure_change`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `acceleration_pressure_change`; see its References.
 pub fn acceleration_pressure_change_propagate(
     values: &[f64; 13],
@@ -1005,9 +979,7 @@ pub fn acceleration_pressure_change_propagate(
 /// # See also
 ///
 /// - [`homogeneous_acceleration_pressure_change`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_acceleration_pressure_change`; see its References.
 pub fn homogeneous_acceleration_pressure_change_u<T: Float>(
     mass_flux: Measured<T>,
@@ -1063,9 +1035,7 @@ pub fn homogeneous_acceleration_pressure_change_u<T: Float>(
 /// # See also
 ///
 /// - [`homogeneous_acceleration_pressure_change`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_acceleration_pressure_change`; see its References.
 pub fn homogeneous_acceleration_pressure_change_propagate(
     values: &[f64; 11],
@@ -1117,9 +1087,7 @@ pub fn homogeneous_acceleration_pressure_change_propagate(
 /// # See also
 ///
 /// - [`hydrostatic_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `hydrostatic_gradient`; see its References.
 pub fn hydrostatic_gradient_u<T: Float>(
     alpha: Measured<T>,
@@ -1163,9 +1131,7 @@ pub fn hydrostatic_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`hydrostatic_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `hydrostatic_gradient`; see its References.
 pub fn hydrostatic_gradient_propagate(
     values: &[f64; 7],
@@ -1214,9 +1180,7 @@ pub fn hydrostatic_gradient_propagate(
 /// # See also
 ///
 /// - [`gas_velocity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gas_velocity`; see its References.
 pub fn gas_velocity_u<T: Float>(
     x: Measured<T>,
@@ -1260,9 +1224,7 @@ pub fn gas_velocity_u<T: Float>(
 /// # See also
 ///
 /// - [`gas_velocity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gas_velocity`; see its References.
 pub fn gas_velocity_propagate(
     values: &[f64; 7],
@@ -1311,9 +1273,7 @@ pub fn gas_velocity_propagate(
 /// # See also
 ///
 /// - [`liquid_velocity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `liquid_velocity`; see its References.
 pub fn liquid_velocity_u<T: Float>(
     x: Measured<T>,
@@ -1357,9 +1317,7 @@ pub fn liquid_velocity_u<T: Float>(
 /// # See also
 ///
 /// - [`liquid_velocity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `liquid_velocity`; see its References.
 pub fn liquid_velocity_propagate(
     values: &[f64; 7],

@@ -110,9 +110,7 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// - [`chisholm_liquid_multiplier`]: liquid multiplier from this parameter.
 /// - [`chisholm_gas_multiplier`]: gas multiplier from this parameter.
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
-///
 /// # References
-///
 /// - Kind: definition. Method: `docs/methods/chisholm.md#martinelli_parameter`.
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
@@ -160,9 +158,7 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): multiplies the liquid-only gradient.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_liquid_multiplier`.
 /// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -211,9 +207,7 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// - [`lockhart_martinelli_gradient`]: the gradient in one call.
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_gas_multiplier`.
 /// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -264,9 +258,7 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// - [`muller_steinhagen_heck_gradient`](crate::muller_steinhagen_heck_gradient): from liquid-only and gas-only gradients.
 /// - [`friedel_multiplier`](crate::friedel_multiplier): a multiplier of the liquid-only gradient.
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/chisholm.md#lockhart_martinelli_gradient`.
 /// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -305,9 +297,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_gradient`].
 /// - Reading: [Coefficient](https://en.wikipedia.org/wiki/Coefficient), background on the method.
-///
 /// # References
-///
 /// - Kind: constants. Method: `docs/methods/chisholm.md#chisholm_b_coefficient`.
 /// - constants: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -360,9 +350,7 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// # See also
 /// [`chisholm_b_coefficient`], [`chisholm_b_gradient`].
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_b_multiplier`.
 /// - formula: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -412,9 +400,7 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// # See also
 /// [`chisholm_b_multiplier`], [`chisholm_b_coefficient`].
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_b_gradient`.
 /// - formula: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -469,9 +455,7 @@ fn martinelli_parameter_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// - [`martinelli_parameter`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `martinelli_parameter`; see its References.
 pub fn martinelli_parameter_u<T: Float>(
     dp_liquid: Measured<T>,
@@ -517,9 +501,7 @@ pub fn martinelli_parameter_u<T: Float>(
 /// # See also
 ///
 /// - [`martinelli_parameter`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `martinelli_parameter`; see its References.
 pub fn martinelli_parameter_propagate(
     values: &[f64; 2],
@@ -579,9 +561,7 @@ fn chisholm_liquid_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// - [`chisholm_liquid_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chisholm_liquid_multiplier`; see its References.
 pub fn chisholm_liquid_multiplier_u<T: Float>(
     martinelli: Measured<T>,
@@ -627,9 +607,7 @@ pub fn chisholm_liquid_multiplier_u<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_liquid_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chisholm_liquid_multiplier`; see its References.
 pub fn chisholm_liquid_multiplier_propagate(
     values: &[f64; 2],
@@ -688,9 +666,7 @@ fn chisholm_gas_multiplier_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// - [`chisholm_gas_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chisholm_gas_multiplier`; see its References.
 pub fn chisholm_gas_multiplier_u<T: Float>(
     martinelli: Measured<T>,
@@ -736,9 +712,7 @@ pub fn chisholm_gas_multiplier_u<T: Float>(
 /// # See also
 ///
 /// - [`chisholm_gas_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chisholm_gas_multiplier`; see its References.
 pub fn chisholm_gas_multiplier_propagate(
     values: &[f64; 2],
@@ -803,9 +777,7 @@ fn lockhart_martinelli_gradient_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// - [`lockhart_martinelli_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `lockhart_martinelli_gradient`; see its References.
 pub fn lockhart_martinelli_gradient_u<T: Float>(
     dp_liquid: Measured<T>,
@@ -856,9 +828,7 @@ pub fn lockhart_martinelli_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`lockhart_martinelli_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `lockhart_martinelli_gradient`; see its References.
 pub fn lockhart_martinelli_gradient_propagate(
     values: &[f64; 3],

@@ -68,9 +68,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::mu_liquid`]: retrieves the checked liquid dynamic viscosity.
     /// - [`Self::mu_gas`]: retrieves the checked gas dynamic viscosity.
     /// - Reading: [Phase (matter)](https://en.wikipedia.org/wiki/Phase_(matter)), background on the method.
-    ///
     /// # References
-    ///
     /// - Kind: definition. Method: `docs/methods/phases.md#phasesnew`.
     pub fn new(rho_liquid: T, rho_gas: T, mu_liquid: T, mu_gas: T) -> Result<Self, Error> {
         check_positive("rho_liquid", rho_liquid.value())?;
@@ -128,9 +126,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::rho_gas`]: retrieves the gas density.
     /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
-    ///
     /// # References
-    ///
     /// - Kind: definition. Method: `docs/methods/phases.md#phases-accessors`.
     #[must_use]
     pub fn rho_liquid(self) -> T {
@@ -168,9 +164,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::rho_liquid`]: retrieves the liquid density.
     /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
-    ///
     /// # References
-    ///
     /// - Kind: definition. Method: `docs/methods/phases.md#phases-accessors`.
     #[must_use]
     pub fn rho_gas(self) -> T {
@@ -208,9 +202,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::mu_gas`]: retrieves the gas dynamic viscosity.
     /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
-    ///
     /// # References
-    ///
     /// - Kind: definition. Method: `docs/methods/phases.md#phases-accessors`.
     #[must_use]
     pub fn mu_liquid(self) -> T {
@@ -248,9 +240,7 @@ impl<T: Real> Phases<T> {
     /// - [`Self::new`]: validates all four properties.
     /// - [`Self::mu_liquid`]: retrieves the liquid dynamic viscosity.
     /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
-    ///
     /// # References
-    ///
     /// - Kind: definition. Method: `docs/methods/phases.md#phases-accessors`.
     #[must_use]
     pub fn mu_gas(self) -> T {

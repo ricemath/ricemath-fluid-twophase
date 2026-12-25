@@ -328,7 +328,7 @@ def sources_text(reg: Register, name: str, e: dict, rel_prefix: str) -> str:
 def references_block(reg: Register, name: str, e: dict) -> list[str]:
     """Return the rustdoc References lines of a function."""
     kind = e["kind"]
-    out = ["///", "/// # References", "///"]
+    out = ["/// # References"]
     if kind == "same-as":
         out.append(f"/// - Same method as `{e['of']}`; see its References.")
         return out
@@ -409,7 +409,7 @@ def patch_functions_page(reg: Register, text: str) -> str:
                 while body and body[-1].strip() == "":
                     body.pop()
                 line = "**Sources:** " + sources_text(reg, name, e, "../")
-                out.extend([*body, "", line, ""])
+                out.extend([*body, line, ""])
         else:
             out.extend(block)
         block = []
@@ -448,7 +448,7 @@ def bib_text(reg: Register) -> str:
             if field in w:
                 out.append(f"  {bib} = {{{w[field]}}},")
         out.append(f"  note = {{publication data checked: {w['checked']}}}")
-        out.append("}\n")
+        out.append("}")
     return "\n".join(out)
 
 
@@ -482,7 +482,6 @@ def page_text(reg: Register) -> str:
                     if RANK[r["read"]] > RANK[best]:
                         best = r["read"]
         out.append(f"## {key}")
-        out.append("")
         out.append(f"- Work: {', '.join(w['authors'])} ({w['year']}). {w['title']}.")
         place = ", ".join(
             str(w[k]) for k in ("container", "volume", "issue", "pages", "publisher") if k in w
@@ -495,7 +494,6 @@ def page_text(reg: Register) -> str:
         state = "taken from another work" if best == "via" else read_words(best, None, reg.works)
         out.append(f"- Read state: {state}.")
         out.append(f"- Functions: {'; '.join(users) if users else 'none yet'}.")
-        out.append("")
     return "\n".join(out)
 
 

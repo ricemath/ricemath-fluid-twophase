@@ -50,9 +50,7 @@ use crate::uncertain::{
 ///
 /// - [`thom_boiling_superheat`]: the other Thom correlation, for wall superheat.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/boiling_condensation.md#thom_void_fraction`.
 /// - see-also: Thom (1964), Thom (1964), void fraction from the slip ratio (the title is not recorded in this repository); locator missing; not read by anyone here.
 pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
@@ -91,9 +89,7 @@ pub fn thom_void_fraction<T: Float>(x: T, gamma: T) -> Result<T, Error> {
 ///
 /// - [`thom_void_fraction`]: the Thom void fraction.
 /// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
-///
 /// # References
-///
 /// - Kind: constants. Method: `docs/methods/boiling_condensation.md#thom_boiling_superheat`.
 /// - constants: Thom (1965), Thom and others (1965), nucleate boiling wall superheat of water (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -135,9 +131,7 @@ pub fn thom_boiling_superheat<T: Float>(heat_flux: T, pressure: T) -> Result<T, 
 ///
 /// - [`thom_boiling_superheat`]: nucleate boiling wall superheat for water.
 /// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/boiling_condensation.md#cooper_pool_boiling_htc`.
 /// - formula: Cooper (1984), Cooper (1984), nucleate pool boiling (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -190,9 +184,7 @@ pub fn cooper_pool_boiling_htc<T: Float>(
 ///
 /// - [`chen_suppression_factor`]: the Chen suppression factor.
 /// - Reading: [Convection (heat transfer)](https://en.wikipedia.org/wiki/Convection_(heat_transfer)), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/boiling_condensation.md#chen_enhancement_factor`.
 /// - formula: Chen (1966), Chen (1966), convective boiling enhancement and suppression factors (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -234,9 +226,7 @@ pub fn chen_enhancement_factor<T: Float>(x_tt: T) -> Result<T, Error> {
 ///
 /// - [`chen_enhancement_factor`]: the Chen enhancement factor.
 /// - Reading: [Nucleate boiling](https://en.wikipedia.org/wiki/Nucleate_boiling), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/boiling_condensation.md#chen_suppression_factor`.
 /// - formula: Chen (1966), Chen (1966), convective boiling enhancement and suppression factors (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -282,9 +272,7 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
 ///
 /// - [`shah_condensation_htc`]: in-tube condensation.
 /// - Reading: [Condensation](https://en.wikipedia.org/wiki/Condensation), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/boiling_condensation.md#nusselt_vertical_condensation_htc`.
 /// - formula: Nusselt (1916), Nusselt (1916), laminar film condensation on a vertical plate (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -354,9 +342,7 @@ pub fn nusselt_vertical_condensation_htc<T: Float>(
 ///
 /// - [`nusselt_vertical_condensation_htc`]: condensation on a vertical plate.
 /// - Reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/boiling_condensation.md#shah_condensation_htc`.
 /// - formula: Shah (1979), Shah (1979), in-tube film condensation (the title is not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -414,9 +400,7 @@ fn thom_void_fraction_gradient(a: &[f64; 2], _f: f64) -> [f64; 2] {
 /// # See also
 ///
 /// - [`thom_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `thom_void_fraction`; see its References.
 pub fn thom_void_fraction_u<T: Float>(
     x: Measured<T>,
@@ -464,9 +448,7 @@ pub fn thom_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`thom_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `thom_void_fraction`; see its References.
 pub fn thom_void_fraction_propagate(
     values: &[f64; 2],
@@ -526,9 +508,7 @@ fn thom_boiling_superheat_gradient(a: &[f64; 2], f: f64) -> [f64; 2] {
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `thom_boiling_superheat`; see its References.
 pub fn thom_boiling_superheat_u<T: Float>(
     heat_flux: Measured<T>,
@@ -576,9 +556,7 @@ pub fn thom_boiling_superheat_u<T: Float>(
 /// # See also
 ///
 /// - [`thom_boiling_superheat`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `thom_boiling_superheat`; see its References.
 pub fn thom_boiling_superheat_propagate(
     values: &[f64; 2],
@@ -648,9 +626,7 @@ fn cooper_pool_boiling_htc_gradient(a: &[f64; 4], f: f64) -> [f64; 4] {
 /// # See also
 ///
 /// - [`cooper_pool_boiling_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `cooper_pool_boiling_htc`; see its References.
 pub fn cooper_pool_boiling_htc_u<T: Float>(
     p_r: Measured<T>,
@@ -710,9 +686,7 @@ pub fn cooper_pool_boiling_htc_u<T: Float>(
 /// # See also
 ///
 /// - [`cooper_pool_boiling_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `cooper_pool_boiling_htc`; see its References.
 pub fn cooper_pool_boiling_htc_propagate(
     values: &[f64; 4],
@@ -771,9 +745,7 @@ fn chen_suppression_factor_gradient(a: [f64; 1], f: f64) -> [f64; 1] {
 /// # See also
 ///
 /// - [`chen_suppression_factor`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chen_suppression_factor`; see its References.
 pub fn chen_suppression_factor_u<T: Float>(
     re_tp: Measured<T>,
@@ -820,9 +792,7 @@ pub fn chen_suppression_factor_u<T: Float>(
 /// # See also
 ///
 /// - [`chen_suppression_factor`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chen_suppression_factor`; see its References.
 pub fn chen_suppression_factor_propagate(
     values: &[f64; 1],
@@ -926,9 +896,7 @@ fn nusselt_vertical_condensation_htc_gradient(a: &[f64; 8], f: f64) -> [f64; 8] 
 /// # See also
 ///
 /// - [`nusselt_vertical_condensation_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `nusselt_vertical_condensation_htc`; see its References.
 pub fn nusselt_vertical_condensation_htc_u<T: Float>(
     rho_liquid: Measured<T>,
@@ -1004,9 +972,7 @@ pub fn nusselt_vertical_condensation_htc_u<T: Float>(
 /// # See also
 ///
 /// - [`nusselt_vertical_condensation_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `nusselt_vertical_condensation_htc`; see its References.
 pub fn nusselt_vertical_condensation_htc_propagate(
     values: &[f64; 8],
@@ -1084,9 +1050,7 @@ fn shah_condensation_htc_gradient(a: &[f64; 3], _f: f64) -> [f64; 3] {
 /// # See also
 ///
 /// - [`shah_condensation_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `shah_condensation_htc`; see its References.
 pub fn shah_condensation_htc_u<T: Float>(
     h_liquid: Measured<T>,
@@ -1139,9 +1103,7 @@ pub fn shah_condensation_htc_u<T: Float>(
 /// # See also
 ///
 /// - [`shah_condensation_htc`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `shah_condensation_htc`; see its References.
 pub fn shah_condensation_htc_propagate(
     values: &[f64; 3],
@@ -1255,9 +1217,7 @@ fn chen_enhancement_uncertain<T: Float>(
 /// # See also
 ///
 /// - [`chen_enhancement_factor`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chen_enhancement_factor`; see its References.
 pub fn chen_enhancement_factor_u<T: Float>(
     x_tt: Measured<T>,
@@ -1291,9 +1251,7 @@ pub fn chen_enhancement_factor_u<T: Float>(
 /// # See also
 ///
 /// - [`chen_enhancement_factor`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `chen_enhancement_factor`; see its References.
 pub fn chen_enhancement_factor_propagate(
     values: &[f64; 1],

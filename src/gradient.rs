@@ -57,9 +57,7 @@ use crate::float::Float;
 /// - [`muller_steinhagen_heck_gradient`]: combines whole-flow single-phase gradients.
 /// - [`crate::lockhart_martinelli_gradient`]: combines actual phase gradients.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/gradient.md#friction_gradient`.
 pub fn friction_gradient<T: Float>(
     darcy_f: T,
@@ -112,9 +110,7 @@ pub fn friction_gradient<T: Float>(
 /// - [`friction_gradient`]: computes each whole-flow single-phase gradient.
 /// - [`crate::lockhart_martinelli_gradient`]: uses Chisholm's coefficient and phase gradients.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/gradient.md#muller_steinhagen_heck_gradient`.
 /// - formula: Muller-Steinhagen (1986), A simple friction pressure drop correlation for two-phase flow in pipes; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -153,9 +149,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// # See also
 /// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/gradient.md#gronnerud_multiplier`.
 /// - formula: Gronnerud (n.d.), Gronnerud, friction multiplier (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -207,9 +201,7 @@ pub fn gronnerud_multiplier<T: Float>(
 /// # See also
 /// [`friction_gradient`] can supply the liquid-only gradient.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/gradient.md#gronnerud_gradient`.
 /// - formula: Gronnerud (n.d.), Gronnerud, friction multiplier (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -282,9 +274,7 @@ fn friction_gradient_meta(a: &[f64; 4]) -> crate::uncertain::Meta<4> {
 /// # See also
 ///
 /// - [`friction_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `friction_gradient`; see its References.
 pub fn friction_gradient_u<T: Float>(
     darcy_f: Measured<T>,
@@ -331,9 +321,7 @@ pub fn friction_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`friction_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `friction_gradient`; see its References.
 pub fn friction_gradient_propagate(
     values: &[f64; 4],
@@ -412,9 +400,7 @@ fn msh_meta(a: &[f64; 3]) -> crate::uncertain::Meta<3> {
 /// # See also
 ///
 /// - [`muller_steinhagen_heck_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `muller_steinhagen_heck_gradient`; see its References.
 pub fn muller_steinhagen_heck_gradient_u<T: Float>(
     x: Measured<T>,
@@ -460,9 +446,7 @@ pub fn muller_steinhagen_heck_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`muller_steinhagen_heck_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `muller_steinhagen_heck_gradient`; see its References.
 pub fn muller_steinhagen_heck_gradient_propagate(
     values: &[f64; 3],
@@ -683,9 +667,7 @@ fn gron_run<T: Float, const N: usize>(
 /// # See also
 ///
 /// - [`gronnerud_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gronnerud_multiplier`; see its References.
 pub fn gronnerud_multiplier_u<T: Float>(
     x: Measured<T>,
@@ -739,9 +721,7 @@ pub fn gronnerud_multiplier_u<T: Float>(
 /// # See also
 ///
 /// - [`gronnerud_multiplier`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gronnerud_multiplier`; see its References.
 pub fn gronnerud_multiplier_propagate(
     values: &[f64; 8],
@@ -783,9 +763,7 @@ pub fn gronnerud_multiplier_propagate(
 /// # See also
 ///
 /// - [`gronnerud_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gronnerud_gradient`; see its References.
 pub fn gronnerud_gradient_u<T: Float>(
     x: Measured<T>,
@@ -845,9 +823,7 @@ pub fn gronnerud_gradient_u<T: Float>(
 /// # See also
 ///
 /// - [`gronnerud_gradient`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `gronnerud_gradient`; see its References.
 pub fn gronnerud_gradient_propagate(
     values: &[f64; 9],

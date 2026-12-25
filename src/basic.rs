@@ -71,9 +71,7 @@ use num_core::{BaseFloat, Dual, Real};
 /// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
 /// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/basic.md#slip_void_fraction`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
 pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
@@ -121,9 +119,7 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
 /// - [`homogeneous_density`]: the density of the same model.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/basic.md#homogeneous_void_fraction`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
 pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -171,9 +167,7 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - [`mcadams_viscosity`]: the viscosity of the mixture.
 /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/basic.md#homogeneous_density`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
 pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -219,9 +213,7 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`homogeneous_density`]: the density of the same model.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
-///
 /// # References
-///
 /// - Kind: published. Method: `docs/methods/basic.md#mcadams_viscosity`.
 /// - formula: `McAdams` (1942), Vaporization inside horizontal tubes; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
@@ -280,9 +272,7 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
 /// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
-///
 /// # References
-///
 /// - Kind: derived. Method: `docs/methods/basic.md#lockhart_martinelli_xtt`.
 /// - see-also: Lockhart (1949), Proposed correlation of data for isothermal two-phase, two-component flow in pipes; locator missing; not read by anyone here.
 pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -386,9 +376,7 @@ fn slip_grad(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`slip_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `slip_void_fraction`; see its References.
 pub fn slip_void_fraction_u<T: Float>(
     x: Measured<T>,
@@ -433,9 +421,7 @@ pub fn slip_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`slip_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `slip_void_fraction`; see its References.
 pub fn slip_void_fraction_propagate(
     values: &[f64; 6],
@@ -486,9 +472,7 @@ pub fn slip_void_fraction_propagate(
 /// # See also
 ///
 /// - [`homogeneous_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_void_fraction`; see its References.
 pub fn homogeneous_void_fraction_u<T: Float>(
     x: Measured<T>,
@@ -532,9 +516,7 @@ pub fn homogeneous_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`homogeneous_void_fraction`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_void_fraction`; see its References.
 pub fn homogeneous_void_fraction_propagate(
     values: &[f64; 5],
@@ -580,9 +562,7 @@ pub fn homogeneous_void_fraction_propagate(
 /// # See also
 ///
 /// - [`homogeneous_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_density`; see its References.
 pub fn homogeneous_density_u<T: Float>(
     x: Measured<T>,
@@ -626,9 +606,7 @@ pub fn homogeneous_density_u<T: Float>(
 /// # See also
 ///
 /// - [`homogeneous_density`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `homogeneous_density`; see its References.
 pub fn homogeneous_density_propagate(
     values: &[f64; 5],
@@ -674,9 +652,7 @@ pub fn homogeneous_density_propagate(
 /// # See also
 ///
 /// - [`mcadams_viscosity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `mcadams_viscosity`; see its References.
 pub fn mcadams_viscosity_u<T: Float>(
     x: Measured<T>,
@@ -720,9 +696,7 @@ pub fn mcadams_viscosity_u<T: Float>(
 /// # See also
 ///
 /// - [`mcadams_viscosity`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `mcadams_viscosity`; see its References.
 pub fn mcadams_viscosity_propagate(
     values: &[f64; 5],
@@ -768,9 +742,7 @@ pub fn mcadams_viscosity_propagate(
 /// # See also
 ///
 /// - [`lockhart_martinelli_xtt`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `lockhart_martinelli_xtt`; see its References.
 pub fn lockhart_martinelli_xtt_u<T: Float>(
     x: Measured<T>,
@@ -814,9 +786,7 @@ pub fn lockhart_martinelli_xtt_u<T: Float>(
 /// # See also
 ///
 /// - [`lockhart_martinelli_xtt`]: the plain call.
-///
 /// # References
-///
 /// - Same method as `lockhart_martinelli_xtt`; see its References.
 pub fn lockhart_martinelli_xtt_propagate(
     values: &[f64; 5],
