@@ -57,3 +57,9 @@ print(fluid.BACKEND in ("pyo3", "ctypes"))
 - The Python functions return a `float`. Errors are exceptions, not `Result` values.
 - The `_f32` functions return a Python `float`, not an `f32`.
 - The Python version of the library reads the phase properties from one `Phases` object.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the library, of `capi/` and of `python/pyo3/`, and no built C library.
+`python/pyo3/src/keep.rs` keeps every C export in the module file, and the ctypes layer loads that file when it finds no other library.
+The wheels for free-threaded Python 3.14t are built with `--no-default-features --features free-threaded`, because the abi3 wheels cannot run there.
