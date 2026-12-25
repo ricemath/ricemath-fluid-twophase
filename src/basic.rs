@@ -23,8 +23,8 @@
 //! are at most 1). `Xtt` is infinite at `x = 0`: [`Error::NoValue`].
 
 use crate::error::{Error, check_fraction, check_positive};
-use crate::phases::Phases;
 use crate::float::Float;
+use crate::phases::Phases;
 use crate::uncertain::{
     Measured, MeasuredPhases, Meta, Propagated, Uncertain, UncertainError, no_slope, run_p, run_u,
 };
@@ -391,7 +391,14 @@ pub fn slip_void_fraction_propagate(
 ) -> Result<Propagated<f64, 6>, UncertainError> {
     let plain = Phases::new(values[1], values[2], values[3], values[4])
         .and_then(|ph| slip_void_fraction::<f64>(values[0], ph, values[5]));
-    run_p(values, std_devs, correlation, &meta6(values), plain, slip_grad)
+    run_p(
+        values,
+        std_devs,
+        correlation,
+        &meta6(values),
+        plain,
+        slip_grad,
+    )
 }
 
 /// `homogeneous_void_fraction` with an uncertainty: one [`Measured`] for each real input, in the order of the plain

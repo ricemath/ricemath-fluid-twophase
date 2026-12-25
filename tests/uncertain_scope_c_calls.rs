@@ -63,6 +63,9 @@ fn a_missing_call_is_found() {
         missing_calls(&scope_yes(&doc), &cut),
         vec!["rm_fluid_twophase_mcadams_viscosity_f32_u(".to_owned()]
     );
-    let cut = header.replace("rm_fluidtwophase_slip_void_fraction_propagate(", "x_removed(");
+    let cut = header.replace(
+        "rm_fluidtwophase_slip_void_fraction_propagate(",
+        "x_removed(",
+    );
     assert_eq!(missing_calls(&scope_yes(&doc), &cut).len(), 1);
 }
