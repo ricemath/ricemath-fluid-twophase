@@ -1,0 +1,23 @@
+# Milestone TWOPH-MS-RELEASE-3ae526f9: Release: the next version
+
+- TWOPH-CSHARP-1-BINDING-TESTS-AND-PAGE | fluidtwophase: C# binding in csharp/ over the C library, with replay tests and the user page | 0787da75d66bfa4f9fa155fa02813999c2b9315a
+  - TWOPH-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | fluidtwophase: Java jar with the C library for each platform, and the Maven Central workflow | f04dd2b34ab350d3facfcad1bce19750db0b6085
+    - TWOPH-JAVA-1-BINDING-TESTS-AND-PAGE | fluidtwophase: Java binding in java/ over the C library, with replay tests and the user page | e95110580a8e63a8ba5befccd8e11428206993a8
+    - TWOPH-PLATFORM-TEMPLATE | ricemath-fluid-twophase: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | cab1ef7d35e357506d109ddc2b558d737ad13279
+- TWOPH-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | fluidtwophase: NuGet package with the C library for each platform, and its publish workflow | 35722c46f628f44b62011ea635ebc3fe07f72583
+- TWOPH-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES | ricemath-fluid-twophase: approachable docs page: bullet overview, Wikipedia links, hover definitions, drawings, and More detail and How it fits for every function | none (closed without a recorded merge)
+  - TWOPH-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-1 | Rewrite the library overview and glossary and illustrate how function groups fit together | 3631abb09234cada653fe12bd5c86096710c7650
+  - TWOPH-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-2 | Explain every function's result, method and relationship to other functions | 82c0c3fb67b2ca4cf954185453466c4dd4024dde
+  - TWOPH-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-3 | Complete public Rustdoc and verify the combined documentation changes | b66dfebb8983621e9af732d54091b2be47055ecd
+- TWOPH-REFACTORY-14-README-TEST-DOCS-TEST | Refactory 14: clear 3 lint standard v1 findings in 2 files (readme-test, docs-test) with behaviour unchanged | 91fdb15e72759dc00623c8ceed9b8dff85ee2c31
+- TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-PY | fluidtwophase: Python support for flow-pattern maps (Taitel-Dukler, Baker); Beggs-Brill; Thom; boiling/condensation; critical flow; two-phase fittings | none (closed without a recorded merge)
+  - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-C | fluidtwophase: C and wasm/TypeScript support for flow-pattern maps (Taitel-Dukler, Baker); Beggs-Brill; Thom; boiling/condensation; critical flow; two-phase fittings | 5f62c5107a119270a4ec3abe56dc8955d1179a14
+    - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS | fluidtwophase: add flow-pattern maps (Taitel-Dukler, Baker); Beggs-Brill; Thom; boiling/condensation; critical flow; two-phase fittings | 02b7454ce84f7ec9a96f3f6977096b2fa3d10f88
+      - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-1 | fluidtwophase: search for missing functions, add flow-pattern maps (Taitel-Dukler, Baker) and Beggs-Brill | 134e9902ac4c1fb90e57b335bfddefa957bfe229
+      - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-2 | fluidtwophase: add Thom correlation and boiling/condensation functions | none (closed without a recorded merge)
+        - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-2-1 | fluidtwophase: register the boiling_condensation module and add oracle fixtures | 264151d1218c9fd8d000d7ddb88e2e67b9e6f010
+        - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-2-2 | fluidtwophase: add the Thom correlation and boiling functions | 7320e8c5a857ad9e7efb82f6840856ee7dec92c1
+        - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-2-3 | fluidtwophase: add condensation functions and update the x39 doc | 5c09671a8b0aef4201b2668fdf550ccd48fdc085
+      - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3 | fluidtwophase: add critical flow and two-phase fittings, finish doc, run gate | none (closed without a recorded merge)
+        - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3-1 | fluidtwophase: add critical_fittings module registration, mpmath oracle, fixtures and spec | c28338ba3e36483f83766591a6bce2bd1230d37c
+        - TWOPH-X39-FLOW-PATTERN-MAPS-TAITEL-DUK-RS-3-2 | fluidtwophase: implement Leung omega, Fauske, Moody, homogeneous and Chisholm B functions and finish x39 doc | ea6b5fcbcdfa0f0f517bfffe3f56c40e8d3621d1
