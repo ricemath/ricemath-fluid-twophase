@@ -6,16 +6,22 @@ Propagate with spans and a correlation matrix. Both call the C _propagate functi
 Run: python3 -I tools/gen_csharp_uncertain.py [--check]
 """
 
+import importlib.util
 import re
 import sys
 from itertools import starmap
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+_SPEC = importlib.util.spec_from_file_location(
+    "gen_java_uncertain", Path(__file__).resolve().with_name("gen_java_uncertain.py")
+)
+_JAVA = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_JAVA)
+ROOT = _JAVA.ROOT
+rows = _JAVA.rows  # one reader of the function table
 PUBLIC = ROOT / "csharp/src/FluidTwophase.Uncertain.Generated.cs"
 IMPORTS = ROOT / "csharp/src/Native.Uncertain.Generated.cs"
 PLAIN = ROOT / "csharp/src/FluidTwophase.Generated.cs"
-ROW = re.compile(r"ricemath_fluid_twophase::\w+::(\w+)_propagate, (\d+), \[([^\]]*)\]\);")
 KEYWORDS = {
     "base",
     "params",
@@ -42,20 +48,6 @@ def camel(snake: str) -> str:
     word = pascal(snake)
     word = word[:1].lower() + word[1:]
     return "@" + word if word in KEYWORDS else word
-
-
-def rows() -> list[tuple[str, list[str]]]:
-    """Return (function, input names) for every propagate function."""
-    found = []
-    for line in (ROOT / "capi/src/uncertain_list.rs").read_text().splitlines():
-        m = ROW.search(line)
-        if m:
-            names = re.findall(r'"([a-z0-9_]+)"', m.group(3))
-            if len(names) != int(m.group(2)):
-                msg = f"input count differs for {m.group(1)}"
-                raise SystemExit(msg)
-            found.append((m.group(1), names))
-    return found
 
 
 def method(name: str, names: list[str]) -> str:
