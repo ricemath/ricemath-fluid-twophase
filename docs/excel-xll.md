@@ -109,6 +109,14 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 
 The unitless C constants (prefix `RM_FLUIDTWOPHASE_`, not separate UDFs) are `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5` and `SMITH_K = 0.4`. For Chisholm, the first suffix describes liquid, the second gas: T is turbulent, V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
 
+## Uncertain forms (_U)
+
+Each `FLUIDTWOPHASE.<NAME>_U(values, std_devs, corr)` calls the `_propagate` form of the C library. `values` holds the
+plain inputs in the order of the plain call (a phases argument as four numbers: rho_liquid, rho_gas, mu_liquid, mu_gas).
+`std_devs` has one number for each value. `corr` is an optional N by N matrix; leave it out for independent inputs.
+The result is a row of three numbers: value (the bits of the plain result), std_dev and note. A seam jump (status
+unavailable) gives `#N/A`. `python3 -I tools/xll_inventory.py` lists the functions that have no `_U` form yet.
+
 ## Errors
 
 `#NUM!` means an invalid numeric input or no finite result (including overflow): for example, a negative quality or an invalid phase property. `#VALUE!` means a range could not be coerced, has the wrong size or contains nonnumeric cells; it also represents other boundary/internal errors. The Excel error enum numbers are `xlerrNum = 36` and `xlerrValue = 15`. They are different from the C status kinds: `OK = 0`, `INVALID_INPUT = 1`, `NO_VALUE = 2`, `NULL_POINTER = 3`, `PANIC = 4`, `UNKNOWN_ERROR = 5` (prefix `RM_FLUIDTWOPHASE_`). The XLL maps kinds
