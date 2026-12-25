@@ -17,4 +17,7 @@ public enum ErrorKind
 
     /// <summary>The library reported a code that this binding does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>The output is unavailable: the result jumps at a seam of its formula.</summary>
+    Unavailable = 6,
 }

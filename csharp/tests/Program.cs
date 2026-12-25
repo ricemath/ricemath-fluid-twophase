@@ -19,6 +19,7 @@ if (args.Length > 0 && args[0] == "--loader-probe")
 ErrorTest.Run();
 ThreadTest.Run();
 ReplayTest.Run();
+UncertainTest.Run();
 CoverageTest.Run();
 LoaderTest.Run();
 return Check.Failures == 0 ? 0 : 1;

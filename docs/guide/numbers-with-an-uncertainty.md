@@ -65,6 +65,7 @@ Each language has the same two calls. The uncertain call uses the same name, or 
 | Language | Plain call | Uncertain call |
 |---|---|---|
 | Java | `FluidTwophase.thomVoidFraction(0.3, 20.0)` | `FluidTwophase.thomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2))` |
+| C# | `FluidTwophase.ThomVoidFraction(0.3, 20.0)` | `FluidTwophase.ThomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2))` |
 | Python | `fluid.zivi_void_fraction(0.1, phases)` | `fluid.zivi_void_fraction(Measured(0.1, 0.01), phases)` |
 
 For JavaScript, Perl and MATLAB the inputs count as independent: the call takes no correlation matrix. See the page of each language for its own example.
@@ -98,7 +99,7 @@ void fraction 0.5003 +/- 0.2503
 warning: near_limit: x
 ```
 
-In Java the warning is `near_limit` on the result and one `System.Logger` WARNING. In Python, R and the other languages it is a field of the result that names the input.
+In C# the warning is `near_limit` in `Warnings` of the result, and `ToString()` shows it. In Java the warning is `near_limit` on the result and one `System.Logger` WARNING. In Python, R and the other languages it is a field of the result that names the input.
 
 ## An output that is unavailable
 

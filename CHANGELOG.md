@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- C# and .NET: each function that can take an uncertainty has an overload with the same name that takes a `Measured(value, stdDev)` for each input and gives a `MeasuredResult` (value, standard deviation, gradient and warnings). A method with the ending `Propagate` takes spans and a correlation matrix. Plain calls do not change.
 - Ada: the gate now runs `tools/check_ada_uncertain.py` and fails when an Ada uncertainty form is missing. `docs/ada.md` has an example of a plain call and one with an uncertainty.
 - Ada: 47 more functions (24 and then 23) take `Measured` inputs (a value and a standard deviation) and give the value, standard deviation, gradient and note, with an optional correlation matrix. Plain calls do not change. The new check `tools/check_ada_uncertain.py` lists the functions that still have no Ada form. See `docs/ada.md`.
 - Excel add-in: a gate test (`tests/xll_coverage.rs`) now fails when a function of the C header with an uncertainty form has no `_U` function, unless the test lists it with a reason. `docs/excel-xll.md` shows a plain call and a call with an uncertainty.
