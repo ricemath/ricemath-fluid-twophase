@@ -5,10 +5,11 @@ import importlib.util
 import io
 import re
 import shutil
-from types import ModuleType
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
+
 
 def _load(name: str, path: Path) -> ModuleType:  # loads a tools/ script as a module
     spec = importlib.util.spec_from_file_location(name, path)
@@ -33,7 +34,9 @@ def test_coverage_is_complete() -> None:
 def test_a_removed_form_makes_the_check_fail(tmp_path: Path) -> None:
     """Scenario: A removed form makes the check fail (works on a copy of ada/)."""
     copy = tmp_path / "ada"
-    shutil.copytree(ROOT / "ada", copy, ignore=shutil.ignore_patterns("obj", "alire", "config"))
+    shutil.copytree(
+        ROOT / "ada", copy, ignore=shutil.ignore_patterns("obj", "alire", "config")
+    )
     target = "slip_ratio"
     removed = False
     for path in sorted(copy.rglob("*.ads")):
