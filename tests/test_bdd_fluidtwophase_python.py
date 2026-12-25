@@ -4,6 +4,7 @@
 import ast
 import inspect
 import math
+import operator
 import os
 import re
 import subprocess
@@ -37,6 +38,9 @@ NO_MEASURED_FORM = {
     "slip_void_fraction",
 }
 SCOPED = [name for name in TABLE if name not in NO_MEASURED_FORM]
+
+_ORIGINAL = vars(_uncertain)["_function"]
+_OBJ = operator.attrgetter("_obj")
 
 
 class Base:
@@ -202,7 +206,7 @@ def test_python_measured_arguments() -> None:
 def _recorder(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
     """Wrap the C function: record the corr matrix and the output gradient."""
     calls: list[dict[str, object]] = []
-    original = _uncertain._function
+    original = _ORIGINAL
 
     def spy(name: str, suffix: str) -> object:
         function = original(name, suffix)
@@ -291,14 +295,15 @@ def test_python_limit_and_corner_warnings() -> None:
 
 def test_python_unavailable_outputs(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given a jump, when returned or printed, then value is None with a visible reason."""
-    original = _uncertain._function
+    original = _ORIGINAL
 
     def jump(name: str, suffix: str) -> object:
         function = original(name, suffix)
 
-        def call(values: object, sds: object, corr: object, value: object, std: object, note: object, *rest: object) -> int:
-            status = function(values, sds, corr, value, std, note, *rest)
-            note._obj.value = 2 + 256  # type: ignore[attr-defined]
+        def call(*arguments: object) -> int:
+            status = function(*arguments)
+            note = arguments[5]
+            _OBJ(note).value = 2 + 256
             return status
 
         return call
@@ -310,9 +315,9 @@ def test_python_unavailable_outputs(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.unavailable["value"]
     assert "unavailable" in repr(result)
 
-    def status_six(name: str, suffix: str) -> object:
+    def status_six(_name: str, _suffix: str) -> object:
         def call(*arguments: object) -> int:
-            detail = arguments[-1]._obj  # type: ignore[attr-defined]
+            detail = _OBJ(arguments[-1])
             detail.reason = b"jump"
             return _uncertain.STATUS_UNAVAILABLE
 
