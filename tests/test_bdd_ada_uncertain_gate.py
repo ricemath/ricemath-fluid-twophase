@@ -81,6 +81,5 @@ def test_the_user_page_shows_the_forms() -> None:
 
 def test_the_generated_pages_are_current() -> None:
     """Scenario: The generated pages are current."""
-    pages = _load("check_pages", ROOT / "tools" / "check_pages.py")
-    errors = pages.check(ROOT)
+    errors = _load("check_pages", ROOT / "tools" / "check_pages.py").check(ROOT)
     assert errors == [], errors
