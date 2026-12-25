@@ -8,19 +8,20 @@ This library gives you the pressure drop, the void fraction and other values for
 
 You need .NET 10 or newer. The package uses no other package.
 
-Add the NuGet package. It holds the C library, so you install nothing else:
+The package is not on NuGet yet. Until then, build it from the source. Do these steps in the repository folder:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
+2. Build the project: `dotnet build csharp/src/RiceMath.FluidTwophase.csproj`
+3. In your own project, reference it: `dotnet add reference csharp/src/RiceMath.FluidTwophase.csproj`
+4. Set the environment variable `RICEMATH_FLUID_TWOPHASE_LIB` to the full path of the C library that step 1 made, in `target/release/`.
+
+When the package is on NuGet, this command installs it. The package holds the C library, so you install nothing else:
 
 ```
 dotnet add package RiceMath.FluidTwophase
 ```
 
 The package holds the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built (the C release builds no Windows ARM64 library), so the package has no library for it; use the environment variable below there.
-
-To build from the source instead, add the project to your solution and reference it:
-
-```
-dotnet add reference csharp/src/RiceMath.FluidTwophase.csproj
-```
 
 The assembly needs the C library `ricemath_fluid_twophase_capi`: the file `libricemath_fluid_twophase_capi.so` on Linux, `libricemath_fluid_twophase_capi.dylib` on macOS and `ricemath_fluid_twophase_capi.dll` on Windows. The loader looks in this order:
 
