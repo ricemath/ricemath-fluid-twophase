@@ -111,6 +111,33 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 | `FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_rouhani_axelsson_void_fraction_propagate` |
 | `FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_b_coefficient_propagate` |
 | `FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_b_multiplier_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_B_GRADIENT_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_b_gradient_propagate` |
+| `FLUIDTWOPHASE.DRIFT_FLUX_QUALITY_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_drift_flux_quality_propagate` |
+| `FLUIDTWOPHASE.TOTAL_SUPERFICIAL_VELOCITY_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_total_superficial_velocity_propagate` |
+| `FLUIDTWOPHASE.THOM_VOID_FRACTION_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_thom_void_fraction_propagate` |
+| `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_thom_boiling_superheat_propagate` |
+| `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_cooper_pool_boiling_htc_propagate` |
+| `FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR_U` | values (the 1 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chen_enhancement_factor_propagate` |
+| `FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR_U` | values (the 1 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chen_suppression_factor_propagate` |
+| `FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_nusselt_vertical_condensation_htc_propagate` |
+| `FLUIDTWOPHASE.SHAH_CONDENSATION_HTC_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_shah_condensation_htc_propagate` |
+| `FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG_U` | values (the 1 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_critical_pressure_ratio_leung_propagate` |
+| `FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_critical_mass_flux_leung_propagate` |
+| `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_critical_slip_ratio_fauske_propagate` |
+| `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_critical_slip_ratio_moody_propagate` |
+| `FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_fitting_multiplier_homogeneous_propagate` |
+| `FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_fitting_multiplier_chisholm_propagate` |
+| `FLUIDTWOPHASE.GRONNERUD_MULTIPLIER_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_gronnerud_multiplier_propagate` |
+| `FLUIDTWOPHASE.GRONNERUD_GRADIENT_U` | values (the 9 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_gronnerud_gradient_propagate` |
+| `FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE_U` | values (the 13 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_acceleration_pressure_change_propagate` |
+| `FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE_U` | values (the 11 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_homogeneous_acceleration_pressure_change_propagate` |
+| `FLUIDTWOPHASE.GREGORY_SCOTT_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_gregory_scott_void_fraction_propagate` |
+| `FLUIDTWOPHASE.NICKLIN_WILKES_DAVIDSON_VOID_FRACTION_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_propagate` |
+| `FLUIDTWOPHASE.DIX_VOID_FRACTION_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_dix_void_fraction_propagate` |
+| `FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION_U` | values (the 9 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_rouhani_axelsson_2_void_fraction_propagate` |
+| `FLUIDTWOPHASE.FAUSKE_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_fauske_void_fraction_propagate` |
+| `FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_huq_loth_void_fraction_propagate` |
+| `FLUIDTWOPHASE.BAROCZY_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_baroczy_void_fraction_propagate` |
 
 The unitless C constants (prefix `RM_FLUIDTWOPHASE_`, not separate UDFs) are `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5` and `SMITH_K = 0.4`. For Chisholm, the first suffix describes liquid, the second gas: T is turbulent, V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
 
