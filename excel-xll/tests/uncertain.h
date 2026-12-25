@@ -83,7 +83,7 @@ static unsigned unc_limits(HMODULE library) {
     if (!unc_call(call, h, hs, NULL, 3, out, &error) || (int32_t)out[2] != 1 + 256 * 2 || !(out[1] > 0.0)) { fprintf(stderr, "XLL _U near-limit case failed\n"); ++bad; }
     address = GetProcAddress(library, "xll_slip_ratio_u"); memcpy((void *)&call, (const void *)&address, sizeof call);
     const double r[6] = {0.01, 0.5, 1000.0, 1.0, 0.001, 1.8e-5}; const double rs[6] = {0.01, 0.0, 0.0, 0.0, 0.0, 0.0};
-    if (!unc_call(call, r, rs, NULL, 6, out, &error) || (int32_t)out[2] != 1 + 256 * 1 || !isfinite(out[1])) { fprintf(stderr, "XLL _U slip_ratio near-limit case failed\n"); ++bad; }
+    if (!unc_call(call, r, rs, NULL, 6, out, &error) || (int32_t)out[2] != 1 + 256 * 1 || !(fabs(out[1]) <= 1e300)) { fprintf(stderr, "XLL _U slip_ratio near-limit case failed\n"); ++bad; }
     address = GetProcAddress(library, "xll_friedel_multiplier_u"); memcpy((void *)&call, (const void *)&address, sizeof call);
     const double f[11] = {0.0, 1000.0, 1.0, 0.001, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81};
     double fs[11] = {0.01, 0.0}; /* x at the edge with a std_dev: no slope, unavailable */
