@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Excel add-in: a gate test (`tests/xll_coverage.rs`) now fails when a function of the C header with an uncertainty form has no `_U` function, unless the test lists it with a reason. `docs/excel-xll.md` shows a plain call and a call with an uncertainty.
 - Ada: 24 more functions take `Measured` inputs (a value and a standard deviation) and give the value, standard deviation, gradient and note, with an optional correlation matrix. Plain calls do not change. The new check `tools/check_ada_uncertain.py` lists the functions that still have no Ada form. See `docs/ada.md`.
 - Rust and C library: the five functions of the basic module (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) accept numbers with an uncertainty: `_u` and `_propagate` in Rust, and `_propagate`, `_propagate_f32`, `_u` and `_f32_u` in C. Plain calls do not change. See `docs/c-api.md`.
 - Python: a source package (not on PyPI yet) installs with `pip` on any platform that has Rust, and the workflow builds wheels for free-threaded Python 3.14t. See `docs/python-notes.md`.
