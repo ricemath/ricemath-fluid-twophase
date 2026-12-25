@@ -187,7 +187,7 @@ def propagate(
 ) -> object:
     """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
     if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
-        raise error  # the function has no measured form (module basic)
+        raise error  # the C library has no measured form of this function
     flat = _flatten(*layout, bound)
     columns = _collect(suffix, flat, error)
     items = columns[2]

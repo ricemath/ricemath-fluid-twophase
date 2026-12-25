@@ -34,13 +34,7 @@ if fluid.BACKEND != "ctypes" or not Path(os.environ["RICEMATH_FLUID_TWOPHASE_LIB
 
 PHASES = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
 PHASE_FIELDS = ("rho_liquid", "rho_gas", "mu_liquid", "mu_gas")
-NO_MEASURED_FORM = {
-    "homogeneous_void_fraction",
-    "homogeneous_density",
-    "mcadams_viscosity",
-    "lockhart_martinelli_xtt",
-    "slip_void_fraction",
-}
+NO_MEASURED_FORM: set[str] = set()
 SCOPED = [name for name in TABLE if name not in NO_MEASURED_FORM]
 
 _ORIGINAL = vars(_uncertain)["_function"]
@@ -280,9 +274,14 @@ def test_python_binding_errors() -> None:
         fluid.zivi_void_fraction(BadSigma(), PHASES)
     with pytest.raises(fluid.InvalidInputError, match="rho_liquid"):
         fluid.zivi_void_fraction(0.3, fluid.Phases(Lin.of(-1.0, 0.1), 1.2, 1e-3, 1e-5))
-    # The functions of module basic have no measured form; no batch function exists here.
-    with pytest.raises(TypeError):
-        fluid.homogeneous_density(Lin.of(0.3, 0.01), PHASES)
+    # The five functions of module basic take measured inputs; an invalid input is refused.
+    for basic in ("homogeneous_density", "homogeneous_void_fraction", "mcadams_viscosity",
+                  "lockhart_martinelli_xtt"):
+        with pytest.raises(fluid.InvalidInputError, match="x"):
+            getattr(fluid, basic)(Lin.of(1.5, 0.01), PHASES)
+    with pytest.raises(fluid.InvalidInputError, match="slip"):
+        fluid.slip_void_fraction(Lin.of(0.3, 0.01), PHASES, Lin.of(-1.0, 0.1))
+    # No batch function exists here.
     with pytest.raises(TypeError):
         fluid.zivi_void_fraction([Lin.of(0.3, 0.01), 0.4], PHASES)  # type: ignore[arg-type]
 
