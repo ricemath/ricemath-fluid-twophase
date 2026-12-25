@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- R and Python: the five basic functions (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) accept uncertain numbers like the other functions. Python has the stub overloads and R has the C entries. The other languages that use the C library already had them; the Fortran and Python pages said that they had none, and now they do not.
 - C# and .NET: each function that can take an uncertainty has an overload with the same name that takes a `Measured(value, stdDev)` for each input and gives a `MeasuredResult` (value, standard deviation, gradient and warnings). A method with the ending `Propagate` takes spans and a correlation matrix. Plain calls do not change.
 - Ada: the gate now runs `tools/check_ada_uncertain.py` and fails when an Ada uncertainty form is missing. `docs/ada.md` has an example of a plain call and one with an uncertainty.
 - Ada: 47 more functions (24 and then 23) take `Measured` inputs (a value and a standard deviation) and give the value, standard deviation, gradient and note, with an optional correlation matrix. Plain calls do not change. The new check `tools/check_ada_uncertain.py` lists the functions that still have no Ada form. See `docs/ada.md`.
