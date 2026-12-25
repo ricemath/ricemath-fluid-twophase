@@ -195,6 +195,7 @@ fn a_changed_generated_file_fails() {
 #[test]
 fn a_spec_citation_above_the_register_fails() {
     let dir = sample("spec_read");
+    fs::create_dir_all(dir.join("spec")).unwrap();
     fs::write(
         dir.join("spec/sample.yaml"),
         "citations:\n  - source: \"Smith (1990)\"\n    locator: \"p. 1\"\n    read: direct\n    work: smith1990\n",
