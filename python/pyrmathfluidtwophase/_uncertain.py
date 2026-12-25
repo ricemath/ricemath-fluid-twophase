@@ -40,6 +40,14 @@ class Unavailable:
 _CONFIGURED: set[str] = set()
 
 
+class _Measured:
+    """Reads an attribute of an uncertain object that has already been checked."""
+
+    @staticmethod
+    def read(value: object, name: str) -> object:
+        return value.__getattribute__(name)
+
+
 def _function(name: str, suffix: str) -> Callable[..., int]:
     """Return the C `_propagate` function, with its argument types set once."""
     lib = load()
@@ -129,8 +137,8 @@ def _collect(
         except TypeError:
             if not (hasattr(value, "nominal") and hasattr(value, "std_dev")):
                 raise error from None
-            nominal.append(_number(label, "nominal", value.nominal))
-            sigma.append(_number(label, "std_dev", value.std_dev))
+            nominal.append(_number(label, "nominal", _Measured.read(value, "nominal")))
+            sigma.append(_number(label, "std_dev", _Measured.read(value, "std_dev")))
             items.append(value)
         else:
             nominal.append(float(value))  # type: ignore[arg-type]
