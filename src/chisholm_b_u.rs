@@ -1,11 +1,7 @@
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays with indices below N; region boxes compare exactly because they are constants"
-)]
 use super::{chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier};
 use crate::error::Error;
 use crate::float::Float;
+use crate::uncertain::exactly_eq;
 use crate::uncertain::{
     Measured, Meta, Propagated, Unavailable, Uncertain, UncertainError, eval, measure_all, no_slope,
 };
@@ -60,17 +56,12 @@ fn b_side(k: usize, g: f64, mf: f64) -> (f64, f64, f64) {
 
 /// Standard deviation of the output for the gradient `grad` and the standard deviations `u`.
 fn b_std<const N: usize>(grad: &[f64; N], u: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match corr {
-                Some(r) => r[i][j],
-                None => f64::from(u8::from(i == j)),
-            };
-            var += grad[i] * grad[j] * u[i] * u[j] * r;
-        }
-    }
-    libm::sqrt(if var > 0.0 { var } else { 0.0 })
+    crate::uncertain::std_of(grad, u, corr)
+}
+
+/// The two numbers have the same bits as numbers (the region boxes are constants).
+fn same_box(a: [f64; 2], b: [f64; 2]) -> bool {
+    a.iter().zip(&b).all(|(x, y)| exactly_eq(*x, *y))
 }
 
 type BSeam = Option<(f64, &'static str)>;
@@ -92,13 +83,17 @@ fn b_seam<const N: usize>(
     let mut u_best = b_std(&best, u, corr);
     let mut step = 0.0_f64;
     let mut input = None;
-    let (gh, mh) = B_BOXES[home];
+    let Some(&(gh, mh)) = B_BOXES.get(home) else {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "no region for the B coefficient",
+        }));
+    };
     for (k, &(gb, mb)) in B_BOXES.iter().enumerate() {
         if k == home {
             continue;
         }
-        let dg = gb != gh;
-        let dm = mb != mh;
+        let dg = !same_box(gb, gh);
+        let dm = !same_box(mb, mh);
         let inside = |x: f64, r: [f64; 2]| x > r[0] && x < r[1];
         if (dg && ug == 0.0 && !inside(g, gb)) || (dm && um == 0.0 && !inside(mf, mb)) {
             continue;
@@ -282,8 +277,8 @@ fn chisholm_b_multiplier_uncertain<T: Float>(
     strict: bool,
     scaled: bool,
 ) -> Result<Propagated<T, 4>, UncertainError> {
-    let a: [f64; 4] = core::array::from_fn(|i| m[i].value().to_f64());
-    let u: [f64; 4] = core::array::from_fn(|i| m[i].std_dev().to_f64());
+    let a: [f64; 4] = m.map(|x| x.value().to_f64());
+    let u: [f64; 4] = m.map(|x| x.std_dev().to_f64());
     if let Err(e) = plain {
         return Err(UncertainError::Plain(e));
     }
