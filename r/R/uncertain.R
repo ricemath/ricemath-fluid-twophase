@@ -4,6 +4,13 @@
 # or an S3 method, found from the calling environment) or through list elements of those names.
 # An optional accessor `covariance(a, b)` supplies the correlations. No package is imported.
 
+# The two native calls, in an environment so that a test can swap them for a recording double.
+.hooks <- new.env(parent = emptyenv())
+.hooks$propagate <- function(id, nominal, sigma, corr, single) {
+  .Call(C_propagate, as.integer(id), nominal, sigma, corr, isTRUE(single))
+}
+.hooks$note_text <- function(note) .Call(C_note_text, as.integer(note))
+
 .near_limit_kind <- 1L
 .unavailable_kind <- 2L
 .status_unavailable <- 6L
@@ -151,7 +158,7 @@ print.fluidtwophase_unavailable <- function(x, ...) {
     }
   }
   corr <- .correlation(items, sigma, env)
-  r <- .Call(C_propagate, as.integer(id), nominal, sigma, corr, isTRUE(single))
+  r <- .hooks$propagate(id, nominal, sigma, corr, single)
   if (!r[[7L]]) {
     .type_error(sprintf("%s: this function has no uncertain form", fname))
   }
@@ -162,7 +169,7 @@ print.fluidtwophase_unavailable <- function(x, ...) {
   if (status != 0L) .binding_error(fname, r[[6L]], status, r[[5L]])
   note <- r[[3L]]
   kind <- bitwAnd(note, 255L)
-  if (kind == .unavailable_kind) return(.unavailable(.Call(C_note_text, note)))
+  if (kind == .unavailable_kind) return(.unavailable(.hooks$note_text(note)))
   if (kind == .near_limit_kind) {
     position <- note %/% 256L
     where <- if (position >= 1L && position <= count) labels[position] else "an input"
