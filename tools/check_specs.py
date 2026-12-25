@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["basic", "void_slip", "void_drift", "chisholm", "friedel", "gradient", "separated",
-           "flow", "critical_fittings"]
+           "flow", "critical_fittings", "boiling_condensation"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
