@@ -50,11 +50,13 @@ def render() -> str:
         "/// The number of exported C functions in the headers of `capi/include/`.",
         f"pub(crate) const COUNT: usize = {len(names)};",
         "",
-        "/// One pointer to each exported C function; an atomic pointer is `Sync` and stays in the file.",
+        "/// One pointer to each exported C function; an atomic pointer is `Sync`.",
         "#[used]",
         "pub(crate) static KEEP: [AtomicPtr<()>; COUNT] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{module_of(n)}{n} as *mut ())," for n in names]
+    for name in names:
+        path = f"{CRATE}::{module_of(name)}{name}"
+        lines.append(f"    AtomicPtr::new({path} as *mut ()),")
     lines.append("];")
     return "\n".join(lines) + "\n"
 

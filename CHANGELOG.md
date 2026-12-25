@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Python: a source package (not on PyPI yet) installs with `pip` on any platform that has Rust, and the workflow builds wheels for free-threaded Python 3.14t. See `docs/python-notes.md`.
 - Excel add-in: 50 functions with `_U` at the end take a standard deviation for each input and give a row of value, standard deviation and note. Existing formulas do not change.
 - C library: the release has archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows); the normal archive stays baseline. See `docs/c-api.md`.
 - COBOL: `cobol/README.md` is a user page that lists every function. The COBOL tests replay the 13 boiling, condensation and critical-flow functions (`thom_void_fraction`, `thom_boiling_superheat`, `cooper_pool_boiling_htc`, `chen_enhancement_factor`, `chen_suppression_factor`, `shah_condensation_htc`, `nusselt_vertical_condensation_htc`, `critical_slip_ratio_moody`, `critical_slip_ratio_fauske`, `critical_pressure_ratio_leung`, `critical_mass_flux_leung`, `fitting_multiplier_homogeneous`, `fitting_multiplier_chisholm`) against the reference data, and the gate runs them.

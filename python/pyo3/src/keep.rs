@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 /// The number of exported C functions in the headers of `capi/include/`.
 pub(crate) const COUNT: usize = 347;
 
-/// One pointer to each exported C function; an atomic pointer is `Sync` and stays in the file.
+/// One pointer to each exported C function; an atomic pointer is `Sync`.
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; COUNT] = [
     AtomicPtr::new(ricemath_fluid_twophase_capi::measured::rm_fluid_twophase_acceleration_pressure_change_f32_u as *mut ()),
