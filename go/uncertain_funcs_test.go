@@ -95,10 +95,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		n, convErr := strconv.Atoi(f[1])
-		if convErr != nil {
-			t.Fatalf("count %q: %v", f[1], convErr)
-		}
+		n := mustAtoi(t, f[1])
 		x := make([]float64, n)
 		s := make([]float64, n)
 		for i := range x {
@@ -143,6 +140,16 @@ func uph() MeasuredPhases[float64] {
 		panic(err)
 	}
 	return p
+}
+
+// mustAtoi converts s to an int and stops the test when s is not a number.
+func mustAtoi(t *testing.T, s string) int {
+	t.Helper()
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		t.Fatalf("count %q: %v", s, err)
+	}
+	return n
 }
 
 // Given valid nominal inputs, when a U function runs, then the value has the bits of the plain result,
