@@ -52,7 +52,7 @@ def test_the_first_half_is_written() -> None:
     missing, bad = tool.check(tool.DEFAULT_HEADER, tool.DEFAULT_ADA)
     assert bad == []
     assert [n for n in missing if n in FIRST_HALF] == []
-    assert len(missing) == 24  # the second half remains
+    assert missing == []  # the second half was written by the next task
 
 
 def test_every_new_form_has_an_ada_test_line() -> None:

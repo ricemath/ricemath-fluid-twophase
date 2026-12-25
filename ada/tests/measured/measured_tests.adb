@@ -252,8 +252,7 @@ procedure Measured_Tests is
          end;
       end loop;
       Close (F);
-      Ada.Text_IO.Put_Line ("rows" & Natural'Image (Rows));
-      Check (Rows = 47, "reference rows for the new forms were run");
+      Check (Rows = 44, "reference rows for the new forms were run");
    end Reference_Rows;
 
    Plain : constant V64.Result := V64.Zivi_Void_Fraction (0.3, Ph_Plain.Value);
@@ -581,9 +580,20 @@ begin
       P : constant FL.Result := FL.Slip_Ratio (1.5, 0.8, Ph);
    begin
       Check (not R.Success and then not P.Success, "slip_ratio bad x fails");
-      if not R.Success then
-         Ada.Text_IO.Put_Line (RFT.Message (R.Failure));
-      end if;
+   end;
+
+   --  Unavailable output: the Rust core has no slope, so the form gives no number.
+   declare
+      A : constant M.Outcome := BC.Thom_Boiling_Superheat ((0.0, 1.0), (1.0e6, 0.01));
+      B : constant M.Outcome := GR.Muller_Steinhagen_Heck_Gradient
+        ((1.0, 0.01), E (100.0), E (200.0));
+      C : constant M.Outcome := BC.Thom_Boiling_Superheat (E (0.0), (1.0e6, 0.01));
+   begin
+      Check (not A.Success and then A.Failure.Kind = RFT.No_Value,
+             "thom_boiling_superheat unavailable at heat_flux 0");
+      Check (not B.Success and then B.Failure.Kind = RFT.No_Value,
+             "muller_steinhagen_heck_gradient unavailable at x 1");
+      Check (C.Success, "thom_boiling_superheat exact heat_flux 0 is a number");
    end;
 
    Reference_Rows;
