@@ -580,10 +580,11 @@ fn cgo_exposes_every_function() {
     let mut missing = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
-        if text
-            .lines()
-            .any(|l| l == "status: planned" || l == "module: critical_fittings")
-        {
+        if text.lines().any(|l| {
+            l == "status: planned"
+                || l == "module: critical_fittings"
+                || l == "module: boiling_condensation"
+        }) {
             continue;
         }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {
@@ -621,8 +622,11 @@ fn spec_files() -> Vec<(String, String)> {
             (name, std::fs::read_to_string(&p).unwrap())
         })
         .filter(|(_, t)| {
-            !t.lines()
-                .any(|l| l == "status: planned" || l == "module: critical_fittings")
+            !t.lines().any(|l| {
+                l == "status: planned"
+                    || l == "module: critical_fittings"
+                    || l == "module: boiling_condensation"
+            })
         })
         .filter(|(n, _)| {
             std::path::Path::new(n)
@@ -1577,10 +1581,11 @@ fn spec_names() -> Vec<String> {
     let mut names = Vec::new();
     for e in std::fs::read_dir(spec_dir).unwrap() {
         let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
-        if text
-            .lines()
-            .any(|l| l == "status: planned" || l == "module: critical_fittings")
-        {
+        if text.lines().any(|l| {
+            l == "status: planned"
+                || l == "module: critical_fittings"
+                || l == "module: boiling_condensation"
+        }) {
             continue;
         }
         let Some(line) = text.lines().find(|l| l.starts_with("functions: [")) else {

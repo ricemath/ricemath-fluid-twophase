@@ -1729,7 +1729,7 @@ An input error or a computation error throws `FluidTwophaseError`. It extends `E
 
 The checks compare the module with an independent calculation at high precision, with the results of the Python package `fluids`, and with the native Rust build. The module gives the same bits as the native Rust build for every recorded check row.
 
-The validation report records the error for 31 functions in both precisions. The largest error in it is 20.86 units of the machine epsilon, times a scale that each row sets. This is a check of the arithmetic, not a claim about experiments: no comparison with measured void fractions or pressure drops is recorded.
+The validation report records the error for each function that has reference rows, in `f64` and, where there are `f32` reference rows, in `f32`. The largest error in it is 26.33 units of the machine epsilon, times a scale that each row sets. This is a check of the arithmetic, not a claim about experiments: no comparison with measured void fractions or pressure drops is recorded.
 
 No published validity range of a correlation is checked. Inputs outside those ranges are extrapolated.
 
