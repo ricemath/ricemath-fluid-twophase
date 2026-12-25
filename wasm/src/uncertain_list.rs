@@ -3,6 +3,11 @@
 #[rustfmt::skip]
 fn dispatch(function: u32, args: &[f64]) -> Option<Result<Done, Fault>> {
     Some(match function {
+        0 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], basic::homogeneous_void_fraction_propagate),
+        1 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], basic::homogeneous_density_propagate),
+        2 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], basic::mcadams_viscosity_propagate),
+        3 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], basic::lockhart_martinelli_xtt_propagate),
+        4 => run::<6>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip"], basic::slip_void_fraction_propagate),
         5 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], void_slip::zivi_void_fraction_propagate),
         6 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], void_slip::chisholm_void_fraction_propagate),
         7 => run::<5>(args, ["x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas"], void_slip::smith_void_fraction_propagate),

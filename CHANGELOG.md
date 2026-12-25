@@ -5,6 +5,7 @@ This file lists what is new for a user in each release.
 ## Unreleased
 
 - Ada: 24 more functions take `Measured` inputs (a value and a standard deviation) and give the value, standard deviation, gradient and note, with an optional correlation matrix. Plain calls do not change. The new check `tools/check_ada_uncertain.py` lists the functions that still have no Ada form. See `docs/ada.md`.
+- Rust and C library: the five functions of the basic module (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) accept numbers with an uncertainty: `_u` and `_propagate` in Rust, and `_propagate`, `_propagate_f32`, `_u` and `_f32_u` in C. Plain calls do not change. See `docs/c-api.md`.
 - Python: a source package (not on PyPI yet) installs with `pip` on any platform that has Rust, and the workflow builds wheels for free-threaded Python 3.14t. See `docs/python-notes.md`.
 - Excel add-in: 50 functions with `_U` at the end take a standard deviation for each input and give a row of value, standard deviation and note. Existing formulas do not change.
 - C library: the release has archives for Windows on ARM64 and for `x86-64-v3` and `x86-64-v4` (Linux and Windows); the normal archive stays baseline. See `docs/c-api.md`.
