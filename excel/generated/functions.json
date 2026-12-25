@@ -4401,6 +4401,452 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CHEN_ENHANCEMENT_FACTOR_U",
+      "name": "CHEN_ENHANCEMENT_FACTOR_U",
+      "description": "Find the convective enhancement factor for Chen boiling, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x_tt",
+          "description": "Martinelli parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_tt_std_dev",
+          "description": "Standard deviation of x_tt, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEN_SUPPRESSION_FACTOR_U",
+      "name": "CHEN_SUPPRESSION_FACTOR_U",
+      "description": "Find the suppression factor for Chen boiling, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re_tp",
+          "description": "Scaled two-phase Reynolds number (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_tp_std_dev",
+          "description": "Standard deviation of re_tp, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_MASS_FLUX_LEUNG_U",
+      "name": "CRITICAL_MASS_FLUX_LEUNG_U",
+      "description": "Estimate critical mass flux from the omega model, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Omega parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "Stagnation pressure (Pa), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Stagnation density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_std_dev",
+          "description": "Standard deviation of w, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0_std_dev",
+          "description": "Standard deviation of p0, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0_std_dev",
+          "description": "Standard deviation of rho0, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_PRESSURE_RATIO_LEUNG_U",
+      "name": "CRITICAL_PRESSURE_RATIO_LEUNG_U",
+      "description": "Find the critical to stagnation pressure ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Omega parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w_std_dev",
+          "description": "Standard deviation of w, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_SLIP_RATIO_FAUSKE_U",
+      "name": "CRITICAL_SLIP_RATIO_FAUSKE_U",
+      "description": "Estimate critical slip using the square root of the density ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid_std_dev",
+          "description": "Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas_std_dev",
+          "description": "Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_SLIP_RATIO_MOODY_U",
+      "name": "CRITICAL_SLIP_RATIO_MOODY_U",
+      "description": "Estimate critical slip using the cube root of the density ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid_std_dev",
+          "description": "Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas_std_dev",
+          "description": "Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FITTING_MULTIPLIER_CHISHOLM_U",
+      "name": "FITTING_MULTIPLIER_CHISHOLM_U",
+      "description": "Estimate a fitting pressure multiplier with a supplied Chisholm coefficient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid_std_dev",
+          "description": "Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas_std_dev",
+          "description": "Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_std_dev",
+          "description": "Standard deviation of b, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FITTING_MULTIPLIER_HOMOGENEOUS_U",
+      "name": "FITTING_MULTIPLIER_HOMOGENEOUS_U",
+      "description": "Estimate a two-phase fitting pressure multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid_std_dev",
+          "description": "Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas_std_dev",
+          "description": "Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NUSSELT_VERTICAL_CONDENSATION_HTC_U",
+      "name": "NUSSELT_VERTICAL_CONDENSATION_HTC_U",
+      "description": "Estimate heat transfer through a laminar condensate film on a vertical plate, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho_liquid",
+          "description": "Liquid density (kg/m^3), finite > 0 and >= gas density.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas",
+          "description": "Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_liquid",
+          "description": "Liquid viscosity (Pa s), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_liquid",
+          "description": "Liquid conductivity (W/(m K)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_fg",
+          "description": "Latent heat (J/kg), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Plate height (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t",
+          "description": "Wall subcooling (K), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_liquid_std_dev",
+          "description": "Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_gas_std_dev",
+          "description": "Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_liquid_std_dev",
+          "description": "Standard deviation of mu_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_liquid_std_dev",
+          "description": "Standard deviation of k_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_fg_std_dev",
+          "description": "Standard deviation of h_fg, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_t_std_dev",
+          "description": "Standard deviation of delta_t, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHAH_CONDENSATION_HTC_U",
+      "name": "SHAH_CONDENSATION_HTC_U",
+      "description": "Estimate the heat transfer coefficient during in-tube condensation, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "h_liquid",
+          "description": "Liquid-only coefficient (W/(m^2 K)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_r",
+          "description": "Reduced pressure (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_liquid_std_dev",
+          "description": "Standard deviation of h_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_r_std_dev",
+          "description": "Standard deviation of p_r, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

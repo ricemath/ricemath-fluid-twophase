@@ -60,7 +60,7 @@ await test("Given invalid inputs, When checked, Then diagnostics identify the er
     );
   }
 });
-await test("Given metadata, When registration ids are compared, Then all 110 match", (): void => {
+await test("Given metadata, When registration ids are compared, Then all 120 match", (): void => {
   const metadata = JSON.parse(
     fs.readFileSync(new URL("generated/functions.json", excel), "utf8"),
   ) as {
@@ -76,7 +76,7 @@ await test("Given metadata, When registration ids are compared, Then all 110 mat
     (match): string => match[1] ?? "",
   );
   assert.equal(plain.length, 60);
-  assert.equal(withUncertainty.length, 50);
+  assert.equal(withUncertainty.length, 60);
   assert.equal(ids.length, new Set(ids).size);
   assert.deepEqual(ids.sort(), plain.map((fn): string => fn.id).sort());
   assert.deepEqual(uncertainIds.sort(), withUncertainty.map((fn): string => fn.id).sort());
