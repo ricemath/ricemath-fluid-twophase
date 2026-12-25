@@ -56,7 +56,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			seen[name] = true
 		}
 	}
-	checkTest(t, len(seen) == 47 && len(ports) == len(seen), "Rust=%d Go=%d, expected 47", len(seen), len(ports))
+	checkTest(t, len(seen) == 57 && len(ports) == len(seen), "Rust=%d Go=%d, expected 57", len(seen), len(ports))
 	for name := range ports {
 		checkTest(t, seen[name], "Go map has no Rust function: %s", name)
 	}
@@ -112,6 +112,11 @@ var pendingGo = []string{
 
 func rustGoVoidPorts() map[string]any {
 	return map[string]any{
+		"slip_void_fraction_u": SlipVoidFractionU[float64], "slip_void_fraction_propagate": SlipVoidFractionPropagate[float64],
+		"homogeneous_void_fraction_u": HomogeneousVoidFractionU[float64], "homogeneous_void_fraction_propagate": HomogeneousVoidFractionPropagate[float64],
+		"homogeneous_density_u": HomogeneousDensityU[float64], "homogeneous_density_propagate": HomogeneousDensityPropagate[float64],
+		"mcadams_viscosity_u": McadamsViscosityU[float64], "mcadams_viscosity_propagate": McadamsViscosityPropagate[float64],
+		"lockhart_martinelli_xtt_u": LockhartMartinelliXttU[float64], "lockhart_martinelli_xtt_propagate": LockhartMartinelliXttPropagate[float64],
 		"slip_void_fraction": SlipVoidFraction[float64], "homogeneous_void_fraction": HomogeneousVoidFraction[float64],
 		"homogeneous_density": HomogeneousDensity[float64], "mcadams_viscosity": McadamsViscosity[float64],
 		"lockhart_martinelli_xtt": LockhartMartinelliXtt[float64], "martinelli_parameter": MartinelliParameter[float64],

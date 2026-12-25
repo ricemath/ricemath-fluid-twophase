@@ -8,6 +8,66 @@
                SET RM-U-CORR-POINTER TO ADDRESS OF RM-U-CORRS
            END-IF
            EVALUATE RM-U-NAME
+               WHEN "homogeneous_void_fraction"
+                   CALL STATIC "rm_fluidtwophase_homogeneous_void_fraction_propagate"
+                       USING BY REFERENCE RM-U-VALUES
+                             BY REFERENCE RM-U-STD-DEVS
+                             BY VALUE RM-U-CORR-POINTER
+                             BY REFERENCE RM-U-OUT-VALUE
+                             BY REFERENCE RM-U-OUT-STD-DEV
+                             BY REFERENCE RM-U-OUT-NOTE
+                             BY REFERENCE RM-U-GRADS
+                             BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING RM-STATUS
+                   END-CALL
+               WHEN "homogeneous_density"
+                   CALL STATIC "rm_fluidtwophase_homogeneous_density_propagate"
+                       USING BY REFERENCE RM-U-VALUES
+                             BY REFERENCE RM-U-STD-DEVS
+                             BY VALUE RM-U-CORR-POINTER
+                             BY REFERENCE RM-U-OUT-VALUE
+                             BY REFERENCE RM-U-OUT-STD-DEV
+                             BY REFERENCE RM-U-OUT-NOTE
+                             BY REFERENCE RM-U-GRADS
+                             BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING RM-STATUS
+                   END-CALL
+               WHEN "mcadams_viscosity"
+                   CALL STATIC "rm_fluidtwophase_mcadams_viscosity_propagate"
+                       USING BY REFERENCE RM-U-VALUES
+                             BY REFERENCE RM-U-STD-DEVS
+                             BY VALUE RM-U-CORR-POINTER
+                             BY REFERENCE RM-U-OUT-VALUE
+                             BY REFERENCE RM-U-OUT-STD-DEV
+                             BY REFERENCE RM-U-OUT-NOTE
+                             BY REFERENCE RM-U-GRADS
+                             BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING RM-STATUS
+                   END-CALL
+               WHEN "lockhart_martinelli_xtt"
+                   CALL STATIC "rm_fluidtwophase_lockhart_martinelli_xtt_propagate"
+                       USING BY REFERENCE RM-U-VALUES
+                             BY REFERENCE RM-U-STD-DEVS
+                             BY VALUE RM-U-CORR-POINTER
+                             BY REFERENCE RM-U-OUT-VALUE
+                             BY REFERENCE RM-U-OUT-STD-DEV
+                             BY REFERENCE RM-U-OUT-NOTE
+                             BY REFERENCE RM-U-GRADS
+                             BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING RM-STATUS
+                   END-CALL
+               WHEN "slip_void_fraction"
+                   CALL STATIC "rm_fluidtwophase_slip_void_fraction_propagate"
+                       USING BY REFERENCE RM-U-VALUES
+                             BY REFERENCE RM-U-STD-DEVS
+                             BY VALUE RM-U-CORR-POINTER
+                             BY REFERENCE RM-U-OUT-VALUE
+                             BY REFERENCE RM-U-OUT-STD-DEV
+                             BY REFERENCE RM-U-OUT-NOTE
+                             BY REFERENCE RM-U-GRADS
+                             BY REFERENCE RM-ERROR-DETAIL
+                       RETURNING RM-STATUS
+                   END-CALL
                WHEN "zivi_void_fraction"
                    CALL STATIC "rm_fluidtwophase_zivi_void_fraction_propagate"
                        USING BY REFERENCE RM-U-VALUES
