@@ -2015,7 +2015,7 @@ print(f"measured: {measured.nominal:.6g} +- {measured.std_dev:.3g}")
 
 ```text
 plain: 0.938366
-measured: 0.938366 +- 0.00587
+measured: 0.938366 +- 0.00643
 ```
 
 - Plain calls do not change: their signature, result and errors are the same.
