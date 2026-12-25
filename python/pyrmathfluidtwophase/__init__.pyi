@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
 import enum
 from builtins import float as _r
 from typing import Protocol, overload
