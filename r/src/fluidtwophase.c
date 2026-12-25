@@ -160,10 +160,11 @@ SEXP C_call(SEXP id, SEXP args, SEXP single) {
   X(smith_void_fraction) X(superficial_gas_velocity) X(superficial_liquid_velocity) \
   X(thom_boiling_superheat) X(thom_void_fraction) X(total_superficial_velocity) \
   X(two_phase_froude_number) X(two_phase_weber_number) X(void_weighted_density) \
-  X(zivi_void_fraction)
+  X(zivi_void_fraction) X(slip_void_fraction) X(homogeneous_void_fraction) \
+  X(homogeneous_density) X(mcadams_viscosity) X(lockhart_martinelli_xtt)
 
-/* Measured calls. One entry per function that has a _propagate form; the five functions of
- * module basic have none. Both precisions take and give doubles; the f32 form converts. */
+/* Measured calls. One entry per function that has a _propagate form, the five functions of
+ * module basic too. Both precisions take and give doubles; the f32 form converts. */
 typedef int32_t (*Propagator)(size_t n, const double *values, const double *std_devs,
                               const double *corr, double *out, Detail *detail, int32_t *note,
                               double *grad);

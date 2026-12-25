@@ -59,8 +59,7 @@ reference_rows <- function() {
   }
   rows
 }
-no_measured_form <- c("homogeneous_void_fraction", "homogeneous_density", "mcadams_viscosity",
-                      "lockhart_martinelli_xtt", "slip_void_fraction")
+no_measured_form <- character(0)
 
 # Groups the flat inputs of a function into its arguments (a phases argument is four fields).
 call_with <- function(name, flat, ...) {
