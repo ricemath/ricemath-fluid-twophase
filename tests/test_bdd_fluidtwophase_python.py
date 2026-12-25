@@ -2,6 +2,7 @@
 """Scenarios of tests/features/fluidtwophase_python.feature; offline, with test doubles."""
 
 import ast
+import importlib
 import inspect
 import math
 import operator
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import warnings
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -19,9 +21,11 @@ sys.path.insert(0, str(ROOT / "python"))
 LIBRARY = ROOT / "target" / "release" / "libricemath_fluid_twophase_capi.so"
 os.environ.setdefault("RICEMATH_FLUID_TWOPHASE_LIB", str(LIBRARY))
 
-import pyrmathfluidtwophase as fluid  # noqa: E402
-from pyrmathfluidtwophase import _uncertain  # noqa: E402
-from pyrmathfluidtwophase._functions import FUNCTIONS, TABLE  # noqa: E402
+fluid = importlib.import_module("pyrmathfluidtwophase")
+_uncertain = importlib.import_module("pyrmathfluidtwophase._uncertain")
+_functions = importlib.import_module("pyrmathfluidtwophase._functions")
+FUNCTIONS = _functions.FUNCTIONS
+TABLE = _functions.TABLE
 
 pytestmark = pytest.mark.skipif(
     fluid.BACKEND != "ctypes" or not Path(os.environ["RICEMATH_FLUID_TWOPHASE_LIB"]).is_file(),
@@ -155,7 +159,7 @@ def test_unchanged_plain_python_calls() -> None:
     """Given plain numbers, when run, then signature, type and bits are unchanged, no probe."""
 
     class Plain(float):
-        probes: list[str] = []  # noqa: RUF012
+        probes: ClassVar[list[str]] = []
 
         def __getattribute__(self, item: str) -> object:
             if item in {"nominal", "std_dev"}:
