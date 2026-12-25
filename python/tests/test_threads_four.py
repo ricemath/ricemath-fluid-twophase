@@ -4,7 +4,9 @@
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
+import pyrmathfluidtwophase
 import pytest
 
 from .test_replay import load_rows
@@ -33,7 +35,8 @@ def test_import_keeps_gil_disabled() -> None:
         "import pyrmathfluidtwophase\n"
         "print(before, sys._is_gil_enabled())\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                          cwd=Path(pyrmathfluidtwophase.__file__).parent.parent)
     before, after = done.stdout.split()
     if before == "True":
         pytest.skip("this Python runs with the GIL on")
