@@ -11,6 +11,7 @@ import types
 
 from ._native import LibraryNotFoundError
 from ._phases import Phases
+from ._uncertain import NearLimitWarning, Unavailable
 
 # The compiled module is only in a built wheel, so it is found at run time, not from source.
 _native_pyo3: types.ModuleType | None
@@ -63,10 +64,12 @@ __all__ = [
     "FluidTwophaseError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
     "Phases",
+    "Unavailable",
     "UnknownError",
     "__version__",
 ]

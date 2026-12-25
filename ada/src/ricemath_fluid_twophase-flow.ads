@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: flow functions use IEEE floating-point arithmetic.
 
@@ -37,4 +38,32 @@ package Ricemath_Fluid_Twophase.Flow with SPARK_Mode => Off is
    --  S = x*(1-alpha)/((1-x)*alpha)*(rho_l/rho_g), no unit.
    --  Invalid_Input: x, alpha, each in (0,1) (open). No_Value: nonfinite result.
    function Slip_Ratio (X, Alpha : Real; Ph : Properties.Phases) return Result;
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call (each phases value as rho_liquid, rho_gas, mu_liquid,
+   --  mu_gas). Correlation is identity unless given (N x N, row-major).
+   --  The C _propagate export does the work; the plain functions do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Drift_Flux_Quality
+     (Alpha          : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome;
+   function Drift_Flux_Quality
+     (Alpha          : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
+      Drift_Velocity : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome;
+   function Equilibrium_Quality
+     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured)
+      return M.Outcome;
+   function Equilibrium_Quality
+     (Enthalpy    : M.Measured;
+      H_Liquid    : M.Measured;
+      H_Gas       : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Flow;

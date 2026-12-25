@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
 
@@ -25,4 +26,30 @@ package Ricemath_Fluid_Twophase.Friedel with SPARK_Mode => Off is
    --  then density, diameter, sigma (> 0). No_Value: nonfinite result.
    function Two_Phase_Weber_Number
      (Mass_Flux, Density, Diameter, Sigma : Real) return Result;
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call (each phases value as rho_liquid, rho_gas, mu_liquid,
+   --  mu_gas). Correlation is identity unless given (N x N, row-major).
+   --  The C _propagate export does the work; the plain functions do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Friedel_Multiplier
+     (X             : M.Measured;
+      Ph            : Measured_Phases;
+      Sigma         : M.Measured;
+      Mass_Flux     : M.Measured;
+      Diameter      : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only    : M.Measured;
+      G             : M.Measured) return M.Outcome;
+   function Friedel_Multiplier
+     (X             : M.Measured;
+      Ph            : Measured_Phases;
+      Sigma         : M.Measured;
+      Mass_Flux     : M.Measured;
+      Diameter      : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only    : M.Measured;
+      G             : M.Measured;
+      Correlation   : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Friedel;
