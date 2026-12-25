@@ -78,6 +78,34 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 | `FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION` | x (unitless); phases (kg/m^3, kg/m^3, Pa s, Pa s); sigma (N/m); mass_flux (kg/(m^2 s)); diameter (m); g (m/s^2) | unitless | `rm_fluidtwophase_rouhani_axelsson_2_void_fraction` |
 | `FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); alpha_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); alpha_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_acceleration_pressure_change` |
 | `FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE` | mass_flux (kg/(m^2 s)); x_in (unitless); phases_in (kg/m^3, kg/m^3, Pa s, Pa s); x_out (unitless); phases_out (kg/m^3, kg/m^3, Pa s, Pa s) | Pa | `rm_fluidtwophase_homogeneous_acceleration_pressure_change` |
+| `FLUIDTWOPHASE.ZIVI_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_zivi_void_fraction_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_void_fraction_propagate` |
+| `FLUIDTWOPHASE.SMITH_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_smith_void_fraction_propagate` |
+| `FLUIDTWOPHASE.ARMAND_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_armand_void_fraction_propagate` |
+| `FLUIDTWOPHASE.LOCKHART_MARTINELLI_VOID_FRACTION_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_lockhart_martinelli_void_fraction_propagate` |
+| `FLUIDTWOPHASE.MARTINELLI_PARAMETER_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_martinelli_parameter_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_LIQUID_MULTIPLIER_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_liquid_multiplier_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_GAS_MULTIPLIER_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_gas_multiplier_propagate` |
+| `FLUIDTWOPHASE.LOCKHART_MARTINELLI_GRADIENT_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_lockhart_martinelli_gradient_propagate` |
+| `FLUIDTWOPHASE.EQUILIBRIUM_QUALITY_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_equilibrium_quality_propagate` |
+| `FLUIDTWOPHASE.TWO_PHASE_FROUDE_NUMBER_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_two_phase_froude_number_propagate` |
+| `FLUIDTWOPHASE.TWO_PHASE_WEBER_NUMBER_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_two_phase_weber_number_propagate` |
+| `FLUIDTWOPHASE.FRICTION_GRADIENT_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_friction_gradient_propagate` |
+| `FLUIDTWOPHASE.MULLER_STEINHAGEN_HECK_GRADIENT_U` | values (the 3 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_muller_steinhagen_heck_gradient_propagate` |
+| `FLUIDTWOPHASE.SUPERFICIAL_GAS_VELOCITY_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_superficial_gas_velocity_propagate` |
+| `FLUIDTWOPHASE.SUPERFICIAL_LIQUID_VELOCITY_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_superficial_liquid_velocity_propagate` |
+| `FLUIDTWOPHASE.SLIP_QUALITY_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_slip_quality_propagate` |
+| `FLUIDTWOPHASE.SLIP_RATIO_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_slip_ratio_propagate` |
+| `FLUIDTWOPHASE.FRIEDEL_MULTIPLIER_U` | values (the 11 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_friedel_multiplier_propagate` |
+| `FLUIDTWOPHASE.VOID_WEIGHTED_DENSITY_U` | values (the 5 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_void_weighted_density_propagate` |
+| `FLUIDTWOPHASE.MOMENTUM_DENSITY_U` | values (the 6 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_momentum_density_propagate` |
+| `FLUIDTWOPHASE.HYDROSTATIC_GRADIENT_U` | values (the 7 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_hydrostatic_gradient_propagate` |
+| `FLUIDTWOPHASE.GAS_VELOCITY_U` | values (the 7 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_gas_velocity_propagate` |
+| `FLUIDTWOPHASE.LIQUID_VELOCITY_U` | values (the 7 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_liquid_velocity_propagate` |
+| `FLUIDTWOPHASE.DRIFT_FLUX_VOID_FRACTION_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_drift_flux_void_fraction_propagate` |
+| `FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION_U` | values (the 8 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_rouhani_axelsson_void_fraction_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT_U` | values (the 2 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_b_coefficient_propagate` |
+| `FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER_U` | values (the 4 plain inputs, phases as four numbers); std_devs; corr (optional) | value, std_dev, note | `rm_fluidtwophase_chisholm_b_multiplier_propagate` |
 
 The unitless C constants (prefix `RM_FLUIDTWOPHASE_`, not separate UDFs) are `CHISHOLM_C_TT = 20`, `CHISHOLM_C_VT = 12`, `CHISHOLM_C_TV = 10`, `CHISHOLM_C_VV = 5` and `SMITH_K = 0.4`. For Chisholm, the first suffix describes liquid, the second gas: T is turbulent, V viscous (laminar). Pass the desired C number to multiplier/gradient UDFs.
 
