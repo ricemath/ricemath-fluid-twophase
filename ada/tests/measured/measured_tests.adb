@@ -5,6 +5,7 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with Ricemath_Fluid_Twophase;
 with Ricemath_Fluid_Twophase.Measured;
+with Ricemath_Fluid_Twophase.Basic;
 with Ricemath_Fluid_Twophase.Void_Slip;
 with Ricemath_Fluid_Twophase.Separated;
 with Ricemath_Fluid_Twophase.Boiling_Condensation;
@@ -19,6 +20,7 @@ procedure Measured_Tests is
    package RFT renames Ricemath_Fluid_Twophase;
    package P64 is new RFT.Phases (Long_Float);
    package V64 is new RFT.Void_Slip (Long_Float, P64);
+   package BA is new RFT.Basic (Long_Float, P64);
    package SE is new RFT.Separated (Long_Float, P64);
    package BC is new RFT.Boiling_Condensation (Long_Float);
    package CH is new RFT.Chisholm (Long_Float);
@@ -592,6 +594,31 @@ begin
              "thom_boiling_superheat unavailable at heat_flux 0");
       Check (not B.Success and then B.Failure.Kind = RFT.No_Value,
              "muller_steinhagen_heck_gradient unavailable at x 1");
+   end;
+
+   --  Basic module: same value bits as the plain call, and bad x keeps the error.
+   declare
+      Slip : constant BA.Result := BA.Slip_Void_Fraction (0.3, Ph_Plain.Value, 1.5);
+      Hom  : constant BA.Result := BA.Homogeneous_Void_Fraction (0.3, Ph_Plain.Value);
+      Den  : constant BA.Result := BA.Homogeneous_Density (0.3, Ph_Plain.Value);
+      Mcd  : constant BA.Result := BA.Mcadams_Viscosity (0.3, Ph_Plain.Value);
+      Xtt  : constant BA.Result := BA.Lockhart_Martinelli_Xtt (0.3, Ph_Plain.Value);
+      RS   : constant M.Outcome :=
+        BA.Slip_Void_Fraction ((0.3, 0.01), Noisy_Phases, (1.5, 0.05));
+      RH   : constant M.Outcome := BA.Homogeneous_Void_Fraction ((0.3, 0.01), Noisy_Phases);
+      RD   : constant M.Outcome := BA.Homogeneous_Density ((0.3, 0.01), Noisy_Phases);
+      RM   : constant M.Outcome := BA.Mcadams_Viscosity ((0.3, 0.01), Noisy_Phases);
+      RX   : constant M.Outcome := BA.Lockhart_Martinelli_Xtt ((0.3, 0.01), Noisy_Phases);
+      Bad  : constant M.Outcome := BA.Homogeneous_Density (M.Exact (1.5), Exact_Phases);
+   begin
+      Check (RS.Success and then M.Value (RS.Data) = Slip.Value, "basic slip bits");
+      Check (RS.Success and then M.Gradient (RS.Data)'Length = 6, "basic slip gradient 6");
+      Check (RH.Success and then M.Value (RH.Data) = Hom.Value, "basic hom void bits");
+      Check (RD.Success and then M.Value (RD.Data) = Den.Value, "basic density bits");
+      Check (RM.Success and then M.Value (RM.Data) = Mcd.Value, "basic mcadams bits");
+      Check (RX.Success and then M.Value (RX.Data) = Xtt.Value, "basic xtt bits");
+      Check (RX.Success and then M.Std_Dev (RX.Data) > 0.0, "basic xtt std_dev");
+      Check (not Bad.Success, "basic bad x fails");
    end;
 
    Reference_Rows;

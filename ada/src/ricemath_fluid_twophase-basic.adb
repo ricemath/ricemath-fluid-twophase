@@ -83,7 +83,8 @@ is
           M.No_Correlation,
           Input_Names (1 .. 6)));
    function Slip_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Slip_Void_Fraction,
           [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Slip],
