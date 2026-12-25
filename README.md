@@ -119,12 +119,15 @@ use ricemath_fluid_twophase::uncertain::Measured;
 let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
 let plain = homogeneous_void_fraction(0.01, phases).unwrap();
 let exact = Measured::exact;
-let phases_u = Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
-let measured = homogeneous_void_fraction_u(Measured::new(0.01, 0.002).unwrap(), phases_u).unwrap();
+let phases_u = Phases::new_u(
+    exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5),
+).unwrap();
+let x = Measured::new(0.01, 0.002).unwrap();
+let measured = homogeneous_void_fraction_u(x, phases_u).unwrap();
 // measured.value has the bits of plain; measured.std_dev is 0.0166
 ```
 
-Read the [guide on numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and correlated inputs.
+Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and correlated inputs.
 
 ## Functions
 

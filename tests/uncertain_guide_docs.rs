@@ -23,11 +23,19 @@ macro_rules! println {
 const GUIDE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
 fn take_output() -> String {
-    OUT.with(|out| core::mem::take(&mut *out.borrow_mut()).trim_end().to_owned())
+    OUT.with(|out| {
+        core::mem::take(&mut *out.borrow_mut())
+            .trim_end()
+            .to_owned()
+    })
 }
 
 fn normalized(text: &str) -> String {
-    text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The code block and the printed block that follow the heading `## <title>` of the guide.
@@ -35,15 +43,31 @@ fn page_example(title: &str) -> (String, String) {
     let start = GUIDE.find(&format!("\n### {title}\n")).expect("heading");
     let rest = &GUIDE[start + 1..];
     let rest = &rest[..rest[4..].find("\n#").map_or(rest.len(), |n| n + 4)];
-    let code = rest.split("```rust\n").nth(1).and_then(|p| p.split("```").next()).expect("code");
-    let text = rest.split("```text\n").nth(1).and_then(|p| p.split("```").next()).expect("text");
+    let code = rest
+        .split("```rust\n")
+        .nth(1)
+        .and_then(|p| p.split("```").next())
+        .expect("code");
+    let text = rest
+        .split("```text\n")
+        .nth(1)
+        .and_then(|p| p.split("```").next())
+        .expect("text");
     (normalized(code), normalized(text))
 }
 
 fn check(title: &str, body: &str) {
     let (code, printed) = page_example(title);
-    assert_eq!(code, normalized(body), "the page example {title} differs from its test");
-    assert_eq!(take_output(), printed, "the output of {title} differs from the page");
+    assert_eq!(
+        code,
+        normalized(body),
+        "the page example {title} differs from its test"
+    );
+    assert_eq!(
+        take_output(),
+        printed,
+        "the output of {title} differs from the page"
+    );
 }
 
 // Given the plain example of the page, when the gate runs it, then its output is the output on the page.
@@ -54,7 +78,7 @@ let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
 let alpha = homogeneous_void_fraction(0.01, phases).unwrap();
 println!("void fraction {alpha:.4}");"#;
     {
-        use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction};
+        use ricemath_fluid_twophase::{homogeneous_void_fraction, Phases};
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
         let alpha = homogeneous_void_fraction(0.01, phases).unwrap();
         println!("void fraction {alpha:.4}");
@@ -74,11 +98,12 @@ let x = Measured::new(0.01, 0.002).unwrap();
 let alpha = homogeneous_void_fraction_u(x, phases).unwrap();
 println!("void fraction {:.4} +/- {:.4}", alpha.value, alpha.std_dev);"#;
     {
-        use ricemath_fluid_twophase::Phases;
         use ricemath_fluid_twophase::basic::homogeneous_void_fraction_u;
         use ricemath_fluid_twophase::uncertain::Measured;
+        use ricemath_fluid_twophase::Phases;
         let exact = Measured::exact;
-        let phases = Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
+        let phases =
+            Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
         let x = Measured::new(0.01, 0.002).unwrap();
         let alpha = homogeneous_void_fraction_u(x, phases).unwrap();
         println!("void fraction {:.4} +/- {:.4}", alpha.value, alpha.std_dev);
@@ -101,11 +126,12 @@ if let Some(warning) = alpha.warning {
     println!("warning: {warning}");
 }"#;
     {
-        use ricemath_fluid_twophase::Phases;
         use ricemath_fluid_twophase::basic::homogeneous_void_fraction_u;
         use ricemath_fluid_twophase::uncertain::Measured;
+        use ricemath_fluid_twophase::Phases;
         let exact = Measured::exact;
-        let phases = Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
+        let phases =
+            Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
         let x = Measured::new(0.001, 0.001).unwrap();
         let alpha = homogeneous_void_fraction_u(x, phases).unwrap();
         println!("void fraction {:.4} +/- {:.4}", alpha.value, alpha.std_dev);
@@ -124,7 +150,13 @@ fn plain_call_comes_first_and_nothing_changes_without_uncertainty() {
     assert!(plain < uncertain);
     let sections: Vec<&str> = GUIDE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(sections[1], "## Without uncertainty nothing changes");
-    for word in ["correlat", "first order", "unavailable", "near_limit", "independent"] {
+    for word in [
+        "correlat",
+        "first order",
+        "unavailable",
+        "near_limit",
+        "independent",
+    ] {
         assert!(GUIDE.contains(word), "the page must explain {word}");
     }
 }
@@ -133,14 +165,19 @@ fn plain_call_comes_first_and_nothing_changes_without_uncertainty() {
 #[test]
 fn readme_and_index_link_the_guide_after_the_plain_calls() {
     let readme = include_str!("../README.md");
-    let section = readme.find("\n## Numbers with an uncertainty\n").expect("section");
+    let section = readme
+        .find("\n## Numbers with an uncertainty\n")
+        .expect("section");
     assert!(section > readme.find("\n## Quick start\n").expect("quick start"));
     assert!(!readme[..section].to_lowercase().contains("uncertain"));
     let body = &readme[section + 1..];
     let body = &body[..body[4..].find("\n## ").map_or(body.len(), |n| n + 4)];
     assert!(body.contains("docs/guide/numbers-with-an-uncertainty.md"));
     let lines = body.lines().filter(|l| !l.trim().is_empty()).count();
-    assert!((5..=25).contains(&lines), "short section, got {lines} lines");
+    assert!(
+        (5..=25).contains(&lines),
+        "short section, got {lines} lines"
+    );
     assert!(include_str!("../docs/guide/index.md").contains("(numbers-with-an-uncertainty.md)"));
 }
 
@@ -148,11 +185,15 @@ fn readme_and_index_link_the_guide_after_the_plain_calls() {
 #[test]
 fn functions_page_names_the_forms_and_the_plain_only_functions() {
     let page = include_str!("../docs/pages/functions.md");
-    let section = &page[page.find("\n## Numbers with an uncertainty\n").expect("section")..];
+    let section = &page[page
+        .find("\n## Numbers with an uncertainty\n")
+        .expect("section")..];
     assert!(section.contains("numbers-with-an-uncertainty.md"));
     assert!(section.contains("plain numbers only"));
     for line in include_str!("../docs/uncertainty-scope.md").lines() {
-        let Some(rest) = line.strip_prefix("| `") else { continue };
+        let Some(rest) = line.strip_prefix("| `") else {
+            continue;
+        };
         if !line.contains("| yes |") {
             continue;
         }
