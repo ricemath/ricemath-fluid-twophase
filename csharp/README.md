@@ -8,7 +8,7 @@ This library gives you the pressure drop, the void fraction and other values for
 
 You need .NET 10 or newer. The package uses no other package.
 
-Until then, build it from the source. Do these steps in the repository folder:
+The package is not on NuGet yet. Until then, build it from the source. Do these steps in the repository folder:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
 2. Build the project: `dotnet build csharp/src/RiceMath.FluidTwophase.csproj`
