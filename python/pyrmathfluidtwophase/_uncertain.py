@@ -11,7 +11,7 @@ import ctypes
 import dataclasses
 import math
 import warnings
-from typing import Any
+from collections.abc import Callable
 
 from ._errors import check
 from ._native import PREFIX, REAL, Detail, load
@@ -40,7 +40,7 @@ class Unavailable:
 _CONFIGURED: set[str] = set()
 
 
-def _function(name: str, suffix: str) -> Any:
+def _function(name: str, suffix: str) -> Callable[..., int]:
     """Return the C `_propagate` function, with its argument types set once."""
     lib = load()
     full = f"{PREFIX}{name}_propagate{suffix}"
@@ -176,7 +176,7 @@ def propagate(
     layout: tuple[list[str], str],
     bound: dict[str, object],
     error: TypeError,
-) -> Any:
+) -> object:
     """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
     if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
         raise error  # the function has no measured form (module basic)
