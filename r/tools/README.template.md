@@ -68,6 +68,35 @@ Call `fluidtwophase_version()` with no inputs to get the version of the C librar
 
 Call `fluidtwophase_error_kind(status)` with an error status code to get its kind as text, such as `invalid_input` or `no_value`.
 
+## Uncertain inputs
+
+A scalar input of a calculation may be an uncertain object instead of a number. The object has a numeric `nominal` and `std_dev`, read through the accessors `nominal()` and `std_dev()` of your own code, and the arithmetic operators of its class. If the class has a `covariance(a, b)` accessor, the correlations come from it. The package imports no uncertainty package. The function is called once for the nominal value and the C library gives the full gradient. The result is the nominal value plus the gradient times the deviations, with your operators.
+
+Plain and uncertain calls side by side (the functions `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt` and `slip_void_fraction` take plain numbers only). A plain call does not change: it returns the same number, bit for bit.
+
+```r
+nominal <- function(x, ...) UseMethod("nominal")
+nominal.unc <- function(x, ...) x$nominal
+std_dev <- function(x, ...) UseMethod("std_dev")
+std_dev.unc <- function(x, ...) x$std_dev
+Ops.unc <- function(e1, e2) {
+  v <- function(a) if (inherits(a, "unc")) a$nominal else a
+  s <- function(a) if (inherits(a, "unc")) a$std_dev else 0
+  if (.Generic == "+") return(structure(list(nominal = v(e1) + v(e2), std_dev = sqrt(s(e1)^2 + s(e2)^2)), class = "unc"))
+  if (.Generic == "-") return(structure(list(nominal = v(e1) - v(e2), std_dev = sqrt(s(e1)^2 + s(e2)^2)), class = "unc"))
+  if (.Generic == "*") return(structure(list(nominal = v(e1) * v(e2),
+    std_dev = sqrt((v(e2) * s(e1))^2 + (v(e1) * s(e2))^2)), class = "unc"))
+  stop("not supported")
+}
+water_air <- phases(998.2, 1.204, 0.001002, 1.81e-05)
+plain <- zivi_void_fraction(0.01, water_air)
+x <- structure(list(nominal = 0.01, std_dev = 0.001), class = "unc")
+measured <- zivi_void_fraction(x, water_air)
+c(plain = plain, nominal = measured$nominal)
+```
+
+An input at a limit of its range gives the result and a warning of the class `fluidtwophase_near_limit`. A jump with no value gives `NA` and the field `unavailable` names the reason. An uncertain element inside a vector gives an error of the class `fluidtwophase_type_error`. A bad `std_dev` gives a `fluidtwophase_error` that names `std_dev`.
+
 ## Release notes
 
 ### 0.1.1
