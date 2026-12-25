@@ -340,6 +340,9 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "bibliography register: each public function has its entry, method section or gap line"
+python3 -I tools/bibliography.py --check
+
 step "user pages: function sections, plain words, languages line and footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
