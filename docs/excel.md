@@ -4,7 +4,7 @@
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
-In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 110 functions. Each of the first 60 has its own section below. The other 50 end with `_U` and are in the section [Uncertainty](#uncertainty).
+In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 120 functions. Each of the first 60 has its own section below. The other 60 end with `_U` and are in the section [Uncertainty](#uncertainty).
 
 There are two ways to get the functions. The **Office add-in** works in Excel on the web, on Mac and on Windows. The **XLL** works in 64-bit Excel for Windows only. Both give the same names and the same results. Load only one of them.
 
@@ -1858,6 +1858,16 @@ The functions below have an `_U` function. A function that Excel does not have t
 | [`FLUIDTWOPHASE.THOM_VOID_FRACTION_U`](#thom_void_fraction_u) | `FLUIDTWOPHASE.THOM_VOID_FRACTION` |
 | [`FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT_U`](#thom_boiling_superheat_u) | `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT` |
 | [`FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC_U`](#cooper_pool_boiling_htc_u) | `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC` |
+| [`FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR_U`](#chen_enhancement_factor_u) | `FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR` |
+| [`FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR_U`](#chen_suppression_factor_u) | `FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR` |
+| [`FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC_U`](#nusselt_vertical_condensation_htc_u) | `FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC` |
+| [`FLUIDTWOPHASE.SHAH_CONDENSATION_HTC_U`](#shah_condensation_htc_u) | `FLUIDTWOPHASE.SHAH_CONDENSATION_HTC` |
+| [`FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG_U`](#critical_pressure_ratio_leung_u) | `FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG` |
+| [`FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG_U`](#critical_mass_flux_leung_u) | `FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG` |
+| [`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE_U`](#critical_slip_ratio_fauske_u) | `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE` |
+| [`FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY_U`](#critical_slip_ratio_moody_u) | `FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY` |
+| [`FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS_U`](#fitting_multiplier_homogeneous_u) | `FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS` |
+| [`FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM_U`](#fitting_multiplier_chisholm_u) | `FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM` |
 
 
 ## Release notes
@@ -1866,7 +1876,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### Unreleased
 
-- 50 functions with `_U` at the end take a standard deviation for each input and give value, standard deviation and note. Existing formulas do not change. See [Uncertainty](#uncertainty).
+- 60 functions with `_U` at the end take a standard deviation for each input and give value, standard deviation and note. Existing formulas do not change. See [Uncertainty](#uncertainty).
 - This page has a section for each of the 60 functions, with checked examples for the original 47. The thirteen additions cover boiling, condensation, critical flow and fittings.
 
 ### 0.1.1 (2026-12-12)

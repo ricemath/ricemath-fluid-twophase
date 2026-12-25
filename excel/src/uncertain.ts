@@ -1608,3 +1608,266 @@ export function cooper_pool_boiling_htc_u(
     ),
   );
 }
+
+/**
+ * Find the convective enhancement factor for Chen boiling, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CHEN_ENHANCEMENT_FACTOR_U
+ * @param x_tt Martinelli parameter (unitless), finite > 0.
+ * @param x_tt_std_dev Standard deviation of x_tt, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function chen_enhancement_factor_u(x_tt: number, x_tt_std_dev: number): Row {
+  return call((): Row => row(engine().f64.chenEnhancementFactor(measured(x_tt, x_tt_std_dev))));
+}
+
+/**
+ * Find the suppression factor for Chen boiling, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CHEN_SUPPRESSION_FACTOR_U
+ * @param re_tp Scaled two-phase Reynolds number (unitless), finite >= 0.
+ * @param re_tp_std_dev Standard deviation of re_tp, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function chen_suppression_factor_u(re_tp: number, re_tp_std_dev: number): Row {
+  return call((): Row => row(engine().f64.chenSuppressionFactor(measured(re_tp, re_tp_std_dev))));
+}
+
+/**
+ * Estimate critical mass flux from the omega model, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CRITICAL_MASS_FLUX_LEUNG_U
+ * @param w Omega parameter (unitless), finite > 0.
+ * @param p0 Stagnation pressure (Pa), finite > 0.
+ * @param rho0 Stagnation density (kg/m^3), finite > 0.
+ * @param w_std_dev Standard deviation of w, in the unit of the input; an empty cell counts as 0.
+ * @param p0_std_dev Standard deviation of p0, in the unit of the input; an empty cell counts as 0.
+ * @param rho0_std_dev Standard deviation of rho0, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function critical_mass_flux_leung_u(
+  w: number,
+  p0: number,
+  rho0: number,
+  w_std_dev: number,
+  p0_std_dev: number,
+  rho0_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.criticalMassFluxLeung(
+        measured(w, w_std_dev),
+        measured(p0, p0_std_dev),
+        measured(rho0, rho0_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Find the critical to stagnation pressure ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CRITICAL_PRESSURE_RATIO_LEUNG_U
+ * @param w Omega parameter (unitless), finite > 0.
+ * @param w_std_dev Standard deviation of w, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function critical_pressure_ratio_leung_u(w: number, w_std_dev: number): Row {
+  return call((): Row => row(engine().f64.criticalPressureRatioLeung(measured(w, w_std_dev))));
+}
+
+/**
+ * Estimate critical slip using the square root of the density ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CRITICAL_SLIP_RATIO_FAUSKE_U
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param rho_liquid_std_dev Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param rho_gas_std_dev Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function critical_slip_ratio_fauske_u(
+  rho_liquid: number,
+  rho_gas: number,
+  rho_liquid_std_dev: number,
+  rho_gas_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.criticalSlipRatioFauske(
+        measured(rho_liquid, rho_liquid_std_dev),
+        measured(rho_gas, rho_gas_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Estimate critical slip using the cube root of the density ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction CRITICAL_SLIP_RATIO_MOODY_U
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param rho_liquid_std_dev Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param rho_gas_std_dev Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function critical_slip_ratio_moody_u(
+  rho_liquid: number,
+  rho_gas: number,
+  rho_liquid_std_dev: number,
+  rho_gas_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.criticalSlipRatioMoody(
+        measured(rho_liquid, rho_liquid_std_dev),
+        measured(rho_gas, rho_gas_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Estimate a fitting pressure multiplier with a supplied Chisholm coefficient, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction FITTING_MULTIPLIER_CHISHOLM_U
+ * @param x Quality in [0, 1] (unitless).
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param b Chisholm coefficient (unitless), finite >= 0.
+ * @param x_std_dev Standard deviation of x, in the unit of the input; an empty cell counts as 0.
+ * @param rho_liquid_std_dev Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param rho_gas_std_dev Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.
+ * @param b_std_dev Standard deviation of b, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function fitting_multiplier_chisholm_u(
+  x: number,
+  rho_liquid: number,
+  rho_gas: number,
+  b: number,
+  x_std_dev: number,
+  rho_liquid_std_dev: number,
+  rho_gas_std_dev: number,
+  b_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.fittingMultiplierChisholm(
+        measured(x, x_std_dev),
+        measured(rho_liquid, rho_liquid_std_dev),
+        measured(rho_gas, rho_gas_std_dev),
+        measured(b, b_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Estimate a two-phase fitting pressure multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction FITTING_MULTIPLIER_HOMOGENEOUS_U
+ * @param x Quality in [0, 1] (unitless).
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param x_std_dev Standard deviation of x, in the unit of the input; an empty cell counts as 0.
+ * @param rho_liquid_std_dev Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param rho_gas_std_dev Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function fitting_multiplier_homogeneous_u(
+  x: number,
+  rho_liquid: number,
+  rho_gas: number,
+  x_std_dev: number,
+  rho_liquid_std_dev: number,
+  rho_gas_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.fittingMultiplierHomogeneous(
+        measured(x, x_std_dev),
+        measured(rho_liquid, rho_liquid_std_dev),
+        measured(rho_gas, rho_gas_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Estimate heat transfer through a laminar condensate film on a vertical plate, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction NUSSELT_VERTICAL_CONDENSATION_HTC_U
+ * @param rho_liquid Liquid density (kg/m^3), finite > 0 and >= gas density.
+ * @param rho_gas Gas density (kg/m^3), finite > 0 and <= liquid density; Nusselt requires <.
+ * @param mu_liquid Liquid viscosity (Pa s), finite > 0.
+ * @param k_liquid Liquid conductivity (W/(m K)), finite > 0.
+ * @param h_fg Latent heat (J/kg), finite > 0.
+ * @param g Gravity (m/s^2), finite > 0.
+ * @param length Plate height (m), finite > 0.
+ * @param delta_t Wall subcooling (K), finite > 0.
+ * @param rho_liquid_std_dev Standard deviation of rho_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param rho_gas_std_dev Standard deviation of rho_gas, in the unit of the input; an empty cell counts as 0.
+ * @param mu_liquid_std_dev Standard deviation of mu_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param k_liquid_std_dev Standard deviation of k_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param h_fg_std_dev Standard deviation of h_fg, in the unit of the input; an empty cell counts as 0.
+ * @param g_std_dev Standard deviation of g, in the unit of the input; an empty cell counts as 0.
+ * @param length_std_dev Standard deviation of length, in the unit of the input; an empty cell counts as 0.
+ * @param delta_t_std_dev Standard deviation of delta_t, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function nusselt_vertical_condensation_htc_u(
+  rho_liquid: number,
+  rho_gas: number,
+  mu_liquid: number,
+  k_liquid: number,
+  h_fg: number,
+  g: number,
+  length: number,
+  delta_t: number,
+  rho_liquid_std_dev: number,
+  rho_gas_std_dev: number,
+  mu_liquid_std_dev: number,
+  k_liquid_std_dev: number,
+  h_fg_std_dev: number,
+  g_std_dev: number,
+  length_std_dev: number,
+  delta_t_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.nusseltVerticalCondensationHtc(
+        measured(rho_liquid, rho_liquid_std_dev),
+        measured(rho_gas, rho_gas_std_dev),
+        measured(mu_liquid, mu_liquid_std_dev),
+        measured(k_liquid, k_liquid_std_dev),
+        measured(h_fg, h_fg_std_dev),
+        measured(g, g_std_dev),
+        measured(length, length_std_dev),
+        measured(delta_t, delta_t_std_dev),
+      ),
+    ),
+  );
+}
+
+/**
+ * Estimate the heat transfer coefficient during in-tube condensation, with standard deviations of the inputs. Returns a row: value, std_dev, note.
+ * @customfunction SHAH_CONDENSATION_HTC_U
+ * @param h_liquid Liquid-only coefficient (W/(m^2 K)), finite >= 0.
+ * @param x Quality in [0, 1] (unitless).
+ * @param p_r Reduced pressure (unitless), finite in (0, 1).
+ * @param h_liquid_std_dev Standard deviation of h_liquid, in the unit of the input; an empty cell counts as 0.
+ * @param x_std_dev Standard deviation of x, in the unit of the input; an empty cell counts as 0.
+ * @param p_r_std_dev Standard deviation of p_r, in the unit of the input; an empty cell counts as 0.
+ * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
+ */
+export function shah_condensation_htc_u(
+  h_liquid: number,
+  x: number,
+  p_r: number,
+  h_liquid_std_dev: number,
+  x_std_dev: number,
+  p_r_std_dev: number,
+): Row {
+  return call((): Row =>
+    row(
+      engine().f64.shahCondensationHtc(
+        measured(h_liquid, h_liquid_std_dev),
+        measured(x, x_std_dev),
+        measured(p_r, p_r_std_dev),
+      ),
+    ),
+  );
+}

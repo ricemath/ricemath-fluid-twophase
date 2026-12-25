@@ -123,6 +123,16 @@ const associations = {
   THOM_VOID_FRACTION_U: uncertain.thom_void_fraction_u,
   THOM_BOILING_SUPERHEAT_U: uncertain.thom_boiling_superheat_u,
   COOPER_POOL_BOILING_HTC_U: uncertain.cooper_pool_boiling_htc_u,
+  CHEN_ENHANCEMENT_FACTOR_U: uncertain.chen_enhancement_factor_u,
+  CHEN_SUPPRESSION_FACTOR_U: uncertain.chen_suppression_factor_u,
+  CRITICAL_MASS_FLUX_LEUNG_U: uncertain.critical_mass_flux_leung_u,
+  CRITICAL_PRESSURE_RATIO_LEUNG_U: uncertain.critical_pressure_ratio_leung_u,
+  CRITICAL_SLIP_RATIO_FAUSKE_U: uncertain.critical_slip_ratio_fauske_u,
+  CRITICAL_SLIP_RATIO_MOODY_U: uncertain.critical_slip_ratio_moody_u,
+  FITTING_MULTIPLIER_CHISHOLM_U: uncertain.fitting_multiplier_chisholm_u,
+  FITTING_MULTIPLIER_HOMOGENEOUS_U: uncertain.fitting_multiplier_homogeneous_u,
+  NUSSELT_VERTICAL_CONDENSATION_HTC_U: uncertain.nusselt_vertical_condensation_htc_u,
+  SHAH_CONDENSATION_HTC_U: uncertain.shah_condensation_htc_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_fluid_twophase_wasm.wasm", import.meta.url));
