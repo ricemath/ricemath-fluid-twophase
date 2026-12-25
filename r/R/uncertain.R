@@ -39,7 +39,7 @@
 # TRUE when an argument is an uncertain object. Plain numbers return at the first test.
 .any_measured <- function(values, env) {
   for (v in values) {
-    if (is.object(v) || (is.list(v) && !is.null(names(v)))) {
+    if (is.object(v) || is.list(v)) {
       if (.is_measured(v, env)) return(TRUE)
       if (is.list(v) && any(vapply(v, function(e) is.object(e) && .is_measured(e, env), NA))) {
         return(TRUE)
