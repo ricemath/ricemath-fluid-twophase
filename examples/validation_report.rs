@@ -628,17 +628,17 @@ fn write_report(output: &mut impl Write) -> io::Result<()> {
     let doubles = reports::<f64>()?;
     let singles = reports::<f32>()?;
     writeln!(output, "[")?;
-    let mut list: Vec<(&str, &str, common::Report)> = Vec::new();
+    let mut entries: Vec<(&str, &str, common::Report)> = Vec::new();
     for (double, single) in doubles.zip(singles) {
-        list.push(("f64", double.0, double.1));
-        list.push(("f32", single.0, single.1));
+        entries.push(("f64", double.0, double.1));
+        entries.push(("f32", single.0, single.1));
     }
     for (name, report) in critical_reports()? {
-        list.push(("f64", name, report));
+        entries.push(("f64", name, report));
     }
-    let last = list.len();
-    for (i, (precision, name, report)) in list.into_iter().enumerate() {
-        let comma = if i + 1 < last { "," } else { "" };
+    let total = entries.len();
+    for (i, (precision, name, report)) in entries.into_iter().enumerate() {
+        let comma = if i + 1 < total { "," } else { "" };
         writeln!(
             output,
             "  {{\"name\":\"{name}\",\"type\":\"{precision}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}{comma}",

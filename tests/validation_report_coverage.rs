@@ -55,7 +55,7 @@ fn read(path: &str) -> String {
         .unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
-/// The names of the `### \`name\`` sections of the functions page.
+/// The names in the third-level headings of the functions page.
 fn documented() -> BTreeSet<String> {
     read("docs/pages/functions.md")
         .lines()
