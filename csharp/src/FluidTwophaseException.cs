@@ -86,10 +86,25 @@ public sealed class FluidTwophaseException : Exception
     /// <summary>Gets the observed real value, or null.</summary>
     public double? FoundValue { get; }
 
+    internal static FluidTwophaseException Invalid(int position, string field, string reason) =>
+        new(ErrorKind.InvalidInput, position, field, reason, null, null, null, null, null);
+
+    internal static FluidTwophaseException Unavailable(string output, string input) =>
+        new(
+            ErrorKind.Unavailable,
+            -1,
+            output,
+            input.Length == 0 ? "output is unavailable" : "output is unavailable because of " + input,
+            null,
+            null,
+            null,
+            null,
+            null);
+
     internal static FluidTwophaseException FromNative(int status, in NativeDetail detail)
     {
         int code = status & 0xFF;
-        ErrorKind kind = code is >= 1 and <= 5 ? (ErrorKind)code : ErrorKind.UnknownError;
+        ErrorKind kind = code is >= 1 and <= 6 ? (ErrorKind)code : ErrorKind.UnknownError;
         int position = (status >>> 8) - 1;
         uint set = detail.Set;
         return new FluidTwophaseException(
