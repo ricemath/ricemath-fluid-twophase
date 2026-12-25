@@ -15,6 +15,7 @@ Task pages for gas-liquid pipe flow in Rust: void fraction (holdup of gas), mixt
 - [Errors, inputs and precision](handle-errors-inputs-and-precision.md): error variants, units, `f32`, `f64` and `no_std`.
 - [Accuracy and validation](accuracy-and-validation.md): what the validation report measures and what it does not.
 - [Citations and licence](citations-and-licence.md): the recorded source of each correlation and the licence.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): give a measured value and its standard deviation and get the standard deviation of the result.
 
 The [function table in the README](../../README.md#find-a-function-by-quantity) lists every function by quantity.
 
@@ -32,3 +33,4 @@ The [function table in the README](../../README.md#find-a-function-by-quantity) 
 | Why `InvalidInput` or `NoValue`? Embedded or single precision | [Errors and precision](handle-errors-inputs-and-precision.md) |
 | How accurate is it? Was it validated? | [Accuracy](accuracy-and-validation.md) |
 | Which paper? Can I use it in my product? | [Citations and licence](citations-and-licence.md) |
+| How wrong can the result be? Standard deviation, error bars, correlated inputs | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
