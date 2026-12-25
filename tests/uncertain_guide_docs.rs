@@ -78,7 +78,7 @@ let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
 let alpha = homogeneous_void_fraction(0.01, phases).unwrap();
 println!("void fraction {alpha:.4}");"#;
     {
-        use ricemath_fluid_twophase::{homogeneous_void_fraction, Phases};
+        use ricemath_fluid_twophase::{Phases, homogeneous_void_fraction};
         let phases = Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap();
         let alpha = homogeneous_void_fraction(0.01, phases).unwrap();
         println!("void fraction {alpha:.4}");
@@ -98,9 +98,9 @@ let x = Measured::new(0.01, 0.002).unwrap();
 let alpha = homogeneous_void_fraction_u(x, phases).unwrap();
 println!("void fraction {:.4} +/- {:.4}", alpha.value, alpha.std_dev);"#;
     {
+        use ricemath_fluid_twophase::Phases;
         use ricemath_fluid_twophase::basic::homogeneous_void_fraction_u;
         use ricemath_fluid_twophase::uncertain::Measured;
-        use ricemath_fluid_twophase::Phases;
         let exact = Measured::exact;
         let phases =
             Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
@@ -126,9 +126,9 @@ if let Some(warning) = alpha.warning {
     println!("warning: {warning}");
 }"#;
     {
+        use ricemath_fluid_twophase::Phases;
         use ricemath_fluid_twophase::basic::homogeneous_void_fraction_u;
         use ricemath_fluid_twophase::uncertain::Measured;
-        use ricemath_fluid_twophase::Phases;
         let exact = Measured::exact;
         let phases =
             Phases::new_u(exact(1000.0_f64), exact(1.0), exact(1e-3), exact(1.8e-5)).unwrap();
