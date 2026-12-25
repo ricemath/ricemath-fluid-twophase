@@ -100,6 +100,11 @@ UDF(fitting_multiplier_homogeneous, FITTING_MULTIPLIER_HOMOGENEOUS, SBBB, "x rho
 UDF(fitting_multiplier_chisholm, FITTING_MULTIPLIER_CHISHOLM, SBBBB, "x rho_liquid rho_gas b; SI inputs. Result follows the Rust correlation.")
 #endif
 #ifdef UDFU
+UDFU(homogeneous_void_fraction, HOMOGENEOUS_VOID_FRACTION, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
+UDFU(homogeneous_density, HOMOGENEOUS_DENSITY, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
+UDFU(mcadams_viscosity, MCADAMS_VISCOSITY, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
+UDFU(lockhart_martinelli_xtt, LOCKHART_MARTINELLI_XTT, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
+UDFU(slip_void_fraction, SLIP_VOID_FRACTION, 6, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas, slip; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
 UDFU(zivi_void_fraction, ZIVI_VOID_FRACTION, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
 UDFU(chisholm_void_fraction, CHISHOLM_VOID_FRACTION, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
 UDFU(smith_void_fraction, SMITH_VOID_FRACTION, 5, "values: x, rho_liquid, rho_gas, mu_liquid, mu_gas; std_devs: one per value; corr: N by N, optional. Result: value, std_dev, note.")
