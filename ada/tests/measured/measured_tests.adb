@@ -1,6 +1,7 @@
 --  Measured overloads of Void_Slip against the C _propagate exports.
 --  Build: ada/tests/measured/measured_tests.gpr (needs the capi static library).
 with Ada.Command_Line;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
 with Ricemath_Fluid_Twophase;
 with Ricemath_Fluid_Twophase.Measured;
@@ -210,7 +211,6 @@ procedure Measured_Tests is
                   if Known (Name) then
                      declare
                         Ins : M.Measured_Array (1 .. N);
-                        R   : M.Outcome (N);
                         Exp : Long_Float;
                      begin
                         for K in 1 .. N loop
@@ -240,11 +240,10 @@ procedure Measured_Tests is
                                     Var := Var + (D * Ins (K).Std_Dev) ** 2;
                                  end;
                               end loop;
-                              Check (Close_To (M.Std_Dev (O.Data), Long_Float'Sqrt (Var)),
+                              Check (Close_To (M.Std_Dev (O.Data), Ada.Numerics.Long_Elementary_Functions.Sqrt (Var)),
                                      "reference " & Name & ": std_dev");
                            end if;
                         end;
-                        pragma Unreferenced (R);
                      end;
                   end if;
                end;
@@ -252,7 +251,7 @@ procedure Measured_Tests is
          end;
       end loop;
       Close (F);
-      Check (Rows >= 46, "reference rows for the new forms were run");
+      Check (Rows = 47, "reference rows for the new forms were run");
    end Reference_Rows;
 
    Plain : constant V64.Result := V64.Zivi_Void_Fraction (0.3, Ph_Plain.Value);
