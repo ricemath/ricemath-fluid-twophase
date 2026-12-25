@@ -3,6 +3,8 @@
 //! The error classes have the names, bases, fields and status numbers of
 //! `pyrmathfluidtwophase/_errors.py`. A status is kind + 256 * (argument position + 1), or the kind
 //! alone without a named input, as in the C library.
+mod keep;
+
 use core::ffi::CStr;
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
@@ -11,7 +13,11 @@ use ricemath_fluid_twophase::{self as tp, Error, Phases};
 /// The import name of this module.
 const MODULE: &str = "pyrmathfluidtwophase._native_pyo3";
 /// The build that maturin makes: one stable-ABI module for Python 3.11 and later.
+#[cfg(feature = "abi3")]
 const ABI3: &str = "abi3-py311";
+/// The free-threaded build has no stable-ABI tag.
+#[cfg(not(feature = "abi3"))]
+const ABI3: &str = "";
 /// Kind of a core `Error::InvalidInput`.
 const INVALID_INPUT: i32 = 1;
 /// Kind of a core `Error::NoValue`.
@@ -405,8 +411,8 @@ functions! {
 }
 
 /// The module `pyrmathfluidtwophase._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::from_code(
         m.py(),

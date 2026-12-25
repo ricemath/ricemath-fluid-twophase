@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-fluid-twophase",
+ "ricemath-fluid-twophase-capi",
 ]
 
 [[package]]
@@ -128,6 +129,13 @@ version = "0.1.2"
 dependencies = [
  "libm",
  "ricemath-core",
+]
+
+[[package]]
+name = "ricemath-fluid-twophase-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-fluid-twophase",
 ]
 
 [[package]]
