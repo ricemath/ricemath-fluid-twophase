@@ -1,0 +1,13 @@
+["double"]
+kind = "definition"
+method = "docs/methods/sample.md#double"
+refs = []
+
+["fitted"]
+kind = "published"
+method = "docs/methods/sample.md#fitted"
+refs = [{ work = "smith1990", locator = "missing", read = "none", role = "formula" }]
+
+["double_u"]
+kind = "same-as"
+of = "double"

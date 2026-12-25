@@ -17,6 +17,7 @@ citations:
   - source: "Chisholm (1973), commonly quoted B-coefficient form"
     locator: missing
     read: none
+    work: chisholm1973
   - source: "fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only"
     locator: "route X values; no source read"
     read: none

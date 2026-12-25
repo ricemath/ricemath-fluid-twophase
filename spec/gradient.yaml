@@ -16,6 +16,7 @@ citations:
   - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase flow in pipes (paper, 1986 as commonly cited)"
     locator: "missing"
     read: none
+    work: muller1986
   - source: "fluids (MIT), fluids 1.3.1"
     locator: "route X values only (called for values; its source was not read)"
     read: none

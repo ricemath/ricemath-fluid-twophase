@@ -1,0 +1,121 @@
+# Works of the bibliography register. Form: docs/bibliography/README.md.
+
+[chisholm1973]
+kind = "paper"
+authors = ["Chisholm, D."]
+title = "Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels"
+year = 1973
+container = "International Journal of Heat and Mass Transfer"
+volume = "16"
+issue = "2"
+pages = "347-358"
+doi = "10.1016/0017-9310(73)90063-x"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+[fauske1962]
+kind = "report"
+authors = ["Fauske, H. K."]
+title = "CONTRIBUTION TO THE THEORY OF TWO-PHASE, ONE-COMPONENT CRITICAL FLOW"
+year = 1962
+publisher = "Office of Scientific and Technical Information (OSTI)"
+doi = "10.2172/4749073"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+[leung1986]
+kind = "paper"
+authors = ["Leung, J. C."]
+title = "A generalized correlation for one-component homogeneous equilibrium flashing choked flow"
+year = 1986
+container = "AIChE Journal"
+volume = "32"
+issue = "10"
+pages = "1743-1746"
+doi = "10.1002/aic.690321019"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+[moody1965]
+kind = "paper"
+authors = ["Moody, F. J."]
+title = "Maximum Flow Rate of a Single Component, Two-Phase Mixture"
+year = 1965
+container = "Journal of Heat Transfer"
+volume = "87"
+issue = "1"
+pages = "134-141"
+doi = "10.1115/1.3689029"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+[lockhart1949]
+kind = "paper"
+authors = ["Lockhart, R. W.", "Martinelli, R. C."]
+title = "Proposed correlation of data for isothermal two-phase, two-component flow in pipes"
+year = 1949
+checked = "no"
+[chisholm1967]
+kind = "paper"
+authors = ["Chisholm, D."]
+title = "A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow"
+year = 1967
+checked = "no"
+[mcadams1942]
+kind = "paper"
+authors = ["McAdams, W. H."]
+title = "Vaporization inside horizontal tubes"
+year = 1942
+checked = "no"
+[friedel1979]
+kind = "paper"
+authors = ["Friedel, L."]
+title = "Improved friction pressure drop correlations for horizontal and vertical two-phase pipe flow"
+year = 1979
+checked = "no"
+[muller1986]
+kind = "paper"
+authors = ["Muller-Steinhagen, H.", "Heck, K."]
+title = "A simple friction pressure drop correlation for two-phase flow in pipes"
+year = 1986
+checked = "no"
+[collier-thome]
+kind = "book"
+authors = ["Collier, J. G.", "Thome, J. R."]
+title = "Convective Boiling and Condensation"
+year = "n.d."
+checked = "no"
+[thom1964]
+kind = "paper"
+authors = ["Thom"]
+title = "Thom (1964), void fraction from the slip ratio (the title is not recorded in this repository)"
+year = 1964
+checked = "no"
+[thom1965]
+kind = "paper"
+authors = ["Thom"]
+title = "Thom and others (1965), nucleate boiling wall superheat of water (the title is not recorded in this repository)"
+year = 1965
+checked = "no"
+[cooper1984]
+kind = "paper"
+authors = ["Cooper"]
+title = "Cooper (1984), nucleate pool boiling (the title is not recorded in this repository)"
+year = 1984
+checked = "no"
+[chen1966]
+kind = "paper"
+authors = ["Chen"]
+title = "Chen (1966), convective boiling enhancement and suppression factors (the title is not recorded in this repository)"
+year = 1966
+checked = "no"
+[nusselt1916]
+kind = "paper"
+authors = ["Nusselt"]
+title = "Nusselt (1916), laminar film condensation on a vertical plate (the title is not recorded in this repository)"
+year = 1916
+checked = "no"
+[shah1979]
+kind = "paper"
+authors = ["Shah"]
+title = "Shah (1979), in-tube film condensation (the title is not recorded in this repository)"
+year = 1979
+checked = "no"
+[gronnerud]
+kind = "paper"
+authors = ["Gronnerud"]
+title = "Gronnerud, friction multiplier (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"

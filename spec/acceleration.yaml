@@ -15,6 +15,7 @@ citations:
   - source: "Collier and Thome, separated-flow model"
     locator: missing
     read: none
+    work: collier-thome
 validation:
   - route: O
     what: "mpmath at 70 digits; generated values in acceleration.tsv and its f32 twin"

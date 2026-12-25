@@ -52,6 +52,8 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Measured::exact`]: a number with no uncertainty.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measurednew`.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -76,6 +78,8 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Measured::new`]: a number with a standard deviation.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measuredexact`.
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -99,6 +103,8 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Measured::std_dev`]: the standard deviation.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measured-accessors`.
     pub fn value(&self) -> T {
         self.value
     }
@@ -119,6 +125,8 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// - [`Measured::value`]: the nominal value.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measured-accessors`.
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
@@ -545,6 +553,8 @@ impl<T: Float> MeasuredPhases<T> {
     /// # See also
     ///
     /// - [`crate::Phases::new`]: the plain constructor.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measuredphasesnew`.
     pub fn new(
         rho_liquid: Measured<T>,
         rho_gas: Measured<T>,
@@ -584,6 +594,8 @@ impl<T: Float> MeasuredPhases<T> {
     /// # See also
     ///
     /// - [`MeasuredPhases::new`]: the constructor.
+    /// # References
+    /// - Kind: definition. Method: `docs/methods/uncertain.md#measuredphases-accessors`.
     #[must_use]
     pub fn phases(&self) -> crate::phases::Phases<T> {
         self.nominal
@@ -617,6 +629,8 @@ impl<T: Float> crate::phases::Phases<T> {
     /// # See also
     ///
     /// - [`Phases::new`](crate::Phases::new): the plain constructor.
+    /// # References
+    /// - Same method as `Phases::new`; see its References.
     pub fn new_u(
         rho_liquid: Measured<T>,
         rho_gas: Measured<T>,

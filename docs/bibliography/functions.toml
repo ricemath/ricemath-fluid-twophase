@@ -1,0 +1,480 @@
+# One table for each public function. Form: docs/bibliography/README.md.
+
+["slip_void_fraction"]
+kind = "derived"
+method = "docs/methods/basic.md#slip_void_fraction"
+refs = [{ work = "collier-thome", locator = "missing", read = "none", role = "see-also" }]
+["homogeneous_void_fraction"]
+kind = "derived"
+method = "docs/methods/basic.md#homogeneous_void_fraction"
+refs = [{ work = "collier-thome", locator = "missing", read = "none", role = "see-also" }]
+["homogeneous_density"]
+kind = "derived"
+method = "docs/methods/basic.md#homogeneous_density"
+refs = [{ work = "collier-thome", locator = "missing", read = "none", role = "see-also" }]
+["mcadams_viscosity"]
+kind = "published"
+method = "docs/methods/basic.md#mcadams_viscosity"
+refs = [{ work = "mcadams1942", locator = "missing", read = "none", role = "formula" }]
+["lockhart_martinelli_xtt"]
+kind = "derived"
+method = "docs/methods/basic.md#lockhart_martinelli_xtt"
+refs = [{ work = "lockhart1949", locator = "missing", read = "none", role = "see-also" }]
+["Phases::new"]
+kind = "definition"
+method = "docs/methods/phases.md#phasesnew"
+refs = []
+["Phases::*"]
+kind = "definition"
+method = "docs/methods/phases.md#phases-accessors"
+refs = []
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+refs = []
+["MeasuredPhases::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredphasesnew"
+refs = []
+["MeasuredPhases::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredphases-accessors"
+refs = []
+["thom_void_fraction"]
+kind = "derived"
+method = "docs/methods/boiling_condensation.md#thom_void_fraction"
+refs = [{ work = "thom1964", locator = "missing", read = "none", role = "see-also" }]
+note = "The doc comment calls gamma a slip factor; the form is equal to the slip void fraction when gamma = rho_l / (S rho_g)."
+["thom_boiling_superheat"]
+kind = "constants"
+method = "docs/methods/boiling_condensation.md#thom_boiling_superheat"
+refs = [{ work = "thom1965", locator = "missing", read = "none", role = "constants" }]
+["cooper_pool_boiling_htc"]
+kind = "published"
+method = "docs/methods/boiling_condensation.md#cooper_pool_boiling_htc"
+refs = [{ work = "cooper1984", locator = "missing", read = "none", role = "formula" }]
+["chen_enhancement_factor"]
+kind = "published"
+method = "docs/methods/boiling_condensation.md#chen_enhancement_factor"
+refs = [{ work = "chen1966", locator = "missing", read = "none", role = "formula" }]
+["chen_suppression_factor"]
+kind = "published"
+method = "docs/methods/boiling_condensation.md#chen_suppression_factor"
+refs = [{ work = "chen1966", locator = "missing", read = "none", role = "formula" }]
+["nusselt_vertical_condensation_htc"]
+kind = "published"
+method = "docs/methods/boiling_condensation.md#nusselt_vertical_condensation_htc"
+refs = [{ work = "nusselt1916", locator = "missing", read = "none", role = "formula" }]
+["shah_condensation_htc"]
+kind = "published"
+method = "docs/methods/boiling_condensation.md#shah_condensation_htc"
+refs = [{ work = "shah1979", locator = "missing", read = "none", role = "formula" }]
+["martinelli_parameter"]
+kind = "definition"
+method = "docs/methods/chisholm.md#martinelli_parameter"
+refs = []
+["chisholm_liquid_multiplier"]
+kind = "published"
+method = "docs/methods/chisholm.md#chisholm_liquid_multiplier"
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+["chisholm_gas_multiplier"]
+kind = "published"
+method = "docs/methods/chisholm.md#chisholm_gas_multiplier"
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+["lockhart_martinelli_gradient"]
+kind = "published"
+method = "docs/methods/chisholm.md#lockhart_martinelli_gradient"
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+["chisholm_b_coefficient"]
+kind = "constants"
+method = "docs/methods/chisholm.md#chisholm_b_coefficient"
+refs = [{ work = "chisholm1973", locator = "missing", read = "none", role = "constants" }]
+["chisholm_b_multiplier"]
+kind = "published"
+method = "docs/methods/chisholm.md#chisholm_b_multiplier"
+refs = [{ work = "chisholm1973", locator = "missing", read = "none", role = "formula" }]
+["chisholm_b_gradient"]
+kind = "published"
+method = "docs/methods/chisholm.md#chisholm_b_gradient"
+refs = [{ work = "chisholm1973", locator = "missing", read = "none", role = "formula" }]
+["critical_pressure_ratio_leung"]
+kind = "algorithm"
+method = "docs/methods/critical_fittings.md#critical_pressure_ratio_leung"
+refs = [{ work = "leung1986", locator = "missing", read = "none", role = "formula" }]
+["critical_mass_flux_leung"]
+kind = "published"
+method = "docs/methods/critical_fittings.md#critical_mass_flux_leung"
+refs = [{ work = "leung1986", locator = "missing", read = "none", role = "formula" }]
+["critical_slip_ratio_fauske"]
+kind = "published"
+method = "docs/methods/critical_fittings.md#critical_slip_ratio_fauske"
+refs = [{ work = "fauske1962", locator = "missing", read = "none", role = "formula" }]
+["critical_slip_ratio_moody"]
+kind = "published"
+method = "docs/methods/critical_fittings.md#critical_slip_ratio_moody"
+refs = [{ work = "moody1965", locator = "missing", read = "none", role = "formula" }]
+["fitting_multiplier_homogeneous"]
+kind = "derived"
+method = "docs/methods/critical_fittings.md#fitting_multiplier_homogeneous"
+refs = []
+["fitting_multiplier_chisholm"]
+kind = "published"
+method = "docs/methods/critical_fittings.md#fitting_multiplier_chisholm"
+refs = []
+["drift_flux_quality"]
+kind = "derived"
+method = "docs/methods/flow.md#drift_flux_quality"
+refs = []
+["total_superficial_velocity"]
+kind = "definition"
+method = "docs/methods/flow.md#total_superficial_velocity"
+refs = []
+["superficial_gas_velocity"]
+kind = "definition"
+method = "docs/methods/flow.md#superficial_gas_velocity"
+refs = []
+["superficial_liquid_velocity"]
+kind = "definition"
+method = "docs/methods/flow.md#superficial_liquid_velocity"
+refs = []
+["equilibrium_quality"]
+kind = "definition"
+method = "docs/methods/flow.md#equilibrium_quality"
+refs = []
+["slip_quality"]
+kind = "derived"
+method = "docs/methods/flow.md#slip_quality"
+refs = []
+["slip_ratio"]
+kind = "derived"
+method = "docs/methods/flow.md#slip_ratio"
+refs = []
+["friedel_multiplier"]
+kind = "published"
+method = "docs/methods/friedel.md#friedel_multiplier"
+refs = [{ work = "friedel1979", locator = "missing", read = "none", role = "formula" }]
+["two_phase_froude_number"]
+kind = "definition"
+method = "docs/methods/friedel.md#two_phase_froude_number"
+refs = []
+["two_phase_weber_number"]
+kind = "definition"
+method = "docs/methods/friedel.md#two_phase_weber_number"
+refs = []
+["friction_gradient"]
+kind = "derived"
+method = "docs/methods/gradient.md#friction_gradient"
+refs = []
+["muller_steinhagen_heck_gradient"]
+kind = "published"
+method = "docs/methods/gradient.md#muller_steinhagen_heck_gradient"
+refs = [{ work = "muller1986", locator = "missing", read = "none", role = "formula" }]
+["gronnerud_multiplier"]
+kind = "published"
+method = "docs/methods/gradient.md#gronnerud_multiplier"
+refs = [{ work = "gronnerud", locator = "missing", read = "none", role = "formula" }]
+["gronnerud_gradient"]
+kind = "published"
+method = "docs/methods/gradient.md#gronnerud_gradient"
+refs = [{ work = "gronnerud", locator = "missing", read = "none", role = "formula" }]
+["void_weighted_density"]
+kind = "definition"
+method = "docs/methods/separated.md#void_weighted_density"
+refs = []
+["momentum_density"]
+kind = "derived"
+method = "docs/methods/separated.md#momentum_density"
+refs = []
+["acceleration_pressure_change"]
+kind = "derived"
+method = "docs/methods/separated.md#acceleration_pressure_change"
+refs = []
+["homogeneous_acceleration_pressure_change"]
+kind = "derived"
+method = "docs/methods/separated.md#homogeneous_acceleration_pressure_change"
+refs = []
+["hydrostatic_gradient"]
+kind = "derived"
+method = "docs/methods/separated.md#hydrostatic_gradient"
+refs = []
+["gas_velocity"]
+kind = "derived"
+method = "docs/methods/separated.md#gas_velocity"
+refs = []
+["liquid_velocity"]
+kind = "derived"
+method = "docs/methods/separated.md#liquid_velocity"
+refs = []
+["slip_void_fraction_u"]
+kind = "same-as"
+of = "slip_void_fraction"
+["slip_void_fraction_propagate"]
+kind = "same-as"
+of = "slip_void_fraction"
+["homogeneous_void_fraction_u"]
+kind = "same-as"
+of = "homogeneous_void_fraction"
+["homogeneous_void_fraction_propagate"]
+kind = "same-as"
+of = "homogeneous_void_fraction"
+["homogeneous_density_u"]
+kind = "same-as"
+of = "homogeneous_density"
+["homogeneous_density_propagate"]
+kind = "same-as"
+of = "homogeneous_density"
+["mcadams_viscosity_u"]
+kind = "same-as"
+of = "mcadams_viscosity"
+["mcadams_viscosity_propagate"]
+kind = "same-as"
+of = "mcadams_viscosity"
+["lockhart_martinelli_xtt_u"]
+kind = "same-as"
+of = "lockhart_martinelli_xtt"
+["lockhart_martinelli_xtt_propagate"]
+kind = "same-as"
+of = "lockhart_martinelli_xtt"
+["thom_void_fraction_u"]
+kind = "same-as"
+of = "thom_void_fraction"
+["thom_void_fraction_propagate"]
+kind = "same-as"
+of = "thom_void_fraction"
+["thom_boiling_superheat_u"]
+kind = "same-as"
+of = "thom_boiling_superheat"
+["thom_boiling_superheat_propagate"]
+kind = "same-as"
+of = "thom_boiling_superheat"
+["cooper_pool_boiling_htc_u"]
+kind = "same-as"
+of = "cooper_pool_boiling_htc"
+["cooper_pool_boiling_htc_propagate"]
+kind = "same-as"
+of = "cooper_pool_boiling_htc"
+["chen_suppression_factor_u"]
+kind = "same-as"
+of = "chen_suppression_factor"
+["chen_suppression_factor_propagate"]
+kind = "same-as"
+of = "chen_suppression_factor"
+["nusselt_vertical_condensation_htc_u"]
+kind = "same-as"
+of = "nusselt_vertical_condensation_htc"
+["nusselt_vertical_condensation_htc_propagate"]
+kind = "same-as"
+of = "nusselt_vertical_condensation_htc"
+["shah_condensation_htc_u"]
+kind = "same-as"
+of = "shah_condensation_htc"
+["shah_condensation_htc_propagate"]
+kind = "same-as"
+of = "shah_condensation_htc"
+["chen_enhancement_factor_u"]
+kind = "same-as"
+of = "chen_enhancement_factor"
+["chen_enhancement_factor_propagate"]
+kind = "same-as"
+of = "chen_enhancement_factor"
+["martinelli_parameter_u"]
+kind = "same-as"
+of = "martinelli_parameter"
+["martinelli_parameter_propagate"]
+kind = "same-as"
+of = "martinelli_parameter"
+["chisholm_liquid_multiplier_u"]
+kind = "same-as"
+of = "chisholm_liquid_multiplier"
+["chisholm_liquid_multiplier_propagate"]
+kind = "same-as"
+of = "chisholm_liquid_multiplier"
+["chisholm_gas_multiplier_u"]
+kind = "same-as"
+of = "chisholm_gas_multiplier"
+["chisholm_gas_multiplier_propagate"]
+kind = "same-as"
+of = "chisholm_gas_multiplier"
+["lockhart_martinelli_gradient_u"]
+kind = "same-as"
+of = "lockhart_martinelli_gradient"
+["lockhart_martinelli_gradient_propagate"]
+kind = "same-as"
+of = "lockhart_martinelli_gradient"
+["critical_pressure_ratio_leung_u"]
+kind = "same-as"
+of = "critical_pressure_ratio_leung"
+["critical_pressure_ratio_leung_propagate"]
+kind = "same-as"
+of = "critical_pressure_ratio_leung"
+["critical_mass_flux_leung_u"]
+kind = "same-as"
+of = "critical_mass_flux_leung"
+["critical_mass_flux_leung_propagate"]
+kind = "same-as"
+of = "critical_mass_flux_leung"
+["critical_slip_ratio_fauske_u"]
+kind = "same-as"
+of = "critical_slip_ratio_fauske"
+["critical_slip_ratio_fauske_propagate"]
+kind = "same-as"
+of = "critical_slip_ratio_fauske"
+["critical_slip_ratio_moody_u"]
+kind = "same-as"
+of = "critical_slip_ratio_moody"
+["critical_slip_ratio_moody_propagate"]
+kind = "same-as"
+of = "critical_slip_ratio_moody"
+["fitting_multiplier_homogeneous_u"]
+kind = "same-as"
+of = "fitting_multiplier_homogeneous"
+["fitting_multiplier_homogeneous_propagate"]
+kind = "same-as"
+of = "fitting_multiplier_homogeneous"
+["fitting_multiplier_chisholm_u"]
+kind = "same-as"
+of = "fitting_multiplier_chisholm"
+["fitting_multiplier_chisholm_propagate"]
+kind = "same-as"
+of = "fitting_multiplier_chisholm"
+["drift_flux_quality_u"]
+kind = "same-as"
+of = "drift_flux_quality"
+["drift_flux_quality_propagate"]
+kind = "same-as"
+of = "drift_flux_quality"
+["total_superficial_velocity_u"]
+kind = "same-as"
+of = "total_superficial_velocity"
+["total_superficial_velocity_propagate"]
+kind = "same-as"
+of = "total_superficial_velocity"
+["superficial_gas_velocity_u"]
+kind = "same-as"
+of = "superficial_gas_velocity"
+["superficial_gas_velocity_propagate"]
+kind = "same-as"
+of = "superficial_gas_velocity"
+["superficial_liquid_velocity_u"]
+kind = "same-as"
+of = "superficial_liquid_velocity"
+["superficial_liquid_velocity_propagate"]
+kind = "same-as"
+of = "superficial_liquid_velocity"
+["equilibrium_quality_u"]
+kind = "same-as"
+of = "equilibrium_quality"
+["equilibrium_quality_propagate"]
+kind = "same-as"
+of = "equilibrium_quality"
+["slip_quality_u"]
+kind = "same-as"
+of = "slip_quality"
+["slip_quality_propagate"]
+kind = "same-as"
+of = "slip_quality"
+["slip_ratio_u"]
+kind = "same-as"
+of = "slip_ratio"
+["slip_ratio_propagate"]
+kind = "same-as"
+of = "slip_ratio"
+["friedel_multiplier_u"]
+kind = "same-as"
+of = "friedel_multiplier"
+["friedel_multiplier_propagate"]
+kind = "same-as"
+of = "friedel_multiplier"
+["two_phase_froude_number_u"]
+kind = "same-as"
+of = "two_phase_froude_number"
+["two_phase_froude_number_propagate"]
+kind = "same-as"
+of = "two_phase_froude_number"
+["two_phase_weber_number_u"]
+kind = "same-as"
+of = "two_phase_weber_number"
+["two_phase_weber_number_propagate"]
+kind = "same-as"
+of = "two_phase_weber_number"
+["friction_gradient_u"]
+kind = "same-as"
+of = "friction_gradient"
+["friction_gradient_propagate"]
+kind = "same-as"
+of = "friction_gradient"
+["muller_steinhagen_heck_gradient_u"]
+kind = "same-as"
+of = "muller_steinhagen_heck_gradient"
+["muller_steinhagen_heck_gradient_propagate"]
+kind = "same-as"
+of = "muller_steinhagen_heck_gradient"
+["gronnerud_multiplier_u"]
+kind = "same-as"
+of = "gronnerud_multiplier"
+["gronnerud_multiplier_propagate"]
+kind = "same-as"
+of = "gronnerud_multiplier"
+["gronnerud_gradient_u"]
+kind = "same-as"
+of = "gronnerud_gradient"
+["gronnerud_gradient_propagate"]
+kind = "same-as"
+of = "gronnerud_gradient"
+["void_weighted_density_u"]
+kind = "same-as"
+of = "void_weighted_density"
+["void_weighted_density_propagate"]
+kind = "same-as"
+of = "void_weighted_density"
+["momentum_density_u"]
+kind = "same-as"
+of = "momentum_density"
+["momentum_density_propagate"]
+kind = "same-as"
+of = "momentum_density"
+["acceleration_pressure_change_u"]
+kind = "same-as"
+of = "acceleration_pressure_change"
+["acceleration_pressure_change_propagate"]
+kind = "same-as"
+of = "acceleration_pressure_change"
+["homogeneous_acceleration_pressure_change_u"]
+kind = "same-as"
+of = "homogeneous_acceleration_pressure_change"
+["homogeneous_acceleration_pressure_change_propagate"]
+kind = "same-as"
+of = "homogeneous_acceleration_pressure_change"
+["hydrostatic_gradient_u"]
+kind = "same-as"
+of = "hydrostatic_gradient"
+["hydrostatic_gradient_propagate"]
+kind = "same-as"
+of = "hydrostatic_gradient"
+["gas_velocity_u"]
+kind = "same-as"
+of = "gas_velocity"
+["gas_velocity_propagate"]
+kind = "same-as"
+of = "gas_velocity"
+["liquid_velocity_u"]
+kind = "same-as"
+of = "liquid_velocity"
+["liquid_velocity_propagate"]
+kind = "same-as"
+of = "liquid_velocity"
+["Phases::new_u"]
+kind = "same-as"
+of = "Phases::new"

@@ -28,21 +28,27 @@ citations:
   - source: "Thom (1964), void fraction from the slip ratio, commonly quoted form"
     locator: missing
     read: none
+    work: thom1964
   - source: "Thom et al. (1965), nucleate boiling wall superheat of water, commonly quoted form"
     locator: missing
     read: none
+    work: thom1965
   - source: "Cooper (1984), nucleate pool boiling, commonly quoted form"
     locator: missing
     read: none
+    work: cooper1984
   - source: "Chen (1966), convective boiling enhancement and suppression factors, commonly quoted form"
     locator: missing
     read: none
+    work: chen1966
   - source: "Nusselt (1916), laminar film condensation on a vertical plate, commonly quoted form"
     locator: missing
     read: none
+    work: nusselt1916
   - source: "Shah (1979), in-tube film condensation, commonly quoted form"
     locator: missing
     read: none
+    work: shah1979
 validation:
   - route: O
     what: "mpmath at 70 digits; error rows"

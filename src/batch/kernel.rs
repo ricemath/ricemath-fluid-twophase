@@ -26,6 +26,8 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// - [`homogeneous_void_fraction_batch`](crate::homogeneous_void_fraction_batch): a batch function.
 /// - Reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), background on the method.
+/// # References
+/// - Kind: definition. Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

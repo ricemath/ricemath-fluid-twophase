@@ -17,6 +17,8 @@
    Owner exception 2026-12-02 (all ricemath crates): the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until its first publish, then its registry version. No other dependency.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+6. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+7. A function whose only named source is a paid standard stays in `docs/missing-citations.txt` with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Put a comment with the same words beside its code. Do not extend it. Write "the formula is published in ..."; never write that a paper makes a work public domain.
 
 ## 2. Fixture rule
 
@@ -55,6 +57,7 @@
 8. Name local bindings `rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas` (not `rho_l` and `rho_g`): clippy's
    `similar_names` lint (pedantic) refuses names that differ in one letter.
 9. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
+10. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md` (or a same-as entry), and its name in `docs/missing-citations.txt` until its source is closed. Run `python3 -I tools/bibliography.py --write`; `tools/gate.sh` runs `--check`. The form is in `docs/bibliography/README.md`.
    float methods of `std`. Test files in `tests/` may use `std`.
 
 ## 4. Citation rule
