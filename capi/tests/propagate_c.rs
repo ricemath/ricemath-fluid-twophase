@@ -3,8 +3,16 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_propagate_scenarios_pass() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let capi = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let root = capi.parent().expect("workspace root").to_path_buf();
     let exe = std::env::current_exe().expect("test exe");

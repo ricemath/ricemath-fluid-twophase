@@ -6,6 +6,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 #[cfg(test)]
 fn library_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test exe");
@@ -29,7 +33,7 @@ fn capi() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 fn run_cc(compiler: &str, std: &str, extra: &[&str], src: &str, out: &Path, link: bool) {
     let dir = library_dir();
     let mut cmd = Command::new(compiler);
@@ -51,8 +55,12 @@ fn run_cc(compiler: &str, std: &str, extra: &[&str], src: &str, out: &Path, link
     );
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_measured_scenarios_pass() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let out = library_dir().join("measured_c_test");
     run_cc("cc", "-std=c99", &["-pedantic"], "measured.c", &out, true);
     let root = capi().parent().expect("workspace root").to_path_buf();
@@ -64,8 +72,14 @@ fn c99_measured_scenarios_pass() {
     assert!(run.status.success(), "{text}");
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn headers_coexist_in_c99_and_cpp_in_both_orders() {
+    let cc_ok = tool_present("cc", "--version");
+    let cxx_ok = tool_present("c++", "--version");
+    if !(cc_ok && cxx_ok) {
+        return;
+    }
     for (compiler, std) in [("cc", "-std=c99"), ("c++", "-std=c++11")] {
         for flags in [&[][..], &["-DORDER_OTHER_FIRST"][..]] {
             let out = library_dir().join("coexist_test");

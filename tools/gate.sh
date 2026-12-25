@@ -13,6 +13,7 @@ export GOCACHE="${GOCACHE:-$PWD/target/cache/go-build}"
 export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/cache/golangci-lint}"
 export npm_config_cache="${npm_config_cache:-$PWD/target/cache/npm}"
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
