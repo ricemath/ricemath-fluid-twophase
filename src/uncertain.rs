@@ -16,12 +16,6 @@
 //! assert!(result.std_dev > 0.0);
 //! ```
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays with indices below N; a correlation matrix must be exactly symmetric with an exact diagonal of 1"
-)]
-
 use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
@@ -262,25 +256,59 @@ pub(crate) use no_slope;
 
 const TOL: f64 = 1e-12;
 
+/// Exact equality of two numbers (a NaN is equal to nothing), written with ordering operators.
+pub(crate) fn exactly_eq(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+}
+
+/// Element `i` of a fixed-size array; NaN when `i` is out of range (no caller passes such an index).
+pub(crate) fn at<const N: usize>(a: &[f64; N], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(f64::NAN)
+}
+
+/// Element `(i, j)` of a fixed-size matrix; NaN when an index is out of range (no caller passes one).
+pub(crate) fn cell<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// Store `v` at index `i`; an index out of range changes nothing.
+pub(crate) fn set<const N: usize>(a: &mut [f64; N], i: usize, v: f64) {
+    if let Some(c) = a.get_mut(i) {
+        *c = v;
+    }
+}
+
+/// The correlation of inputs `i` and `j`: the matrix entry, or the identity when there is no matrix.
+pub(crate) fn corr_at<const N: usize>(corr: Option<&[[f64; N]; N]>, i: usize, j: usize) -> f64 {
+    match corr {
+        Some(r) => cell(r, i, j),
+        None => f64::from(u8::from(i == j)),
+    }
+}
+
 fn check_matrix<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    for i in 0..N {
-        for j in 0..N {
-            if !r[i][j].is_finite() {
+    for (i, row) in r.iter().enumerate() {
+        for (j, &x) in row.iter().enumerate() {
+            if !x.is_finite() {
                 return bad("has a value that is not finite");
             }
-            if r[i][j] != r[j][i] {
+            if !exactly_eq(x, cell(r, j, i)) {
                 return bad("is not symmetric");
             }
         }
-        if r[i][i] != 1.0 {
+        if !exactly_eq(cell(r, i, i), 1.0) {
             return bad("has a diagonal other than 1");
         }
     }
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut s = r[j][j];
-        for x in &l[j][..j] {
+        let mut s = cell(r, j, j);
+        for k in 0..j {
+            let x = cell(&l, j, k);
             s -= x * x;
         }
         if s < -TOL {
@@ -288,17 +316,21 @@ fn check_matrix<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError>
         }
         let d = libm::sqrt(if s > 0.0 { s } else { 0.0 });
         for i in (j + 1)..N {
-            let mut t = r[i][j];
+            let mut t = cell(r, i, j);
             for k in 0..j {
-                t -= l[i][k] * l[j][k];
+                t -= cell(&l, i, k) * cell(&l, j, k);
             }
             if d > TOL {
-                l[i][j] = t / d;
+                if let Some(c) = l.get_mut(i).and_then(|row| row.get_mut(j)) {
+                    *c = t / d;
+                }
             } else if libm::fabs(t) > 1e-9 {
                 return bad("is not positive semidefinite");
             }
         }
-        l[j][j] = d;
+        if let Some(c) = l.get_mut(j).and_then(|row| row.get_mut(j)) {
+            *c = d;
+        }
     }
     Ok(())
 }
@@ -321,34 +353,34 @@ pub(crate) fn eval<T: Float, const N: usize>(
         check_matrix(r)?;
     }
     let value = plain?;
-    let u: [f64; N] = core::array::from_fn(|i| m[i].std_dev.to_f64());
-    let v: [f64; N] = core::array::from_fn(|i| m[i].value.to_f64());
-    for i in 0..N {
-        if !grad[i].is_finite() && (strict || u[i] > 0.0) {
-            return Err(UncertainError::Unavailable(Unavailable {
-                reason: meta.reasons[i],
-            }));
+    let u: [f64; N] = m.map(|x| x.std_dev.to_f64());
+    let v: [f64; N] = m.map(|x| x.value.to_f64());
+    for ((g, ui), reason) in grad.iter().zip(&u).zip(&meta.reasons) {
+        if !g.is_finite() && (strict || *ui > 0.0) {
+            return Err(UncertainError::Unavailable(Unavailable { reason }));
         }
     }
     let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            if u[i] > 0.0 && u[j] > 0.0 {
-                let r = match corr {
-                    Some(r) => r[i][j],
-                    None => f64::from(u8::from(i == j)),
-                };
-                var += grad[i] * grad[j] * u[i] * u[j] * r;
+    for (i, (gi, ui)) in grad.iter().zip(&u).enumerate() {
+        for (j, (gj, uj)) in grad.iter().zip(&u).enumerate() {
+            if *ui > 0.0 && *uj > 0.0 {
+                var += gi * gj * ui * uj * corr_at(corr, i, j);
             }
         }
     }
     let mut std = libm::sqrt(if var > 0.0 { var } else { 0.0 });
     let mut warning = None;
-    for i in 0..N {
-        if u[i] > 0.0 && (v[i] - 2.0 * u[i] < meta.lo[i] || v[i] + 2.0 * u[i] > meta.hi[i]) {
+    for ((((vi, ui), lo), hi), name) in v
+        .iter()
+        .zip(&u)
+        .zip(&meta.lo)
+        .zip(&meta.hi)
+        .zip(&meta.names)
+    {
+        if *ui > 0.0 && (vi - 2.0 * ui < *lo || vi + 2.0 * ui > *hi) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: meta.names[i],
+                input: name,
             });
             break;
         }
@@ -389,9 +421,8 @@ pub(crate) fn measure_all<const N: usize>(
     names: &[&'static str; N],
 ) -> Result<[Measured<f64>; N], UncertainError> {
     let mut out = [Measured::exact(0.0); N];
-    for i in 0..N {
-        out[i] = Measured::new(values[i], std_devs[i])
-            .map_err(|_| UncertainError::BadStdDev { input: names[i] })?;
+    for (((o, &v), &s), &input) in out.iter_mut().zip(values).zip(std_devs).zip(names) {
+        *o = Measured::new(v, s).map_err(|_| UncertainError::BadStdDev { input })?;
     }
     Ok(out)
 }
@@ -403,13 +434,9 @@ pub(crate) fn std_of<const N: usize>(
     corr: Option<&[[f64; N]; N]>,
 ) -> f64 {
     let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match corr {
-                Some(r) => r[i][j],
-                None => f64::from(u8::from(i == j)),
-            };
-            var += g[i] * g[j] * u[i] * u[j] * r;
+    for (i, (gi, ui)) in g.iter().zip(u).enumerate() {
+        for (j, (gj, uj)) in g.iter().zip(u).enumerate() {
+            var += gi * gj * ui * uj * corr_at(corr, i, j);
         }
     }
     libm::sqrt(if var > 0.0 { var } else { 0.0 })
@@ -432,16 +459,16 @@ pub(crate) fn meta_of<const N: usize>(
     let mut lo = [0.0; N];
     let mut hi = [f64::INFINITY; N];
     for &p in phases {
-        lo[p] = a[p + 1];
-        hi[p + 1] = a[p];
-        lo[p + 2] = a[p + 3];
-        hi[p + 3] = a[p + 2];
+        set(&mut lo, p, at(a, p + 1));
+        set(&mut hi, p + 1, at(a, p));
+        set(&mut lo, p + 2, at(a, p + 3));
+        set(&mut hi, p + 3, at(a, p + 2));
     }
     for &i in unit {
-        hi[i] = 1.0;
+        set(&mut hi, i, 1.0);
     }
     for &(i, v) in lows {
-        lo[i] = v;
+        set(&mut lo, i, v);
     }
     Meta {
         names,
@@ -454,12 +481,8 @@ pub(crate) fn meta_of<const N: usize>(
 /// Flatten the parts of a call: the real inputs and the four phase inputs in plain order.
 pub(crate) fn flat<T: Float, const N: usize>(parts: &[&[Measured<T>]]) -> [Measured<T>; N] {
     let mut out = [Measured::exact(T::ZERO); N];
-    let mut k = 0;
-    for p in parts {
-        for v in *p {
-            out[k] = *v;
-            k += 1;
-        }
+    for (slot, v) in out.iter_mut().zip(parts.iter().flat_map(|p| p.iter())) {
+        *slot = *v;
     }
     out
 }
@@ -471,7 +494,7 @@ pub(crate) fn run_u<T: Float, const N: usize>(
     plain: Result<T, Error>,
     grad: impl FnOnce(&[f64; N]) -> [f64; N],
 ) -> Result<Uncertain<T>, UncertainError> {
-    let a: [f64; N] = core::array::from_fn(|i| m[i].value.to_f64());
+    let a: [f64; N] = m.map(|x| x.value.to_f64());
     eval(m, None, meta, plain, grad(&a), None, false).map(|p| p.output)
 }
 
