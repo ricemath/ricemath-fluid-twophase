@@ -2451,7 +2451,7 @@ These checks were made:
 - Other checks look at properties: endpoints, monotonic change and inverse relations. The report does not count them.
 
 The report gives the error in units of machine epsilon times the scale of the case. It is not a percentage.
-The largest error is 7.2 for `f64` (`lockhart_martinelli_xtt`) and 20.9 for `f32` (`lockhart_martinelli_void_fraction`).
+The largest error is 13.0 for `f64` and 26.3 for `f32` (both `drift_flux_quality`).
 These numbers measure the error of the arithmetic against the reference values of the same formulas.
 They do not say how well a formula agrees with an experiment. No comparison with measured void fractions or pressure drops is recorded.
 

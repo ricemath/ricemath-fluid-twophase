@@ -2313,7 +2313,7 @@ int main(void) {
 
 The file [validation-report.json](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json) lists each function that has reference rows, in `f64` and, where there are `f32` reference rows, in `f32`. Each function was compared with values from independent calculations at high precision. For 3,578 cases of each precision, the C library gives the same result as the Rust crate, bit for bit.
 
-The report gives the largest error of each function as a multiple of the machine epsilon, scaled by the size of the case. The largest value is 7.183 for `double` (`lockhart_martinelli_xtt`) and 20.86 for `float` (`lockhart_martinelli_void_fraction`). This is a check against calculations, not against measured flows. No comparison with measured void fractions or pressure drops exists.
+The report gives the largest error of each function as a multiple of the machine epsilon, scaled by the size of the case. The largest value is 13.04 for `double` and 26.33 for `float` (both `drift_flux_quality`). This is a check against calculations, not against measured flows. No comparison with measured void fractions or pressure drops exists.
 
 Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
 

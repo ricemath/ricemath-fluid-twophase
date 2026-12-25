@@ -18,9 +18,9 @@ Run it in a function returning `Result<(), Error>`. It prints: f32 0.90992, f64 
 
 ## Read the validation report
 
-[docs/validation-report.json](../validation-report.json) covers 31 functions in both precisions, with 3,578 fixture replays per type (644 expected errors for f64, 658 for f32). `worst` is the error in machine epsilon times the fixture row's scale; each fixture row has its own bound.
+[docs/validation-report.json](../validation-report.json) covers each function that has reference rows, in `f64` and, where there are `f32` reference rows, in `f32`. The first 31 functions have 3,578 fixture replays per type (644 expected errors for f64, 658 for f32). `worst` is the error in machine epsilon times the fixture row's scale; each fixture row has its own bound.
 
-The largest `worst` values are, in f64, `lockhart_martinelli_xtt` 7.2 and `lockhart_martinelli_void_fraction` 5.2; in f32, `lockhart_martinelli_void_fraction` 20.9 and `lockhart_martinelli_xtt` 13.8.
+The largest `worst` values are, in f64, `drift_flux_quality` 13.0 and `lockhart_martinelli_xtt` 7.2; in f32, `drift_flux_quality` 26.3 and `lockhart_martinelli_void_fraction` 20.9.
 
 ## Know the validation routes
 

@@ -1901,7 +1901,7 @@ A `LibraryNotFound` error has a message only. Each call has its own detail recor
 
 ## Accuracy
 
-The results were compared with an independent high-precision calculation (mpmath at 70 digits) and with independent numpy and `fluids` calculations. The comparison has 3,578 cases for each number type, for 31 functions. The report gives each error in units of the machine epsilon times a scale for the case. The largest error is 7.2 for `f64` and 20.9 for `f32`. This is not a percentage. It is not a claim about accuracy against measured data. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
+The results were compared with an independent high-precision calculation (mpmath at 70 digits) and with independent numpy and `fluids` calculations. The comparison has 3,578 cases for each number type, for the first 31 functions of the report. The report gives each error in units of the machine epsilon times a scale for the case. The largest error is 13.0 for `f64` and 26.3 for `f32`. This is not a percentage. It is not a claim about accuracy against measured data. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
 
 ## Full example
 
