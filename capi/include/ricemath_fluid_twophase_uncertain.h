@@ -53,8 +53,8 @@ typedef struct {
  * offset 8). Always inspect note: 0 nothing to report, else kind + 256 * (input position + 1)
  * (see rm_fluidtwophase_note_text). The inputs are independent. Status, null pointers (kind 3 at
  * the argument position of a required phases or out pointer), bad std_dev (kind 1, field
- * "std_dev"), and the rule that out is written only on status 0 are as for _propagate. phases_new has no
- * measured form. */
+ * "std_dev"), and the rule that out is written only on status 0 are as for _propagate.
+ * phases_new has no measured form. */
 const char *rm_fluidtwophase_note_text(int32_t note);
 const char *rm_fluid_twophase_note_text(int32_t note);
 /* homogeneous_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */

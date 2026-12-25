@@ -401,7 +401,8 @@ F["rouhani_axelsson_2_void_fraction"] = (
 )
 
 
-# The five basic functions (the phases are four inputs): normal points and points near the ends of x.
+# The five basic functions (the phases are four inputs): normal points and points near the
+# ends of x.
 _BASIC_POINTS = [[0.3, *PHASES], [0.8, *PHASES_B], [0.001, *PHASES], [0.999, *PHASES_B]]
 F["homogeneous_void_fraction"] = (
     lambda x, rl, rg, _ml, _mg: x * rl / (x * rl + (1 - x) * rg),
