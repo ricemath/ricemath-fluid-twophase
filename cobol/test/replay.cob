@@ -18,7 +18,7 @@
        WORKING-STORAGE SECTION.
        COPY RMTWOPH.
        COPY RMFLOAT.
-       01 PHASES-RAW REDEFINES RM-PHASES PIC X(32).
+       01 PHASES-RAW          PIC X(32).
        01 PHASES-OUT.
           05 RM-OUT-RHO-LIQUID COMP-2.
           05 RM-OUT-RHO-GAS    COMP-2.
@@ -42,7 +42,7 @@
        01 ROWS-TEXT           PIC Z(8)9.
        01 FAIL-TEXT           PIC Z(8)9.
        01 SEEN-TABLE.
-          05 SEEN-FUNCTION OCCURS 47 TIMES.
+          05 SEEN-FUNCTION OCCURS 60 TIMES.
              10 SEEN         BINARY-LONG OCCURS 2 TIMES VALUE 0.
       *> Count of input numbers of each function; phases are four.
        01 INPUT-COUNTS.
@@ -50,8 +50,10 @@
            "0505050506050505050502020203030404040306060606".
           05 FILLER PIC X(48) VALUE
            "110506070707080802040408060505050809050808091311".
+          05 FILLER PIC X(26) VALUE
+           "02020401010803010302020304".
        01 INPUT-COUNTS-TABLE REDEFINES INPUT-COUNTS.
-          05 INPUT-COUNT      PIC 99 OCCURS 47 TIMES.
+          05 INPUT-COUNT      PIC 99 OCCURS 60 TIMES.
        01 COL-ROW             PIC X(8).
        01 COL-PRECISION       PIC X(8).
        01 COL-ID              PIC X(8).
@@ -60,7 +62,7 @@
        01 COL-RESULT          PIC X(40).
        01 COL-STATUS          PIC X(12).
        01 COL-FIELD           PIC X(64).
-       01 FUNCTION-ID         BINARY-LONG.
+       01 FUNC-NO         BINARY-LONG.
        01 N                   BINARY-LONG.
        01 I                   BINARY-LONG.
        01 PK                  BINARY-LONG.
@@ -115,7 +117,7 @@
                DISPLAY "FAIL: the results file is not complete"
                ADD 1 TO FAILURES
            END-IF
-           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 47
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 60
                IF SEEN (I, 1) = 0 OR SEEN (I, 2) = 0
                    DISPLAY "FAIL: a function has no row"
                    ADD 1 TO FAILURES
@@ -130,7 +132,7 @@
            STOP RUN.
 
        ONE-LINE.
-           IF RESULTS-LINE (1:2) = "R" & TAB
+           IF RESULTS-LINE (1:1) = "R" AND RESULTS-LINE (2:1) = TAB
                ADD 1 TO ROWS
                PERFORM CHECK-ROW
            ELSE
@@ -148,15 +150,15 @@
                INTO COL-ROW COL-PRECISION COL-ID COL-LABEL COL-BITS
                     COL-RESULT COL-STATUS COL-FIELD
            END-UNSTRING
-           MOVE FUNCTION NUMVAL (COL-ID) TO FUNCTION-ID
+           MOVE FUNCTION NUMVAL (COL-ID) TO FUNC-NO
            MOVE FUNCTION NUMVAL (COL-STATUS) TO WANT-STATUS
-           IF FUNCTION-ID < 0 OR FUNCTION-ID > 46
+           IF FUNC-NO < 0 OR FUNC-NO > 59
                DISPLAY "FAIL: " FUNCTION TRIM (COL-LABEL)
                    ": unknown function"
                PERFORM FAIL-ROW
                EXIT PARAGRAPH
            END-IF
-           MOVE INPUT-COUNT (FUNCTION-ID + 1) TO N
+           MOVE INPUT-COUNT (FUNC-NO + 1) TO N
            COMPUTE BITS-LENGTH =
                FUNCTION LENGTH (FUNCTION TRIM (COL-BITS))
            IF BITS-LENGTH NOT = 17 * N - 1
@@ -185,7 +187,7 @@
                MOVE 1 TO PRECISION-K
                PERFORM CALL-F64
            END-IF
-           ADD 1 TO SEEN (FUNCTION-ID + 1, PRECISION-K)
+           ADD 1 TO SEEN (FUNC-NO + 1, PRECISION-K)
            IF RM-STATUS NOT = WANT-STATUS
                DISPLAY "FAIL: " FUNCTION TRIM (COL-LABEL)
                    ": status differs"
@@ -241,7 +243,8 @@
            SUBTRACT 16 FROM HEX-FROM.
 
        LOAD-PHASES.
-           MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-RAW.
+           MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-RAW
+           MOVE PHASES-RAW TO RM-PHASES.
 
        LOAD-PHASES-OUT.
            MOVE XBUF ((PK - 1) * 8 + 1:32) TO PHASES-OUT-RAW.
@@ -259,7 +262,7 @@
            MOVE XV (PK + 3) TO RM-OUT-F32-MU-GAS.
 
        CALL-F64.
-           EVALUATE FUNCTION-ID
+           EVALUATE FUNC-NO
              WHEN 0
                MOVE 2 TO PK
                PERFORM LOAD-PHASES
@@ -776,12 +779,126 @@
                         BY REFERENCE RM-ERROR-DETAIL
                RETURNING RM-STATUS
                END-CALL
+             WHEN 47
+               CALL STATIC "rm_fluidtwophase_thom_void_fraction"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 48
+               CALL STATIC "rm_fluidtwophase_thom_boiling_superheat"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 49
+               CALL STATIC "rm_fluidtwophase_cooper_pool_boiling_htc"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY VALUE XV (4)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 50
+               CALL STATIC "rm_fluidtwophase_chen_enhancement_factor"
+                   USING BY VALUE XV (1)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 51
+               CALL STATIC "rm_fluidtwophase_chen_suppression_factor"
+                   USING BY VALUE XV (1)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 52
+               CALL STATIC "rm_fluidtwophase_nusselt_vertical_condensation_htc"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY VALUE XV (4)
+                         BY VALUE XV (5)
+                         BY VALUE XV (6)
+                         BY VALUE XV (7)
+                         BY VALUE XV (8)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 53
+               CALL STATIC "rm_fluidtwophase_shah_condensation_htc"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 54
+               CALL STATIC "rm_fluidtwophase_critical_pressure_ratio_leung"
+                   USING BY VALUE XV (1)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 55
+               CALL STATIC "rm_fluidtwophase_critical_mass_flux_leung"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 56
+               CALL STATIC "rm_fluidtwophase_critical_slip_ratio_fauske"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 57
+               CALL STATIC "rm_fluidtwophase_critical_slip_ratio_moody"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 58
+               CALL STATIC "rm_fluidtwophase_fitting_multiplier_homogeneous"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 59
+               CALL STATIC "rm_fluidtwophase_fitting_multiplier_chisholm"
+                   USING BY VALUE XV (1)
+                         BY VALUE XV (2)
+                         BY VALUE XV (3)
+                         BY VALUE XV (4)
+                         BY REFERENCE OUT-D
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
              WHEN OTHER
                MOVE -1 TO RM-STATUS
            END-EVALUATE.
 
        CALL-F32.
-           EVALUATE FUNCTION-ID
+           EVALUATE FUNC-NO
              WHEN 0
                MOVE 2 TO PK
                PERFORM LOAD-PHASES-F32
@@ -1296,6 +1413,120 @@
                          BY REFERENCE PHASES-OUT-F32
                         BY REFERENCE OUT-F32
                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 47
+               CALL STATIC "rm_fluidtwophase_thom_void_fraction_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 48
+               CALL STATIC "rm_fluidtwophase_thom_boiling_superheat_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 49
+               CALL STATIC "rm_fluidtwophase_cooper_pool_boiling_htc_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY VALUE RM-F32-VALUE (4)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 50
+               CALL STATIC "rm_fluidtwophase_chen_enhancement_factor_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 51
+               CALL STATIC "rm_fluidtwophase_chen_suppression_factor_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 52
+               CALL STATIC "rm_fluidtwophase_nusselt_vertical_condensation_htc_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY VALUE RM-F32-VALUE (4)
+                         BY VALUE RM-F32-VALUE (5)
+                         BY VALUE RM-F32-VALUE (6)
+                         BY VALUE RM-F32-VALUE (7)
+                         BY VALUE RM-F32-VALUE (8)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 53
+               CALL STATIC "rm_fluidtwophase_shah_condensation_htc_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 54
+               CALL STATIC "rm_fluidtwophase_critical_pressure_ratio_leung_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 55
+               CALL STATIC "rm_fluidtwophase_critical_mass_flux_leung_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 56
+               CALL STATIC "rm_fluidtwophase_critical_slip_ratio_fauske_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 57
+               CALL STATIC "rm_fluidtwophase_critical_slip_ratio_moody_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 58
+               CALL STATIC "rm_fluidtwophase_fitting_multiplier_homogeneous_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
+               RETURNING RM-STATUS
+               END-CALL
+             WHEN 59
+               CALL STATIC "rm_fluidtwophase_fitting_multiplier_chisholm_f32"
+                   USING BY VALUE RM-F32-VALUE (1)
+                         BY VALUE RM-F32-VALUE (2)
+                         BY VALUE RM-F32-VALUE (3)
+                         BY VALUE RM-F32-VALUE (4)
+                         BY REFERENCE OUT-F32
+                         BY REFERENCE RM-ERROR-DETAIL
                RETURNING RM-STATUS
                END-CALL
              WHEN OTHER

@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
@@ -378,7 +378,7 @@ test('Given the runner setup, when executed with mocked installers, then it prep
     for (const packageName of [
       'gcc-aarch64-linux-gnu', 'qemu-user', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
       'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
-      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran', 'openjdk-25-jdk-headless',
+      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran', 'gnucobol3', 'openjdk-25-jdk-headless',
     ]) {
       assert.ok(apt?.split(' ').includes(packageName), packageName);
     }
@@ -416,7 +416,7 @@ test('Given every tool that the gate requires, when the setup is read, then each
     'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
     mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
     perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', fpm: 'fpm==',
+    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', cobc: 'gnucobol3', fpm: 'fpm==',
     dotnet: 'dotnet-sdk-10.0',
     jar: 'openjdk-25-jdk-headless', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
   };
