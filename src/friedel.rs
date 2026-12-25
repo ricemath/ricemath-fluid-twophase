@@ -95,6 +95,12 @@ use crate::phases::Phases;
 /// - [`two_phase_weber_number`]: the Weber number it uses.
 /// - [`friction_gradient`](crate::friction_gradient): a single-phase gradient from a Darcy factor.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/friedel.md#friedel_multiplier`.
+/// - formula: Friedel (1979), Improved friction pressure drop correlations for horizontal and vertical two-phase pipe flow; locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn friedel_multiplier<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -169,6 +175,10 @@ pub fn friedel_multiplier<T: Float>(
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 /// - Reading: [Froude number](https://en.wikipedia.org/wiki/Froude_number), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/friedel.md#two_phase_froude_number`.
 pub fn two_phase_froude_number<T: Float>(
     mass_flux: T,
     density: T,
@@ -220,6 +230,10 @@ pub fn two_phase_froude_number<T: Float>(
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 /// - Reading: [Weber number](https://en.wikipedia.org/wiki/Weber_number), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/friedel.md#two_phase_weber_number`.
 pub fn two_phase_weber_number<T: Float>(
     mass_flux: T,
     density: T,
@@ -422,6 +436,10 @@ fn friedel_multiplier_gradient(a: &[f64; 11]) -> [f64; 11] {
 /// # See also
 ///
 /// - [`friedel_multiplier`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `friedel_multiplier`; see its References.
 pub fn friedel_multiplier_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -491,6 +509,10 @@ pub fn friedel_multiplier_u<T: Float>(
 /// # See also
 ///
 /// - [`friedel_multiplier`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `friedel_multiplier`; see its References.
 pub fn friedel_multiplier_propagate(
     values: &[f64; 11],
     std_devs: &[f64; 11],
@@ -570,6 +592,10 @@ fn weber_gradient(a: &[f64; 4]) -> [f64; 4] {
 /// # See also
 ///
 /// - [`two_phase_froude_number`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `two_phase_froude_number`; see its References.
 pub fn two_phase_froude_number_u<T: Float>(
     mass_flux: Measured<T>,
     density: Measured<T>,
@@ -637,6 +663,10 @@ fn weber_meta(a: &[f64; 4]) -> Meta<4> {
 /// # See also
 ///
 /// - [`two_phase_froude_number`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `two_phase_froude_number`; see its References.
 pub fn two_phase_froude_number_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],
@@ -680,6 +710,10 @@ pub fn two_phase_froude_number_propagate(
 /// # See also
 ///
 /// - [`two_phase_weber_number`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `two_phase_weber_number`; see its References.
 pub fn two_phase_weber_number_u<T: Float>(
     mass_flux: Measured<T>,
     density: Measured<T>,
@@ -725,6 +759,10 @@ pub fn two_phase_weber_number_u<T: Float>(
 /// # See also
 ///
 /// - [`two_phase_weber_number`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `two_phase_weber_number`; see its References.
 pub fn two_phase_weber_number_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],

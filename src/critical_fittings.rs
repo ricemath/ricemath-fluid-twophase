@@ -58,6 +58,12 @@ fn check_densities<T: Float>(rho_liquid: T, rho_gas: T) -> Result<(), Error> {
 ///
 /// - [`critical_mass_flux_leung`]: the mass flux from this ratio.
 /// - Reading: [Choked flow](https://en.wikipedia.org/wiki/Choked_flow), background on the method.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/critical_fittings.md#critical_pressure_ratio_leung`.
+/// - formula: Leung (1986), A generalized correlation for one-component homogeneous equilibrium flashing choked flow, doi:10.1002/aic.690321019; locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error> {
     check_positive("w", w)?;
     let two = T::TWO;
@@ -112,6 +118,12 @@ pub fn critical_pressure_ratio_leung<T: Float>(w: T) -> Result<T, Error> {
 ///
 /// - [`critical_pressure_ratio_leung`]: the critical pressure ratio.
 /// - Reading: [Mass flux](https://en.wikipedia.org/wiki/Mass_flux), background on the method.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/critical_fittings.md#critical_mass_flux_leung`.
+/// - formula: Leung (1986), A generalized correlation for one-component homogeneous equilibrium flashing choked flow, doi:10.1002/aic.690321019; locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Error> {
     check_positive("w", w)?;
     check_positive("p0", p0)?;
@@ -148,6 +160,12 @@ pub fn critical_mass_flux_leung<T: Float>(w: T, p0: T, rho0: T) -> Result<T, Err
 ///
 /// - [`critical_slip_ratio_moody`]: the exponent 1/3 form.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/critical_fittings.md#critical_slip_ratio_fauske`.
+/// - formula: Fauske (1962), CONTRIBUTION TO THE THEORY OF TWO-PHASE, ONE-COMPONENT CRITICAL FLOW, doi:10.2172/4749073; locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error> {
     check_densities(rho_liquid, rho_gas)?;
     value((rho_liquid / rho_gas).sqrt())
@@ -182,6 +200,12 @@ pub fn critical_slip_ratio_fauske<T: Float>(rho_liquid: T, rho_gas: T) -> Result
 ///
 /// - [`critical_slip_ratio_fauske`]: the exponent 1/2 form.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/critical_fittings.md#critical_slip_ratio_moody`.
+/// - formula: Moody (1965), Maximum Flow Rate of a Single Component, Two-Phase Mixture, doi:10.1115/1.3689029; locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<T, Error> {
     check_densities(rho_liquid, rho_gas)?;
     value((rho_liquid / rho_gas).powf(T::ONE / T::from_f64(3.0)))
@@ -216,6 +240,10 @@ pub fn critical_slip_ratio_moody<T: Float>(rho_liquid: T, rho_gas: T) -> Result<
 ///
 /// - [`fitting_multiplier_chisholm`]: the same with a `b` term.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/critical_fittings.md#fitting_multiplier_homogeneous`.
 pub fn fitting_multiplier_homogeneous<T: Float>(
     x: T,
     rho_liquid: T,
@@ -256,6 +284,11 @@ pub fn fitting_multiplier_homogeneous<T: Float>(
 ///
 /// - [`fitting_multiplier_homogeneous`]: the case `b = 1`.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/critical_fittings.md#fitting_multiplier_chisholm`.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn fitting_multiplier_chisholm<T: Float>(
     x: T,
     rho_liquid: T,
@@ -332,6 +365,10 @@ fn critical_pressure_ratio_leung_gradient(a: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// - [`critical_pressure_ratio_leung`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_pressure_ratio_leung`; see its References.
 pub fn critical_pressure_ratio_leung_u<T: Float>(
     w: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -371,6 +408,10 @@ pub fn critical_pressure_ratio_leung_u<T: Float>(
 /// # See also
 ///
 /// - [`critical_pressure_ratio_leung`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_pressure_ratio_leung`; see its References.
 pub fn critical_pressure_ratio_leung_propagate(
     values: &[f64; 1],
     std_devs: &[f64; 1],
@@ -444,6 +485,10 @@ fn critical_mass_flux_leung_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// - [`critical_mass_flux_leung`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_mass_flux_leung`; see its References.
 pub fn critical_mass_flux_leung_u<T: Float>(
     w: Measured<T>,
     p0: Measured<T>,
@@ -486,6 +531,10 @@ pub fn critical_mass_flux_leung_u<T: Float>(
 /// # See also
 ///
 /// - [`critical_mass_flux_leung`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_mass_flux_leung`; see its References.
 pub fn critical_mass_flux_leung_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -553,6 +602,10 @@ fn critical_slip_ratio_fauske_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// - [`critical_slip_ratio_fauske`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_slip_ratio_fauske`; see its References.
 pub fn critical_slip_ratio_fauske_u<T: Float>(
     rho_liquid: Measured<T>,
     rho_gas: Measured<T>,
@@ -594,6 +647,10 @@ pub fn critical_slip_ratio_fauske_u<T: Float>(
 /// # See also
 ///
 /// - [`critical_slip_ratio_fauske`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_slip_ratio_fauske`; see its References.
 pub fn critical_slip_ratio_fauske_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -661,6 +718,10 @@ fn critical_slip_ratio_moody_gradient(a: &[f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// - [`critical_slip_ratio_moody`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_slip_ratio_moody`; see its References.
 pub fn critical_slip_ratio_moody_u<T: Float>(
     rho_liquid: Measured<T>,
     rho_gas: Measured<T>,
@@ -702,6 +763,10 @@ pub fn critical_slip_ratio_moody_u<T: Float>(
 /// # See also
 ///
 /// - [`critical_slip_ratio_moody`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `critical_slip_ratio_moody`; see its References.
 pub fn critical_slip_ratio_moody_propagate(
     values: &[f64; 2],
     std_devs: &[f64; 2],
@@ -773,6 +838,10 @@ fn fitting_multiplier_homogeneous_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// - [`fitting_multiplier_homogeneous`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `fitting_multiplier_homogeneous`; see its References.
 pub fn fitting_multiplier_homogeneous_u<T: Float>(
     x: Measured<T>,
     rho_liquid: Measured<T>,
@@ -815,6 +884,10 @@ pub fn fitting_multiplier_homogeneous_u<T: Float>(
 /// # See also
 ///
 /// - [`fitting_multiplier_homogeneous`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `fitting_multiplier_homogeneous`; see its References.
 pub fn fitting_multiplier_homogeneous_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -890,6 +963,10 @@ fn fitting_multiplier_chisholm_gradient(a: &[f64; 4]) -> [f64; 4] {
 /// # See also
 ///
 /// - [`fitting_multiplier_chisholm`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `fitting_multiplier_chisholm`; see its References.
 pub fn fitting_multiplier_chisholm_u<T: Float>(
     x: Measured<T>,
     rho_liquid: Measured<T>,
@@ -933,6 +1010,10 @@ pub fn fitting_multiplier_chisholm_u<T: Float>(
 /// # See also
 ///
 /// - [`fitting_multiplier_chisholm`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `fitting_multiplier_chisholm`; see its References.
 pub fn fitting_multiplier_chisholm_propagate(
     values: &[f64; 4],
     std_devs: &[f64; 4],

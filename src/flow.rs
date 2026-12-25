@@ -84,6 +84,10 @@ use crate::phases::Phases;
 /// - [`crate::void_drift::drift_flux_void_fraction`]: the forward drift-flux relation.
 /// - [`slip_quality`]: quality from void fraction and slip.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/flow.md#drift_flux_quality`.
 pub fn drift_flux_quality<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -151,6 +155,10 @@ pub fn drift_flux_quality<T: Float>(
 /// - [`superficial_gas_velocity`]: gas phase contribution.
 /// - [`superficial_liquid_velocity`]: liquid phase contribution.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/flow.md#total_superficial_velocity`.
 pub fn total_superficial_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -199,6 +207,10 @@ pub fn total_superficial_velocity<T: Float>(
 /// - [`superficial_liquid_velocity`]: the same quantity of the other phase.
 /// - [`gas_velocity`](crate::gas_velocity): the actual velocity in the phase area.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/flow.md#superficial_gas_velocity`.
 pub fn superficial_gas_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -245,6 +257,10 @@ pub fn superficial_gas_velocity<T: Float>(
 /// - [`superficial_gas_velocity`]: the same quantity of the other phase.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual velocity in the phase area.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/flow.md#superficial_liquid_velocity`.
 pub fn superficial_liquid_velocity<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -293,6 +309,10 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): void fraction from a quality in `[0, 1]`.
 /// - [`superficial_gas_velocity`]: takes a quality in `[0, 1]`.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+///
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/flow.md#equilibrium_quality`.
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
     check_finite("enthalpy", enthalpy)?;
     check_finite("h_liquid", h_liquid)?;
@@ -346,6 +366,10 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// - [`slip_ratio`]: `S` from `x` and `alpha`.
 /// - [`equilibrium_quality`]: quality from enthalpies.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/flow.md#slip_quality`.
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     check_positive("slip", slip)?;
@@ -393,6 +417,10 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// - [`gas_velocity`](crate::gas_velocity): the actual gas velocity.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual liquid velocity.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/flow.md#slip_ratio`.
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, true)?;
     check_fraction("alpha", alpha, true)?;
@@ -513,6 +541,10 @@ fn drift_flux_quality_gradient(a: &[f64; 8]) -> [f64; 8] {
 /// # See also
 ///
 /// - [`drift_flux_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `drift_flux_quality`; see its References.
 pub fn drift_flux_quality_u<T: Float>(
     alpha: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -573,6 +605,10 @@ pub fn drift_flux_quality_u<T: Float>(
 /// # See also
 ///
 /// - [`drift_flux_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `drift_flux_quality`; see its References.
 pub fn drift_flux_quality_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -663,6 +699,10 @@ fn total_superficial_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`total_superficial_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `total_superficial_velocity`; see its References.
 pub fn total_superficial_velocity_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -706,6 +746,10 @@ pub fn total_superficial_velocity_u<T: Float>(
 /// # See also
 ///
 /// - [`total_superficial_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `total_superficial_velocity`; see its References.
 pub fn total_superficial_velocity_propagate(
     values: &[f64; 6],
     std_devs: &[f64; 6],
@@ -796,6 +840,10 @@ fn superficial_gas_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`superficial_gas_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `superficial_gas_velocity`; see its References.
 pub fn superficial_gas_velocity_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -839,6 +887,10 @@ pub fn superficial_gas_velocity_u<T: Float>(
 /// # See also
 ///
 /// - [`superficial_gas_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `superficial_gas_velocity`; see its References.
 pub fn superficial_gas_velocity_propagate(
     values: &[f64; 6],
     std_devs: &[f64; 6],
@@ -929,6 +981,10 @@ fn superficial_liquid_velocity_gradient(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`superficial_liquid_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `superficial_liquid_velocity`; see its References.
 pub fn superficial_liquid_velocity_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -972,6 +1028,10 @@ pub fn superficial_liquid_velocity_u<T: Float>(
 /// # See also
 ///
 /// - [`superficial_liquid_velocity`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `superficial_liquid_velocity`; see its References.
 pub fn superficial_liquid_velocity_propagate(
     values: &[f64; 6],
     std_devs: &[f64; 6],
@@ -1042,6 +1102,10 @@ fn equilibrium_quality_gradient(a: &[f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// - [`equilibrium_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `equilibrium_quality`; see its References.
 pub fn equilibrium_quality_u<T: Float>(
     enthalpy: Measured<T>,
     h_liquid: Measured<T>,
@@ -1084,6 +1148,10 @@ pub fn equilibrium_quality_u<T: Float>(
 /// # See also
 ///
 /// - [`equilibrium_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `equilibrium_quality`; see its References.
 pub fn equilibrium_quality_propagate(
     values: &[f64; 3],
     std_devs: &[f64; 3],
@@ -1177,6 +1245,10 @@ fn slip_quality_gradient(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`slip_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `slip_quality`; see its References.
 pub fn slip_quality_u<T: Float>(
     alpha: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -1220,6 +1292,10 @@ pub fn slip_quality_u<T: Float>(
 /// # See also
 ///
 /// - [`slip_quality`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `slip_quality`; see its References.
 pub fn slip_quality_propagate(
     values: &[f64; 6],
     std_devs: &[f64; 6],
@@ -1298,6 +1374,10 @@ fn slip_ratio_gradient(a: &[f64; 6]) -> [f64; 6] {
 /// # See also
 ///
 /// - [`slip_ratio`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `slip_ratio`; see its References.
 pub fn slip_ratio_u<T: Float>(
     x: Measured<T>,
     alpha: Measured<T>,
@@ -1341,6 +1421,10 @@ pub fn slip_ratio_u<T: Float>(
 /// # See also
 ///
 /// - [`slip_ratio`]: the plain call.
+///
+/// # References
+///
+/// - Same method as `slip_ratio`; see its References.
 pub fn slip_ratio_propagate(
     values: &[f64; 6],
     std_devs: &[f64; 6],

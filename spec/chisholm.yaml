@@ -17,9 +17,11 @@ citations:
   - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
     locator: "missing"
     read: none
+    work: lockhart1949
   - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow (paper, 1967 as commonly cited)"
     locator: "missing"
     read: none
+    work: chisholm1967
   - source: "fluids (MIT), fluids 1.3.1"
     locator: "route X values only (called for values; its source was not read)"
     read: none

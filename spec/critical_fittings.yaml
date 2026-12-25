@@ -26,12 +26,15 @@ citations:
   - source: "Leung (1986), omega method for critical flow, commonly quoted form"
     locator: missing
     read: none
+    work: leung1986
   - source: "Fauske (1962), critical two-phase slip ratio (rho_l/rho_g)^(1/2), commonly quoted form"
     locator: missing
     read: none
+    work: fauske1962
   - source: "Moody (1965), critical two-phase slip ratio (rho_l/rho_g)^(1/3), commonly quoted form"
     locator: missing
     read: none
+    work: moody1965
   - source: "Chisholm B-form two-phase multiplier, commonly quoted form"
     locator: missing
     read: none

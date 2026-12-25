@@ -177,6 +177,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It checks each number and stores it without change.
 
+**Sources:** a definition, written in [the method section](../methods/phases.md#phasesnew).
+
 ### `Phases::rho_liquid`
 
 **In plain words:** Gives back the liquid density stored in a checked fluid-property value.
@@ -192,6 +194,8 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** It does not return an error; construction has already checked the property.
 
 **Method:** It reads the corresponding field without changing it.
+
+**Sources:** a definition, written in [the method section](../methods/phases.md#phases-accessors).
 
 ### `Phases::rho_gas`
 
@@ -209,6 +213,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It reads the corresponding field without changing it.
 
+**Sources:** a definition, written in [the method section](../methods/phases.md#phases-accessors).
+
 ### `Phases::mu_liquid`
 
 **In plain words:** Gives back the liquid dynamic viscosity stored in a checked fluid-property value.
@@ -225,6 +231,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It reads the corresponding field without changing it.
 
+**Sources:** a definition, written in [the method section](../methods/phases.md#phases-accessors).
+
 ### `Phases::mu_gas`
 
 **In plain words:** Gives back the gas dynamic viscosity stored in a checked fluid-property value.
@@ -240,6 +248,8 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** It does not return an error; construction has already checked the property.
 
 **Method:** It reads the corresponding field without changing it.
+
+**Sources:** a definition, written in [the method section](../methods/phases.md#phases-accessors).
 
 ### `slip_void_fraction`
 
@@ -260,6 +270,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It balances the mass flow of each phase with the area that each phase fills.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/basic.md#slip_void_fraction).
+
 ### `homogeneous_void_fraction`
 
 **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
@@ -277,6 +289,8 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It is the slip formula with a slip ratio of 1.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/basic.md#homogeneous_void_fraction).
 
 ### `homogeneous_density`
 
@@ -296,6 +310,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It adds the volume of the gas and the volume of the liquid for one kilogram of mixture.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/basic.md#homogeneous_density).
+
 ### `mcadams_viscosity`
 
 **In plain words:** Tells you the viscosity of the gas-liquid mixture, when you treat it as one fluid. Use it when you need one viscosity for the whole flow.
@@ -314,6 +330,8 @@ These functions describe the two phases and the simplest model. In this model, g
 
 **Method:** It uses the average of McAdams, which weights the viscosities by the mass shares.
 
+**Sources:** McAdams (1942), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/basic.md#mcadams_viscosity).
+
 ### `lockhart_martinelli_xtt`
 
 **In plain words:** Tells you how much the liquid dominates the flow, as one number. A small number means mostly gas. A large number means mostly liquid. Use it with the Lockhart-Martinelli methods, when both phases flow fast and in a rough, swirling way (turbulent).
@@ -331,6 +349,8 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The quality is 0, or the result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the power-law form of Lockhart and Martinelli for turbulent liquid and turbulent gas.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/basic.md#lockhart_martinelli_xtt).
 
 ## Void fraction from a slip correlation
 
@@ -629,6 +649,8 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 
 **Method:** It solves the drift-flux relation for the quality.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/flow.md#drift_flux_quality).
+
 ## Flow quantities
 
 These functions turn a mass flow into speeds. They also move between the quality, the void fraction and the slip ratio.
@@ -652,6 +674,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **Method:** It adds the two superficial velocities.
 
+**Sources:** a definition, written in [the method section](../methods/flow.md#total_superficial_velocity).
+
 ### `superficial_gas_velocity`
 
 **In plain words:** Tells you how fast the gas would move if it filled the whole pipe cross-section alone. Use it to place a flow on a flow map.
@@ -670,6 +694,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It divides the gas mass flux by the gas density.
+
+**Sources:** a definition, written in [the method section](../methods/flow.md#superficial_gas_velocity).
 
 ### `superficial_liquid_velocity`
 
@@ -690,6 +716,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **Method:** It divides the liquid mass flux by the liquid density.
 
+**Sources:** a definition, written in [the method section](../methods/flow.md#superficial_liquid_velocity).
+
 ### `equilibrium_quality`
 
 **In plain words:** Tells you the quality from the heat content of the fluid. Use it for a boiling flow, when you know the enthalpy of the mixture and of each phase.
@@ -708,6 +736,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 **It fails when:** An input is not finite (`Error::InvalidInput`). `h_gas` is not more than `h_liquid`, or the result is too big for the number type (`Error::NoValue`).
 
 **Method:** It places the enthalpy between the liquid value and the gas value.
+
+**Sources:** a definition, written in [the method section](../methods/flow.md#equilibrium_quality).
 
 ### `slip_quality`
 
@@ -728,6 +758,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 
 **Method:** It solves the slip formula for the quality.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/flow.md#slip_quality).
+
 ### `slip_ratio`
 
 **In plain words:** Tells you how much faster the gas moves than the liquid, when you know the quality and the void fraction. Use it to check a void fraction that you measured.
@@ -746,6 +778,8 @@ These functions turn a mass flow into speeds. They also move between the quality
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It compares the mass flows and the areas of the two phases.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/flow.md#slip_ratio).
 
 ## Pressure loss from friction
 
@@ -771,6 +805,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It uses the Darcy-Weisbach equation.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/gradient.md#friction_gradient).
+
 ### `martinelli_parameter`
 
 **In plain words:** Tells you how much the liquid dominates the pressure loss. Use it when you have the pressure loss of each phase alone.
@@ -788,6 +824,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It divides the square root of the liquid gradient by the square root of the gas gradient.
+
+**Sources:** a definition, written in [the method section](../methods/chisholm.md#martinelli_parameter).
 
 ### `chisholm_liquid_multiplier`
 
@@ -807,6 +845,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
 
+**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_liquid_multiplier).
+
 ### `chisholm_gas_multiplier`
 
 **In plain words:** Tells you how many times the two-phase pressure loss is bigger than the loss of the gas alone. Use it with the Martinelli parameter.
@@ -824,6 +864,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
+
+**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_gas_multiplier).
 
 ### `lockhart_martinelli_gradient`
 
@@ -844,6 +886,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It uses the Lockhart-Martinelli method with the constant of Chisholm.
 
+**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#lockhart_martinelli_gradient).
+
 ### `chisholm_b_coefficient`
 
 **In plain words:** Tells you the B coefficient that the Chisholm B method needs. It depends on the ratio of the two phase-alone losses and on the mass flux. Use it only when you want to see this number.
@@ -861,6 +905,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It picks a formula from ranges of `gamma` and of the mass flux.
+
+**Sources:** Chisholm (1973), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_b_coefficient).
 
 ### `chisholm_b_multiplier`
 
@@ -882,6 +928,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It uses the B method of Chisholm with an exponent of 0.25.
 
+**Sources:** Chisholm (1973), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_b_multiplier).
+
 ### `chisholm_b_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, with the Chisholm B method. Use it for a design estimate.
@@ -901,6 +949,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It multiplies the liquid-only gradient by the Chisholm B multiplier.
+
+**Sources:** Chisholm (1973), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_b_gradient).
 
 ### `friedel_multiplier`
 
@@ -926,6 +976,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It uses the correlation of Friedel.
 
+**Sources:** Friedel (1979), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/friedel.md#friedel_multiplier).
+
 ### `two_phase_froude_number`
 
 **In plain words:** Tells you how strong the push of the flow is compared to gravity, for the mixture. Use it when a correlation asks for a Froude number.
@@ -945,6 +997,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It divides the square of the mass flux by gravity, diameter and the square of the density.
+
+**Sources:** a definition, written in [the method section](../methods/friedel.md#two_phase_froude_number).
 
 ### `two_phase_weber_number`
 
@@ -966,6 +1020,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It divides the square of the mass flux times the diameter by surface tension and density.
 
+**Sources:** a definition, written in [the method section](../methods/friedel.md#two_phase_weber_number).
+
 ### `muller_steinhagen_heck_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of pipe for the gas-liquid flow, from the loss of each phase alone and the quality. Use it for a quick estimate over the whole range of the quality.
@@ -984,6 +1040,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the interpolation of Muller-Steinhagen and Heck.
+
+**Sources:** Muller-Steinhagen (1986), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/gradient.md#muller_steinhagen_heck_gradient).
 
 ### `gronnerud_multiplier`
 
@@ -1005,6 +1063,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the correlation of Gronnerud. The function does not check the range of the source data.
+
+**Sources:** Gronnerud (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/gradient.md#gronnerud_multiplier).
 
 ### `gronnerud_gradient`
 
@@ -1028,6 +1088,8 @@ These functions give the pressure that the flow loses to friction along the pipe
 
 **Method:** It multiplies the liquid-only gradient by the Gronnerud multiplier.
 
+**Sources:** Gronnerud (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/gradient.md#gronnerud_gradient).
+
 ## Separated-flow quantities
 
 In the separated-flow model, gas and liquid can move at different speeds. These functions use the void fraction to give true densities, true speeds and pressure changes.
@@ -1050,6 +1112,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Method:** It weights the two densities by the area share of each phase.
 
+**Sources:** a definition, written in [the method section](../methods/separated.md#void_weighted_density).
+
 ### `momentum_density`
 
 **In plain words:** Tells you the density that gives the right momentum (the push) of the flow. Use it for the pressure change that comes from a change of speed.
@@ -1068,6 +1132,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the momentum balance of the separated-flow model.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#momentum_density).
 
 ### `acceleration_pressure_change`
 
@@ -1092,6 +1158,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Method:** It takes the change of the momentum flux between the outlet and the inlet.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#acceleration_pressure_change).
+
 ### `homogeneous_acceleration_pressure_change`
 
 **In plain words:** Tells you the pressure change that comes from the flow speeding up, when gas and liquid move at the same speed. Use it for a simple estimate.
@@ -1113,6 +1181,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Method:** It takes the change of the momentum flux with the homogeneous density.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#homogeneous_acceleration_pressure_change).
+
 ### `hydrostatic_gradient`
 
 **In plain words:** Tells you the pressure change for each metre of pipe that comes from the weight of the fluid. Use it for a pipe that goes up or down.
@@ -1132,6 +1202,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It multiplies the mixture density by gravity and by the sine of the angle.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#hydrostatic_gradient).
 
 ### `gas_velocity`
 
@@ -1153,6 +1225,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Method:** It divides the gas mass flux by the gas density and by the area share of the gas.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#gas_velocity).
+
 ### `liquid_velocity`
 
 **In plain words:** Tells you how fast the liquid really moves in the pipe. Use it when you know the void fraction.
@@ -1172,6 +1246,8 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It divides the liquid mass flux by the liquid density and by the area share of the liquid.
+
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/separated.md#liquid_velocity).
 
 ### `homogeneous_void_fraction_batch`
 
@@ -1253,6 +1329,7 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 
 **Method:** It checks the build feature and processor support, then returns the selected engine name.
 
+**Sources:** a definition, written in [the method section](../methods/batch.md#batch_kernel).
 
 ## Boiling and condensation
 
@@ -1277,6 +1354,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `gamma * x / (1 + x * (gamma - 1))`.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/boiling_condensation.md#thom_void_fraction).
+
 ### `thom_boiling_superheat`
 
 **In plain words:** Estimates how much hotter a water-boiling wall is than the boiling temperature.
@@ -1292,6 +1371,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or is negative (`Error::InvalidInput`, checking heat flux then pressure). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `0.02265 * sqrt(heat_flux) * exp(-pressure / 8.7e6)`.
+
+**Sources:** Thom (1965), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#thom_boiling_superheat).
 
 ### `cooper_pool_boiling_htc`
 
@@ -1309,6 +1390,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `55 * p_r^(0.12 - 0.2 log10(roughness_um)) * (-log10(p_r))^(-0.55) * molar_mass^(-0.5) * heat_flux^0.67`.
 
+**Sources:** Cooper (1984), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#cooper_pool_boiling_htc).
+
 ### `chen_enhancement_factor`
 
 **In plain words:** Estimates the factor used to increase the moving-liquid part of a boiling heat transfer estimate.
@@ -1324,6 +1407,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** `x_tt` is not finite or positive (`Error::InvalidInput`). A nonfinite result gives `Error::NoValue`.
 
 **Method:** Return 1 if `1 / x_tt <= 0.1`; otherwise return `2.35 * (1 / x_tt + 0.213)^0.736`.
+
+**Sources:** Chen (1966), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#chen_enhancement_factor).
 
 ### `chen_suppression_factor`
 
@@ -1341,6 +1426,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `1 / (1 + 2.53e-6 * re_tp^1.17)`.
 
+**Sources:** Chen (1966), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#chen_suppression_factor).
+
 ### `nusselt_vertical_condensation_htc`
 
 **In plain words:** Estimates heat transfer through a liquid film formed when vapour condenses on a vertical plate.
@@ -1357,6 +1444,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `0.943 * (rho_liquid * (rho_liquid - rho_gas) * g * h_fg * k_liquid^3 / (mu_liquid * length * delta_t))^(1/4)`, with the products grouped as in the implementation.
 
+**Sources:** Nusselt (1916), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#nusselt_vertical_condensation_htc).
+
 ### `shah_condensation_htc`
 
 **In plain words:** Estimates heat transfer during condensation inside a tube from a liquid-only reference coefficient.
@@ -1372,6 +1461,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, checking `h_liquid`, `x`, then `p_r`). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `h_liquid * ((1 - x)^0.8 + 3.8 * x^0.76 * (1 - x)^0.04 / p_r^0.38)`.
+
+**Sources:** Shah (1979), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#shah_condensation_htc).
 
 ## Critical flow and fittings
 
@@ -1396,6 +1487,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** Find a root in `(0, 1)` of `r^2 + (w^2 - 2 * w) * (1 - r)^2 + 2 * w^2 * ln(r) + 2 * w^2 * (1 - r) = 0` by interval halving.
 
+**Sources:** Leung (1986), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_pressure_ratio_leung).
+
 ### `critical_mass_flux_leung`
 
 **In plain words:** Estimates the limiting mass flow per pipe area from upstream properties and the supplied omega parameter.
@@ -1411,6 +1504,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or positive (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `r * sqrt(p0 * rho0 / w)`, using the Leung critical pressure ratio `r`.
+
+**Sources:** Leung (1986), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_mass_flux_leung).
 
 ### `critical_slip_ratio_fauske`
 
@@ -1428,6 +1523,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `sqrt(rho_liquid / rho_gas)`.
 
+**Sources:** Fauske (1962), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_slip_ratio_fauske).
+
 ### `critical_slip_ratio_moody`
 
 **In plain words:** Estimates gas speed divided by liquid speed for the Moody critical-flow model.
@@ -1443,6 +1540,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** A density is not finite or positive, or gas density exceeds liquid density (`Error::InvalidInput`, checking liquid first). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `(rho_liquid / rho_gas)^(1/3)`.
+
+**Sources:** Moody (1965), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_slip_ratio_moody).
 
 ### `fitting_multiplier_homogeneous`
 
@@ -1460,6 +1559,8 @@ The code checks input domains but does not check published correlation validity 
 
 **Method:** `1 + x * (rho_liquid / rho_gas - 1)`.
 
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/critical_fittings.md#fitting_multiplier_homogeneous).
+
 ### `fitting_multiplier_chisholm`
 
 **In plain words:** Estimates a local fitting-loss multiplier from quality, densities and a coefficient you supply.
@@ -1475,6 +1576,8 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `1 + (rho_liquid / rho_gas - 1) * (b * x * (1 - x) + x^2)`.
+
+**Sources:** no source named (the source is still open); see [the method section](../methods/critical_fittings.md#fitting_multiplier_chisholm).
 
 ## Numbers with an uncertainty
 

@@ -2463,6 +2463,10 @@ The coefficients are the commonly quoted forms. They were not checked against th
 No code of another library was copied.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/PROVENANCE.md) has the table of the sources with the status of each one, and the rules for the sources.
 
+<!-- bibliography:begin -->
+Bibliography: 85 of 197 public functions show a closed source or a full derivation. 112 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Release notes
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has the full list, with the other languages.
