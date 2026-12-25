@@ -480,10 +480,6 @@ fn gron_side(a: &[f64; 8], left: bool) -> (f64, [f64; 8], f64) {
 /// The gradient of the output of the Gronnerud multiplier (`N` = 8) or gradient (`N` = 9, with
 /// `dp_liquid_only` at index 5) and the seam, as `eval` wants them. The seam is where `Fr = 1`: the
 /// step of the value is calculated at run time; the gradient of the side with the larger `std_dev` is used.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size arrays; the indices are constants below 8 or 9 or come from `src`"
-)]
 fn gron_partials<const N: usize>(
     a: &[f64; N],
     u: &[f64; N],

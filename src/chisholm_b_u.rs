@@ -1,8 +1,3 @@
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays with indices below N; region boxes compare exactly because they are constants"
-)]
 use super::{chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier};
 use crate::error::Error;
 use crate::float::Float;

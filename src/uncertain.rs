@@ -16,12 +16,6 @@
 //! assert!(result.std_dev > 0.0);
 //! ```
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays with indices below N; a correlation matrix must be exactly symmetric with an exact diagonal of 1"
-)]
-
 use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
