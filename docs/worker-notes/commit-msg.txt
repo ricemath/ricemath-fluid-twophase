@@ -1,9 +1,0 @@
-Refactory 15: clear lint v1 findings in Go, Python files of fluid-twophase
-
-Name the results of chenSide, bSide, bMultSide, gronSide and the two inverse density
-helpers. Check errors in the Go tests. Rewrite the README regexes without a dangling ^.
-Rewrite csharp/check_package.py without ElementTree and add a typed exception to r/tools/gen.py.
-The JS site (TS2322) prints no tsc error on the base, so it stays unchanged.
-tools/lint/baseline.txt and ruff-baseline.toml hold no entry of these files.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
