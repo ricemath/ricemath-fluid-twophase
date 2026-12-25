@@ -164,6 +164,14 @@ contains
         mm(v, s, 1), mm(v, s, 2), pp(v, s, 3), &
         mm(v, s, 7), pp(v, s, 8), out, &
         corr, detail)
+    case ("homogeneous_density")
+      status = rm_homogeneous_density( &
+        mm(v, s, 1), pp(v, s, 2), out, &
+        corr, detail)
+    case ("homogeneous_void_fraction")
+      status = rm_homogeneous_void_fraction( &
+        mm(v, s, 1), pp(v, s, 2), out, &
+        corr, detail)
     case ("huq_loth_void_fraction")
       status = rm_huq_loth_void_fraction( &
         mm(v, s, 1), pp(v, s, 2), out, &
@@ -186,9 +194,17 @@ contains
       status = rm_lockhart_martinelli_void_fraction( &
         mm(v, s, 1), pp(v, s, 2), out, &
         corr, detail)
+    case ("lockhart_martinelli_xtt")
+      status = rm_lockhart_martinelli_xtt( &
+        mm(v, s, 1), pp(v, s, 2), out, &
+        corr, detail)
     case ("martinelli_parameter")
       status = rm_martinelli_parameter( &
         mm(v, s, 1), mm(v, s, 2), out, &
+        corr, detail)
+    case ("mcadams_viscosity")
+      status = rm_mcadams_viscosity( &
+        mm(v, s, 1), pp(v, s, 2), out, &
         corr, detail)
     case ("momentum_density")
       status = rm_momentum_density( &
@@ -230,6 +246,10 @@ contains
     case ("slip_ratio")
       status = rm_slip_ratio( &
         mm(v, s, 1), mm(v, s, 2), pp(v, s, 3), &
+        out, corr, detail)
+    case ("slip_void_fraction")
+      status = rm_slip_void_fraction( &
+        mm(v, s, 1), pp(v, s, 2), mm(v, s, 6), &
         out, corr, detail)
     case ("smith_void_fraction")
       status = rm_smith_void_fraction( &
