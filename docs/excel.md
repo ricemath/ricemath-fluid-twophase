@@ -1876,7 +1876,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### Unreleased
 
-- 50 functions with `_U` at the end take a standard deviation for each input and give value, standard deviation and note. Existing formulas do not change. See [Uncertainty](#uncertainty).
+- 60 functions with `_U` at the end take a standard deviation for each input and give value, standard deviation and note. Existing formulas do not change. See [Uncertainty](#uncertainty).
 - This page has a section for each of the 60 functions, with checked examples for the original 47. The thirteen additions cover boiling, condensation, critical flow and fittings.
 
 ### 0.1.1 (2026-12-12)
