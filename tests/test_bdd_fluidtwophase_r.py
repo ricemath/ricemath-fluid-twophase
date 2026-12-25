@@ -33,7 +33,7 @@ def _run(
     argv: list[str], env: dict[str, str], cwd: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
     """Run a command and return its result."""
-    env = {**env, "ARGV": json.dumps(argv)}
+    env = env | {"ARGV": json.dumps(argv)}
     return subprocess.run(
         [
             sys.executable,
@@ -61,7 +61,7 @@ for (i in seq_len(nrow(r))) cat(r$test[i], r$failed[i] + r$error[i], r$nb[i], se
 def outcome() -> dict[str, tuple[int, int]]:
     """Install the package into a temporary folder; return failures and checks per scenario."""
     results = ROOT / "target" / "r" / "fixture_results.tsv"
-    env = dict(os.environ)
+    env = os.environ.copy()
     env["PKG_CPPFLAGS"] = f"-I{ROOT / 'capi' / 'include'}"
     env["PKG_LIBS"] = f"-L{LIBRARY_DIR} -Wl,-rpath,{LIBRARY_DIR} -lricemath_fluid_twophase_capi"
     if results.is_file():
