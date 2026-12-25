@@ -95,7 +95,10 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		n, _ := strconv.Atoi(f[1])
+		n, convErr := strconv.Atoi(f[1])
+		if convErr != nil {
+			t.Fatalf("count %q: %v", f[1], convErr)
+		}
 		x := make([]float64, n)
 		s := make([]float64, n)
 		for i := range x {
@@ -146,14 +149,23 @@ func uph() MeasuredPhases[float64] {
 // and all-exact inputs give a standard deviation of 0.
 func TestUValueBitsAndExactInputs(t *testing.T) {
 	m := func(v float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: v * 0.01} }
-	ph, _ := NewPhases(1000.0, 1.0, 1e-3, 1.8e-5)
+	ph, phErr := NewPhases(1000.0, 1.0, 1e-3, 1.8e-5)
+	if phErr != nil {
+		t.Fatalf("phases: %v", phErr)
+	}
 	r, err := SlipRatioU(m(0.2), m(0.7), uph())
-	want, _ := SlipRatio(0.2, 0.7, ph)
+	want, wantErr := SlipRatio(0.2, 0.7, ph)
+	if wantErr != nil {
+		t.Fatalf("slip ratio plain: %v", wantErr)
+	}
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || r.StdDev <= 0 {
 		t.Fatalf("slip ratio %v %v", r, err)
 	}
 	r, err = ChenSuppressionFactorU(m(5e4))
-	want, _ = ChenSuppressionFactor(5e4)
+	want, wantErr = ChenSuppressionFactor(5e4)
+	if wantErr != nil {
+		t.Fatalf("chen s plain: %v", wantErr)
+	}
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || r.StdDev <= 0 {
 		t.Fatalf("chen s %v %v", r, err)
 	}
