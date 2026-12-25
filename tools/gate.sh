@@ -513,6 +513,8 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go test -count=1 ./...
   go mod tidy -diff
 )
+step "Ada: every function with an uncertainty form in the C header has one in ada/ (coverage check)"
+python3 -I tools/check_ada_uncertain.py || fail "an Ada uncertainty form is missing (names above)"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
@@ -544,8 +546,6 @@ if command -v gprbuild >/dev/null 2>&1; then
 else
   echo "SKIPPED: AUnit"
 fi
-step "Ada: every function with an uncertainty form in the C header has one in ada/ (coverage check)"
-python3 -I tools/check_ada_uncertain.py || fail "an Ada uncertainty form is missing (names above)"
 step "Ada: the build left no file under ada/"
 left=$(find ada \( -name obj -o -name alire -o -name config -o -name '*.ali' -o -name '*.o' -o -name gnatprove -o -name '*.cswi' \) -print)
 if [ -n "$left" ]; then printf '%s\n' "$left"; fail "the Ada build left files under ada/"; fi
