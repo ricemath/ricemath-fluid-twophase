@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 LIBRARY_DIR = ROOT / "target" / "release"
 LIBRARY = LIBRARY_DIR / "libricemath_fluid_twophase_capi.so"
 
-if shutil.which("Rscript") is None or shutil.which("R") is None or not LIBRARY.is_file():
+R_PROGRAM = shutil.which("R")
+RSCRIPT_PROGRAM = shutil.which("Rscript")
+if R_PROGRAM is None or RSCRIPT_PROGRAM is None or not LIBRARY.is_file():
     pytest.skip("needs R and the built C library", allow_module_level=True)
 
 RUNNER = r"""
@@ -41,13 +43,13 @@ def outcome() -> dict[str, tuple[int, int]]:
         shutil.copytree(ROOT / "r", Path(work) / "pkg")
         (Path(work) / "lib").mkdir()
         install = subprocess.run(
-            ["R", "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"],
+            [R_PROGRAM, "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"],
             env=env, capture_output=True, text=True, timeout=50, check=False,
         )
         assert install.returncode == 0, install.stdout + install.stderr
         env["R_LIBS"] = f"{work}/lib"
         run = subprocess.run(
-            ["Rscript", "-e", RUNNER],
+            [RSCRIPT_PROGRAM, "-e", RUNNER],
             cwd=ROOT / "r" / "tests" / "testthat",
             env=env, capture_output=True, text=True, timeout=50, check=False,
         )
