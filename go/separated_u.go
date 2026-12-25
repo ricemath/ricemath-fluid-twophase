@@ -1,6 +1,6 @@
 package fluidtwophase
 
-func inverseMomentumDensity(x, alpha, rl, rg float64) (float64, [4]float64) {
+func inverseMomentumDensity(x, alpha, rl, rg float64) (inverse float64, partials [4]float64) {
 	w := 1.0 - x
 	s := x*x/(alpha*rg) + w*w/((1.0-alpha)*rl)
 	return s, [4]float64{
@@ -11,7 +11,7 @@ func inverseMomentumDensity(x, alpha, rl, rg float64) (float64, [4]float64) {
 	}
 }
 
-func inverseHomogeneousDensity(x, rl, rg float64) (float64, [3]float64) {
+func inverseHomogeneousDensity(x, rl, rg float64) (inverse float64, partials [3]float64) {
 	return x/rg + (1.0-x)/rl, [3]float64{1.0/rg - 1.0/rl, -(1.0 - x) / (rl * rl), -x / (rg * rg)}
 }
 

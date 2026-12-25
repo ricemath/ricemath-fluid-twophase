@@ -150,7 +150,7 @@ func ShahCondensationHTCPropagate[T Float](values, stdDevs []T, corr [][]float64
 }
 
 // chenSide returns the formula value and its slope along x_tt (for 1/x_tt > 0.1).
-func chenSide(x float64) (float64, float64) {
+func chenSide(x float64) (value, slope float64) {
 	inv := 1.0 / x
 	base := inv + 0.213
 	return 2.35 * math.Pow(base, 0.736), 2.35 * 0.736 * math.Pow(base, -0.264) * (-inv * inv)
@@ -177,7 +177,7 @@ func chenEnhancementFactorU[T Float]() ufunc[T] {
 			margin := Side[T]{Value: T(1/x - 0.1), Gradient: []T{T(-1 / (x * x))}}
 			val, slope := chenSide(x)
 			if 1.0/x > 0.1 {
-				// selected: formula; other: plateau
+				// The formula side is selected; the other side is the plateau.
 				return []Seam[T]{{Input: "x_tt", Margin: margin, Other: Side[T]{Value: T(val - step), Gradient: []T{0}}}}
 			}
 			return []Seam[T]{{Input: "x_tt", Margin: margin, Other: Side[T]{Value: T(1 + step), Gradient: []T{T(slope)}}}}

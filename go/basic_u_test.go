@@ -16,7 +16,13 @@ func TestBasicUValueAndGradient(t *testing.T) {
 		plain func(v []float64) (float64, error)
 		prop  propFn
 	}
-	ph := func(v []float64) Phases[float64] { p, _ := NewPhases(v[1], v[2], v[3], v[4]); return p }
+	ph := func(v []float64) Phases[float64] {
+		p, err := NewPhases(v[1], v[2], v[3], v[4])
+		if err != nil {
+			t.Fatalf("phases: %v", err)
+		}
+		return p
+	}
 	fns := []fn{
 		{"slip", 6, func(v []float64) (float64, error) { return SlipVoidFraction(v[0], ph(v), v[5]) }, SlipVoidFractionPropagate[float64]},
 		{"hvf", 5, func(v []float64) (float64, error) { return HomogeneousVoidFraction(v[0], ph(v)) }, HomogeneousVoidFractionPropagate[float64]},
@@ -31,7 +37,10 @@ func TestBasicUValueAndGradient(t *testing.T) {
 			sd[i] = v[i] * 0.01
 		}
 		r, err := f.prop(v, sd, nil)
-		want, _ := f.plain(v)
+		want, wantErr := f.plain(v)
+		if wantErr != nil {
+			t.Fatalf("%s: plain: %v", f.name, wantErr)
+		}
 		if err != nil || math.Float64bits(r.Value) != math.Float64bits(want) || r.StdDev <= 0 || len(r.Gradient) != f.n {
 			t.Fatalf("%s: %v %v", f.name, r, err)
 		}
@@ -41,8 +50,11 @@ func TestBasicUValueAndGradient(t *testing.T) {
 			dn := append([]float64(nil), v...)
 			up[i] += h
 			dn[i] -= h
-			a, _ := f.plain(up)
-			b, _ := f.plain(dn)
+			a, errUp := f.plain(up)
+			b, errDn := f.plain(dn)
+			if errUp != nil || errDn != nil {
+				t.Fatalf("%s: finite difference: %v %v", f.name, errUp, errDn)
+			}
 			fd := (a - b) / (2 * h)
 			if math.Abs(fd-r.Gradient[i]) > 1e-5*math.Max(math.Abs(fd), math.Abs(want)/v[i]) {
 				t.Errorf("%s input %d: gradient %g, difference %g", f.name, i, r.Gradient[i], fd)

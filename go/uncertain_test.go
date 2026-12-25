@@ -26,7 +26,10 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		t.Fatalf("correlated: %v %v want %v", r, err, want)
 	}
 	exact := []Measured[float64]{Exact(1.0), {Value: 2, StdDev: 0.2}}
-	r, _ = Propagate(exact, nil, testMeta(), sel, nil, nil)
+	r, err = Propagate(exact, nil, testMeta(), sel, nil, nil)
+	if err != nil {
+		t.Fatalf("exact input: %v", err)
+	}
 	if math.Abs(r.StdDev-0.4) > 1e-15 || len(r.Gradient) != 2 || r.Gradient[0] != 3 {
 		t.Fatalf("exact input: %v", r)
 	}
