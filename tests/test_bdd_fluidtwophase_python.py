@@ -43,6 +43,7 @@ class Base:
     """A source of uncertainty with its own standard deviation."""
 
     def __init__(self, sigma: float) -> None:
+        """Store the standard deviation."""
         self.sigma = sigma
 
 
@@ -50,21 +51,25 @@ class Lin:
     """An affine form over base variables: the caller's operators for the tests."""
 
     def __init__(self, nominal: float, terms: dict[Base, float]) -> None:
+        """Store the nominal value and the terms."""
         self.nominal = nominal
         self.terms = terms
 
     @classmethod
     def of(cls, nominal: float, sigma: float) -> "Lin":
-        """A fresh independent measured value."""
+        """Return a fresh independent measured value."""
         base = Base(sigma)
         return cls(nominal, {base: 1.0})
 
     @property
     def std_dev(self) -> float:
+        """Return the combined standard deviation."""
         return math.sqrt(sum((c * b.sigma) ** 2 for b, c in self.terms.items()))
 
     def covariance(self, other: "Lin") -> float:
-        return sum(c * other.terms[b] * b.sigma**2 for b, c in self.terms.items() if b in other.terms)
+        """Return the covariance with another form."""
+        shared = (b for b in self.terms if b in other.terms)
+        return sum(self.terms[b] * other.terms[b] * b.sigma**2 for b in shared)
 
     def _combine(self, other: object, sign: float) -> "Lin":
         if isinstance(other, Lin):
@@ -75,14 +80,17 @@ class Lin:
         return Lin(self.nominal + sign * other, dict(self.terms))
 
     def __add__(self, other: object) -> "Lin":
+        """Add a number or another form."""
         return self._combine(other, 1.0)
 
     __radd__ = __add__
 
     def __sub__(self, other: object) -> "Lin":
+        """Subtract a number or another form."""
         return self._combine(other, -1.0)
 
     def __mul__(self, factor: float) -> "Lin":
+        """Scale by a number."""
         return Lin(self.nominal * factor, {b: c * factor for b, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -92,6 +100,7 @@ class Simple:
     """A value with fixed attributes, for invalid deviations."""
 
     def __init__(self, nominal: float, std_dev: float) -> None:
+        """Store the fixed attributes."""
         self.nominal = nominal
         self.std_dev = std_dev
 
@@ -186,7 +195,8 @@ def test_python_measured_arguments() -> None:
         assert math.isclose(result.std_dev, expected, rel_tol=1e-6, abs_tol=1e-12), name
     # A plain number mixed with a measured one.
     mixed = fluid.martinelli_parameter(Lin.of(100.0, 5.0), 400.0)
-    assert math.isclose(mixed.nominal, 0.5) and mixed.std_dev > 0.0
+    assert math.isclose(mixed.nominal, 0.5)
+    assert mixed.std_dev > 0.0
 
 
 def _recorder(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
