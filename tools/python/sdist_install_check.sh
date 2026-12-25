@@ -56,4 +56,4 @@ _native.load()
 print(f"sdist check: the ctypes layer loaded {module}")
 PY
 export RICEMATH_FLUID_TWOPHASE_RESULTS="$results"
-"$python" -m pytest -q -p no:cacheprovider --import-mode=importlib "$root/python/tests/test_replay.py"
+"$python" -m pytest -q -p no:cacheprovider --import-mode=importlib "$root/python/tests/test_replay.py" "$root/python/tests/test_threads_four.py"
