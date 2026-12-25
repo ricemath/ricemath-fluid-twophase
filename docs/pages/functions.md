@@ -1486,6 +1486,7 @@ Each function below also has a form with the ending `_u` and a form with the end
 - `fitting_multiplier_homogeneous_u`, `fitting_multiplier_chisholm_u`: limits: `x` from 0 to 1, `b >= 0`.
 - `drift_flux_quality_u`, `total_superficial_velocity_u`, `superficial_gas_velocity_u`, `superficial_liquid_velocity_u`: limits: `x` or `alpha` from 0 to 1, the phases, `mass_flux >= 0`.
 - `equilibrium_quality_u`: limit: `h_gas` above `h_liquid`.
+- `homogeneous_void_fraction_u`, `homogeneous_density_u`, `mcadams_viscosity_u`, `lockhart_martinelli_xtt_u`, `slip_void_fraction_u`: limits: `x` from 0 to 1, `slip > 0` for the last, and the phases. The four numbers of the phases are inputs with their own standard deviation. `lockhart_martinelli_xtt_u` has an infinite slope at `x = 0`. Results agree with the Go and Excel forms.
 - `slip_quality_u`, `slip_ratio_u`: limits: `x` and `alpha` from 0 to 1 (`slip_ratio` needs both strictly inside).
 - `friedel_multiplier_u`: limits: `x` from 0 to 1 and the phases. At `x = 0`, `x = 1`, or `mu_gas = mu_liquid` the slope is infinite: with a standard deviation above 0 for that input the output is unavailable and the reason names the input; inside the range near that edge the result is normal with `near_limit`.
 - `two_phase_froude_number_u`, `two_phase_weber_number_u`: limits: `mass_flux >= 0`; `density`, `diameter`, `g` or `sigma` above 0. The slopes are finite everywhere in the range.

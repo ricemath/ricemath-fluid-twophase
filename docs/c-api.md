@@ -2215,7 +2215,7 @@ The functions `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` 
 
 ## Uncertainty propagation
 
-Include `ricemath_fluid_twophase_uncertain.h` (it includes the plain header, which does not change). Each function with an uncertain form has `rm_fluidtwophase_<name>_propagate` and `rm_fluidtwophase_<name>_propagate_f32`. The five functions of the basic module have no such form yet.
+Include `ricemath_fluid_twophase_uncertain.h` (it includes the plain header, which does not change). Each function with an uncertain form has `rm_fluidtwophase_<name>_propagate` and `rm_fluidtwophase_<name>_propagate_f32`. The five functions of the basic module (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) have them too. Only `phases_new` has no such form; it makes the input record.
 
 - `values` and `std_devs` hold the N real inputs in the order of the plain call. A phases struct counts as its four fields. A standard deviation is not negative, not infinite and not NaN.
 - `corr` is NULL (independent inputs) or N times N numbers, row-major, symmetric, with a diagonal of 1.
@@ -2382,7 +2382,7 @@ own include guard (`RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURE
 Always inspect `note`: 0 means nothing to report; otherwise it is kind + 256 * (input position + 1);
 use `rm_fluidtwophase_note_text` for the static text. The calls give the same bits as the
 `_propagate` calls. On any status other than 0 the output memory is unchanged; a bad `std_dev` gives
-kind 1 with the field name `std_dev`. The five functions of module `basic` and `phases_new` have no
+kind 1 with the field name `std_dev`. `phases_new` has no
 measured form.
 
 ## Numbers with an uncertainty

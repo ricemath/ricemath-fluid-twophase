@@ -8,7 +8,7 @@
 //! The note is 0, or the position (from 1) of the input named by a `near_limit` warning.
 use super::{Fault, call};
 use ricemath_fluid_twophase::uncertain::{Propagated, UncertainError};
-use ricemath_fluid_twophase::{Float, gradient, separated, void_drift, void_slip};
+use ricemath_fluid_twophase::{Float, basic, gradient, separated, void_drift, void_slip};
 use ricemath_fluid_twophase::{boiling_condensation, chisholm, critical_fittings, flow, friedel};
 use ricemath_fluid_twophase_capi::fault_of;
 
