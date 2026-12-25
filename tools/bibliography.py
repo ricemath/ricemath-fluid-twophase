@@ -211,6 +211,8 @@ def check(reg: Register) -> list[str]:
         if reg.entry(name) is not None and not reg.complete(name) and name not in reg.gaps:
             errors.append(f"{name}: incomplete; add it to docs/missing-citations.txt with a reason")
     errors += check_specs(reg)
+    if errors:
+        return errors
     for rel, text in render(reg).items():
         path = reg.root / rel
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
