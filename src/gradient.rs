@@ -487,13 +487,13 @@ fn gron_partials<const N: usize>(
 ) -> Result<([f64; N], crate::uncertain::Seam), UncertainError> {
     let has_dp = N == 9;
     let src = |i: usize| if has_dp && i >= 5 { i + 1 } else { i };
-    let a8: [f64; 8] = core::array::from_fn(|i| a[src(i)]);
+    let a8: [f64; 8] = core::array::from_fn(|i| crate::uncertain::at(a, src(i)));
     let scale = if has_dp { a[5] } else { 1.0 };
     let build = |left: bool| {
         let (m, g8, fr) = gron_side(&a8, left);
         let mut g = [0.0; N];
         for (i, gi) in g8.iter().enumerate() {
-            g[src(i)] = gi * scale;
+            crate::uncertain::set(&mut g, src(i), gi * scale);
         }
         if has_dp {
             g[5] = m;
@@ -507,10 +507,10 @@ fn gron_partials<const N: usize>(
     let (mut best, fr) = build(home_left);
     // gradient of Fr
     let mut gf = [0.0; N];
-    gf[src(1)] = -2.0 * fr / a8[1];
-    gf[src(5)] = 2.0 * fr / a8[5];
-    gf[src(6)] = -fr / a8[6];
-    gf[src(7)] = -fr / a8[7];
+    crate::uncertain::set(&mut gf, src(1), -2.0 * fr / a8[1]);
+    crate::uncertain::set(&mut gf, src(5), 2.0 * fr / a8[5]);
+    crate::uncertain::set(&mut gf, src(6), -fr / a8[6]);
+    crate::uncertain::set(&mut gf, src(7), -fr / a8[7]);
     let sd_fr = std_of(&gf, u, corr);
     if libm::fabs(fr - 1.0) > 2.0 * sd_fr {
         return Ok((best, None));
