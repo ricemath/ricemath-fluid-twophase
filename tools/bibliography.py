@@ -344,7 +344,12 @@ def references_block(reg: Register, name: str, e: dict) -> list[str]:
         out.append(
             "/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt)."
         )
-    return out
+    return [_ticks(line) for line in out]
+
+
+def _ticks(line: str) -> str:
+    """Put a name with a capital inside a word (McAdams) in backticks, as clippy asks."""
+    return re.sub(r"\b([A-Z][a-z]+[A-Z]\w*)\b", r"`\1`", line)
 
 
 def patch_rust(reg: Register, rel: str, names: list[str]) -> str:
