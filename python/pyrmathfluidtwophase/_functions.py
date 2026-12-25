@@ -8,6 +8,7 @@ from collections.abc import Callable
 from ._errors import check
 from ._native import PHASES, PREFIX, PROTOTYPES, REAL, Detail, load
 from ._phases import Phases
+from ._uncertain import propagate
 
 # name -> parameter names in C order (the names of the Rust functions).
 TABLE: dict[str, str] = {
@@ -117,7 +118,11 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
 
     def call(*args: object, **kwargs: object) -> float:
         bound = signature.bind(*args, **kwargs).arguments
-        values = [_argument(k, bound[n], suffix) for n, k in zip(names, kinds, strict=True)]
+        try:
+            values = [_argument(k, bound[n], suffix) for n, k in zip(names, kinds, strict=True)]
+        except TypeError as error:
+            # Only a failed plain number check looks for `nominal` and `std_dev`.
+            return propagate(name, suffix, names, kinds, bound, error)
         out = real()
         detail = Detail()
         check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
