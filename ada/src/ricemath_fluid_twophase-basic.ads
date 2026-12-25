@@ -40,30 +40,33 @@ package Ricemath_Fluid_Twophase.Basic with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Slip_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured) return M.Outcome;
+     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured)
+      return M.Outcome;
    function Slip_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured;
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Slip        : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Homogeneous_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
    function Homogeneous_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
    function Homogeneous_Density
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
    function Homogeneous_Density
-     (X : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
    function Mcadams_Viscosity
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
    function Mcadams_Viscosity
-     (X : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
    function Lockhart_Martinelli_Xtt
      (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
    function Lockhart_Martinelli_Xtt
-     (X : M.Measured; Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
 
    --  Names of the inputs, for Image and Note_Text (slip is the sixth).
    Input_Names : constant M.Name_List;

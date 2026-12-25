@@ -175,13 +175,13 @@ is
            G],
           Correlation,
           Names_Friedel_Multiplier));
-   Mn_density : aliased constant String := "density";
+   Mn_density                    : aliased constant String := "density";
    Names_Two_Phase_Froude_Number : constant M.Name_List :=
      [Mn_mass_flux'Unchecked_Access,
       Mn_density'Unchecked_Access,
       Mn_diameter'Unchecked_Access,
       Mn_g'Unchecked_Access];
-   Names_Two_Phase_Weber_Number : constant M.Name_List :=
+   Names_Two_Phase_Weber_Number  : constant M.Name_List :=
      [Mn_mass_flux'Unchecked_Access,
       Mn_density'Unchecked_Access,
       Mn_diameter'Unchecked_Access,
@@ -194,10 +194,7 @@ is
       G         : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Two_Phase_Froude_Number,
-          [Mass_Flux,
-           Density,
-           Diameter,
-           G],
+          [Mass_Flux, Density, Diameter, G],
           M.No_Correlation,
           Names_Two_Phase_Froude_Number));
    function Two_Phase_Froude_Number
@@ -208,10 +205,7 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Two_Phase_Froude_Number,
-          [Mass_Flux,
-           Density,
-           Diameter,
-           G],
+          [Mass_Flux, Density, Diameter, G],
           Correlation,
           Names_Two_Phase_Froude_Number));
    function Two_Phase_Weber_Number
@@ -221,10 +215,7 @@ is
       Sigma     : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Two_Phase_Weber_Number,
-          [Mass_Flux,
-           Density,
-           Diameter,
-           Sigma],
+          [Mass_Flux, Density, Diameter, Sigma],
           M.No_Correlation,
           Names_Two_Phase_Weber_Number));
    function Two_Phase_Weber_Number
@@ -235,10 +226,7 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Two_Phase_Weber_Number,
-          [Mass_Flux,
-           Density,
-           Diameter,
-           Sigma],
+          [Mass_Flux, Density, Diameter, Sigma],
           Correlation,
           Names_Two_Phase_Weber_Number));
 end Ricemath_Fluid_Twophase.Friedel;

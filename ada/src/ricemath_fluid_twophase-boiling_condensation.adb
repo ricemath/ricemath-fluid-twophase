@@ -226,18 +226,27 @@ is
           [P_R, Roughness_Um, Molar_Mass, Heat_Flux],
           Correlation,
           Names_Cooper_Pool_Boiling_Htc));
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_mu_liquid : aliased constant String := "mu_liquid";
-   Mn_k_liquid : aliased constant String := "k_liquid";
-   Mn_h_fg : aliased constant String := "h_fg";
-   Mn_g : aliased constant String := "g";
-   Mn_length : aliased constant String := "length";
-   Mn_delta_t : aliased constant String := "delta_t";
-   Mn_h_liquid : aliased constant String := "h_liquid";
-   Mn_x : aliased constant String := "x";
-   Mn_pressure : aliased constant String := "pressure";
-   Mn_gamma : aliased constant String := "gamma";
+   Mn_rho_liquid                           : aliased constant String :=
+     "rho_liquid";
+   Mn_rho_gas                              : aliased constant String :=
+     "rho_gas";
+   Mn_mu_liquid                            : aliased constant String :=
+     "mu_liquid";
+   Mn_k_liquid                             : aliased constant String :=
+     "k_liquid";
+   Mn_h_fg                                 : aliased constant String := "h_fg";
+   Mn_g                                    : aliased constant String := "g";
+   Mn_length                               : aliased constant String :=
+     "length";
+   Mn_delta_t                              : aliased constant String :=
+     "delta_t";
+   Mn_h_liquid                             : aliased constant String :=
+     "h_liquid";
+   Mn_x                                    : aliased constant String := "x";
+   Mn_pressure                             : aliased constant String :=
+     "pressure";
+   Mn_gamma                                : aliased constant String :=
+     "gamma";
    Names_Nusselt_Vertical_Condensation_Htc : constant M.Name_List :=
      [Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -247,16 +256,14 @@ is
       Mn_g'Unchecked_Access,
       Mn_length'Unchecked_Access,
       Mn_delta_t'Unchecked_Access];
-   Names_Shah_Condensation_Htc : constant M.Name_List :=
+   Names_Shah_Condensation_Htc             : constant M.Name_List :=
      [Mn_h_liquid'Unchecked_Access,
       Mn_x'Unchecked_Access,
       Mn_p_r'Unchecked_Access];
-   Names_Thom_Boiling_Superheat : constant M.Name_List :=
-     [Mn_heat_flux'Unchecked_Access,
-      Mn_pressure'Unchecked_Access];
-   Names_Thom_Void_Fraction : constant M.Name_List :=
-     [Mn_x'Unchecked_Access,
-      Mn_gamma'Unchecked_Access];
+   Names_Thom_Boiling_Superheat            : constant M.Name_List :=
+     [Mn_heat_flux'Unchecked_Access, Mn_pressure'Unchecked_Access];
+   Names_Thom_Void_Fraction                : constant M.Name_List :=
+     [Mn_x'Unchecked_Access, Mn_gamma'Unchecked_Access];
 
    function Nusselt_Vertical_Condensation_Htc
      (Rho_Liquid : M.Measured;
@@ -269,14 +276,7 @@ is
       Delta_T    : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Nusselt_Vertical_Condensation_Htc,
-          [Rho_Liquid,
-           Rho_Gas,
-           Mu_Liquid,
-           K_Liquid,
-           H_Fg,
-           G,
-           Length,
-           Delta_T],
+          [Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T],
           M.No_Correlation,
           Names_Nusselt_Vertical_Condensation_Htc));
    function Nusselt_Vertical_Condensation_Htc
@@ -291,25 +291,14 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Nusselt_Vertical_Condensation_Htc,
-          [Rho_Liquid,
-           Rho_Gas,
-           Mu_Liquid,
-           K_Liquid,
-           H_Fg,
-           G,
-           Length,
-           Delta_T],
+          [Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T],
           Correlation,
           Names_Nusselt_Vertical_Condensation_Htc));
    function Shah_Condensation_Htc
-     (H_Liquid : M.Measured;
-      X        : M.Measured;
-      P_R      : M.Measured) return M.Outcome
+     (H_Liquid : M.Measured; X : M.Measured; P_R : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Shah_Condensation_Htc,
-          [H_Liquid,
-           X,
-           P_R],
+          [H_Liquid, X, P_R],
           M.No_Correlation,
           Names_Shah_Condensation_Htc));
    function Shah_Condensation_Htc
@@ -319,18 +308,14 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Shah_Condensation_Htc,
-          [H_Liquid,
-           X,
-           P_R],
+          [H_Liquid, X, P_R],
           Correlation,
           Names_Shah_Condensation_Htc));
    function Thom_Boiling_Superheat
-     (Heat_Flux : M.Measured;
-      Pressure  : M.Measured) return M.Outcome
+     (Heat_Flux : M.Measured; Pressure : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Thom_Boiling_Superheat,
-          [Heat_Flux,
-           Pressure],
+          [Heat_Flux, Pressure],
           M.No_Correlation,
           Names_Thom_Boiling_Superheat));
    function Thom_Boiling_Superheat
@@ -339,27 +324,22 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Thom_Boiling_Superheat,
-          [Heat_Flux,
-           Pressure],
+          [Heat_Flux, Pressure],
           Correlation,
           Names_Thom_Boiling_Superheat));
    function Thom_Void_Fraction
-     (X     : M.Measured;
-      Gamma : M.Measured) return M.Outcome
+     (X : M.Measured; Gamma : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Thom_Void_Fraction,
-          [X,
-           Gamma],
+          [X, Gamma],
           M.No_Correlation,
           Names_Thom_Void_Fraction));
    function Thom_Void_Fraction
-     (X           : M.Measured;
-      Gamma       : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Gamma : M.Measured; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (M.Propagate
          (M.Thom_Void_Fraction,
-          [X,
-           Gamma],
+          [X, Gamma],
           Correlation,
           Names_Thom_Void_Fraction));
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

@@ -61,26 +61,22 @@ package Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off is
       Delta_T     : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Shah_Condensation_Htc
-     (H_Liquid : M.Measured;
-      X        : M.Measured;
-      P_R      : M.Measured) return M.Outcome;
+     (H_Liquid : M.Measured; X : M.Measured; P_R : M.Measured)
+      return M.Outcome;
    function Shah_Condensation_Htc
      (H_Liquid    : M.Measured;
       X           : M.Measured;
       P_R         : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Thom_Boiling_Superheat
-     (Heat_Flux : M.Measured;
-      Pressure  : M.Measured) return M.Outcome;
+     (Heat_Flux : M.Measured; Pressure : M.Measured) return M.Outcome;
    function Thom_Boiling_Superheat
      (Heat_Flux   : M.Measured;
       Pressure    : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Thom_Void_Fraction
-     (X     : M.Measured;
-      Gamma : M.Measured) return M.Outcome;
+     (X : M.Measured; Gamma : M.Measured) return M.Outcome;
    function Thom_Void_Fraction
-     (X           : M.Measured;
-      Gamma       : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+     (X : M.Measured; Gamma : M.Measured; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

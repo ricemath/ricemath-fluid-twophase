@@ -260,7 +260,8 @@ is
           [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
           Correlation,
           Names_Gregory_Scott_Void_Fraction));
-   Mn_diameter : aliased constant String := "diameter";
+   Mn_diameter                                 : aliased constant String :=
+     "diameter";
    Names_Nicklin_Wilkes_Davidson_Void_Fraction : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
@@ -270,7 +271,7 @@ is
       Mn_mass_flux'Unchecked_Access,
       Mn_diameter'Unchecked_Access,
       Mn_g'Unchecked_Access];
-   Names_Rouhani_Axelsson_Void_Fraction : constant M.Name_List :=
+   Names_Rouhani_Axelsson_Void_Fraction        : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -279,7 +280,7 @@ is
       Mn_sigma'Unchecked_Access,
       Mn_mass_flux'Unchecked_Access,
       Mn_g'Unchecked_Access];
-   Names_Rouhani_Axelsson_2_Void_Fraction : constant M.Name_List :=
+   Names_Rouhani_Axelsson_2_Void_Fraction      : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,

@@ -110,17 +110,15 @@ package Ricemath_Fluid_Twophase.Separated with SPARK_Mode => Off is
       Mass_Flux   : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Momentum_Density
-     (X     : M.Measured;
-      Alpha : M.Measured;
-      Ph    : Measured_Phases) return M.Outcome;
+     (X : M.Measured; Alpha : M.Measured; Ph : Measured_Phases)
+      return M.Outcome;
    function Momentum_Density
      (X           : M.Measured;
       Alpha       : M.Measured;
       Ph          : Measured_Phases;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Void_Weighted_Density
-     (Alpha : M.Measured;
-      Ph    : Measured_Phases) return M.Outcome;
+     (Alpha : M.Measured; Ph : Measured_Phases) return M.Outcome;
    function Void_Weighted_Density
      (Alpha       : M.Measured;
       Ph          : Measured_Phases;

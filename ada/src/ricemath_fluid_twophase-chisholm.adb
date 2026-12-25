@@ -280,25 +280,21 @@ is
           [Martinelli, C],
           Correlation,
           Names_Chisholm_Liquid_Multiplier));
-   Mn_dp_liquid : aliased constant String := "dp_liquid";
-   Mn_dp_gas : aliased constant String := "dp_gas";
+   Mn_dp_liquid                       : aliased constant String := "dp_liquid";
+   Mn_dp_gas                          : aliased constant String := "dp_gas";
    Names_Lockhart_Martinelli_Gradient : constant M.Name_List :=
      [Mn_dp_liquid'Unchecked_Access,
       Mn_dp_gas'Unchecked_Access,
       Mn_c'Unchecked_Access];
-   Names_Martinelli_Parameter : constant M.Name_List :=
-     [Mn_dp_liquid'Unchecked_Access,
-      Mn_dp_gas'Unchecked_Access];
+   Names_Martinelli_Parameter         : constant M.Name_List :=
+     [Mn_dp_liquid'Unchecked_Access, Mn_dp_gas'Unchecked_Access];
 
    function Lockhart_Martinelli_Gradient
-     (Dp_Liquid : M.Measured;
-      Dp_Gas    : M.Measured;
-      C         : M.Measured) return M.Outcome
+     (Dp_Liquid : M.Measured; Dp_Gas : M.Measured; C : M.Measured)
+      return M.Outcome
    is (M.Propagate
          (M.Lockhart_Martinelli_Gradient,
-          [Dp_Liquid,
-           Dp_Gas,
-           C],
+          [Dp_Liquid, Dp_Gas, C],
           M.No_Correlation,
           Names_Lockhart_Martinelli_Gradient));
    function Lockhart_Martinelli_Gradient
@@ -308,18 +304,14 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Lockhart_Martinelli_Gradient,
-          [Dp_Liquid,
-           Dp_Gas,
-           C],
+          [Dp_Liquid, Dp_Gas, C],
           Correlation,
           Names_Lockhart_Martinelli_Gradient));
    function Martinelli_Parameter
-     (Dp_Liquid : M.Measured;
-      Dp_Gas    : M.Measured) return M.Outcome
+     (Dp_Liquid : M.Measured; Dp_Gas : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Martinelli_Parameter,
-          [Dp_Liquid,
-           Dp_Gas],
+          [Dp_Liquid, Dp_Gas],
           M.No_Correlation,
           Names_Martinelli_Parameter));
    function Martinelli_Parameter
@@ -328,8 +320,7 @@ is
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Martinelli_Parameter,
-          [Dp_Liquid,
-           Dp_Gas],
+          [Dp_Liquid, Dp_Gas],
           Correlation,
           Names_Martinelli_Parameter));
 end Ricemath_Fluid_Twophase.Chisholm;
