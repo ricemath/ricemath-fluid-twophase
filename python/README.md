@@ -1981,6 +1981,51 @@ The [Python guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main
 - The `_f32` functions round all real inputs to f32 (single precision), calculate in f32 and return the result as a Python `float`.
 - `Phases` holds `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas` as floats. Both precisions use it.
 
+## Uncertain values
+
+A call with plain numbers works as in the sections above and does not change. This section shows the same call with an uncertain value. An uncertain value is any object with numeric `nominal` and `std_dev` attributes. The package does not import an uncertainty package. The result is built with the operators of your own type, so it has the type of your value.
+
+```python
+import pyrmathfluidtwophase as fluid
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __add__(self, other):
+        return Measured(self.nominal + getattr(other, "nominal", other), self.std_dev)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return Measured(self.nominal - getattr(other, "nominal", other), self.std_dev)
+
+    def __rmul__(self, other):
+        return Measured(other * self.nominal, abs(other) * self.std_dev)
+
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+plain = fluid.zivi_void_fraction(0.1, phases)
+measured = fluid.zivi_void_fraction(Measured(0.1, 0.01), phases)
+print(f"plain: {plain:.6g}")
+print(f"measured: {measured.nominal:.6g} +- {measured.std_dev:.3g}")
+```
+
+```text
+plain: 0.938366
+measured: 0.938366 +- 0.00587
+```
+
+- Plain calls do not change: their signature, result and errors are the same.
+- Any real argument, and any field of `Phases`, can be uncertain; plain numbers can be mixed in.
+- If your objects have a method `covariance(other)`, the package gives the correlations to the C library. Without it the inputs are independent.
+- A std_dev that is negative or not finite raises `InvalidInputError` that names `std_dev`.
+- At a limit of an input the call emits `NearLimitWarning` (a `UserWarning`) and still returns the value.
+- If a jump leaves no value, the call returns `Unavailable`: its `value` is `None` and `unavailable` maps the field name to the reason.
+- The batch functions are not in this language, so no array input has an uncertain form.
+
 ## Accuracy
 
 The results are checked against independent calculations in high precision and against other numerical libraries. The check has 3,578 replays for each number type. The report states the error in units of the machine epsilon times a scale for each case. It is not a percentage. It is not a comparison with measured data. The largest error in the report is 7.183 for f64 and 20.86 for f32 in those units. Read the [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json).
