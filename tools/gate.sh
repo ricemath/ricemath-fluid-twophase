@@ -392,6 +392,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "batch benchmark document and README"
 cargo test --offline --locked $J --bench batch benchmark_document_has_complete_table
 
+step "Excel add-in coverage of the uncertainty forms"
+cargo test --offline --locked $J --test xll_coverage
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
