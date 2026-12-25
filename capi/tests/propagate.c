@@ -388,52 +388,59 @@ static void abi_numbers(void) {
     CHECK(offsetof(rm_measured_out_f32, note) == 8, "rm_measured_out_f32 offset");
 }
 
+/* Variance from the gradient and the correlation matrix, for n inputs. */
+static double gradient_variance(const double *g, const double *u, const double *corr, int n) {
+    double sum = 0.0;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            sum += g[i] * g[j] * u[i] * u[j] * corr[i * n + j];
+        }
+    }
+    return sum;
+}
+
 /* Scenario: The five basic functions: correlated inputs, exact inputs and the limit of x. */
+static void basic_one(const struct entry *e, int k) {
+    double v[6] = {0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 2.0};
+    double u[6] = {0.003, 10.0, 0.01, 1e-5, 1.8e-7, 0.02};
+    double corr[36] = {0};
+    double g[6] = {0};
+    double value = 0.0;
+    double sd = 0.0;
+    double sd_ind = 0.0;
+    int32_t note = 0;
+    int n = e->n;
+    CHECK(n == (k == 4 ? 6 : 5), "input count of a basic function");
+    for (int i = 0; i < n; i++) {
+        corr[i * n + i] = 1.0;
+    }
+    corr[0 * n + 1] = 0.4;
+    corr[1 * n + 0] = 0.4;
+    CHECK(e->prop(v, u, corr, &value, &sd, &note, g, NULL) == 0, "correlated basic call");
+    CHECK(near(sd * sd, gradient_variance(g, u, corr, n), 1e-9),
+          "basic variance equals the correlated gradient sum");
+    CHECK(e->prop(v, u, NULL, &value, &sd_ind, &note, g, NULL) == 0, "independent basic call");
+    CHECK(sd_ind != sd, "correlation changes the basic deviation");
+    for (int i = 0; i < n; i++) {
+        u[i] = 0.0;
+    }
+    CHECK(e->prop(v, u, NULL, &value, &sd, &note, g, NULL) == 0, "exact basic call");
+    CHECK(sd == 0.0 && note == 0, "exact basic inputs give zero deviation");
+    /* x = 0.999 with a deviation of 0.01 is within 2 deviations of the limit 1. */
+    v[0] = 0.999;
+    u[0] = 0.01;
+    if (k != 3) {
+        CHECK(e->prop(v, u, NULL, &value, &sd, &note, NULL, NULL) == 0, "basic call at a limit");
+        CHECK(note == 1 + 256 * 1, "x near 1 gives near_limit for x");
+    }
+}
+
 static void basic_five(void) {
     static const char *const names[5] = {"homogeneous_void_fraction", "homogeneous_density",
                                          "mcadams_viscosity", "lockhart_martinelli_xtt",
                                          "slip_void_fraction"};
     for (int k = 0; k < 5; k++) {
-        const struct entry *e = find(names[k]);
-        double v[6] = {0.3, 1000.0, 1.0, 1e-3, 1.8e-5, 2.0};
-        double u[6] = {0.003, 10.0, 0.01, 1e-5, 1.8e-7, 0.02};
-        double corr[36] = {0};
-        double g[6] = {0};
-        double value = 0.0;
-        double sd = 0.0;
-        double sd_ind = 0.0;
-        double expected = 0.0;
-        int32_t note = 0;
-        int n = e->n;
-        CHECK(n == (k == 4 ? 6 : 5), "input count of a basic function");
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                corr[i * n + j] = i == j ? 1.0 : 0.0;
-            }
-        }
-        corr[0 * n + 1] = 0.4;
-        corr[1 * n + 0] = 0.4;
-        CHECK(e->prop(v, u, corr, &value, &sd, &note, g, NULL) == 0, "correlated basic call");
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                expected += g[i] * g[j] * u[i] * u[j] * corr[i * n + j];
-            }
-        }
-        CHECK(near(sd * sd, expected, 1e-9), "basic variance equals the correlated gradient sum");
-        CHECK(e->prop(v, u, NULL, &value, &sd_ind, &note, g, NULL) == 0, "independent basic call");
-        CHECK(sd_ind != sd, "correlation changes the basic deviation");
-        for (int i = 0; i < n; i++) {
-            u[i] = 0.0;
-        }
-        CHECK(e->prop(v, u, NULL, &value, &sd, &note, g, NULL) == 0, "exact basic call");
-        CHECK(sd == 0.0 && note == 0, "exact basic inputs give zero deviation");
-        /* x = 0.999 with a deviation of 0.01 is within 2 deviations of the limit 1. */
-        v[0] = 0.999;
-        u[0] = 0.01;
-        if (k != 3) {
-            CHECK(e->prop(v, u, NULL, &value, &sd, &note, NULL, NULL) == 0, "basic call at a limit");
-            CHECK(note == 1 + 256 * 1, "x near 1 gives near_limit for x");
-        }
+        basic_one(find(names[k]), k);
     }
 }
 
