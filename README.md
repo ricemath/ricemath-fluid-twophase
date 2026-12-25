@@ -2442,7 +2442,7 @@ The Sources section and [PROVENANCE.md](https://github.com/ricemath/ricemath-flu
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json) records 31 functions in both precisions.
+The [validation report](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/validation-report.json) records each function that has reference rows, in `f64` and, where there are `f32` reference rows, in `f32`.
 Each function is replayed on 3,578 recorded cases per type. 644 cases for `f64` and 658 for `f32` expect an error.
 These checks were made:
 
