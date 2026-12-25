@@ -19,3 +19,23 @@ if python3 -c 'import maturin' 2>/dev/null; then
 else
   maturin sdist --out "$out"
 fi
+# maturin leaves out the checked copy of the number crate (the crate file list excludes vendor/), but
+# python/pyo3/Cargo.toml patches ricemath-core to it, so add it to the archive.
+python3 -I - "$out" "$scratch/vendor/generated/num-core" <<'PY'
+import io
+import pathlib
+import sys
+import tarfile
+
+folder, vendor = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+for archive in folder.glob("*.tar.gz"):
+    with tarfile.open(archive) as source:
+        members = [(m, source.extractfile(m).read() if m.isfile() else None) for m in source.getmembers()]
+    top = members[0][0].name.split("/")[0]
+    with tarfile.open(archive, "w:gz") as target:
+        for member, data in members:
+            target.addfile(member, None if data is None else io.BytesIO(data))
+        for path in sorted(vendor.rglob("*")):
+            if path.is_file() and "target" not in path.relative_to(vendor).parts:
+                target.add(path, arcname=f"{top}/vendor/generated/num-core/{path.relative_to(vendor).as_posix()}", recursive=False)
+PY
