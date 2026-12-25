@@ -257,9 +257,9 @@ import of an uncertainty package.
 The package calls the C function `rm_fluidtwophase_<name>_propagate` once. It builds each result as
 `value + sum(g[i] * (x[i] - x[i].nominal))` with the operators of the caller, where `g` is the
 gradient. If the objects have `covariance(other)`, the correlation matrix is passed to C. An
-identical object in two arguments has correlation one. The functions of module basic
+identical object in two arguments has correlation one. The five functions of module basic
 (`homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`,
-`slip_void_fraction`) have no uncertain form and raise `TypeError`. No array function exists in
+`slip_void_fraction`) take uncertain inputs like all other functions. No array function exists in
 Python, so no batch call accepts uncertain elements.
 
 Errors: a bad `std_dev` raises `InvalidInputError` with field `std_dev`; a non-numeric `nominal` or

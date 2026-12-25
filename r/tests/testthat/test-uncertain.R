@@ -59,8 +59,7 @@ reference_rows <- function() {
   }
   rows
 }
-no_measured_form <- c("homogeneous_void_fraction", "homogeneous_density", "mcadams_viscosity",
-                      "lockhart_martinelli_xtt", "slip_void_fraction")
+no_measured_form <- character(0)
 
 # Groups the flat inputs of a function into its arguments (a phases argument is four fields).
 call_with <- function(name, flat, ...) {
@@ -171,7 +170,15 @@ test_that("R binding errors", {
   e <- klass(zivi_void_fraction(0.3, phases(lin(-1, 0.1), 1.2, 1e-3, 1e-5)))
   expect_s3_class(e, "fluidtwophase_error")
   expect_match(conditionMessage(e), "rho_liquid")
-  expect_s3_class(klass(homogeneous_density(lin(0.3, 0.01), PHASES)), "fluidtwophase_type_error")
+  for (f in c("homogeneous_density", "homogeneous_void_fraction", "mcadams_viscosity",
+              "lockhart_martinelli_xtt")) {
+    e <- klass(getExportedValue("fluidtwophase", f)(lin(1.5, 0.01), PHASES))
+    expect_s3_class(e, "fluidtwophase_error")
+    expect_match(conditionMessage(e), "x", info = f)
+  }
+  e <- klass(slip_void_fraction(lin(0.3, 0.01), PHASES, lin(-1, 0.1)))
+  expect_s3_class(e, "fluidtwophase_error")
+  expect_match(conditionMessage(e), "slip")
   expect_s3_class(klass(zivi_void_fraction(list(lin(0.3, 0.01), 0.4), PHASES)),
                   "fluidtwophase_type_error")
   expect_s3_class(klass(zivi_void_fraction(c(0.3, 0.4), PHASES)), "error")

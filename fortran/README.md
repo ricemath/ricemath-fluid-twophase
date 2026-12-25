@@ -980,7 +980,7 @@ Use this section when an input is a measurement with a standard deviation. The p
 - Read the note with `rm_note_text(result)`, `rm_note_kind(result)` and `rm_note_input(result)`. `RM_NOTE_NEAR_LIMIT` means that the input `rm_note_input` is within two standard deviations of a limit or a seam; the result is complete. `rm_is_available(result)` is false when the output is unavailable.
 - An input with `std_dev` zero is exact and adds nothing. A negative, infinite or NaN `std_dev`, or a `corr` that is not a valid matrix, gives `RM_INVALID_INPUT` with `detail%field` `std_dev` or `corr`. A nominal input that the plain call rejects gives the same status and detail as the plain call.
 - When the only output is unavailable (for example at a jump of the formula), the status is `RM_UNAVAILABLE` and `result` is not changed.
-- Functions that have no measured form: `rm_phases_new`, `rm_slip_void_fraction`, `rm_homogeneous_void_fraction`, `rm_homogeneous_density`, `rm_mcadams_viscosity` and `rm_lockhart_martinelli_xtt`. The measured form takes `real(c_double)` only.
+- The function that has no measured form is `rm_phases_new`. The measured form takes `real(c_double)` only; it covers `rm_slip_void_fraction`, `rm_homogeneous_void_fraction`, `rm_homogeneous_density`, `rm_mcadams_viscosity` and `rm_lockhart_martinelli_xtt`.
 
 The same quality, as a plain call and as a measured call:
 
