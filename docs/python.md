@@ -164,6 +164,8 @@ The table names every member of `__all__`. Each C entry below has prefix
 | `NullPointerError` | NULL_POINTER | Also a ValueError; a required C pointer is null. |
 | `PanicError` | PANIC | A panic was caught by the std C library. |
 | `UnknownError` | UNKNOWN_ERROR | An unrecognized core error variant. |
+| `NearLimitWarning` | No C call | `UserWarning` subclass, emitted when C reports an input at a limit or corner. |
+| `Unavailable` | No C call | Result of an uncertain call with no value: `value` is None, `unavailable` maps the field to the reason. |
 | `LibraryNotFoundError` | No C call | OSError subclass for a missing library file. |
 
 ### Error fields
@@ -237,6 +239,42 @@ friedel_multiplier: 125.160406724818
 hydrostatic_gradient: 584.751671174028 Pa/m
 zivi_void_fraction_f32: 0.938366
 invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
+```
+
+## Uncertain inputs
+
+Plain calls come first in this page and do not change. Every function that has a C `_propagate` form
+also takes uncertain arguments with the same name and the same parameters. An uncertain value is any
+object with numeric `nominal` and `std_dev` attributes. The package inspects them only after an
+argument fails the plain number check, so the plain path has no extra probe or import. It makes no
+import of an uncertainty package.
+
+| Call | Plain | Uncertain |
+|---|---|---|
+| `zivi_void_fraction(x, phases)` | `x` is a float; result is a float | `x` or a `Phases` field has `nominal` and `std_dev`; result has the type of your operators |
+| `martinelli_parameter(dp_liquid, dp_gas)` | two floats | one or both uncertain, mixed with plain numbers |
+
+The package calls the C function `rm_fluidtwophase_<name>_propagate` once. It builds each result as
+`value + sum(g[i] * (x[i] - x[i].nominal))` with the operators of the caller, where `g` is the
+gradient. If the objects have `covariance(other)`, the correlation matrix is passed to C. An
+identical object in two arguments has correlation one. The functions of module basic
+(`homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`,
+`slip_void_fraction`) have no uncertain form and raise `TypeError`. No array function exists in
+Python, so no batch call accepts uncertain elements.
+
+Errors: a bad `std_dev` raises `InvalidInputError` with field `std_dev`; a non-numeric `nominal` or
+`std_dev` raises `TypeError` that names the input; C errors keep their classes. A near-limit note
+emits `NearLimitWarning` naming the input; the value and gradient still hold. If no value exists
+the call returns `Unavailable`.
+
+Plain and uncertain calls side by side (plain calls do not change):
+
+```python
+import pyrmathfluidtwophase as fluid
+
+phases = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
+plain = fluid.zivi_void_fraction(0.1, phases)              # float
+measured = fluid.zivi_void_fraction(my_value, phases)      # my_value has nominal and std_dev
 ```
 
 ## The pyo3 module
