@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Twophase.Checks;
+with Ricemath_Fluid_Twophase.Measured;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
 
 generic
@@ -28,4 +29,60 @@ package Ricemath_Fluid_Twophase.Basic with SPARK_Mode => Off is
    --  No_Value: result nonfinite, including x = 0 and overflow.
    function Lockhart_Martinelli_Xtt
      (X : Real; Ph : Properties.Phases) return Result;
+
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call. The correlation of the inputs is identity unless given
+   --  (row-major: x, rho_liquid, rho_gas, mu_liquid, mu_gas, then slip for
+   --  Slip_Void_Fraction). The C _propagate export does the work. The result
+   --  is the measured output with its gradient and note, or the error of the
+   --  plain call. The plain functions above do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Slip_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured)
+      return M.Outcome;
+   function Slip_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Slip        : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Homogeneous_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Homogeneous_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
+   function Homogeneous_Density
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Homogeneous_Density
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
+   function Mcadams_Viscosity
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Mcadams_Viscosity
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
+   function Lockhart_Martinelli_Xtt
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Lockhart_Martinelli_Xtt
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
+
+   --  Names of the inputs, for Image and Note_Text (slip is the sixth).
+   Input_Names : constant M.Name_List;
+
+private
+   Name_X      : aliased constant String := "x";
+   Name_RL     : aliased constant String := "rho_liquid";
+   Name_RG     : aliased constant String := "rho_gas";
+   Name_ML     : aliased constant String := "mu_liquid";
+   Name_MG     : aliased constant String := "mu_gas";
+   Name_Slip   : aliased constant String := "slip";
+   Input_Names : constant M.Name_List :=
+     [Name_X'Unchecked_Access,
+      Name_RL'Unchecked_Access,
+      Name_RG'Unchecked_Access,
+      Name_ML'Unchecked_Access,
+      Name_MG'Unchecked_Access,
+      Name_Slip'Unchecked_Access];
 end Ricemath_Fluid_Twophase.Basic;

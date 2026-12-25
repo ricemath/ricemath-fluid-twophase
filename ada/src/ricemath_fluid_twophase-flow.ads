@@ -66,4 +66,44 @@ package Ricemath_Fluid_Twophase.Flow with SPARK_Mode => Off is
       H_Liquid    : M.Measured;
       H_Gas       : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Slip_Quality
+     (Alpha : M.Measured; Ph : Measured_Phases; Slip : M.Measured)
+      return M.Outcome;
+   function Slip_Quality
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Slip        : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Slip_Ratio
+     (X : M.Measured; Alpha : M.Measured; Ph : Measured_Phases)
+      return M.Outcome;
+   function Slip_Ratio
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Superficial_Gas_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome;
+   function Superficial_Gas_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Superficial_Liquid_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome;
+   function Superficial_Liquid_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Total_Superficial_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome;
+   function Total_Superficial_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Flow;
