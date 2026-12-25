@@ -114,18 +114,10 @@ def _correlation(items: list[object | None], sigma: list[float]) -> list[float] 
     return matrix if found else None
 
 
-def propagate(
-    name: str,
-    suffix: str,
-    names: list[str],
-    kinds: str,
-    bound: dict[str, object],
-    error: TypeError,
-) -> object:
-    """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
-    if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
-        raise error  # the function has no measured form (module basic)
-    flat = _flatten(names, kinds, bound)
+def _collect(
+    suffix: str, flat: list[tuple[str, object]], error: TypeError
+) -> tuple[list[float], list[float], list[object | None]]:
+    """Split the arguments into nominals, deviations and uncertain objects."""
     real = REAL[suffix]
     nominal: list[float] = []
     sigma: list[float] = []
@@ -145,7 +137,18 @@ def propagate(
             items.append(None)
     if all(item is None for item in items):
         raise error
-    count = len(flat)
+    return nominal, sigma, items
+
+
+def _call(
+    name: str,
+    suffix: str,
+    columns: tuple[list[float], list[float], list[object | None]],
+) -> tuple[int, float, int, object, Detail]:
+    """Call the C function; return status, value, note, gradient and detail."""
+    nominal, sigma, items = columns
+    real = REAL[suffix]
+    count = len(nominal)
     function = _function(name, suffix)
     matrix = _correlation(items, sigma)
     array = real * count
@@ -163,14 +166,33 @@ def propagate(
         gradient,
         ctypes.byref(detail),
     )
+    return status, out_value.value, note.value, gradient, detail
+
+
+def propagate(
+    name: str,
+    suffix: str,
+    names: list[str],
+    kinds: str,
+    bound: dict[str, object],
+    error: TypeError,
+) -> object:
+    """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
+    if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
+        raise error  # the function has no measured form (module basic)
+    flat = _flatten(names, kinds, bound)
+    columns = _collect(suffix, flat, error)
+    items = columns[2]
+    count = len(flat)
+    status, value, note, gradient, detail = _call(name, suffix, columns)
     labels = [label for label, _ in flat]
     if status == STATUS_UNAVAILABLE:
         return Unavailable(None, {"value": detail.reason.decode() or "unavailable"})
     check(status, detail)
-    kind = note.value & KIND_MASK
-    position = note.value // POSITION_BASE - 1
+    kind = note & KIND_MASK
+    position = note // POSITION_BASE - 1
     if kind == KIND_UNAVAILABLE:
-        text = load().rm_fluidtwophase_note_text(note.value).decode()
+        text = load().rm_fluidtwophase_note_text(note).decode()
         return Unavailable(None, {"value": text})
     if kind == KIND_NEAR_LIMIT:
         where = labels[position] if 0 <= position < count else "an input"
@@ -181,6 +203,6 @@ def propagate(
         for i in range(count)
         if items[i] is not None
     ]
-    if math.isnan(out_value.value):
+    if math.isnan(value):
         return Unavailable(None, {"value": "value is not a number"})
-    return out_value.value + sum(terms)  # type: ignore[call-overload]
+    return value + sum(terms)  # type: ignore[call-overload]
