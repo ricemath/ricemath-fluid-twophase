@@ -77,7 +77,9 @@ fn check_reasons(list: &[(&str, &str)], scope_text: &str) -> Vec<String> {
         } else if PLACEHOLDER_REASONS.iter().any(|p| r.contains(p)) {
             errors.push(format!("{name}: reason '{reason}' is not a reason"));
         } else if !scope.contains(&r) {
-            errors.push(format!("{name}: reason '{reason}' is not in docs/uncertainty-scope.md"));
+            errors.push(format!(
+                "{name}: reason '{reason}' is not in docs/uncertainty-scope.md"
+            ));
         }
     }
     errors
@@ -91,7 +93,9 @@ fn coverage_errors(root: &Path, list: &[(&str, &str)]) -> Vec<String> {
     let have = xll_names(root);
     for name in header_names(root) {
         if !have.contains(&name) && !list.iter().any(|(n, _)| *n == name) {
-            errors.push(format!("{name}: no _U form in excel-xll/ and not in the reasoned list"));
+            errors.push(format!(
+                "{name}: no _U form in excel-xll/ and not in the reasoned list"
+            ));
         }
     }
     errors
@@ -101,7 +105,10 @@ fn coverage_errors(root: &Path, list: &[(&str, &str)]) -> Vec<String> {
 fn every_uncertain_function_has_a_u_form_or_a_reason() {
     // Given the C header and excel-xll/, when the coverage test runs, it passes only if each
     // function with an uncertainty form has a _U form or is in the reasoned list.
-    assert!(!header_names(&root()).is_empty(), "the header has uncertainty forms");
+    assert!(
+        !header_names(&root()).is_empty(),
+        "the header has uncertainty forms"
+    );
     let errors = coverage_errors(&root(), CANNOT_HAVE_U);
     assert!(errors.is_empty(), "coverage failures: {errors:?}");
 }
@@ -117,19 +124,33 @@ fn a_removed_u_form_fails_and_is_named() {
     }
     for entry in fs::read_dir(root().join("capi/include")).expect("include dir") {
         let p = entry.expect("entry").path();
-        fs::copy(&p, tmp.join("capi/include").join(p.file_name().expect("name"))).expect("copy");
+        fs::copy(
+            &p,
+            tmp.join("capi/include").join(p.file_name().expect("name")),
+        )
+        .expect("copy");
     }
-    fs::copy(root().join("docs/uncertainty-scope.md"), tmp.join("docs/uncertainty-scope.md"))
-        .expect("copy scope");
+    fs::copy(
+        root().join("docs/uncertainty-scope.md"),
+        tmp.join("docs/uncertainty-scope.md"),
+    )
+    .expect("copy scope");
     let victim = header_names(&root())[0].clone();
     let list = fs::read_to_string(root().join("excel-xll/src/udf_list.h")).expect("udf_list.h");
     let prefix = format!("UDFU({victim},");
     let kept: Vec<&str> = list.lines().filter(|l| !l.starts_with(&prefix)).collect();
-    assert_eq!(kept.len() + 1, list.lines().count(), "exactly one line removed");
+    assert_eq!(
+        kept.len() + 1,
+        list.lines().count(),
+        "exactly one line removed"
+    );
     fs::write(tmp.join("excel-xll/src/udf_list.h"), kept.join("\n")).expect("write copy");
     let errors = coverage_errors(&tmp, CANNOT_HAVE_U);
     let _ = fs::remove_dir_all(&tmp);
-    assert!(errors.iter().any(|e| e.starts_with(&format!("{victim}:"))), "errors: {errors:?}");
+    assert!(
+        errors.iter().any(|e| e.starts_with(&format!("{victim}:"))),
+        "errors: {errors:?}"
+    );
 }
 
 #[test]
@@ -139,7 +160,10 @@ fn placeholder_and_empty_reasons_are_rejected() {
     let scope = fs::read_to_string(root().join("docs/uncertainty-scope.md")).expect("scope page");
     assert_eq!(check_reasons(&[("f", "not written yet")], &scope).len(), 1);
     assert_eq!(check_reasons(&[("f", "")], &scope).len(), 1);
-    assert_eq!(check_reasons(&[("f", "a reason nobody wrote down")], &scope).len(), 1);
+    assert_eq!(
+        check_reasons(&[("f", "a reason nobody wrote down")], &scope).len(),
+        1
+    );
     let real = "batch and simd function: takes slices of numbers and writes a slice of results";
     assert!(check_reasons(&[("f", real)], &scope).is_empty());
 }
@@ -148,5 +172,8 @@ fn placeholder_and_empty_reasons_are_rejected() {
 fn the_gate_runs_the_coverage_test() {
     // Given tools/gate.sh, when it runs, it runs the coverage test.
     let gate = fs::read_to_string(root().join("tools/gate.sh")).expect("gate.sh");
-    assert!(gate.contains("--test xll_coverage"), "gate.sh runs tests/xll_coverage.rs");
+    assert!(
+        gate.contains("--test xll_coverage"),
+        "gate.sh runs tests/xll_coverage.rs"
+    );
 }
