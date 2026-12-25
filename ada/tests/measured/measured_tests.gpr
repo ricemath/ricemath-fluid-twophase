@@ -21,7 +21,8 @@ project Measured_Tests is
 
    package Linker is
       for Default_Switches ("Ada") use
-        (Capi & "/libricemath_fluid_twophase_capi.a",
+        ("-Wl,--undefined=rm_fluidtwophase_zivi_void_fraction_propagate",
+         Capi & "/libricemath_fluid_twophase_capi.a",
          "-lpthread", "-ldl", "-lm");
    end Linker;
 end Measured_Tests;

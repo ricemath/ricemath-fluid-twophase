@@ -88,7 +88,31 @@ is
       Lockhart_Martinelli_Void_Fraction,
       Fauske_Void_Fraction,
       Huq_Loth_Void_Fraction,
-      Baroczy_Void_Fraction);
+      Baroczy_Void_Fraction,
+      Acceleration_Pressure_Change,
+      Gas_Velocity,
+      Chen_Enhancement_Factor,
+      Chen_Suppression_Factor,
+      Cooper_Pool_Boiling_Htc,
+      Chisholm_B_Coefficient,
+      Chisholm_B_Gradient,
+      Chisholm_B_Multiplier,
+      Chisholm_Gas_Multiplier,
+      Chisholm_Liquid_Multiplier,
+      Critical_Mass_Flux_Leung,
+      Critical_Pressure_Ratio_Leung,
+      Critical_Slip_Ratio_Fauske,
+      Critical_Slip_Ratio_Moody,
+      Fitting_Multiplier_Chisholm,
+      Fitting_Multiplier_Homogeneous,
+      Dix_Void_Fraction,
+      Drift_Flux_Void_Fraction,
+      Gregory_Scott_Void_Fraction,
+      Drift_Flux_Quality,
+      Equilibrium_Quality,
+      Friction_Gradient,
+      Gronnerud_Gradient,
+      Friedel_Multiplier);
 
    --  Call one C export. Names has one entry for each input.
    function Propagate

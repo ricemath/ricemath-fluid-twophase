@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: drift-flux functions use IEEE floating-point arithmetic.
 
@@ -36,4 +37,42 @@ package Ricemath_Fluid_Twophase.Void_Drift with SPARK_Mode => Off is
    function Rouhani_Axelsson_2_Void_Fraction
      (X : Real; Ph : Properties.Phases; Sigma, Mass_Flux, Diameter, G : Real)
       return Result;
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call (each phases value as rho_liquid, rho_gas, mu_liquid,
+   --  mu_gas). Correlation is identity unless given (N x N, row-major).
+   --  The C _propagate export does the work; the plain functions do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Dix_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
+      Mass_Flux : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Dix_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Drift_Flux_Void_Fraction
+     (X              : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome;
+   function Drift_Flux_Void_Fraction
+     (X              : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
+      Drift_Velocity : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome;
+   function Gregory_Scott_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+   function Gregory_Scott_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
 end Ricemath_Fluid_Twophase.Void_Drift;
