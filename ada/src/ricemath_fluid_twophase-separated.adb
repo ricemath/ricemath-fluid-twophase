@@ -102,25 +102,33 @@ is
             (Mass_Flux * (1.0 - X) / (Ph.Rho_Liquid * (1.0 - Alpha)))));
 
    --  Measured overloads: the C exports of the capi crate, through Measured.
-   Mn_mass_flux : aliased constant String := "mass_flux";
-   Mn_x_in : aliased constant String := "x_in";
-   Mn_alpha_in : aliased constant String := "alpha_in";
-   Mn_rho_liquid_in : aliased constant String := "rho_liquid_in";
-   Mn_rho_gas_in : aliased constant String := "rho_gas_in";
-   Mn_mu_liquid_in : aliased constant String := "mu_liquid_in";
-   Mn_mu_gas_in : aliased constant String := "mu_gas_in";
-   Mn_x_out : aliased constant String := "x_out";
-   Mn_alpha_out : aliased constant String := "alpha_out";
-   Mn_rho_liquid_out : aliased constant String := "rho_liquid_out";
-   Mn_rho_gas_out : aliased constant String := "rho_gas_out";
-   Mn_mu_liquid_out : aliased constant String := "mu_liquid_out";
-   Mn_mu_gas_out : aliased constant String := "mu_gas_out";
-   Mn_x : aliased constant String := "x";
-   Mn_alpha : aliased constant String := "alpha";
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_mu_liquid : aliased constant String := "mu_liquid";
-   Mn_mu_gas : aliased constant String := "mu_gas";
+   Mn_mass_flux                       : aliased constant String := "mass_flux";
+   Mn_x_in                            : aliased constant String := "x_in";
+   Mn_alpha_in                        : aliased constant String := "alpha_in";
+   Mn_rho_liquid_in                   : aliased constant String :=
+     "rho_liquid_in";
+   Mn_rho_gas_in                      : aliased constant String :=
+     "rho_gas_in";
+   Mn_mu_liquid_in                    : aliased constant String :=
+     "mu_liquid_in";
+   Mn_mu_gas_in                       : aliased constant String := "mu_gas_in";
+   Mn_x_out                           : aliased constant String := "x_out";
+   Mn_alpha_out                       : aliased constant String := "alpha_out";
+   Mn_rho_liquid_out                  : aliased constant String :=
+     "rho_liquid_out";
+   Mn_rho_gas_out                     : aliased constant String :=
+     "rho_gas_out";
+   Mn_mu_liquid_out                   : aliased constant String :=
+     "mu_liquid_out";
+   Mn_mu_gas_out                      : aliased constant String :=
+     "mu_gas_out";
+   Mn_x                               : aliased constant String := "x";
+   Mn_alpha                           : aliased constant String := "alpha";
+   Mn_rho_liquid                      : aliased constant String :=
+     "rho_liquid";
+   Mn_rho_gas                         : aliased constant String := "rho_gas";
+   Mn_mu_liquid                       : aliased constant String := "mu_liquid";
+   Mn_mu_gas                          : aliased constant String := "mu_gas";
    Names_Acceleration_Pressure_Change : constant M.Name_List :=
      [Mn_mass_flux'Unchecked_Access,
       Mn_x_in'Unchecked_Access,
@@ -135,7 +143,7 @@ is
       Mn_rho_gas_out'Unchecked_Access,
       Mn_mu_liquid_out'Unchecked_Access,
       Mn_mu_gas_out'Unchecked_Access];
-   Names_Gas_Velocity : constant M.Name_List :=
+   Names_Gas_Velocity                 : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_alpha'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
@@ -146,12 +154,12 @@ is
 
    function Acceleration_Pressure_Change
      (Mass_Flux : M.Measured;
-      X_In : M.Measured;
-      Alpha_In : M.Measured;
-      Ph_In : Measured_Phases;
-      X_Out : M.Measured;
+      X_In      : M.Measured;
+      Alpha_In  : M.Measured;
+      Ph_In     : Measured_Phases;
+      X_Out     : M.Measured;
       Alpha_Out : M.Measured;
-      Ph_Out : Measured_Phases) return M.Outcome
+      Ph_Out    : Measured_Phases) return M.Outcome
    is (M.Propagate
          (M.Acceleration_Pressure_Change,
           [Mass_Flux,
@@ -170,13 +178,13 @@ is
           M.No_Correlation,
           Names_Acceleration_Pressure_Change));
    function Acceleration_Pressure_Change
-     (Mass_Flux : M.Measured;
-      X_In : M.Measured;
-      Alpha_In : M.Measured;
-      Ph_In : Measured_Phases;
-      X_Out : M.Measured;
-      Alpha_Out : M.Measured;
-      Ph_Out : Measured_Phases;
+     (Mass_Flux   : M.Measured;
+      X_In        : M.Measured;
+      Alpha_In    : M.Measured;
+      Ph_In       : Measured_Phases;
+      X_Out       : M.Measured;
+      Alpha_Out   : M.Measured;
+      Ph_Out      : Measured_Phases;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Acceleration_Pressure_Change,
@@ -196,9 +204,9 @@ is
           Correlation,
           Names_Acceleration_Pressure_Change));
    function Gas_Velocity
-     (X : M.Measured;
-      Alpha : M.Measured;
-      Ph : Measured_Phases;
+     (X         : M.Measured;
+      Alpha     : M.Measured;
+      Ph        : Measured_Phases;
       Mass_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Gas_Velocity,
@@ -212,10 +220,10 @@ is
           M.No_Correlation,
           Names_Gas_Velocity));
    function Gas_Velocity
-     (X : M.Measured;
-      Alpha : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Gas_Velocity,

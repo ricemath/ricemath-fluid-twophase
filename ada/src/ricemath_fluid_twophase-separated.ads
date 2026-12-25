@@ -48,30 +48,30 @@ package Ricemath_Fluid_Twophase.Separated with SPARK_Mode => Off is
 
    function Acceleration_Pressure_Change
      (Mass_Flux : M.Measured;
-      X_In : M.Measured;
-      Alpha_In : M.Measured;
-      Ph_In : Measured_Phases;
-      X_Out : M.Measured;
+      X_In      : M.Measured;
+      Alpha_In  : M.Measured;
+      Ph_In     : Measured_Phases;
+      X_Out     : M.Measured;
       Alpha_Out : M.Measured;
-      Ph_Out : Measured_Phases) return M.Outcome;
+      Ph_Out    : Measured_Phases) return M.Outcome;
    function Acceleration_Pressure_Change
-     (Mass_Flux : M.Measured;
-      X_In : M.Measured;
-      Alpha_In : M.Measured;
-      Ph_In : Measured_Phases;
-      X_Out : M.Measured;
-      Alpha_Out : M.Measured;
-      Ph_Out : Measured_Phases;
+     (Mass_Flux   : M.Measured;
+      X_In        : M.Measured;
+      Alpha_In    : M.Measured;
+      Ph_In       : Measured_Phases;
+      X_Out       : M.Measured;
+      Alpha_Out   : M.Measured;
+      Ph_Out      : Measured_Phases;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Gas_Velocity
-     (X : M.Measured;
-      Alpha : M.Measured;
-      Ph : Measured_Phases;
+     (X         : M.Measured;
+      Alpha     : M.Measured;
+      Ph        : Measured_Phases;
       Mass_Flux : M.Measured) return M.Outcome;
    function Gas_Velocity
-     (X : M.Measured;
-      Alpha : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Separated;

@@ -135,17 +135,18 @@ is
    end Rouhani_Axelsson_2_Void_Fraction;
 
    --  Measured overloads: the C exports of the capi crate, through Measured.
-   Mn_x : aliased constant String := "x";
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_mu_liquid : aliased constant String := "mu_liquid";
-   Mn_mu_gas : aliased constant String := "mu_gas";
-   Mn_sigma : aliased constant String := "sigma";
-   Mn_mass_flux : aliased constant String := "mass_flux";
-   Mn_g : aliased constant String := "g";
-   Mn_c0 : aliased constant String := "c0";
-   Mn_drift_velocity : aliased constant String := "drift_velocity";
-   Names_Dix_Void_Fraction : constant M.Name_List :=
+   Mn_x                              : aliased constant String := "x";
+   Mn_rho_liquid                     : aliased constant String := "rho_liquid";
+   Mn_rho_gas                        : aliased constant String := "rho_gas";
+   Mn_mu_liquid                      : aliased constant String := "mu_liquid";
+   Mn_mu_gas                         : aliased constant String := "mu_gas";
+   Mn_sigma                          : aliased constant String := "sigma";
+   Mn_mass_flux                      : aliased constant String := "mass_flux";
+   Mn_g                              : aliased constant String := "g";
+   Mn_c0                             : aliased constant String := "c0";
+   Mn_drift_velocity                 : aliased constant String :=
+     "drift_velocity";
+   Names_Dix_Void_Fraction           : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -154,7 +155,7 @@ is
       Mn_sigma'Unchecked_Access,
       Mn_mass_flux'Unchecked_Access,
       Mn_g'Unchecked_Access];
-   Names_Drift_Flux_Void_Fraction : constant M.Name_List :=
+   Names_Drift_Flux_Void_Fraction    : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -171,11 +172,11 @@ is
       Mn_mu_gas'Unchecked_Access];
 
    function Dix_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Sigma : M.Measured;
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
       Mass_Flux : M.Measured;
-      G : M.Measured) return M.Outcome
+      G         : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Dix_Void_Fraction,
           [X,
@@ -189,11 +190,11 @@ is
           M.No_Correlation,
           Names_Dix_Void_Fraction));
    function Dix_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Sigma : M.Measured;
-      Mass_Flux : M.Measured;
-      G : M.Measured;
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      G           : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Dix_Void_Fraction,
@@ -208,10 +209,10 @@ is
           Correlation,
           Names_Dix_Void_Fraction));
    function Drift_Flux_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
-      C0 : M.Measured;
+     (X              : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
       Drift_Velocity : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Void_Fraction,
@@ -226,12 +227,12 @@ is
           M.No_Correlation,
           Names_Drift_Flux_Void_Fraction));
    function Drift_Flux_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
-      C0 : M.Measured;
+     (X              : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
       Drift_Velocity : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+      Correlation    : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Void_Fraction,
           [X,
@@ -245,28 +246,18 @@ is
           Correlation,
           Names_Drift_Flux_Void_Fraction));
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
    is (M.Propagate
          (M.Gregory_Scott_Void_Fraction,
-          [X,
-           Ph.Rho_Liquid,
-           Ph.Rho_Gas,
-           Ph.Mu_Liquid,
-           Ph.Mu_Gas],
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
           M.No_Correlation,
           Names_Gregory_Scott_Void_Fraction));
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
    is (M.Propagate
          (M.Gregory_Scott_Void_Fraction,
-          [X,
-           Ph.Rho_Liquid,
-           Ph.Rho_Gas,
-           Ph.Mu_Liquid,
-           Ph.Mu_Gas],
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
           Correlation,
           Names_Gregory_Scott_Void_Fraction));
 end Ricemath_Fluid_Twophase.Void_Drift;

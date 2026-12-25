@@ -127,26 +127,23 @@ is
    end Fitting_Multiplier_Chisholm;
 
    --  Measured overloads: the C exports of the capi crate, through Measured.
-   Mn_w : aliased constant String := "w";
-   Mn_p0 : aliased constant String := "p0";
-   Mn_rho0 : aliased constant String := "rho0";
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_x : aliased constant String := "x";
-   Mn_b : aliased constant String := "b";
-   Names_Critical_Mass_Flux_Leung : constant M.Name_List :=
-     [Mn_w'Unchecked_Access,
-      Mn_p0'Unchecked_Access,
-      Mn_rho0'Unchecked_Access];
-   Names_Critical_Pressure_Ratio_Leung : constant M.Name_List :=
+   Mn_w                                 : aliased constant String := "w";
+   Mn_p0                                : aliased constant String := "p0";
+   Mn_rho0                              : aliased constant String := "rho0";
+   Mn_rho_liquid                        : aliased constant String :=
+     "rho_liquid";
+   Mn_rho_gas                           : aliased constant String := "rho_gas";
+   Mn_x                                 : aliased constant String := "x";
+   Mn_b                                 : aliased constant String := "b";
+   Names_Critical_Mass_Flux_Leung       : constant M.Name_List :=
+     [Mn_w'Unchecked_Access, Mn_p0'Unchecked_Access, Mn_rho0'Unchecked_Access];
+   Names_Critical_Pressure_Ratio_Leung  : constant M.Name_List :=
      [Mn_w'Unchecked_Access];
-   Names_Critical_Slip_Ratio_Fauske : constant M.Name_List :=
-     [Mn_rho_liquid'Unchecked_Access,
-      Mn_rho_gas'Unchecked_Access];
-   Names_Critical_Slip_Ratio_Moody : constant M.Name_List :=
-     [Mn_rho_liquid'Unchecked_Access,
-      Mn_rho_gas'Unchecked_Access];
-   Names_Fitting_Multiplier_Chisholm : constant M.Name_List :=
+   Names_Critical_Slip_Ratio_Fauske     : constant M.Name_List :=
+     [Mn_rho_liquid'Unchecked_Access, Mn_rho_gas'Unchecked_Access];
+   Names_Critical_Slip_Ratio_Moody      : constant M.Name_List :=
+     [Mn_rho_liquid'Unchecked_Access, Mn_rho_gas'Unchecked_Access];
+   Names_Fitting_Multiplier_Chisholm    : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -157,129 +154,104 @@ is
       Mn_rho_gas'Unchecked_Access];
 
    function Critical_Mass_Flux_Leung
-     (W : M.Measured;
-      P0 : M.Measured;
-      Rho0 : M.Measured) return M.Outcome
+     (W : M.Measured; P0 : M.Measured; Rho0 : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Critical_Mass_Flux_Leung,
-          [W,
-           P0,
-           Rho0],
+          [W, P0, Rho0],
           M.No_Correlation,
           Names_Critical_Mass_Flux_Leung));
    function Critical_Mass_Flux_Leung
-     (W : M.Measured;
-      P0 : M.Measured;
-      Rho0 : M.Measured;
+     (W           : M.Measured;
+      P0          : M.Measured;
+      Rho0        : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Critical_Mass_Flux_Leung,
-          [W,
-           P0,
-           Rho0],
+          [W, P0, Rho0],
           Correlation,
           Names_Critical_Mass_Flux_Leung));
-   function Critical_Pressure_Ratio_Leung
-     (W : M.Measured) return M.Outcome
+   function Critical_Pressure_Ratio_Leung (W : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Critical_Pressure_Ratio_Leung,
           [W],
           M.No_Correlation,
           Names_Critical_Pressure_Ratio_Leung));
    function Critical_Pressure_Ratio_Leung
-     (W : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+     (W : M.Measured; Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Critical_Pressure_Ratio_Leung,
           [W],
           Correlation,
           Names_Critical_Pressure_Ratio_Leung));
    function Critical_Slip_Ratio_Fauske
-     (Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured) return M.Outcome
+     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Critical_Slip_Ratio_Fauske,
-          [Rho_Liquid,
-           Rho_Gas],
+          [Rho_Liquid, Rho_Gas],
           M.No_Correlation,
           Names_Critical_Slip_Ratio_Fauske));
    function Critical_Slip_Ratio_Fauske
-     (Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured;
+     (Rho_Liquid  : M.Measured;
+      Rho_Gas     : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Critical_Slip_Ratio_Fauske,
-          [Rho_Liquid,
-           Rho_Gas],
+          [Rho_Liquid, Rho_Gas],
           Correlation,
           Names_Critical_Slip_Ratio_Fauske));
    function Critical_Slip_Ratio_Moody
-     (Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured) return M.Outcome
+     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Critical_Slip_Ratio_Moody,
-          [Rho_Liquid,
-           Rho_Gas],
+          [Rho_Liquid, Rho_Gas],
           M.No_Correlation,
           Names_Critical_Slip_Ratio_Moody));
    function Critical_Slip_Ratio_Moody
-     (Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured;
+     (Rho_Liquid  : M.Measured;
+      Rho_Gas     : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Critical_Slip_Ratio_Moody,
-          [Rho_Liquid,
-           Rho_Gas],
+          [Rho_Liquid, Rho_Gas],
           Correlation,
           Names_Critical_Slip_Ratio_Moody));
    function Fitting_Multiplier_Chisholm
-     (X : M.Measured;
+     (X          : M.Measured;
       Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured;
-      B : M.Measured) return M.Outcome
+      Rho_Gas    : M.Measured;
+      B          : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Fitting_Multiplier_Chisholm,
-          [X,
-           Rho_Liquid,
-           Rho_Gas,
-           B],
+          [X, Rho_Liquid, Rho_Gas, B],
           M.No_Correlation,
           Names_Fitting_Multiplier_Chisholm));
    function Fitting_Multiplier_Chisholm
-     (X : M.Measured;
-      Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured;
-      B : M.Measured;
+     (X           : M.Measured;
+      Rho_Liquid  : M.Measured;
+      Rho_Gas     : M.Measured;
+      B           : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Fitting_Multiplier_Chisholm,
-          [X,
-           Rho_Liquid,
-           Rho_Gas,
-           B],
+          [X, Rho_Liquid, Rho_Gas, B],
           Correlation,
           Names_Fitting_Multiplier_Chisholm));
    function Fitting_Multiplier_Homogeneous
-     (X : M.Measured;
-      Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured) return M.Outcome
+     (X : M.Measured; Rho_Liquid : M.Measured; Rho_Gas : M.Measured)
+      return M.Outcome
    is (M.Propagate
          (M.Fitting_Multiplier_Homogeneous,
-          [X,
-           Rho_Liquid,
-           Rho_Gas],
+          [X, Rho_Liquid, Rho_Gas],
           M.No_Correlation,
           Names_Fitting_Multiplier_Homogeneous));
    function Fitting_Multiplier_Homogeneous
-     (X : M.Measured;
-      Rho_Liquid : M.Measured;
-      Rho_Gas : M.Measured;
+     (X           : M.Measured;
+      Rho_Liquid  : M.Measured;
+      Rho_Gas     : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Fitting_Multiplier_Homogeneous,
-          [X,
-           Rho_Liquid,
-           Rho_Gas],
+          [X, Rho_Liquid, Rho_Gas],
           Correlation,
           Names_Fitting_Multiplier_Homogeneous));
 end Ricemath_Fluid_Twophase.Critical_Fittings;

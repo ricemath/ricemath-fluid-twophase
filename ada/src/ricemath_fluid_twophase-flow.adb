@@ -111,18 +111,18 @@ is
    end Slip_Ratio;
 
    --  Measured overloads: the C exports of the capi crate, through Measured.
-   Mn_alpha : aliased constant String := "alpha";
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_mu_liquid : aliased constant String := "mu_liquid";
-   Mn_mu_gas : aliased constant String := "mu_gas";
-   Mn_mass_flux : aliased constant String := "mass_flux";
-   Mn_c0 : aliased constant String := "c0";
-   Mn_drift_velocity : aliased constant String := "drift_velocity";
-   Mn_enthalpy : aliased constant String := "enthalpy";
-   Mn_h_liquid : aliased constant String := "h_liquid";
-   Mn_h_gas : aliased constant String := "h_gas";
-   Names_Drift_Flux_Quality : constant M.Name_List :=
+   Mn_alpha                  : aliased constant String := "alpha";
+   Mn_rho_liquid             : aliased constant String := "rho_liquid";
+   Mn_rho_gas                : aliased constant String := "rho_gas";
+   Mn_mu_liquid              : aliased constant String := "mu_liquid";
+   Mn_mu_gas                 : aliased constant String := "mu_gas";
+   Mn_mass_flux              : aliased constant String := "mass_flux";
+   Mn_c0                     : aliased constant String := "c0";
+   Mn_drift_velocity         : aliased constant String := "drift_velocity";
+   Mn_enthalpy               : aliased constant String := "enthalpy";
+   Mn_h_liquid               : aliased constant String := "h_liquid";
+   Mn_h_gas                  : aliased constant String := "h_gas";
+   Names_Drift_Flux_Quality  : constant M.Name_List :=
      [Mn_alpha'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
       Mn_rho_gas'Unchecked_Access,
@@ -137,10 +137,10 @@ is
       Mn_h_gas'Unchecked_Access];
 
    function Drift_Flux_Quality
-     (Alpha : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
-      C0 : M.Measured;
+     (Alpha          : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
       Drift_Velocity : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Quality,
@@ -155,12 +155,12 @@ is
           M.No_Correlation,
           Names_Drift_Flux_Quality));
    function Drift_Flux_Quality
-     (Alpha : M.Measured;
-      Ph : Measured_Phases;
-      Mass_Flux : M.Measured;
-      C0 : M.Measured;
+     (Alpha          : M.Measured;
+      Ph             : Measured_Phases;
+      Mass_Flux      : M.Measured;
+      C0             : M.Measured;
       Drift_Velocity : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+      Correlation    : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Quality,
           [Alpha,
@@ -174,26 +174,21 @@ is
           Correlation,
           Names_Drift_Flux_Quality));
    function Equilibrium_Quality
-     (Enthalpy : M.Measured;
-      H_Liquid : M.Measured;
-      H_Gas : M.Measured) return M.Outcome
+     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured)
+      return M.Outcome
    is (M.Propagate
          (M.Equilibrium_Quality,
-          [Enthalpy,
-           H_Liquid,
-           H_Gas],
+          [Enthalpy, H_Liquid, H_Gas],
           M.No_Correlation,
           Names_Equilibrium_Quality));
    function Equilibrium_Quality
-     (Enthalpy : M.Measured;
-      H_Liquid : M.Measured;
-      H_Gas : M.Measured;
+     (Enthalpy    : M.Measured;
+      H_Liquid    : M.Measured;
+      H_Gas       : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Equilibrium_Quality,
-          [Enthalpy,
-           H_Liquid,
-           H_Gas],
+          [Enthalpy, H_Liquid, H_Gas],
           Correlation,
           Names_Equilibrium_Quality));
 end Ricemath_Fluid_Twophase.Flow;

@@ -47,46 +47,43 @@ package Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Chisholm_B_Coefficient
-     (Gamma : M.Measured;
-      Mass_Flux : M.Measured) return M.Outcome;
+     (Gamma : M.Measured; Mass_Flux : M.Measured) return M.Outcome;
    function Chisholm_B_Coefficient
-     (Gamma : M.Measured;
-      Mass_Flux : M.Measured;
+     (Gamma       : M.Measured;
+      Mass_Flux   : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Chisholm_B_Gradient
-     (X : M.Measured;
+     (X              : M.Measured;
       Dp_Liquid_Only : M.Measured;
-      Dp_Gas_Only : M.Measured;
-      Mass_Flux : M.Measured) return M.Outcome;
+      Dp_Gas_Only    : M.Measured;
+      Mass_Flux      : M.Measured) return M.Outcome;
    function Chisholm_B_Gradient
-     (X : M.Measured;
+     (X              : M.Measured;
       Dp_Liquid_Only : M.Measured;
-      Dp_Gas_Only : M.Measured;
-      Mass_Flux : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+      Dp_Gas_Only    : M.Measured;
+      Mass_Flux      : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome;
    function Chisholm_B_Multiplier
-     (X : M.Measured;
+     (X              : M.Measured;
       Dp_Liquid_Only : M.Measured;
-      Dp_Gas_Only : M.Measured;
-      Mass_Flux : M.Measured) return M.Outcome;
+      Dp_Gas_Only    : M.Measured;
+      Mass_Flux      : M.Measured) return M.Outcome;
    function Chisholm_B_Multiplier
-     (X : M.Measured;
+     (X              : M.Measured;
       Dp_Liquid_Only : M.Measured;
-      Dp_Gas_Only : M.Measured;
-      Mass_Flux : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome;
+      Dp_Gas_Only    : M.Measured;
+      Mass_Flux      : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome;
    function Chisholm_Gas_Multiplier
-     (Martinelli : M.Measured;
-      C : M.Measured) return M.Outcome;
+     (Martinelli : M.Measured; C : M.Measured) return M.Outcome;
    function Chisholm_Gas_Multiplier
-     (Martinelli : M.Measured;
-      C : M.Measured;
+     (Martinelli  : M.Measured;
+      C           : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Chisholm_Liquid_Multiplier
-     (Martinelli : M.Measured;
-      C : M.Measured) return M.Outcome;
+     (Martinelli : M.Measured; C : M.Measured) return M.Outcome;
    function Chisholm_Liquid_Multiplier
-     (Martinelli : M.Measured;
-      C : M.Measured;
+     (Martinelli  : M.Measured;
+      C           : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Chisholm;

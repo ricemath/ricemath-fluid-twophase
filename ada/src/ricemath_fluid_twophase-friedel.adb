@@ -102,17 +102,17 @@ is
    end Two_Phase_Weber_Number;
 
    --  Measured overloads: the C exports of the capi crate, through Measured.
-   Mn_x : aliased constant String := "x";
-   Mn_rho_liquid : aliased constant String := "rho_liquid";
-   Mn_rho_gas : aliased constant String := "rho_gas";
-   Mn_mu_liquid : aliased constant String := "mu_liquid";
-   Mn_mu_gas : aliased constant String := "mu_gas";
-   Mn_sigma : aliased constant String := "sigma";
-   Mn_mass_flux : aliased constant String := "mass_flux";
-   Mn_diameter : aliased constant String := "diameter";
-   Mn_f_liquid_only : aliased constant String := "f_liquid_only";
-   Mn_f_gas_only : aliased constant String := "f_gas_only";
-   Mn_g : aliased constant String := "g";
+   Mn_x                     : aliased constant String := "x";
+   Mn_rho_liquid            : aliased constant String := "rho_liquid";
+   Mn_rho_gas               : aliased constant String := "rho_gas";
+   Mn_mu_liquid             : aliased constant String := "mu_liquid";
+   Mn_mu_gas                : aliased constant String := "mu_gas";
+   Mn_sigma                 : aliased constant String := "sigma";
+   Mn_mass_flux             : aliased constant String := "mass_flux";
+   Mn_diameter              : aliased constant String := "diameter";
+   Mn_f_liquid_only         : aliased constant String := "f_liquid_only";
+   Mn_f_gas_only            : aliased constant String := "f_gas_only";
+   Mn_g                     : aliased constant String := "g";
    Names_Friedel_Multiplier : constant M.Name_List :=
      [Mn_x'Unchecked_Access,
       Mn_rho_liquid'Unchecked_Access,
@@ -127,14 +127,14 @@ is
       Mn_g'Unchecked_Access];
 
    function Friedel_Multiplier
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Sigma : M.Measured;
-      Mass_Flux : M.Measured;
-      Diameter : M.Measured;
+     (X             : M.Measured;
+      Ph            : Measured_Phases;
+      Sigma         : M.Measured;
+      Mass_Flux     : M.Measured;
+      Diameter      : M.Measured;
       F_Liquid_Only : M.Measured;
-      F_Gas_Only : M.Measured;
-      G : M.Measured) return M.Outcome
+      F_Gas_Only    : M.Measured;
+      G             : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Friedel_Multiplier,
           [X,
@@ -151,15 +151,15 @@ is
           M.No_Correlation,
           Names_Friedel_Multiplier));
    function Friedel_Multiplier
-     (X : M.Measured;
-      Ph : Measured_Phases;
-      Sigma : M.Measured;
-      Mass_Flux : M.Measured;
-      Diameter : M.Measured;
+     (X             : M.Measured;
+      Ph            : Measured_Phases;
+      Sigma         : M.Measured;
+      Mass_Flux     : M.Measured;
+      Diameter      : M.Measured;
       F_Liquid_Only : M.Measured;
-      F_Gas_Only : M.Measured;
-      G : M.Measured;
-      Correlation : M.Correlation_Matrix) return M.Outcome
+      F_Gas_Only    : M.Measured;
+      G             : M.Measured;
+      Correlation   : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Friedel_Multiplier,
           [X,
