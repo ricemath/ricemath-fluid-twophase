@@ -148,6 +148,17 @@ plain inputs in the order of the plain call (a phases argument as four numbers: 
 `std_devs` has one number for each value. `corr` is an optional N by N matrix; leave it out for independent inputs.
 The result is a row of three numbers: value (the bits of the plain result), std_dev and note. A seam jump (status
 unavailable) gives `#N/A`. `python3 -I tools/xll_inventory.py` lists the functions that have no `_U` form yet.
+`cargo test --test xll_coverage` (part of `tools/gate.sh`) fails when a function with an uncertainty form in the C header has no `_U` form here.
+
+Every `_U` function in the table above (all functions with a `_U` name) is called the same way. Example with `homogeneous_void_fraction`: set A1:E1 to `0.4`, `900`, `5`, `0.001`, `0.00001` and A2:E2 to `0.02`, `9`, `0.05`, `0.00001`, `0.0000001`.
+
+```text
+Plain call:        =FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.4,B1:E1)
+With uncertainty:  =FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION_U(A1:E1,A2:E2)
+With correlation:  =FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION_U(A1:E1,A2:E2,G1:K5)
+```
+
+The second formula gives three cells (value, std_dev, note); enter it as an array formula.
 
 ## Errors
 
