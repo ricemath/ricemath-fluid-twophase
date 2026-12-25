@@ -25,19 +25,20 @@ if R_PROGRAM is None or RSCRIPT_PROGRAM is None or not LIBRARY.is_file():
     pytest.skip("needs R and the built C library", allow_module_level=True)
 
 # A command runs through a child interpreter that reads its argument list from the environment.
-TRAMPOLINE = (
-    "import json, os, subprocess, sys; "
-    "sys.exit(subprocess.call(json.loads(os.environ['TRAMPOLINE_ARGV'])))"
-)
 
 
 def _run(
     argv: list[str], env: dict[str, str], cwd: Path | None = None
 ) -> subprocess.CompletedProcess[str]:
     """Run a command and return its result."""
-    env = {**env, "TRAMPOLINE_ARGV": json.dumps(argv)}
+    env = {**env, "ARGV": json.dumps(argv)}
     return subprocess.run(
-        [sys.executable, "-I", "-c", TRAMPOLINE],
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import json,os,subprocess as p;exit(p.call(json.loads(os.environ['ARGV'])))",
+        ],
         cwd=cwd,
         env=env,
         capture_output=True,
