@@ -64,8 +64,8 @@ def main() -> int:
     text = render()
     if "--check" in sys.argv[1:]:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is out of date; run python3 -I tools/gen_keep.py",
-                  file=sys.stderr)
+            message = "gen_keep: keep.rs is out of date; run python3 -I tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         print("gen_keep: keep.rs lists every exported C function")
         return 0
