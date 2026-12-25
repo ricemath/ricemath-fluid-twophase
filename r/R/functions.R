@@ -7,6 +7,10 @@
 #' @return A named numeric vector of length 4. Use consistent units (for example SI).
 #' @export
 phases <- function(rho_liquid, rho_gas, mu_liquid, mu_gas) {
+  if (is.object(rho_liquid) || is.object(rho_gas) || is.object(mu_liquid) || is.object(mu_gas)) {
+    return(list(rho_liquid = rho_liquid, rho_gas = rho_gas, mu_liquid = mu_liquid,
+                mu_gas = mu_gas))
+  }
   c(rho_liquid = rho_liquid, rho_gas = rho_gas, mu_liquid = mu_liquid, mu_gas = mu_gas)
 }
 
@@ -125,6 +129,9 @@ fluidtwophase_error_kind <- function(status) {
                   list(single = FALSE))
   body(f) <- bquote({
     values <- mget(.(argnames), environment())
+    if (.any_measured(values, parent.frame())) {
+      return(.measured(.(fname), .(id), .(argnames), values, single, parent.frame()))
+    }
     r <- .rm_call(.(id), .flatten(.(fname), .(argnames), values), single)
     if (r$status != 0L) {
       stop(structure(
