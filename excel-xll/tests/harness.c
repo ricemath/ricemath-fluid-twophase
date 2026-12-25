@@ -250,7 +250,7 @@ int main(int argc, char **argv) {
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
-    check(open() == 1 && registrations == 88 && frees == 1);
+    check(open() == 1 && registrations == 93 && frees == 1);
     failures += docs_check(library);
     failures += replay_coverage(library);
     failures += replay_fixtures(library, argv[2]);
