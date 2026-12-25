@@ -35,7 +35,7 @@ func bHome(g, mf float64) int {
 }
 
 // bSide is the value and the slopes (B, dB/dgamma, dB/dG) of region k, also outside the box of k.
-func bSide(k int, g, mf float64) (float64, float64, float64) {
+func bSide(k int, g, mf float64) (value, slopeGamma, slopeMassFlux float64) {
 	sq := math.Sqrt(mf)
 	switch k {
 	case 0:
@@ -140,7 +140,7 @@ func chisholmBCoefficientU[T Float]() ufunc[T] {
 }
 
 // bMultSide is the output and gradient of the multiplier (or of the gradient, scaled) for region k.
-func bMultSide(k int, a []float64, scaled bool) (float64, []float64) {
+func bMultSide(k int, a []float64, scaled bool) (output float64, gradient []float64) {
 	x, dpl, dpg, mf := a[0], a[1], a[2], a[3]
 	gamma := math.Sqrt(dpg) / math.Sqrt(dpl)
 	g2 := gamma * gamma

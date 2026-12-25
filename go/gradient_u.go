@@ -61,7 +61,7 @@ func MullerSteinhagenHeckGradientPropagate[T Float](values, stdDevs []T, corr []
 
 // gronSide is one branch of the Gronnerud multiplier: the value, the 8 partials (x, phases, mass_flux,
 // diameter, g) and the Froude number. left is the branch Fr < 1.
-func gronSide(a []float64, left bool) (float64, []float64, float64) {
+func gronSide(a []float64, left bool) (value float64, partials []float64, froude float64) {
 	x, rl, rg, ml, mg, gm, d, g := a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]
 	v := gm / rl
 	fr := v * v / (g * d)
