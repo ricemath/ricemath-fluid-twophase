@@ -26,9 +26,8 @@ _MEASURED = re.compile(r"\bM\.Measured\b|\bMeasured_Phases\b|:\s*Measured\b")
 
 def header_names(text: str) -> set[str]:
     """Return the function names with a form; an _f32 form counts with its f64 form."""
-    names = set()
-    for found in _C_NAME.finditer(text):
-        names.add(found.group(1).removesuffix("_f32"))
+    names: set[str] = set()
+    names.update(found.group(1).removesuffix("_f32") for found in _C_NAME.finditer(text))
     return names
 
 
@@ -65,7 +64,7 @@ def main(argv: list[str]) -> int:
     header = Path(argv[1]) if len(argv) > 1 else DEFAULT_HEADER
     ada = Path(argv[2]) if len(argv) > 2 else DEFAULT_ADA
     missing, bad = check(header, ada)
-    for name in [*bad, *missing]:
+    for name in (*bad, *missing):
         sys.stdout.write(name + "\n")
     return 1 if (missing or bad) else 0
 
