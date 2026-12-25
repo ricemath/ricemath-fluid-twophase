@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_fluidtwophase.h"
+#include "ricemath_fluid_twophase_uncertain.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
@@ -97,6 +98,56 @@ static int phases_from_range(XLOPER12 *input, rm_fluidtwophase_phases *phases) {
 #define UDF(name, id, shape, help) shape(DEFINE_##shape, name)
 #include "udf_list.h"
 #undef UDF
+/* Uncertain forms (_U): values, std_devs and an optional corr matrix as ranges; the result is a 1 by 3 row
+ * (value, std_dev, note). The value is the value of the _propagate call of the C library. */
+enum { U_MAX_INPUTS = 16 };
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *, int32_t *, double *,
+                                rm_fluidtwophase_error_detail *);
+static _Thread_local XLOPER12 u_cells[3];
+static int numbers_from_range(XLOPER12 *input, double *out, unsigned count) {
+    if (input == NULL) { return 0; }
+    if (input->xltype == xltypeNum && count == 1) { out[0] = input->val.num; return 1; }
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 *args[] = {input, &type};
+    if (excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
+    int valid = 0;
+    if ((coerced.xltype & 0x0FFFu) == xltypeMulti && coerced.val.array.lparray != NULL &&
+        coerced.val.array.rows > 0 && coerced.val.array.columns > 0 &&
+        (uint64_t)coerced.val.array.rows * (uint64_t)coerced.val.array.columns == count) {
+        valid = 1;
+        for (unsigned i = 0; i < count; ++i) {
+            const XLOPER12 *cell = &coerced.val.array.lparray[i];
+            if (cell->xltype != xltypeNum) { valid = 0; break; }
+            out[i] = cell->val.num;
+        }
+    }
+    XLOPER12 *release[] = {&coerced}; (void)excel12v(xlFree, NULL, 1, release);
+    return valid;
+}
+static XLOPER12 *call_u(propagate_fn core, unsigned count, XLOPER12 *values, XLOPER12 *std_devs, XLOPER12 *corr) {
+    double v[U_MAX_INPUTS] = {0}; double s[U_MAX_INPUTS] = {0}; double c[U_MAX_INPUTS * U_MAX_INPUTS] = {0};
+    if (count == 0 || count > U_MAX_INPUTS || !numbers_from_range(values, v, count) ||
+        !numbers_from_range(std_devs, s, count)) { return error_result(xlerrValue); }
+    int use_corr = corr != NULL && (corr->xltype & 0x0FFFu) != xltypeMissing;
+    if (use_corr && !numbers_from_range(corr, c, count * count)) { return error_result(xlerrValue); }
+    double value = 0.0; double std_dev = 0.0; int32_t note = 0;
+    int32_t status = core(v, s, use_corr ? c : NULL, &value, &std_dev, &note, NULL, NULL);
+    if (status == RM_FLUIDTWOPHASE_UNAVAILABLE) { return error_result(xlerrNA); }
+    if (status != 0) { return finish(status, 0.0); }
+    if ((note & 0xFF) == 2) { return error_result(xlerrNA); }
+    u_cells[0] = (XLOPER12){.val.num = value, .xltype = xltypeNum};
+    u_cells[1] = (XLOPER12){.val.num = std_dev, .xltype = xltypeNum};
+    u_cells[2] = (XLOPER12){.val.num = (double)note, .xltype = xltypeNum};
+    result.xltype = xltypeMulti; result.val.array.lparray = u_cells; result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#define DEFINE_UDFU(name, id, count, help) \
+    __declspec(dllexport) XLOPER12 *xll_##name##_u(XLOPER12 *values, XLOPER12 *std_devs, XLOPER12 *corr); \
+    __declspec(dllexport) XLOPER12 *xll_##name##_u(XLOPER12 *values, XLOPER12 *std_devs, XLOPER12 *corr) { \
+        return call_u(rm_fluidtwophase_##name##_propagate, count, values, std_devs, corr); }
+#define UDFU(name, id, count, help) DEFINE_UDFU(name, id, count, help)
+#include "udf_list.h"
+#undef UDFU
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
     if (strlen(text) > 255) { return 0; }
     unsigned length = (unsigned)strlen(text);
@@ -118,8 +169,10 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
 static const struct { const char *procedure; const char *types; const char *labels; const char *name; const char *help; } udfs[] = {
 #define REGISTER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types, labels
 #define UDF(name, id, shape, help) {"xll_" #name, shape(REGISTER, name), "FLUIDTWOPHASE." #id, help},
+#define UDFU(name, id, count, help) {"xll_" #name "_u", "QQQQ$", "values,std_devs,corr", "FLUIDTWOPHASE." #id "_U", help},
 #include "udf_list.h"
 #undef UDF
+#undef UDFU
 };
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
