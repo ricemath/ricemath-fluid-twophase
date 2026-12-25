@@ -191,4 +191,132 @@ is
           [Enthalpy, H_Liquid, H_Gas],
           Correlation,
           Names_Equilibrium_Quality));
+   Mn_slip                           : aliased constant String := "slip";
+   Mn_x                              : aliased constant String := "x";
+   Names_Slip_Quality                : constant M.Name_List :=
+     [Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_slip'Unchecked_Access];
+   Names_Slip_Ratio                  : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access];
+   Names_Superficial_Gas_Velocity    : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access];
+   Names_Superficial_Liquid_Velocity : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access];
+   Names_Total_Superficial_Velocity  : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access];
+
+   function Slip_Quality
+     (Alpha : M.Measured; Ph : Measured_Phases; Slip : M.Measured)
+      return M.Outcome
+   is (M.Propagate
+         (M.Slip_Quality,
+          [Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Slip],
+          M.No_Correlation,
+          Names_Slip_Quality));
+   function Slip_Quality
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Slip        : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Slip_Quality,
+          [Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Slip],
+          Correlation,
+          Names_Slip_Quality));
+   function Slip_Ratio
+     (X : M.Measured; Alpha : M.Measured; Ph : Measured_Phases)
+      return M.Outcome
+   is (M.Propagate
+         (M.Slip_Ratio,
+          [X, Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          M.No_Correlation,
+          Names_Slip_Ratio));
+   function Slip_Ratio
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Slip_Ratio,
+          [X, Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Names_Slip_Ratio));
+   function Superficial_Gas_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome
+   is (M.Propagate
+         (M.Superficial_Gas_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          M.No_Correlation,
+          Names_Superficial_Gas_Velocity));
+   function Superficial_Gas_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Superficial_Gas_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          Correlation,
+          Names_Superficial_Gas_Velocity));
+   function Superficial_Liquid_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome
+   is (M.Propagate
+         (M.Superficial_Liquid_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          M.No_Correlation,
+          Names_Superficial_Liquid_Velocity));
+   function Superficial_Liquid_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Superficial_Liquid_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          Correlation,
+          Names_Superficial_Liquid_Velocity));
+   function Total_Superficial_Velocity
+     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured)
+      return M.Outcome
+   is (M.Propagate
+         (M.Total_Superficial_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          M.No_Correlation,
+          Names_Total_Superficial_Velocity));
+   function Total_Superficial_Velocity
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Total_Superficial_Velocity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          Correlation,
+          Names_Total_Superficial_Velocity));
 end Ricemath_Fluid_Twophase.Flow;

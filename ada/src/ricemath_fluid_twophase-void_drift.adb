@@ -260,4 +260,150 @@ is
           [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
           Correlation,
           Names_Gregory_Scott_Void_Fraction));
+   Mn_diameter                                 : aliased constant String :=
+     "diameter";
+   Names_Nicklin_Wilkes_Davidson_Void_Fraction : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_diameter'Unchecked_Access,
+      Mn_g'Unchecked_Access];
+   Names_Rouhani_Axelsson_Void_Fraction        : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_sigma'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_g'Unchecked_Access];
+   Names_Rouhani_Axelsson_2_Void_Fraction      : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_sigma'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_diameter'Unchecked_Access,
+      Mn_g'Unchecked_Access];
+
+   function Nicklin_Wilkes_Davidson_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Nicklin_Wilkes_Davidson_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           Diameter,
+           G],
+          M.No_Correlation,
+          Names_Nicklin_Wilkes_Davidson_Void_Fraction));
+   function Nicklin_Wilkes_Davidson_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Nicklin_Wilkes_Davidson_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           Diameter,
+           G],
+          Correlation,
+          Names_Nicklin_Wilkes_Davidson_Void_Fraction));
+   function Rouhani_Axelsson_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
+      Mass_Flux : M.Measured;
+      G         : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Rouhani_Axelsson_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           G],
+          M.No_Correlation,
+          Names_Rouhani_Axelsson_Void_Fraction));
+   function Rouhani_Axelsson_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Rouhani_Axelsson_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           G],
+          Correlation,
+          Names_Rouhani_Axelsson_Void_Fraction));
+   function Rouhani_Axelsson_2_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Rouhani_Axelsson_2_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           Diameter,
+           G],
+          M.No_Correlation,
+          Names_Rouhani_Axelsson_2_Void_Fraction));
+   function Rouhani_Axelsson_2_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Rouhani_Axelsson_2_Void_Fraction,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           Diameter,
+           G],
+          Correlation,
+          Names_Rouhani_Axelsson_2_Void_Fraction));
 end Ricemath_Fluid_Twophase.Void_Drift;

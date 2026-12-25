@@ -41,4 +41,42 @@ package Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off is
       Molar_Mass   : M.Measured;
       Heat_Flux    : M.Measured;
       Correlation  : M.Correlation_Matrix) return M.Outcome;
+   function Nusselt_Vertical_Condensation_Htc
+     (Rho_Liquid : M.Measured;
+      Rho_Gas    : M.Measured;
+      Mu_Liquid  : M.Measured;
+      K_Liquid   : M.Measured;
+      H_Fg       : M.Measured;
+      G          : M.Measured;
+      Length     : M.Measured;
+      Delta_T    : M.Measured) return M.Outcome;
+   function Nusselt_Vertical_Condensation_Htc
+     (Rho_Liquid  : M.Measured;
+      Rho_Gas     : M.Measured;
+      Mu_Liquid   : M.Measured;
+      K_Liquid    : M.Measured;
+      H_Fg        : M.Measured;
+      G           : M.Measured;
+      Length      : M.Measured;
+      Delta_T     : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Shah_Condensation_Htc
+     (H_Liquid : M.Measured; X : M.Measured; P_R : M.Measured)
+      return M.Outcome;
+   function Shah_Condensation_Htc
+     (H_Liquid    : M.Measured;
+      X           : M.Measured;
+      P_R         : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Thom_Boiling_Superheat
+     (Heat_Flux : M.Measured; Pressure : M.Measured) return M.Outcome;
+   function Thom_Boiling_Superheat
+     (Heat_Flux   : M.Measured;
+      Pressure    : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Thom_Void_Fraction
+     (X : M.Measured; Gamma : M.Measured) return M.Outcome;
+   function Thom_Void_Fraction
+     (X : M.Measured; Gamma : M.Measured; Correlation : M.Correlation_Matrix)
+      return M.Outcome;
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

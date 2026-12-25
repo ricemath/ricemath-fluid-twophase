@@ -73,4 +73,83 @@ is
       V := H.Powf (Ph.Mu_Liquid / Ph.Mu_Gas, Real (Power_Viscosity));
       return Validation.Finite_Value (Q * D * V);
    end Lockhart_Martinelli_Xtt;
+
+   --  Measured overloads: the C exports of the capi crate, through Measured.
+   function Slip_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases; Slip : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Slip_Void_Fraction,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Slip],
+          M.No_Correlation,
+          Input_Names (1 .. 6)));
+   function Slip_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Slip        : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Slip_Void_Fraction,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Slip],
+          Correlation,
+          Input_Names (1 .. 6)));
+   function Homogeneous_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Void_Fraction,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          M.No_Correlation,
+          Input_Names (1 .. 5)));
+   function Homogeneous_Void_Fraction
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Void_Fraction,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Input_Names (1 .. 5)));
+   function Homogeneous_Density
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Density,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          M.No_Correlation,
+          Input_Names (1 .. 5)));
+   function Homogeneous_Density
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Density,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Input_Names (1 .. 5)));
+   function Mcadams_Viscosity
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Mcadams_Viscosity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          M.No_Correlation,
+          Input_Names (1 .. 5)));
+   function Mcadams_Viscosity
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
+   is (M.Propagate
+         (M.Mcadams_Viscosity,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Input_Names (1 .. 5)));
+   function Lockhart_Martinelli_Xtt
+     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Lockhart_Martinelli_Xtt,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          M.No_Correlation,
+          Input_Names (1 .. 5)));
+   function Lockhart_Martinelli_Xtt
+     (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
+      return M.Outcome
+   is (M.Propagate
+         (M.Lockhart_Martinelli_Xtt,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          Correlation,
+          Input_Names (1 .. 5)));
 end Ricemath_Fluid_Twophase.Basic;

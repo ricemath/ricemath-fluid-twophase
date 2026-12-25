@@ -307,6 +307,183 @@ is
      Convention    => C,
      External_Name => "rm_fluidtwophase_friedel_multiplier_propagate";
 
+   function Gronnerud_Multiplier_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_gronnerud_multiplier_propagate";
+   function Muller_Steinhagen_Heck_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_muller_steinhagen_heck_gradient_propagate";
+   function Homogeneous_Acceleration_Pressure_Change_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_homogeneous_acceleration_pressure_change_propagate";
+   function Hydrostatic_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_hydrostatic_gradient_propagate";
+   function Liquid_Velocity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_liquid_velocity_propagate";
+   function Momentum_Density_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_momentum_density_propagate";
+   function Void_Weighted_Density_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_void_weighted_density_propagate";
+   function Lockhart_Martinelli_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_lockhart_martinelli_gradient_propagate";
+   function Martinelli_Parameter_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_martinelli_parameter_propagate";
+   function Nicklin_Wilkes_Davidson_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_propagate";
+   function Rouhani_Axelsson_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_rouhani_axelsson_void_fraction_propagate";
+   function Rouhani_Axelsson_2_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_rouhani_axelsson_2_void_fraction_propagate";
+   function Nusselt_Vertical_Condensation_Htc_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name =>
+       "rm_fluidtwophase_nusselt_vertical_condensation_htc_propagate";
+   function Shah_Condensation_Htc_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_shah_condensation_htc_propagate";
+   function Thom_Boiling_Superheat_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_thom_boiling_superheat_propagate";
+   function Thom_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_thom_void_fraction_propagate";
+   function Slip_Quality_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_slip_quality_propagate";
+   function Slip_Ratio_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_slip_ratio_propagate";
+   function Superficial_Gas_Velocity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_superficial_gas_velocity_propagate";
+   function Superficial_Liquid_Velocity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_superficial_liquid_velocity_propagate";
+   function Total_Superficial_Velocity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_total_superficial_velocity_propagate";
+   function Two_Phase_Froude_Number_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_two_phase_froude_number_propagate";
+   function Two_Phase_Weber_Number_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_two_phase_weber_number_propagate";
+
+   function Slip_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_slip_void_fraction_propagate";
+   function Homogeneous_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_homogeneous_void_fraction_propagate";
+   function Homogeneous_Density_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_homogeneous_density_propagate";
+   function Mcadams_Viscosity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_mcadams_viscosity_propagate";
+   function Lockhart_Martinelli_Xtt_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_lockhart_martinelli_xtt_propagate";
+
    --  Weak: a program that never calls a measured overload links without the
    --  capi library.
    pragma Weak_External (Zivi_C);
@@ -341,75 +518,162 @@ is
    pragma Weak_External (Friction_Gradient_C);
    pragma Weak_External (Gronnerud_Gradient_C);
    pragma Weak_External (Friedel_Multiplier_C);
+   pragma Weak_External (Gronnerud_Multiplier_C);
+   pragma Weak_External (Muller_Steinhagen_Heck_Gradient_C);
+   pragma Weak_External (Homogeneous_Acceleration_Pressure_Change_C);
+   pragma Weak_External (Hydrostatic_Gradient_C);
+   pragma Weak_External (Liquid_Velocity_C);
+   pragma Weak_External (Momentum_Density_C);
+   pragma Weak_External (Void_Weighted_Density_C);
+   pragma Weak_External (Lockhart_Martinelli_Gradient_C);
+   pragma Weak_External (Martinelli_Parameter_C);
+   pragma Weak_External (Nicklin_Wilkes_Davidson_Void_Fraction_C);
+   pragma Weak_External (Rouhani_Axelsson_Void_Fraction_C);
+   pragma Weak_External (Rouhani_Axelsson_2_Void_Fraction_C);
+   pragma Weak_External (Nusselt_Vertical_Condensation_Htc_C);
+   pragma Weak_External (Shah_Condensation_Htc_C);
+   pragma Weak_External (Thom_Boiling_Superheat_C);
+   pragma Weak_External (Thom_Void_Fraction_C);
+   pragma Weak_External (Slip_Quality_C);
+   pragma Weak_External (Slip_Ratio_C);
+   pragma Weak_External (Superficial_Gas_Velocity_C);
+   pragma Weak_External (Superficial_Liquid_Velocity_C);
+   pragma Weak_External (Total_Superficial_Velocity_C);
+   pragma Weak_External (Two_Phase_Froude_Number_C);
+   pragma Weak_External (Two_Phase_Weber_Number_C);
+   pragma Weak_External (Slip_Void_Fraction_C);
+   pragma Weak_External (Homogeneous_Void_Fraction_C);
+   pragma Weak_External (Homogeneous_Density_C);
+   pragma Weak_External (Mcadams_Viscosity_C);
+   pragma Weak_External (Lockhart_Martinelli_Xtt_C);
 
    function Call_C
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
    is (case Fn is
-         when Zivi_Void_Fraction                =>
+         when Zivi_Void_Fraction                       =>
            Zivi_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Void_Fraction            =>
+         when Chisholm_Void_Fraction                   =>
            Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Smith_Void_Fraction               =>
+         when Smith_Void_Fraction                      =>
            Smith_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Armand_Void_Fraction              =>
+         when Armand_Void_Fraction                     =>
            Armand_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Lockhart_Martinelli_Void_Fraction =>
+         when Lockhart_Martinelli_Void_Fraction        =>
            Lockhart_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fauske_Void_Fraction              =>
+         when Fauske_Void_Fraction                     =>
            Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Huq_Loth_Void_Fraction            =>
+         when Huq_Loth_Void_Fraction                   =>
            Huq_Loth_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Baroczy_Void_Fraction             =>
+         when Baroczy_Void_Fraction                    =>
            Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Acceleration_Pressure_Change      =>
+         when Acceleration_Pressure_Change             =>
            Acceleration_Pressure_Change_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Gas_Velocity                      =>
+         when Gas_Velocity                             =>
            Gas_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chen_Enhancement_Factor           =>
+         when Chen_Enhancement_Factor                  =>
            Chen_Enhancement_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chen_Suppression_Factor           =>
+         when Chen_Suppression_Factor                  =>
            Chen_Suppression_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Cooper_Pool_Boiling_Htc           =>
+         when Cooper_Pool_Boiling_Htc                  =>
            Cooper_Pool_Boiling_Htc_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_B_Coefficient            =>
+         when Chisholm_B_Coefficient                   =>
            Chisholm_B_Coefficient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_B_Gradient               =>
+         when Chisholm_B_Gradient                      =>
            Chisholm_B_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_B_Multiplier             =>
+         when Chisholm_B_Multiplier                    =>
            Chisholm_B_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Gas_Multiplier           =>
+         when Chisholm_Gas_Multiplier                  =>
            Chisholm_Gas_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Liquid_Multiplier        =>
+         when Chisholm_Liquid_Multiplier               =>
            Chisholm_Liquid_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Mass_Flux_Leung          =>
+         when Critical_Mass_Flux_Leung                 =>
            Critical_Mass_Flux_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Pressure_Ratio_Leung     =>
+         when Critical_Pressure_Ratio_Leung            =>
            Critical_Pressure_Ratio_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Slip_Ratio_Fauske        =>
+         when Critical_Slip_Ratio_Fauske               =>
            Critical_Slip_Ratio_Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Slip_Ratio_Moody         =>
+         when Critical_Slip_Ratio_Moody                =>
            Critical_Slip_Ratio_Moody_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fitting_Multiplier_Chisholm       =>
+         when Fitting_Multiplier_Chisholm              =>
            Fitting_Multiplier_Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fitting_Multiplier_Homogeneous    =>
+         when Fitting_Multiplier_Homogeneous           =>
            Fitting_Multiplier_Homogeneous_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Dix_Void_Fraction                 =>
+         when Dix_Void_Fraction                        =>
            Dix_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Drift_Flux_Void_Fraction          =>
+         when Drift_Flux_Void_Fraction                 =>
            Drift_Flux_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Gregory_Scott_Void_Fraction       =>
+         when Gregory_Scott_Void_Fraction              =>
            Gregory_Scott_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Drift_Flux_Quality                =>
+         when Drift_Flux_Quality                       =>
            Drift_Flux_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Equilibrium_Quality               =>
+         when Equilibrium_Quality                      =>
            Equilibrium_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Friction_Gradient                 =>
+         when Friction_Gradient                        =>
            Friction_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Gronnerud_Gradient                =>
+         when Gronnerud_Gradient                       =>
            Gronnerud_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Friedel_Multiplier                =>
-           Friedel_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D));
+         when Friedel_Multiplier                       =>
+           Friedel_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Gronnerud_Multiplier                     =>
+           Gronnerud_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Muller_Steinhagen_Heck_Gradient          =>
+           Muller_Steinhagen_Heck_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Homogeneous_Acceleration_Pressure_Change =>
+           Homogeneous_Acceleration_Pressure_Change_C
+             (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Hydrostatic_Gradient                     =>
+           Hydrostatic_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Liquid_Velocity                          =>
+           Liquid_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Momentum_Density                         =>
+           Momentum_Density_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Void_Weighted_Density                    =>
+           Void_Weighted_Density_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Lockhart_Martinelli_Gradient             =>
+           Lockhart_Martinelli_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Martinelli_Parameter                     =>
+           Martinelli_Parameter_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Nicklin_Wilkes_Davidson_Void_Fraction    =>
+           Nicklin_Wilkes_Davidson_Void_Fraction_C
+             (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Rouhani_Axelsson_Void_Fraction           =>
+           Rouhani_Axelsson_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Rouhani_Axelsson_2_Void_Fraction         =>
+           Rouhani_Axelsson_2_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Nusselt_Vertical_Condensation_Htc        =>
+           Nusselt_Vertical_Condensation_Htc_C
+             (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Shah_Condensation_Htc                    =>
+           Shah_Condensation_Htc_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Thom_Boiling_Superheat                   =>
+           Thom_Boiling_Superheat_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Thom_Void_Fraction                       =>
+           Thom_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Slip_Quality                             =>
+           Slip_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Slip_Ratio                               =>
+           Slip_Ratio_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Superficial_Gas_Velocity                 =>
+           Superficial_Gas_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Superficial_Liquid_Velocity              =>
+           Superficial_Liquid_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Total_Superficial_Velocity               =>
+           Total_Superficial_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Two_Phase_Froude_Number                  =>
+           Two_Phase_Froude_Number_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Two_Phase_Weber_Number                   =>
+           Two_Phase_Weber_Number_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Slip_Void_Fraction                       =>
+           Slip_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Homogeneous_Void_Fraction                =>
+           Homogeneous_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Homogeneous_Density                      =>
+           Homogeneous_Density_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Mcadams_Viscosity                        =>
+           Mcadams_Viscosity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Lockhart_Martinelli_Xtt                  =>
+           Lockhart_Martinelli_Xtt_C (V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Propagate
      (Fn          : Function_Id;
