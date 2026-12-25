@@ -237,7 +237,9 @@ def main() -> None:
     args = parser.parse_args()
     text = build()
     if args.check:
-        ok = text == build() and (ROOT / OUT).read_text(encoding="utf-8") == text
+        # The first line records the tool versions; the data lines must match exactly.
+        stored = (ROOT / OUT).read_text(encoding="utf-8")
+        ok = text == build() and text.split("\n", 1)[1:] == stored.split("\n", 1)[1:]
         print("critical_fittings: reproducible" if ok else "critical_fittings: DIFFERS")
         sys.exit(0 if ok else 1)
     (ROOT / OUT).write_text(text, encoding="utf-8")

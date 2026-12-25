@@ -34,3 +34,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input || error.code}: ${error.reason}`);
   }
 }
+
+/** Throw the Excel #N/A error with the reason: the output of an uncertain call is not available. */
+export function unavailable(reason: string): never {
+  throw errorFactory("#N/A", reason);
+}

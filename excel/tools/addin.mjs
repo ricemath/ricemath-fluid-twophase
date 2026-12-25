@@ -43,7 +43,7 @@ function metadata() {
           };
         });
       requireValue(
-        params.length === parameters.length && match[4] === "number",
+        params.length === parameters.length && (match[4] === "number" || match[4] === "Row"),
         `${id}: invalid signature`,
       );
       functions.push({
@@ -51,7 +51,10 @@ function metadata() {
         name: id,
         description,
         parameters,
-        result: { type: "number", dimensionality: "scalar" },
+        result:
+          match[4] === "Row"
+            ? { type: "any", dimensionality: "matrix" }
+            : { type: "number", dimensionality: "scalar" },
       });
     }
   }

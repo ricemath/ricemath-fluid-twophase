@@ -4,7 +4,7 @@
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
-In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 60 functions. Each function has its own section below.
+In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION(0.3,A1:A4)` in a cell. The cell shows one number. This page has 110 functions. Each of the first 60 has its own section below. The other 50 end with `_U` and are in the section [Uncertainty](#uncertainty).
 
 There are two ways to get the functions. The **Office add-in** works in Excel on the web, on Mac and on Windows. The **XLL** works in 64-bit Excel for Windows only. Both give the same names and the same results. Load only one of them.
 
@@ -1789,12 +1789,84 @@ The results are checked against independent calculations in high precision and a
 
 Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch, mcadams_viscosity_batch, slip_void_fraction_batch, batch_kernel (the batch functions are in the Rust library only).
 
+## Uncertainty
+
+This section is for people who want to give a measured number: a value and its standard deviation. A person who does not need this can skip it. Existing formulas do not change: the plain function of each name above gives the same result as before.
+
+The same name cannot take a measured number, because a cell holds one number. So each function has a second function with `_U` at the end. It takes the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells: the value, the standard deviation and a note. The note cell is empty, or it holds the text `near_limit: <input>` when an input is within 2 standard deviations of the edge of its range. The value in the first cell has the same bits as the plain function.
+
+The plain formula and the formula with uncertainty, side by side (the phases are in A1:A4 and their standard deviations in C1:C4):
+
+```text
+=FLUIDTWOPHASE.HOMOGENEOUS_DENSITY(0.3,A1:A4)
+=FLUIDTWOPHASE.HOMOGENEOUS_DENSITY_U(0.3,A1:A4,0.01,C1:C4)
+```
+
+The second formula fills three cells to the right: value, standard deviation, note. Excel shows the row when you enter it as a dynamic array formula. If a standard deviation is negative, infinite or not a number, the cell shows `#NUM!` and the text names `std_dev`. If the output cannot be given with a standard deviation (a jump of the formula inside the range of the input), the cell shows `#N/A` and the text gives the reason.
+
+The functions below have an `_U` function. A function that Excel does not have today is not in this list: `Phases::new` of the Rust crate has no Excel function.
+
+| Function with uncertainty | Plain function |
+|---|---|
+| [`FLUIDTWOPHASE.SLIP_VOID_FRACTION_U`](#slip_void_fraction_u) | `FLUIDTWOPHASE.SLIP_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION_U`](#homogeneous_void_fraction_u) | `FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.HOMOGENEOUS_DENSITY_U`](#homogeneous_density_u) | `FLUIDTWOPHASE.HOMOGENEOUS_DENSITY` |
+| [`FLUIDTWOPHASE.MCADAMS_VISCOSITY_U`](#mcadams_viscosity_u) | `FLUIDTWOPHASE.MCADAMS_VISCOSITY` |
+| [`FLUIDTWOPHASE.LOCKHART_MARTINELLI_XTT_U`](#lockhart_martinelli_xtt_u) | `FLUIDTWOPHASE.LOCKHART_MARTINELLI_XTT` |
+| [`FLUIDTWOPHASE.MARTINELLI_PARAMETER_U`](#martinelli_parameter_u) | `FLUIDTWOPHASE.MARTINELLI_PARAMETER` |
+| [`FLUIDTWOPHASE.CHISHOLM_LIQUID_MULTIPLIER_U`](#chisholm_liquid_multiplier_u) | `FLUIDTWOPHASE.CHISHOLM_LIQUID_MULTIPLIER` |
+| [`FLUIDTWOPHASE.CHISHOLM_GAS_MULTIPLIER_U`](#chisholm_gas_multiplier_u) | `FLUIDTWOPHASE.CHISHOLM_GAS_MULTIPLIER` |
+| [`FLUIDTWOPHASE.LOCKHART_MARTINELLI_GRADIENT_U`](#lockhart_martinelli_gradient_u) | `FLUIDTWOPHASE.LOCKHART_MARTINELLI_GRADIENT` |
+| [`FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT_U`](#chisholm_b_coefficient_u) | `FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT` |
+| [`FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER_U`](#chisholm_b_multiplier_u) | `FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER` |
+| [`FLUIDTWOPHASE.CHISHOLM_B_GRADIENT_U`](#chisholm_b_gradient_u) | `FLUIDTWOPHASE.CHISHOLM_B_GRADIENT` |
+| [`FLUIDTWOPHASE.DRIFT_FLUX_QUALITY_U`](#drift_flux_quality_u) | `FLUIDTWOPHASE.DRIFT_FLUX_QUALITY` |
+| [`FLUIDTWOPHASE.TOTAL_SUPERFICIAL_VELOCITY_U`](#total_superficial_velocity_u) | `FLUIDTWOPHASE.TOTAL_SUPERFICIAL_VELOCITY` |
+| [`FLUIDTWOPHASE.SUPERFICIAL_GAS_VELOCITY_U`](#superficial_gas_velocity_u) | `FLUIDTWOPHASE.SUPERFICIAL_GAS_VELOCITY` |
+| [`FLUIDTWOPHASE.SUPERFICIAL_LIQUID_VELOCITY_U`](#superficial_liquid_velocity_u) | `FLUIDTWOPHASE.SUPERFICIAL_LIQUID_VELOCITY` |
+| [`FLUIDTWOPHASE.EQUILIBRIUM_QUALITY_U`](#equilibrium_quality_u) | `FLUIDTWOPHASE.EQUILIBRIUM_QUALITY` |
+| [`FLUIDTWOPHASE.SLIP_QUALITY_U`](#slip_quality_u) | `FLUIDTWOPHASE.SLIP_QUALITY` |
+| [`FLUIDTWOPHASE.SLIP_RATIO_U`](#slip_ratio_u) | `FLUIDTWOPHASE.SLIP_RATIO` |
+| [`FLUIDTWOPHASE.FRIEDEL_MULTIPLIER_U`](#friedel_multiplier_u) | `FLUIDTWOPHASE.FRIEDEL_MULTIPLIER` |
+| [`FLUIDTWOPHASE.TWO_PHASE_FROUDE_NUMBER_U`](#two_phase_froude_number_u) | `FLUIDTWOPHASE.TWO_PHASE_FROUDE_NUMBER` |
+| [`FLUIDTWOPHASE.TWO_PHASE_WEBER_NUMBER_U`](#two_phase_weber_number_u) | `FLUIDTWOPHASE.TWO_PHASE_WEBER_NUMBER` |
+| [`FLUIDTWOPHASE.FRICTION_GRADIENT_U`](#friction_gradient_u) | `FLUIDTWOPHASE.FRICTION_GRADIENT` |
+| [`FLUIDTWOPHASE.MULLER_STEINHAGEN_HECK_GRADIENT_U`](#muller_steinhagen_heck_gradient_u) | `FLUIDTWOPHASE.MULLER_STEINHAGEN_HECK_GRADIENT` |
+| [`FLUIDTWOPHASE.GRONNERUD_MULTIPLIER_U`](#gronnerud_multiplier_u) | `FLUIDTWOPHASE.GRONNERUD_MULTIPLIER` |
+| [`FLUIDTWOPHASE.GRONNERUD_GRADIENT_U`](#gronnerud_gradient_u) | `FLUIDTWOPHASE.GRONNERUD_GRADIENT` |
+| [`FLUIDTWOPHASE.VOID_WEIGHTED_DENSITY_U`](#void_weighted_density_u) | `FLUIDTWOPHASE.VOID_WEIGHTED_DENSITY` |
+| [`FLUIDTWOPHASE.MOMENTUM_DENSITY_U`](#momentum_density_u) | `FLUIDTWOPHASE.MOMENTUM_DENSITY` |
+| [`FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE_U`](#acceleration_pressure_change_u) | `FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE` |
+| [`FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE_U`](#homogeneous_acceleration_pressure_change_u) | `FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE` |
+| [`FLUIDTWOPHASE.HYDROSTATIC_GRADIENT_U`](#hydrostatic_gradient_u) | `FLUIDTWOPHASE.HYDROSTATIC_GRADIENT` |
+| [`FLUIDTWOPHASE.GAS_VELOCITY_U`](#gas_velocity_u) | `FLUIDTWOPHASE.GAS_VELOCITY` |
+| [`FLUIDTWOPHASE.LIQUID_VELOCITY_U`](#liquid_velocity_u) | `FLUIDTWOPHASE.LIQUID_VELOCITY` |
+| [`FLUIDTWOPHASE.DRIFT_FLUX_VOID_FRACTION_U`](#drift_flux_void_fraction_u) | `FLUIDTWOPHASE.DRIFT_FLUX_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION_U`](#rouhani_axelsson_void_fraction_u) | `FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.GREGORY_SCOTT_VOID_FRACTION_U`](#gregory_scott_void_fraction_u) | `FLUIDTWOPHASE.GREGORY_SCOTT_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.NICKLIN_WILKES_DAVIDSON_VOID_FRACTION_U`](#nicklin_wilkes_davidson_void_fraction_u) | `FLUIDTWOPHASE.NICKLIN_WILKES_DAVIDSON_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.DIX_VOID_FRACTION_U`](#dix_void_fraction_u) | `FLUIDTWOPHASE.DIX_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION_U`](#rouhani_axelsson_2_void_fraction_u) | `FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.ZIVI_VOID_FRACTION_U`](#zivi_void_fraction_u) | `FLUIDTWOPHASE.ZIVI_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.CHISHOLM_VOID_FRACTION_U`](#chisholm_void_fraction_u) | `FLUIDTWOPHASE.CHISHOLM_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.SMITH_VOID_FRACTION_U`](#smith_void_fraction_u) | `FLUIDTWOPHASE.SMITH_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.ARMAND_VOID_FRACTION_U`](#armand_void_fraction_u) | `FLUIDTWOPHASE.ARMAND_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.LOCKHART_MARTINELLI_VOID_FRACTION_U`](#lockhart_martinelli_void_fraction_u) | `FLUIDTWOPHASE.LOCKHART_MARTINELLI_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.FAUSKE_VOID_FRACTION_U`](#fauske_void_fraction_u) | `FLUIDTWOPHASE.FAUSKE_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION_U`](#huq_loth_void_fraction_u) | `FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.BAROCZY_VOID_FRACTION_U`](#baroczy_void_fraction_u) | `FLUIDTWOPHASE.BAROCZY_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.THOM_VOID_FRACTION_U`](#thom_void_fraction_u) | `FLUIDTWOPHASE.THOM_VOID_FRACTION` |
+| [`FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT_U`](#thom_boiling_superheat_u) | `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT` |
+| [`FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC_U`](#cooper_pool_boiling_htc_u) | `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC` |
+
+
 ## Release notes
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md) has all notes.
 
 ### Unreleased
 
+- 50 functions with `_U` at the end take a standard deviation for each input and give value, standard deviation and note. Existing formulas do not change. See [Uncertainty](#uncertainty).
 - This page has a section for each of the 60 functions, with checked examples for the original 47. The thirteen additions cover boiling, condensation, critical flow and fittings.
 
 ### 0.1.1 (2026-12-12)
@@ -1820,7 +1892,7 @@ The Office.js add-in is private. Nothing is published to AppSource or npm. This 
 
 ### How it works
 
-The manifest `excel/manifest.xml` points to the shared runtime page `excel/src/functions.html`, the registration script and the generated `excel/generated/functions.json`. The page loads Office.js and `register.js`. After Office is ready, the script fetches the adjacent wasm module, calls `load` and `setEngine`, installs the Office error factory and associates all 60 ids.
+The manifest `excel/manifest.xml` points to the shared runtime page `excel/src/functions.html`, the registration script and the generated `excel/generated/functions.json`. The page loads Office.js and `register.js`. After Office is ready, the script fetches the adjacent wasm module, calls `load` and `setEngine`, installs the Office error factory and associates all 110 ids.
 
 `excel/src/functions.ts` provides the typed functions and their JSDoc metadata. `node excel/tools/addin.mjs functions-json` generates the JSON; the gate uses `functions-json --check` to detect stale metadata without rewriting it. Each function calls the wrapper's `f64` member through `engine.ts`. The Rust computation runs through `wasm/` and `capi/`; the core uses `libm`. Excel adapters pass the same double precision result bits as the wrapper. See [the WebAssembly document](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/wasm.md) for ABI and fixture validation details.
 
