@@ -2,6 +2,9 @@
 
 Run: python3 -I tools/check_pages.py [--self-test]
 
+docs/c-api.md and go/README.md must also name each function that
+docs/pages/functions.md has a "###" header for, even when the crate root
+does not export it.
 docs/pages/functions.md needs a "###" header and an "In plain words"
 paragraph for each public function of the crate root. Each page with the
 line "<!-- user-page -->" needs the Languages line, the footer,
@@ -58,6 +61,7 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "
 PAGES += ["java/README.md", "csharp/README.md"]
 PAGES += ["fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
 PAGES += ["docs/guide/numbers-with-an-uncertainty.md"]
+STRICT = ("docs/c-api.md", "go/README.md")
 NO_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCTIONS = ("under-construction.md", "numbers-with-an-uncertainty.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
@@ -95,6 +99,15 @@ def _lookup(table: dict, name: str) -> str | None:
         if candidate in table:
             return candidate
     return None
+
+
+def _doc_functions(root: pathlib.Path) -> set[str]:
+    """Return each function that docs/pages/functions.md has a header for."""
+    path = root / "docs" / "pages" / "functions.md"
+    if not path.is_file():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    return set(re.findall(r"^### `([a-z][a-z_0-9]*)`", text, re.MULTILINE))
 
 
 def _page_files(root: pathlib.Path) -> list[pathlib.Path]:
@@ -166,6 +179,7 @@ def check(root: pathlib.Path) -> list[str]:
     reference = (
         _sections(ref_path.read_text(encoding="utf-8")) if ref_path.is_file() else {}
     )
+    every = funcs | _doc_functions(root)
     for path in _page_files(root):
         text = path.read_text(encoding="utf-8")
         if MARK not in text:
@@ -173,7 +187,8 @@ def check(root: pathlib.Path) -> list[str]:
         rel = path.relative_to(root).as_posix()
         errors.extend(_check_text(rel, path.name, text))
         if path.name not in NO_FUNCTIONS:
-            errors.extend(_check_functions(rel, text, funcs, reference))
+            wanted = every if rel in STRICT else funcs
+            errors.extend(_check_functions(rel, text, wanted, reference))
     return errors
 
 
@@ -194,8 +209,19 @@ def self_test() -> int:
     notes = "## Release notes\n\n"
     other = LANGUAGES + "\n\n" + notes + first + second + FOOTER + "\n"
     cut = LANGUAGES + "\n\n" + notes + first
+    extra = "### `pipe_loss`\n\n**In plain words:** Tells you the loss.\n\n"
+    wide = good.replace(FOOTER, extra + FOOTER)
+    kept = other.replace(FOOTER, extra + FOOTER)
     cases = [
         ("good", good, other, 0),
+        ("doc-only function missing", wide, other, 1),
+        ("doc-only function present", wide, kept, 0),
+        (
+            "doc-only function left out",
+            wide,
+            other.replace(FOOTER, "Not in this language: pipe_loss\n\n" + FOOTER),
+            0,
+        ),
         ("missing function", good.replace("### `roof_area`", "### `x`"), other, 1),
         ("changed words", good, other.replace("how long", "how short"), 1),
         ("missing footer", good, other.replace(FOOTER, MARK), 1),

@@ -6,7 +6,7 @@
 
 This library does calculations for a gas and a liquid that flow together in a pipe. Steam and water in a boiler tube are one example. Air and water in a pipe are another. Engineers must know how much of the pipe the gas fills, how fast each part moves, and how much pressure the flow loses. These numbers decide the size of pumps and pipes. You give the library the density and viscosity of each part and a few facts about the flow. It gives you a number, or an error that names the input that is wrong. For example: 1 percent of the mass of a flow of water and air is air. You ask how much of the pipe cross-section the air fills. The library answers 0.91. So the air fills 91 percent of the pipe, although it is only 1 percent of the mass.
 
-This page is for the Go package `fluidtwophase`. It has 47 flow functions and the constructor `NewPhases`. It uses only the Go standard library.
+This page is for the Go package `fluidtwophase`. It has 60 flow functions and the constructor `NewPhases`. It uses only the Go standard library.
 
 ## Install
 
