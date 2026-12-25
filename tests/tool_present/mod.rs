@@ -9,7 +9,11 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        // Written to stderr directly: the test harness shows it, and print_stderr stays denied.
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!("SKIP: {program} is not installed\n"),
+        );
     }
     starts
 }

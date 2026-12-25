@@ -47,12 +47,12 @@ fn run_cc(compiler: &str, std: &str, extra: &[&str], src: &str, out: &Path, link
         cmd.arg(dir.join("libricemath_fluid_twophase_capi.a"))
             .args(["-ldl", "-lpthread", "-lm"]);
     }
-    let build = cmd.arg("-o").arg(out).output().expect("compiler runs");
-    assert!(
-        build.status.success(),
-        "{}",
-        String::from_utf8_lossy(&build.stderr)
-    );
+    let build = cmd.arg("-o").arg(out).output();
+    let ok = build.as_ref().is_ok_and(|b| b.status.success());
+    let stderr = build
+        .map(|b| String::from_utf8_lossy(&b.stderr).to_string())
+        .unwrap_or_default();
+    assert!(ok, "{stderr}");
 }
 
 #[cfg(all(unix, not(target_env = "musl")))]
