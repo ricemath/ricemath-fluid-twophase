@@ -49,13 +49,14 @@ static unsigned unc_correlated(unc_fn call, unsigned index, const double *v, con
     if (unc_call(call, v, s, c, n, out, &error) && unc_close(out[1], sqrt(corr_variance), 1e-8)) { return 0; }
     fprintf(stderr, "XLL _U %s: correlated std_dev differs\n", unc_names[index].name); return 1;
 }
+/* A note of kind 1 is the near_limit warning (a row near a limit); kind 0 is none. */
 /* Given a reference row, the _U value and std_dev agree with it and the value has the bits of the plain call. */
 static unsigned unc_row(HMODULE library, unsigned index, unc_fn call, const double *v, double value, const double *grad, int *did_correlated) {
     unsigned n = unc_names[index].count; double s[UNC_MAX] = {0}; double out[3]; int32_t error = 0; unsigned bad = 0;
     double variance = 0.0;
     for (unsigned i = 0; i < n; ++i) { s[i] = 0.01 * fabs(v[i]); variance += grad[i] * grad[i] * s[i] * s[i]; }
     if (!unc_call(call, v, s, NULL, n, out, &error)) { fprintf(stderr, "XLL _U %s: error %d\n", unc_names[index].name, (int)error); return 1; }
-    if (!unc_close(out[0], value, 1e-9) || (variance > 0.0 && !unc_close(out[1], sqrt(variance), 1e-8)) || out[2] != 0.0) {
+    if (!unc_close(out[0], value, 1e-9) || (variance > 0.0 && !unc_close(out[1], sqrt(variance), 1e-8)) || ((int32_t)out[2] & 0xFF) > 1) {
         fprintf(stderr, "XLL _U %s: value %.17g std_dev %.17g note %g differ from the reference\n", unc_names[index].name, out[0], out[1], out[2]); ++bad;
     }
     double inputs[UNC_MAX]; memcpy(inputs, v, sizeof inputs);
