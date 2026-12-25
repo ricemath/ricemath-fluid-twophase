@@ -351,6 +351,7 @@ def _ticks(line: str) -> str:
     parts = line.split("`")
     for i in range(0, len(parts), 2):
         parts[i] = re.sub(r"\b([A-Z][a-z]+[A-Z]\w*)\b", r"`\1`", parts[i])
+        parts[i] = re.sub(r"\b([a-z0-9]+(?:_[a-z0-9]+)+)\b", r"`\1`", parts[i])
     return "`".join(parts)
 
 

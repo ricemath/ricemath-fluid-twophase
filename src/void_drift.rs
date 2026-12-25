@@ -95,7 +95,7 @@ use crate::phases::Phases;
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
 /// - Kind: published. Method: `docs/methods/void_drift.md#drift_flux_void_fraction`.
-/// - formula: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of void_drift names it); locator missing; not read by anyone here.
+/// - formula: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
@@ -159,8 +159,8 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
 /// - Kind: published. Method: `docs/methods/void_drift.md#rouhani_axelsson_void_fraction`.
-/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of void_drift names it); locator missing; not read by anyone here.
-/// - formula: Steiner (1993), VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of void_drift names it); locator missing; not read by anyone here.
+/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// - formula: Steiner (1993), VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
@@ -410,7 +410,7 @@ pub fn dix_void_fraction<T: Float>(
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
 /// - Kind: published. Method: `docs/methods/void_drift.md#rouhani_axelsson_2_void_fraction`.
-/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of void_drift names it); locator missing; not read by anyone here.
+/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(
     x: T,
