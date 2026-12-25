@@ -16,7 +16,10 @@ DEFAULT_ADA = ROOT / "ada"
 
 # Functions that cannot have an Ada form: name -> reason. "Not written yet" is not a reason.
 EXCEPTIONS: dict[str, str] = {
-    "phases": "a C struct type (rm_fluid_twophase_phases_u), not a function; Ada has Measured_Phases",
+    "phases": (
+        "a C struct type (rm_fluid_twophase_phases_u), not a function; "
+        "Ada has Measured_Phases"
+    ),
 }
 
 BAD_REASONS = {"", "not written yet"}

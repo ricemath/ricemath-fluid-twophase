@@ -401,6 +401,31 @@ F["rouhani_axelsson_2_void_fraction"] = (
 )
 
 
+# The five basic functions (the phases are four inputs): normal points and points near the
+# ends of x.
+_BASIC_POINTS = [[0.3, *PHASES], [0.8, *PHASES_B], [0.001, *PHASES], [0.999, *PHASES_B]]
+F["homogeneous_void_fraction"] = (
+    lambda x, rl, rg, _ml, _mg: x * rl / (x * rl + (1 - x) * rg),
+    _BASIC_POINTS,
+)
+F["homogeneous_density"] = (
+    lambda x, rl, rg, _ml, _mg: 1 / (x / rg + (1 - x) / rl),
+    _BASIC_POINTS,
+)
+F["mcadams_viscosity"] = (
+    lambda x, _rl, _rg, ml, mg: mg / (x + (1 - x) * mg / ml),
+    _BASIC_POINTS,
+)
+F["lockhart_martinelli_xtt"] = (
+    lambda x, rl, rg, ml, mg: ((1 - x) / x) ** mpf("0.9") * sqrt(rg / rl) * (ml / mg) ** mpf("0.1"),
+    _BASIC_POINTS,
+)
+F["slip_void_fraction"] = (
+    lambda x, rl, rg, _ml, _mg, s: x * rl / (x * rl + s * (1 - x) * rg),
+    [[0.3, *PHASES, 2.0], [0.8, *PHASES_B, 0.5], [0.001, *PHASES, 1.5], [0.999, *PHASES_B, 3.0]],
+)
+
+
 def main(path: str) -> None:
     """Write the reference table to `path`."""
     lines = []

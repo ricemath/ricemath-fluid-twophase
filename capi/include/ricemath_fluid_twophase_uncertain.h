@@ -53,10 +53,30 @@ typedef struct {
  * offset 8). Always inspect note: 0 nothing to report, else kind + 256 * (input position + 1)
  * (see rm_fluidtwophase_note_text). The inputs are independent. Status, null pointers (kind 3 at
  * the argument position of a required phases or out pointer), bad std_dev (kind 1, field
- * "std_dev"), and the rule that out is written only on status 0 are as for _propagate. The five
- * functions of module basic and phases_new have no measured form. */
+ * "std_dev"), and the rule that out is written only on status 0 are as for _propagate.
+ * phases_new has no measured form. */
 const char *rm_fluidtwophase_note_text(int32_t note);
 const char *rm_fluid_twophase_note_text(int32_t note);
+/* homogeneous_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_homogeneous_void_fraction_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
+/* homogeneous_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_homogeneous_void_fraction_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+/* homogeneous_density: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_homogeneous_density_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
+/* homogeneous_density: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_homogeneous_density_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+/* mcadams_viscosity: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_mcadams_viscosity_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
+/* mcadams_viscosity: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_mcadams_viscosity_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+/* lockhart_martinelli_xtt: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_lockhart_martinelli_xtt_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
+/* lockhart_martinelli_xtt: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
+int32_t rm_fluidtwophase_lockhart_martinelli_xtt_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+/* slip_void_fraction: N = 6: x, rho_liquid, rho_gas, mu_liquid, mu_gas, slip */
+int32_t rm_fluidtwophase_slip_void_fraction_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
+/* slip_void_fraction: N = 6: x, rho_liquid, rho_gas, mu_liquid, mu_gas, slip */
+int32_t rm_fluidtwophase_slip_void_fraction_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
 /* zivi_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
 int32_t rm_fluidtwophase_zivi_void_fraction_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
 /* zivi_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
@@ -277,6 +297,16 @@ int32_t rm_fluidtwophase_huq_loth_void_fraction_propagate_f32(const float *value
 int32_t rm_fluidtwophase_baroczy_void_fraction_propagate(const double *values, const double *std_devs, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_fluidtwophase_error_detail *detail);
 /* baroczy_void_fraction: N = 5: x, rho_liquid, rho_gas, mu_liquid, mu_gas */
 int32_t rm_fluidtwophase_baroczy_void_fraction_propagate_f32(const float *values, const float *std_devs, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_density_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_homogeneous_density_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_mcadams_viscosity_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_mcadams_viscosity_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_xtt_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_lockhart_martinelli_xtt_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured slip, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
+int32_t rm_fluid_twophase_slip_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_f32 slip, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluid_twophase_zivi_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluid_twophase_zivi_void_fraction_f32_u(rm_measured_f32 x, const rm_fluid_twophase_phases_f32_u *phases, rm_measured_out_f32 *out, rm_fluidtwophase_error_detail *detail);
 int32_t rm_fluid_twophase_chisholm_void_fraction_u(rm_measured x, const rm_fluid_twophase_phases_u *phases, rm_measured_out *out, rm_fluidtwophase_error_detail *detail);
