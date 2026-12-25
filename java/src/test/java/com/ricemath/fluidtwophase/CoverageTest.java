@@ -86,7 +86,7 @@ public final class CoverageTest {
             Check.that(measured, "Measured overload " + java);
             Check.that(arrays, "Propagate method " + java + "Propagate");
         }
-        Check.that(propagating == 55, "the uncertain header lists 55 functions, found " + propagating);
+        Check.that(propagating == 60, "the uncertain header lists 60 functions, found " + propagating);
         for (Method method : FluidTwophase.class.getDeclaredMethods()) {
             if (Modifier.isPublic(method.getModifiers())) {
                 String base = method.getName().replaceFirst("Propagate$", "");

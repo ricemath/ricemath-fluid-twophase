@@ -108,6 +108,11 @@ are dimensionless (result unit 1). Correlation validity ranges are unchecked; se
 | `CHISHOLM_C_VT` | `ChisholmCVT` (12) |
 | `CHISHOLM_C_TV` | `ChisholmCTV` (10) |
 | `CHISHOLM_C_VV` | `ChisholmCVV` (5) |
+| `slip_void_fraction_u`, `slip_void_fraction_propagate` | `SlipVoidFractionU`, `SlipVoidFractionPropagate` |
+| `homogeneous_void_fraction_u`, `homogeneous_void_fraction_propagate` | `HomogeneousVoidFractionU`, `HomogeneousVoidFractionPropagate` |
+| `homogeneous_density_u`, `homogeneous_density_propagate` | `HomogeneousDensityU`, `HomogeneousDensityPropagate` |
+| `mcadams_viscosity_u`, `mcadams_viscosity_propagate` | `McadamsViscosityU`, `McadamsViscosityPropagate` |
+| `lockhart_martinelli_xtt_u`, `lockhart_martinelli_xtt_propagate` | `LockhartMartinelliXttU`, `LockhartMartinelliXttPropagate` |
 | `VERSION` | `Version` |
 
 ## Errors
