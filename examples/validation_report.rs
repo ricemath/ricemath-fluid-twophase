@@ -3,6 +3,30 @@
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 
+use ricemath_fluid_twophase::boiling_condensation::{
+    chen_enhancement_factor, chen_suppression_factor, cooper_pool_boiling_htc,
+    nusselt_vertical_condensation_htc, shah_condensation_htc, thom_boiling_superheat,
+    thom_void_fraction,
+};
+use ricemath_fluid_twophase::chisholm::{
+    chisholm_b_coefficient, chisholm_b_gradient, chisholm_b_multiplier,
+};
+use ricemath_fluid_twophase::critical_fittings::{
+    critical_mass_flux_leung, critical_pressure_ratio_leung, critical_slip_ratio_fauske,
+    critical_slip_ratio_moody, fitting_multiplier_chisholm, fitting_multiplier_homogeneous,
+};
+use ricemath_fluid_twophase::flow::{drift_flux_quality, total_superficial_velocity};
+use ricemath_fluid_twophase::gradient::{gronnerud_gradient, gronnerud_multiplier};
+use ricemath_fluid_twophase::separated::{
+    acceleration_pressure_change, homogeneous_acceleration_pressure_change,
+};
+use ricemath_fluid_twophase::void_drift::{
+    dix_void_fraction, gregory_scott_void_fraction, nicklin_wilkes_davidson_void_fraction,
+    rouhani_axelsson_2_void_fraction,
+};
+use ricemath_fluid_twophase::void_slip::{
+    baroczy_void_fraction, fauske_void_fraction, huq_loth_void_fraction,
+};
 use ricemath_fluid_twophase::{
     Error, Float, armand_void_fraction, chisholm_gas_multiplier, chisholm_liquid_multiplier,
     chisholm_void_fraction, drift_flux_void_fraction, equilibrium_quality, friction_gradient,
@@ -43,7 +67,12 @@ mod common {
 
         /// Reads `tests/fixtures/<name>`.
         pub(crate) fn read_file(name: &str) -> io::Result<Self> {
-            let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+            Self::read_in("fixtures", name)
+        }
+
+        /// Reads `tests/<dir>/<name>` (`dir` is `fixtures` or `data`).
+        pub(crate) fn read_in(dir: &str, name: &str) -> io::Result<Self> {
+            let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", dir, name]
                 .iter()
                 .collect();
             let text = fs::read_to_string(&path)?;
@@ -268,6 +297,102 @@ mod common {
         Ok(state.report)
     }
 
+    /// How the bound of a value row is made.
+    #[derive(Clone, Copy)]
+    pub(crate) enum Bound {
+        /// `k * eps * scale` from the columns `k` and `scale` of the row.
+        Columns,
+        /// `rel * |o|` (the files without the columns `k` and `scale`); the unit is `eps * |o|`.
+        Relative(f64),
+    }
+
+    /// The file of the type `T`: `base.tsv` for f64, `base_f32.tsv` for f32.
+    fn file_name<T: Float>(base: &str) -> String {
+        if T::MANTISSA_DIGITS == 53 {
+            format!("{base}.tsv")
+        } else {
+            format!("{base}_f32.tsv")
+        }
+    }
+
+    /// Replays the rows of `function` in `tests/<dir>/<base>[_f32].tsv` through `f(args)`: the
+    /// same checks as the tests of the function (route O; route X where the file has the column
+    /// `x`). With `cap`, a value row with `o > 1` must give `NoValue` (drift-flux quality).
+    pub(crate) fn replay_file<T: Float, F: Fn(&[T]) -> Result<T, Error>>(
+        dir: &str,
+        base: &str,
+        function: &str,
+        bound_kind: Bound,
+        cap: bool,
+        f: F,
+    ) -> io::Result<Report> {
+        let t = Table::read_in(dir, &file_name::<T>(base))?;
+        let has_x = t.columns.iter().any(|c| c == "x");
+        let mut report = Report::default();
+        let mut failures: Vec<String> = Vec::new();
+        for r in &t.rows {
+            if t.field(r, "function")? != function {
+                continue;
+            }
+            report.rows += 1;
+            let a = args::<T>(&t, r)?;
+            let at = format!(
+                "{} {function} args={:?}",
+                t.name,
+                a.iter().map(|v| v.to_f64()).collect::<Vec<_>>()
+            );
+            let got = f(&a);
+            let error = t.field(r, "error")?;
+            let o = if error == "-" {
+                num(t.field(r, "o")?)?
+            } else {
+                0.0
+            };
+            let capped = cap && error == "-" && o > 1.0;
+            if error != "-" || capped {
+                report.error_rows += 1;
+                let want = if capped { "NoValue" } else { error };
+                if !is_error(want, &got) {
+                    failures.push(format!("{at}: expected {want}, got {got:?}"));
+                }
+                continue;
+            }
+            let y = match got {
+                Ok(y) => y.to_f64(),
+                Err(err) => {
+                    failures.push(format!("{at}: expected a value, got the error {err:?}"));
+                    continue;
+                }
+            };
+            let (unit, bound) = match bound_kind {
+                Bound::Columns => {
+                    let unit = eps::<T>() * num(t.field(r, "scale")?)?;
+                    (unit, num(t.field(r, "k")?)? * unit)
+                }
+                Bound::Relative(rel) => (eps::<T>() * o.abs(), rel * o.abs()),
+            };
+            if unit > 0.0 {
+                report.worst = report.worst.max((y - o).abs() / unit);
+            }
+            if !within((y - o).abs(), bound) {
+                failures.push(format!(
+                    "{at}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
+                ));
+            }
+            if has_x && t.field(r, "x")? != "-" {
+                let x = num(t.field(r, "x")?)?;
+                report.x_rows += 1;
+                if !within((y - x).abs(), bound + (x - o).abs()) {
+                    failures.push(format!("{at}: route X: got {y:e}, route X {x:e}"));
+                }
+            }
+        }
+        assert!(report.rows > 0, "{}: no rows of {function}", t.name);
+        finish(&t.name, &failures);
+        writeln!(io::stderr(), "{} {function}: {report:?}", t.name)?;
+        Ok(report)
+    }
+
     #[cfg(test)]
     mod tests {
         use super::{Table, num, phases};
@@ -383,6 +508,103 @@ fn flow_reports<T: Float>() -> io::Result<[(&'static str, common::Report); 5]> {
     ])
 }
 
+// The same, for the functions whose rows are in `tests/data/` or in their own fixture file.
+macro_rules! replay_data {
+    ($function:ident; $dir:literal, $base:literal, $bound:expr, $cap:literal; $a:ident [$($arg:pat),*] => ($($value:expr),+)) => {
+        (stringify!($function), common::replay_file::<T, _>($dir, $base, stringify!($function), $bound, $cap, |$a| {
+            let [$($arg),*] = *$a else {
+                return Err(Error::InvalidInput {
+                    name: "args",
+                    reason: "fixture arguments do not match the function signature",
+                });
+            };
+            $function($($value),+)
+        })?)
+    };
+}
+
+type Reports<const N: usize> = io::Result<[(&'static str, common::Report); N]>;
+
+fn boiling_reports<T: Float>() -> Reports<7> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { thom_void_fraction; "fixtures", "boiling_condensation", b, false; a [a0, a1] => (a0, a1) },
+        replay_data! { thom_boiling_superheat; "fixtures", "boiling_condensation", b, false; a [a0, a1] => (a0, a1) },
+        replay_data! { cooper_pool_boiling_htc; "fixtures", "boiling_condensation", b, false; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+        replay_data! { chen_enhancement_factor; "fixtures", "boiling_condensation", b, false; a [a0] => (a0) },
+        replay_data! { chen_suppression_factor; "fixtures", "boiling_condensation", b, false; a [a0] => (a0) },
+        replay_data! { nusselt_vertical_condensation_htc; "fixtures", "boiling_condensation", b, false; a [a0, a1, a2, a3, a4, a5, a6, a7] => (a0, a1, a2, a3, a4, a5, a6, a7) },
+        replay_data! { shah_condensation_htc; "fixtures", "boiling_condensation", b, false; a [a0, a1, a2] => (a0, a1, a2) },
+    ])
+}
+
+fn chisholm_b_reports<T: Float>() -> Reports<3> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { chisholm_b_coefficient; "data", "chisholm_b", b, false; a [a0, a1] => (a0, a1) },
+        replay_data! { chisholm_b_multiplier; "data", "chisholm_b", b, false; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+        replay_data! { chisholm_b_gradient; "data", "chisholm_b", b, false; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+    ])
+}
+
+fn flow_2_reports<T: Float>() -> Reports<2> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { drift_flux_quality; "data", "flow_2", b, true; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
+        replay_data! { total_superficial_velocity; "data", "flow_2", b, false; a [a0, _, _, _, _, a5] => (a0, common::phases(a, 1)?, a5) },
+    ])
+}
+
+fn gronnerud_reports<T: Float>() -> Reports<2> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { gronnerud_gradient; "data", "gronnerud", b, false; a [a0, _, _, _, _, a5, a6, a7, a8] => (a0, common::phases(a, 1)?, a5, a6, a7, a8) },
+        replay_data! { gronnerud_multiplier; "data", "gronnerud", b, false; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
+    ])
+}
+
+fn acceleration_reports<T: Float>() -> Reports<2> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { acceleration_pressure_change; "data", "acceleration", b, false; a [a0, a1, a2, _, _, _, _, a7, a8, _, _, _, _] => (a0, a1, a2, common::phases(a, 3)?, a7, a8, common::phases(a, 9)?) },
+        replay_data! { homogeneous_acceleration_pressure_change; "data", "acceleration", b, false; a [a0, a1, _, _, _, _, a6, _, _, _, _] => (a0, a1, common::phases(a, 2)?, a6, common::phases(a, 7)?) },
+    ])
+}
+
+fn drift_2_reports<T: Float>() -> Reports<4> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { gregory_scott_void_fraction; "data", "drift_2", b, false; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay_data! { nicklin_wilkes_davidson_void_fraction; "data", "drift_2", b, false; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
+        replay_data! { dix_void_fraction; "data", "drift_2", b, false; a [a0, _, _, _, _, a5, a6, a7] => (a0, common::phases(a, 1)?, a5, a6, a7) },
+        replay_data! { rouhani_axelsson_2_void_fraction; "data", "drift_2", b, false; a [a0, _, _, _, _, a5, a6, a7, a8] => (a0, common::phases(a, 1)?, a5, a6, a7, a8) },
+    ])
+}
+
+fn void_slip_2_reports<T: Float>() -> Reports<3> {
+    let b = common::Bound::Columns;
+    Ok([
+        replay_data! { fauske_void_fraction; "data", "void_slip_2", b, false; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay_data! { huq_loth_void_fraction; "data", "void_slip_2", b, false; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+        replay_data! { baroczy_void_fraction; "data", "void_slip_2", b, false; a [a0, _, _, _, _] => (a0, common::phases(a, 1)?) },
+    ])
+}
+
+/// The fixture of the critical-flow functions has only f64 rows and no `k` and `scale`: the
+/// bound is a relative `1e-14`, as in `tests/critical_fittings.rs`.
+fn critical_reports() -> Reports<6> {
+    type T = f64;
+    let b = common::Bound::Relative(1e-14);
+    Ok([
+        replay_data! { critical_pressure_ratio_leung; "fixtures", "critical_fittings", b, false; a [a0] => (a0) },
+        replay_data! { critical_mass_flux_leung; "fixtures", "critical_fittings", b, false; a [a0, a1, a2] => (a0, a1, a2) },
+        replay_data! { critical_slip_ratio_fauske; "fixtures", "critical_fittings", b, false; a [a0, a1] => (a0, a1) },
+        replay_data! { critical_slip_ratio_moody; "fixtures", "critical_fittings", b, false; a [a0, a1] => (a0, a1) },
+        replay_data! { fitting_multiplier_homogeneous; "fixtures", "critical_fittings", b, false; a [a0, a1, a2] => (a0, a1, a2) },
+        replay_data! { fitting_multiplier_chisholm; "fixtures", "critical_fittings", b, false; a [a0, a1, a2, a3] => (a0, a1, a2, a3) },
+    ])
+}
+
 fn reports<T: Float>() -> io::Result<impl Iterator<Item = (&'static str, common::Report)>> {
     Ok(basic_reports::<T>()?
         .into_iter()
@@ -392,19 +614,31 @@ fn reports<T: Float>() -> io::Result<impl Iterator<Item = (&'static str, common:
         .chain(friedel_reports::<T>()?)
         .chain(gradient_reports::<T>()?)
         .chain(separated_reports::<T>()?)
-        .chain(flow_reports::<T>()?))
+        .chain(flow_reports::<T>()?)
+        .chain(boiling_reports::<T>()?)
+        .chain(chisholm_b_reports::<T>()?)
+        .chain(flow_2_reports::<T>()?)
+        .chain(gronnerud_reports::<T>()?)
+        .chain(acceleration_reports::<T>()?)
+        .chain(drift_2_reports::<T>()?)
+        .chain(void_slip_2_reports::<T>()?))
 }
 
 fn write_report(output: &mut impl Write) -> io::Result<()> {
     let doubles = reports::<f64>()?;
     let singles = reports::<f32>()?;
     writeln!(output, "[")?;
-    let mut entries = doubles
-        .zip(singles)
-        .flat_map(|(double, single)| [("f64", double), ("f32", single)])
-        .peekable();
-    while let Some((precision, (name, report))) = entries.next() {
-        let comma = if entries.peek().is_some() { "," } else { "" };
+    let mut list: Vec<(&str, &str, common::Report)> = Vec::new();
+    for (double, single) in doubles.zip(singles) {
+        list.push(("f64", double.0, double.1));
+        list.push(("f32", single.0, single.1));
+    }
+    for (name, report) in critical_reports()? {
+        list.push(("f64", name, report));
+    }
+    let last = list.len();
+    for (i, (precision, name, report)) in list.into_iter().enumerate() {
+        let comma = if i + 1 < last { "," } else { "" };
         writeln!(
             output,
             "  {{\"name\":\"{name}\",\"type\":\"{precision}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}{comma}",
