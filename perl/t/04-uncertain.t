@@ -141,5 +141,18 @@ for my $row (@rows) {
     like( "$error", qr/unavailable|jump|seam/xi, 'the error gives the reason' );
 }
 
+# Scenario Perl invalid input in the five functions of module basic.
+{
+    my %phases = ( rho_liquid => 958.35, rho_gas => 0.5975, mu_liquid => 2.82e-4, mu_gas => 1.227e-5 );
+    my $measured = measured_phases( \%phases, 0.01 );
+    for my $name (qw(slip_void_fraction homogeneous_void_fraction homogeneous_density
+        mcadams_viscosity lockhart_martinelli_xtt)) {
+        my @call = ( { value => 1.5, std_dev => 0.01 }, $measured );
+        push @call, { value => 2, std_dev => 0.1 } if $name eq 'slip_void_fraction';
+        my $failure = dies { Math::RiceMath::FluidTwophase->can($name)->(@call) };
+        ok( defined $failure, "$name refuses x above 1 with an uncertain input" );
+    }
+}
+
 done_testing;
 1;
