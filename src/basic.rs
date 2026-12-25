@@ -290,21 +290,40 @@ fn meta6(a: &[f64; 6]) -> Meta<6> {
     }
 }
 
+type D5 = Dual<f64, 5>;
+type Fn5 = fn(D5, Phases<D5>) -> Result<D5, Error>;
+
 /// Exact slopes of a five-input function by dual numbers; NaN when the plain call fails.
-fn grad5(
-    a: &[f64; 5],
-    f: fn(Dual<f64, 5>, Phases<Dual<f64, 5>>) -> Result<Dual<f64, 5>, Error>,
-) -> [f64; 5] {
-    let d: [Dual<f64, 5>; 5] = core::array::from_fn(|i| Dual::variable(a[i], i).unwrap());
-    Phases::new(d[1], d[2], d[3], d[4])
-        .and_then(|ph| f(d[0], ph))
+fn grad5(a: &[f64; 5], f: Fn5) -> [f64; 5] {
+    let [a0, a1, a2, a3, a4] = *a;
+    let (Some(d0), Some(d1), Some(d2), Some(d3), Some(d4)) = (
+        Dual::variable(a0, 0),
+        Dual::variable(a1, 1),
+        Dual::variable(a2, 2),
+        Dual::variable(a3, 3),
+        Dual::variable(a4, 4),
+    ) else {
+        return [f64::NAN; 5];
+    };
+    Phases::new(d1, d2, d3, d4)
+        .and_then(|ph| f(d0, ph))
         .map_or([f64::NAN; 5], |r| *r.parts())
 }
 
 fn slip_grad(a: &[f64; 6]) -> [f64; 6] {
-    let d: [Dual<f64, 6>; 6] = core::array::from_fn(|i| Dual::variable(a[i], i).unwrap());
-    Phases::new(d[1], d[2], d[3], d[4])
-        .and_then(|ph| slip_void_fraction(d[0], ph, d[5]))
+    let [a0, a1, a2, a3, a4, a5] = *a;
+    let (Some(d0), Some(d1), Some(d2), Some(d3), Some(d4), Some(d5)) = (
+        Dual::variable(a0, 0),
+        Dual::variable(a1, 1),
+        Dual::variable(a2, 2),
+        Dual::variable(a3, 3),
+        Dual::variable(a4, 4),
+        Dual::variable(a5, 5),
+    ) else {
+        return [f64::NAN; 6];
+    };
+    Phases::new(d1, d2, d3, d4)
+        .and_then(|ph| slip_void_fraction(d0, ph, d5))
         .map_or([f64::NAN; 6], |r| *r.parts())
 }
 
@@ -579,7 +598,7 @@ pub fn homogeneous_density_propagate(
 ///
 /// # Usage
 ///
-/// Use it to carry the uncertainty of the inputs to `mcadams_viscosity` (the McAdams mixture viscosity). The plain call is
+/// Use it to carry the uncertainty of the inputs to `mcadams_viscosity` (the `McAdams` mixture viscosity). The plain call is
 /// unchanged; give one `Measured` for each input: `x`, `phases`. A nominal value within 2 standard
 /// deviations of a limit of its range gives the `near_limit` warning.
 ///
