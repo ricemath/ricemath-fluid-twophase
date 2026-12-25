@@ -28,10 +28,9 @@ _functions = importlib.import_module("pyrmathfluidtwophase._functions")
 FUNCTIONS = _functions.FUNCTIONS
 TABLE = _functions.TABLE
 
-pytestmark = pytest.mark.skipif(
-    fluid.BACKEND != "ctypes" or not Path(os.environ["RICEMATH_FLUID_TWOPHASE_LIB"]).is_file(),
-    reason="needs the ctypes route and the built C library",
-)
+
+if fluid.BACKEND != "ctypes" or not Path(os.environ["RICEMATH_FLUID_TWOPHASE_LIB"]).is_file():
+    pytest.skip("needs the ctypes route and the built C library", allow_module_level=True)
 
 PHASES = fluid.Phases(958.35, 0.5975, 2.82e-4, 1.227e-5)
 PHASE_FIELDS = ("rho_liquid", "rho_gas", "mu_liquid", "mu_gas")
