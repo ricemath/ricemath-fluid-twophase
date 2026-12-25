@@ -11,6 +11,7 @@
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 static unsigned registrations;
 static unsigned failures;
