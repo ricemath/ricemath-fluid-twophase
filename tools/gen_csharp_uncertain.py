@@ -16,7 +16,8 @@ _SPEC = importlib.util.spec_from_file_location(
     "gen_java_uncertain", Path(__file__).resolve().with_name("gen_java_uncertain.py")
 )
 if _SPEC is None or _SPEC.loader is None:
-    raise ImportError("cannot load tools/gen_java_uncertain.py")
+    msg = "cannot load tools/gen_java_uncertain.py"
+    raise ImportError(msg)
 _JAVA = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_JAVA)
 ROOT = _JAVA.ROOT
