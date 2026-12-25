@@ -3,6 +3,22 @@ namespace RiceMath.FluidTwophase;
 /// <summary>The checks and conversions that the generated Propagate methods share.</summary>
 internal static class Propagation
 {
+    internal delegate int Call(double[] values, double[] stdDevs, double[]? corr, out double value, out double stdDev, out int note, Span<double> grad, ref NativeDetail detail);
+
+    internal static MeasuredResult Run(string output, string[] names, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation, Call call)
+    {
+        Check(names, values, stdDevs, correlation);
+        double[] grad = new double[names.Length];
+        var detail = default(NativeDetail);
+        int status = call(values.ToArray(), stdDevs.ToArray(), Flatten(correlation), out double value, out double stdDev, out int note, grad, ref detail);
+        if (status != 0)
+        {
+            throw FluidTwophaseException.FromNative(status, in detail);
+        }
+
+        return MeasuredResult.FromNote(value, stdDev, note, grad, names, output);
+    }
+
     internal static void Check(string[] names, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation)
     {
         int n = names.Length;
