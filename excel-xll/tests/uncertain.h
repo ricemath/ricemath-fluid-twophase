@@ -1,3 +1,5 @@
+#include "ricemath_fluid_twophase_uncertain.h"
+#include <math.h>
 /* Given the _U worksheet functions, each one agrees with the reference file, the plain call and the C library. */
 enum { UNC_MAX = 16, UNC_TOKENS = 64 };
 typedef XLOPER12 *(*unc_fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
@@ -22,7 +24,8 @@ static void unc_cells(const double *numbers, unsigned count, XLOPER12 *cells, XL
 }
 /* One call: copies the three output numbers; returns 0 when the UDF gives an error. */
 static int unc_call(unc_fn call, const double *v, const double *s, const double *c, unsigned n, double *out, int32_t *error) {
-    XLOPER12 vc[UNC_MAX], sc[UNC_MAX], cc[UNC_MAX * UNC_MAX]; XLOPER12 vr, sr, cr = {.xltype = xltypeMissing};
+    XLOPER12 vc[UNC_MAX]; XLOPER12 sc[UNC_MAX]; XLOPER12 cc[UNC_MAX * UNC_MAX];
+    XLOPER12 vr; XLOPER12 sr; XLOPER12 cr = {.xltype = xltypeMissing};
     unc_cells(v, n, vc, &vr, 1, n); unc_cells(s, n, sc, &sr, n, 1);
     if (c != NULL) { unc_cells(c, n * n, cc, &cr, n, n); }
     const XLOPER12 *got = call(&vr, &sr, &cr);
@@ -31,33 +34,39 @@ static int unc_call(unc_fn call, const double *v, const double *s, const double 
     for (unsigned i = 0; i < 3; ++i) { out[i] = got->val.array.lparray[i].val.num; }
     return 1;
 }
+/* Given two inputs with a slope and rho 0.5 between them, the std_dev follows the full formula. */
+static unsigned unc_correlated(unc_fn call, unsigned index, const double *v, const double *s, const double *grad, double variance) {
+    unsigned n = unc_names[index].count; unsigned a = n; unsigned b = n; double out[3]; int32_t error = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        if (grad[i] * s[i] == 0.0) { continue; }
+        if (a == n) { a = i; } else if (b == n) { b = i; }
+    }
+    if (b == n) { return 2; } /* no pair: try the next row */
+    double c[UNC_MAX * UNC_MAX] = {0};
+    for (unsigned i = 0; i < n; ++i) { c[i * n + i] = 1.0; }
+    c[a * n + b] = 0.5; c[b * n + a] = 0.5;
+    double corr_variance = variance + (grad[a] * grad[b] * s[a] * s[b]);
+    if (unc_call(call, v, s, c, n, out, &error) && unc_close(out[1], sqrt(corr_variance), 1e-8)) { return 0; }
+    fprintf(stderr, "XLL _U %s: correlated std_dev differs\n", unc_names[index].name); return 1;
+}
 /* Given a reference row, the _U value and std_dev agree with it and the value has the bits of the plain call. */
-static unsigned unc_row(HMODULE library, unsigned index, unc_fn call, double *v, double value, const double *grad, int *did_correlated) {
-    unsigned n = unc_names[index].count; double s[UNC_MAX]; double out[3]; int32_t error = 0; unsigned bad = 0;
-    for (unsigned i = 0; i < n; ++i) { s[i] = 0.01 * fabs(v[i]); }
-    double variance = 0.0; for (unsigned i = 0; i < n; ++i) { variance += grad[i] * grad[i] * s[i] * s[i]; }
+static unsigned unc_row(HMODULE library, unsigned index, unc_fn call, const double *v, double value, const double *grad, int *did_correlated) {
+    unsigned n = unc_names[index].count; double s[UNC_MAX] = {0}; double out[3]; int32_t error = 0; unsigned bad = 0;
+    double variance = 0.0;
+    for (unsigned i = 0; i < n; ++i) { s[i] = 0.01 * fabs(v[i]); variance += grad[i] * grad[i] * s[i] * s[i]; }
     if (!unc_call(call, v, s, NULL, n, out, &error)) { fprintf(stderr, "XLL _U %s: error %d\n", unc_names[index].name, (int)error); return 1; }
     if (!unc_close(out[0], value, 1e-9) || (variance > 0.0 && !unc_close(out[1], sqrt(variance), 1e-8)) || out[2] != 0.0) {
         fprintf(stderr, "XLL _U %s: value %.17g std_dev %.17g note %g differ from the reference\n", unc_names[index].name, out[0], out[1], out[2]); ++bad;
     }
+    double inputs[UNC_MAX]; memcpy(inputs, v, sizeof inputs);
     unsigned registered = 0; /* the plain UDF gives the plain bits; the helper checks them against the C core */
-    const XLOPER12 *plain = replay_call(library, unc_names[index].name, v, n, 0, bits(out[0]), &registered);
+    const XLOPER12 *plain = replay_call(library, unc_names[index].name, inputs, n, 0, bits(out[0]), &registered);
     if (plain == NULL || plain->xltype != xltypeNum || bits(plain->val.num) != bits(out[0])) {
         fprintf(stderr, "XLL _U %s: value bits differ from the plain call\n", unc_names[index].name); ++bad;
     }
-    if (*did_correlated == 0 && n >= 2) { /* correlated case: rho 0.5 between the first two inputs with a slope */
-        unsigned a = n, b = n;
-        for (unsigned i = 0; i < n; ++i) { if (grad[i] * s[i] != 0.0) { if (a == n) { a = i; } else if (b == n) { b = i; } } }
-        if (b != n) {
-            double c[UNC_MAX * UNC_MAX] = {0};
-            for (unsigned i = 0; i < n; ++i) { c[i * n + i] = 1.0; }
-            c[a * n + b] = 0.5; c[b * n + a] = 0.5;
-            double corr_variance = variance + 2.0 * 0.5 * grad[a] * grad[b] * s[a] * s[b];
-            if (!unc_call(call, v, s, c, n, out, &error) || !unc_close(out[1], sqrt(corr_variance), 1e-8)) {
-                fprintf(stderr, "XLL _U %s: correlated std_dev differs\n", unc_names[index].name); ++bad;
-            }
-            *did_correlated = 1;
-        }
+    if (*did_correlated == 0 && n >= 2) {
+        unsigned state = unc_correlated(call, index, v, s, grad, variance);
+        if (state != 2) { *did_correlated = 1; bad += state; }
     }
     return bad;
 }
@@ -69,7 +78,7 @@ static unsigned unc_reference(HMODULE library, unsigned index, unc_fn call, unsi
         char *tokens[UNC_TOKENS]; unsigned count = 0; line[strcspn(line, "\r\n")] = '\0';
         for (char *p = line; count < UNC_TOKENS; ++count) { tokens[count] = p; p = strchr(p, '\t'); if (p == NULL) { ++count; break; } *p++ = '\0'; }
         if (count != 2 * n + 3 || strcmp(tokens[0], unc_names[index].name) != 0) { continue; }
-        double v[UNC_MAX]; double grad[UNC_MAX];
+        double v[UNC_MAX] = {0}; double grad[UNC_MAX] = {0};
         for (unsigned i = 0; i < n; ++i) { v[i] = strtod(tokens[2 + i], NULL); grad[i] = strtod(tokens[3 + n + i], NULL); }
         bad += unc_row(library, index, call, v, strtod(tokens[2 + n], NULL), grad, &did_correlated); ++*rows;
     }
@@ -86,9 +95,9 @@ static unsigned unc_limits(HMODULE library) {
     if (!unc_call(call, r, rs, NULL, 6, out, &error) || (int32_t)out[2] != 1 + 256 * 1 || !(fabs(out[1]) <= 1e300)) { fprintf(stderr, "XLL _U slip_ratio near-limit case failed\n"); ++bad; }
     address = GetProcAddress(library, "xll_friedel_multiplier_u"); memcpy((void *)&call, (const void *)&address, sizeof call);
     const double f[11] = {0.0, 1000.0, 1.0, 0.001, 1.8e-5, 0.07, 300.0, 0.05, 0.02, 0.02, 9.81};
-    double fs[11] = {0.01, 0.0}; /* x at the edge with a std_dev: no slope, unavailable */
+    const double fs[11] = {0.01, 0.0}; /* x at the edge with a std_dev: no slope, unavailable */
     if (unc_call(call, f, fs, NULL, 11, out, &error) || error != xlerrNA) { fprintf(stderr, "XLL _U seam case failed\n"); ++bad; }
-    double bad_s[11] = {-1.0}; /* a negative std_dev is an error */
+    const double bad_s[11] = {-1.0}; /* a negative std_dev is an error */
     if (unc_call(call, f, bad_s, NULL, 11, out, &error) || error == xlerrNA) { fprintf(stderr, "XLL _U bad std_dev case failed\n"); ++bad; }
     return bad;
 }

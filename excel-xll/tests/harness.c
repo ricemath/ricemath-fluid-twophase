@@ -1,7 +1,6 @@
 /* Given the XLL, opening it registers each UDF; calls preserve C bits and errors. */
 #include "xll_abi.h"
 #include "ricemath_fluidtwophase.h"
-#include "ricemath_fluid_twophase_uncertain.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
@@ -12,7 +11,6 @@
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 
 static unsigned registrations;
 static unsigned failures;
