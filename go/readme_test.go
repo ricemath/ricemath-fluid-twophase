@@ -32,7 +32,7 @@ func readmeExamples(t *testing.T) (programs, snippets []readmeExample) {
 	for _, m := range quick.FindAllStringSubmatch(page, -1) {
 		programs = append(programs, readmeExample{strings.TrimSuffix(m[1], "\n"), strings.TrimSuffix(m[2], "\n")})
 	}
-	sections := regexp.MustCompile("(?ms)^  ```go\n(.*?\n)??  ```\n\n  ```text\n(.*?\n)??  ```\n")
+	sections := regexp.MustCompile("(?ms)^ {2}```go\n(.*?\n)?? {2}```\n\n {2}```text\n(.*?\n)?? {2}```\n")
 	for _, m := range sections.FindAllStringSubmatch(page, -1) {
 		snippets = append(snippets, readmeExample{unindent(m[1]), unindent(m[2])})
 	}
