@@ -100,7 +100,8 @@ test_that("Unchanged plain R calls", {
                      c(fluidtwophase:::.spec[[name]], "single"))
   }
   expect_error(zivi_void_fraction("a", PHASES), "must be a numeric vector of length 1")
-  expect_true(is.na(utils::packageDescription("fluidtwophase")$Imports))
+  imports <- utils::packageDescription("fluidtwophase")$Imports
+  expect_true(is.null(imports) || is.na(imports))
 })
 
 test_that("R measured arguments", {
@@ -156,7 +157,7 @@ test_that("R shared input cancellation", {
 test_that("R binding errors", {
   klass <- function(expr) tryCatch(expr, error = function(e) e)
   for (s in c(-1, NaN)) {
-    e <- klass(zivi_void_fraction(lin(0.3, s), PHASES))
+    e <- klass(zivi_void_fraction(structure(list(nominal = 0.3, std_dev = s), class = "fixed"), PHASES))
     expect_s3_class(e, "fluidtwophase_error")
     expect_match(conditionMessage(e), "std_dev")
   }
