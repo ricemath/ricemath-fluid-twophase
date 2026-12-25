@@ -25,9 +25,8 @@
 }
 
 .is_measured <- function(x, env) {
-  is.object(x) || is.list(x) && !is.null(names(x)) &&
-    all(c("nominal", "std_dev") %in% names(x)) -> candidate
-  candidate && !is.null(.accessor(x, "nominal", env)) && !is.null(.accessor(x, "std_dev", env))
+  (is.object(x) || (is.list(x) && !is.null(names(x)))) &&
+    !is.null(.accessor(x, "nominal", env)) && !is.null(.accessor(x, "std_dev", env))
 }
 
 # TRUE when an argument is an uncertain object. Plain numbers return at the first test.
