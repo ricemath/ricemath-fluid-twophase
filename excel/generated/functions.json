@@ -1835,6 +1835,2572 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "SLIP_VOID_FRACTION_U",
+      "name": "SLIP_VOID_FRACTION_U",
+      "description": "One row of a cell range: value, standard deviation, note. */ export type Row = (number | string)[][]; /** An empty cell counts as a standard deviation of 0; any other value goes to the library unchanged. */ function deviation(value: unknown): number { return value === \"\" || value === null || value === undefined ? 0 : (value as number); } function measured(value: number, std_dev: number): Measured { return { value, stdDev: deviation(std_dev) }; } /** Read four values from a range (2 by 2, a row, a column) in the order of Phases. */ function four(range: unknown): unknown[] { if (Array.isArray(range)) return (range as unknown[]).flat(); const named = range as Record<string, unknown>; return [named.rho_liquid, named.rho_gas, named.mu_liquid, named.mu_gas]; } function phases_input(values: Phases, devs: Phases): PhasesInput { const v = four(values) as number[]; const d = four(devs) as number[]; const at = (i: number): Input => measured(v[i] ?? Number.NaN, d[i] ?? 0); return [at(0), at(1), at(2), at(3)]; } /** The value, the standard deviation and the note of a result; an unavailable output is #N/A with the reason. */ function row(result: UncertainResult): Row { const reason = result.unavailable.stdDev; if (reason !== undefined || result.stdDev === null) return unavailable(reason ?? \"std_dev is not available\"); const warning = result.warnings[0]; return [[result.value, result.stdDev, warning ? `near_limit: ${warning.input}` : \"\"]]; } /** Return the gas void fraction from quality and slip ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip",
+          "description": "Gas velocity over liquid velocity (unitless), finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip_std_dev",
+          "description": "Standard deviation of slip, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_VOID_FRACTION_U",
+      "name": "HOMOGENEOUS_VOID_FRACTION_U",
+      "description": "Return the homogeneous gas void fraction at equal phase velocities, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_DENSITY_U",
+      "name": "HOMOGENEOUS_DENSITY_U",
+      "description": "Return the density of the homogeneous mixture, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MCADAMS_VISCOSITY_U",
+      "name": "MCADAMS_VISCOSITY_U",
+      "description": "Return the McAdams dynamic viscosity of the homogeneous mixture, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "Liquid/gas densities (kg/m^3) and dynamic viscosities (Pa s), finite and positive; gas density must be below liquid density and gas viscosity at most liquid viscosity, in rho_liquid, rho_gas, mu_liquid, mu_gas order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_XTT_U",
+      "name": "LOCKHART_MARTINELLI_XTT_U",
+      "description": "Return the turbulent-turbulent Lockhart-Martinelli parameter, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MARTINELLI_PARAMETER_U",
+      "name": "MARTINELLI_PARAMETER_U",
+      "description": "Return the Martinelli parameter from phase-alone gradients, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "dp_liquid",
+          "description": "Liquid phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas",
+          "description": "Gas phase gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_std_dev",
+          "description": "Standard deviation of dp_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_std_dev",
+          "description": "Standard deviation of dp_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_LIQUID_MULTIPLIER_U",
+      "name": "CHISHOLM_LIQUID_MULTIPLIER_U",
+      "description": "Return Chisholm’s liquid phase multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "martinelli",
+          "description": "Martinelli parameter (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "martinelli_std_dev",
+          "description": "Standard deviation of martinelli, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_GAS_MULTIPLIER_U",
+      "name": "CHISHOLM_GAS_MULTIPLIER_U",
+      "description": "Return Chisholm’s gas phase multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "martinelli",
+          "description": "Martinelli parameter (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "martinelli_std_dev",
+          "description": "Standard deviation of martinelli, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_GRADIENT_U",
+      "name": "LOCKHART_MARTINELLI_GRADIENT_U",
+      "description": "Return the Lockhart-Martinelli frictional gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "dp_liquid",
+          "description": "Liquid phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas",
+          "description": "Gas phase gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Chisholm coefficient (unitless), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_std_dev",
+          "description": "Standard deviation of dp_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_std_dev",
+          "description": "Standard deviation of dp_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_std_dev",
+          "description": "Standard deviation of c, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_COEFFICIENT_U",
+      "name": "CHISHOLM_B_COEFFICIENT_U",
+      "description": "Return Chisholm’s piecewise B coefficient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Square-root gas-only/liquid-only gradient ratio (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_MULTIPLIER_U",
+      "name": "CHISHOLM_B_MULTIPLIER_U",
+      "description": "Return Chisholm’s B-method liquid-only multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only_std_dev",
+          "description": "Standard deviation of dp_liquid_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only_std_dev",
+          "description": "Standard deviation of dp_gas_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_B_GRADIENT_U",
+      "name": "CHISHOLM_B_GRADIENT_U",
+      "description": "Return Chisholm’s B-method frictional gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only_std_dev",
+          "description": "Standard deviation of dp_liquid_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only_std_dev",
+          "description": "Standard deviation of dp_gas_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRIFT_FLUX_QUALITY_U",
+      "name": "DRIFT_FLUX_QUALITY_U",
+      "description": "Return quality from the drift-flux void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0",
+          "description": "Distribution parameter (unitless), finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity",
+          "description": "Drift velocity (m/s), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0_std_dev",
+          "description": "Standard deviation of c0, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity_std_dev",
+          "description": "Standard deviation of drift_velocity, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TOTAL_SUPERFICIAL_VELOCITY_U",
+      "name": "TOTAL_SUPERFICIAL_VELOCITY_U",
+      "description": "Return the sum of phase superficial velocities, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUPERFICIAL_GAS_VELOCITY_U",
+      "name": "SUPERFICIAL_GAS_VELOCITY_U",
+      "description": "Return the superficial gas velocity, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUPERFICIAL_LIQUID_VELOCITY_U",
+      "name": "SUPERFICIAL_LIQUID_VELOCITY_U",
+      "description": "Return the superficial liquid velocity, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUILIBRIUM_QUALITY_U",
+      "name": "EQUILIBRIUM_QUALITY_U",
+      "description": "Return equilibrium quality without clamping to [0, 1], with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "enthalpy",
+          "description": "Mixture specific enthalpy (J/kg), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_liquid",
+          "description": "Saturated liquid specific enthalpy (J/kg), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_gas",
+          "description": "Saturated gas specific enthalpy (J/kg), finite > h_liquid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "enthalpy_std_dev",
+          "description": "Standard deviation of enthalpy, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_liquid_std_dev",
+          "description": "Standard deviation of h_liquid, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_gas_std_dev",
+          "description": "Standard deviation of h_gas, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SLIP_QUALITY_U",
+      "name": "SLIP_QUALITY_U",
+      "description": "Return quality from void fraction and slip, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip",
+          "description": "Gas/liquid velocity ratio (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "slip_std_dev",
+          "description": "Standard deviation of slip, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SLIP_RATIO_U",
+      "name": "SLIP_RATIO_U",
+      "description": "Return the gas-to-liquid velocity ratio, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRIEDEL_MULTIPLIER_U",
+      "name": "FRIEDEL_MULTIPLIER_U",
+      "description": "Return Friedel’s liquid-only multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_liquid_only",
+          "description": "Whole-flow liquid friction factor (unitless), finite > 0; same convention as gas.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_gas_only",
+          "description": "Whole-flow gas friction factor (unitless), finite > 0; same convention as liquid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_std_dev",
+          "description": "Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_liquid_only_std_dev",
+          "description": "Standard deviation of f_liquid_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f_gas_only_std_dev",
+          "description": "Standard deviation of f_gas_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_PHASE_FROUDE_NUMBER_U",
+      "name": "TWO_PHASE_FROUDE_NUMBER_U",
+      "description": "Return the two-phase Froude number, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density_std_dev",
+          "description": "Standard deviation of density, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_PHASE_WEBER_NUMBER_U",
+      "name": "TWO_PHASE_WEBER_NUMBER_U",
+      "description": "Return the two-phase Weber number, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density_std_dev",
+          "description": "Standard deviation of density, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_std_dev",
+          "description": "Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRICTION_GRADIENT_U",
+      "name": "FRICTION_GRADIENT_U",
+      "description": "Return the single-phase frictional gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "darcy_f",
+          "description": "Darcy friction factor (unitless), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density (kg/m^3), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "darcy_f_std_dev",
+          "description": "Standard deviation of darcy_f, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density_std_dev",
+          "description": "Standard deviation of density, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MULLER_STEINHAGEN_HECK_GRADIENT_U",
+      "name": "MULLER_STEINHAGEN_HECK_GRADIENT_U",
+      "description": "Return the Muller-Steinhagen-Heck frictional gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only",
+          "description": "Whole-flow gas-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_liquid_only_std_dev",
+          "description": "Standard deviation of dp_liquid_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_gas_only_std_dev",
+          "description": "Standard deviation of dp_gas_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRONNERUD_MULTIPLIER_U",
+      "name": "GRONNERUD_MULTIPLIER_U",
+      "description": "Return Gronnerud’s friction multiplier, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRONNERUD_GRADIENT_U",
+      "name": "GRONNERUD_GRADIENT_U",
+      "description": "Return Gronnerud’s frictional gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dp_liquid_only",
+          "description": "Whole-flow liquid-only gradient (Pa/m), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dp_liquid_only_std_dev",
+          "description": "Standard deviation of dp_liquid_only, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VOID_WEIGHTED_DENSITY_U",
+      "name": "VOID_WEIGHTED_DENSITY_U",
+      "description": "Return the void-weighted mixture density, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOMENTUM_DENSITY_U",
+      "name": "MOMENTUM_DENSITY_U",
+      "description": "Return the effective density for momentum transport, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ACCELERATION_PRESSURE_CHANGE_U",
+      "name": "ACCELERATION_PRESSURE_CHANGE_U",
+      "description": "Return the pressure change between separated-flow states, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_in",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_out",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in_std_dev",
+          "description": "Standard deviation of x_in, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_in_std_dev",
+          "description": "Standard deviation of alpha_in, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out_std_dev",
+          "description": "Standard deviation of x_out, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_out_std_dev",
+          "description": "Standard deviation of alpha_out, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE_U",
+      "name": "HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE_U",
+      "description": "Return the pressure change between homogeneous states, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_in_std_dev",
+          "description": "Standard deviation of x_in, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_in_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_out_std_dev",
+          "description": "Standard deviation of x_out, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_out_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HYDROSTATIC_GRADIENT_U",
+      "name": "HYDROSTATIC_GRADIENT_U",
+      "description": "Return the hydrostatic pressure gradient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin_angle",
+          "description": "Sine of upward inclination (unitless), finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin_angle_std_dev",
+          "description": "Standard deviation of sin_angle, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAS_VELOCITY_U",
+      "name": "GAS_VELOCITY_U",
+      "description": "Return the true gas velocity, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LIQUID_VELOCITY_U",
+      "name": "LIQUID_VELOCITY_U",
+      "description": "Return the true liquid velocity, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Void fraction (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_std_dev",
+          "description": "Standard deviation of alpha, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRIFT_FLUX_VOID_FRACTION_U",
+      "name": "DRIFT_FLUX_VOID_FRACTION_U",
+      "description": "Return the drift-flux gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0",
+          "description": "Distribution parameter (unitless), finite >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity",
+          "description": "Drift velocity (m/s), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0_std_dev",
+          "description": "Standard deviation of c0, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drift_velocity_std_dev",
+          "description": "Standard deviation of drift_velocity, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUHANI_AXELSSON_VOID_FRACTION_U",
+      "name": "ROUHANI_AXELSSON_VOID_FRACTION_U",
+      "description": "Return the Rouhani-Axelsson void fraction in Steiner’s form, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_std_dev",
+          "description": "Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GREGORY_SCOTT_VOID_FRACTION_U",
+      "name": "GREGORY_SCOTT_VOID_FRACTION_U",
+      "description": "Return the Gregory-Scott gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NICKLIN_WILKES_DAVIDSON_VOID_FRACTION_U",
+      "name": "NICKLIN_WILKES_DAVIDSON_VOID_FRACTION_U",
+      "description": "Return the Nicklin-Wilkes-Davidson gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIX_VOID_FRACTION_U",
+      "name": "DIX_VOID_FRACTION_U",
+      "description": "Return the Dix gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_std_dev",
+          "description": "Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUHANI_AXELSSON_2_VOID_FRACTION_U",
+      "name": "ROUHANI_AXELSSON_2_VOID_FRACTION_U",
+      "description": "Return the Rouhani-Axelsson II gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m^2 s)), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Pipe diameter (m), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity acceleration (m/s^2), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_std_dev",
+          "description": "Standard deviation of sigma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux_std_dev",
+          "description": "Standard deviation of mass_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZIVI_VOID_FRACTION_U",
+      "name": "ZIVI_VOID_FRACTION_U",
+      "description": "Return the Zivi gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHISHOLM_VOID_FRACTION_U",
+      "name": "CHISHOLM_VOID_FRACTION_U",
+      "description": "Return the Chisholm gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SMITH_VOID_FRACTION_U",
+      "name": "SMITH_VOID_FRACTION_U",
+      "description": "Return the Smith gas void fraction with K = 0.4, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ARMAND_VOID_FRACTION_U",
+      "name": "ARMAND_VOID_FRACTION_U",
+      "description": "Return the Armand gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOCKHART_MARTINELLI_VOID_FRACTION_U",
+      "name": "LOCKHART_MARTINELLI_VOID_FRACTION_U",
+      "description": "Return the Lockhart-Martinelli gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FAUSKE_VOID_FRACTION_U",
+      "name": "FAUSKE_VOID_FRACTION_U",
+      "description": "Return the Fauske gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUQ_LOTH_VOID_FRACTION_U",
+      "name": "HUQ_LOTH_VOID_FRACTION_U",
+      "description": "Return the Huq-Loth gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAROCZY_VOID_FRACTION_U",
+      "name": "BAROCZY_VOID_FRACTION_U",
+      "description": "Return the Baroczy gas void fraction, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Gas mass fraction (unitless), finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases",
+          "description": "[rho_liquid, rho_gas] (kg/m^3), [mu_liquid, mu_gas] (Pa s); finite > 0, rho_gas < rho_liquid, mu_gas <= mu_liquid.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phases_std_dev",
+          "description": "Standard deviation of the four values of phases, in the same order, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THOM_VOID_FRACTION_U",
+      "name": "THOM_VOID_FRACTION_U",
+      "description": "Estimate void fraction from quality and a supplied Thom factor, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Quality in [0, 1] (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Thom factor, finite > 0 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_std_dev",
+          "description": "Standard deviation of x, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THOM_BOILING_SUPERHEAT_U",
+      "name": "THOM_BOILING_SUPERHEAT_U",
+      "description": "Estimate wall superheat for nucleate boiling of water, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "heat_flux",
+          "description": "Heat flux (W/m^2), finite >= 0; Cooper requires > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Pressure (Pa), finite >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flux_std_dev",
+          "description": "Standard deviation of heat_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_std_dev",
+          "description": "Standard deviation of pressure, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COOPER_POOL_BOILING_HTC_U",
+      "name": "COOPER_POOL_BOILING_HTC_U",
+      "description": "Estimate the pool boiling heat transfer coefficient, with standard deviations of the inputs. Returns a row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p_r",
+          "description": "Reduced pressure (unitless), finite in (0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_um",
+          "description": "Roughness (micrometres), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_mass",
+          "description": "Molar mass (g/mol), finite > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flux",
+          "description": "Heat flux (W/m^2), finite >= 0; Cooper requires > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_r_std_dev",
+          "description": "Standard deviation of p_r, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness_um_std_dev",
+          "description": "Standard deviation of roughness_um, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_mass_std_dev",
+          "description": "Standard deviation of molar_mass, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat_flux_std_dev",
+          "description": "Standard deviation of heat_flux, in the unit of the input; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

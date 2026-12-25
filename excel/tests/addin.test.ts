@@ -60,7 +60,7 @@ await test("Given invalid inputs, When checked, Then diagnostics identify the er
     );
   }
 });
-await test("Given metadata, When registration ids are compared, Then all 60 match", (): void => {
+await test("Given metadata, When registration ids are compared, Then all 110 match", (): void => {
   const metadata = JSON.parse(
     fs.readFileSync(new URL("generated/functions.json", excel), "utf8"),
   ) as {
@@ -70,9 +70,16 @@ await test("Given metadata, When registration ids are compared, Then all 60 matc
   const ids = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map(
     (match): string => match[1] ?? "",
   );
-  assert.equal(metadata.functions.length, 60);
+  const plain = metadata.functions.filter((fn): boolean => !fn.id.endsWith("_U"));
+  const withUncertainty = metadata.functions.filter((fn): boolean => fn.id.endsWith("_U"));
+  const uncertainIds = [...source.matchAll(/^ {2}([A-Z_0-9]+_U): uncertain\./gm)].map(
+    (match): string => match[1] ?? "",
+  );
+  assert.equal(plain.length, 60);
+  assert.equal(withUncertainty.length, 50);
   assert.equal(ids.length, new Set(ids).size);
-  assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  assert.deepEqual(ids.sort(), plain.map((fn): string => fn.id).sort());
+  assert.deepEqual(uncertainIds.sort(), withUncertainty.map((fn): string => fn.id).sort());
   for (const command of ["functions-json", "check-manifest"]) {
     const args = command === "functions-json" ? [command, "--check"] : [command];
     assert.equal(
