@@ -847,7 +847,7 @@ Call `fluidtwophase_error_kind(status)` with an error status code to get its kin
 
 A scalar input of a calculation may be an uncertain object instead of a number. The object has a numeric `nominal` and `std_dev`, read through the accessors `nominal()` and `std_dev()` of your own code, and the arithmetic operators of its class. If the class has a `covariance(a, b)` accessor, the correlations come from it. The package imports no uncertainty package. The function is called once for the nominal value and the C library gives the full gradient. The result is the nominal value plus the gradient times the deviations, with your operators.
 
-Plain and uncertain calls side by side. A plain call does not change: it returns the same number, bit for bit.
+Plain and uncertain calls side by side (the functions `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt` and `slip_void_fraction` take plain numbers only). A plain call does not change: it returns the same number, bit for bit.
 
 ```r
 nominal <- function(x, ...) UseMethod("nominal")
@@ -864,9 +864,9 @@ Ops.unc <- function(e1, e2) {
   stop("not supported")
 }
 water_air <- phases(998.2, 1.204, 0.001002, 1.81e-05)
-plain <- homogeneous_void_fraction(0.01, water_air)
+plain <- zivi_void_fraction(0.01, water_air)
 x <- structure(list(nominal = 0.01, std_dev = 0.001), class = "unc")
-measured <- homogeneous_void_fraction(x, water_air)
+measured <- zivi_void_fraction(x, water_air)
 c(plain = plain, nominal = measured$nominal)
 ```
 
