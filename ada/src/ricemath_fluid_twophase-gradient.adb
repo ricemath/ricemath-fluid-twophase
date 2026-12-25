@@ -191,4 +191,79 @@ is
            G],
           Correlation,
           Names_Gronnerud_Gradient));
+   Mn_dp_gas_only : aliased constant String := "dp_gas_only";
+   Names_Gronnerud_Multiplier : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_diameter'Unchecked_Access,
+      Mn_g'Unchecked_Access];
+   Names_Muller_Steinhagen_Heck_Gradient : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_dp_liquid_only'Unchecked_Access,
+      Mn_dp_gas_only'Unchecked_Access];
+
+   function Gronnerud_Multiplier
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Gronnerud_Multiplier,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           Diameter,
+           G],
+          M.No_Correlation,
+          Names_Gronnerud_Multiplier));
+   function Gronnerud_Multiplier
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Gronnerud_Multiplier,
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           Diameter,
+           G],
+          Correlation,
+          Names_Gronnerud_Multiplier));
+   function Muller_Steinhagen_Heck_Gradient
+     (X              : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only    : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Muller_Steinhagen_Heck_Gradient,
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only],
+          M.No_Correlation,
+          Names_Muller_Steinhagen_Heck_Gradient));
+   function Muller_Steinhagen_Heck_Gradient
+     (X              : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only    : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Muller_Steinhagen_Heck_Gradient,
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only],
+          Correlation,
+          Names_Muller_Steinhagen_Heck_Gradient));
 end Ricemath_Fluid_Twophase.Gradient;

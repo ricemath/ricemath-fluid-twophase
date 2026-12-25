@@ -75,4 +75,45 @@ package Ricemath_Fluid_Twophase.Void_Drift with SPARK_Mode => Off is
    function Gregory_Scott_Void_Fraction
      (X : M.Measured; Ph : Measured_Phases; Correlation : M.Correlation_Matrix)
       return M.Outcome;
+   function Nicklin_Wilkes_Davidson_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Nicklin_Wilkes_Davidson_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Rouhani_Axelsson_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
+      Mass_Flux : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Rouhani_Axelsson_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Rouhani_Axelsson_2_Void_Fraction
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Sigma     : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Rouhani_Axelsson_2_Void_Fraction
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Sigma       : M.Measured;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Void_Drift;

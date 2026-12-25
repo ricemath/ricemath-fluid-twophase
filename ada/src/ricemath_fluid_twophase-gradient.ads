@@ -60,4 +60,26 @@ package Ricemath_Fluid_Twophase.Gradient with SPARK_Mode => Off is
       Diameter       : M.Measured;
       G              : M.Measured;
       Correlation    : M.Correlation_Matrix) return M.Outcome;
+   function Gronnerud_Multiplier
+     (X         : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Gronnerud_Multiplier
+     (X           : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Muller_Steinhagen_Heck_Gradient
+     (X              : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only    : M.Measured) return M.Outcome;
+   function Muller_Steinhagen_Heck_Gradient
+     (X              : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only    : M.Measured;
+      Correlation    : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Gradient;

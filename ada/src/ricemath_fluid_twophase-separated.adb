@@ -236,4 +236,211 @@ is
            Mass_Flux],
           Correlation,
           Names_Gas_Velocity));
+   Mn_g : aliased constant String := "g";
+   Mn_sin_angle : aliased constant String := "sin_angle";
+   Names_Homogeneous_Acceleration_Pressure_Change : constant M.Name_List :=
+     [Mn_mass_flux'Unchecked_Access,
+      Mn_x_in'Unchecked_Access,
+      Mn_rho_liquid_in'Unchecked_Access,
+      Mn_rho_gas_in'Unchecked_Access,
+      Mn_mu_liquid_in'Unchecked_Access,
+      Mn_mu_gas_in'Unchecked_Access,
+      Mn_x_out'Unchecked_Access,
+      Mn_rho_liquid_out'Unchecked_Access,
+      Mn_rho_gas_out'Unchecked_Access,
+      Mn_mu_liquid_out'Unchecked_Access,
+      Mn_mu_gas_out'Unchecked_Access];
+   Names_Hydrostatic_Gradient : constant M.Name_List :=
+     [Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_g'Unchecked_Access,
+      Mn_sin_angle'Unchecked_Access];
+   Names_Liquid_Velocity : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access];
+   Names_Momentum_Density : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access];
+   Names_Void_Weighted_Density : constant M.Name_List :=
+     [Mn_alpha'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access];
+
+   function Homogeneous_Acceleration_Pressure_Change
+     (Mass_Flux : M.Measured;
+      X_In      : M.Measured;
+      Ph_In     : Measured_Phases;
+      X_Out     : M.Measured;
+      Ph_Out    : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Acceleration_Pressure_Change,
+          [Mass_Flux,
+           X_In,
+           Ph_In.Rho_Liquid,
+           Ph_In.Rho_Gas,
+           Ph_In.Mu_Liquid,
+           Ph_In.Mu_Gas,
+           X_Out,
+           Ph_Out.Rho_Liquid,
+           Ph_Out.Rho_Gas,
+           Ph_Out.Mu_Liquid,
+           Ph_Out.Mu_Gas],
+          M.No_Correlation,
+          Names_Homogeneous_Acceleration_Pressure_Change));
+   function Homogeneous_Acceleration_Pressure_Change
+     (Mass_Flux   : M.Measured;
+      X_In        : M.Measured;
+      Ph_In       : Measured_Phases;
+      X_Out       : M.Measured;
+      Ph_Out      : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Homogeneous_Acceleration_Pressure_Change,
+          [Mass_Flux,
+           X_In,
+           Ph_In.Rho_Liquid,
+           Ph_In.Rho_Gas,
+           Ph_In.Mu_Liquid,
+           Ph_In.Mu_Gas,
+           X_Out,
+           Ph_Out.Rho_Liquid,
+           Ph_Out.Rho_Gas,
+           Ph_Out.Mu_Liquid,
+           Ph_Out.Mu_Gas],
+          Correlation,
+          Names_Homogeneous_Acceleration_Pressure_Change));
+   function Hydrostatic_Gradient
+     (Alpha     : M.Measured;
+      Ph        : Measured_Phases;
+      G         : M.Measured;
+      Sin_Angle : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Hydrostatic_Gradient,
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           G,
+           Sin_Angle],
+          M.No_Correlation,
+          Names_Hydrostatic_Gradient));
+   function Hydrostatic_Gradient
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      G           : M.Measured;
+      Sin_Angle   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Hydrostatic_Gradient,
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           G,
+           Sin_Angle],
+          Correlation,
+          Names_Hydrostatic_Gradient));
+   function Liquid_Velocity
+     (X         : M.Measured;
+      Alpha     : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Liquid_Velocity,
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux],
+          M.No_Correlation,
+          Names_Liquid_Velocity));
+   function Liquid_Velocity
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Liquid_Velocity,
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux],
+          Correlation,
+          Names_Liquid_Velocity));
+   function Momentum_Density
+     (X     : M.Measured;
+      Alpha : M.Measured;
+      Ph    : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Momentum_Density,
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
+          M.No_Correlation,
+          Names_Momentum_Density));
+   function Momentum_Density
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Momentum_Density,
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
+          Correlation,
+          Names_Momentum_Density));
+   function Void_Weighted_Density
+     (Alpha : M.Measured;
+      Ph    : Measured_Phases) return M.Outcome
+   is (M.Propagate
+         (M.Void_Weighted_Density,
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
+          M.No_Correlation,
+          Names_Void_Weighted_Density));
+   function Void_Weighted_Density
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Void_Weighted_Density,
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
+          Correlation,
+          Names_Void_Weighted_Density));
 end Ricemath_Fluid_Twophase.Separated;

@@ -86,4 +86,20 @@ package Ricemath_Fluid_Twophase.Chisholm with SPARK_Mode => Off is
      (Martinelli  : M.Measured;
       C           : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Lockhart_Martinelli_Gradient
+     (Dp_Liquid : M.Measured;
+      Dp_Gas    : M.Measured;
+      C         : M.Measured) return M.Outcome;
+   function Lockhart_Martinelli_Gradient
+     (Dp_Liquid   : M.Measured;
+      Dp_Gas      : M.Measured;
+      C           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Martinelli_Parameter
+     (Dp_Liquid : M.Measured;
+      Dp_Gas    : M.Measured) return M.Outcome;
+   function Martinelli_Parameter
+     (Dp_Liquid   : M.Measured;
+      Dp_Gas      : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Chisholm;

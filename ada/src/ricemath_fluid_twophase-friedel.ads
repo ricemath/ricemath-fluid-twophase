@@ -52,4 +52,26 @@ package Ricemath_Fluid_Twophase.Friedel with SPARK_Mode => Off is
       F_Gas_Only    : M.Measured;
       G             : M.Measured;
       Correlation   : M.Correlation_Matrix) return M.Outcome;
+   function Two_Phase_Froude_Number
+     (Mass_Flux : M.Measured;
+      Density   : M.Measured;
+      Diameter  : M.Measured;
+      G         : M.Measured) return M.Outcome;
+   function Two_Phase_Froude_Number
+     (Mass_Flux   : M.Measured;
+      Density     : M.Measured;
+      Diameter    : M.Measured;
+      G           : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Two_Phase_Weber_Number
+     (Mass_Flux : M.Measured;
+      Density   : M.Measured;
+      Diameter  : M.Measured;
+      Sigma     : M.Measured) return M.Outcome;
+   function Two_Phase_Weber_Number
+     (Mass_Flux   : M.Measured;
+      Density     : M.Measured;
+      Diameter    : M.Measured;
+      Sigma       : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Friedel;

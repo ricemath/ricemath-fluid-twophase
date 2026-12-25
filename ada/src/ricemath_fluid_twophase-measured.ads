@@ -112,7 +112,30 @@ is
       Equilibrium_Quality,
       Friction_Gradient,
       Gronnerud_Gradient,
-      Friedel_Multiplier);
+      Friedel_Multiplier,
+      Gronnerud_Multiplier,
+      Muller_Steinhagen_Heck_Gradient,
+      Homogeneous_Acceleration_Pressure_Change,
+      Hydrostatic_Gradient,
+      Liquid_Velocity,
+      Momentum_Density,
+      Void_Weighted_Density,
+      Lockhart_Martinelli_Gradient,
+      Martinelli_Parameter,
+      Nicklin_Wilkes_Davidson_Void_Fraction,
+      Rouhani_Axelsson_Void_Fraction,
+      Rouhani_Axelsson_2_Void_Fraction,
+      Nusselt_Vertical_Condensation_Htc,
+      Shah_Condensation_Htc,
+      Thom_Boiling_Superheat,
+      Thom_Void_Fraction,
+      Slip_Quality,
+      Slip_Ratio,
+      Superficial_Gas_Velocity,
+      Superficial_Liquid_Velocity,
+      Total_Superficial_Velocity,
+      Two_Phase_Froude_Number,
+      Two_Phase_Weber_Number);
 
    --  Call one C export. Names has one entry for each input.
    function Propagate

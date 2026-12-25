@@ -74,4 +74,55 @@ package Ricemath_Fluid_Twophase.Separated with SPARK_Mode => Off is
       Ph          : Measured_Phases;
       Mass_Flux   : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Homogeneous_Acceleration_Pressure_Change
+     (Mass_Flux : M.Measured;
+      X_In      : M.Measured;
+      Ph_In     : Measured_Phases;
+      X_Out     : M.Measured;
+      Ph_Out    : Measured_Phases) return M.Outcome;
+   function Homogeneous_Acceleration_Pressure_Change
+     (Mass_Flux   : M.Measured;
+      X_In        : M.Measured;
+      Ph_In       : Measured_Phases;
+      X_Out       : M.Measured;
+      Ph_Out      : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Hydrostatic_Gradient
+     (Alpha     : M.Measured;
+      Ph        : Measured_Phases;
+      G         : M.Measured;
+      Sin_Angle : M.Measured) return M.Outcome;
+   function Hydrostatic_Gradient
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      G           : M.Measured;
+      Sin_Angle   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Liquid_Velocity
+     (X         : M.Measured;
+      Alpha     : M.Measured;
+      Ph        : Measured_Phases;
+      Mass_Flux : M.Measured) return M.Outcome;
+   function Liquid_Velocity
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Mass_Flux   : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Momentum_Density
+     (X     : M.Measured;
+      Alpha : M.Measured;
+      Ph    : Measured_Phases) return M.Outcome;
+   function Momentum_Density
+     (X           : M.Measured;
+      Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Void_Weighted_Density
+     (Alpha : M.Measured;
+      Ph    : Measured_Phases) return M.Outcome;
+   function Void_Weighted_Density
+     (Alpha       : M.Measured;
+      Ph          : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Separated;
