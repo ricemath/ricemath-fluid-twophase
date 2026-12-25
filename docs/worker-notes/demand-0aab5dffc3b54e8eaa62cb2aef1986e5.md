@@ -4,3 +4,4 @@ Work exists from earlier runs; I run tools/gate.sh to see what fails, then fix.
 fixed cobol count 55->60; rerun gate
 - 2026-12-25T05:17:41Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-0aab5dffc3b54e8eaa62cb2aef1986e5.md, tests/cobol_measured.rs.
 - 2026-12-25T05:18:42Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-0aab5dffc3b54e8eaa62cb2aef1986e5.md, tests/cobol_measured.rs.
+fixed propagate.c correlation (mcadams ignores rho); rerun gate

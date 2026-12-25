@@ -414,8 +414,14 @@ static void basic_one(const struct entry *e, int k) {
     for (int i = 0; i < n; i++) {
         corr[i * n + i] = 1.0;
     }
-    corr[0 * n + 1] = 0.4;
-    corr[1 * n + 0] = 0.4;
+    /* Every pair is correlated, so that each function has two inputs with a nonzero gradient. */
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i != j) {
+                corr[i * n + j] = 0.4;
+            }
+        }
+    }
     CHECK(e->prop(v, u, corr, &value, &sd, &note, g, NULL) == 0, "correlated basic call");
     CHECK(near(sd * sd, gradient_variance(g, u, corr, n), 1e-9),
           "basic variance equals the correlated gradient sum");
