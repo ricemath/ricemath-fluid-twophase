@@ -123,6 +123,8 @@ def propagate(
     error: TypeError,
 ) -> object:
     """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
+    if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
+        raise error  # the function has no measured form (module basic)
     flat = _flatten(names, kinds, bound)
     real = REAL[suffix]
     nominal: list[float] = []
