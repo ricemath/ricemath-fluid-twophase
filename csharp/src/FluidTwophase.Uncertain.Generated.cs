@@ -10,8 +10,10 @@ public static partial class FluidTwophase
         HomogeneousVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>homogeneous_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult HomogeneousVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("homogeneous_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.HomogeneousVoidFractionPropagate);
+    public static MeasuredResult HomogeneousVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("homogeneous_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.HomogeneousVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>homogeneous_density</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -19,8 +21,10 @@ public static partial class FluidTwophase
         HomogeneousDensityPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>homogeneous_density</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult HomogeneousDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("homogeneous_density", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.HomogeneousDensityPropagate);
+    public static MeasuredResult HomogeneousDensityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("homogeneous_density", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.HomogeneousDensityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>mcadams_viscosity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -28,8 +32,10 @@ public static partial class FluidTwophase
         McadamsViscosityPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>mcadams_viscosity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult McadamsViscosityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("mcadams_viscosity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.McadamsViscosityPropagate);
+    public static MeasuredResult McadamsViscosityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("mcadams_viscosity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.McadamsViscosityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>lockhart_martinelli_xtt</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -37,8 +43,10 @@ public static partial class FluidTwophase
         LockhartMartinelliXttPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>lockhart_martinelli_xtt</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult LockhartMartinelliXttPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("lockhart_martinelli_xtt", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.LockhartMartinelliXttPropagate);
+    public static MeasuredResult LockhartMartinelliXttPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("lockhart_martinelli_xtt", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.LockhartMartinelliXttPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>slip_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -46,8 +54,10 @@ public static partial class FluidTwophase
         SlipVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, slip.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, slip.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>slip_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SlipVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("slip_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip" }, values, stdDevs, correlation, Native.SlipVoidFractionPropagate);
+    public static MeasuredResult SlipVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("slip_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip" }, values, stdDevs, correlation,
+            Native.SlipVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>zivi_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -55,8 +65,10 @@ public static partial class FluidTwophase
         ZiviVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>zivi_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ZiviVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("zivi_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.ZiviVoidFractionPropagate);
+    public static MeasuredResult ZiviVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("zivi_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.ZiviVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -64,8 +76,10 @@ public static partial class FluidTwophase
         ChisholmVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.ChisholmVoidFractionPropagate);
+    public static MeasuredResult ChisholmVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.ChisholmVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>smith_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -73,8 +87,10 @@ public static partial class FluidTwophase
         SmithVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>smith_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SmithVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("smith_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.SmithVoidFractionPropagate);
+    public static MeasuredResult SmithVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("smith_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.SmithVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>armand_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -82,8 +98,10 @@ public static partial class FluidTwophase
         ArmandVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>armand_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ArmandVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("armand_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.ArmandVoidFractionPropagate);
+    public static MeasuredResult ArmandVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("armand_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.ArmandVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>lockhart_martinelli_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -91,8 +109,10 @@ public static partial class FluidTwophase
         LockhartMartinelliVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>lockhart_martinelli_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult LockhartMartinelliVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("lockhart_martinelli_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.LockhartMartinelliVoidFractionPropagate);
+    public static MeasuredResult LockhartMartinelliVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("lockhart_martinelli_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.LockhartMartinelliVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>martinelli_parameter</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -100,8 +120,10 @@ public static partial class FluidTwophase
         MartinelliParameterPropagate(new[] { dpLiquid.Value, dpGas.Value }, new[] { dpLiquid.StdDev, dpGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>martinelli_parameter</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult MartinelliParameterPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("martinelli_parameter", new[] { "dp_liquid", "dp_gas" }, values, stdDevs, correlation, Native.MartinelliParameterPropagate);
+    public static MeasuredResult MartinelliParameterPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("martinelli_parameter", new[] { "dp_liquid", "dp_gas" }, values, stdDevs, correlation,
+            Native.MartinelliParameterPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_liquid_multiplier</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -109,8 +131,10 @@ public static partial class FluidTwophase
         ChisholmLiquidMultiplierPropagate(new[] { martinelli.Value, c.Value }, new[] { martinelli.StdDev, c.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_liquid_multiplier</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmLiquidMultiplierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_liquid_multiplier", new[] { "martinelli", "c" }, values, stdDevs, correlation, Native.ChisholmLiquidMultiplierPropagate);
+    public static MeasuredResult ChisholmLiquidMultiplierPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_liquid_multiplier", new[] { "martinelli", "c" }, values, stdDevs, correlation,
+            Native.ChisholmLiquidMultiplierPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_gas_multiplier</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -118,8 +142,10 @@ public static partial class FluidTwophase
         ChisholmGasMultiplierPropagate(new[] { martinelli.Value, c.Value }, new[] { martinelli.StdDev, c.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_gas_multiplier</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmGasMultiplierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_gas_multiplier", new[] { "martinelli", "c" }, values, stdDevs, correlation, Native.ChisholmGasMultiplierPropagate);
+    public static MeasuredResult ChisholmGasMultiplierPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_gas_multiplier", new[] { "martinelli", "c" }, values, stdDevs, correlation,
+            Native.ChisholmGasMultiplierPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>lockhart_martinelli_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -127,8 +153,10 @@ public static partial class FluidTwophase
         LockhartMartinelliGradientPropagate(new[] { dpLiquid.Value, dpGas.Value, c.Value }, new[] { dpLiquid.StdDev, dpGas.StdDev, c.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>lockhart_martinelli_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult LockhartMartinelliGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("lockhart_martinelli_gradient", new[] { "dp_liquid", "dp_gas", "c" }, values, stdDevs, correlation, Native.LockhartMartinelliGradientPropagate);
+    public static MeasuredResult LockhartMartinelliGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("lockhart_martinelli_gradient", new[] { "dp_liquid", "dp_gas", "c" }, values, stdDevs, correlation,
+            Native.LockhartMartinelliGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>equilibrium_quality</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -136,8 +164,10 @@ public static partial class FluidTwophase
         EquilibriumQualityPropagate(new[] { enthalpy.Value, hLiquid.Value, hGas.Value }, new[] { enthalpy.StdDev, hLiquid.StdDev, hGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>equilibrium_quality</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult EquilibriumQualityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("equilibrium_quality", new[] { "enthalpy", "h_liquid", "h_gas" }, values, stdDevs, correlation, Native.EquilibriumQualityPropagate);
+    public static MeasuredResult EquilibriumQualityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("equilibrium_quality", new[] { "enthalpy", "h_liquid", "h_gas" }, values, stdDevs, correlation,
+            Native.EquilibriumQualityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>two_phase_froude_number</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -145,8 +175,10 @@ public static partial class FluidTwophase
         TwoPhaseFroudeNumberPropagate(new[] { massFlux.Value, density.Value, diameter.Value, g.Value }, new[] { massFlux.StdDev, density.StdDev, diameter.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>two_phase_froude_number</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult TwoPhaseFroudeNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("two_phase_froude_number", new[] { "mass_flux", "density", "diameter", "g" }, values, stdDevs, correlation, Native.TwoPhaseFroudeNumberPropagate);
+    public static MeasuredResult TwoPhaseFroudeNumberPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("two_phase_froude_number", new[] { "mass_flux", "density", "diameter", "g" }, values, stdDevs, correlation,
+            Native.TwoPhaseFroudeNumberPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>two_phase_weber_number</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -154,8 +186,10 @@ public static partial class FluidTwophase
         TwoPhaseWeberNumberPropagate(new[] { massFlux.Value, density.Value, diameter.Value, sigma.Value }, new[] { massFlux.StdDev, density.StdDev, diameter.StdDev, sigma.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>two_phase_weber_number</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult TwoPhaseWeberNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("two_phase_weber_number", new[] { "mass_flux", "density", "diameter", "sigma" }, values, stdDevs, correlation, Native.TwoPhaseWeberNumberPropagate);
+    public static MeasuredResult TwoPhaseWeberNumberPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("two_phase_weber_number", new[] { "mass_flux", "density", "diameter", "sigma" }, values, stdDevs, correlation,
+            Native.TwoPhaseWeberNumberPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>friction_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -163,8 +197,10 @@ public static partial class FluidTwophase
         FrictionGradientPropagate(new[] { darcyF.Value, massFlux.Value, diameter.Value, density.Value }, new[] { darcyF.StdDev, massFlux.StdDev, diameter.StdDev, density.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>friction_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult FrictionGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("friction_gradient", new[] { "darcy_f", "mass_flux", "diameter", "density" }, values, stdDevs, correlation, Native.FrictionGradientPropagate);
+    public static MeasuredResult FrictionGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("friction_gradient", new[] { "darcy_f", "mass_flux", "diameter", "density" }, values, stdDevs, correlation,
+            Native.FrictionGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>muller_steinhagen_heck_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -172,8 +208,10 @@ public static partial class FluidTwophase
         MullerSteinhagenHeckGradientPropagate(new[] { x.Value, dpLiquidOnly.Value, dpGasOnly.Value }, new[] { x.StdDev, dpLiquidOnly.StdDev, dpGasOnly.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>muller_steinhagen_heck_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult MullerSteinhagenHeckGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("muller_steinhagen_heck_gradient", new[] { "x", "dp_liquid_only", "dp_gas_only" }, values, stdDevs, correlation, Native.MullerSteinhagenHeckGradientPropagate);
+    public static MeasuredResult MullerSteinhagenHeckGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("muller_steinhagen_heck_gradient", new[] { "x", "dp_liquid_only", "dp_gas_only" }, values, stdDevs, correlation,
+            Native.MullerSteinhagenHeckGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>superficial_gas_velocity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -181,8 +219,10 @@ public static partial class FluidTwophase
         SuperficialGasVelocityPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>superficial_gas_velocity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SuperficialGasVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("superficial_gas_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation, Native.SuperficialGasVelocityPropagate);
+    public static MeasuredResult SuperficialGasVelocityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("superficial_gas_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation,
+            Native.SuperficialGasVelocityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>superficial_liquid_velocity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -190,8 +230,10 @@ public static partial class FluidTwophase
         SuperficialLiquidVelocityPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>superficial_liquid_velocity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SuperficialLiquidVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("superficial_liquid_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation, Native.SuperficialLiquidVelocityPropagate);
+    public static MeasuredResult SuperficialLiquidVelocityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("superficial_liquid_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation,
+            Native.SuperficialLiquidVelocityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>slip_quality</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -199,8 +241,10 @@ public static partial class FluidTwophase
         SlipQualityPropagate(new[] { alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, slip.Value }, new[] { alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, slip.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>slip_quality</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SlipQualityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("slip_quality", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip" }, values, stdDevs, correlation, Native.SlipQualityPropagate);
+    public static MeasuredResult SlipQualityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("slip_quality", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "slip" }, values, stdDevs, correlation,
+            Native.SlipQualityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>slip_ratio</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -208,8 +252,10 @@ public static partial class FluidTwophase
         SlipRatioPropagate(new[] { x.Value, alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>slip_ratio</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult SlipRatioPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("slip_ratio", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.SlipRatioPropagate);
+    public static MeasuredResult SlipRatioPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("slip_ratio", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.SlipRatioPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>friedel_multiplier</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -217,8 +263,10 @@ public static partial class FluidTwophase
         FriedelMultiplierPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, sigma.Value, massFlux.Value, diameter.Value, fLiquidOnly.Value, fGasOnly.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, sigma.StdDev, massFlux.StdDev, diameter.StdDev, fLiquidOnly.StdDev, fGasOnly.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>friedel_multiplier</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult FriedelMultiplierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("friedel_multiplier", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "f_liquid_only", "f_gas_only", "g" }, values, stdDevs, correlation, Native.FriedelMultiplierPropagate);
+    public static MeasuredResult FriedelMultiplierPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("friedel_multiplier", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "f_liquid_only", "f_gas_only", "g" }, values, stdDevs, correlation,
+            Native.FriedelMultiplierPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>void_weighted_density</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -226,8 +274,10 @@ public static partial class FluidTwophase
         VoidWeightedDensityPropagate(new[] { alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>void_weighted_density</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult VoidWeightedDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("void_weighted_density", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.VoidWeightedDensityPropagate);
+    public static MeasuredResult VoidWeightedDensityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("void_weighted_density", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.VoidWeightedDensityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>momentum_density</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -235,8 +285,10 @@ public static partial class FluidTwophase
         MomentumDensityPropagate(new[] { x.Value, alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>momentum_density</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult MomentumDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("momentum_density", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.MomentumDensityPropagate);
+    public static MeasuredResult MomentumDensityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("momentum_density", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.MomentumDensityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>hydrostatic_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -244,8 +296,10 @@ public static partial class FluidTwophase
         HydrostaticGradientPropagate(new[] { alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, g.Value, sinAngle.Value }, new[] { alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, g.StdDev, sinAngle.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>hydrostatic_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult HydrostaticGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("hydrostatic_gradient", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle" }, values, stdDevs, correlation, Native.HydrostaticGradientPropagate);
+    public static MeasuredResult HydrostaticGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("hydrostatic_gradient", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "g", "sin_angle" }, values, stdDevs, correlation,
+            Native.HydrostaticGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>gas_velocity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -253,8 +307,10 @@ public static partial class FluidTwophase
         GasVelocityPropagate(new[] { x.Value, alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value }, new[] { x.StdDev, alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>gas_velocity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult GasVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("gas_velocity", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation, Native.GasVelocityPropagate);
+    public static MeasuredResult GasVelocityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("gas_velocity", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation,
+            Native.GasVelocityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>liquid_velocity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -262,8 +318,10 @@ public static partial class FluidTwophase
         LiquidVelocityPropagate(new[] { x.Value, alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value }, new[] { x.StdDev, alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>liquid_velocity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult LiquidVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("liquid_velocity", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation, Native.LiquidVelocityPropagate);
+    public static MeasuredResult LiquidVelocityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("liquid_velocity", new[] { "x", "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation,
+            Native.LiquidVelocityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>drift_flux_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -271,8 +329,10 @@ public static partial class FluidTwophase
         DriftFluxVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value, c0.Value, driftVelocity.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev, c0.StdDev, driftVelocity.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>drift_flux_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult DriftFluxVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("drift_flux_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity" }, values, stdDevs, correlation, Native.DriftFluxVoidFractionPropagate);
+    public static MeasuredResult DriftFluxVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("drift_flux_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity" }, values, stdDevs, correlation,
+            Native.DriftFluxVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>rouhani_axelsson_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -280,8 +340,10 @@ public static partial class FluidTwophase
         RouhaniAxelssonVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, sigma.Value, massFlux.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, sigma.StdDev, massFlux.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>rouhani_axelsson_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult RouhaniAxelssonVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("rouhani_axelsson_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g" }, values, stdDevs, correlation, Native.RouhaniAxelssonVoidFractionPropagate);
+    public static MeasuredResult RouhaniAxelssonVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("rouhani_axelsson_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g" }, values, stdDevs, correlation,
+            Native.RouhaniAxelssonVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_b_coefficient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -289,8 +351,10 @@ public static partial class FluidTwophase
         ChisholmBCoefficientPropagate(new[] { gamma.Value, massFlux.Value }, new[] { gamma.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_b_coefficient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmBCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_b_coefficient", new[] { "gamma", "mass_flux" }, values, stdDevs, correlation, Native.ChisholmBCoefficientPropagate);
+    public static MeasuredResult ChisholmBCoefficientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_b_coefficient", new[] { "gamma", "mass_flux" }, values, stdDevs, correlation,
+            Native.ChisholmBCoefficientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_b_multiplier</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -298,8 +362,10 @@ public static partial class FluidTwophase
         ChisholmBMultiplierPropagate(new[] { x.Value, dpLiquidOnly.Value, dpGasOnly.Value, massFlux.Value }, new[] { x.StdDev, dpLiquidOnly.StdDev, dpGasOnly.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_b_multiplier</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmBMultiplierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_b_multiplier", new[] { "x", "dp_liquid_only", "dp_gas_only", "mass_flux" }, values, stdDevs, correlation, Native.ChisholmBMultiplierPropagate);
+    public static MeasuredResult ChisholmBMultiplierPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_b_multiplier", new[] { "x", "dp_liquid_only", "dp_gas_only", "mass_flux" }, values, stdDevs, correlation,
+            Native.ChisholmBMultiplierPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chisholm_b_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -307,8 +373,10 @@ public static partial class FluidTwophase
         ChisholmBGradientPropagate(new[] { x.Value, dpLiquidOnly.Value, dpGasOnly.Value, massFlux.Value }, new[] { x.StdDev, dpLiquidOnly.StdDev, dpGasOnly.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chisholm_b_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChisholmBGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chisholm_b_gradient", new[] { "x", "dp_liquid_only", "dp_gas_only", "mass_flux" }, values, stdDevs, correlation, Native.ChisholmBGradientPropagate);
+    public static MeasuredResult ChisholmBGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chisholm_b_gradient", new[] { "x", "dp_liquid_only", "dp_gas_only", "mass_flux" }, values, stdDevs, correlation,
+            Native.ChisholmBGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>drift_flux_quality</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -316,8 +384,10 @@ public static partial class FluidTwophase
         DriftFluxQualityPropagate(new[] { alpha.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value, c0.Value, driftVelocity.Value }, new[] { alpha.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev, c0.StdDev, driftVelocity.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>drift_flux_quality</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult DriftFluxQualityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("drift_flux_quality", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity" }, values, stdDevs, correlation, Native.DriftFluxQualityPropagate);
+    public static MeasuredResult DriftFluxQualityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("drift_flux_quality", new[] { "alpha", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "c0", "drift_velocity" }, values, stdDevs, correlation,
+            Native.DriftFluxQualityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>total_superficial_velocity</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -325,8 +395,10 @@ public static partial class FluidTwophase
         TotalSuperficialVelocityPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>total_superficial_velocity</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult TotalSuperficialVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("total_superficial_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation, Native.TotalSuperficialVelocityPropagate);
+    public static MeasuredResult TotalSuperficialVelocityPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("total_superficial_velocity", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux" }, values, stdDevs, correlation,
+            Native.TotalSuperficialVelocityPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>thom_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -334,8 +406,10 @@ public static partial class FluidTwophase
         ThomVoidFractionPropagate(new[] { x.Value, gamma.Value }, new[] { x.StdDev, gamma.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>thom_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ThomVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("thom_void_fraction", new[] { "x", "gamma" }, values, stdDevs, correlation, Native.ThomVoidFractionPropagate);
+    public static MeasuredResult ThomVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("thom_void_fraction", new[] { "x", "gamma" }, values, stdDevs, correlation,
+            Native.ThomVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>thom_boiling_superheat</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -343,8 +417,10 @@ public static partial class FluidTwophase
         ThomBoilingSuperheatPropagate(new[] { heatFlux.Value, pressure.Value }, new[] { heatFlux.StdDev, pressure.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>thom_boiling_superheat</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ThomBoilingSuperheatPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("thom_boiling_superheat", new[] { "heat_flux", "pressure" }, values, stdDevs, correlation, Native.ThomBoilingSuperheatPropagate);
+    public static MeasuredResult ThomBoilingSuperheatPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("thom_boiling_superheat", new[] { "heat_flux", "pressure" }, values, stdDevs, correlation,
+            Native.ThomBoilingSuperheatPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>cooper_pool_boiling_htc</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -352,8 +428,10 @@ public static partial class FluidTwophase
         CooperPoolBoilingHtcPropagate(new[] { pR.Value, roughnessUm.Value, molarMass.Value, heatFlux.Value }, new[] { pR.StdDev, roughnessUm.StdDev, molarMass.StdDev, heatFlux.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>cooper_pool_boiling_htc</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult CooperPoolBoilingHtcPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("cooper_pool_boiling_htc", new[] { "p_r", "roughness_um", "molar_mass", "heat_flux" }, values, stdDevs, correlation, Native.CooperPoolBoilingHtcPropagate);
+    public static MeasuredResult CooperPoolBoilingHtcPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("cooper_pool_boiling_htc", new[] { "p_r", "roughness_um", "molar_mass", "heat_flux" }, values, stdDevs, correlation,
+            Native.CooperPoolBoilingHtcPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chen_enhancement_factor</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -361,8 +439,10 @@ public static partial class FluidTwophase
         ChenEnhancementFactorPropagate(new[] { xTt.Value }, new[] { xTt.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chen_enhancement_factor</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChenEnhancementFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chen_enhancement_factor", new[] { "x_tt" }, values, stdDevs, correlation, Native.ChenEnhancementFactorPropagate);
+    public static MeasuredResult ChenEnhancementFactorPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chen_enhancement_factor", new[] { "x_tt" }, values, stdDevs, correlation,
+            Native.ChenEnhancementFactorPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>chen_suppression_factor</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -370,8 +450,10 @@ public static partial class FluidTwophase
         ChenSuppressionFactorPropagate(new[] { reTp.Value }, new[] { reTp.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>chen_suppression_factor</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ChenSuppressionFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("chen_suppression_factor", new[] { "re_tp" }, values, stdDevs, correlation, Native.ChenSuppressionFactorPropagate);
+    public static MeasuredResult ChenSuppressionFactorPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("chen_suppression_factor", new[] { "re_tp" }, values, stdDevs, correlation,
+            Native.ChenSuppressionFactorPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>nusselt_vertical_condensation_htc</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -379,8 +461,10 @@ public static partial class FluidTwophase
         NusseltVerticalCondensationHtcPropagate(new[] { rhoLiquid.Value, rhoGas.Value, muLiquid.Value, kLiquid.Value, hFg.Value, g.Value, length.Value, deltaT.Value }, new[] { rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, kLiquid.StdDev, hFg.StdDev, g.StdDev, length.StdDev, deltaT.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>nusselt_vertical_condensation_htc</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult NusseltVerticalCondensationHtcPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("nusselt_vertical_condensation_htc", new[] { "rho_liquid", "rho_gas", "mu_liquid", "k_liquid", "h_fg", "g", "length", "delta_t" }, values, stdDevs, correlation, Native.NusseltVerticalCondensationHtcPropagate);
+    public static MeasuredResult NusseltVerticalCondensationHtcPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("nusselt_vertical_condensation_htc", new[] { "rho_liquid", "rho_gas", "mu_liquid", "k_liquid", "h_fg", "g", "length", "delta_t" }, values, stdDevs, correlation,
+            Native.NusseltVerticalCondensationHtcPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>shah_condensation_htc</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -388,8 +472,10 @@ public static partial class FluidTwophase
         ShahCondensationHtcPropagate(new[] { hLiquid.Value, x.Value, pR.Value }, new[] { hLiquid.StdDev, x.StdDev, pR.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>shah_condensation_htc</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult ShahCondensationHtcPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("shah_condensation_htc", new[] { "h_liquid", "x", "p_r" }, values, stdDevs, correlation, Native.ShahCondensationHtcPropagate);
+    public static MeasuredResult ShahCondensationHtcPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("shah_condensation_htc", new[] { "h_liquid", "x", "p_r" }, values, stdDevs, correlation,
+            Native.ShahCondensationHtcPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>critical_pressure_ratio_leung</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -397,8 +483,10 @@ public static partial class FluidTwophase
         CriticalPressureRatioLeungPropagate(new[] { w.Value }, new[] { w.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>critical_pressure_ratio_leung</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult CriticalPressureRatioLeungPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("critical_pressure_ratio_leung", new[] { "w" }, values, stdDevs, correlation, Native.CriticalPressureRatioLeungPropagate);
+    public static MeasuredResult CriticalPressureRatioLeungPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("critical_pressure_ratio_leung", new[] { "w" }, values, stdDevs, correlation,
+            Native.CriticalPressureRatioLeungPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>critical_mass_flux_leung</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -406,8 +494,10 @@ public static partial class FluidTwophase
         CriticalMassFluxLeungPropagate(new[] { w.Value, p0.Value, rho0.Value }, new[] { w.StdDev, p0.StdDev, rho0.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>critical_mass_flux_leung</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult CriticalMassFluxLeungPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("critical_mass_flux_leung", new[] { "w", "p0", "rho0" }, values, stdDevs, correlation, Native.CriticalMassFluxLeungPropagate);
+    public static MeasuredResult CriticalMassFluxLeungPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("critical_mass_flux_leung", new[] { "w", "p0", "rho0" }, values, stdDevs, correlation,
+            Native.CriticalMassFluxLeungPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>critical_slip_ratio_fauske</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -415,8 +505,10 @@ public static partial class FluidTwophase
         CriticalSlipRatioFauskePropagate(new[] { rhoLiquid.Value, rhoGas.Value }, new[] { rhoLiquid.StdDev, rhoGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>critical_slip_ratio_fauske</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult CriticalSlipRatioFauskePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("critical_slip_ratio_fauske", new[] { "rho_liquid", "rho_gas" }, values, stdDevs, correlation, Native.CriticalSlipRatioFauskePropagate);
+    public static MeasuredResult CriticalSlipRatioFauskePropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("critical_slip_ratio_fauske", new[] { "rho_liquid", "rho_gas" }, values, stdDevs, correlation,
+            Native.CriticalSlipRatioFauskePropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>critical_slip_ratio_moody</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -424,8 +516,10 @@ public static partial class FluidTwophase
         CriticalSlipRatioMoodyPropagate(new[] { rhoLiquid.Value, rhoGas.Value }, new[] { rhoLiquid.StdDev, rhoGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>critical_slip_ratio_moody</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult CriticalSlipRatioMoodyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("critical_slip_ratio_moody", new[] { "rho_liquid", "rho_gas" }, values, stdDevs, correlation, Native.CriticalSlipRatioMoodyPropagate);
+    public static MeasuredResult CriticalSlipRatioMoodyPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("critical_slip_ratio_moody", new[] { "rho_liquid", "rho_gas" }, values, stdDevs, correlation,
+            Native.CriticalSlipRatioMoodyPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>fitting_multiplier_homogeneous</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -433,8 +527,10 @@ public static partial class FluidTwophase
         FittingMultiplierHomogeneousPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>fitting_multiplier_homogeneous</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult FittingMultiplierHomogeneousPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("fitting_multiplier_homogeneous", new[] { "x", "rho_liquid", "rho_gas" }, values, stdDevs, correlation, Native.FittingMultiplierHomogeneousPropagate);
+    public static MeasuredResult FittingMultiplierHomogeneousPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("fitting_multiplier_homogeneous", new[] { "x", "rho_liquid", "rho_gas" }, values, stdDevs, correlation,
+            Native.FittingMultiplierHomogeneousPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>fitting_multiplier_chisholm</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -442,8 +538,10 @@ public static partial class FluidTwophase
         FittingMultiplierChisholmPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, b.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, b.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>fitting_multiplier_chisholm</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult FittingMultiplierChisholmPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("fitting_multiplier_chisholm", new[] { "x", "rho_liquid", "rho_gas", "b" }, values, stdDevs, correlation, Native.FittingMultiplierChisholmPropagate);
+    public static MeasuredResult FittingMultiplierChisholmPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("fitting_multiplier_chisholm", new[] { "x", "rho_liquid", "rho_gas", "b" }, values, stdDevs, correlation,
+            Native.FittingMultiplierChisholmPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>gronnerud_multiplier</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -451,8 +549,10 @@ public static partial class FluidTwophase
         GronnerudMultiplierPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value, diameter.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev, diameter.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>gronnerud_multiplier</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult GronnerudMultiplierPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("gronnerud_multiplier", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g" }, values, stdDevs, correlation, Native.GronnerudMultiplierPropagate);
+    public static MeasuredResult GronnerudMultiplierPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("gronnerud_multiplier", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g" }, values, stdDevs, correlation,
+            Native.GronnerudMultiplierPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>gronnerud_gradient</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -460,8 +560,10 @@ public static partial class FluidTwophase
         GronnerudGradientPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, dpLiquidOnly.Value, massFlux.Value, diameter.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, dpLiquidOnly.StdDev, massFlux.StdDev, diameter.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>gronnerud_gradient</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult GronnerudGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("gronnerud_gradient", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "dp_liquid_only", "mass_flux", "diameter", "g" }, values, stdDevs, correlation, Native.GronnerudGradientPropagate);
+    public static MeasuredResult GronnerudGradientPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("gronnerud_gradient", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "dp_liquid_only", "mass_flux", "diameter", "g" }, values, stdDevs, correlation,
+            Native.GronnerudGradientPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>acceleration_pressure_change</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -469,8 +571,10 @@ public static partial class FluidTwophase
         AccelerationPressureChangePropagate(new[] { massFlux.Value, xIn.Value, alphaIn.Value, rhoLiquidIn.Value, rhoGasIn.Value, muLiquidIn.Value, muGasIn.Value, xOut.Value, alphaOut.Value, rhoLiquidOut.Value, rhoGasOut.Value, muLiquidOut.Value, muGasOut.Value }, new[] { massFlux.StdDev, xIn.StdDev, alphaIn.StdDev, rhoLiquidIn.StdDev, rhoGasIn.StdDev, muLiquidIn.StdDev, muGasIn.StdDev, xOut.StdDev, alphaOut.StdDev, rhoLiquidOut.StdDev, rhoGasOut.StdDev, muLiquidOut.StdDev, muGasOut.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>acceleration_pressure_change</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult AccelerationPressureChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("acceleration_pressure_change", new[] { "mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out" }, values, stdDevs, correlation, Native.AccelerationPressureChangePropagate);
+    public static MeasuredResult AccelerationPressureChangePropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("acceleration_pressure_change", new[] { "mass_flux", "x_in", "alpha_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "alpha_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out" }, values, stdDevs, correlation,
+            Native.AccelerationPressureChangePropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>homogeneous_acceleration_pressure_change</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -478,8 +582,10 @@ public static partial class FluidTwophase
         HomogeneousAccelerationPressureChangePropagate(new[] { massFlux.Value, xIn.Value, rhoLiquidIn.Value, rhoGasIn.Value, muLiquidIn.Value, muGasIn.Value, xOut.Value, rhoLiquidOut.Value, rhoGasOut.Value, muLiquidOut.Value, muGasOut.Value }, new[] { massFlux.StdDev, xIn.StdDev, rhoLiquidIn.StdDev, rhoGasIn.StdDev, muLiquidIn.StdDev, muGasIn.StdDev, xOut.StdDev, rhoLiquidOut.StdDev, rhoGasOut.StdDev, muLiquidOut.StdDev, muGasOut.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>homogeneous_acceleration_pressure_change</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult HomogeneousAccelerationPressureChangePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("homogeneous_acceleration_pressure_change", new[] { "mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out" }, values, stdDevs, correlation, Native.HomogeneousAccelerationPressureChangePropagate);
+    public static MeasuredResult HomogeneousAccelerationPressureChangePropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("homogeneous_acceleration_pressure_change", new[] { "mass_flux", "x_in", "rho_liquid_in", "rho_gas_in", "mu_liquid_in", "mu_gas_in", "x_out", "rho_liquid_out", "rho_gas_out", "mu_liquid_out", "mu_gas_out" }, values, stdDevs, correlation,
+            Native.HomogeneousAccelerationPressureChangePropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>gregory_scott_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -487,8 +593,10 @@ public static partial class FluidTwophase
         GregoryScottVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>gregory_scott_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult GregoryScottVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("gregory_scott_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.GregoryScottVoidFractionPropagate);
+    public static MeasuredResult GregoryScottVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("gregory_scott_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.GregoryScottVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>nicklin_wilkes_davidson_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -496,8 +604,10 @@ public static partial class FluidTwophase
         NicklinWilkesDavidsonVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, massFlux.Value, diameter.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, massFlux.StdDev, diameter.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>nicklin_wilkes_davidson_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult NicklinWilkesDavidsonVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("nicklin_wilkes_davidson_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g" }, values, stdDevs, correlation, Native.NicklinWilkesDavidsonVoidFractionPropagate);
+    public static MeasuredResult NicklinWilkesDavidsonVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("nicklin_wilkes_davidson_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "mass_flux", "diameter", "g" }, values, stdDevs, correlation,
+            Native.NicklinWilkesDavidsonVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>dix_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -505,8 +615,10 @@ public static partial class FluidTwophase
         DixVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, sigma.Value, massFlux.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, sigma.StdDev, massFlux.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>dix_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult DixVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("dix_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g" }, values, stdDevs, correlation, Native.DixVoidFractionPropagate);
+    public static MeasuredResult DixVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("dix_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "g" }, values, stdDevs, correlation,
+            Native.DixVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>rouhani_axelsson_2_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -514,8 +626,10 @@ public static partial class FluidTwophase
         RouhaniAxelsson2VoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value, sigma.Value, massFlux.Value, diameter.Value, g.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev, sigma.StdDev, massFlux.StdDev, diameter.StdDev, g.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>rouhani_axelsson_2_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult RouhaniAxelsson2VoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("rouhani_axelsson_2_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g" }, values, stdDevs, correlation, Native.RouhaniAxelsson2VoidFractionPropagate);
+    public static MeasuredResult RouhaniAxelsson2VoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("rouhani_axelsson_2_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas", "sigma", "mass_flux", "diameter", "g" }, values, stdDevs, correlation,
+            Native.RouhaniAxelsson2VoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>fauske_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -523,8 +637,10 @@ public static partial class FluidTwophase
         FauskeVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>fauske_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult FauskeVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("fauske_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.FauskeVoidFractionPropagate);
+    public static MeasuredResult FauskeVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("fauske_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.FauskeVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>huq_loth_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -532,8 +648,10 @@ public static partial class FluidTwophase
         HuqLothVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>huq_loth_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult HuqLothVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("huq_loth_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.HuqLothVoidFractionPropagate);
+    public static MeasuredResult HuqLothVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("huq_loth_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.HuqLothVoidFractionPropagate);
 
     /// <summary>Propagates the uncertainty of independent measured inputs through <c>baroczy_void_fraction</c>.
     /// The inputs are in the order of the plain method; a phases value is its four properties.</summary>
@@ -541,6 +659,8 @@ public static partial class FluidTwophase
         BaroczyVoidFractionPropagate(new[] { x.Value, rhoLiquid.Value, rhoGas.Value, muLiquid.Value, muGas.Value }, new[] { x.StdDev, rhoLiquid.StdDev, rhoGas.StdDev, muLiquid.StdDev, muGas.StdDev }, null);
 
     /// <summary>Propagates the uncertainty through <c>baroczy_void_fraction</c> with spans and an optional correlation matrix.</summary>
-    public static MeasuredResult BaroczyVoidFractionPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
-        Propagation.Run("baroczy_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation, Native.BaroczyVoidFractionPropagate);
+    public static MeasuredResult BaroczyVoidFractionPropagate(ReadOnlySpan<double> values,
+        ReadOnlySpan<double> stdDevs, double[,]? correlation) =>
+        Propagation.Run("baroczy_void_fraction", new[] { "x", "rho_liquid", "rho_gas", "mu_liquid", "mu_gas" }, values, stdDevs, correlation,
+            Native.BaroczyVoidFractionPropagate);
 }
