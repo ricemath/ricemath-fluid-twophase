@@ -172,15 +172,14 @@ def _call(
 def propagate(
     name: str,
     suffix: str,
-    names: list[str],
-    kinds: str,
+    layout: tuple[list[str], str],
     bound: dict[str, object],
     error: TypeError,
 ) -> object:
     """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
     if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
         raise error  # the function has no measured form (module basic)
-    flat = _flatten(names, kinds, bound)
+    flat = _flatten(*layout, bound)
     columns = _collect(suffix, flat, error)
     items = columns[2]
     count = len(flat)

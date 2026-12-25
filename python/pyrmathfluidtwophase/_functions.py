@@ -122,7 +122,7 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
             values = [_argument(k, bound[n], suffix) for n, k in zip(names, kinds, strict=True)]
         except TypeError as error:
             # Only a failed plain number check looks for `nominal` and `std_dev`.
-            return propagate(name, suffix, names, kinds, bound, error)
+            return propagate(name, suffix, (names, kinds), bound, error)
         out = real()
         detail = Detail()
         check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
