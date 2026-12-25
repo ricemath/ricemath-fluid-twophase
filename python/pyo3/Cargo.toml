@@ -13,7 +13,15 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-fluid-twophase = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+ricemath-fluid-twophase-capi = { path = "../../capi" }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+
+[features]
+default = ["abi3"]
+# The stable-ABI build: one module file for Python 3.11 and later.
+abi3 = ["pyo3/abi3-py311"]
+# The free-threaded build (Python 3.14t): the module declares that it runs without the GIL.
+free-threaded = []
 
 [lints]
 workspace = true

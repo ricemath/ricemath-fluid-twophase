@@ -13,6 +13,12 @@ pip install pyrmathfluidtwophase
 - Python 3.11 and later. One wheel works with every CPython from 3.11.
 - Wheel platforms: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
+
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (CPython 3.11 and later) | Wheel | On PyPI |
+| Any system that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS and Windows) | Wheel for 3.14t | Built by the release workflow; not on PyPI yet |
 - The release on PyPI is 0.1.1 (2026-12-13).
 
 Import the package in your program:
