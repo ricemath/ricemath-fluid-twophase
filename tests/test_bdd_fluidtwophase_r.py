@@ -23,6 +23,8 @@ R_PROGRAM = shutil.which("R")
 RSCRIPT_PROGRAM = shutil.which("Rscript")
 if R_PROGRAM is None or RSCRIPT_PROGRAM is None or not LIBRARY.is_file():
     pytest.skip("needs R and the built C library", allow_module_level=True)
+R_BIN: str = R_PROGRAM
+RSCRIPT_BIN: str = RSCRIPT_PROGRAM
 
 # A command runs through a child interpreter that reads its argument list from the environment.
 
@@ -67,10 +69,10 @@ def outcome() -> dict[str, tuple[int, int]]:
     with tempfile.TemporaryDirectory() as work:
         shutil.copytree(ROOT / "r", Path(work) / "pkg")
         (Path(work) / "lib").mkdir()
-        install = _run([R_PROGRAM, "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"], env)
+        install = _run([R_BIN, "CMD", "INSTALL", f"--library={work}/lib", f"{work}/pkg"], env)
         assert install.returncode == 0, install.stdout + install.stderr
         env["R_LIBS"] = f"{work}/lib"
-        run = _run([RSCRIPT_PROGRAM, "-e", RUNNER], env, ROOT / "r" / "tests" / "testthat")
+        run = _run([RSCRIPT_BIN, "-e", RUNNER], env, ROOT / "r" / "tests" / "testthat")
     assert run.returncode == 0, run.stdout + run.stderr
     found: dict[str, tuple[int, int]] = {}
     for line in run.stdout.splitlines():
