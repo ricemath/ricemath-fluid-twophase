@@ -258,7 +258,7 @@ const TOL: f64 = 1e-12;
 
 /// Exact equality of two numbers (a NaN is equal to nothing), written with ordering operators.
 pub(crate) fn exactly_eq(a: f64, b: f64) -> bool {
-    a <= b && a >= b
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
 }
 
 /// Element `i` of a fixed-size array; NaN when `i` is out of range (no caller passes such an index).
@@ -358,7 +358,7 @@ pub(crate) fn eval<T: Float, const N: usize>(
     for ((g, ui), reason) in grad.iter().zip(&u).zip(&meta.reasons) {
         if !g.is_finite() && (strict || *ui > 0.0) {
             return Err(UncertainError::Unavailable(Unavailable {
-                reason: *reason,
+                reason,
             }));
         }
     }
@@ -382,7 +382,7 @@ pub(crate) fn eval<T: Float, const N: usize>(
         if *ui > 0.0 && (vi - 2.0 * ui < *lo || vi + 2.0 * ui > *hi) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: *name,
+                input: name,
             });
             break;
         }
