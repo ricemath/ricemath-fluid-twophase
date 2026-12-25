@@ -5,6 +5,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -144,8 +148,12 @@ fn page_keeps_plain_first_and_shows_side_by_side_calls() {
     assert!(measured < linked, "linked-input form comes last");
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn example_runs_and_matches_the_page() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let dir = library().parent().expect("dir").to_path_buf();
     let exe = dir.join("uncertain_example_test");
     let build = Command::new("cc")

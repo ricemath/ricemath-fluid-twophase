@@ -7,12 +7,19 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn tool_exists(name: &str) -> bool {
     Command::new(name).arg("--version").output().is_ok()
 }
 
+#[cfg(unix)]
 #[test]
 fn generated_cobol_files_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the generator, when it runs, then the committed copybooks do not change.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let files = ["cobol/copy/RMTWOPHU.cpy", "cobol/copy/RMTWOPHP.cpy"];
