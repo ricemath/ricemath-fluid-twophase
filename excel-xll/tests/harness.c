@@ -30,8 +30,10 @@ static int text_equal(const XLOPER12 *value, const char *text) {
 #include "udf_list.h"
 static struct { const char *procedure; const char *types; const char *name; const char *labels; const char *help; unsigned seen; } registrations_expected[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, shape(TYPES, name), "FLUIDTWOPHASE." #id, shape(LABELS, name), help, 0},
+#define UDFU(name, id, count, help) {"xll_" #name "_u", "QQQQ$", "FLUIDTWOPHASE." #id "_U", "values,std_devs,corr", help, 0},
 #include "udf_list.h"
 #undef UDF
+#undef UDFU
 };
 static int record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
     check(count == 10); if (count != 10) { return 1; }
@@ -234,6 +236,7 @@ static unsigned replay_fixtures(HMODULE library, const char *path) {
     return differences;
 }
 
+#include "uncertain.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -247,10 +250,11 @@ int main(int argc, char **argv) {
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
     check(open != NULL && close != NULL && info != NULL);
     if (open == NULL || close == NULL || info == NULL) { return 1; }
-    check(open() == 1 && registrations == 60 && frees == 1);
+    check(open() == 1 && registrations == 88 && frees == 1);
     failures += docs_check(library);
     failures += replay_coverage(library);
     failures += replay_fixtures(library, argv[2]);
+    failures += uncertain_check(library);
     XLOPER12 flag = {.val.num = 1.0, .xltype = xltypeNum};
     check(text_equal(info(&flag), "ricemath fluidtwophase"));
     flag.val.num = 2.0; check(info(&flag)->xltype == xltypeErr);
