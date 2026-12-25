@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import warnings
+from collections.abc import Sequence
 from pathlib import Path
 from typing import ClassVar
 
@@ -27,7 +28,7 @@ _functions = importlib.import_module("pyrmathfluidtwophase._functions")
 FUNCTIONS = _functions.FUNCTIONS
 TABLE = _functions.TABLE
 
-pytestmark = pytest.mark.skipif(
+pytestmark = pytest.mark.skipif(  # noqa: F841 - pytest reads this name
     fluid.BACKEND != "ctypes" or not Path(os.environ["RICEMATH_FLUID_TWOPHASE_LIB"]).is_file(),
     reason="needs the ctypes route and the built C library",
 )
@@ -85,7 +86,7 @@ class Lin:
             for b, c in other.terms.items():
                 terms[b] = terms.get(b, 0.0) + sign * c
             return Lin(self.nominal + sign * other.nominal, terms)
-        return Lin(self.nominal + sign * other, dict(self.terms))
+        return Lin(self.nominal + sign * float(other), dict(self.terms))  # type: ignore[arg-type]
 
     def __add__(self, other: object) -> "Lin":
         """Add a number or another form."""
@@ -113,7 +114,7 @@ class Simple:
         self.std_dev = std_dev
 
 
-def _args(name: str, values: list[float]) -> list[object]:
+def _args(name: str, values: Sequence[object]) -> list[object]:
     """Group the flat inputs of a function into its parameters (phases as four fields)."""
     out: list[object] = []
     flat = iter(values)
@@ -144,7 +145,7 @@ def _measure(name: str, values: list[float], sigmas: list[float]) -> list[object
     return _args_objects(name, flat)
 
 
-def _args_objects(name: str, flat: list[object]) -> list[object]:
+def _args_objects(name: str, flat: Sequence[object]) -> list[object]:
     out: list[object] = []
     items = iter(flat)
     for token in TABLE[name].split():
@@ -349,6 +350,7 @@ def test_python_signatures_and_examples() -> None:
             plain, measured = stubs[name + suffix]
             assert [a.arg for a in plain.args.args] == TABLE[name].split()
             assert [a.arg for a in measured.args.args] == TABLE[name].split()
+            assert measured.returns is not None
             assert "Measured" in ast.unparse(measured.returns)
             assert "Measured" not in ast.unparse(plain)
     readme = (ROOT / "python/README.md").read_text()

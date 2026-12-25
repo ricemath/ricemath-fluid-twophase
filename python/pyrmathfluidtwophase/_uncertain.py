@@ -11,6 +11,7 @@ import ctypes
 import dataclasses
 import math
 import warnings
+from typing import Any
 
 from ._errors import check
 from ._native import PREFIX, REAL, Detail, load
@@ -39,7 +40,7 @@ class Unavailable:
 _CONFIGURED: set[str] = set()
 
 
-def _function(name: str, suffix: str) -> object:
+def _function(name: str, suffix: str) -> Any:
     """Return the C `_propagate` function, with its argument types set once."""
     lib = load()
     full = f"{PREFIX}{name}_propagate{suffix}"
@@ -128,8 +129,8 @@ def _collect(
         except TypeError:
             if not (hasattr(value, "nominal") and hasattr(value, "std_dev")):
                 raise error from None
-            nominal.append(_number(label, "nominal", value.nominal))
-            sigma.append(_number(label, "std_dev", value.std_dev))
+            nominal.append(_number(label, "nominal", getattr(value, "nominal")))
+            sigma.append(_number(label, "std_dev", getattr(value, "std_dev")))
             items.append(value)
         else:
             nominal.append(float(value))  # type: ignore[arg-type]
@@ -175,7 +176,7 @@ def propagate(
     layout: tuple[list[str], str],
     bound: dict[str, object],
     error: TypeError,
-) -> object:
+) -> Any:
     """Evaluate `name` for uncertain arguments; raise `error` when no argument is uncertain."""
     if not hasattr(load(), f"{PREFIX}{name}_propagate{suffix}"):
         raise error  # the function has no measured form (module basic)
