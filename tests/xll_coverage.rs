@@ -26,9 +26,12 @@ fn header_names(root: &Path) -> Vec<String> {
         .expect("capi/include is readable")
         .map(|e| e.expect("entry").path())
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.contains("uncertain") && n.ends_with(".h"))
+            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                n.contains("uncertain")
+                    && Path::new(n)
+                        .extension()
+                        .is_some_and(|e| e.eq_ignore_ascii_case("h"))
+            })
         })
         .collect();
     files.sort();
@@ -165,7 +168,8 @@ fn placeholder_and_empty_reasons_are_rejected() {
         1
     );
     let real = "batch and simd function: takes slices of numbers and writes a slice of results";
-    assert!(check_reasons(&[("f", real)], &scope).is_empty());
+    let errs = check_reasons(&[("f", real)], &scope);
+    assert!(errs.is_empty(), "{errs:?}");
 }
 
 #[test]
