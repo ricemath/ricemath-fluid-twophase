@@ -35,13 +35,29 @@ package Ricemath_Fluid_Twophase.Gradient with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Friction_Gradient
-     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured) return M.Outcome;
+     (Darcy_F : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      Density : M.Measured) return M.Outcome;
    function Friction_Gradient
-     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured;
+     (Darcy_F : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      Density : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Gronnerud_Gradient
-     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Dp_Liquid_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      G : M.Measured) return M.Outcome;
    function Gronnerud_Gradient
-     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Dp_Liquid_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      G : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Gradient;

@@ -171,45 +171,102 @@ is
       Mn_mu_gas'Unchecked_Access];
 
    function Dix_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; G : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      G : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Dix_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Sigma, Mass_Flux, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           G],
           M.No_Correlation,
           Names_Dix_Void_Fraction));
    function Dix_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; G : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      G : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Dix_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Sigma, Mass_Flux, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           G],
           Correlation,
           Names_Dix_Void_Fraction));
    function Drift_Flux_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux, C0, Drift_Velocity],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           C0,
+           Drift_Velocity],
           M.No_Correlation,
           Names_Drift_Flux_Void_Fraction));
    function Drift_Flux_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux, C0, Drift_Velocity],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           C0,
+           Drift_Velocity],
           Correlation,
           Names_Drift_Flux_Void_Fraction));
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases) return M.Outcome
    is (M.Propagate
          (M.Gregory_Scott_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
           M.No_Correlation,
           Names_Gregory_Scott_Void_Fraction));
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Gregory_Scott_Void_Fraction,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas],
           Correlation,
           Names_Gregory_Scott_Void_Fraction));
 end Ricemath_Fluid_Twophase.Void_Drift;

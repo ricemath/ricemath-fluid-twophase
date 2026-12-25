@@ -187,7 +187,8 @@ is
           M.No_Correlation,
           Names_Chen_Enhancement_Factor));
    function Chen_Enhancement_Factor
-     (X_Tt : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X_Tt : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chen_Enhancement_Factor,
           [X_Tt],
@@ -201,24 +202,38 @@ is
           M.No_Correlation,
           Names_Chen_Suppression_Factor));
    function Chen_Suppression_Factor
-     (Re_Tp : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Re_Tp : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chen_Suppression_Factor,
           [Re_Tp],
           Correlation,
           Names_Chen_Suppression_Factor));
    function Cooper_Pool_Boiling_Htc
-     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured) return M.Outcome
+     (P_R : M.Measured;
+      Roughness_Um : M.Measured;
+      Molar_Mass : M.Measured;
+      Heat_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Cooper_Pool_Boiling_Htc,
-          [P_R, Roughness_Um, Molar_Mass, Heat_Flux],
+          [P_R,
+           Roughness_Um,
+           Molar_Mass,
+           Heat_Flux],
           M.No_Correlation,
           Names_Cooper_Pool_Boiling_Htc));
    function Cooper_Pool_Boiling_Htc
-     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (P_R : M.Measured;
+      Roughness_Um : M.Measured;
+      Molar_Mass : M.Measured;
+      Heat_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Cooper_Pool_Boiling_Htc,
-          [P_R, Roughness_Um, Molar_Mass, Heat_Flux],
+          [P_R,
+           Roughness_Um,
+           Molar_Mass,
+           Heat_Flux],
           Correlation,
           Names_Cooper_Pool_Boiling_Htc));
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

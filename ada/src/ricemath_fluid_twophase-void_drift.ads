@@ -45,18 +45,36 @@ package Ricemath_Fluid_Twophase.Void_Drift with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Dix_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; G : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      G : M.Measured) return M.Outcome;
    function Dix_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; G : M.Measured;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      G : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Drift_Flux_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome;
    function Drift_Flux_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases) return M.Outcome;
+     (X : M.Measured;
+      Ph : Measured_Phases) return M.Outcome;
    function Gregory_Scott_Void_Fraction
-     (X : M.Measured; Ph : Measured_Phases;
+     (X : M.Measured;
+      Ph : Measured_Phases;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Void_Drift;

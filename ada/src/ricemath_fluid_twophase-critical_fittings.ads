@@ -25,9 +25,13 @@ package Ricemath_Fluid_Twophase.Critical_Fittings with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Critical_Mass_Flux_Leung
-     (W : M.Measured; P0 : M.Measured; Rho0 : M.Measured) return M.Outcome;
+     (W : M.Measured;
+      P0 : M.Measured;
+      Rho0 : M.Measured) return M.Outcome;
    function Critical_Mass_Flux_Leung
-     (W : M.Measured; P0 : M.Measured; Rho0 : M.Measured;
+     (W : M.Measured;
+      P0 : M.Measured;
+      Rho0 : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Critical_Pressure_Ratio_Leung
      (W : M.Measured) return M.Outcome;
@@ -35,23 +39,37 @@ package Ricemath_Fluid_Twophase.Critical_Fittings with SPARK_Mode => Off is
      (W : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Critical_Slip_Ratio_Fauske
-     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured) return M.Outcome;
+     (Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured) return M.Outcome;
    function Critical_Slip_Ratio_Fauske
-     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured;
+     (Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Critical_Slip_Ratio_Moody
-     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured) return M.Outcome;
+     (Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured) return M.Outcome;
    function Critical_Slip_Ratio_Moody
-     (Rho_Liquid : M.Measured; Rho_Gas : M.Measured;
+     (Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Fitting_Multiplier_Chisholm
-     (X : M.Measured; Rho_Liquid : M.Measured; Rho_Gas : M.Measured; B : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured;
+      B : M.Measured) return M.Outcome;
    function Fitting_Multiplier_Chisholm
-     (X : M.Measured; Rho_Liquid : M.Measured; Rho_Gas : M.Measured; B : M.Measured;
+     (X : M.Measured;
+      Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured;
+      B : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Fitting_Multiplier_Homogeneous
-     (X : M.Measured; Rho_Liquid : M.Measured; Rho_Gas : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured) return M.Outcome;
    function Fitting_Multiplier_Homogeneous
-     (X : M.Measured; Rho_Liquid : M.Measured; Rho_Gas : M.Measured;
+     (X : M.Measured;
+      Rho_Liquid : M.Measured;
+      Rho_Gas : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Critical_Fittings;

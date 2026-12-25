@@ -35,8 +35,14 @@ package Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off is
      (Re_Tp : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Cooper_Pool_Boiling_Htc
-     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured) return M.Outcome;
+     (P_R : M.Measured;
+      Roughness_Um : M.Measured;
+      Molar_Mass : M.Measured;
+      Heat_Flux : M.Measured) return M.Outcome;
    function Cooper_Pool_Boiling_Htc
-     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured;
+     (P_R : M.Measured;
+      Roughness_Um : M.Measured;
+      Molar_Mass : M.Measured;
+      Heat_Flux : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

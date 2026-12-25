@@ -145,31 +145,87 @@ is
       Mn_mass_flux'Unchecked_Access];
 
    function Acceleration_Pressure_Change
-     (Mass_Flux : M.Measured; X_In : M.Measured; Alpha_In : M.Measured; Ph_In : Measured_Phases; X_Out : M.Measured; Alpha_Out : M.Measured; Ph_Out : Measured_Phases) return M.Outcome
+     (Mass_Flux : M.Measured;
+      X_In : M.Measured;
+      Alpha_In : M.Measured;
+      Ph_In : Measured_Phases;
+      X_Out : M.Measured;
+      Alpha_Out : M.Measured;
+      Ph_Out : Measured_Phases) return M.Outcome
    is (M.Propagate
          (M.Acceleration_Pressure_Change,
-          [Mass_Flux, X_In, Alpha_In, Ph_In.Rho_Liquid, Ph_In.Rho_Gas, Ph_In.Mu_Liquid, Ph_In.Mu_Gas, X_Out, Alpha_Out, Ph_Out.Rho_Liquid, Ph_Out.Rho_Gas, Ph_Out.Mu_Liquid, Ph_Out.Mu_Gas],
+          [Mass_Flux,
+           X_In,
+           Alpha_In,
+           Ph_In.Rho_Liquid,
+           Ph_In.Rho_Gas,
+           Ph_In.Mu_Liquid,
+           Ph_In.Mu_Gas,
+           X_Out,
+           Alpha_Out,
+           Ph_Out.Rho_Liquid,
+           Ph_Out.Rho_Gas,
+           Ph_Out.Mu_Liquid,
+           Ph_Out.Mu_Gas],
           M.No_Correlation,
           Names_Acceleration_Pressure_Change));
    function Acceleration_Pressure_Change
-     (Mass_Flux : M.Measured; X_In : M.Measured; Alpha_In : M.Measured; Ph_In : Measured_Phases; X_Out : M.Measured; Alpha_Out : M.Measured; Ph_Out : Measured_Phases;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Mass_Flux : M.Measured;
+      X_In : M.Measured;
+      Alpha_In : M.Measured;
+      Ph_In : Measured_Phases;
+      X_Out : M.Measured;
+      Alpha_Out : M.Measured;
+      Ph_Out : Measured_Phases;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Acceleration_Pressure_Change,
-          [Mass_Flux, X_In, Alpha_In, Ph_In.Rho_Liquid, Ph_In.Rho_Gas, Ph_In.Mu_Liquid, Ph_In.Mu_Gas, X_Out, Alpha_Out, Ph_Out.Rho_Liquid, Ph_Out.Rho_Gas, Ph_Out.Mu_Liquid, Ph_Out.Mu_Gas],
+          [Mass_Flux,
+           X_In,
+           Alpha_In,
+           Ph_In.Rho_Liquid,
+           Ph_In.Rho_Gas,
+           Ph_In.Mu_Liquid,
+           Ph_In.Mu_Gas,
+           X_Out,
+           Alpha_Out,
+           Ph_Out.Rho_Liquid,
+           Ph_Out.Rho_Gas,
+           Ph_Out.Mu_Liquid,
+           Ph_Out.Mu_Gas],
           Correlation,
           Names_Acceleration_Pressure_Change));
    function Gas_Velocity
-     (X : M.Measured; Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Gas_Velocity,
-          [X, Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux],
           M.No_Correlation,
           Names_Gas_Velocity));
    function Gas_Velocity
-     (X : M.Measured; Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Gas_Velocity,
-          [X, Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux],
+          [X,
+           Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux],
           Correlation,
           Names_Gas_Velocity));
 end Ricemath_Fluid_Twophase.Separated;

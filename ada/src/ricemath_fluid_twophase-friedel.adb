@@ -127,17 +127,52 @@ is
       Mn_g'Unchecked_Access];
 
    function Friedel_Multiplier
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; F_Liquid_Only : M.Measured; F_Gas_Only : M.Measured; G : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only : M.Measured;
+      G : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Friedel_Multiplier,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Sigma, Mass_Flux, Diameter, F_Liquid_Only, F_Gas_Only, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           Diameter,
+           F_Liquid_Only,
+           F_Gas_Only,
+           G],
           M.No_Correlation,
           Names_Friedel_Multiplier));
    function Friedel_Multiplier
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; F_Liquid_Only : M.Measured; F_Gas_Only : M.Measured; G : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only : M.Measured;
+      G : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Friedel_Multiplier,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Sigma, Mass_Flux, Diameter, F_Liquid_Only, F_Gas_Only, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Sigma,
+           Mass_Flux,
+           Diameter,
+           F_Liquid_Only,
+           F_Gas_Only,
+           G],
           Correlation,
           Names_Friedel_Multiplier));
 end Ricemath_Fluid_Twophase.Friedel;

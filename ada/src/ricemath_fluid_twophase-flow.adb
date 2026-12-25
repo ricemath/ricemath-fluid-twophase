@@ -137,31 +137,63 @@ is
       Mn_h_gas'Unchecked_Access];
 
    function Drift_Flux_Quality
-     (Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured) return M.Outcome
+     (Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Quality,
-          [Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux, C0, Drift_Velocity],
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           C0,
+           Drift_Velocity],
           M.No_Correlation,
           Names_Drift_Flux_Quality));
    function Drift_Flux_Quality
-     (Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Drift_Flux_Quality,
-          [Alpha, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Mass_Flux, C0, Drift_Velocity],
+          [Alpha,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Mass_Flux,
+           C0,
+           Drift_Velocity],
           Correlation,
           Names_Drift_Flux_Quality));
    function Equilibrium_Quality
-     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured) return M.Outcome
+     (Enthalpy : M.Measured;
+      H_Liquid : M.Measured;
+      H_Gas : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Equilibrium_Quality,
-          [Enthalpy, H_Liquid, H_Gas],
+          [Enthalpy,
+           H_Liquid,
+           H_Gas],
           M.No_Correlation,
           Names_Equilibrium_Quality));
    function Equilibrium_Quality
-     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Enthalpy : M.Measured;
+      H_Liquid : M.Measured;
+      H_Gas : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Equilibrium_Quality,
-          [Enthalpy, H_Liquid, H_Gas],
+          [Enthalpy,
+           H_Liquid,
+           H_Gas],
           Correlation,
           Names_Equilibrium_Quality));
 end Ricemath_Fluid_Twophase.Flow;

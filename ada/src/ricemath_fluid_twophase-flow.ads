@@ -46,13 +46,25 @@ package Ricemath_Fluid_Twophase.Flow with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Drift_Flux_Quality
-     (Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured) return M.Outcome;
+     (Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured) return M.Outcome;
    function Drift_Flux_Quality
-     (Alpha : M.Measured; Ph : Measured_Phases; Mass_Flux : M.Measured; C0 : M.Measured; Drift_Velocity : M.Measured;
+     (Alpha : M.Measured;
+      Ph : Measured_Phases;
+      Mass_Flux : M.Measured;
+      C0 : M.Measured;
+      Drift_Velocity : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
    function Equilibrium_Quality
-     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured) return M.Outcome;
+     (Enthalpy : M.Measured;
+      H_Liquid : M.Measured;
+      H_Gas : M.Measured) return M.Outcome;
    function Equilibrium_Quality
-     (Enthalpy : M.Measured; H_Liquid : M.Measured; H_Gas : M.Measured;
+     (Enthalpy : M.Measured;
+      H_Liquid : M.Measured;
+      H_Gas : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Flow;

@@ -193,73 +193,114 @@ is
       Mn_c'Unchecked_Access];
 
    function Chisholm_B_Coefficient
-     (Gamma : M.Measured; Mass_Flux : M.Measured) return M.Outcome
+     (Gamma : M.Measured;
+      Mass_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Coefficient,
-          [Gamma, Mass_Flux],
+          [Gamma,
+           Mass_Flux],
           M.No_Correlation,
           Names_Chisholm_B_Coefficient));
    function Chisholm_B_Coefficient
-     (Gamma : M.Measured; Mass_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Gamma : M.Measured;
+      Mass_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Coefficient,
-          [Gamma, Mass_Flux],
+          [Gamma,
+           Mass_Flux],
           Correlation,
           Names_Chisholm_B_Coefficient));
    function Chisholm_B_Gradient
-     (X : M.Measured; Dp_Liquid_Only : M.Measured; Dp_Gas_Only : M.Measured; Mass_Flux : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only : M.Measured;
+      Mass_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Gradient,
-          [X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux],
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only,
+           Mass_Flux],
           M.No_Correlation,
           Names_Chisholm_B_Gradient));
    function Chisholm_B_Gradient
-     (X : M.Measured; Dp_Liquid_Only : M.Measured; Dp_Gas_Only : M.Measured; Mass_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Gradient,
-          [X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux],
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only,
+           Mass_Flux],
           Correlation,
           Names_Chisholm_B_Gradient));
    function Chisholm_B_Multiplier
-     (X : M.Measured; Dp_Liquid_Only : M.Measured; Dp_Gas_Only : M.Measured; Mass_Flux : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only : M.Measured;
+      Mass_Flux : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Multiplier,
-          [X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux],
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only,
+           Mass_Flux],
           M.No_Correlation,
           Names_Chisholm_B_Multiplier));
    function Chisholm_B_Multiplier
-     (X : M.Measured; Dp_Liquid_Only : M.Measured; Dp_Gas_Only : M.Measured; Mass_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Dp_Liquid_Only : M.Measured;
+      Dp_Gas_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chisholm_B_Multiplier,
-          [X, Dp_Liquid_Only, Dp_Gas_Only, Mass_Flux],
+          [X,
+           Dp_Liquid_Only,
+           Dp_Gas_Only,
+           Mass_Flux],
           Correlation,
           Names_Chisholm_B_Multiplier));
    function Chisholm_Gas_Multiplier
-     (Martinelli : M.Measured; C : M.Measured) return M.Outcome
+     (Martinelli : M.Measured;
+      C : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Chisholm_Gas_Multiplier,
-          [Martinelli, C],
+          [Martinelli,
+           C],
           M.No_Correlation,
           Names_Chisholm_Gas_Multiplier));
    function Chisholm_Gas_Multiplier
-     (Martinelli : M.Measured; C : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Martinelli : M.Measured;
+      C : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chisholm_Gas_Multiplier,
-          [Martinelli, C],
+          [Martinelli,
+           C],
           Correlation,
           Names_Chisholm_Gas_Multiplier));
    function Chisholm_Liquid_Multiplier
-     (Martinelli : M.Measured; C : M.Measured) return M.Outcome
+     (Martinelli : M.Measured;
+      C : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Chisholm_Liquid_Multiplier,
-          [Martinelli, C],
+          [Martinelli,
+           C],
           M.No_Correlation,
           Names_Chisholm_Liquid_Multiplier));
    function Chisholm_Liquid_Multiplier
-     (Martinelli : M.Measured; C : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Martinelli : M.Measured;
+      C : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Chisholm_Liquid_Multiplier,
-          [Martinelli, C],
+          [Martinelli,
+           C],
           Correlation,
           Names_Chisholm_Liquid_Multiplier));
 end Ricemath_Fluid_Twophase.Chisholm;

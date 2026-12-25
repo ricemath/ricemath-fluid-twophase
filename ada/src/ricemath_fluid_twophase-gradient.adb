@@ -130,31 +130,71 @@ is
       Mn_g'Unchecked_Access];
 
    function Friction_Gradient
-     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured) return M.Outcome
+     (Darcy_F : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      Density : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Friction_Gradient,
-          [Darcy_F, Mass_Flux, Diameter, Density],
+          [Darcy_F,
+           Mass_Flux,
+           Diameter,
+           Density],
           M.No_Correlation,
           Names_Friction_Gradient));
    function Friction_Gradient
-     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (Darcy_F : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      Density : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Friction_Gradient,
-          [Darcy_F, Mass_Flux, Diameter, Density],
+          [Darcy_F,
+           Mass_Flux,
+           Diameter,
+           Density],
           Correlation,
           Names_Friction_Gradient));
    function Gronnerud_Gradient
-     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Dp_Liquid_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      G : M.Measured) return M.Outcome
    is (M.Propagate
          (M.Gronnerud_Gradient,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Dp_Liquid_Only, Mass_Flux, Diameter, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Dp_Liquid_Only,
+           Mass_Flux,
+           Diameter,
+           G],
           M.No_Correlation,
           Names_Gronnerud_Gradient));
    function Gronnerud_Gradient
-     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Dp_Liquid_Only : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      G : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome
    is (M.Propagate
          (M.Gronnerud_Gradient,
-          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Dp_Liquid_Only, Mass_Flux, Diameter, G],
+          [X,
+           Ph.Rho_Liquid,
+           Ph.Rho_Gas,
+           Ph.Mu_Liquid,
+           Ph.Mu_Gas,
+           Dp_Liquid_Only,
+           Mass_Flux,
+           Diameter,
+           G],
           Correlation,
           Names_Gronnerud_Gradient));
 end Ricemath_Fluid_Twophase.Gradient;

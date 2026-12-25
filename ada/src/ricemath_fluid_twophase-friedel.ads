@@ -34,8 +34,22 @@ package Ricemath_Fluid_Twophase.Friedel with SPARK_Mode => Off is
    subtype Measured_Phases is M.Measured_Phases;
 
    function Friedel_Multiplier
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; F_Liquid_Only : M.Measured; F_Gas_Only : M.Measured; G : M.Measured) return M.Outcome;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only : M.Measured;
+      G : M.Measured) return M.Outcome;
    function Friedel_Multiplier
-     (X : M.Measured; Ph : Measured_Phases; Sigma : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; F_Liquid_Only : M.Measured; F_Gas_Only : M.Measured; G : M.Measured;
+     (X : M.Measured;
+      Ph : Measured_Phases;
+      Sigma : M.Measured;
+      Mass_Flux : M.Measured;
+      Diameter : M.Measured;
+      F_Liquid_Only : M.Measured;
+      F_Gas_Only : M.Measured;
+      G : M.Measured;
       Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Friedel;
