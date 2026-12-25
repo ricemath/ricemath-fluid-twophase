@@ -436,6 +436,8 @@ step "C library: uncertain header is generated"
 python3 -I tools/gen_capi_uncertain.py --check
 step "Java: uncertainty overloads are generated"
 python3 -I tools/gen_java_uncertain.py --check
+step "C#: uncertainty overloads are generated"
+python3 -I tools/gen_csharp_uncertain.py --check
 step "C library: C99 propagation test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/propagate.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/propagate
 target/capi/propagate tests/data/uncertain_reference.tsv capi/include/ricemath_fluidtwophase.h

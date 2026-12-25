@@ -106,6 +106,49 @@ InvalidInput 0
 
 The program does not stop. The quality `x` must be from 0 to 1.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signature, the same result bits and the same errors. This section is only for a caller who has measured inputs.
+
+To go from the plain call to the uncertain call, pass one `Measured(value, stdDev)` for each input, in the order of the plain method. For a function that takes `Phases`, pass the four properties (`rhoLiquid`, `rhoGas`, `muLiquid`, `muGas`) one by one. `Measured.Exact(x)` is an exact input. `stdDev` has the unit of its input; for a temperature it is a difference.
+
+```csharp
+using System.Globalization;
+using RiceMath.FluidTwophase;
+
+// Plain call
+double alpha = FluidTwophase.ThomVoidFraction(0.3, 20.0);
+Console.WriteLine(alpha.ToString("F6", CultureInfo.InvariantCulture));
+
+// Call with measured inputs
+MeasuredResult r = FluidTwophase.ThomVoidFraction(new Measured(0.3, 0.003), new Measured(20.0, 0.2));
+Console.WriteLine(r.Value.ToString("F6", CultureInfo.InvariantCulture) + " ± " + r.StdDev.ToString("F6", CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```
+0.895522
+0.895522 ± 0.001632
+```
+
+`r.Value` has the same bits as the plain result. `r.Gradient` holds the partial derivatives, one for each input. For arrays and a correlation matrix, use the method with the ending `Propagate`, for example `ThomVoidFractionPropagate(values, stdDevs, correlation)`. The correlation matrix is `double[,]`, or `null` for independent inputs.
+
+A warning `near_limit` means that the nominal value plus or minus 2 standard deviations leaves the range of an input. The result is complete; the warning names the input:
+
+```csharp
+MeasuredResult near = FluidTwophase.ThomVoidFraction(new Measured(0.99, 0.01), Measured.Exact(20.0));
+Console.WriteLine(near.Value.ToString("F6", CultureInfo.InvariantCulture) + " ± " + near.StdDev.ToString("F6", CultureInfo.InvariantCulture) + " warnings=[" + string.Join(", ", near.Warnings) + "]");
+```
+
+Output:
+
+```
+0.999495 ± 0.000510 warnings=[near_limit (x)]
+```
+
+`ToString()` of the result shows the warnings. If an output is unavailable (the result jumps at a seam of its formula), `IsAvailable` is `false` and to read `Value` or `StdDev` throws `FluidTwophaseException` with kind `ErrorKind.Unavailable` and the reason. A `stdDev` that is negative, infinite or NaN throws `FluidTwophaseException` that names `std_dev`.
+
 ## Functions that are not C# methods
 
 Each other function of the C header is a C# method. These are not, for the reasons given:
