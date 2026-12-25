@@ -100,4 +100,61 @@ is
          then Validation.Finite_Value (M.Value * Dp_Liquid_Only)
          else M);
    end Gronnerud_Gradient;
+
+   --  Measured overloads: the C exports of the capi crate, through Measured.
+   Mn_darcy_f : aliased constant String := "darcy_f";
+   Mn_mass_flux : aliased constant String := "mass_flux";
+   Mn_diameter : aliased constant String := "diameter";
+   Mn_density : aliased constant String := "density";
+   Mn_x : aliased constant String := "x";
+   Mn_rho_liquid : aliased constant String := "rho_liquid";
+   Mn_rho_gas : aliased constant String := "rho_gas";
+   Mn_mu_liquid : aliased constant String := "mu_liquid";
+   Mn_mu_gas : aliased constant String := "mu_gas";
+   Mn_dp_liquid_only : aliased constant String := "dp_liquid_only";
+   Mn_g : aliased constant String := "g";
+   Names_Friction_Gradient : constant M.Name_List :=
+     [Mn_darcy_f'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_diameter'Unchecked_Access,
+      Mn_density'Unchecked_Access];
+   Names_Gronnerud_Gradient : constant M.Name_List :=
+     [Mn_x'Unchecked_Access,
+      Mn_rho_liquid'Unchecked_Access,
+      Mn_rho_gas'Unchecked_Access,
+      Mn_mu_liquid'Unchecked_Access,
+      Mn_mu_gas'Unchecked_Access,
+      Mn_dp_liquid_only'Unchecked_Access,
+      Mn_mass_flux'Unchecked_Access,
+      Mn_diameter'Unchecked_Access,
+      Mn_g'Unchecked_Access];
+
+   function Friction_Gradient
+     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Friction_Gradient,
+          [Darcy_F, Mass_Flux, Diameter, Density],
+          M.No_Correlation,
+          Names_Friction_Gradient));
+   function Friction_Gradient
+     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Friction_Gradient,
+          [Darcy_F, Mass_Flux, Diameter, Density],
+          Correlation,
+          Names_Friction_Gradient));
+   function Gronnerud_Gradient
+     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Gronnerud_Gradient,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Dp_Liquid_Only, Mass_Flux, Diameter, G],
+          M.No_Correlation,
+          Names_Gronnerud_Gradient));
+   function Gronnerud_Gradient
+     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Gronnerud_Gradient,
+          [X, Ph.Rho_Liquid, Ph.Rho_Gas, Ph.Mu_Liquid, Ph.Mu_Gas, Dp_Liquid_Only, Mass_Flux, Diameter, G],
+          Correlation,
+          Names_Gronnerud_Gradient));
 end Ricemath_Fluid_Twophase.Gradient;

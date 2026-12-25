@@ -159,6 +159,151 @@ is
      Convention    => C,
      External_Name => "rm_fluidtwophase_baroczy_void_fraction_propagate";
 
+   function Acceleration_Pressure_Change_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_acceleration_pressure_change_propagate";
+   function Gas_Velocity_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_gas_velocity_propagate";
+   function Chen_Enhancement_Factor_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chen_enhancement_factor_propagate";
+   function Chen_Suppression_Factor_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chen_suppression_factor_propagate";
+   function Cooper_Pool_Boiling_Htc_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_cooper_pool_boiling_htc_propagate";
+   function Chisholm_B_Coefficient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_b_coefficient_propagate";
+   function Chisholm_B_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_b_gradient_propagate";
+   function Chisholm_B_Multiplier_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_b_multiplier_propagate";
+   function Chisholm_Gas_Multiplier_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_gas_multiplier_propagate";
+   function Chisholm_Liquid_Multiplier_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_chisholm_liquid_multiplier_propagate";
+   function Critical_Mass_Flux_Leung_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_critical_mass_flux_leung_propagate";
+   function Critical_Pressure_Ratio_Leung_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_critical_pressure_ratio_leung_propagate";
+   function Critical_Slip_Ratio_Fauske_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_critical_slip_ratio_fauske_propagate";
+   function Critical_Slip_Ratio_Moody_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_critical_slip_ratio_moody_propagate";
+   function Fitting_Multiplier_Chisholm_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_fitting_multiplier_chisholm_propagate";
+   function Fitting_Multiplier_Homogeneous_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_fitting_multiplier_homogeneous_propagate";
+   function Dix_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_dix_void_fraction_propagate";
+   function Drift_Flux_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_drift_flux_void_fraction_propagate";
+   function Gregory_Scott_Void_Fraction_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_gregory_scott_void_fraction_propagate";
+   function Drift_Flux_Quality_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_drift_flux_quality_propagate";
+   function Equilibrium_Quality_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_equilibrium_quality_propagate";
+   function Friction_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_friction_gradient_propagate";
+   function Gronnerud_Gradient_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_gronnerud_gradient_propagate";
+   function Friedel_Multiplier_C
+     (V, S, C, O_V, O_S, O_N, O_G, D : System.Address) return C_Int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_fluidtwophase_friedel_multiplier_propagate";
+
    --  Weak: a program that never calls a measured overload links without the
    --  capi library.
    pragma Weak_External (Zivi_C);
@@ -169,6 +314,30 @@ is
    pragma Weak_External (Fauske_C);
    pragma Weak_External (Huq_Loth_C);
    pragma Weak_External (Baroczy_C);
+   pragma Weak_External (Acceleration_Pressure_Change_C);
+   pragma Weak_External (Gas_Velocity_C);
+   pragma Weak_External (Chen_Enhancement_Factor_C);
+   pragma Weak_External (Chen_Suppression_Factor_C);
+   pragma Weak_External (Cooper_Pool_Boiling_Htc_C);
+   pragma Weak_External (Chisholm_B_Coefficient_C);
+   pragma Weak_External (Chisholm_B_Gradient_C);
+   pragma Weak_External (Chisholm_B_Multiplier_C);
+   pragma Weak_External (Chisholm_Gas_Multiplier_C);
+   pragma Weak_External (Chisholm_Liquid_Multiplier_C);
+   pragma Weak_External (Critical_Mass_Flux_Leung_C);
+   pragma Weak_External (Critical_Pressure_Ratio_Leung_C);
+   pragma Weak_External (Critical_Slip_Ratio_Fauske_C);
+   pragma Weak_External (Critical_Slip_Ratio_Moody_C);
+   pragma Weak_External (Fitting_Multiplier_Chisholm_C);
+   pragma Weak_External (Fitting_Multiplier_Homogeneous_C);
+   pragma Weak_External (Dix_Void_Fraction_C);
+   pragma Weak_External (Drift_Flux_Void_Fraction_C);
+   pragma Weak_External (Gregory_Scott_Void_Fraction_C);
+   pragma Weak_External (Drift_Flux_Quality_C);
+   pragma Weak_External (Equilibrium_Quality_C);
+   pragma Weak_External (Friction_Gradient_C);
+   pragma Weak_External (Gronnerud_Gradient_C);
+   pragma Weak_External (Friedel_Multiplier_C);
 
    function Call_C
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
@@ -189,7 +358,55 @@ is
          when Huq_Loth_Void_Fraction            =>
            Huq_Loth_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Baroczy_Void_Fraction             =>
-           Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D));
+           Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Acceleration_Pressure_Change =>
+           Acceleration_Pressure_Change_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Gas_Velocity =>
+           Gas_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chen_Enhancement_Factor =>
+           Chen_Enhancement_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chen_Suppression_Factor =>
+           Chen_Suppression_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Cooper_Pool_Boiling_Htc =>
+           Cooper_Pool_Boiling_Htc_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_B_Coefficient =>
+           Chisholm_B_Coefficient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_B_Gradient =>
+           Chisholm_B_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_B_Multiplier =>
+           Chisholm_B_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_Gas_Multiplier =>
+           Chisholm_Gas_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Chisholm_Liquid_Multiplier =>
+           Chisholm_Liquid_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Critical_Mass_Flux_Leung =>
+           Critical_Mass_Flux_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Critical_Pressure_Ratio_Leung =>
+           Critical_Pressure_Ratio_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Critical_Slip_Ratio_Fauske =>
+           Critical_Slip_Ratio_Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Critical_Slip_Ratio_Moody =>
+           Critical_Slip_Ratio_Moody_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Fitting_Multiplier_Chisholm =>
+           Fitting_Multiplier_Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Fitting_Multiplier_Homogeneous =>
+           Fitting_Multiplier_Homogeneous_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Dix_Void_Fraction =>
+           Dix_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Drift_Flux_Void_Fraction =>
+           Drift_Flux_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Gregory_Scott_Void_Fraction =>
+           Gregory_Scott_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Drift_Flux_Quality =>
+           Drift_Flux_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Equilibrium_Quality =>
+           Equilibrium_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Friction_Gradient =>
+           Friction_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Gronnerud_Gradient =>
+           Gronnerud_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
+         when Friedel_Multiplier =>
+           Friedel_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Propagate
      (Fn          : Function_Id;

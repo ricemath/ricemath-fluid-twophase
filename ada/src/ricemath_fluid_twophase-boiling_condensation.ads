@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: correlations use IEEE floating-point arithmetic.
 
@@ -16,4 +17,26 @@ package Ricemath_Fluid_Twophase.Boiling_Condensation with SPARK_Mode => Off is
      (Rho_Liquid, Rho_Gas, Mu_Liquid, K_Liquid, H_Fg, G, Length, Delta_T :
         Real) return Result;
    function Shah_Condensation_Htc (H_Liquid, X, P_R : Real) return Result;
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call (each phases value as rho_liquid, rho_gas, mu_liquid,
+   --  mu_gas). Correlation is identity unless given (N x N, row-major).
+   --  The C _propagate export does the work; the plain functions do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Chen_Enhancement_Factor
+     (X_Tt : M.Measured) return M.Outcome;
+   function Chen_Enhancement_Factor
+     (X_Tt : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Chen_Suppression_Factor
+     (Re_Tp : M.Measured) return M.Outcome;
+   function Chen_Suppression_Factor
+     (Re_Tp : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Cooper_Pool_Boiling_Htc
+     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured) return M.Outcome;
+   function Cooper_Pool_Boiling_Htc
+     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

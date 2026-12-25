@@ -161,4 +161,64 @@ is
         / H.Powf (P_R, C (0.38));
       return Validation.Finite_Value (H_Liquid * (First + Second));
    end Shah_Condensation_Htc;
+
+   --  Measured overloads: the C exports of the capi crate, through Measured.
+   Mn_x_tt : aliased constant String := "x_tt";
+   Mn_re_tp : aliased constant String := "re_tp";
+   Mn_p_r : aliased constant String := "p_r";
+   Mn_roughness_um : aliased constant String := "roughness_um";
+   Mn_molar_mass : aliased constant String := "molar_mass";
+   Mn_heat_flux : aliased constant String := "heat_flux";
+   Names_Chen_Enhancement_Factor : constant M.Name_List :=
+     [Mn_x_tt'Unchecked_Access];
+   Names_Chen_Suppression_Factor : constant M.Name_List :=
+     [Mn_re_tp'Unchecked_Access];
+   Names_Cooper_Pool_Boiling_Htc : constant M.Name_List :=
+     [Mn_p_r'Unchecked_Access,
+      Mn_roughness_um'Unchecked_Access,
+      Mn_molar_mass'Unchecked_Access,
+      Mn_heat_flux'Unchecked_Access];
+
+   function Chen_Enhancement_Factor
+     (X_Tt : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Chen_Enhancement_Factor,
+          [X_Tt],
+          M.No_Correlation,
+          Names_Chen_Enhancement_Factor));
+   function Chen_Enhancement_Factor
+     (X_Tt : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Chen_Enhancement_Factor,
+          [X_Tt],
+          Correlation,
+          Names_Chen_Enhancement_Factor));
+   function Chen_Suppression_Factor
+     (Re_Tp : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Chen_Suppression_Factor,
+          [Re_Tp],
+          M.No_Correlation,
+          Names_Chen_Suppression_Factor));
+   function Chen_Suppression_Factor
+     (Re_Tp : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Chen_Suppression_Factor,
+          [Re_Tp],
+          Correlation,
+          Names_Chen_Suppression_Factor));
+   function Cooper_Pool_Boiling_Htc
+     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured) return M.Outcome
+   is (M.Propagate
+         (M.Cooper_Pool_Boiling_Htc,
+          [P_R, Roughness_Um, Molar_Mass, Heat_Flux],
+          M.No_Correlation,
+          Names_Cooper_Pool_Boiling_Htc));
+   function Cooper_Pool_Boiling_Htc
+     (P_R : M.Measured; Roughness_Um : M.Measured; Molar_Mass : M.Measured; Heat_Flux : M.Measured;; Correlation : M.Correlation_Matrix) return M.Outcome
+   is (M.Propagate
+         (M.Cooper_Pool_Boiling_Htc,
+          [P_R, Roughness_Um, Molar_Mass, Heat_Flux],
+          Correlation,
+          Names_Cooper_Pool_Boiling_Htc));
 end Ricemath_Fluid_Twophase.Boiling_Condensation;

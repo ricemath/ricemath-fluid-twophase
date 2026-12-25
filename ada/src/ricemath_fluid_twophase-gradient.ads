@@ -1,3 +1,4 @@
+with Ricemath_Fluid_Twophase.Measured;
 with Ricemath_Fluid_Twophase.Checks;
 --  SPARK_Mode is Off: gradients use IEEE floating-point arithmetic.
 
@@ -26,4 +27,21 @@ package Ricemath_Fluid_Twophase.Gradient with SPARK_Mode => Off is
      (X                                      : Real;
       Ph                                     : Properties.Phases;
       Dp_Liquid_Only, Mass_Flux, Diameter, G : Real) return Result;
+   --  Measured overloads: inputs with a standard deviation, in the order of
+   --  the plain call (each phases value as rho_liquid, rho_gas, mu_liquid,
+   --  mu_gas). Correlation is identity unless given (N x N, row-major).
+   --  The C _propagate export does the work; the plain functions do not change.
+   package M renames Ricemath_Fluid_Twophase.Measured;
+   subtype Measured_Phases is M.Measured_Phases;
+
+   function Friction_Gradient
+     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured) return M.Outcome;
+   function Friction_Gradient
+     (Darcy_F : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; Density : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
+   function Gronnerud_Gradient
+     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured) return M.Outcome;
+   function Gronnerud_Gradient
+     (X : M.Measured; Ph : Measured_Phases; Dp_Liquid_Only : M.Measured; Mass_Flux : M.Measured; Diameter : M.Measured; G : M.Measured;
+      Correlation : M.Correlation_Matrix) return M.Outcome;
 end Ricemath_Fluid_Twophase.Gradient;
