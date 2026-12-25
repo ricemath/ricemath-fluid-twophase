@@ -129,8 +129,8 @@ def _collect(
         except TypeError:
             if not (hasattr(value, "nominal") and hasattr(value, "std_dev")):
                 raise error from None
-            nominal.append(_number(label, "nominal", getattr(value, "nominal")))
-            sigma.append(_number(label, "std_dev", getattr(value, "std_dev")))
+            nominal.append(_number(label, "nominal", value.nominal))
+            sigma.append(_number(label, "std_dev", value.std_dev))
             items.append(value)
         else:
             nominal.append(float(value))  # type: ignore[arg-type]
