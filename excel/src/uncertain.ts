@@ -1616,17 +1616,8 @@ export function cooper_pool_boiling_htc_u(
  * @param x_tt_std_dev Standard deviation of x_tt, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chen_enhancement_factor_u(
-  x_tt: number,
-  x_tt_std_dev: number,
-): Row {
-  return call((): Row =>
-    row(
-      engine().f64.chenEnhancementFactor(
-        measured(x_tt, x_tt_std_dev),
-      ),
-    ),
-  );
+export function chen_enhancement_factor_u(x_tt: number, x_tt_std_dev: number): Row {
+  return call((): Row => row(engine().f64.chenEnhancementFactor(measured(x_tt, x_tt_std_dev))));
 }
 
 /**
@@ -1636,17 +1627,8 @@ export function chen_enhancement_factor_u(
  * @param re_tp_std_dev Standard deviation of re_tp, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function chen_suppression_factor_u(
-  re_tp: number,
-  re_tp_std_dev: number,
-): Row {
-  return call((): Row =>
-    row(
-      engine().f64.chenSuppressionFactor(
-        measured(re_tp, re_tp_std_dev),
-      ),
-    ),
-  );
+export function chen_suppression_factor_u(re_tp: number, re_tp_std_dev: number): Row {
+  return call((): Row => row(engine().f64.chenSuppressionFactor(measured(re_tp, re_tp_std_dev))));
 }
 
 /**
@@ -1686,17 +1668,8 @@ export function critical_mass_flux_leung_u(
  * @param w_std_dev Standard deviation of w, in the unit of the input; an empty cell counts as 0.
  * @returns Row of value, standard deviation and note (empty, or a near_limit warning).
  */
-export function critical_pressure_ratio_leung_u(
-  w: number,
-  w_std_dev: number,
-): Row {
-  return call((): Row =>
-    row(
-      engine().f64.criticalPressureRatioLeung(
-        measured(w, w_std_dev),
-      ),
-    ),
-  );
+export function critical_pressure_ratio_leung_u(w: number, w_std_dev: number): Row {
+  return call((): Row => row(engine().f64.criticalPressureRatioLeung(measured(w, w_std_dev))));
 }
 
 /**
