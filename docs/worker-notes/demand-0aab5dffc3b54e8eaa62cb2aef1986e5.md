@@ -6,3 +6,4 @@ fixed cobol count 55->60; rerun gate
 - 2026-12-25T05:18:42Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-0aab5dffc3b54e8eaa62cb2aef1986e5.md, tests/cobol_measured.rs.
 fixed propagate.c correlation (mcadams ignores rho); rerun gate
 - 2026-12-25T05:20:43Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: capi/tests/propagate.c, docs/worker-notes/demand-0aab5dffc3b54e8eaa62cb2aef1986e5.md, tests/cobol_measured.rs.
+- 2026-12-25T05:21:43Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: capi/tests/propagate.c, docs/worker-notes/demand-0aab5dffc3b54e8eaa62cb2aef1986e5.md, tests/cobol_measured.rs.
