@@ -5,11 +5,12 @@ import importlib.util
 import io
 import re
 import shutil
+from types import ModuleType
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-def _load(name: str, path: Path):  # loads a tools/ script as a module
+def _load(name: str, path: Path) -> ModuleType:  # loads a tools/ script as a module
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
