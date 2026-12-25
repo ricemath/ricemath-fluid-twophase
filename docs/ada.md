@@ -14,13 +14,13 @@ No function raises an exception.
 
 ## Install
 
-With Alire, from your crate folder:
+The crate is not in the Alire index yet. Until it is, use a copy of this repository. Alire can use the copy:
 
 ```sh
-alr with ricemath_fluid_twophase
+alr with ricemath_fluid_twophase --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or, from a clone of the repository, add the project file to your own project file:
 
 ```ada
 with "ricemath-fluid-twophase/ada/ricemath_fluid_twophase.gpr";
