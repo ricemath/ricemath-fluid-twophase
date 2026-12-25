@@ -75,7 +75,9 @@ static unsigned unc_reference(HMODULE library, unsigned index, unc_fn call, unsi
     if (file == NULL) { fprintf(stderr, "Missing tests/data/uncertain_reference.tsv\n"); return 1; }
     static char line[8192]; unsigned bad = 0; int did_correlated = 0; unsigned n = unc_names[index].count;
     while (fgets(line, sizeof line, file) != NULL) {
-        char *tokens[UNC_TOKENS]; unsigned count = 0; line[strcspn(line, "\r\n")] = '\0';
+        char *tokens[UNC_TOKENS]; unsigned count = 0; size_t length = strcspn(line, "\r\n");
+        if (length >= sizeof line - 1) { ++bad; break; }
+        line[length] = '\0';
         for (char *p = line; count < UNC_TOKENS; ++count) { tokens[count] = p; p = strchr(p, '\t'); if (p == NULL) { ++count; break; } *p++ = '\0'; }
         if (count != 2 * n + 3 || strcmp(tokens[0], unc_names[index].name) != 0) { continue; }
         double v[UNC_MAX] = {0}; double grad[UNC_MAX] = {0};
