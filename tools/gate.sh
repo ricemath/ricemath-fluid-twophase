@@ -698,6 +698,7 @@ step "Fortran: fpm builds the package over the C library, replays the test data 
 bash fortran/run_tests.sh
 step "COBOL: cobc builds the tests over the C library, replays the test data and runs the examples"
 bash cobol/run_tests.sh
+cargo test --offline --locked $J --test cobol_coverage
 step "Perl: standalone CPAN tarball smoke test"
 (
   CPAN_ROOT="$PWD"
