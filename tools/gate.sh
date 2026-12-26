@@ -561,7 +561,7 @@ else
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
-  if ! gprls -P aunit >/dev/null 2>&1; then fail "AUnit is missing (aunit.gpr is not found by gprls)"; fi
+  if gprls -P aunit 2>&1 | grep -q "project file .* not found"; then fail "AUnit is missing (aunit.gpr is not found by gprls)"; fi
   "$RICEMATH_ADA_OBJ/tests/test_runner"
 else
   echo "SKIPPED: AUnit"

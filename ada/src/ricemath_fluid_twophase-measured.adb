@@ -618,7 +618,7 @@ is
            Rouhani_Axelsson_2_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Nusselt_Vertical_Condensation_Htc        =>
            Nusselt_Vertical_Condensation_Htc_C
-             (V, S, C, O_V, O_S, O_N, O_G, D),,
+             (V, S, C, O_V, O_S, O_N, O_G, D),
          when others =>
            Call_C_Part_4 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
@@ -655,7 +655,7 @@ is
          when Equilibrium_Quality                      =>
            Equilibrium_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Friction_Gradient                        =>
-           Friction_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),,
+           Friction_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when others =>
            Call_C_Part_3 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
@@ -692,7 +692,7 @@ is
          when Chisholm_B_Coefficient                   =>
            Chisholm_B_Coefficient_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when Chisholm_B_Gradient                      =>
-           Chisholm_B_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),,
+           Chisholm_B_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
          when others =>
            Call_C_Part_2 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
