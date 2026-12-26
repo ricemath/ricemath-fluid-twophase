@@ -352,11 +352,13 @@ def fail(message):
 repo = os.getcwd()
 target = os.path.join(repo, "target", "package-test")
 env = dict(os.environ)
+# The number crate 0.1.3 is not in the offline index: use the checked copy, as the root manifest does.
+patch = ["--config", 'patch.crates-io.ricemath-core.path="' + os.path.join(repo, "vendor", "generated", "ricemath-core") + '"']
 package_dir = os.path.join(env.get("CARGO_TARGET_DIR", os.path.join(repo, "target")), "package")
 for old in glob.glob(os.path.join(package_dir, CRATE + "-*.crate")):
     os.unlink(old)
 run = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
     capture_output=True, text=True, check=False, env=env,
 )
 if run.returncode != 0:
@@ -387,7 +389,7 @@ try:
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = target
     test = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=os.path.join(unpacked, roots[0]),
+        ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpacked, roots[0]),
         capture_output=True, text=True, check=False, env=env,
     )
     if test.returncode != 0:
