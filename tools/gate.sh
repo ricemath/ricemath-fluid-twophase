@@ -525,6 +525,8 @@ step "Ada: the pages name the C library and its package, and say no library is n
 python3 -I tools/check_ada_c_library.py --self-test || fail "the Ada C library check self-test failed"
 python3 -I tools/check_ada_c_library.py || fail "an Ada page does not name the C library (names above)"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
+if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
+if [ -d /usr/share/gpr ]; then GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; export GPR_PROJECT_PATH; fi
 step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/tests/tests.gpr -p -q -j2 -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
@@ -539,7 +541,15 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" -rules -from=ada/gnatcheck.rules
+  gc_out="$RICEMATH_ADA_OBJ/gnatcheck_screen.txt"
+  mkdir -p "$RICEMATH_ADA_OBJ"
+  gc_rc=0
+  gnatcheck -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ" -rules -from="$PWD/ada/gnatcheck.rules" > "$gc_out" 2>&1 || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    found=$(find "$RICEMATH_ADA_OBJ" -name gnatcheck.out -print)
+    if [ -n "$found" ]; then cat $found; else cat "$gc_out"; fi
+    fail "gnatcheck exit code $gc_rc"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -551,6 +561,7 @@ else
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1; then
+  if gprls -P aunit 2>&1 | grep -q "project file .* not found"; then fail "AUnit is missing (aunit.gpr is not found by gprls)"; fi
   "$RICEMATH_ADA_OBJ/tests/test_runner"
 else
   echo "SKIPPED: AUnit"
