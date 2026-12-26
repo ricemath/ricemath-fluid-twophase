@@ -2,3 +2,4 @@
 - Not running full gate (time limit); running only the new check.
 - Found: only ada/src/ricemath_fluid_twophase-measured.adb imports C (rm_fluidtwophase_*_propagate); 22 packages with Measured in closure. Link lib: ricemath-fluid-twophase-capi -> libricemath_fluid_twophase_capi.a. Next: edit docs, add tools/check_ada_c_library.py + self-test, gate step.
 - Done: docs edited (ada.md, ada/README.md new, README.md, functions.md, CHANGELOG), tools/check_ada_c_library.py + self-test passes, gate step added. Next: run check + bash -n, commit. Not running full gate.
+- Last: committing; checks passed (self-test + real). Gate not run in full (time limit).
