@@ -2,7 +2,7 @@
 
 The plain calls are native Ada 2022 and use no other library.
 
-The package `Ricemath_Fluid_Twophase.Measured` imports 49 C functions of the C library `ricemath-fluid-twophase-capi`.
+The package `Ricemath_Fluid_Twophase.Measured` imports 60 C functions of the C library `ricemath-fluid-twophase-capi`.
 The packages that depend on `Measured` (for example `Ricemath_Fluid_Twophase.Void_Slip`) need the same library when a
 program links them, even for plain calls.
 

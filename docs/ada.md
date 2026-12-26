@@ -4,7 +4,7 @@
 
 The Ada library in `ada/` ports all 60 public flow functions of the Rust crate. It is a native Ada 2022 package tree
 named `Ricemath_Fluid_Twophase`. The plain calls are native Ada and use no other library. The calls with an uncertainty
-(the `_u` and `_propagate` forms) are in the package `Ricemath_Fluid_Twophase.Measured`, which imports 49 C functions
+(the `_u` and `_propagate` forms) are in the package `Ricemath_Fluid_Twophase.Measured`, which imports 60 C functions
 of the C library `ricemath-fluid-twophase-capi`. Several other packages, such as `Ricemath_Fluid_Twophase.Void_Slip`,
 also depend on `Measured`, so a program that links them needs the C library even when it makes only plain calls.
 Link it with `-largs -L target/release -lricemath_fluid_twophase_capi -lm -ldl -lpthread`. You can get the package with Alire.
