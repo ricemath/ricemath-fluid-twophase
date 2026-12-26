@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the Ada pages say which packages need the C library.
 
 Standard library only. It reads the C imports (`Import` with `External_Name => "rm_..."`) in ada/src/.
@@ -20,12 +19,11 @@ LIB = "ricemath-fluid-twophase-capi"
 LINK = "-largs -L target/release -lricemath_fluid_twophase_capi"
 IMPORT_RE = re.compile(r'External_Name\s*(?::=|=>)\s*"(rm_[A-Za-z0-9_]+)"')
 FALSE_RE = re.compile(r"(needs?|requires?)\s+no\s+(other\s+)?(C\s+)?librar(y|ies)", re.IGNORECASE)
-NO_C_RE = re.compile(r"no\s+C\s+librar", re.IGNORECASE)
 
 
 def package_of(stem):
     """ricemath_fluid_twophase-measured -> Ricemath_Fluid_Twophase.Measured"""
-    base, _, child = stem.partition("-")
+    _, _, child = stem.partition("-")
     parts = child.split("_")
     name = "_".join(p.capitalize() for p in parts)
     return "Ricemath_Fluid_Twophase." + name if child else "Ricemath_Fluid_Twophase"
