@@ -551,35 +551,35 @@ is
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
    is (case Fn is
-         when Shah_Condensation_Htc                    =>
+         when Shah_Condensation_Htc       =>
            Shah_Condensation_Htc_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Thom_Boiling_Superheat                   =>
+         when Thom_Boiling_Superheat      =>
            Thom_Boiling_Superheat_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Thom_Void_Fraction                       =>
+         when Thom_Void_Fraction          =>
            Thom_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Slip_Quality                             =>
+         when Slip_Quality                =>
            Slip_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Slip_Ratio                               =>
+         when Slip_Ratio                  =>
            Slip_Ratio_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Superficial_Gas_Velocity                 =>
+         when Superficial_Gas_Velocity    =>
            Superficial_Gas_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Superficial_Liquid_Velocity              =>
+         when Superficial_Liquid_Velocity =>
            Superficial_Liquid_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Total_Superficial_Velocity               =>
+         when Total_Superficial_Velocity  =>
            Total_Superficial_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Two_Phase_Froude_Number                  =>
+         when Two_Phase_Froude_Number     =>
            Two_Phase_Froude_Number_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Two_Phase_Weber_Number                   =>
+         when Two_Phase_Weber_Number      =>
            Two_Phase_Weber_Number_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Slip_Void_Fraction                       =>
+         when Slip_Void_Fraction          =>
            Slip_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Homogeneous_Void_Fraction                =>
+         when Homogeneous_Void_Fraction   =>
            Homogeneous_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Homogeneous_Density                      =>
+         when Homogeneous_Density         =>
            Homogeneous_Density_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Mcadams_Viscosity                        =>
+         when Mcadams_Viscosity           =>
            Mcadams_Viscosity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when others =>
+         when others                      =>
            Lockhart_Martinelli_Xtt_C (V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Call_C_Part_3
@@ -619,81 +619,81 @@ is
          when Nusselt_Vertical_Condensation_Htc        =>
            Nusselt_Vertical_Condensation_Htc_C
              (V, S, C, O_V, O_S, O_N, O_G, D),
-         when others =>
+         when others                                   =>
            Call_C_Part_4 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Call_C_Part_2
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
    is (case Fn is
-         when Chisholm_B_Multiplier                    =>
+         when Chisholm_B_Multiplier          =>
            Chisholm_B_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Gas_Multiplier                  =>
+         when Chisholm_Gas_Multiplier        =>
            Chisholm_Gas_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Liquid_Multiplier               =>
+         when Chisholm_Liquid_Multiplier     =>
            Chisholm_Liquid_Multiplier_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Mass_Flux_Leung                 =>
+         when Critical_Mass_Flux_Leung       =>
            Critical_Mass_Flux_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Pressure_Ratio_Leung            =>
+         when Critical_Pressure_Ratio_Leung  =>
            Critical_Pressure_Ratio_Leung_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Slip_Ratio_Fauske               =>
+         when Critical_Slip_Ratio_Fauske     =>
            Critical_Slip_Ratio_Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Critical_Slip_Ratio_Moody                =>
+         when Critical_Slip_Ratio_Moody      =>
            Critical_Slip_Ratio_Moody_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fitting_Multiplier_Chisholm              =>
+         when Fitting_Multiplier_Chisholm    =>
            Fitting_Multiplier_Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fitting_Multiplier_Homogeneous           =>
+         when Fitting_Multiplier_Homogeneous =>
            Fitting_Multiplier_Homogeneous_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Dix_Void_Fraction                        =>
+         when Dix_Void_Fraction              =>
            Dix_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Drift_Flux_Void_Fraction                 =>
+         when Drift_Flux_Void_Fraction       =>
            Drift_Flux_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Gregory_Scott_Void_Fraction              =>
+         when Gregory_Scott_Void_Fraction    =>
            Gregory_Scott_Void_Fraction_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Drift_Flux_Quality                       =>
+         when Drift_Flux_Quality             =>
            Drift_Flux_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Equilibrium_Quality                      =>
+         when Equilibrium_Quality            =>
            Equilibrium_Quality_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Friction_Gradient                        =>
+         when Friction_Gradient              =>
            Friction_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when others =>
+         when others                         =>
            Call_C_Part_3 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Call_C_Part_1
      (Fn : Function_Id; V, S, C, O_V, O_S, O_N, O_G, D : System.Address)
       return C_Int
    is (case Fn is
-         when Zivi_Void_Fraction                       =>
+         when Zivi_Void_Fraction                =>
            Zivi_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_Void_Fraction                   =>
+         when Chisholm_Void_Fraction            =>
            Chisholm_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Smith_Void_Fraction                      =>
+         when Smith_Void_Fraction               =>
            Smith_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Armand_Void_Fraction                     =>
+         when Armand_Void_Fraction              =>
            Armand_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Lockhart_Martinelli_Void_Fraction        =>
+         when Lockhart_Martinelli_Void_Fraction =>
            Lockhart_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Fauske_Void_Fraction                     =>
+         when Fauske_Void_Fraction              =>
            Fauske_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Huq_Loth_Void_Fraction                   =>
+         when Huq_Loth_Void_Fraction            =>
            Huq_Loth_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Baroczy_Void_Fraction                    =>
+         when Baroczy_Void_Fraction             =>
            Baroczy_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Acceleration_Pressure_Change             =>
+         when Acceleration_Pressure_Change      =>
            Acceleration_Pressure_Change_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Gas_Velocity                             =>
+         when Gas_Velocity                      =>
            Gas_Velocity_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chen_Enhancement_Factor                  =>
+         when Chen_Enhancement_Factor           =>
            Chen_Enhancement_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chen_Suppression_Factor                  =>
+         when Chen_Suppression_Factor           =>
            Chen_Suppression_Factor_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Cooper_Pool_Boiling_Htc                  =>
+         when Cooper_Pool_Boiling_Htc           =>
            Cooper_Pool_Boiling_Htc_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_B_Coefficient                   =>
+         when Chisholm_B_Coefficient            =>
            Chisholm_B_Coefficient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when Chisholm_B_Gradient                      =>
+         when Chisholm_B_Gradient               =>
            Chisholm_B_Gradient_C (V, S, C, O_V, O_S, O_N, O_G, D),
-         when others =>
+         when others                            =>
            Call_C_Part_2 (Fn, V, S, C, O_V, O_S, O_N, O_G, D));
 
    function Call_C
