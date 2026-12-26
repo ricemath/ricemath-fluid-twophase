@@ -1,4 +1,5 @@
 //! The platform run tests the crate package as a user gets it (native, Alpine and emulated jobs).
+#![cfg(test)]
 
 use std::{fs, path::Path};
 
