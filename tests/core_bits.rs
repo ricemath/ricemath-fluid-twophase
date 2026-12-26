@@ -221,15 +221,16 @@ fn core_snapshot_check_rejects_changed_files() {
 fn manifest_uses_one_core_package_and_the_root_patch() {
     // Given the manifests, when read, then one package and the neutral patch path are used.
     let manifest = fs::read_to_string(root().join("Cargo.toml")).unwrap();
-    let snapshot = fs::read_to_string(root().join("vendor/generated/num-core/SNAPSHOT")).unwrap();
+    let snapshot =
+        fs::read_to_string(root().join("vendor/generated/ricemath-core/SNAPSHOT")).unwrap();
     let name = snapshot
         .lines()
         .find_map(|l| l.strip_prefix("package "))
         .unwrap();
-    let dep = format!("num_core = {{ package = \"{name}\", version = \"0.1.0\" }}");
+    let dep = format!("num_core = {{ package = \"{name}\", version = \"0.1.3\" }}");
     assert_eq!(manifest.matches(&dep).count(), 1);
     assert_eq!(manifest.matches("[patch.crates-io]").count(), 1);
-    let patch = format!("{name} = {{ path = \"vendor/generated/num-core\" }}");
+    let patch = format!("{name} = {{ path = \"vendor/generated/ricemath-core\" }}");
     assert_eq!(manifest.matches(&patch).count(), 1);
     assert!(manifest.contains("libm = \"0.2\""));
     let lock = fs::read_to_string(root().join("Cargo.lock")).unwrap();

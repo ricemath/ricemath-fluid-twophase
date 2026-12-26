@@ -388,7 +388,7 @@ def self_test(root: pathlib.Path) -> list[str]:
             if not check(copy, run_ruff=False)[0]:
                 faults.append(f"self-test: the mutation {new.splitlines()[-1]!r} passes")
             path.write_text(text, encoding="utf-8")
-        probe = copy / "vendor" / "generated" / "num-core" / "src" / "float.rs"
+        probe = copy / "vendor" / "generated" / "ricemath-core" / "src" / "float.rs"
         probe.parent.mkdir(parents=True, exist_ok=True)
         probe.write_text("#[allow(dead_code)]\n#[expect(clippy::unwrap_used)]\nfn f() {}\n",
                          encoding="utf-8")

@@ -21,7 +21,7 @@ else
 fi
 # maturin leaves out the checked copy of the number crate (the crate file list excludes vendor/), but
 # python/pyo3/Cargo.toml patches ricemath-core to it, so add it to the archive.
-python3 -I - "$out" "$scratch/vendor/generated/num-core" <<'PY'
+python3 -I - "$out" "$scratch/vendor/generated/ricemath-core" <<'PY'
 import io
 import pathlib
 import sys
@@ -37,5 +37,5 @@ for archive in folder.glob("*.tar.gz"):
             target.addfile(member, None if data is None else io.BytesIO(data))
         for path in sorted(vendor.rglob("*")):
             if path.is_file() and "target" not in path.relative_to(vendor).parts:
-                target.add(path, arcname=f"{top}/vendor/generated/num-core/{path.relative_to(vendor).as_posix()}", recursive=False)
+                target.add(path, arcname=f"{top}/vendor/generated/ricemath-core/{path.relative_to(vendor).as_posix()}", recursive=False)
 PY

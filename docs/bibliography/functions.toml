@@ -32,18 +32,6 @@ refs = []
 kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 refs = []
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-refs = []
 ["MeasuredPhases::new"]
 kind = "definition"
 method = "docs/methods/uncertain.md#measuredphasesnew"
