@@ -35,7 +35,7 @@ include = [
     "!/tests/validation_report_coverage.rs", "!/tests/version_gate.rs", "!/tests/xll_coverage.rs",
     "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/plain_api_cases/**",
     "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/c-archives/**", "!/tests/features/**",
-    "!/tests/data/plain_api.txt",
+    "!/tests/data/plain_api.txt", "!/tests/doc_links.rs",
 ]
 exclude = ["vendor/"]
 
