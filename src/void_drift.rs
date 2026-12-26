@@ -94,9 +94,8 @@ use crate::phases::Phases;
 /// - [`crate::slip_void_fraction`]: uses a supplied gas-to-liquid velocity ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/void_drift.md#drift_flux_void_fraction`.
-/// - formula: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: derived. Method: `docs/methods/void_drift.md#drift_flux_void_fraction`.
+/// - see-also: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,

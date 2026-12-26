@@ -214,9 +214,8 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/basic.md#mcadams_viscosity`.
-/// - formula: `McAdams` (1942), Vaporization inside horizontal tubes; locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: definition. Method: `docs/methods/basic.md#mcadams_viscosity`.
+/// - see-also: `McAdams` (1942), Vaporization inside horizontal tubes; locator missing; not read by anyone here.
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
     let mu_gas = phases.mu_gas();

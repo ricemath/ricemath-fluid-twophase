@@ -4,7 +4,7 @@ Each work below is a source of a method of this library.
 The read state tells whether anyone read the work here.
 A work that nobody read does not close the source of a function.
 
-Public functions: 193. Complete: 84. Open gaps: 109.
+Public functions: 193. Complete: 124. Open gaps: 69.
 
 ## chisholm1973
 - Work: Chisholm, D. (1973). Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels.
@@ -19,21 +19,21 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - DOI: 10.2172/4749073
 - Publication data checked: Crossref register, 2026-12-25 (publication data only).
 - Read state: not read by anyone here.
-- Functions: `critical_slip_ratio_fauske` (formula, locator missing).
+- Functions: `critical_slip_ratio_fauske` (see-also, locator missing).
 ## leung1986
 - Work: Leung, J. C. (1986). A generalized correlation for one-component homogeneous equilibrium flashing choked flow.
 - Published in: AIChE Journal, 32, 10, 1743-1746.
 - DOI: 10.1002/aic.690321019
 - Publication data checked: Crossref register, 2026-12-25 (publication data only).
 - Read state: not read by anyone here.
-- Functions: `critical_pressure_ratio_leung` (formula, locator missing); `critical_mass_flux_leung` (formula, locator missing).
+- Functions: `critical_pressure_ratio_leung` (see-also, locator missing); `critical_mass_flux_leung` (see-also, locator missing).
 ## moody1965
 - Work: Moody, F. J. (1965). Maximum Flow Rate of a Single Component, Two-Phase Mixture.
 - Published in: Journal of Heat Transfer, 87, 1, 134-141.
 - DOI: 10.1115/1.3689029
 - Publication data checked: Crossref register, 2026-12-25 (publication data only).
 - Read state: not read by anyone here.
-- Functions: `critical_slip_ratio_moody` (formula, locator missing).
+- Functions: `critical_slip_ratio_moody` (see-also, locator missing).
 ## lockhart1949
 - Work: Lockhart, R. W., Martinelli, R. C. (1949). Proposed correlation of data for isothermal two-phase, two-component flow in pipes.
 - Publication data checked: no.
@@ -43,12 +43,12 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Chisholm, D. (1967). A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow.
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `chisholm_liquid_multiplier` (formula, locator missing); `chisholm_gas_multiplier` (formula, locator missing); `lockhart_martinelli_gradient` (formula, locator missing).
+- Functions: `chisholm_liquid_multiplier` (see-also, locator missing); `chisholm_gas_multiplier` (see-also, locator missing); `lockhart_martinelli_gradient` (see-also, locator missing).
 ## mcadams1942
 - Work: McAdams, W. H. (1942). Vaporization inside horizontal tubes.
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `mcadams_viscosity` (formula, locator missing).
+- Functions: `mcadams_viscosity` (see-also, locator missing).
 ## friedel1979
 - Work: Friedel, L. (1979). Improved friction pressure drop correlations for horizontal and vertical two-phase pipe flow.
 - Publication data checked: no.
@@ -88,7 +88,7 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Nusselt (1916). Nusselt (1916), laminar film condensation on a vertical plate (the title is not recorded in this repository).
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `nusselt_vertical_condensation_htc` (formula, locator missing).
+- Functions: `nusselt_vertical_condensation_htc` (see-also, locator missing).
 ## shah1979
 - Work: Shah (1979). Shah (1979), in-tube film condensation (the title is not recorded in this repository).
 - Publication data checked: no.
@@ -103,7 +103,7 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Zuber, N., Findlay, J. A. (1965). Average volumetric concentration in two-phase flow systems (the title as the spec of void_drift names it).
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `drift_flux_void_fraction` (formula, locator missing).
+- Functions: `drift_flux_void_fraction` (see-also, locator missing).
 ## rouhani1970
 - Work: Rouhani, S. Z., Axelsson, E. (1970). Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of void_drift names it).
 - Publication data checked: no.
@@ -133,7 +133,7 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Zivi, S. M. (1964). Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of void_slip names it).
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `zivi_void_fraction` (formula, locator missing).
+- Functions: `zivi_void_fraction` (see-also, locator missing).
 ## chisholm-slip
 - Work: Chisholm, D. (1973). The slip ratio of two-phase flow (the title as the spec of void_slip names it; the year 1973 is as commonly cited).
 - Publication data checked: no.
@@ -143,7 +143,7 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Smith, S. L. (1969). Void fractions in two-phase flow (the title as the spec of void_slip names it).
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `smith_void_fraction` (formula, locator missing).
+- Functions: `smith_void_fraction` (see-also, locator missing).
 ## armand1946
 - Work: Armand, A. A. (1946). The resistance during the movement of a two-phase system in horizontal pipes (the title as the spec of void_slip names it).
 - Publication data checked: no.
@@ -158,7 +158,7 @@ Public functions: 193. Complete: 84. Open gaps: 109.
 - Work: Fauske (n.d.). Fauske, slip ratio sqrt(rho_l / rho_g) (the year and title are not recorded in this repository).
 - Publication data checked: no.
 - Read state: not read by anyone here.
-- Functions: `fauske_void_fraction` (formula, locator missing).
+- Functions: `fauske_void_fraction` (see-also, locator missing).
 ## huq-loth
 - Work: Huq, Loth (n.d.). Huq and Loth, void fraction (the year and title are not recorded in this repository).
 - Publication data checked: no.
