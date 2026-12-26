@@ -177,10 +177,8 @@ fn no_slope_is_unavailable_only_for_an_uncertain_input() {
 fn bad_std_dev_and_correlation_are_errors() {
     // Given a bad std_dev or matrix, then an error that names it.
     for bad in [-1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            Measured::new(1.0, bad),
-            Err(UncertainError::BadStdDev { .. })
-        ));
+        let e: UncertainError = Measured::new(1.0, bad).unwrap_err().into();
+        assert!(matches!(e, UncertainError::BadStdDev { .. }));
     }
     assert_eq!(
         UncertainError::BadStdDev { input: "" }.to_string(),
