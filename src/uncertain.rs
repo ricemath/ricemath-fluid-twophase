@@ -7,6 +7,9 @@
 //! (`g` the partial derivatives, `u` the standard deviations, `r` the correlation matrix, the
 //! identity when none is given). Calculation is in `f64`; an `f32` result is rounded once.
 //!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are shared by
+//! the ricemath libraries: they come from `ricemath_core::measured` and are exported again here.
+//!
 //! ```
 //! use ricemath_fluid_twophase::boiling_condensation::chen_suppression_factor_u;
 //! use ricemath_fluid_twophase::uncertain::Measured;

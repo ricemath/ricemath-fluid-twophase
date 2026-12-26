@@ -4,6 +4,8 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `uncertain::Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`ricemath_core::measured`), so a measured value goes into any ricemath library with no conversion. `Measured::new` now returns the shared `ricemath_core::measured::UncertainError`; `?` changes it into this library's `UncertainError` with the same texts. `Measured` fields are read with `value()` and `std_dev()`. `uncertain::Fraction` is exported for `Measured::from_fraction`. No result changes.
+
 - Ada docs: `docs/ada.md`, `ada/README.md` and `README.md` now say that the uncertainty forms (package `Ricemath_Fluid_Twophase.Measured`) need the C library `ricemath-fluid-twophase-capi`, and that the packages that depend on it need the library when linked, even for plain calls. `tools/check_ada_c_library.py` runs in the gate and fails when the Ada page does not name the package and the C library. No code changes.
 - CI: the gate workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests, not on each push of a task branch; a newer push cancels the older run of the same branch, except for tags and release branches.
 - Rust: the functions of 11 modules now show their sources and their method in the rustdoc (`# References`), in `docs/pages/functions.md` and in `docs/pages/bibliography.md`. 85 of 197 public functions have a closed source or a full derivation; the others are open gaps in `docs/missing-citations.txt`. `tools/bibliography.py --check` runs in the gate. No result changes.
