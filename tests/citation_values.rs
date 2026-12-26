@@ -110,12 +110,16 @@ fn drift_flux_void_fraction_from_definition() {
     let j = g * (x / RHO_GAS + (1.0 - x) / RHO_LIQUID);
     let jg = g * x / RHO_GAS;
     let alpha = jg / (c0 * j + vgj);
-    close(drift_flux_void_fraction(x, phases(), g, c0, vgj).unwrap(), alpha, 1e-12);
+    close(
+        drift_flux_void_fraction(x, phases(), g, c0, vgj).unwrap(),
+        alpha,
+        1e-12,
+    );
 }
 
 #[test]
 fn leung_root_satisfies_energy_and_choking_equations() {
-    for w in [0.3, 1.0, 2.5, 8.0] {
+    for w in [0.3_f64, 1.0, 2.5, 8.0] {
         let r = critical_pressure_ratio_leung(w).unwrap();
         assert!(r > 0.0 && r < 1.0);
         // energy equation divided by p0 v0, times 2 w
@@ -137,7 +141,8 @@ fn leung_root_satisfies_energy_and_choking_equations() {
 
 #[test]
 fn nusselt_mean_coefficient_from_film_thickness() {
-    let (rl, rg, mu, k, hfg, g, len, dt) = (950.0, 0.6, 2.8e-4, 0.68, 2.257e6, 9.80665, 0.5, 12.0);
+    let (rl, rg, mu, k, hfg, g, len, dt): (f64, f64, f64, f64, f64, f64, f64, f64) =
+        (950.0, 0.6, 2.8e-4, 0.68, 2.257e6, 9.80665, 0.5, 12.0);
     let d = (4.0 * mu * k * dt * len / (rl * (rl - rg) * g * hfg)).powf(0.25);
     let mean = 4.0 / 3.0 * k / d;
     let h = nusselt_vertical_condensation_htc(rl, rg, mu, k, hfg, g, len, dt).unwrap();
@@ -150,10 +155,18 @@ fn chisholm_family_and_mixing_rule() {
     let (dpl, dpg, c) = (1200.0_f64, 300.0_f64, 12.0_f64);
     let dp = dpl + c * (dpl * dpg).sqrt() + dpg;
     let x = (dpl / dpg).sqrt();
-    close(lockhart_martinelli_gradient(dpl, dpg, c).unwrap(), dp, 1e-13);
+    close(
+        lockhart_martinelli_gradient(dpl, dpg, c).unwrap(),
+        dp,
+        1e-13,
+    );
     close(chisholm_liquid_multiplier(x, c).unwrap(), dp / dpl, 1e-13);
     close(chisholm_gas_multiplier(x, c).unwrap(), dp / dpg, 1e-13);
-    close(lockhart_martinelli_gradient(dpl, dpg, 0.0).unwrap(), dpl + dpg, 1e-14);
+    close(
+        lockhart_martinelli_gradient(dpl, dpg, 0.0).unwrap(),
+        dpl + dpg,
+        1e-14,
+    );
 
     let xq = 0.35;
     let inv = xq / MU_GAS + (1.0 - xq) / MU_LIQUID;
