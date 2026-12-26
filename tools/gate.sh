@@ -525,7 +525,7 @@ step "Ada: the pages name the C library and its package, and say no library is n
 python3 -I tools/check_ada_c_library.py --self-test || fail "the Ada C library check self-test failed"
 python3 -I tools/check_ada_c_library.py || fail "an Ada page does not name the C library (names above)"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
+if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 if [ -d /usr/share/gpr ]; then GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; export GPR_PROJECT_PATH; fi
 step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
