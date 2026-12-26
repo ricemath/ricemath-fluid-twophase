@@ -26,8 +26,7 @@ fn alpine_step(text: &str) -> &str {
     let end = rest[1..]
         .find("\n  emulated:")
         .or_else(|| rest[1..].find("\n      - name:"))
-        .map(|i| i + 1)
-        .unwrap_or(rest.len());
+        .map_or(rest.len(), |i| i + 1);
     &rest[..end]
 }
 
