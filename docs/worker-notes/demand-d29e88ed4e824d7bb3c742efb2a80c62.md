@@ -1,0 +1,2 @@
+- Plan: read AGENTS.md, list C imports in ada/src, fix doc claims, add a python stdlib gate check with self-test under tools/.
+- Not running full gate (time limit); running only the new check.
