@@ -1,6 +1,6 @@
 """Check the checked copy of the shared number crate against its SNAPSHOT file.
 
-Usage: check_core_snapshot.py [folder]   (default vendor/generated/num-core)
+Usage: check_core_snapshot.py [folder]   (default vendor/generated/ricemath-core)
        check_core_snapshot.py --self-test  (uses copies under target/)
 Standard library only. Exit 0 when the folder matches; exit 1 with a message otherwise.
 """
@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 
-DEFAULT = Path("vendor/generated/num-core")
+DEFAULT = Path("vendor/generated/ricemath-core")
 LINE = re.compile(r"^file ([0-9a-f]{64}) (\S+)$")
 
 
