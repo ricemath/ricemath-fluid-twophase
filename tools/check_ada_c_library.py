@@ -87,9 +87,9 @@ def self_test() -> None:
         "The Ada library needs no other library. "
         "Plain and measured calls need no C library."
     )
-    assert check(good_files, {"p": good_page}) == [], "good page must pass"
+    assert not check(good_files, {"p": good_page}), "good page must pass"
     assert check(good_files, {"p": false_page}), "false page must fail"
-    assert check({"ricemath_fluid_twophase-basic.adb": "x"}, {"p": false_page}) == [], (
+    assert not check({"ricemath_fluid_twophase-basic.adb": "x"}, {"p": false_page}), (
         "no C import: the page may say that no C library is needed"
     )
     print("self-test: ok")
