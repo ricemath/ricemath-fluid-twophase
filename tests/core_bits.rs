@@ -276,7 +276,7 @@ fn package_excludes_core_snapshot() {
     let tracked = String::from_utf8(tracked.stdout).unwrap();
     assert!(tracked.lines().count() > 20);
     // Repository tests that Cargo.toml leaves out on purpose ("!/path" in `include`).
-    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    let manifest = fs::read_to_string(root().join("Cargo.toml")).unwrap();
     let left_out: Vec<&str> = manifest
         .split('"')
         .filter_map(|t| t.strip_prefix("!/"))
@@ -284,7 +284,10 @@ fn package_excludes_core_snapshot() {
     let is_left_out = |f: &str| {
         left_out.iter().any(|p| match p.strip_suffix("/**") {
             Some(dir) => f.starts_with(&format!("{dir}/")),
-            None => *p == f,
+            None => match p.split_once('*') {
+                Some((head, tail)) => f.starts_with(head) && f.ends_with(tail),
+                None => *p == f,
+            },
         })
     };
     for f in tracked.lines() {
