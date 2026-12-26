@@ -351,7 +351,7 @@ step "GitHub Actions pins are full 40-hex shas (standard-library check)"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
-step "core snapshot matches vendor/generated/num-core/SNAPSHOT (standard-library check)"
+step "core snapshot matches vendor/generated/ricemath-core/SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 

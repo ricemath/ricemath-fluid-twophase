@@ -4,7 +4,7 @@ Each work below is a source of a method of this library.
 The read state tells whether anyone read the work here.
 A work that nobody read does not close the source of a function.
 
-Public functions: 197. Complete: 88. Open gaps: 109.
+Public functions: 193. Complete: 84. Open gaps: 109.
 
 ## chisholm1973
 - Work: Chisholm, D. (1973). Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels.

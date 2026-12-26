@@ -65,4 +65,4 @@ unwrap_used = "deny"
 
 # The checked copy of the shared number crate, as in the root Cargo.toml.
 [patch.crates-io]
-ricemath-core = { path = "../../vendor/generated/num-core" }
+ricemath-core = { path = "../../vendor/generated/ricemath-core" }
