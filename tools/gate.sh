@@ -521,6 +521,9 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 )
 step "Ada: every function with an uncertainty form in the C header has one in ada/ (coverage check)"
 python3 -I tools/check_ada_uncertain.py || fail "an Ada uncertainty form is missing (names above)"
+step "Ada: the pages name the C library and its package, and say no library is needed only when none is"
+python3 -I tools/check_ada_c_library.py --self-test || fail "the Ada C library check self-test failed"
+python3 -I tools/check_ada_c_library.py || fail "an Ada page does not name the C library (names above)"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then

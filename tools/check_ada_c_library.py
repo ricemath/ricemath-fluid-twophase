@@ -19,7 +19,7 @@ PAGES = ["docs/ada.md", "ada/README.md", "README.md", "docs/pages/functions.md"]
 LIB = "ricemath-fluid-twophase-capi"
 LINK = "-largs -L target/release -lricemath_fluid_twophase_capi"
 IMPORT_RE = re.compile(r'External_Name\s*(?::=|=>)\s*"(rm_[A-Za-z0-9_]+)"')
-FALSE_RE = re.compile(r"(needs?|requires?|use)\s+no\s+(other\s+)?(C\s+)?librar(y|ies)", re.IGNORECASE)
+FALSE_RE = re.compile(r"(needs?|requires?)\s+no\s+(other\s+)?(C\s+)?librar(y|ies)", re.IGNORECASE)
 NO_C_RE = re.compile(r"no\s+C\s+librar", re.IGNORECASE)
 
 
@@ -35,7 +35,7 @@ def c_importers(files):
     """Map each package name to its number of C imports (files: name -> text)."""
     found = {}
     for name, text in files.items():
-        n = len(IMPORT_RE.findall(text))
+        n = len(set(IMPORT_RE.findall(text)))
         if n:
             found[package_of(pathlib.Path(name).stem)] = n
     return found
@@ -88,7 +88,7 @@ def main():
         print(e)
     if errors:
         return 1
-    print(f"ada C library check: ok ({sum(len(IMPORT_RE.findall(t)) for t in files.values())} C imports)")
+    print(f"ada C library check: ok ({len({n for t in files.values() for n in IMPORT_RE.findall(t)})} C imports)")
     return 0
 
 

@@ -9,7 +9,7 @@ This library does calculations for a gas and a liquid that flow together in a pi
 - With default features, it has no unsafe code.
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform.
-- A native Ada 2022 port is in `ada/`. Read [the Ada page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md); the package is not in the Alire index yet. The Ada page has the steps to build it from the source. Its uncertainty forms (package `Ricemath_Fluid_Twophase.Measured`) need the C library `ricemath-fluid-twophase-capi`, and so does any program that links them.
+- A native Ada 2022 port is in `ada/`. Read [the Ada page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/ada.md); the package is not in the Alire index yet. The Ada page has the steps to build it from the source. Its uncertainty forms (package `Ricemath_Fluid_Twophase.Measured`) need the C library `ricemath-fluid-twophase-capi`, and so does any program that links them. Link line: `-largs -L target/release -lricemath_fluid_twophase_capi -lm -ldl -lpthread`.
 
 ## Install
 
