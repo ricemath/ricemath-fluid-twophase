@@ -221,7 +221,8 @@ fn core_snapshot_check_rejects_changed_files() {
 fn manifest_uses_one_core_package_and_the_root_patch() {
     // Given the manifests, when read, then one package and the neutral patch path are used.
     let manifest = fs::read_to_string(root().join("Cargo.toml")).unwrap();
-    let snapshot = fs::read_to_string(root().join("vendor/generated/ricemath-core/SNAPSHOT")).unwrap();
+    let snapshot =
+        fs::read_to_string(root().join("vendor/generated/ricemath-core/SNAPSHOT")).unwrap();
     let name = snapshot
         .lines()
         .find_map(|l| l.strip_prefix("package "))
