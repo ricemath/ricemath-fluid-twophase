@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Ada docs: `docs/ada.md`, `ada/README.md` and `README.md` now say that the uncertainty forms (package `Ricemath_Fluid_Twophase.Measured`) need the C library `ricemath-fluid-twophase-capi`, and that the packages that depend on it need the library when linked, even for plain calls. `tools/check_ada_c_library.py` runs in the gate and fails when the Ada page does not name the package and the C library. No code changes.
 - CI: the gate workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests, not on each push of a task branch; a newer push cancels the older run of the same branch, except for tags and release branches.
 - Rust: the functions of 11 modules now show their sources and their method in the rustdoc (`# References`), in `docs/pages/functions.md` and in `docs/pages/bibliography.md`. 85 of 197 public functions have a closed source or a full derivation; the others are open gaps in `docs/missing-citations.txt`. `tools/bibliography.py --check` runs in the gate. No result changes.
 - R and Python: the five basic functions (`slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity`, `lockhart_martinelli_xtt`) accept uncertain numbers like the other functions. Python has the stub overloads and R has the C entries. The other languages that use the C library already had them; the Fortran and Python pages said that they had none, and now they do not.
