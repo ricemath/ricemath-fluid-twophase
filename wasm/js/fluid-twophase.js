@@ -312,7 +312,7 @@ function precision(exports, functionNames, single) {
   };
   for (const [member, name, spec] of [...MEMBERS, ...EXPANSION_MEMBERS]) {
     const shape = labelsOf(spec);
-    /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (object))[member] = (...args) =>
+    /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (object))[member] = (/** @type {any[]} */ ...args) =>
       (needsUncertainty(args) ? measuredCall(name, shape, args) : object.call(name, args));
   }
   return Object.freeze(object);
