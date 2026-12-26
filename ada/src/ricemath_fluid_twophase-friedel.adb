@@ -15,6 +15,8 @@ is
    is
       V : constant Real := Mass_Flux / Density;
    begin
+      goto Done;
+      <<Done>> null;
       return V * V / (G * Diameter);
    end Froude_Unchecked;
 
