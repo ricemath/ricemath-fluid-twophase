@@ -363,6 +363,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Zivi, the cube root of the density ratio.
+**Sources:** Zivi (1964), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#zivi_void_fraction).
 
 ### `chisholm_void_fraction`
 
@@ -381,6 +382,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Chisholm, which depends on the quality and the density ratio.
+**Sources:** Chisholm (1973), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#chisholm_void_fraction).
 
 ### `smith_void_fraction`
 
@@ -399,6 +401,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Smith, with the constant `SMITH_K` (0.4).
+**Sources:** Smith (1969), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#smith_void_fraction).
 
 ### `armand_void_fraction`
 
@@ -417,6 +420,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It multiplies the homogeneous void fraction by 0.833.
+**Sources:** Armand (1946), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#armand_void_fraction).
 
 ### `lockhart_martinelli_void_fraction`
 
@@ -435,6 +439,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type, for example at quality 0 (`Error::NoValue`).
 
 **Method:** It uses a power-law fit of the Lockhart-Martinelli parameter.
+**Sources:** Butterworth (1975), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#lockhart_martinelli_void_fraction).
 
 ### `fauske_void_fraction`
 
@@ -453,6 +458,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Fauske, the square root of the density ratio.
+**Sources:** Fauske (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#fauske_void_fraction).
 
 ### `huq_loth_void_fraction`
 
@@ -471,6 +477,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the formula of Huq and Loth.
+**Sources:** Huq (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#huq_loth_void_fraction).
 
 ### `baroczy_void_fraction`
 
@@ -489,6 +496,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type, for example at quality 0 (`Error::NoValue`).
 
 **Method:** It uses the power-law formula of Baroczy.
+**Sources:** Baroczy (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#baroczy_void_fraction).
 
 ## Void fraction from the drift-flux model
 
@@ -514,6 +522,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation of Zuber and Findlay.
+**Sources:** Zuber (1965), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#drift_flux_void_fraction).
 
 ### `rouhani_axelsson_void_fraction`
 
@@ -535,6 +544,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation with the spread and the drift speed of Rouhani and Axelsson, in the form of Steiner.
+**Sources:** Rouhani (1970), locator missing, not read by anyone here; Steiner (1993), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#rouhani_axelsson_void_fraction).
 
 ### `gregory_scott_void_fraction`
 
@@ -553,6 +563,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation with a distribution parameter of 1.19 and no drift.
+**Sources:** Gregory (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#gregory_scott_void_fraction).
 
 ### `nicklin_wilkes_davidson_void_fraction`
 
@@ -574,6 +585,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation with a distribution parameter of 1.2 and a drift speed that comes from the pipe diameter.
+**Sources:** Nicklin and others (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#nicklin_wilkes_davidson_void_fraction).
 
 ### `dix_void_fraction`
 
@@ -595,6 +607,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation of Dix.
+**Sources:** Dix (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#dix_void_fraction).
 
 ### `rouhani_axelsson_2_void_fraction`
 
@@ -617,6 +630,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation of Rouhani and Axelsson, form II.
+**Sources:** Rouhani (1970), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#rouhani_axelsson_2_void_fraction).
 
 ### `drift_flux_quality`
 
@@ -1226,6 +1240,7 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
 
 **Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+**Sources:** same method as `homogeneous_void_fraction`.
 
 ### `homogeneous_density_batch`
 
@@ -1242,6 +1257,7 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
 
 **Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+**Sources:** same method as `homogeneous_density`.
 
 ### `mcadams_viscosity_batch`
 
@@ -1258,6 +1274,7 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
 
 **Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+**Sources:** same method as `mcadams_viscosity`.
 
 ### `slip_void_fraction_batch`
 
@@ -1274,6 +1291,7 @@ In the separated-flow model, gas and liquid can move at different speeds. These 
 **It fails when:** Input and output lengths differ (`BatchError::LengthMismatch`), before any output is written. A bad quality or slip ratio produces `Error::InvalidInput` in that entry; other entries are still calculated.
 
 **Method:** It applies the single-value arithmetic to each entry in bounded groups, preserving its operation order.
+**Sources:** same method as `slip_void_fraction`.
 
 ### `batch_kernel`
 

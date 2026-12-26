@@ -119,3 +119,87 @@ authors = ["Gronnerud"]
 title = "Gronnerud, friction multiplier (the year and title are not recorded in this repository)"
 year = "n.d."
 checked = "no"
+[zuber1965]
+kind = "paper"
+authors = ["Zuber, N.", "Findlay, J. A."]
+title = "Average volumetric concentration in two-phase flow systems (the title as the spec of void_drift names it)"
+year = 1965
+checked = "no"
+[rouhani1970]
+kind = "paper"
+authors = ["Rouhani, S. Z.", "Axelsson, E."]
+title = "Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of void_drift names it)"
+year = 1970
+checked = "no"
+[steiner1993]
+kind = "book"
+authors = ["Steiner, D."]
+title = "VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of void_drift names it)"
+year = 1993
+checked = "no"
+[gregory-scott]
+kind = "paper"
+authors = ["Gregory", "Scott"]
+title = "Gregory and Scott, void fraction with C0 = 1.19 (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"
+[nicklin-wilkes-davidson]
+kind = "paper"
+authors = ["Nicklin", "Wilkes", "Davidson"]
+title = "Nicklin, Wilkes and Davidson, drift velocity of a bubble (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"
+[dix]
+kind = "paper"
+authors = ["Dix"]
+title = "Dix, distribution parameter (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"
+[zivi1964]
+kind = "paper"
+authors = ["Zivi, S. M."]
+title = "Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of void_slip names it)"
+year = 1964
+checked = "no"
+[chisholm-slip]
+kind = "paper"
+authors = ["Chisholm, D."]
+title = "The slip ratio of two-phase flow (the title as the spec of void_slip names it; the year 1973 is as commonly cited)"
+year = 1973
+checked = "no"
+[smith1969]
+kind = "paper"
+authors = ["Smith, S. L."]
+title = "Void fractions in two-phase flow (the title as the spec of void_slip names it)"
+year = 1969
+checked = "no"
+[armand1946]
+kind = "paper"
+authors = ["Armand, A. A."]
+title = "The resistance during the movement of a two-phase system in horizontal pipes (the title as the spec of void_slip names it)"
+year = 1946
+checked = "no"
+[butterworth1975]
+kind = "paper"
+authors = ["Butterworth, D."]
+title = "A comparison of some void-fraction relationships for co-current gas-liquid flow (the title as the spec of void_slip names it)"
+year = 1975
+checked = "no"
+[fauske-slip]
+kind = "paper"
+authors = ["Fauske"]
+title = "Fauske, slip ratio sqrt(rho_l / rho_g) (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"
+[huq-loth]
+kind = "paper"
+authors = ["Huq", "Loth"]
+title = "Huq and Loth, void fraction (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"
+[baroczy]
+kind = "paper"
+authors = ["Baroczy"]
+title = "Baroczy, void fraction (the year and title are not recorded in this repository)"
+year = "n.d."
+checked = "no"

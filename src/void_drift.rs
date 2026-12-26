@@ -93,6 +93,10 @@ use crate::phases::Phases;
 /// - [`crate::homogeneous_void_fraction`]: the `c0 = 1`, zero-drift limit.
 /// - [`crate::slip_void_fraction`]: uses a supplied gas-to-liquid velocity ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#drift_flux_void_fraction`.
+/// - formula: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -153,6 +157,11 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// - [`crate::homogeneous_void_fraction`]: assumes no slip between phases.
 /// - [`crate::zivi_void_fraction`]: estimates void fraction using densities without mass flux.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#rouhani_axelsson_void_fraction`.
+/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// - formula: Steiner (1993), VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -218,6 +227,10 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// - [`nicklin_wilkes_davidson_void_fraction`]: adds a drift velocity.
 /// - [`crate::homogeneous_void_fraction`]: the `c0 = 1`, zero-drift limit.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#gregory_scott_void_fraction`.
+/// - formula: Gregory (n.d.), Gregory and Scott, void fraction with C0 = 1.19 (the year and title are not recorded in this repository); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     // The drift term is zero, so the mass flux is any positive number.
@@ -262,6 +275,10 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// - [`gregory_scott_void_fraction`]: the same form with no drift.
 /// - [`rouhani_axelsson_2_void_fraction`]: a distribution parameter that depends on `x`.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#nicklin_wilkes_davidson_void_fraction`.
+/// - formula: Nicklin and others (n.d.), Nicklin, Wilkes and Davidson, drift velocity of a bubble (the year and title are not recorded in this repository); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -321,6 +338,10 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// - [`rouhani_axelsson_void_fraction`]: the same drift velocity form with another `c0`.
 /// - [`crate::homogeneous_void_fraction`]: the homogeneous void fraction `beta`.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#dix_void_fraction`.
+/// - formula: Dix (n.d.), Dix, distribution parameter (the year and title are not recorded in this repository); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn dix_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -387,6 +408,10 @@ pub fn dix_void_fraction<T: Float>(
 /// - [`drift_flux_void_fraction`]: accepts distribution and drift parameters directly.
 /// - [`dix_void_fraction`]: another correlation from properties and mass flux.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// # References
+/// - Kind: published. Method: `docs/methods/void_drift.md#rouhani_axelsson_2_void_fraction`.
+/// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -520,6 +545,8 @@ fn drift_flux_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 /// # See also
 ///
 /// - [`drift_flux_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `drift_flux_void_fraction`; see its References.
 pub fn drift_flux_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -569,6 +596,8 @@ pub fn drift_flux_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`drift_flux_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `drift_flux_void_fraction`; see its References.
 pub fn drift_flux_void_fraction_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -771,6 +800,8 @@ fn rouhani_axelsson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 /// # See also
 ///
 /// - [`rouhani_axelsson_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `rouhani_axelsson_void_fraction`; see its References.
 pub fn rouhani_axelsson_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -820,6 +851,8 @@ pub fn rouhani_axelsson_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`rouhani_axelsson_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `rouhani_axelsson_void_fraction`; see its References.
 pub fn rouhani_axelsson_void_fraction_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -879,6 +912,8 @@ fn gregory_scott_void_fraction_meta(a: &[f64; 5]) -> Meta<5> {
 /// # See also
 ///
 /// - [`gregory_scott_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `gregory_scott_void_fraction`; see its References.
 pub fn gregory_scott_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -919,6 +954,8 @@ pub fn gregory_scott_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`gregory_scott_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `gregory_scott_void_fraction`; see its References.
 pub fn gregory_scott_void_fraction_propagate(
     values: &[f64; 5],
     std_devs: &[f64; 5],
@@ -995,6 +1032,8 @@ fn nicklin_wilkes_davidson_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 /// # See also
 ///
 /// - [`nicklin_wilkes_davidson_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `nicklin_wilkes_davidson_void_fraction`; see its References.
 pub fn nicklin_wilkes_davidson_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -1044,6 +1083,8 @@ pub fn nicklin_wilkes_davidson_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`nicklin_wilkes_davidson_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `nicklin_wilkes_davidson_void_fraction`; see its References.
 pub fn nicklin_wilkes_davidson_void_fraction_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -1121,6 +1162,8 @@ fn dix_void_fraction_meta(a: &[f64; 8]) -> Meta<8> {
 /// # See also
 ///
 /// - [`dix_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `dix_void_fraction`; see its References.
 pub fn dix_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -1170,6 +1213,8 @@ pub fn dix_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`dix_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `dix_void_fraction`; see its References.
 pub fn dix_void_fraction_propagate(
     values: &[f64; 8],
     std_devs: &[f64; 8],
@@ -1248,6 +1293,8 @@ fn rouhani_axelsson_2_void_fraction_meta(a: &[f64; 9]) -> Meta<9> {
 /// # See also
 ///
 /// - [`rouhani_axelsson_2_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `rouhani_axelsson_2_void_fraction`; see its References.
 pub fn rouhani_axelsson_2_void_fraction_u<T: Float>(
     x: Measured<T>,
     phases: MeasuredPhases<T>,
@@ -1299,6 +1346,8 @@ pub fn rouhani_axelsson_2_void_fraction_u<T: Float>(
 /// # See also
 ///
 /// - [`rouhani_axelsson_2_void_fraction`]: the plain call.
+/// # References
+/// - Same method as `rouhani_axelsson_2_void_fraction`; see its References.
 pub fn rouhani_axelsson_2_void_fraction_propagate(
     values: &[f64; 9],
     std_devs: &[f64; 9],
