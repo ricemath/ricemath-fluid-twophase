@@ -6,11 +6,13 @@ fn workflow() -> String {
     fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml"),
     )
-    .expect("release-ci.yml")
+    .unwrap_or_else(|e| panic!("release-ci.yml: {e}"))
 }
 
 fn job(text: &str, name: &str) -> String {
-    let start = text.find(&format!("\n  {name}:\n")).expect("job present");
+    let start = text
+        .find(&format!("\n  {name}:\n"))
+        .unwrap_or_else(|| panic!("job {name} present"));
     let rest = &text[start + 1..];
     let end = rest[1..]
         .find("\n  ")
