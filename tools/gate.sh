@@ -388,6 +388,9 @@ try:
         fail("the package has not exactly one top folder")
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = target
+    # The files of a package carry old file times, so cargo would reuse test programs built for an
+    # earlier unpacked folder (the folder name is part of them). Start from an empty target folder.
+    shutil.rmtree(target, ignore_errors=True)
     test = subprocess.run(
         ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpacked, roots[0]),
         capture_output=True, text=True, check=False, env=env,
