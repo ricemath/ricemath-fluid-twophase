@@ -331,6 +331,82 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: the unpacked crate passes its own tests with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+CRATE = "ricemath-fluid-twophase"
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: package test: {message}")
+
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+env = dict(os.environ)
+# The number crate 0.1.3 is not in the offline index: use the checked copy, as the root manifest does.
+patch = ["--config", 'patch.crates-io.ricemath-core.path="' + os.path.join(repo, "vendor", "generated", "ricemath-core") + '"']
+package_dir = os.path.join(env.get("CARGO_TARGET_DIR", os.path.join(repo, "target")), "package")
+for old in glob.glob(os.path.join(package_dir, CRATE + "-*.crate")):
+    os.unlink(old)
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
+    capture_output=True, text=True, check=False, env=env,
+)
+if run.returncode != 0:
+    fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(os.path.join(package_dir, CRATE + "-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bindir, name))
+    for name in ("python3", "node", "git"):
+        script = os.path.join(bindir, name)
+        with open(script, "w") as handle:
+            handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(script, 0o755)
+    unpacked = os.path.join(work, "unpacked")
+    os.mkdir(unpacked)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpacked, filter="data")
+    roots = os.listdir(unpacked)
+    if len(roots) != 1:
+        fail("the package has not exactly one top folder")
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = target
+    # The files of a package carry old file times, so cargo would reuse test programs built for an
+    # earlier unpacked folder (the folder name is part of them). Start from an empty target folder.
+    shutil.rmtree(target, ignore_errors=True)
+    test = subprocess.run(
+        ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpacked, roots[0]),
+        capture_output=True, text=True, check=False, env=env,
+    )
+    if test.returncode != 0:
+        sys.stdout.write(test.stdout)
+        sys.stderr.write(test.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

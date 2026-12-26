@@ -23,6 +23,19 @@ include = [
     "/docs/guide/separated-flow-density-and-phase-velocities.md",
     "/docs/guide/two-phase-frictional-pressure-gradient.md",
     "/docs/guide/void-fraction-and-mixture-properties.md",
+    # Repository tests (they read files outside the package or start python3, node, git or a compiler)
+    # are left out; tools/gate.sh runs them from the repository.
+    "!/tests/basic_derivative_fixtures.rs", "!/tests/boiling_condensation_prereq.rs",
+    "!/tests/cobol_coverage.rs", "!/tests/cobol_measured.rs", "!/tests/core_bits.rs",
+    "!/tests/critical_fittings_prereq.rs", "!/tests/docs_overview.rs", "!/tests/fn_docs.rs",
+    "!/tests/fortran_measured.rs", "!/tests/lint_standard.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/plain_api_write.rs", "!/tests/sverif.rs", "!/tests/uncertain_guide_docs.rs",
+    "!/tests/uncertain_java_docs.rs", "!/tests/uncertain_perl_docs.rs",
+    "!/tests/uncertain_scope_c_calls.rs", "!/tests/uncertainty_scope_doc.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/version_gate.rs", "!/tests/xll_coverage.rs",
+    "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/plain_api_cases/**",
+    "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/c-archives/**", "!/tests/features/**",
+    "!/tests/data/plain_api.txt", "!/tests/doc_links.rs",
 ]
 exclude = ["vendor/"]
 
