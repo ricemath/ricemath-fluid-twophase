@@ -20,7 +20,7 @@ Each section says what the function calculates, the equation, the steps of the c
   1. Check `martinelli` finite and > 0, `c` finite and >= 0.
   2. `r = 1 / X`; return `1 + r (c + r)`; `NoValue` when not finite.
 - **Range and errors:** `X > 0`, `c >= 0`. Error: `InvalidInput`; `NoValue`.
-- **Source:** The form of Chisholm (1967) with the coefficient C as an input. The spec cites it; nobody read it.
+- **Definition:** The family is `dp = dp_l + C sqrt(dp_l dp_g) + dp_g`, with the coefficient `C` as input and each gradient for its phase flowing alone. The liquid multiplier is `phi_l^2 = dp / dp_l`. With `X^2 = dp_l / dp_g`, `sqrt(dp_g / dp_l) = 1 / X` and `dp_g / dp_l = 1 / X^2`, so `phi_l^2 = 1 + C / X + 1 / X^2`; the code computes `1 + r (C + r)`, `r = 1 / X`. Edge cases: `C = 0` is no interaction between the phases, `phi_l^2 = 1 + 1 / X^2`; `X -> infinity` gives 1 (liquid alone); `X = 0` or negative is refused with `InvalidInput`, and a result above the largest value of the type gives `NoValue`. The values of `C` for flow regimes are empirical and are not part of this definition.
 
 ## chisholm_gas_multiplier
 
@@ -30,7 +30,7 @@ Each section says what the function calculates, the equation, the steps of the c
   1. Check `martinelli` and `c` finite and >= 0.
   2. Return `1 + X (c + X)`; `NoValue` when not finite.
 - **Range and errors:** `X >= 0`, `c >= 0`. Error: `InvalidInput`; `NoValue`.
-- **Source:** The form of Chisholm (1967) with the coefficient C as an input. The spec cites it; nobody read it.
+- **Definition:** The family is `dp = dp_l + C sqrt(dp_l dp_g) + dp_g` (see `chisholm_liquid_multiplier`). The gas multiplier is `phi_g^2 = dp / dp_g`. With `X^2 = dp_l / dp_g`, `sqrt(dp_l / dp_g) = X`, so `phi_g^2 = 1 + C X + X^2`; the code computes `1 + X (C + X)`. Edge cases: `X = 0` gives 1 (gas alone); `C = 0` gives `1 + X^2`; a negative `X` or `C`, or one that is not finite, is refused with `InvalidInput`; a result that is not finite gives `NoValue`. The values of `C` for flow regimes are empirical and are not part of this definition.
 
 ## lockhart_martinelli_gradient
 
@@ -40,7 +40,7 @@ Each section says what the function calculates, the equation, the steps of the c
   1. Check `dp_liquid`, `dp_gas`, `c` finite and >= 0.
   2. Return `dp_l + c sqrt(dp_l) sqrt(dp_g) + dp_g`; `NoValue` when not finite.
 - **Range and errors:** All inputs >= 0; a zero gradient is a single-phase limit. Error: `InvalidInput`; `NoValue`.
-- **Source:** The form of Chisholm (1967) with the coefficient C as an input. The spec cites it; nobody read it.
+- **Definition:** The two-phase gradient is the one-parameter family `dp = dp_l + C sqrt(dp_l dp_g) + dp_g`, with `C` as input and `dp_l`, `dp_g` the gradients of each phase flowing alone. Dividing by `dp_l` or by `dp_g` gives the two multipliers of `chisholm_liquid_multiplier` and `chisholm_gas_multiplier` (`dp = phi_l^2 dp_l = phi_g^2 dp_g`). Edge cases: `C = 0` gives `dp_l + dp_g`, no interaction; `dp_g = 0` gives `dp_l`, and `dp_l = 0` gives `dp_g` (single-phase limits); a negative or not finite input is refused with `InvalidInput`; a result that is not finite gives `NoValue`. The code takes two square roots, `sqrt(dp_l) sqrt(dp_g)`, to avoid an overflow of the product. The values of `C` for flow regimes are empirical and are not part of this definition.
 
 ## chisholm_b_coefficient
 

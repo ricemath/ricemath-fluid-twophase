@@ -12,7 +12,7 @@ All six functions end in the private helper `drift_fraction`: with `w = 1 - x`, 
   1. Check `x` finite in [0, 1], `mass_flux` finite and > 0, `c0` finite and >= 1 (`check_between(c0, 1, f64::MAX)`), `drift_velocity` finite and >= 0, in this order.
   2. Call `drift_fraction` with the four values.
 - **Range and errors:** As in step 1. Error: `InvalidInput` with the name of the first bad input; `NoValue` for a result that is not finite. No range of the source data is checked.
-- **Source:** The drift-flux form of Zuber and Findlay (1965, as the spec cites it). The spec cites it; nobody read it.
+- **Derivation:** The definition of the distribution parameter `C0` and the drift velocity `v_gj` is: the mean gas speed `u_g = j_g / alpha = C0 j + v_gj`, with total volume flux `j = G (x / rho_g + (1 - x) / rho_l)` and gas volume flux `j_g = G x / rho_g`. Solve for alpha: `alpha = j_g / (C0 j + v_gj) = (G x / rho_g) / (C0 G (x / rho_g + (1 - x) / rho_l) + v_gj)`. Multiply numerator and denominator by `rho_g / G`: `alpha = x / (C0 (x + (1 - x) rho_g / rho_l) + rho_g v_gj / G)`, the coded form.
 
 ## rouhani_axelsson_void_fraction
 

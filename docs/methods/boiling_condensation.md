@@ -63,7 +63,7 @@ Each section says what the function calculates, the equation, the steps of the c
   2. Form `grouped = (rho_l / mu_l) ((rho_l - rho_g) / L) (g / dT) h_fg k_l^3`.
   3. Return `0.943 sqrt(sqrt(grouped))`; `NoValue` when not finite.
 - **Range and errors:** All inputs > 0 and `rho_gas < rho_liquid`. The film Reynolds number is not checked. Error: `InvalidInput`; `NoValue`.
-- **Source:** The derivation of the laminar film solution is not written in this repository, so the function is not marked derived. The spec cites Nusselt (1916); nobody read it.
+- **Derivation:** Laminar film of thickness `d` on a vertical wall, no shear at its surface, no vapour drag. The momentum balance `mu u'' = -(rho_l - rho_g) g` with `u(0) = 0` at the wall and `u'(d) = 0` at the surface gives `u(y) = ((rho_l - rho_g) g / mu)(d y - y^2 / 2)`, mean speed `(rho_l - rho_g) g d^2 / (3 mu)`. The flow per width is `m = rho_l (rho_l - rho_g) g d^3 / (3 mu)`. Heat through the film by conduction, `k dT / d`, condenses the vapour: `k dT / d dz = h_fg dm`, so `k dT / d = h_fg rho_l (rho_l - rho_g) g d^2 (dd/dz) / mu` and `d^3 dd = mu k dT dz / (rho_l (rho_l - rho_g) g h_fg)`. Integrate from `d = 0` at `z = 0`: `d^4 = 4 mu k dT z / (rho_l (rho_l - rho_g) g h_fg)`. The local coefficient is `h(z) = k / d(z)`, proportional to `z^(-1/4)`. The mean over `L` is `(1/L) integral of h dz = (4/3) h(L)`. So `h = (4/3) 4^(-1/4) ((rho_l (rho_l - rho_g) g h_fg k^3) / (mu L dT))^(1/4)`. The factor `(4/3) / 4^(1/4) = 0.94281`; the code uses the rounded value `0.943` (relative difference 2e-4). The model neglects subcooling and inertia of the film, and the Reynolds number is not checked.
 
 ## shah_condensation_htc
 
