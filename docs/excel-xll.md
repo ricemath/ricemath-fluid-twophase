@@ -217,3 +217,32 @@ invalid x: #NUM!
 
 Scalar arguments use SI units and the Rust domains. All functions return f64 values;
 invalid inputs or missing values return #NUM!. Each function is registered and fixture-replayed.
+
+## Technical notes
+
+`cargo test --test xll_coverage` (part of `tools/gate.sh`) fails when a function with an uncertainty form in the C header has no `_U` form here.
+
+### Build
+
+Run from the repository root with cargo, python3, mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target and wine installed. clang-tidy and cppcheck enable the optional C lint steps. The gate uses offline, locked Rust builds and two build jobs:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate builds the C static library and links the add-in to `target/xll/ricemath_fluidtwophase.xll` and the harness to `target/xll/harness.exe`. The exact cross-build commands are in [tools/gate.sh](../tools/gate.sh), steps “XLL: capi static library (windows-gnu)” and “XLL: cross build with -Werror”. A missing prerequisite produces a skipped step, which does not prove Windows behavior. A complete gate run ends with `GATE GREEN`.
+
+The wine harness does not test Excel's user interface or the installation steps.
+
+### Lint and tests
+
+The gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`, with include paths `capi/include` and `excel-xll/src`. The gate also runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
+
+The gate compiles `excel-xll/tests/harness.c`, including the documentation test in `excel-xll/tests/docs.h`, into `target/xll/harness.exe`. Its checks include registration of every UDF, C/native bit equality, fixture replay, invalid inputs, phase range shapes and coercion failures. The documentation test requires exactly one table row for every registered Excel id and compares the example in the Example section line by line; it reports the first differing example line. Run from the repository root so the relative documentation path resolves:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidtwophase.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The private wine prefix is `target/xll/wine`. The DLL overrides disable `mscoree` and `mshtml` so the harness needs neither .NET nor an HTML engine. The harness supplies the Excel callbacks; Excel itself is not needed for this test. Removing the guide, changing an example line or removing a function table row makes the check fail. No fixtures are generated or changed by this test.
