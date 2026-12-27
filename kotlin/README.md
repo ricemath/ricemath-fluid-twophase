@@ -76,10 +76,9 @@ The C library has functions that this package does not have. The file `kotlin/no
 
 ## Functions
 
-`version`: gives the version text of the C library, as a `String`.
-
 | Function | Inputs, with units | Result, with unit | Forms |
 | --- | --- | --- | --- |
+| `version` | none | A `String` value, no unit. | double |
 | `phasesNew` | `rho_liquid` the density of the liquid, in kg/m³; `rho_gas` the density of the gas, in kg/m³; `mu_liquid` the dynamic viscosity of the liquid, in Pa s; `mu_gas` the dynamic viscosity of the gas, in Pa s | A `Phases` value. The methods `rho_liquid()`, `rho_gas()`, `mu_liquid()` and `mu_gas()` give the four numbers back. | double, float |
 | `homogeneousVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
 | `homogeneousDensity` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The mixture density, in the density unit of `phases` (for example kg/m³). | double, float, measured, propagate |
@@ -141,6 +140,17 @@ The C library has functions that this package does not have. The file `kotlin/no
 | `fauskeVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
 | `huqLothVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
 | `baroczyVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
+
+### version
+
+**In plain words:** Gives the version of the C library.
+
+**Inputs:**
+- none
+
+**Result:** A `String` value, no unit.
+
+**Kotlin:** `fun version(): String`
 
 ### phasesNew
 

@@ -250,7 +250,7 @@ def info_for(method: Method, sections: dict[str, str]) -> Info:
     body = sections.get(key) or sections.get("phases::new" if key == "phasesnew" else key)
     if body is None:
         inputs = [f"`{snake(n)}`: {method.param_docs.get(n, '')}" for _, n in method.params]
-        return Info(method.doc, inputs, "See the plain words above.")
+        return Info(method.doc, inputs, f"A `{kotlin_type(method.returns)}` value, no unit.")
     plain = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", body, re.DOTALL)
     inputs = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n?)+)", body)
     result = re.search(r"\*\*Result:\*\*[ \t]*(.*)", body)
@@ -281,8 +281,7 @@ def page_part(methods: list[Method]) -> str:
     sections = split_sections((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
     groups: dict[str, list[Method]] = {}
     for method in methods:
-        if method.name != "version":
-            groups.setdefault(method.base, []).append(method)
+        groups.setdefault(method.base, []).append(method)
     table = [
         "| Function | Inputs, with units | Result, with unit | Forms |",
         "| --- | --- | --- | --- |",
@@ -301,8 +300,7 @@ def page_part(methods: list[Method]) -> str:
         lines.extend(["", f"**Result:** {info.result}", ""])
         lines.extend(f"**Kotlin:** `{signature(m)}`\n" for m in items)
         detail.append("\n".join(lines))
-    version = "`version`: gives the version text of the C library, as a `String`."
-    head = "## Functions\n\n" + version + "\n\n" + "\n".join(table) + "\n\n"
+    head = "## Functions\n\n" + "\n".join(table) + "\n\n"
     return head + "\n".join(detail)
 
 
