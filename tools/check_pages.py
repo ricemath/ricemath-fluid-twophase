@@ -196,10 +196,10 @@ def _prep_cases(lib: str, good: str, notes: str) -> int:
     head = LANGUAGES + "\n\n" + PREP + "\nThe Kotlin package is in preparation.\n\n"
     page = head + notes + "No release yet.\n\n" + FOOTER + "\n"
     failed = 0
-    for label, text, want in [
+    for label, text, want in (
         ("in preparation page", page, 0),
         ("no preparation line, no functions", page.replace(PREP + "\n", ""), 1),
-    ]:
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             files = {"src/lib.rs": lib, "docs/pages/functions.md": good}
