@@ -60,9 +60,10 @@ jobs:
           (cd "$pkg_dir"/ricemath-fluid-twophase-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
       - name: Test the other crates
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test replay_x39 --test threads
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+      - name: Build and test the C package
+        run: |
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -119,6 +120,7 @@ jobs:
               (cd /tmp/unpacked/ricemath-fluid-twophase-* && cargo test --release)
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test replay_x39 --test threads
               cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
@@ -154,3 +156,5 @@ jobs:
           mkdir -p "$RUNNER_TEMP/unpacked"
           tar -xzf "${crates[0]}" -C "$RUNNER_TEMP/unpacked"
           (cd "$RUNNER_TEMP"/unpacked/ricemath-fluid-twophase-* && cross test --release --target ${{ matrix.target }})
+          cross build --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE"
+          cross test --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE"
