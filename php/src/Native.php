@@ -155,26 +155,28 @@ final class Native
         $all = [...self::convert($ffi, $f32, $args), $out, $detail];
         $status = $ffi->$fn(...$all);
         self::check($status, $detail[0]);
-        return $out[0];
+        return $out;
     }
 
     /** Call a function with a real result. */
     public static function real(string $fn, bool $f32, array $args): float
     {
-        return (float) self::invoke($fn, $f32, $f32 ? 'float' : 'double', $args);
+        return (float) self::invoke($fn, $f32, $f32 ? 'float' : 'double', $args)[0];
     }
 
     /** Call phases_new. */
     public static function phasesOut(string $fn, bool $f32, array $args): Phases
     {
-        $r = self::invoke($fn, $f32, 'rm_fluidtwophase_phases' . ($f32 ? '_f32' : ''), $args);
+        $o = self::invoke($fn, $f32, 'rm_fluidtwophase_phases' . ($f32 ? '_f32' : ''), $args);
+        $r = $o[0];
         return new Phases($r->rho_liquid, $r->rho_gas, $r->mu_liquid, $r->mu_gas);
     }
 
     /** Call a measured function. */
     public static function measured(string $fn, bool $f32, array $args): MeasuredResult
     {
-        $r = self::invoke($fn, $f32, 'rm_measured_out' . ($f32 ? '_f32' : ''), $args);
+        $o = self::invoke($fn, $f32, 'rm_measured_out' . ($f32 ? '_f32' : ''), $args);
+        $r = $o[0];
         return self::result($r->value, $r->std_dev, (int) $r->note, null);
     }
 
