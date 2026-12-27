@@ -39,6 +39,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_twophase_c
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself, not its build folder: on Linux its SONAME is `libricemath_fluid_twophase_capi.so`, and on macOS its install name is `@rpath/libricemath_fluid_twophase_capi.dylib`. A program finds it through the rpath or a standard folder where it is installed, not through the build folder.
+
 ## Prebuilt archives
 
 Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-fluid-twophase/releases).
