@@ -43,9 +43,10 @@ Output:
 ```
 0.999001
 INVALID_INPUT 0
+0.895522 0.001632
 ```
 
-The mass fraction of gas is 0.5. Half of the mass is gas, and the gas is 1000 times lighter. So the gas fills 99.9 percent of the pipe.
+The mass fraction of gas is 0.5. Half of the mass is gas, and the gas is 1000 times lighter. So the gas fills 99.9 percent of the pipe. The call with `x = 2.0` throws, and the program prints the kind and the place of the bad input. The last line is the result of `thomVoidFraction` with its standard deviation.
 
 ## How to read an error
 
@@ -57,7 +58,7 @@ When the C library rejects an input, the function throws `FluidTwophaseException
 - `reason()`: a short text from the library.
 - `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()`: more facts, or `null` when the library gives none.
 
-In the example above, the quality `x` must be from 0 to 1. So the call with `x = 2.0` throws, and the program prints the kind and the place of the bad input.
+In the example above, the quality `x` must be from 0 to 1, so the call with `x = 2.0` throws.
 
 ## Numbers with an uncertainty
 
