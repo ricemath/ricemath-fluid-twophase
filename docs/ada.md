@@ -1626,13 +1626,6 @@ The batch functions work on slices. In Ada, call the single function in a loop.
 
 MIT or Apache Licence 2.0, at your option. See `LICENSE-MIT` and `LICENSE-APACHE` in the repository.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `Thom_Void_Fraction`
 
 Estimate void fraction from quality and a supplied Thom factor.
@@ -1890,6 +1883,15 @@ Plain : constant Model.Result := Model.Slip_Ratio (0.3, 0.5, Phases);
 Meas : constant Model.M.Outcome := Model.Slip_Ratio ((0.3, 0.01), (0.5, 0.02), Phases_Measured);
 ```
 
+A test for this form is `ada/tests/measured/measured_tests.adb` (project `measured_tests.gpr`). The same form now exists for 24 more functions, in the packages `Separated`, `Boiling_Condensation`, `Chisholm`, `Critical_Fittings`, `Void_Drift`, `Flow`, `Gradient` and `Friedel`: `acceleration_pressure_change`, `chen_enhancement_factor`, `chen_suppression_factor`, `chisholm_b_coefficient`, `chisholm_b_gradient`, `chisholm_b_multiplier`, `chisholm_gas_multiplier`, `chisholm_liquid_multiplier`, `cooper_pool_boiling_htc`, `critical_mass_flux_leung`, `critical_pressure_ratio_leung`, `critical_slip_ratio_fauske`, `critical_slip_ratio_moody`, `dix_void_fraction`, `drift_flux_quality`, `drift_flux_void_fraction`, `equilibrium_quality`, `fitting_multiplier_chisholm`, `fitting_multiplier_homogeneous`, `friction_gradient`, `friedel_multiplier`, `gas_velocity`, `gregory_scott_void_fraction` and `gronnerud_gradient`. Inputs follow the order of the plain call; each `Measured_Phases` value counts as four inputs (rho_liquid, rho_gas, mu_liquid, mu_gas). The value of a new form has the bits of the Rust core. For `cooper_pool_boiling_htc` and `critical_slip_ratio_moody` the Ada plain call can differ from that value by a few ulp. The other 23 functions with a `_u` or `_propagate` form also have it now: `gronnerud_multiplier`, `homogeneous_acceleration_pressure_change`, `hydrostatic_gradient`, `liquid_velocity`, `lockhart_martinelli_gradient`, `martinelli_parameter`, `momentum_density`, `muller_steinhagen_heck_gradient`, `nicklin_wilkes_davidson_void_fraction`, `nusselt_vertical_condensation_htc`, `rouhani_axelsson_2_void_fraction`, `rouhani_axelsson_void_fraction`, `shah_condensation_htc`, `slip_quality`, `slip_ratio`, `superficial_gas_velocity`, `superficial_liquid_velocity`, `thom_boiling_superheat`, `thom_void_fraction`, `total_superficial_velocity`, `two_phase_froude_number`, `two_phase_weber_number` and `void_weighted_density`. When the Rust core has no slope for an uncertain input (for example `thom_boiling_superheat` with an uncertain heat flux of 0), the call gives `Success = False` with a `No_Value` error, not a number. `python3 -I tools/check_ada_uncertain.py` prints nothing and exits 0 when no form is missing.
+
+## Technical notes
+
 The tool `tools/check_ada_uncertain.py` runs in `tools/gate.sh`. It fails when a function with an uncertainty form in the C header has no such form in `ada/`.
 
-A test for this form is `ada/tests/measured/measured_tests.adb` (project `measured_tests.gpr`). The same form now exists for 24 more functions, in the packages `Separated`, `Boiling_Condensation`, `Chisholm`, `Critical_Fittings`, `Void_Drift`, `Flow`, `Gradient` and `Friedel`: `acceleration_pressure_change`, `chen_enhancement_factor`, `chen_suppression_factor`, `chisholm_b_coefficient`, `chisholm_b_gradient`, `chisholm_b_multiplier`, `chisholm_gas_multiplier`, `chisholm_liquid_multiplier`, `cooper_pool_boiling_htc`, `critical_mass_flux_leung`, `critical_pressure_ratio_leung`, `critical_slip_ratio_fauske`, `critical_slip_ratio_moody`, `dix_void_fraction`, `drift_flux_quality`, `drift_flux_void_fraction`, `equilibrium_quality`, `fitting_multiplier_chisholm`, `fitting_multiplier_homogeneous`, `friction_gradient`, `friedel_multiplier`, `gas_velocity`, `gregory_scott_void_fraction` and `gronnerud_gradient`. Inputs follow the order of the plain call; each `Measured_Phases` value counts as four inputs (rho_liquid, rho_gas, mu_liquid, mu_gas). The value of a new form has the bits of the Rust core. For `cooper_pool_boiling_htc` and `critical_slip_ratio_moody` the Ada plain call can differ from that value by a few ulp. The other 23 functions with a `_u` or `_propagate` form also have it now: `gronnerud_multiplier`, `homogeneous_acceleration_pressure_change`, `hydrostatic_gradient`, `liquid_velocity`, `lockhart_martinelli_gradient`, `martinelli_parameter`, `momentum_density`, `muller_steinhagen_heck_gradient`, `nicklin_wilkes_davidson_void_fraction`, `nusselt_vertical_condensation_htc`, `rouhani_axelsson_2_void_fraction`, `rouhani_axelsson_void_fraction`, `shah_condensation_htc`, `slip_quality`, `slip_ratio`, `superficial_gas_velocity`, `superficial_liquid_velocity`, `thom_boiling_superheat`, `thom_void_fraction`, `total_superficial_velocity`, `two_phase_froude_number`, `two_phase_weber_number` and `void_weighted_density`. When the Rust core has no slope for an uncertain input (for example `thom_boiling_superheat` with an uncertain heat flux of 0), the call gives `Success = False` with a `No_Value` error, not a number. `python3 -I tools/check_ada_uncertain.py` prints nothing and exits 0 when no form is missing.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

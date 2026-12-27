@@ -2833,42 +2833,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-twophase/issues).
 
-## Technical notes
-
-Notes for maintainers.
-
-- The C library in `capi/` is a thin layer over the Rust crate: no formulas, no persistent state, no allocation.
-- The header [ricemath_fluidtwophase.h](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/include/ricemath_fluidtwophase.h) is generated from the boundary declarations. The gate checks it with `python3 -I tools/gen_capi.py`.
-- For a microcontroller, install the target with Rust's tools, then build a `no_std` static library:
-
-```sh
-cargo rustc --release -p ricemath-fluid-twophase-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-- The bare-metal library has a panic handler that loops. Link only one Rust static library into the firmware. Combine Rust components before you make that library. Supply the linker configuration of the target in your application.
-- `rm_fluidtwophase_phases_new` and its `_f32` variant check the values in field order: each is finite and positive, then `rho_gas < rho_liquid`, then `mu_gas <= mu_liquid`. Equal viscosities are allowed. Equal densities are not.
-- The acceleration functions take separate inlet and outlet phase pointers. The library checks both before the core call. A phase error names the matching pointer position.
-- Order of checks: null required pointers in argument order, phase construction, input checks, calculation. The library writes the output only on success. It writes all of `detail` once, after panic capture, then returns. With the standard library, a caught panic gives `PANIC`. Without it, there is no panic capture. Core calculations return errors.
-- The gate compiles [capi/examples/example.c](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/examples/example.c) with both libraries and compares the output below. The test `capi/tests/page_examples.rs` runs each example of this page and compares its output with the block after it.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-homogeneous_void_fraction: 0.994420103193071
-zivi_void_fraction: 0.938365521399099
-lockhart_martinelli_xtt: 0.246811615256008
-friedel_multiplier: 125.160406724818
-hydrostatic_gradient: 584.751671174028 Pa/m
-zivi_void_fraction_f32: 0.938366
-invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
-```
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured calls (`_u` and `_f32_u`)
 
 The optional header `ricemath_fluid_twophase_uncertain.h` also declares
@@ -2924,3 +2888,39 @@ The lower-level form is `rm_fluidtwophase_zivi_void_fraction_propagate`. It take
 ```c
 rm_fluidtwophase_zivi_void_fraction_propagate(values, sds, corr, &value, &sd, &note, grad, NULL);
 ```
+
+## Technical notes
+
+Notes for maintainers.
+
+- The C library in `capi/` is a thin layer over the Rust crate: no formulas, no persistent state, no allocation.
+- The header [ricemath_fluidtwophase.h](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/include/ricemath_fluidtwophase.h) is generated from the boundary declarations. The gate checks it with `python3 -I tools/gen_capi.py`.
+- For a microcontroller, install the target with Rust's tools, then build a `no_std` static library:
+
+```sh
+cargo rustc --release -p ricemath-fluid-twophase-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+- The bare-metal library has a panic handler that loops. Link only one Rust static library into the firmware. Combine Rust components before you make that library. Supply the linker configuration of the target in your application.
+- `rm_fluidtwophase_phases_new` and its `_f32` variant check the values in field order: each is finite and positive, then `rho_gas < rho_liquid`, then `mu_gas <= mu_liquid`. Equal viscosities are allowed. Equal densities are not.
+- The acceleration functions take separate inlet and outlet phase pointers. The library checks both before the core call. A phase error names the matching pointer position.
+- Order of checks: null required pointers in argument order, phase construction, input checks, calculation. The library writes the output only on success. It writes all of `detail` once, after panic capture, then returns. With the standard library, a caught panic gives `PANIC`. Without it, there is no panic capture. Core calculations return errors.
+- The gate compiles [capi/examples/example.c](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/capi/examples/example.c) with both libraries and compares the output below. The test `capi/tests/page_examples.rs` runs each example of this page and compares its output with the block after it.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+homogeneous_void_fraction: 0.994420103193071
+zivi_void_fraction: 0.938365521399099
+lockhart_martinelli_xtt: 0.246811615256008
+friedel_multiplier: 125.160406724818
+hydrostatic_gradient: 584.751671174028 Pa/m
+zivi_void_fraction_f32: 0.938366
+invalid x: code=257 kind=1 name=invalid_input position=0 field=x reason=outside its interval
+```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

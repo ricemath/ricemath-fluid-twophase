@@ -42,8 +42,7 @@ absolute filename, or set `RICEMATH_FLUID_TWOPHASE_LIB`. The property takes
 precedence over the environment variable, then the loader tries the jar.
 An absent platform produces an error naming the platform and the property.
 
-For an offline source build, use `tools/gate.sh`: its Java step uses `javac` and
-`jar`, with no Maven download. For Maven packaging, stage the native binaries in
+For Maven packaging, stage the native binaries in
 `java/src/main/resources/native/<os>-<arch>/`, then run `mvn -f java/pom.xml package`.
 The Maven workflow assembles all five platforms and tests the same jar on each.
 A manual workflow run builds and tests only. A `v*` tag can publish through the
@@ -845,6 +844,10 @@ Not in this language: batch_kernel, homogeneous_density_batch, homogeneous_void_
 - 0.1: the first Java release. All functions of the C library as static methods, with `double` and `float` forms.
 
 More: https://github.com/ricemath/ricemath-fluid-twophase/tree/main/java
+
+## Technical notes
+
+For an offline source build, use `tools/gate.sh`: its Java step uses `javac` and `jar`, with no Maven download.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
