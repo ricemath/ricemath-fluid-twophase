@@ -61,7 +61,6 @@ fn windows_path_goes_through_cygpath() {
     assert!(job(&workflow(), "native").contains("cygpath -u"));
 }
 
-#[test]
 fn c_package_tests_run_in_each_platform_job(text: &str) -> bool {
     for name in ["native", "musl"] {
         if !job(text, name).contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"") {
