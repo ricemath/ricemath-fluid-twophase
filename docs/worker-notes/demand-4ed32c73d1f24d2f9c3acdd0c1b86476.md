@@ -1,0 +1,4 @@
+- Plan: fix review finding go/NOTICE differs from root NOTICE (TestLicenceFilesEqualRoot).
+- Check NOTICE --check, libm licence line, wheel/npm/C copies, gate step presence.
+- Run only the focused go test and third_party_notices --check.
+- Copied root NOTICE to go/NOTICE (tracked copy was stale). Running go licence test.
