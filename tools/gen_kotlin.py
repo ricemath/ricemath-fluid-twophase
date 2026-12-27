@@ -199,7 +199,9 @@ def replay_file() -> str:
     """Return the text of the generated replay dispatch of the tests."""
     entries = replay_entries()
     head = HEADER + PACKAGE
-    parts = [head + "/** Calls the double form of function number [id] with the numbers [a]. */"]
+    names = ", ".join(f'"{n}"' for n, _ in entries)
+    parts = [head + f"/** The names of the functions that have replay data. */\nval replayNames = listOf({names})\n"]
+    parts.append("/** Calls the double form of function number [id] with the numbers [a]. */")
     parts.append("fun replayDouble(id: Int, a: DoubleArray): Double = when (id) {")
     parts.extend(
         f"    {i} -> {n}({replay_arguments(k, single=False)})" for i, (n, k) in enumerate(entries)

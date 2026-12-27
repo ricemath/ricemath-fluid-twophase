@@ -3,6 +3,9 @@
 
 package com.ricemath.fluidtwophase.kotlin
 
+/** The names of the functions that have replay data. */
+val replayNames = listOf("homogeneousVoidFraction", "homogeneousDensity", "mcadamsViscosity", "lockhartMartinelliXtt", "slipVoidFraction", "ziviVoidFraction", "chisholmVoidFraction", "smithVoidFraction", "armandVoidFraction", "lockhartMartinelliVoidFraction", "martinelliParameter", "chisholmLiquidMultiplier", "chisholmGasMultiplier", "lockhartMartinelliGradient", "equilibriumQuality", "twoPhaseFroudeNumber", "twoPhaseWeberNumber", "frictionGradient", "mullerSteinhagenHeckGradient", "superficialGasVelocity", "superficialLiquidVelocity", "slipQuality", "slipRatio", "friedelMultiplier", "voidWeightedDensity", "momentumDensity", "hydrostaticGradient", "gasVelocity", "liquidVelocity", "driftFluxVoidFraction", "rouhaniAxelssonVoidFraction", "chisholmBCoefficient", "chisholmBMultiplier", "chisholmBGradient", "driftFluxQuality", "totalSuperficialVelocity", "fauskeVoidFraction", "huqLothVoidFraction", "baroczyVoidFraction", "gronnerudMultiplier", "gronnerudGradient", "gregoryScottVoidFraction", "nicklinWilkesDavidsonVoidFraction", "dixVoidFraction", "rouhaniAxelsson2VoidFraction", "accelerationPressureChange", "homogeneousAccelerationPressureChange", "thomVoidFraction", "thomBoilingSuperheat", "cooperPoolBoilingHtc", "chenEnhancementFactor", "chenSuppressionFactor", "nusseltVerticalCondensationHtc", "shahCondensationHtc", "criticalPressureRatioLeung", "criticalMassFluxLeung", "criticalSlipRatioFauske", "criticalSlipRatioMoody", "fittingMultiplierHomogeneous", "fittingMultiplierChisholm")
+
 /** Calls the double form of function number [id] with the numbers [a]. */
 fun replayDouble(id: Int, a: DoubleArray): Double = when (id) {
     0 -> homogeneousVoidFraction(a[0], Phases(a[1], a[2], a[3], a[4]))
