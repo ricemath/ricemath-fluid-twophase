@@ -118,6 +118,10 @@ or the lint tables.
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
 
+## Language folders kotlin, php, swift and vb
+
+Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page `README.md` and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
+
 ## C library error details
 The last argument of each fallible C function is caller-owned `detail`; null is allowed.
 `rm_fluidtwophase_error_kind`, `rm_fluidtwophase_error_kind_name` and `rm_fluidtwophase_version` omit it.
