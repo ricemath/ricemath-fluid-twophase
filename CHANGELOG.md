@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- C library: the shared library now names itself (SONAME `libricemath_fluid_twophase_capi.so` on Linux, install name `@rpath/libricemath_fluid_twophase_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. The release archives are checked for the name and run from a new folder. See `docs/c-api.md`.
 - CI: the Alpine test job in `release-ci.yml` passes `LIB_CRATE` into the container with `docker run -e`, so `cargo test --exclude "$LIB_CRATE"` no longer fails with "parameter not set". A test (`tests/release_ci_container_env.rs`) checks that every `LIB_` variable the container script uses is passed with `-e`. No result changes.
 - Package: the crate package no longer holds the tests of the repository itself (documents, lint, generators, other languages); `cargo test` in the unpacked crate runs only the function tests and passes with no python3, node or git. The gate and the platform run (`release-ci.yml`) test the unpacked package. No result changes.
 - Ada gate: `tools/gate.sh` puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, so the gnatcheck step runs instead of printing `SKIPPED: gnatcheck`. A non-zero gnatcheck exit is red and prints the findings. A missing AUnit is red when gprbuild is found. `ada/gnatcheck.rules` has the four rules in the form gnatcheck knows. `Call_C` in `Measured` is split into private helpers (cyclomatic complexity 60 to under 20). No result changes.

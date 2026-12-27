@@ -10,16 +10,20 @@ use std::{
 
 const SHORT: &str = "libricemath_fluid_twophase_capi.so";
 
-/// The test binary is target/<profile>/deps/<name>-<hash>; the cdylib is in target/<profile>.
+/// `cargo test` does not build the cdylib, so build it here in the same target folder.
+/// The cdylib sits in the profile folder (target/<profile>); the test binary is below it.
 fn built_library() -> PathBuf {
+    let status = Command::new(env!("CARGO"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["build", "--offline", "--locked", "-p", env!("CARGO_PKG_NAME"), "--lib"])
+        .status()
+        .expect("run cargo build of the shared library");
+    assert!(status.success(), "cargo build --lib of the C library");
     let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("profile directory");
-    let lib = profile_dir.join(SHORT);
-    assert!(lib.is_file(), "built shared library at {}", lib.display());
-    lib
+    exe.ancestors()
+        .map(|dir| dir.join(SHORT))
+        .find(|candidate| candidate.is_file())
+        .unwrap_or_else(|| panic!("built shared library {SHORT} above {}", exe.display()))
 }
 
 fn readelf_dynamic(path: &Path) -> String {
