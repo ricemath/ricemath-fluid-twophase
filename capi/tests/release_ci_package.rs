@@ -61,35 +61,38 @@ fn windows_path_goes_through_cygpath() {
     assert!(job(&workflow(), "native").contains("cygpath -u"));
 }
 
+#[test]
+fn c_package_tests_run_in_each_platform_job(text: &str) -> bool {
+    for name in ["native", "musl"] {
+        if !job(text, name).contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"") {
+            return false;
+        }
+    }
+    job(text, "emulated").contains(
+        "cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\"",
+    )
+}
 
 #[test]
 fn every_c_package_test_is_covered_by_each_platform_job_or_exception() {
     let text = workflow();
-    let exceptions = text
-        .split("  c_test_exceptions:\n")
-        .nth(1)
-        .and_then(|tail| tail.split("\n  jobs:").next())
-        .unwrap_or("");
-    for name in ["native", "musl", "emulated"] {
-        let body = job(&text, name);
-        assert!(
-            body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                || body.contains("cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\""),
-            "{name}: all C package tests are not run"
-        );
-    }
     let test_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
-    for entry in fs::read_dir(test_dir).expect("capi/tests") {
-        let path = entry.expect("test entry").path();
-        if path.extension().is_some_and(|ext| ext == "rs") {
-            let filename = path.file_name().expect("filename").to_string_lossy();
-            assert!(
-                text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                    || text.contains("cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\""),
-                "{} is neither run in a platform job nor excepted: {}",
-                filename,
-                exceptions
-            );
-        }
-    }
+    let test_files: Vec<_> = fs::read_dir(test_dir)
+        .expect("capi/tests")
+        .map(|entry| entry.expect("test entry").path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
+        .collect();
+    assert!(!test_files.is_empty(), "C package test files exist");
+    assert!(
+        c_package_tests_run_in_each_platform_job(&text),
+        "C package test files are not covered by all platform jobs: {test_files:?}"
+    );
+
+    let old_workflow = text
+        .replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "")
+        .replace(
+            "cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\"",
+            "",
+        );
+    assert!(!c_package_tests_run_in_each_platform_job(&old_workflow));
 }
