@@ -84,10 +84,23 @@ fn assert_wheel_workflow_contract(workflow: &str) {
         .collect();
     assert_eq!(build_lines.len(), 3, "expected Linux, matrix, and free-threaded builds");
     for index in build_lines {
-        let preceding = lines[..index].iter().rev().take_while(|line| !line.trim().is_empty()).copied().collect::<Vec<_>>();
+        let start = lines[..index]
+            .iter()
+            .rposition(|line| line.trim_start().starts_with("- name:") || line.trim_start().starts_with("- uses:"))
+            .unwrap_or(0);
+        let end = lines[index..]
+            .iter()
+            .position(|line| line.trim_start().starts_with("- name:") || line.trim_start().starts_with("- uses:"))
+            .map_or(lines.len(), |offset| index + offset);
+        let step = lines[start..end].join("\n");
         assert!(
-            preceding.iter().any(|line| line.contains("bash tools/python/stage_licences.sh")),
-            "maturin build at line {} must stage licences first",
+            step.contains("bash tools/python/stage_licences.sh"),
+            "maturin build at line {} must stage licences in the same step",
+            index + 1
+        );
+        assert!(
+            step.contains("tools/python/check_wheel_licences.py wheelhouse"),
+            "maturin build at line {} must check its wheel",
             index + 1
         );
     }
