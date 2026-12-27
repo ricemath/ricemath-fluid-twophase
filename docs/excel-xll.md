@@ -1,9 +1,5 @@
 # Excel XLL
 
-## Status
-
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed (owner decision D55); builds contain no signing step or certificate placeholder. The library and these original interface declarations use the repository licence, MIT OR Apache-2.0.
-
 ## Which route
 
 The Office.js add-in, where available, serves Excel on the web, Mac and Windows. The XLL runs in Windows desktop Excel, needs no web server and avoids the web bridge overhead on large sheets; speed has not been benchmarked here. Both routes use the same names, `FLUIDTWOPHASE.<ID>`: **load only one** to avoid conflicting function registrations.
@@ -148,7 +144,6 @@ plain inputs in the order of the plain call (a phases argument as four numbers: 
 `std_devs` has one number for each value. `corr` is an optional N by N matrix; leave it out for independent inputs.
 The result is a row of three numbers: value (the bits of the plain result), std_dev and note. A seam jump (status
 unavailable) gives `#N/A`. `python3 -I tools/xll_inventory.py` lists the functions that have no `_U` form yet.
-`cargo test --test xll_coverage` (part of `tools/gate.sh`) fails when a function with an uncertainty form in the C header has no `_U` form here.
 
 Every `_U` function in the table above (all functions with a `_U` name) is called the same way. Example with `homogeneous_void_fraction`: set A1:E1 to `0.4`, `900`, `5`, `0.001`, `0.00001` and A2:E2 to `0.02`, `9`, `0.05`, `0.00001`, `0.0000001`.
 
@@ -165,24 +160,16 @@ The second formula gives three cells (value, std_dev, note); enter it as an arra
 `#NUM!` means an invalid numeric input or no finite result (including overflow): for example, a negative quality or an invalid phase property. `#VALUE!` means a range could not be coerced, has the wrong size or contains nonnumeric cells; it also represents other boundary/internal errors. The Excel error enum numbers are `xlerrNum = 36` and `xlerrValue = 15`. They are different from the C status kinds: `OK = 0`, `INVALID_INPUT = 1`, `NO_VALUE = 2`, `NULL_POINTER = 3`, `PANIC = 4`, `UNKNOWN_ERROR = 5` (prefix `RM_FLUIDTWOPHASE_`). The XLL maps kinds
 1 and 2 to `#NUM!`, other nonzero kinds to `#VALUE!`.
 
-## Build
+## Install and unblock
 
-Run from the repository root with cargo, python3, mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust `x86_64-pc-windows-gnu` target and wine installed. clang-tidy and cppcheck enable the optional C lint steps. The gate uses offline, locked Rust builds and two build jobs:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library and links the add-in to `target/xll/ricemath_fluidtwophase.xll` and the harness to `target/xll/harness.exe`. The exact cross-build commands are in [tools/gate.sh](../tools/gate.sh), steps “XLL: capi static library (windows-gnu)” and “XLL: cross build with -Werror”. A missing prerequisite produces a skipped step, which does not prove Windows behavior. A complete gate run ends with `GATE GREEN`.
-
-## Install and unblock (owner steps)
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed; builds contain no signing step or certificate placeholder. The library and these original interface declarations use the repository licence, MIT OR Apache-2.0.
 
 1. Copy `ricemath_fluidtwophase.xll` to a trusted local folder whose contents you control. Use only an add-in whose origin you trust.
 2. For a downloaded file, right-click the XLL in Windows Explorer, choose **Properties**, tick **Unblock** if shown, and choose **Apply**, then **OK**. Do this before adding the file to Excel.
 3. In 64-bit Excel for Windows, choose **File > Options > Add-ins**. At the bottom, select **Excel Add-ins**, choose **Go**, then **Browse**. Select the XLL, enable its checkbox and confirm.
 4. Load only this route or the Office.js route. Call the functions from a cell using the `FLUIDTWOPHASE.` prefix.
 
-The add-in is **never signed** (D55). Windows SmartScreen or Excel may warn about an unsigned add-in or block it under an organization policy. Unblock does not override that policy; the owner must follow the organization's installation process. There is no certificate to install and no signing step in the build. The wine harness does not test Excel's user interface or these installation steps.
+The add-in is **never signed**. Windows SmartScreen or Excel may warn about an unsigned add-in or block it under an organization policy. Unblock does not override that policy; you must follow the organization's installation process. There is no certificate to install and no signing step in the build.
 
 ## The declarations
 
@@ -190,19 +177,6 @@ The add-in is **never signed** (D55). Windows SmartScreen or Excel may warn abou
 
 The declarations cover only the required 64-bit ABI. Compile-time size checks pin UTF-16 `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes and its type field to offset
 24, after the 24-byte union. These checks catch layout drift; they do not make this a 32-bit interface. The harness emulates the required callbacks and checks registration names, type strings, argument labels, help text and lifecycle calls.
-
-## Lint and tests
-
-The gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`, with include paths `capi/include` and `excel-xll/src`. The gate also runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck with `--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11`. Exceptions use only `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
-
-The gate compiles `excel-xll/tests/harness.c`, including the documentation test in `excel-xll/tests/docs.h`, into `target/xll/harness.exe`. Its checks include registration of every UDF, C/native bit equality, fixture replay, invalid inputs, phase range shapes and coercion failures. The documentation test requires exactly one table row for every registered Excel id and compares the example below line by line; it reports the first differing example line. Run from the repository root so the relative documentation path resolves:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidtwophase.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The private wine prefix is `target/xll/wine`. The DLL overrides disable `mscoree` and `mshtml` so the harness needs neither .NET nor an HTML engine. The harness supplies the Excel callbacks; Excel itself is not needed for this test. Removing the guide, changing an example line or removing a function table row makes the check fail. No fixtures are generated or changed by this test.
 
 ## Example
 
