@@ -44,6 +44,13 @@ FORM_FILES = {
     "float": "FunctionsF32.kt",
     "measured": "FunctionsMeasured.kt",
 }
+RUST_ONLY = (
+    "batch_kernel",
+    "homogeneous_density_batch",
+    "homogeneous_void_fraction_batch",
+    "mcadams_viscosity_batch",
+    "slip_void_fraction_batch",
+)
 NOT_IN_PACKAGE = {
     "rm_fluidtwophase_error_kind": (
         "the C function turns a status number into a kind number; Kotlin gives ErrorKind"
@@ -300,6 +307,8 @@ def page_part(methods: list[Method]) -> str:
         lines.extend(["", f"**Result:** {info.result}", ""])
         lines.extend(f"**Kotlin:** `{signature(m)}`\n" for m in items)
         detail.append("\n".join(lines))
+    reason = "Not in this package: the function is in the Rust library only."
+    table.extend(f"| `{name}` | none | {reason} | none |" for name in RUST_ONLY)
     head = "## Functions\n\n" + "\n".join(table) + "\n\n"
     return head + "\n".join(detail)
 

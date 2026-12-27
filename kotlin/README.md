@@ -72,6 +72,8 @@ Both forms give a `MeasuredResult`. Call `value()` for the result and `stdDev()`
 
 The C library has functions that this package does not have. The file `kotlin/not-in-this-package.tsv` lists each one with its reason. The `Float` form of an uncertain function is one of them: use the `Double` form.
 
+Not in this language: batch_kernel, homogeneous_density_batch, homogeneous_void_fraction_batch, mcadams_viscosity_batch, slip_void_fraction_batch (these functions are in the Rust library only).
+
 <!-- BEGIN GENERATED FUNCTIONS (python3 -I tools/gen_kotlin.py) -->
 
 ## Functions
@@ -140,6 +142,11 @@ The C library has functions that this package does not have. The file `kotlin/no
 | `fauskeVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
 | `huqLothVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
 | `baroczyVoidFraction` | `x` the quality, no unit; `phases` the densities and viscosities of the two phases | The void fraction, no unit, from 0 to 1. | double, float, measured, propagate |
+| `batch_kernel` | none | Not in this package: the function is in the Rust library only. | none |
+| `homogeneous_density_batch` | none | Not in this package: the function is in the Rust library only. | none |
+| `homogeneous_void_fraction_batch` | none | Not in this package: the function is in the Rust library only. | none |
+| `mcadams_viscosity_batch` | none | Not in this package: the function is in the Rust library only. | none |
+| `slip_void_fraction_batch` | none | Not in this package: the function is in the Rust library only. | none |
 
 ### version
 
