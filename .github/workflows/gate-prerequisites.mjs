@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, symlinkSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
@@ -385,10 +385,9 @@ test('Given the gate job, when inspected, then it marks the workspace as a safe 
 
 test('Given the runner setup, when read, then it installs no tool and no language package', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  for (const installer of ['apt-get', 'apt ', 'rustup', 'npm install', 'npm i ', 'go install', 'pip', 'sudo', 'dotnet', 'brew', 'snap', 'curl', 'wget']) {
-    assert.ok(!setup.includes(installer), `setup must not install with ${installer}`);
+  for (const installer of [/\bapt(-get)?\b/, /\brustup\b/, /\bnpm (install|i)\b/, /\bgo install\b/, /\bpip\b/, /\bsudo\b/, /\bdotnet\b/, /\bbrew\b/, /\bsnap\b/, /\bcurl\b/, /\bwget\b/, /\bpython3 -m\b/]) {
+    assert.doesNotMatch(setup, installer, `setup must not install with ${installer}`);
   }
-  assert.doesNotMatch(setup, /\bpython3 -m\b/);
 });
 
 test('Given the runner setup, when executed with a mocked cargo, then it runs only the Cargo.lock fetches', () => {
@@ -405,7 +404,7 @@ test('Given the runner setup, when executed with a mocked cargo, then it runs on
     });
     assert.equal(result.status, 0, result.stderr);
     const commands = result.stdout.trim().split('\n');
-    assert.deepEqual(commands, locks.map((lock) => `cargo fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`.replace('/Cargo.toml', dirname(lock) === '.' ? 'Cargo.toml' : '/Cargo.toml').replace('././', './').replace('cargo fetch --locked --manifest-path ./Cargo.toml', 'cargo fetch --locked --manifest-path ./Cargo.toml')));
+    assert.deepEqual(commands, locks.map((lock) => `cargo fetch --locked --manifest-path ${posix.dirname(lock)}/Cargo.toml`));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
