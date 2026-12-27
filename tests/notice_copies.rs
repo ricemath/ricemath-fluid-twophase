@@ -44,7 +44,7 @@ fn packages_carry_notice_with_the_licences() -> std::io::Result<()> {
     let c = read(root, ".github/workflows/c-release.yml")?;
     assert!(c.contains("NOTICE"), "C archive must carry NOTICE");
     let wheels = read(root, ".github/workflows/wheels.yml")?;
-    assert!(wheels.contains("NOTICE"), "wheel workflow must copy NOTICE");
+    assert!(wheels.contains("bash tools/python/stage_licences.sh"), "wheel workflow must stage NOTICE and licence files");
     let ignore = read(root, ".gitignore")?;
     for copy in [
         "/python/LICENSE-MIT",
@@ -104,18 +104,17 @@ fn assert_wheel_workflow_contract(workflow: &str) {
             index + 1
         );
     }
+    assert_eq!(workflow.matches("tools/python/check_wheel_licences.py wheelhouse").count(), 3);
     let wheel_jobs = workflow.split("\n  sdist:").next().expect("wheel job section");
-    assert_eq!(wheel_jobs.matches("tools/python/check_wheel_licences.py wheelhouse").count(), 3);
     for position in [
         wheel_jobs.find("Build and test the wheel in the image").expect("Linux build"),
         wheel_jobs.find("name: Build the wheel").expect("matrix build"),
-        wheel_jobs[wheel_jobs.find("freethreaded:").expect("free-threaded job")..]
-            .find("name: Build the wheel")
-            .map(|offset| offset + wheel_jobs.find("freethreaded:").expect("free-threaded job"))
-            .expect("free-threaded build"),
     ] {
         let next_upload = wheel_jobs[position..].find("actions/upload-artifact").expect("wheel upload");
         let next_check = wheel_jobs[position..].find("tools/python/check_wheel_licences.py wheelhouse").expect("wheel check");
         assert!(next_check < next_upload, "wheel licence check must precede upload");
     }
+    let freethreaded = workflow.split("\n  freethreaded:").nth(1).expect("free-threaded job").split("\n  publish:").next().expect("free-threaded job end");
+    assert!(freethreaded.contains("tools/python/check_wheel_licences.py wheelhouse"));
+    assert!(freethreaded.find("tools/python/check_wheel_licences.py wheelhouse") < freethreaded.find("actions/upload-artifact"));
 }
