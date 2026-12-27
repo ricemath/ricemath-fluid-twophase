@@ -13,7 +13,7 @@ Each section says what the function calculates, the equation, the steps of the c
   2. `S = cbrt(rho_l / rho_g)`; `NoValue` if not finite.
   3. Return `slip_void_fraction(x, phases, S)`.
 - **Range and errors:** Error: `InvalidInput` with name `"x"`; `NoValue`.
-- **Source:** Zivi (1964, as the spec cites it). The spec cites it; nobody read it.
+- **Derivation:** For separated flow with slip `S = u_g / u_l` the kinetic energy flux is `G^3 v_e^2 / 2` with `v_e^2 = (x v_g + (1 - x) S v_l)^2 (x + (1 - x) / S^2)`, `v = 1 / rho`. Its derivative with respect to `S` is `2 (a + b S)(b x - (1 - x) a / S^3)` with `a = x v_g`, `b = (1 - x) v_l`; it is zero at `S^3 = v_g / v_l`, the minimum. So `S = (rho_l / rho_g)^(1/3)` (no entrainment, no wall friction; the full steps are in `critical_slip_ratio_moody`). The void fraction is the slip form `alpha = 1 / (1 + S (1 - x) rho_g / (x rho_l))` of `slip_void_fraction` with this `S`, which is derived from the mass balance of each phase.
 
 ## chisholm_void_fraction
 
@@ -35,7 +35,7 @@ Each section says what the function calculates, the equation, the steps of the c
   2. `q = K (1 - x)`; `S = K + (1 - K) sqrt((x r + q) / (x + q))`. This is the published ratio with numerator and denominator multiplied by `x`, so `S = 1` at `x = 0` (the published form gives NaN there).
   3. `NoValue` if `S` is not finite; return `slip_void_fraction`.
 - **Range and errors:** Error: `InvalidInput`; `NoValue`.
-- **Source:** Smith (1969, as the spec cites it). Nobody read it.
+- **Derivation:** A part `K` of the liquid flow, `q = K (1 - x)` per unit of mass flux, travels in the gas core with the core speed `u_m`. The core has the mass flux `x + q` and the volume flux `x / rho_g + q / rho_l`, so its density is `rho_m = (x + q) / (x / rho_g + q / rho_l)`. Equal dynamic pressure of core and liquid film, `rho_m u_m^2 = rho_l u_l^2`, gives `u_m / u_l = sqrt(rho_l / rho_m) = sqrt((x r + q) / (x + q))`, `r = rho_l / rho_g`. The gas area is proportional to `x / (rho_g u_m)`. The liquid area is proportional to `q / (rho_l u_m) + (1 - x - q) / (rho_l u_l) = (1 / (rho_l u_m)) (q + (1 - x - q) u_m / u_l)`. With `q = K (1 - x)` the bracket is `(1 - x) (K + (1 - K) u_m / u_l) = (1 - x) S`. So `alpha = 1 / (1 + S (1 - x) rho_g / (x rho_l))`, the slip form, with `S = K + (1 - K) u_m / u_l` as coded. The value `K = 0.4` is empirical; no source for it was read. Multiplying the root argument by `x` (as the code does) only keeps `S = 1` at `x = 0`.
 
 ## armand_void_fraction
 
@@ -68,7 +68,7 @@ Each section says what the function calculates, the equation, the steps of the c
   2. `S = sqrt(rho_l / rho_g)`; `NoValue` if not finite.
   3. Return `slip_void_fraction(x, phases, S)`.
 - **Range and errors:** Error: `InvalidInput`; `NoValue`.
-- **Source:** The slip ratio is named for Fauske in the doc comment. The spec names no source for it; no work was read.
+- **Derivation:** For separated flow with slip `S = u_g / u_l` the momentum flux per area is `G^2 v_m`, `v_m = (1 / S)(1 + x (S - 1))(x v_g + (1 - x) S v_l)`, `v = 1 / rho`. For constant `x`, `d v_m / dS = b x - a (1 - x) / S^2` with `a = x v_g`, `b = (1 - x) v_l`; it is zero at `S^2 = v_g / v_l`, the minimum (full steps in `critical_slip_ratio_fauske`). So `S = sqrt(v_g / v_l) = sqrt(rho_l / rho_g)`. The void fraction is the slip form `alpha = 1 / (1 + S (1 - x) rho_g / (x rho_l))` of `slip_void_fraction` with this `S`.
 
 ## huq_loth_void_fraction
 

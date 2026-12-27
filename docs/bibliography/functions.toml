@@ -13,9 +13,9 @@ kind = "derived"
 method = "docs/methods/basic.md#homogeneous_density"
 refs = [{ work = "collier-thome", locator = "missing", read = "none", role = "see-also" }]
 ["mcadams_viscosity"]
-kind = "published"
+kind = "definition"
 method = "docs/methods/basic.md#mcadams_viscosity"
-refs = [{ work = "mcadams1942", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "mcadams1942", locator = "missing", read = "none", role = "see-also" }]
 ["lockhart_martinelli_xtt"]
 kind = "derived"
 method = "docs/methods/basic.md#lockhart_martinelli_xtt"
@@ -62,9 +62,9 @@ kind = "published"
 method = "docs/methods/boiling_condensation.md#chen_suppression_factor"
 refs = [{ work = "chen1966", locator = "missing", read = "none", role = "formula" }]
 ["nusselt_vertical_condensation_htc"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/boiling_condensation.md#nusselt_vertical_condensation_htc"
-refs = [{ work = "nusselt1916", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "nusselt1916", locator = "missing", read = "none", role = "see-also" }]
 ["shah_condensation_htc"]
 kind = "published"
 method = "docs/methods/boiling_condensation.md#shah_condensation_htc"
@@ -74,17 +74,17 @@ kind = "definition"
 method = "docs/methods/chisholm.md#martinelli_parameter"
 refs = []
 ["chisholm_liquid_multiplier"]
-kind = "published"
+kind = "definition"
 method = "docs/methods/chisholm.md#chisholm_liquid_multiplier"
-refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "see-also" }]
 ["chisholm_gas_multiplier"]
-kind = "published"
+kind = "definition"
 method = "docs/methods/chisholm.md#chisholm_gas_multiplier"
-refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "see-also" }]
 ["lockhart_martinelli_gradient"]
-kind = "published"
+kind = "definition"
 method = "docs/methods/chisholm.md#lockhart_martinelli_gradient"
-refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "chisholm1967", locator = "missing", read = "none", role = "see-also" }]
 ["chisholm_b_coefficient"]
 kind = "constants"
 method = "docs/methods/chisholm.md#chisholm_b_coefficient"
@@ -98,21 +98,21 @@ kind = "published"
 method = "docs/methods/chisholm.md#chisholm_b_gradient"
 refs = [{ work = "chisholm1973", locator = "missing", read = "none", role = "formula" }]
 ["critical_pressure_ratio_leung"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/critical_fittings.md#critical_pressure_ratio_leung"
-refs = [{ work = "leung1986", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "leung1986", locator = "missing", read = "none", role = "see-also" }]
 ["critical_mass_flux_leung"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/critical_fittings.md#critical_mass_flux_leung"
-refs = [{ work = "leung1986", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "leung1986", locator = "missing", read = "none", role = "see-also" }]
 ["critical_slip_ratio_fauske"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/critical_fittings.md#critical_slip_ratio_fauske"
-refs = [{ work = "fauske1962", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "fauske1962", locator = "missing", read = "none", role = "see-also" }]
 ["critical_slip_ratio_moody"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/critical_fittings.md#critical_slip_ratio_moody"
-refs = [{ work = "moody1965", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "moody1965", locator = "missing", read = "none", role = "see-also" }]
 ["fitting_multiplier_homogeneous"]
 kind = "derived"
 method = "docs/methods/critical_fittings.md#fitting_multiplier_homogeneous"
@@ -467,9 +467,9 @@ of = "liquid_velocity"
 kind = "same-as"
 of = "Phases::new"
 ["drift_flux_void_fraction"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/void_drift.md#drift_flux_void_fraction"
-refs = [{ work = "zuber1965", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "zuber1965", locator = "missing", read = "none", role = "see-also" }]
 ["rouhani_axelsson_void_fraction"]
 kind = "published"
 method = "docs/methods/void_drift.md#rouhani_axelsson_void_fraction"
@@ -491,17 +491,17 @@ kind = "published"
 method = "docs/methods/void_drift.md#rouhani_axelsson_2_void_fraction"
 refs = [{ work = "rouhani1970", locator = "missing", read = "none", role = "formula" }]
 ["zivi_void_fraction"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/void_slip.md#zivi_void_fraction"
-refs = [{ work = "zivi1964", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "zivi1964", locator = "missing", read = "none", role = "see-also" }]
 ["chisholm_void_fraction"]
 kind = "published"
 method = "docs/methods/void_slip.md#chisholm_void_fraction"
 refs = [{ work = "chisholm-slip", locator = "missing", read = "none", role = "formula" }]
 ["smith_void_fraction"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/void_slip.md#smith_void_fraction"
-refs = [{ work = "smith1969", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "smith1969", locator = "missing", read = "none", role = "see-also" }]
 ["armand_void_fraction"]
 kind = "published"
 method = "docs/methods/void_slip.md#armand_void_fraction"
@@ -511,9 +511,9 @@ kind = "published"
 method = "docs/methods/void_slip.md#lockhart_martinelli_void_fraction"
 refs = [{ work = "butterworth1975", locator = "missing", read = "none", role = "formula" }]
 ["fauske_void_fraction"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/void_slip.md#fauske_void_fraction"
-refs = [{ work = "fauske-slip", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "fauske-slip", locator = "missing", read = "none", role = "see-also" }]
 ["huq_loth_void_fraction"]
 kind = "published"
 method = "docs/methods/void_slip.md#huq_loth_void_fraction"

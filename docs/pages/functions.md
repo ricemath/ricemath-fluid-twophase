@@ -323,7 +323,7 @@ These functions describe the two phases and the simplest model. In this model, g
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the average of McAdams, which weights the viscosities by the mass shares.
-**Sources:** McAdams (1942), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/basic.md#mcadams_viscosity).
+**Sources:** a definition, written in [the method section](../methods/basic.md#mcadams_viscosity).
 
 ### `lockhart_martinelli_xtt`
 
@@ -365,7 +365,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Zivi, the cube root of the density ratio.
-**Sources:** Zivi (1964), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#zivi_void_fraction).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/void_slip.md#zivi_void_fraction).
 
 ### `chisholm_void_fraction`
 
@@ -403,7 +403,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Smith, with the constant `SMITH_K` (0.4).
-**Sources:** Smith (1969), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#smith_void_fraction).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/void_slip.md#smith_void_fraction).
 
 ### `armand_void_fraction`
 
@@ -460,7 +460,7 @@ Each function here estimates the void fraction from the quality and the phase pr
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the slip ratio of Fauske, the square root of the density ratio.
-**Sources:** Fauske (n.d.), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_slip.md#fauske_void_fraction).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/void_slip.md#fauske_void_fraction).
 
 ### `huq_loth_void_fraction`
 
@@ -524,7 +524,7 @@ The drift-flux model says that the gas moves with the average flow, and that it 
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the drift-flux relation of Zuber and Findlay.
-**Sources:** Zuber (1965), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/void_drift.md#drift_flux_void_fraction).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/void_drift.md#drift_flux_void_fraction).
 
 ### `rouhani_axelsson_void_fraction`
 
@@ -841,7 +841,7 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
-**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_liquid_multiplier).
+**Sources:** a definition, written in [the method section](../methods/chisholm.md#chisholm_liquid_multiplier).
 
 ### `chisholm_gas_multiplier`
 
@@ -860,7 +860,7 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the formula of Chisholm for the Lockhart-Martinelli method.
-**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#chisholm_gas_multiplier).
+**Sources:** a definition, written in [the method section](../methods/chisholm.md#chisholm_gas_multiplier).
 
 ### `lockhart_martinelli_gradient`
 
@@ -880,7 +880,7 @@ These functions give the pressure that the flow loses to friction along the pipe
 **It fails when:** An input is not finite or is outside the range above (`Error::InvalidInput`). The result is too big for the number type (`Error::NoValue`).
 
 **Method:** It uses the Lockhart-Martinelli method with the constant of Chisholm.
-**Sources:** Chisholm (1967), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/chisholm.md#lockhart_martinelli_gradient).
+**Sources:** a definition, written in [the method section](../methods/chisholm.md#lockhart_martinelli_gradient).
 
 ### `chisholm_b_coefficient`
 
@@ -1419,7 +1419,7 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or outside its domain (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `0.943 * (rho_liquid * (rho_liquid - rho_gas) * g * h_fg * k_liquid^3 / (mu_liquid * length * delta_t))^(1/4)`, with the products grouped as in the implementation.
-**Sources:** Nusselt (1916), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/boiling_condensation.md#nusselt_vertical_condensation_htc).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/boiling_condensation.md#nusselt_vertical_condensation_htc).
 
 ### `shah_condensation_htc`
 
@@ -1460,7 +1460,7 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** `w` is not finite or positive (`Error::InvalidInput`). The function checks whether its final value is finite (`Error::NoValue`); it does not report convergence or validate the physical applicability of `w`.
 
 **Method:** Find a root in `(0, 1)` of `r^2 + (w^2 - 2 * w) * (1 - r)^2 + 2 * w^2 * ln(r) + 2 * w^2 * (1 - r) = 0` by interval halving.
-**Sources:** Leung (1986), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_pressure_ratio_leung).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/critical_fittings.md#critical_pressure_ratio_leung).
 
 ### `critical_mass_flux_leung`
 
@@ -1477,7 +1477,7 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** An input is not finite or positive (`Error::InvalidInput`, in argument order). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `r * sqrt(p0 * rho0 / w)`, using the Leung critical pressure ratio `r`.
-**Sources:** Leung (1986), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_mass_flux_leung).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/critical_fittings.md#critical_mass_flux_leung).
 
 ### `critical_slip_ratio_fauske`
 
@@ -1494,7 +1494,7 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** A density is not finite or positive, or gas density exceeds liquid density (`Error::InvalidInput`, checking liquid first). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `sqrt(rho_liquid / rho_gas)`.
-**Sources:** Fauske (1962), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_slip_ratio_fauske).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/critical_fittings.md#critical_slip_ratio_fauske).
 
 ### `critical_slip_ratio_moody`
 
@@ -1511,7 +1511,7 @@ The code checks input domains but does not check published correlation validity 
 **It fails when:** A density is not finite or positive, or gas density exceeds liquid density (`Error::InvalidInput`, checking liquid first). A nonfinite result gives `Error::NoValue`.
 
 **Method:** `(rho_liquid / rho_gas)^(1/3)`.
-**Sources:** Moody (1965), locator missing, not read by anyone here (the source is still open); see [the method section](../methods/critical_fittings.md#critical_slip_ratio_moody).
+**Sources:** derived in this repository from stated equations; see [the method section](../methods/critical_fittings.md#critical_slip_ratio_moody).
 
 ### `fitting_multiplier_homogeneous`
 

@@ -273,9 +273,8 @@ pub fn chen_suppression_factor<T: Float>(re_tp: T) -> Result<T, Error> {
 /// - [`shah_condensation_htc`]: in-tube condensation.
 /// - Reading: [Condensation](https://en.wikipedia.org/wiki/Condensation), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/boiling_condensation.md#nusselt_vertical_condensation_htc`.
-/// - formula: Nusselt (1916), Nusselt (1916), laminar film condensation on a vertical plate (the title is not recorded in this repository); locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: derived. Method: `docs/methods/boiling_condensation.md#nusselt_vertical_condensation_htc`.
+/// - see-also: Nusselt (1916), Nusselt (1916), laminar film condensation on a vertical plate (the title is not recorded in this repository); locator missing; not read by anyone here.
 pub fn nusselt_vertical_condensation_htc<T: Float>(
     rho_liquid: T,
     rho_gas: T,

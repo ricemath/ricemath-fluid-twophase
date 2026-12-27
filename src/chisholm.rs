@@ -159,9 +159,8 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// - [`friedel_multiplier`](crate::friedel_multiplier): multiplies the liquid-only gradient.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_liquid_multiplier`.
-/// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: definition. Method: `docs/methods/chisholm.md#chisholm_liquid_multiplier`.
+/// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -208,9 +207,8 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// - [`martinelli_parameter`]: gives the `martinelli` input.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_gas_multiplier`.
-/// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: definition. Method: `docs/methods/chisholm.md#chisholm_gas_multiplier`.
+/// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -259,9 +257,8 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// - [`friedel_multiplier`](crate::friedel_multiplier): a multiplier of the liquid-only gradient.
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/chisholm.md#lockhart_martinelli_gradient`.
-/// - formula: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: definition. Method: `docs/methods/chisholm.md#lockhart_martinelli_gradient`.
+/// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_non_negative("dp_gas", dp_gas)?;

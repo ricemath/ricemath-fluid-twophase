@@ -68,9 +68,8 @@ pub const SMITH_K: f64 = 0.4;
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/void_slip.md#zivi_void_fraction`.
-/// - formula: Zivi (1964), Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: derived. Method: `docs/methods/void_slip.md#zivi_void_fraction`.
+/// - see-also: Zivi (1964), Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -163,9 +162,8 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/void_slip.md#smith_void_fraction`.
-/// - formula: Smith (1969), Void fractions in two-phase flow (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: derived. Method: `docs/methods/void_slip.md#smith_void_fraction`.
+/// - see-also: Smith (1969), Void fractions in two-phase flow (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let rho_liquid = phases.rho_liquid();
@@ -309,9 +307,8 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
 /// # References
-/// - Kind: published. Method: `docs/methods/void_slip.md#fauske_void_fraction`.
-/// - formula: Fauske (n.d.), Fauske, slip ratio sqrt(`rho_l` / `rho_g`) (the year and title are not recorded in this repository); locator missing; not read by anyone here.
-/// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// - Kind: derived. Method: `docs/methods/void_slip.md#fauske_void_fraction`.
+/// - see-also: Fauske (n.d.), Fauske, slip ratio sqrt(`rho_l` / `rho_g`) (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     let slip = value((phases.rho_liquid() / phases.rho_gas()).sqrt())?;

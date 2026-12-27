@@ -42,7 +42,7 @@ Each section says what the function calculates, the equation, the steps of the c
   1. Check `x` finite in [0, 1].
   2. Return `mu_gas / (x + (1 - x) * (mu_gas / mu_liquid))`.
 - **Range and errors:** `x` in [0, 1]. Error: `InvalidInput` named `x`.
-- **Source:** The rule that the reciprocal of the mixture viscosity is the mass-weighted sum of the reciprocal viscosities is a mixing rule of McAdams and others (1942). It is a model choice, not a result of an equation, so it is not derived here. The spec cites the paper; nobody read it.
+- **Definition:** The mixture viscosity is defined by the mixing rule that its reciprocal is the mass-weighted mean of the reciprocals: `1 / mu_h = x / mu_g + (1 - x) / mu_l`, the same form as the homogeneous specific volume `1 / rho_h = x / rho_g + (1 - x) / rho_l`. Multiply by `mu_g` and invert: `mu_h = mu_g / (x + (1 - x) mu_g / mu_l)`, the coded form. Limits: `x = 0` gives `mu_g / (mu_g / mu_l) = mu_l`; `x = 1` gives `mu_g`. Between them `mu_h` lies between `mu_l` and `mu_g`. A choice of mixing rule, not a result of an equation.
 
 ## lockhart_martinelli_xtt
 
