@@ -15,7 +15,14 @@ const SHORT: &str = "libricemath_fluid_twophase_capi.so";
 fn built_library() -> PathBuf {
     let status = Command::new(env!("CARGO"))
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args(["build", "--offline", "--locked", "-p", env!("CARGO_PKG_NAME"), "--lib"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            env!("CARGO_PKG_NAME"),
+            "--lib",
+        ])
         .status()
         .expect("run cargo build of the shared library");
     assert!(status.success(), "cargo build --lib of the C library");
@@ -32,7 +39,11 @@ fn readelf_dynamic(path: &Path) -> String {
         .arg(path)
         .output()
         .expect("run readelf -d");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8(out.stdout).expect("utf-8 readelf output")
 }
 
