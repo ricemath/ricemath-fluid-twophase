@@ -28,6 +28,11 @@ javac --release 22 -encoding UTF-8 -d "$OUT/java" $(find java/src/main/java -nam
 kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/classes" \
   kotlin/src/main/kotlin kotlin/src/test/kotlin
 
+jrun() {
+  local name="$1"; shift
+  java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-twophase.lib="$LIB" "$@" \
+    -cp "$OUT/classes:$OUT/java:$STDLIB" com.ricemath.fluidtwophase.kotlin.TestMainKt "$name"
+}
 jrun coverage
 jrun errors
 RICEMATH_FLUID_TWOPHASE_RESULTS="$PWD/$OUT/fixture_results.tsv" jrun replay
