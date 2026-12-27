@@ -14,6 +14,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_java_uncertain import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = (
     ROOT / "capi" / "include" / "ricemath_fluidtwophase.h",
@@ -144,12 +147,6 @@ def classify(name: str) -> tuple[str, str]:
         if bare.endswith(suffix):
             return bare.removesuffix(suffix), form
     return bare, "plain"
-
-
-def camel(snake: str) -> str:
-    """Return the lowerCamelCase form of a snake_case name."""
-    first, *rest = snake.split("_")
-    return first + "".join(part[:1].upper() + part[1:] for part in rest)
 
 
 def php_type(param: Param, form: str) -> str:
