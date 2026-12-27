@@ -51,6 +51,9 @@ NOT_IN_PACKAGE = {
     "rm_fluidtwophase_error_kind_name": (
         "the C function names a kind number; use ErrorKind.name"
     ),
+    "rm_fluidtwophase_note_text": (
+        "the C function names a note number; the Java package gives each note as a Warning"
+    ),
 }
 
 
