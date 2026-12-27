@@ -1,4 +1,4 @@
-//! Linux: the shared library has the SONAME libricemath_fluid_twophase_capi.so, and a program
+//! Linux: the shared library has the SONAME `libricemath_fluid_twophase_capi.so`, and a program
 //! linked with its full path keeps only that short name in its NEEDED list.
 #![cfg(target_os = "linux")]
 
@@ -12,7 +12,7 @@ const SHORT: &str = "libricemath_fluid_twophase_capi.so";
 
 /// `cargo test` does not build the cdylib, so build it here in the same target folder.
 /// The cdylib sits in the profile folder (target/<profile>); the test binary is below it.
-fn built_library() -> PathBuf {
+fn built_library() -> Result<PathBuf, String> {
     let status = Command::new(env!("CARGO"))
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args([
@@ -24,27 +24,27 @@ fn built_library() -> PathBuf {
             "--lib",
         ])
         .status()
-        .expect("run cargo build of the shared library");
-    assert!(status.success(), "cargo build --lib of the C library");
-    let exe = std::env::current_exe().expect("test binary path");
+        .map_err(|e| format!("run cargo build of the shared library: {e}"))?;
+    if !status.success() {
+        return Err("cargo build --lib of the C library failed".to_owned());
+    }
+    let exe = std::env::current_exe().map_err(|e| format!("test binary path: {e}"))?;
     exe.ancestors()
         .map(|dir| dir.join(SHORT))
         .find(|candidate| candidate.is_file())
-        .unwrap_or_else(|| panic!("built shared library {SHORT} above {}", exe.display()))
+        .ok_or_else(|| format!("built shared library {SHORT} above {}", exe.display()))
 }
 
-fn readelf_dynamic(path: &Path) -> String {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("run readelf -d");
-    assert!(
-        out.status.success(),
-        "readelf -d failed on {}",
-        path.display()
-    );
-    String::from_utf8(out.stdout).expect("utf-8 readelf output")
+        .map_err(|e| format!("run readelf -d: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf -d failed on {}", path.display()));
+    }
+    String::from_utf8(out.stdout).map_err(|e| format!("utf-8 readelf output: {e}"))
 }
 
 /// The names inside `[...]` on each line that has the given tag, such as `(NEEDED)`.
@@ -59,21 +59,22 @@ fn tagged_names(text: &str, tag: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_short_soname() {
-    let text = readelf_dynamic(&built_library());
+fn shared_library_has_short_soname() -> Result<(), String> {
+    let text = readelf_dynamic(&built_library()?)?;
     assert_eq!(
         tagged_names(&text, "(SONAME)"),
         vec![SHORT.to_owned()],
         "SONAME of the shared library"
     );
+    Ok(())
 }
 
 #[test]
-fn program_linked_with_full_path_needs_only_short_name() {
-    let lib = built_library();
+fn program_linked_with_full_path_needs_only_short_name() -> Result<(), String> {
+    let lib = built_library()?;
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let work = std::env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
-    fs::create_dir_all(&work).expect("create temp folder");
+    fs::create_dir_all(&work).map_err(|e| format!("create temp folder: {e}"))?;
     let prog = work.join("prog");
 
     let status = Command::new("cc")
@@ -85,10 +86,12 @@ fn program_linked_with_full_path_needs_only_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&prog)
         .status()
-        .expect("run cc");
-    assert!(status.success(), "cc linked with the full path");
+        .map_err(|e| format!("run cc: {e}"))?;
+    if !status.success() {
+        return Err("cc linked with the full path failed".to_owned());
+    }
 
-    let needed = tagged_names(&readelf_dynamic(&prog), "(NEEDED)");
+    let needed = tagged_names(&readelf_dynamic(&prog)?, "(NEEDED)");
     let _ = fs::remove_dir_all(&work);
     assert!(
         needed.iter().any(|name| name == SHORT),
@@ -98,4 +101,5 @@ fn program_linked_with_full_path_needs_only_short_name() {
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED has a path: {needed:?}"
     );
+    Ok(())
 }
