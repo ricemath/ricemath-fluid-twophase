@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, symlinkSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
@@ -332,17 +332,14 @@ test('Given the publish job without id-token write, when the release workflow is
   assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
 });
 
-test('Given the CI workflow, when inspected, then it installs prerequisites and runs the gate on pushes and pull requests', () => {
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
+test('Given the CI workflow, when inspected, then it runs the gate in the shared image on pushes and pull requests', () => {
   const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n/m);
   const commands = [
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
@@ -355,83 +352,61 @@ test('Given the CI workflow, when inspected, then it installs prerequisites and 
     previous = position;
   }
   assert.equal(checkWorkflow(workflow).status, 0);
-  assert.equal((workflow.match(/uses:/g) ?? []).length, 3);
+  assert.equal((workflow.match(/uses:/g) ?? []).length, 1);
+  for (const absent of ['rustup', 'setup-node', 'setup-go', 'dtolnay', 'apt-get', 'RUSTUP_TOOLCHAIN']) {
+    assert.doesNotMatch(workflow, new RegExp(absent), `${absent} must not be installed in the gate job`);
+  }
 });
 
-test('Given the runner setup, when executed with mocked installers, then it prepares every gate prerequisite without running the gate', () => {
+test('Given the gate job, when inspected, then it uses the shared gate image by its sha256 digest', () => {
+  const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^    container:\n      image: ([^\s]+)$/m);
+  assert.ok(workflow.includes(`image: ${gateImage}\n`), 'digest must match the shared gate image exactly');
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.doesNotMatch(workflow, /image: [^\n]*:latest\b/);
+});
+
+test('Given the gate checkout, when inspected, then it fetches full history with fetch-depth 0', () => {
+  const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /      - uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+  const changed = workflow.replace('          fetch-depth: 0\n', '');
+  assert.notEqual(changed, workflow, 'fetch-depth mutated');
+  assert.equal(checkWorkflow(changed).status, 0);
+  assert.doesNotMatch(changed, /fetch-depth: 0/);
+});
+
+test('Given the gate job, when inspected, then it marks the workspace as a safe git directory', () => {
+  const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes('      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n'), 'safe.directory line exists');
+  const changed = workflow.replace('      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
+  assert.notEqual(changed, workflow, 'safe.directory line mutated');
+  assert.ok(!changed.includes('safe.directory'), 'safe.directory line removed');
+});
+
+test('Given the runner setup, when read, then it installs no tool and no language package', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  for (const installer of [/\bapt(-get)?\b/, /\brustup\b/, /\bnpm (install|i)\b/, /\bgo install\b/, /\bpip\b/, /\bsudo\b/, /\bdotnet\b/, /\bbrew\b/, /\bsnap\b/, /\bcurl\b/, /\bwget\b/, /\bpython3 -m\b/]) {
+    assert.doesNotMatch(setup, installer, `setup must not install with ${installer}`);
+  }
+});
+
+test('Given the runner setup, when executed with a mocked cargo, then it runs only the Cargo.lock fetches', () => {
   const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
   try {
     const bin = join(root, 'bin');
     mkdirSync(bin);
-    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
-    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
-      writeFileSync(join(bin, tool), `#!/bin/bash\nprintf '%s' '${tool}'\nprintf ' %s' "$@"\nprintf '\\n'\n`);
-      chmodSync(join(bin, tool), 0o755);
-    }
+    writeFileSync(join(bin, 'cargo'), '#!/bin/bash\nprintf \'cargo\'\nprintf \' %s\' "$@"\nprintf \'\\n\'\n');
+    chmodSync(join(bin, 'cargo'), 0o755);
+    const locks = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: resolve('.'), encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean);
+    assert.ok(locks.length > 0, 'the repository tracks at least one Cargo.lock');
     const result = spawnSync('/bin/bash', [resolve('.github/workflows/gate-setup.sh')], {
-      env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 5000,
+      env: { HOME: root, PATH: `${bin}:/usr/bin:/bin` }, encoding: 'utf8', timeout: 20000,
     });
     assert.equal(result.status, 0, result.stderr);
     const commands = result.stdout.trim().split('\n');
-    const apt = commands.find((line) => line.startsWith('sudo apt-get install -y '));
-    assert.ok(commands.includes('sudo apt-get update'));
-    for (const packageName of [
-      'gcc-aarch64-linux-gnu', 'qemu-user', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-      'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl',
-      'libtest2-suite-perl', 'octave', 'perltidy', 'wine', 'wine64', 'gfortran', 'gnucobol3', 'openjdk-25-jdk-headless',
-    ]) {
-      assert.ok(apt?.split(' ').includes(packageName), packageName);
-    }
-    assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
-    assert.ok(commands.includes('sudo npm install --global typescript@5.9.3'));
-    assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.4 setuptools==80.9.0 wheel==0.45.1 fpm==0.14.0'));
-    const npm = commands.find((line) => line.startsWith(`npm install --prefix ${root}/.local/share/ricemath-js-tools `));
-    for (const packageName of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
-      assert.ok(npm?.split(' ').some((arg) => arg.startsWith(`${packageName}@`)), packageName);
-    }
-    for (const tool of [
-      'mvdan.cc/gofumpt@v0.8.0',
-      'golang.org/x/tools/cmd/goimports@v0.31.0',
-      'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
-      'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
-    ]) {
-      assert.ok(commands.includes(`go install -p 2 ${tool}`), tool);
-    }
-    assert.ok(commands.includes('cargo fetch --locked'));
-    for (const [, manifest] of gate.matchAll(/--manifest-path ([^\s]+)/g)) {
-      assert.ok(commands.includes(`cargo fetch --locked --manifest-path ${manifest}`), manifest);
-    }
-    assert.equal(commands.length, 13,'only installation and fetch commands run');
+    assert.deepEqual(commands, locks.map((lock) => `cargo fetch --locked --manifest-path ${posix.dirname(lock)}/Cargo.toml`));
   } finally {
     rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('Given every tool that the gate requires, when the setup is read, then each tool is installed there or part of the runner image', () => {
-  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  const image = new Set(['c++', 'cc', 'g++', 'gcc', 'cargo', 'rustup', 'go', 'node', 'python3', 'perl', 'prove', 'podchecker']);
-  const provider = {
-    'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu', 'qemu-aarch64': 'qemu-user',
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt', goimports: 'cmd/goimports',
-    'golangci-lint': 'golangci-lint', staticcheck: 'cmd/staticcheck', mh_lint: 'miss_hit', mh_metric: 'miss_hit',
-    mh_style: 'miss_hit', mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl',
-    perltidy: 'perltidy', ruff: 'ruff==', tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    eslint: 'eslint@', prettier: 'prettier@', maturin: 'maturin==', gfortran: 'gfortran', cobc: 'gnucobol3', fpm: 'fpm==',
-    dotnet: 'dotnet-sdk-10.0',
-    jar: 'openjdk-25-jdk-headless', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
-  };
-  const needed = new Set();
-  for (const [, list] of gate.matchAll(/for tool in ([^;]+); do/g)) {
-    for (const t of list.replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean)) needed.add(t);
-  }
-  for (const [, t] of gate.matchAll(/require_tool (\w+)/g)) needed.add(t);
-  for (const tool of needed) {
-    if (image.has(tool)) continue;
-    assert.ok(provider[tool], `no setup entry known for tool ${tool}`);
-    assert.ok(setup.includes(provider[tool]), `setup does not install tool ${tool}`);
-  }
-  for (const module of ['setuptools', 'wheel']) {
-    assert.ok(setup.includes(`${module}==`), `setup does not install module ${module}`);
   }
 });
 
