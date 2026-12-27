@@ -10,7 +10,7 @@ for (const [project, properties] of [
   ['csharp/tests/RiceMath.FluidTwophase.Tests.csproj', []],
   ['csharp/tests/RiceMath.FluidTwophase.Tests.csproj', ['-p:UsePackage=true']],
 ]) {
-  test(`${project} ${properties.join(' ')} compiles in the current sandbox`, () => {
+  test(`Given ${project} ${properties.join(' ')}, when MSBuild evaluates it, then shared compilation is disabled`, () => {
     // Given either reference mode, when MSBuild evaluates it, then compilation stays local.
     const result = spawnSync('dotnet', [
       'msbuild', project, ...properties, '-nologo', '-getProperty:UseSharedCompilation',
