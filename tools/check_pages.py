@@ -19,7 +19,6 @@ import sys
 import tempfile
 
 BASE = "https://github.com/ricemath/ricemath-fluid-twophase/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 LINKS = [
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -30,22 +29,17 @@ LINKS = [
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
-    ("Kotlin", "kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("COBOL", "cobol/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP", "php"),
-    ("Swift", "swift"),
-    ("Visual Basic", "vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
 ]
-LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n} (under construction)]({UC}{t})"
-    if not t.endswith(".md")
-    else f"[{n}]({BASE}{t})"
-    for n, t in LINKS
-)
+LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{t})" for n, t in LINKS)
 MARK = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -61,6 +55,9 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "
 PAGES += ["java/README.md", "csharp/README.md"]
 PAGES += ["fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
 PAGES += ["docs/guide/numbers-with-an-uncertainty.md"]
+PAGES += ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
+PREP = "<!-- package: in preparation -->"
+PREP_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 STRICT = ("docs/c-api.md", "go/README.md")
 NO_NOTES = ("functions.md", "under-construction.md")
 NO_FUNCTIONS = ("under-construction.md", "numbers-with-an-uncertainty.md")
@@ -186,10 +183,35 @@ def check(root: pathlib.Path) -> list[str]:
             continue
         rel = path.relative_to(root).as_posix()
         errors.extend(_check_text(rel, path.name, text))
+        if rel in PREP_PAGES and PREP in text:
+            continue
         if path.name not in NO_FUNCTIONS:
             wanted = every if rel in STRICT else funcs
             errors.extend(_check_functions(rel, text, wanted, reference))
     return errors
+
+
+def _prep_cases(lib: str, good: str, notes: str) -> int:
+    """Check the rule for a page with the line "package: in preparation"."""
+    head = LANGUAGES + "\n\n" + PREP + "\nThe Kotlin package is in preparation.\n\n"
+    page = head + notes + "No release yet.\n\n" + FOOTER + "\n"
+    failed = 0
+    for label, text, want in (
+        ("in preparation page", page, 0),
+        ("no preparation line, no functions", page.replace(PREP + "\n", ""), 1),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            files = {"src/lib.rs": lib, "docs/pages/functions.md": good}
+            files["kotlin/README.md"] = text
+            for rel, content in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(content, encoding="utf-8")
+            got = [e for e in check(root) if e.startswith("kotlin/")]
+            if (not got) != (want == 0):
+                print(f"self-test FAILED: {label}: {len(got)} faults, wanted {want}")
+                failed += 1
+    return failed
 
 
 def self_test() -> int:
@@ -238,6 +260,7 @@ def self_test() -> int:
         ("technical notes", good, other + "\n## Technical notes\n\nfixture\n", 0),
     ]
     failed = 0
+    failed += _prep_cases(lib, good, notes)
     for label, functions_page, go_page, want in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
