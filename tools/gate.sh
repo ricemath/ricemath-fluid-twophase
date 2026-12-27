@@ -142,7 +142,7 @@ for match in re.finditer(r"maturin build", text):
     start = text.rfind("- name:", 0, match.start())
     if start < 0:
         start = 0
-    end_candidates = [position for marker in ("\n      - name:", "\n      - uses:")
+    end_candidates = [position for marker in ("\n      - name:", "\n      - uses:", "\n  publish:")
                       if (position := text.find(marker, match.end())) >= 0]
     end = min(end_candidates) if end_candidates else len(text)
     step = text[start:end]
