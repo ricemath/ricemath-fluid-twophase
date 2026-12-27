@@ -50,6 +50,9 @@ for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is not installed"
 done
 
+step "NOTICE carries the licence texts of the compiled-in crates"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old; run python3 -I tools/third_party_notices.py --write"
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 

@@ -16,3 +16,7 @@ __pycache__/
 /wasm/js/*.tgz
 ada/tests/obj/
 ada/obj/
+# Copied into python/ by the wheel workflow; never committed.
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
