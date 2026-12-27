@@ -135,9 +135,13 @@ def kdoc(method: Method) -> str:
     """Return the KDoc block of a wrapper function."""
     rows = ["/**", f" * {method.doc}", " *"]
     rows.extend(f" * @param {n} {method.param_docs.get(n, n)}" for _, n in method.params)
-    rows.append(" * @return the result of the Java method of the same name")
-    rows.append(" * @throws FluidTwophaseException when the C library rejects an input")
-    rows.append(" */")
+    rows.extend(
+        (
+            " * @return the result of the Java method of the same name",
+            " * @throws FluidTwophaseException when the C library rejects an input",
+            " */",
+        )
+    )
     return "\n".join(rows)
 
 
@@ -212,14 +216,22 @@ def replay_file() -> str:
     names = ", ".join(f'"{n}"' for n, _ in entries)
     note = "/** The names of the functions that have replay data. */"
     parts = [head + f"{note}\nval replayNames = listOf({names})\n"]
-    parts.append("/** Calls the double form of function number [id] with the numbers [a]. */")
-    parts.append("fun replayDouble(id: Int, a: DoubleArray): Double = when (id) {")
+    parts.extend(
+        (
+            "/** Calls the double form of function number [id] with the numbers [a]. */",
+            "fun replayDouble(id: Int, a: DoubleArray): Double = when (id) {",
+        )
+    )
     parts.extend(
         f"    {i} -> {n}({replay_arguments(k, single=False)})" for i, (n, k) in enumerate(entries)
     )
-    parts.append('    else -> error("unknown function number $id")\n}\n')
-    parts.append("/** Calls the float form of function number [id] with the numbers [a]. */")
-    parts.append("fun replayFloat(id: Int, a: DoubleArray): Float = when (id) {")
+    parts.extend(
+        (
+            '    else -> error("unknown function number $id")\n}\n',
+            "/** Calls the float form of function number [id] with the numbers [a]. */",
+            "fun replayFloat(id: Int, a: DoubleArray): Float = when (id) {",
+        )
+    )
     parts.extend(
         f"    {i} -> {n}({replay_arguments(k, single=True)})" for i, (n, k) in enumerate(entries)
     )
