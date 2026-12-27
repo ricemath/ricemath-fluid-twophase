@@ -109,7 +109,10 @@ fn assert_wheel_workflow_contract(workflow: &str) {
     for position in [
         wheel_jobs.find("Build and test the wheel in the image").expect("Linux build"),
         wheel_jobs.find("name: Build the wheel").expect("matrix build"),
-        wheel_jobs.find("name: Build the wheel", wheel_jobs.find("freethreaded:").expect("free-threaded job") + 1).expect("free-threaded build"),
+        wheel_jobs[wheel_jobs.find("freethreaded:").expect("free-threaded job")..]
+            .find("name: Build the wheel")
+            .map(|offset| offset + wheel_jobs.find("freethreaded:").expect("free-threaded job"))
+            .expect("free-threaded build"),
     ] {
         let next_upload = wheel_jobs[position..].find("actions/upload-artifact").expect("wheel upload");
         let next_check = wheel_jobs[position..].find("tools/python/check_wheel_licences.py wheelhouse").expect("wheel check");
