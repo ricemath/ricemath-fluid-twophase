@@ -60,3 +60,36 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 fn windows_path_goes_through_cygpath() {
     assert!(job(&workflow(), "native").contains("cygpath -u"));
 }
+
+
+#[test]
+fn every_c_package_test_is_covered_by_each_platform_job_or_exception() {
+    let text = workflow();
+    let exceptions = text
+        .split("  c_test_exceptions:\n")
+        .nth(1)
+        .and_then(|tail| tail.split("\n  jobs:").next())
+        .unwrap_or("");
+    for name in ["native", "musl", "emulated"] {
+        let body = job(&text, name);
+        assert!(
+            body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                || body.contains("cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\""),
+            "{name}: all C package tests are not run"
+        );
+    }
+    let test_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    for entry in fs::read_dir(test_dir).expect("capi/tests") {
+        let path = entry.expect("test entry").path();
+        if path.extension().is_some_and(|ext| ext == "rs") {
+            let filename = path.file_name().expect("filename").to_string_lossy();
+            assert!(
+                text.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                    || text.contains("cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\""),
+                "{} is neither run in a platform job nor excepted: {}",
+                filename,
+                exceptions
+            );
+        }
+    }
+}
