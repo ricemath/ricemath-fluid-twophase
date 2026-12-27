@@ -58,3 +58,48 @@ fn packages_carry_notice_with_the_licences() -> std::io::Result<()> {
     }
     Ok(())
 }
+
+// Given the wheel workflow, when its build steps and wheel jobs are checked, then every build
+// stages the files first and every wheel job checks its output before upload.
+#[test]
+fn wheel_workflow_requires_staging_and_archive_checks() -> std::io::Result<()> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let workflow = read(root, ".github/workflows/wheels.yml")?;
+    assert_wheel_workflow_contract(&workflow);
+
+    let changed = workflow.replacen("bash tools/python/stage_licences.sh", "true", 1);
+    assert!(
+        std::panic::catch_unwind(|| assert_wheel_workflow_contract(&changed)).is_err(),
+        "a changed workflow without the staging call must be refused"
+    );
+    Ok(())
+}
+
+fn assert_wheel_workflow_contract(workflow: &str) {
+    let lines: Vec<&str> = workflow.lines().collect();
+    let build_lines: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(index, line)| line.contains("maturin build").then_some(index))
+        .collect();
+    assert_eq!(build_lines.len(), 3, "expected Linux, matrix, and free-threaded builds");
+    for index in build_lines {
+        let preceding = lines[..index].iter().rev().take_while(|line| !line.trim().is_empty()).copied().collect::<Vec<_>>();
+        assert!(
+            preceding.iter().any(|line| line.contains("bash tools/python/stage_licences.sh")),
+            "maturin build at line {} must stage licences first",
+            index + 1
+        );
+    }
+    let wheel_jobs = workflow.split("\n  sdist:").next().expect("wheel job section");
+    assert_eq!(wheel_jobs.matches("tools/python/check_wheel_licences.py wheelhouse").count(), 3);
+    for position in [
+        wheel_jobs.find("Build and test the wheel in the image").expect("Linux build"),
+        wheel_jobs.find("name: Build the wheel").expect("matrix build"),
+        wheel_jobs.find("name: Build the wheel", wheel_jobs.find("freethreaded:").expect("free-threaded job") + 1).expect("free-threaded build"),
+    ] {
+        let next_upload = wheel_jobs[position..].find("actions/upload-artifact").expect("wheel upload");
+        let next_check = wheel_jobs[position..].find("tools/python/check_wheel_licences.py wheelhouse").expect("wheel check");
+        assert!(next_check < next_upload, "wheel licence check must precede upload");
+    }
+}
