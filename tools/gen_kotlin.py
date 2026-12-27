@@ -200,7 +200,8 @@ def replay_file() -> str:
     entries = replay_entries()
     head = HEADER + PACKAGE
     names = ", ".join(f'"{n}"' for n, _ in entries)
-    parts = [head + f"/** The names of the functions that have replay data. */\nval replayNames = listOf({names})\n"]
+    note = "/** The names of the functions that have replay data. */"
+    parts = [head + f"{note}\nval replayNames = listOf({names})\n"]
     parts.append("/** Calls the double form of function number [id] with the numbers [a]. */")
     parts.append("fun replayDouble(id: Int, a: DoubleArray): Double = when (id) {")
     parts.extend(

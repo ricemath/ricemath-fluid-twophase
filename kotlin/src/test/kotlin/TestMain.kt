@@ -138,9 +138,10 @@ private fun errors() {
     val water = phasesNew(rhoLiquid = 1000.0, rhoGas = 1.0, muLiquid = 1.0e-3, muGas = 1.0e-5)
     val bad = runCatching { homogeneousVoidFraction(x = 2.0, phases = water) }.exceptionOrNull()
     check(bad is FluidTwophaseException) { "quality 2 must be rejected" }
+    bad as FluidTwophaseException
     check(bad.kind() == ErrorKind.INVALID_INPUT && bad.inputPosition() == 0) { "kind and place: ${bad.message}" }
     val density = runCatching { phasesNew(-1.0, 1.0, 1.0e-3, 1.0e-5) }.exceptionOrNull()
-    check(density is FluidTwophaseException && density.message!!.contains("INVALID_INPUT")) { "bad density" }
+    check(density is FluidTwophaseException && (density.message ?: "").contains("INVALID_INPUT")) { "bad density" }
     val air = PhasesF32(1000.0f, 1.0f, 1.0e-3f, 1.0e-5f)
     val bad32 = runCatching { homogeneousVoidFraction(x = 2.0f, phases = air) }.exceptionOrNull()
     check(bad32 is FluidTwophaseException && bad32.kind() == ErrorKind.INVALID_INPUT) { "float form rejects x" }
