@@ -42,6 +42,10 @@ PHP_SUFFIX = {
     "propagate": "Propagate",
     "propagate_f32": "PropagateF32",
 }
+PHASES_NEW_ROW = (
+    "| `phasesNew` | rho_liquid (in kg/m³); rho_gas (in kg/m³); mu_liquid (in Pa s); "
+    "mu_gas (in Pa s) | A `Phases` value, no unit | double, float |"
+)
 HEAD = "<?php\n// DO NOT EDIT: made by tools/gen_php.py from the C headers.\n"
 
 
@@ -237,11 +241,15 @@ def unit_of(line: str) -> str:
     if match is None:
         return ""
     unit = re.search(r"(no unit|in [^.]*?)(?:\.|$)", match.group(2))
-    return f"{match.group(1)} ({unit.group(1) if unit else 'see below'})"
+    if unit:
+        return f"{match.group(1)} ({unit.group(1)})"
+    return f"{match.group(1)} (a value of the type Phases)"
 
 
 def table_row(base: str, section: str, forms: list[str]) -> str:
     """Return the table line of one function."""
+    if base == "phases_new":
+        return PHASES_NEW_ROW
     inputs = paragraph(section, "Inputs:").splitlines()[1:]
     cells = "; ".join(u for u in (unit_of(line) for line in inputs) if u) or "none"
     result = paragraph(section, "Result:").removeprefix("**Result:**").strip()
