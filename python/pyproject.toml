@@ -9,7 +9,7 @@ description = "Calculate gas and liquid flow in a pipe: void fraction, slip and 
 keywords = ["two-phase flow", "void fraction", "pressure drop", "pipe flow", "Lockhart-Martinelli", "multiphase", "fluid mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [

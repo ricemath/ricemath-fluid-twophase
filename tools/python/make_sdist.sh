@@ -12,7 +12,7 @@ out=$(cd "$1" && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 (cd "$root" && tar --exclude=./target --exclude=./python/pyo3/target --exclude=./.git \
-  --exclude=./python/LICENSE-MIT --exclude=./python/LICENSE-APACHE -cf - .) | tar -xf - -C "$scratch"
+  --exclude=./python/LICENSE-MIT --exclude=./python/LICENSE-APACHE --exclude=./python/NOTICE -cf - .) | tar -xf - -C "$scratch"
 cd "$scratch/python"
 if python3 -c 'import maturin' 2>/dev/null; then
   python3 -m maturin sdist --out "$out"

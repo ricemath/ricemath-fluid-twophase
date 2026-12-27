@@ -67,3 +67,7 @@ This file lists what is new for a user in each release.
 - The `Float` trait for `f32` and `f64`, the `Error` type with checks of the inputs, and the `Phases` type for the densities and viscosities of the two phases.
 - All functions and the correlation constants are available at the crate root.
 - A validation report, `docs/validation-report.json`, that replays every function in both precisions.
+
+## Unreleased
+
+- The compiled packages (wheel, npm package, C archive) carry NOTICE with the licence texts of the crates they contain. libm is listed as MIT only.
