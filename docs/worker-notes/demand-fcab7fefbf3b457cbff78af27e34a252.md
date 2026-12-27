@@ -1,3 +1,0 @@
-- Start: gate red only on cargo fmt in capi/tests/soname_linux.rs. Plan: rustfmt that file, verify workflow steps and build.rs present, run focused tests, commit.
-- fmt fixed; soname_linux 2/2 pass. Next: check docs/changelog lines, commit.
-- Last: soname 2/2, c_release_workflow 4/4, cargo fmt --check ok. Whole gate not run (budget). Committing.
