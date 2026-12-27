@@ -3,3 +3,4 @@ Read project rules and inspect gate/build configuration.
 Make a minimal correction and run focused checks; full gate excluded by session budget.
 CodeGraph has no indexed project source; inspected C# scripts directly after the required query.
 C# project and package replay share the default Roslyn compiler server; investigating isolation of compilation for sandboxed builds.
+Regression test failed in all three MSBuild modes before the fix; disabled shared compilation in C# props and added the check to the C# gate entry point.

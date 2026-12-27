@@ -10,6 +10,7 @@ case "$(uname -s)" in
   *) lib=libricemath_fluid_twophase_capi.so ;;
 esac
 project=csharp/tests/RiceMath.FluidTwophase.Tests.csproj
+node --test csharp/tests/build_isolation.mjs
 dotnet restore "$project" --configfile csharp/NuGet.config -nologo -v q
 dotnet build "$project" -c Release --no-restore -nologo -v q
 dotnet format csharp/src/RiceMath.FluidTwophase.csproj --verify-no-changes --no-restore
