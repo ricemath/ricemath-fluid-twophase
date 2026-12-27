@@ -134,6 +134,25 @@ def fail(message):
 text = WORKFLOW.read_text(encoding="utf-8")
 lines = text.splitlines()
 
+# Wheel builds stage and verify the root licence files before their artefact upload.
+build_count = len(re.findall(r"maturin build", text))
+if build_count != 3:
+    fail(f"expected three wheel maturin build commands, found {build_count}")
+for match in re.finditer(r"maturin build", text):
+    start = text.rfind("- name:", 0, match.start())
+    if start < 0:
+        start = 0
+    end_candidates = [position for marker in ("\n      - name:", "\n      - uses:")
+                      if (position := text.find(marker, match.end())) >= 0]
+    end = min(end_candidates) if end_candidates else len(text)
+    step = text[start:end]
+    if "bash tools/python/stage_licences.sh" not in step:
+        fail("every maturin build step must call tools/python/stage_licences.sh first")
+    check = step.find("tools/python/check_wheel_licences.py wheelhouse")
+    upload = step.find("actions/upload-artifact")
+    if check < 0 or (upload >= 0 and check > upload):
+        fail("every wheel build step must check wheel licences before upload")
+
 # Trigger: py-v* tags and workflow_dispatch only; no v* tag trigger.
 tags = re.findall(r"^\s*tags:\s*\[(.*)\]\s*$", text, re.MULTILINE)
 if tags != ['"py-v*"']:
@@ -686,6 +705,7 @@ TOP="$PWD"
 (cd python && CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 maturin build --release --offline --locked -i python3 -o "$TOP/target/pyo3/wheels") || fail "maturin could not build the wheel"
 WHEELS=$(find target/pyo3/wheels -maxdepth 1 -name 'pyrmathfluidtwophase-0.1.2-cp311-abi3-*.whl')
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one abi3 pyrmathfluidtwophase wheel, found: $WHEELS"
+python3 -I tools/python/check_wheel_licences.py target/pyo3/wheels || fail "Python wheel licence check failed"
 python3 -I - "$WHEELS" <<'PY'
 import pathlib
 import sys
@@ -707,6 +727,7 @@ print(f"pyo3: {wheel_path.name} -> {target}")
 PY
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" RICEMATH_FLUID_TWOPHASE_PYO3_DIR="$PWD/target/pyo3/pkg" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py python/tests/test_pyo3_functions.py
 step "Python: wheel build, install in a fresh virtual environment and replay through pyo3"
+bash tools/python/stage_licences.sh || fail "Python wheel licence staging failed"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "$WHEELS"
 (
