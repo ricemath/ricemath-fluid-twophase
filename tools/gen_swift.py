@@ -61,8 +61,8 @@ def camel(name: str) -> str:
 def parse_params(text: str) -> list[Param]:
     """Parse the parameter list of a C declaration."""
     params = []
-    for item in text.split(","):
-        item = item.strip()
+    for raw in text.split(","):
+        item = raw.strip()
         if item and item != "void":
             match = re.fullmatch(r"(.*?)(\w+)", item)
             if match is None:
@@ -106,13 +106,10 @@ def group(funcs: list[Func]) -> dict[str, Form]:
 
 def kinds(func: Func) -> str:
     """Return d for a number and p for a phases value, one letter for each input."""
-    out = []
-    for param in func.params[:-2]:
-        out.append("p" if "phases" in param.ctype else "d")
-    return "".join(out)
+    return "".join("p" if "phases" in p.ctype else "d" for p in func.params[:-2])
 
 
-def swift_types(single: bool, measured: bool) -> tuple[str, str, str]:
+def swift_types(*, single: bool, measured: bool) -> tuple[str, str, str]:
     """Return the Swift types of a number, of a phases value and of a result."""
     tail = "F32" if single else ""
     if measured:
@@ -121,26 +118,28 @@ def swift_types(single: bool, measured: bool) -> tuple[str, str, str]:
     return number, f"Phases{tail}", number
 
 
-def signature(func: Func, single: bool, measured: bool) -> tuple[str, str]:
+def signature(func: Func, *, single: bool, measured: bool) -> tuple[str, str]:
     """Return the Swift parameter list and the Swift result type of a call."""
-    number, phases, result = swift_types(single, measured)
-    items = []
-    for param in func.params[:-2]:
-        items.append(f"{camel(param.name)}: {phases if 'phases' in param.ctype else number}")
+    number, phases, result = swift_types(single=single, measured=measured)
+    items = [
+        f"{camel(p.name)}: {phases if 'phases' in p.ctype else number}" for p in func.params[:-2]
+    ]
     if func.params[-2].ctype.startswith("rm_fluidtwophase_phases"):
         result = phases
     return ", ".join(items), result
 
 
-def plain_function(base: str, func: Func, single: bool, measured: bool) -> str:
+def plain_function(base: str, func: Func, *, single: bool, measured: bool) -> str:
     """Return the Swift wrapper of one plain or measured call."""
-    args, result = signature(func, single, measured)
+    args, result = signature(func, single=single, measured=measured)
     out_type = func.params[-2].ctype.removesuffix("*").strip()
     scalar = out_type in ("double", "float")
     lines = [
         f"/// Calls `{func.name}`.",
         f"public func {camel(base)}({args}) throws -> {result} {{",
-        f"    var out: {'Float' if single else 'Double'} = 0" if scalar else f"    var out = {out_type}()",
+        f"    var out: {'Float' if single else 'Double'} = 0"
+        if scalar
+        else f"    var out = {out_type}()",
         f"    var detail = {DETAIL}()",
     ]
     call = []
@@ -158,14 +157,15 @@ def plain_function(base: str, func: Func, single: bool, measured: bool) -> str:
     return "\n".join(lines)
 
 
-def propagate_function(base: str, func: Func, count: int, single: bool) -> str:
+def propagate_function(base: str, func: Func, count: int, *, single: bool) -> str:
     """Return the Swift wrapper of one propagate call."""
     number = "Float" if single else "Double"
     return "\n".join(
         [
             f"/// Calls `{func.name}` with {count} inputs.",
             f"public func {camel(base)}Propagate(values: [{number}], stdDevs: [{number}],",
-            f"    corr: [{number}]? = nil, gradient: Bool = false) throws -> Propagated<{number}> {{",
+            f"    corr: [{number}]? = nil, gradient: Bool = false) throws",
+            f"    -> Propagated<{number}> {{",
             f"    try propagateCall(values, stdDevs, corr, {count}, gradient) {{",
             f"        {func.name}($0, $1, $2, $3, $4, $5, $6, $7)",
             "    }",
@@ -182,12 +182,15 @@ def wrapper_files(forms: dict[str, Form], counts: dict[str, int]) -> dict[Path, 
     for form in forms.values():
         for single in (False, True):
             if single in form.plain:
-                plain.append(plain_function(form.base, form.plain[single], single, False))
+                func = form.plain[single]
+                plain.append(plain_function(form.base, func, single=single, measured=False))
             if single in form.measured:
-                measured.append(plain_function(form.base, form.measured[single], single, True))
+                func = form.measured[single]
+                measured.append(plain_function(form.base, func, single=single, measured=True))
             if single in form.propagate:
                 func = form.propagate[single]
-                propagate.append(propagate_function(form.base, func, counts[func.name], single))
+                count = counts[func.name]
+                propagate.append(propagate_function(form.base, func, count, single=single))
     head = "import CRiceMathFluidTwophase\n"
     return {
         SOURCES / "Plain.swift": BANNER + head + "\n" + "\n\n".join(plain[1:]) + "\n",
@@ -196,7 +199,7 @@ def wrapper_files(forms: dict[str, Form], counts: dict[str, int]) -> dict[Path, 
     }
 
 
-def dispatch_case(base: str, func: Func, single: bool) -> str:
+def dispatch_case(base: str, func: Func, *, single: bool) -> str:
     """Return one case of the replay switch."""
     number = "Float" if single else "Double"
     phases = "PhasesF32" if single else "Phases"
@@ -225,13 +228,15 @@ def dispatch_file(forms: dict[str, Form]) -> str:
     for single, name in ((False, "replayDouble"), (True, "replayFloat")):
         number = "Float" if single else "Double"
         cases = [
-            dispatch_case(f.base, f.plain[single], single)
+            dispatch_case(f.base, f.plain[single], single=single)
             for f in forms.values()
             if single in f.plain and f.base != "phases_new"
         ]
         parts.append(
             f"func {name}(_ name: String, _ a: [Double]) throws -> {number}? {{\n"
-            "    switch name {\n" + "\n".join(cases) + "\n    default:\n        return nil\n    }\n}\n"
+            "    switch name {\n"
+            + "\n".join(cases)
+            + "\n    default:\n        return nil\n    }\n}\n"
         )
     return "\n".join(parts)
 
@@ -277,7 +282,7 @@ def page_block(forms: dict[str, Form]) -> str:
     sections = []
     for form in forms.values():
         name = camel(form.base)
-        args, result = signature(form.plain[False], False, False)
+        args, result = signature(form.plain[False], single=False, measured=False)
         inputs, output = units.get(name, ("see the signature", "see the signature"))
         rows.append(f"| `{name}` | {cell(inputs)} | {cell(output)} |")
         plain = words.get(form.base.replace("_", "").lower(), "")
