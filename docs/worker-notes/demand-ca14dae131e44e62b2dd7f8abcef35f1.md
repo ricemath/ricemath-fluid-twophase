@@ -1,8 +1,7 @@
-# Worker notes: demand-ca14dae131e44e62b2dd7f8abcef35f1
+# TWOPH-NUGET-PACKAGE-IS-BUILT
 
-- 2026-12-28T03:16:10Z launcher: no commit for 61 s; 92 s elapsed. Files changed so far: none.
-- 2026-12-28T03:17:20Z launcher: no commit for 60 s; 162 s elapsed. Files changed so far: docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md.
-- 2026-12-28T03:18:22Z launcher: no commit for 60 s; 223 s elapsed. Files changed so far: docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md.
-- 2026-12-28T03:19:23Z launcher: no commit for 60 s; 285 s elapsed. Files changed so far: docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md.
-- 2026-12-28T03:20:26Z launcher: no commit for 60 s; 348 s elapsed. Files changed so far: docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md.
-- 2026-12-28T03:21:27Z launcher: no commit for 60 s; 409 s elapsed. Files changed so far: docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md.
+The library already packs with NativeStage and a workflow that publishes with a key. This task replaces that with NativeDir, csharp/pack.sh, and a nuget.yml that only builds, tests, and uploads the artifact nuget-package.
+
+I will set the csproj version, authors, and NativeDir; add csharp/pack.sh (metadata check, then the C# fixture replay from the local package); point tools/gate.sh at that script; replace nuget.yml with the given workflow; and stop the changelog from saying the workflow publishes.
+
+Next: write those files while the release C library builds, then run bash csharp/pack.sh.
