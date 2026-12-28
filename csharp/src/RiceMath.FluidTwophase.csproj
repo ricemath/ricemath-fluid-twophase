@@ -21,7 +21,8 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="" Visible="false" />
-    <None Include="$(NativeDir)/**/*.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <!-- The file name is part of PackagePath. A directory-only path is packed twice. -->
+    <None Include="$(NativeDir)/**/*.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.FluidTwophase.Tests" />
