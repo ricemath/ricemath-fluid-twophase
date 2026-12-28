@@ -32,7 +32,7 @@ ricemath-fluid-twophase = "0.1"
 - The crate needs Rust 1.85 or newer (edition 2024).
 - It works on every platform that Rust supports. It also works on targets without the standard library.
 - For `no_std`, set `default-features = false` on the dependency. The crate then needs no allocator and no operating system.
-- The crate uses `libm` for the transcendental functions (for example `exp` and `ln`). It has no other dependency.
+- The crate has two dependencies. `libm` supplies the transcendental functions (for example `exp` and `ln`). `ricemath-core` (imported as `num_core`) supplies the shared `Float` trait for the real-number arithmetic and the shared measured-value types.
 
 Import what you need at the top of your file:
 
