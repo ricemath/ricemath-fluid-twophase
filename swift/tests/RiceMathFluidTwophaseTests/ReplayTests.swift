@@ -55,7 +55,9 @@ final class ReplayTests: XCTestCase {
 
     func testReplayAgreesWithTheNativeStream() throws {
         let path = ProcessInfo.processInfo.environment["RICEMATH_FLUID_TWOPHASE_RESULTS"] ?? ""
-        XCTAssertFalse(path.isEmpty, "RICEMATH_FLUID_TWOPHASE_RESULTS names the results file")
+        guard !path.isEmpty else {
+            return XCTFail("RICEMATH_FLUID_TWOPHASE_RESULTS names the results file")
+        }
         let text = try readText(URL(fileURLWithPath: path))
         var rows = 0
         var end = -1
@@ -91,11 +93,9 @@ final class ReplayTests: XCTestCase {
 
     /// A function of the package that the stream does not cover is named here, and it is no failure.
     func testFunctionsWithNoReplayDataAreNamed() throws {
-        let probe = [Double](repeating: 0.5, count: 12)
         let known = Set(replayNames)
         let candidates = try headerNames().filter { !known.contains($0) }
         for name in candidates {
-            _ = probe
             print("no replay data: \(name): the native stream has no function number for it")
         }
     }
