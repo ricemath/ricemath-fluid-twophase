@@ -29,14 +29,14 @@ Module Program
     ' Index of each replayed function in the stream: 0 HomogeneousVoidFraction (x, phases), 47 ThomVoidFraction (x, gamma).
     Private Function Call64(index As Integer, v As Double()) As Double
         If index = 0 Then
-            Return FluidTwophase.HomogeneousVoidFraction(v(0), FluidTwophase.PhasesNew(v(1), v(2), v(3), v(4)))
+            Return FluidTwophase.HomogeneousVoidFraction(v(0), New Phases(v(1), v(2), v(3), v(4)))
         End If
         Return FluidTwophase.ThomVoidFraction(v(0), v(1))
     End Function
 
     Private Function Call32(index As Integer, v As Double()) As Single
         If index = 0 Then
-            Dim p As PhasesF32 = FluidTwophase.PhasesNew(CSng(v(1)), CSng(v(2)), CSng(v(3)), CSng(v(4)))
+            Dim p As New PhasesF32(CSng(v(1)), CSng(v(2)), CSng(v(3)), CSng(v(4)))
             Return FluidTwophase.HomogeneousVoidFraction(CSng(v(0)), p)
         End If
         Return FluidTwophase.ThomVoidFraction(CSng(v(0)), CSng(v(1)))
