@@ -12,6 +12,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_java_uncertain import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_fluidtwophase.h", "ricemath_fluid_twophase_uncertain.h")
 SOURCES = ROOT / "swift" / "Sources" / "RiceMathFluidTwophase"
@@ -50,12 +53,6 @@ class Form:
     plain: dict[bool, Func]
     measured: dict[bool, Func]
     propagate: dict[bool, Func]
-
-
-def camel(name: str) -> str:
-    """Return the lower camel case form of a snake case name."""
-    head, *tail = name.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in tail)
 
 
 def parse_params(text: str) -> list[Param]:
@@ -151,9 +148,13 @@ def plain_function(base: str, func: Func, *, single: bool, measured: bool) -> st
         else:
             call.append(f"{label}.c" if measured else label)
     call.extend(["&out", "&detail"])
-    lines.append(f"    try check({func.name}({', '.join(call)}), detail)")
-    lines.append("    return out" if scalar else f"    return {result}(out)")
-    lines.append("}")
+    lines.extend(
+        (
+            f"    try check({func.name}({', '.join(call)}), detail)",
+            "    return out" if scalar else f"    return {result}(out)",
+            "}",
+        )
+    )
     return "\n".join(lines)
 
 
