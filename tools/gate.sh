@@ -799,6 +799,7 @@ step "C#: offline build, dotnet format and console tests over the C library (csh
 mkdir -p target/csharp
 cargo run --offline --locked $J --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/csharp/fixture_results.tsv
 bash csharp/run_tests.sh target/csharp/fixture_results.tsv
+bash csharp/pack.sh
 step "R: package build and testthat replay of the fixture stream (r/)"
 python3 -I r/tools/gen.py --check || fail "r/man or r/README.md is not current: run python3 -I r/tools/gen.py"
 command -v Rscript >/dev/null 2>&1 || fail "required tool Rscript is not installed"

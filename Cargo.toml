@@ -33,6 +33,7 @@ include = [
     "!/tests/uncertain_java_docs.rs", "!/tests/uncertain_perl_docs.rs",
     "!/tests/uncertain_scope_c_calls.rs", "!/tests/uncertainty_scope_doc.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/version_gate.rs", "!/tests/xll_coverage.rs",
+    "!/tests/nuget_package.rs",
     "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/plain_api_cases/**",
     "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/c-archives/**", "!/tests/features/**",
     "!/tests/data/plain_api.txt", "!/tests/doc_links.rs", "!/tests/notice_copies.rs",
