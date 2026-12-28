@@ -1,4 +1,4 @@
-//! The NuGet workflow uploads one artifact and stores no key. The gate runs the pack script.
+//! The package workflow uploads one artifact and stores no key. The gate runs the pack script.
 
 const WORKFLOW: &str = include_str!("../.github/workflows/nuget.yml");
 const GATE: &str = include_str!("../tools/gate.sh");
