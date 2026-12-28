@@ -22,7 +22,7 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="" Visible="false" />
     <!-- The file name is part of PackagePath. A directory-only path is packed twice. -->
-    <None Include="$(NativeDir)/**/*.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    <None Include="$(NativeDir)/**/*.*" Pack="true" PackagePath="$([System.String]::Copy('runtimes/%(RecursiveDir)%(Filename)%(Extension)').Replace('\','/'))" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.FluidTwophase.Tests" />
