@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RiceMath.FluidTwophase.Vb.Tests</RootNamespace>
+    <AssemblyName>RiceMath.FluidTwophase.Vb.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.FluidTwophase.csproj" />
+  </ItemGroup>
+</Project>
