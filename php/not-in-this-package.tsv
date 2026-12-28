@@ -1,0 +1,3 @@
+rm_fluidtwophase_error_kind	PHP gives the kind as ErrorKind and never shows a status number.
+rm_fluidtwophase_error_kind_name	Use ErrorKind::name; the enum holds the kind names.
+rm_fluid_twophase_note_text	Alias of rm_fluidtwophase_note_text; the package calls that function and gives the text in MeasuredResult::noteText.
