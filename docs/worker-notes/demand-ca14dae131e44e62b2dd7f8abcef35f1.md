@@ -6,3 +6,4 @@ I will set the csproj version, authors, and NativeDir; add csharp/pack.sh (metad
 
 Next: write those files while the release C library builds, then run bash csharp/pack.sh.
 - 2026-12-28T03:24:09Z launcher: no commit for 67 s; 571 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, csharp/src/RiceMath.FluidTwophase.csproj, docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md, tools/gate.sh.
+- 2026-12-28T03:25:12Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: CHANGELOG.md, Cargo.toml, csharp/src/RiceMath.FluidTwophase.csproj, docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md, tools/gate.sh.
