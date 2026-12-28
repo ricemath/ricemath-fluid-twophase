@@ -5,3 +5,4 @@ Goal: build and test the NuGet package RiceMath.FluidTwophase (csproj, pack.sh, 
 Why: owner decision 2026-12-27 that each C# library ships a package; ricemath-publish uploads it. Gate is red on nuget.yml contract (expected vs actual).
 
 Plan: read AGENTS.md, PLAN.md, csharp sources, gate contract, then align files and run the pack script plus the nuget workflow check.
+- 2026-12-28T03:33:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/nuget.yml, CHANGELOG.md, Cargo.toml, csharp/pack.sh, csharp/src/RiceMath.FluidTwophase.csproj, docs/worker-notes/demand-ca14dae131e44e62b2dd7f8abcef35f1.md, tests/nuget_package.rs, tools/gate.sh.
