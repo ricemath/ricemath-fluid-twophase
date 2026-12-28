@@ -450,27 +450,27 @@ test('Given maven.yml, when checked, then only v tags publish a tested jar and a
 function nugetContract(text, cRelease) {
   assert.match(text, /tags: \['v\*'\]/);
   assert.match(text, /^  workflow_dispatch:$/m);
-  const publish = text.slice(text.indexOf('\n  publish:'));
-  assert.match(publish, /needs: \[package, replay\]/);
-  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
-  assert.match(publish, /environment: nuget\n/);
-  assert.match(publish, /if: steps.nuget.outputs.exists == 'false'/);
-  assert.match(publish, /Version already on NuGet; publishing skipped/);
-  assert.match(publish, /ERROR: nuget secret NUGET_API_KEY is not set/);
-  assert.doesNotMatch(text.slice(0, text.indexOf('\n  publish:')), /nuget push|secrets\./);
+  assert.doesNotMatch(text, /\n  publish:/, 'no publish job');
+  assert.doesNotMatch(text, /secrets\.|NUGET_API_KEY|nuget push|environment:/, 'no secret, no push');
+  assert.match(text, /^permissions:\n  contents: read\n/m);
+  assert.doesNotMatch(text, /(?:write|admin)\b/, 'no permission above contents: read');
   for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
     assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
-  // The jar and package builds use the baseline C archives only, without Windows on ARM64.
+  // The package carries the baseline C archives only, without Windows on ARM64.
   const baseline = [...cRelease.matchAll(/- target: (\S+)\n\s+os: (\S+)\n[^\n]*\n[^\n]*\n\s+level: baseline\n/g)]
     .map((match) => match.slice(1)).filter(([target]) => target !== 'aarch64-pc-windows-msvc');
   assert.deepEqual(matrix(text), baseline, 'native matrix must match the C release runners and targets');
-  assert.match(text, /bash csharp\/replay_package.sh /);
+  const replay = text.match(/os: \[([^\]]+)\]/);
+  assert.ok(replay, 'replay runner matrix exists');
+  assert.deepEqual(replay[1].split(', '), baseline.map(([, os]) => os));
+  assert.match(text, /bash csharp\/pack.sh target\/csharp\/native/);
+  assert.match(text, /name: nuget-package\n/);
 }
 
-test('Given nuget.yml, when checked, then only v tags publish a tested package and all actions are pinned', () => {
+test('Given nuget.yml, when checked, then it builds and tests the package with no publish and all actions are pinned', () => {
   nugetContract(readFileSync(new URL('nuget.yml', import.meta.url), 'utf8'),
     readFileSync(new URL('c-release.yml', import.meta.url), 'utf8'));
 });
@@ -480,13 +480,14 @@ test('Given unsafe NuGet workflow edits, when checked, then the contract rejects
   const cRelease = readFileSync(new URL('c-release.yml', import.meta.url), 'utf8');
   for (const [before, after] of [
     ["tags: ['v*']", "tags: ['*']"],
-    ["github.event_name == 'push' && ", ''],
-    ['environment: nuget\n', 'environment: other\n'],
-    ["if: steps.nuget.outputs.exists == 'false'", 'if: always()'],
+    ['contents: read', 'contents: write'],
+    ['  build:', '  publish:\n    runs-on: x\n  build:'],
+    ['CARGO_TERM_COLOR: never', 'NUGET_API_KEY: ${{ secrets.K }}'],
+    ['name: nuget-package', 'name: other'],
+    ['bash csharp/pack.sh target', 'echo target'],
     ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
     ['actions/checkout@', 'ricemath/checkout@'],
     ['os: macos-15-intel', 'os: ubuntu-24.04'],
-    ['ERROR: nuget secret NUGET_API_KEY is not set', 'missing'],
   ]) {
     assert.notEqual(workflow.replaceAll(before, after), workflow, `mutation applies: ${before}`);
     assert.throws(() => nugetContract(workflow.replaceAll(before, after), cRelease), undefined, before);
