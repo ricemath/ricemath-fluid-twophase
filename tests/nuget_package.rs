@@ -48,9 +48,9 @@ fn package_project_and_page_name_the_package() {
     assert!(PROJECT.contains("<PackageId>RiceMath.FluidTwophase</PackageId>"));
     assert!(PROJECT.contains("<Authors>Kevin J. Rice</Authors>"));
     assert!(PROJECT.contains("<Version>0.1.2</Version>"));
-    assert!(PROJECT.contains(
-        "<PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>"
-    ));
+    assert!(
+        PROJECT.contains("<PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>")
+    );
     assert!(PROJECT.contains("<PackageProjectUrl>https://ricemath.com</PackageProjectUrl>"));
     assert!(PROJECT.contains("https://github.com/ricemath/ricemath-fluid-twophase"));
     assert!(PROJECT.contains("<PackageReadmeFile>README.md</PackageReadmeFile>"));
