@@ -1,0 +1,6 @@
+module CRiceMathFluidTwophase [system] {
+    header "../../../capi/include/ricemath_fluidtwophase.h"
+    header "../../../capi/include/ricemath_fluid_twophase_uncertain.h"
+    link "ricemath_fluid_twophase_capi"
+    export *
+}
