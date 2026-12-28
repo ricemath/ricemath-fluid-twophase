@@ -19,6 +19,8 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate has two dependencies: `libm` (elementary functions) and `ricemath-core` (the shared
+//! `Float` trait and measured-value types).
 //!
 //! ```
 //! use ricemath_fluid_twophase::{Phases, homogeneous_density, homogeneous_void_fraction};
