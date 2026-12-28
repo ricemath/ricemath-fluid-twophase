@@ -140,7 +140,7 @@ def plain_function(base: str, func: Func, single: bool, measured: bool) -> str:
     lines = [
         f"/// Calls `{func.name}`.",
         f"public func {camel(base)}({args}) throws -> {result} {{",
-        "    var out = 0" + (".0" if single else ".0") if scalar else f"    var out = {out_type}()",
+        f"    var out: {'Float' if single else 'Double'} = 0" if scalar else f"    var out = {out_type}()",
         f"    var detail = {DETAIL}()",
     ]
     call = []
