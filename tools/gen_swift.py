@@ -127,7 +127,7 @@ def signature(func: Func, single: bool, measured: bool) -> tuple[str, str]:
     items = []
     for param in func.params[:-2]:
         items.append(f"{camel(param.name)}: {phases if 'phases' in param.ctype else number}")
-    if "phases *" in func.params[-2].ctype and not measured and "out" in func.params[-2].name:
+    if func.params[-2].ctype.startswith("rm_fluidtwophase_phases"):
         result = phases
     return ", ".join(items), result
 
@@ -136,12 +136,11 @@ def plain_function(base: str, func: Func, single: bool, measured: bool) -> str:
     """Return the Swift wrapper of one plain or measured call."""
     args, result = signature(func, single, measured)
     out_type = func.params[-2].ctype.removesuffix("*").strip()
-    zero = "0" if not measured else f"{out_type}()"
-    zero = "0" if out_type in ("double", "float") else f"{out_type}()"
+    scalar = out_type in ("double", "float")
     lines = [
         f"/// Calls `{func.name}`.",
         f"public func {camel(base)}({args}) throws -> {result} {{",
-        f"    var out: {out_type} = {zero}" if zero == "0" else f"    var out = {zero}",
+        "    var out = 0" + (".0" if single else ".0") if scalar else f"    var out = {out_type}()",
         f"    var detail = {DETAIL}()",
     ]
     call = []
@@ -154,12 +153,7 @@ def plain_function(base: str, func: Func, single: bool, measured: bool) -> str:
             call.append(f"{label}.c" if measured else label)
     call.extend(["&out", "&detail"])
     lines.append(f"    try check({func.name}({', '.join(call)}), detail)")
-    if measured:
-        lines.append(f"    return {result}(out)")
-    elif zero != "0":
-        lines.append(f"    return {result}(out)")
-    else:
-        lines.append("    return out")
+    lines.append("    return out" if scalar else f"    return {result}(out)")
     lines.append("}")
     return "\n".join(lines)
 
