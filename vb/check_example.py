@@ -1,10 +1,14 @@
-"""Check that the first vb example of the page is the file of the example project and print its output block."""
+"""Check that the first vb example of the page is the example project file.
+
+It also writes the output block of that example to a file.
+"""
 import pathlib
 import re
 import sys
 
 
 def main(page: str, source: str, expected_out: str) -> int:
+    """Return 0 when the page example is the source file, else 1; write the output block."""
     text = pathlib.Path(page).read_text(encoding="utf-8")
     code = re.search(r"```vb\n(.*?)```\s*\nOutput:\s*\n\s*```\n(.*?)```", text, re.DOTALL)
     if code is None:
