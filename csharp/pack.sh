@@ -77,7 +77,7 @@ python3 -I - "$libfile" "$results" <<'PY'
 import ctypes, re, struct, sys
 from pathlib import Path
 
-libfile, dest = sys.argv[1:4] if False else sys.argv[1:3]
+libfile, dest = sys.argv[1:3]
 lib = ctypes.CDLL(libfile)
 
 class Phases(ctypes.Structure):
