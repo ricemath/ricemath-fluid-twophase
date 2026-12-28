@@ -251,7 +251,7 @@ def read_plain_words() -> dict[str, str]:
         word = re.split(r"[\s(]", parts[i].strip().replace("`", ""))[0]
         match = plain.search(parts[i + 1].split("\n## ")[0])
         if match:
-            out[word.replace("_", "").lower()] = " ".join(match.group(1).split())
+            out[word.replace("_", "").replace("::", "").lower()] = " ".join(match.group(1).split())
     return out
 
 
