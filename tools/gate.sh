@@ -629,7 +629,7 @@ step "Ada: build the crate and the tests, warnings are errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/tests/tests.gpr -p -q -j2 -XRICEMATH_ADA_OBJ="$RICEMATH_ADA_OBJ"
 else
-  echo "SKIPPED: gprbuild"
+  fail "the tool gprbuild is not installed; install the package gprbuild to build and test the Ada package"
 fi
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
@@ -662,7 +662,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   if gprls -P aunit 2>&1 | grep -q "project file .* not found"; then fail "AUnit is missing (aunit.gpr is not found by gprls)"; fi
   "$RICEMATH_ADA_OBJ/tests/test_runner"
 else
-  echo "SKIPPED: AUnit"
+  fail "the tool gprbuild is not installed; install the package gprbuild to build and test the Ada package (the AUnit tests need it)"
 fi
 step "Ada: the build left no file under ada/"
 left=$(find ada \( -name obj -o -name alire -o -name config -o -name '*.ali' -o -name '*.o' -o -name gnatprove -o -name '*.cswi' \) -print)

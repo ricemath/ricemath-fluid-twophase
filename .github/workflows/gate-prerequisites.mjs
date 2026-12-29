@@ -137,7 +137,7 @@ test('Given the gate source, when inspected, then only repository-file and optio
   }
 });
 
-test('Given no Ada tools, when the Ada gate steps run, then each tool is skipped and the tree stays clean', () => {
+test('Given a PATH without gprbuild, when the Ada gate steps run, then the gate fails and names gprbuild', () => {
   const root = mkdtempSync(join(tmpdir(), 'gate-ada-'));
   try {
     const bin = join(root, 'bin');
@@ -147,13 +147,13 @@ test('Given no Ada tools, when the Ada gate steps run, then each tool is skipped
     const start = gate.indexOf('export RICEMATH_ADA_OBJ=');
     const end = gate.indexOf('\nstep "WebAssembly:', start);
     assert.ok(start >= 0 && end > start, 'Ada gate block exists');
-    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nfail() { echo "$*" >&2; exit 1; }\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
       cwd: root, env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
     });
-    assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.trim().split('\n'), [
-      ...optionalAdaTools.map((tool) => `SKIPPED: ${tool}`), 'GATE GREEN',
-    ]);
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stderr, /gate: ERROR: .*gprbuild/, result.stderr);
+    assert.match(result.stderr, /install the package gprbuild/, result.stderr);
+    assert.doesNotMatch(result.stdout, /GATE GREEN|SKIPPED: gprbuild|SKIPPED: AUnit/);
     assert.deepEqual(readdirSync(join(root, 'ada')), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
