@@ -332,7 +332,7 @@ test('Given the publish job without id-token write, when the release workflow is
   assert.throws(() => checkReleaseWorkflow(changed), { code: 'ERR_ASSERTION' });
 });
 
-const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c';
 
 test('Given the CI workflow, when inspected, then it runs the gate in the shared image on pushes and pull requests', () => {
   const workflow = readFileSync(new URL('ci.yml', import.meta.url), 'utf8');
