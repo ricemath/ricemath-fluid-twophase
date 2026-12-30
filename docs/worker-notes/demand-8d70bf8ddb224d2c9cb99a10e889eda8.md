@@ -1,3 +1,4 @@
 - Plan: add tools/gate_scope.py per task text, hook into tools/gate.sh, add tests/gate_scope.rs self-test, changelog line.
 - Review failed on perl/t/20-docs.t (doc example mismatch) and perl/t/04-uncertain.t; check whether that is pre-existing.
 - Removed temp blank line in perl/examples/example.pl (cause of 20-docs.t failure). Gate_scope self-test ok, bash -n ok.
+- Docs block equals script now; cargo test gate_scope ok; shorten proof: 58 left out for perl. 04-uncertain near_limit and 20-docs need built capi lib: not run here. Stopping.
