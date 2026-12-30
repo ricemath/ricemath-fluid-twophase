@@ -183,12 +183,25 @@ fn a_direct_ref_without_locator_fails() {
     fails_naming(&dir, "fitted: a direct or via ref needs a locator");
 }
 
-// Given a written file that differs from the output of --write, when the check runs, it fails.
+// Given a rustdoc file that differs from the output of --write, when the check runs, it fails.
 #[test]
 fn a_changed_generated_file_fails() {
     let dir = sample("drift");
+    edit(&dir, "src/sample.rs", "- Kind:", "- Kinds:");
+    fails_naming(&dir, "src/sample.rs: differs");
+}
+
+// Given a works.bib with a hand edit, when the check runs, it passes and writes the file again.
+#[test]
+fn a_made_file_is_written_and_not_compared() {
+    let dir = sample("made");
     append(&dir, "docs/bibliography/works.bib", "% hand edit\n");
-    fails_naming(&dir, "docs/bibliography/works.bib: differs");
+    fs::remove_file(dir.join("docs/pages/bibliography.md")).unwrap();
+    let (passed, said) = check(&dir);
+    assert!(passed, "{said}");
+    let bib = fs::read_to_string(dir.join("docs/bibliography/works.bib")).unwrap();
+    assert!(!bib.contains("hand edit"));
+    assert!(dir.join("docs/pages/bibliography.md").is_file());
 }
 
 // Given a spec citation that says read direct for a work nobody read, when the check runs, it fails.
