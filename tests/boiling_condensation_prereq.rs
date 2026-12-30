@@ -296,7 +296,10 @@ fn fixture_sources_have_provenance_and_clear_licence() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3");
-    assert!(shown.status.success(), "tools/parts.py --show PROVENANCE.md failed");
+    assert!(
+        shown.status.success(),
+        "tools/parts.py --show PROVENANCE.md failed"
+    );
     let provenance = String::from_utf8(shown.stdout).expect("PROVENANCE.md");
     let text = fs::read_to_string(repo_path(FIXTURE_F64)).expect(FIXTURE_F64);
     let mut sources = BTreeSet::new();
