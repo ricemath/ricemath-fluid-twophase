@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | fluids (`homogeneous`, `Zivi`, `Smith`, `Chisholm_voidage`, `Armand`, `Lockhart_Martinelli_Xtt`, `gas_liquid_viscosity`, `Steiner`, `Muller_Steinhagen_Heck`, `friction_factor`; `Friedel` called and not used) | 1.3.1 | MIT | documentation only | route X values: the functions were CALLED from the owner's oracle environment (function signatures listed, no docstring or source read); the source was NOT read |
 | The papers and books cited in `spec/*.yaml` | as published | papers and books (cite, no text copied) | text | named as the sources of the relations; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations (the homogeneous model, the void fraction
 from a slip ratio, the drift-flux model, the Lockhart-Martinelli and Chisholm relations, the Friedel and

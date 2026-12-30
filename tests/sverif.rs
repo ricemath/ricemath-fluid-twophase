@@ -1616,6 +1616,17 @@ fn lower_camel(snake: &str) -> String {
     out
 }
 
+/// The text of a joined file: `tools/parts.py --show` joins it at run time, so a fresh clone works.
+fn joined_file(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "tools/parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 // D1.3: each upstream name that PLAN.md, PROVENANCE.md or a spec names (the fluids source is not
 // read) maps to a crate function of a spec or to a written reason.
 #[test]
@@ -1661,7 +1672,7 @@ fn upstream_names_map_to_crate_or_reason() {
     ];
     let root = env!("CARGO_MANIFEST_DIR");
     let mut sources = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
-    sources += &std::fs::read_to_string(format!("{root}/PROVENANCE.md")).unwrap();
+    sources += &joined_file("PROVENANCE.md");
     for (_, t) in spec_files() {
         sources += &t;
     }
