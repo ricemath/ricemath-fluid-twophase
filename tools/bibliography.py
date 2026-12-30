@@ -9,9 +9,11 @@ Input files (docs/bibliography/README.md has the form):
     docs/bibliography/functions.toml  one table for each public function
     docs/methods/<module>.md          one section for each function that is not same-as
     docs/missing-citations.txt        name<TAB>reason, one line for each incomplete function
+                                      (the joined files come from tools/parts.py --write)
     docs/bibliography/first-gaps.txt  the names at the start; it only gets shorter
-Generated files: docs/bibliography/works.bib, docs/pages/bibliography.md, the "# References"
-part of each rustdoc, a "Sources" line in docs/pages/functions.md and one README line.
+Generated files: docs/bibliography/works.bib and docs/pages/bibliography.md (not in git: --check
+writes them and does not compare them), the "# References" part of each rustdoc and a "Sources"
+line in the section of each function in docs/pages/functions.md.
 """
 
 from __future__ import annotations
@@ -26,8 +28,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 READS = {"direct", "via", "none"}
 RANK = {"none": 0, "via": 1, "direct": 2}
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def root_dir() -> pathlib.Path:
@@ -267,7 +268,9 @@ def check(reg: Register) -> list[str]:
         return errors
     for rel, text in render(reg).items():
         path = reg.root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if rel in MADE:
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(
                 f"{rel}: differs from the output of --write; "
                 "run python3 -I tools/bibliography.py --write"
@@ -506,16 +509,6 @@ def page_text(reg: Register) -> str:
     return "\n".join(out)
 
 
-def readme_line(reg: Register) -> str:
-    """Readme line."""
-    total, done, open_ = counts(reg)
-    return (
-        f"{BEGIN}\nBibliography: {done} of {total} public functions show a closed source or a full "
-        f"derivation. {open_} are open gaps. See [the bibliography]"
-        f"(https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/pages/bibliography.md).\n{END}\n"
-    )
-
-
 def render(reg: Register) -> dict[str, str]:
     """Render."""
     out = {
@@ -531,19 +524,6 @@ def render(reg: Register) -> dict[str, str]:
     page = reg.root / "docs" / "pages" / "functions.md"
     if page.is_file():
         out["docs/pages/functions.md"] = patch_functions_page(reg, page.read_text(encoding="utf-8"))
-    readme = (reg.root / "README.md").read_text(encoding="utf-8")
-    line = readme_line(reg)
-    if BEGIN in readme:
-        readme = re.sub(
-            re.escape(BEGIN) + r".*?" + re.escape(END) + "\n",
-            lambda _m: line,
-            readme,
-            flags=re.DOTALL,
-        )
-    else:
-        marker = "\n## Release notes"
-        readme = readme.replace(marker, "\n" + line + marker, 1)
-    out["README.md"] = readme
     return out
 
 
