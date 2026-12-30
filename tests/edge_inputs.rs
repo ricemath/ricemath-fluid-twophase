@@ -66,10 +66,7 @@ macro_rules! sweeps {
 }
 
 /// Builds the phases from four numbers and calls `f`.
-fn with<R>(
-    p: [f64; 4],
-    f: impl FnOnce(Phases<f64>) -> Result<R, Error>,
-) -> Result<R, Error> {
+fn with<R>(p: [f64; 4], f: impl FnOnce(Phases<f64>) -> Result<R, Error>) -> Result<R, Error> {
     Phases::new(p[0], p[1], p[2], p[3]).and_then(f)
 }
 
@@ -238,7 +235,9 @@ fn batch_lists_of_wrong_length_and_empty() {
         for out_len in [0_usize, 1, 2, 4] {
             let mut out = vec![ok; out_len];
             let name = "homogeneous_void_fraction_batch";
-            run(name, &[], || homogeneous_void_fraction_batch(&x, p, &mut out));
+            run(name, &[], || {
+                homogeneous_void_fraction_batch(&x, p, &mut out)
+            });
             run("homogeneous_density_batch", &[], || {
                 homogeneous_density_batch(&x, p, &mut out)
             });

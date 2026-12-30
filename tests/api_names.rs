@@ -38,7 +38,8 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
 fn plain_functions() -> BTreeSet<String> {
     let header = read_folder("capi/include");
     // The register is the joined file and the pieces, so a clean tree sees the names too.
-    let register = read("docs/bibliography/functions.toml") + &read_folder("docs/bibliography/functions.d");
+    let register =
+        read("docs/bibliography/functions.toml") + &read_folder("docs/bibliography/functions.d");
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -52,9 +53,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
@@ -90,7 +92,11 @@ fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
     let none = BTreeSet::new();
     for (what, text, excuse) in [
         ("the pins of the plain calls", pins, excused()),
-        ("tests/edge_inputs.rs", read("tests/edge_inputs.rs"), excused()),
+        (
+            "tests/edge_inputs.rs",
+            read("tests/edge_inputs.rs"),
+            excused(),
+        ),
         ("the validation report", report, none),
     ] {
         let lost = missing(&text, &excuse);
@@ -105,5 +111,8 @@ fn a_function_that_is_absent_is_named() {
         return;
     };
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
-    assert_eq!(missing(&rest.join(" "), &BTreeSet::new()), core::slice::from_ref(first));
+    assert_eq!(
+        missing(&rest.join(" "), &BTreeSet::new()),
+        core::slice::from_ref(first)
+    );
 }
