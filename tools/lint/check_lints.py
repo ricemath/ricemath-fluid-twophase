@@ -12,7 +12,7 @@ R3 no `allow(` lint attribute (also in cfg_attr) in .rs files; each `expect(` at
    `reason = "`; no noqa comment in .py files.
 R4 per file, the lint names of the expect attributes (before `reason`) plus each NOLINT,
    NOLINTNEXTLINE, cppcheck-suppress and `//nolint:` marker, counted, equal
-   tools/lint/baseline.txt (`<path> <count>` lines; tools/parts.py joins it from tools/lint/baseline.d/).
+   tools/lint/baseline.txt (`<path> <count>` lines; joined from tools/lint/baseline.d/).
 R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and the table
    `[lint.extend-per-file-ignores]`; when ruff is on PATH, the (file, code) pairs of
    `ruff check --config tools/lint/ruff.toml` over the .py files of tools/ and tests/ equal its
@@ -275,7 +275,7 @@ def rule3_and_counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
 
 
 def baseline_lines(root: pathlib.Path) -> dict[str, str]:
-    """Return {path: line} of the baseline: the frame and the parts of baseline.d/, in name order."""
+    """Return {path: line} of the baseline: the frame and the parts of baseline.d/."""
     folder = root / "tools" / "lint" / "baseline.d"
     files = sorted(folder.glob("*.txt")) if folder.is_dir() else []
     files.sort(key=lambda path: path.name != "_frame.txt")
