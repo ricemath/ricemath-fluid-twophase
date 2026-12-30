@@ -1,0 +1,2 @@
+- Release workflows: `cpan.yml` installs `cpanm` and sets PERL5LIB and PATH before each `cpanm` call; `maven.yml` uses `actions/setup-java` (Temurin 25) in the package, replay and publish jobs instead of searching for a runner JDK. Audit of `release.yml`, `npm.yml`, `wheels.yml` and `nuget.yml`: no missing program, undefined `LIB_` name or missing folder found.
+- New test `tests/workflow_tools.rs` checks these rules.
