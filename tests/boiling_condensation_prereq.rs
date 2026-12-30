@@ -15,6 +15,7 @@ use core::fmt::Write as _;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
+use std::process::Command;
 
 const GENERATOR: &str = "tools/oracle/gen_boiling_condensation.py";
 const FIXTURE_F64: &str = "tests/fixtures/boiling_condensation.tsv";
@@ -290,7 +291,13 @@ fn fixtures_and_generator_match_manifest_and_existing_lines_unchanged() {
 
 #[test]
 fn fixture_sources_have_provenance_and_clear_licence() {
-    let provenance = fs::read_to_string(repo_path("PROVENANCE.md")).expect("PROVENANCE.md");
+    let shown = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3");
+    assert!(shown.status.success(), "tools/parts.py --show PROVENANCE.md failed");
+    let provenance = String::from_utf8(shown.stdout).expect("PROVENANCE.md");
     let text = fs::read_to_string(repo_path(FIXTURE_F64)).expect(FIXTURE_F64);
     let mut sources = BTreeSet::new();
     for line in text
