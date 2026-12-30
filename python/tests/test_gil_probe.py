@@ -18,7 +18,7 @@ FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the GIL state is the same."""
     folder = str(Path(pyrmathfluidtwophase.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": folder}
+    env = os.environ | {"PYTHONPATH": folder}
     done = subprocess.run(
         args=[sys.executable, "python/tests/gil_probe.py"],
         cwd=ROOT,
