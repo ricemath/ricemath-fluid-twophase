@@ -270,7 +270,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
     let t = ((T::ONE - x) / x).powf(T::from_f64(0.9))
         * (rho_gas / rho_liquid).sqrt()
         * (mu_liquid / mu_gas).powf(T::from_f64(0.1));
-    Ok(T::ONE / (T::ONE + T::from_f64(0.28) * (t).powf(T::from_f64(0.71))))
+    value(T::ONE / (T::ONE + T::from_f64(0.28) * (t).powf(T::from_f64(0.71))))
 }
 
 /// Estimates the share of pipe area occupied by gas with the Fauske slip model.
