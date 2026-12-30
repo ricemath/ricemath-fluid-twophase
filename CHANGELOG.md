@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+- Review gate: with `SKYBUILD_REVIEW_BASE` set, `tools/gate.sh` runs only the steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step, as before. No result changes.
 - GitHub check runs with corrected tool versions.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page each. It says that the package is in preparation and names the page to use now.
 - C library: the shared library now names itself (SONAME `libricemath_fluid_twophase_capi.so` on Linux, install name `@rpath/libricemath_fluid_twophase_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. The release archives are checked for the name and run from a new folder. See `docs/c-api.md`.
