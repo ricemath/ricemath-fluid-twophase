@@ -1,0 +1,1 @@
+- Repository rules: `tools/check_basics.py` checks files, versions, workflows, links, words and the crate file. The release workflows now write a parts list (SBOM) and a build proof for the crate file and the C archives, and the C archives hold a pkg-config file.
