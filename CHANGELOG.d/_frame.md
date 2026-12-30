@@ -4,6 +4,7 @@ This file lists what is new for a user in each release.
 
 ## Unreleased
 
+<!-- parts -->
 - GitHub check runs with corrected tool versions.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page each. It says that the package is in preparation and names the page to use now.
 - C library: the shared library now names itself (SONAME `libricemath_fluid_twophase_capi.so` on Linux, install name `@rpath/libricemath_fluid_twophase_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder. The release archives are checked for the name and run from a new folder. See `docs/c-api.md`.
