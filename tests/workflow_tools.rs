@@ -23,10 +23,13 @@ fn workflows() -> Option<Vec<(String, String)>> {
 
 /// Split into (job name, text) at two-space-indented keys under `jobs:`.
 fn jobs(text: &str) -> Vec<(String, String)> {
-    let Some(start) = text.find("\njobs:\n") else { return Vec::new() };
+    let Some(start) = text.find("\njobs:\n") else {
+        return Vec::new();
+    };
     let mut out: Vec<(String, String)> = Vec::new();
     for line in text[start + 6..].lines() {
-        let is_job = line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+        let is_job =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_job {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
         } else if let Some(last) = out.last_mut() {
@@ -61,7 +64,10 @@ fn defined_lib_names(text: &str) -> BTreeSet<String> {
     for line in text.lines() {
         let t = line.trim_start();
         if let Some((k, _)) = t.split_once(':') {
-            if k.starts_with("LIB_") && k.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_') {
+            if k.starts_with("LIB_")
+                && k.chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+            {
                 set.insert(k.to_string());
             }
         }
@@ -75,7 +81,10 @@ fn every_used_lib_name_is_defined() {
     for (name, text) in ws {
         let defined = defined_lib_names(&text);
         for used in lib_names(&text) {
-            assert!(defined.contains(&used), "{name}: {used} is used but not defined");
+            assert!(
+                defined.contains(&used),
+                "{name}: {used} is used but not defined"
+            );
         }
     }
 }
@@ -87,14 +96,26 @@ fn cpanm_and_pytest_are_installed_before_use() {
         for (job, body) in jobs(&text) {
             if let Some(first) = body.find("cpanm --") {
                 let before = &body[..first];
-                assert!(before.contains("install -y cpanminus"), "{name}/{job}: cpanm is not installed first");
-                assert!(before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{name}/{job}: PERL5LIB not in GITHUB_ENV");
-                assert!(before.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""), "{name}/{job}: perl5/bin not in GITHUB_PATH");
+                assert!(
+                    before.contains("install -y cpanminus"),
+                    "{name}/{job}: cpanm is not installed first"
+                );
+                assert!(
+                    before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                    "{name}/{job}: PERL5LIB not in GITHUB_ENV"
+                );
+                assert!(
+                    before.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""),
+                    "{name}/{job}: perl5/bin not in GITHUB_PATH"
+                );
             }
             let mut from = 0;
             while let Some(p) = body[from..].find("-m pytest") {
                 let at = from + p;
-                assert!(body[..at].contains("pip install") && body[..at].contains("pytest"), "{name}/{job}: pytest not installed first");
+                assert!(
+                    body[..at].contains("pip install") && body[..at].contains("pytest"),
+                    "{name}/{job}: pytest not installed first"
+                );
                 from = at + 9;
             }
         }
@@ -108,16 +129,32 @@ fn java_jobs_have_setup_java() {
         for (job, body) in jobs(&text) {
             let uses_java = body.lines().any(|l| {
                 let t = l.trim_start();
-                t.starts_with("run: mvn") || t.contains("javac ") || t.contains("java/check-jar.sh") || t.contains(" mvn ")
+                t.starts_with("run: mvn")
+                    || t.contains("javac ")
+                    || t.contains("java/check-jar.sh")
+                    || t.contains(" mvn ")
             });
             if uses_java {
-                let first = body.find("actions/setup-java@").unwrap_or_else(|| panic!("{name}/{job}: no setup-java step"));
-                let use_at = body.find("mvn ").into_iter().chain(body.find("check-jar.sh")).min().unwrap();
-                assert!(first < use_at, "{name}/{job}: setup-java comes after first Java use");
+                let first = body
+                    .find("actions/setup-java@")
+                    .unwrap_or_else(|| panic!("{name}/{job}: no setup-java step"));
+                let use_at = body
+                    .find("mvn ")
+                    .into_iter()
+                    .chain(body.find("check-jar.sh"))
+                    .min()
+                    .unwrap();
+                assert!(
+                    first < use_at,
+                    "{name}/{job}: setup-java comes after first Java use"
+                );
             }
         }
     }
     for (name, text) in workflows().unwrap_or_default() {
-        assert!(!text.contains("JAVA_HOME_") && !text.contains("runner-jdk"), "{name}: searches for a runner JDK");
+        assert!(
+            !text.contains("JAVA_HOME_") && !text.contains("runner-jdk"),
+            "{name}: searches for a runner JDK"
+        );
     }
 }
