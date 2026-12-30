@@ -258,3 +258,8 @@ fn batch_lists_of_wrong_length_and_empty() {
 }
 
 // not here: batch_kernel: it takes no numbers and gives a text naming the kernel.
+// not here: error_kind: gives a code of an Error value; it takes no number.
+// not here: error_kind_name: gives the text of a code of an Error value; it takes a whole number code only.
+// not here: note_text: gives the text of a note code; it takes a whole number code only.
+// not here: phases_new: the C form of `Phases::new`, swept in the test of `new`.
+// not here: version: gives the text of the version; it takes no argument.
