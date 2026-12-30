@@ -26,4 +26,3 @@ if ( !$ok ) {
     printf "caught %s: field=%s position=%d\n", $error->kind_name, $error->field, $error->position;
 }
 1;
-
