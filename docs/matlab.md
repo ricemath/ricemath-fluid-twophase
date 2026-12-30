@@ -1785,7 +1785,7 @@ precisions against native Rust results for every generated fixture row.
 It also checks status codes and C detail fields on errors. `single` inputs
 are converted before calling f32; casting an f64 answer afterwards is different.
 These checks establish parity with the core, not experimental correlation accuracy.
-No published validity ranges are checked; see [PLAN.md](../PLAN.md).
+No published validity ranges are checked.
 
 ### Lint and tests
 
