@@ -11,7 +11,7 @@ import pyrmathfluidtwophase
 
 from .gil_probe import same_or_free
 
-PROBE = Path(__file__).resolve().parent / "gil_probe.py"
+ROOT = Path(__file__).resolve().parents[2]
 FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 
@@ -20,7 +20,8 @@ def test_import_keeps_the_gil_state() -> None:
     folder = str(Path(pyrmathfluidtwophase.__file__).resolve().parent.parent)
     env = {**os.environ, "PYTHONPATH": folder}
     done = subprocess.run(
-        args=[sys.executable, PROBE.as_posix()],
+        args=[sys.executable, "python/tests/gil_probe.py"],
+        cwd=ROOT,
         env=env,
         check=False,
         capture_output=True,
