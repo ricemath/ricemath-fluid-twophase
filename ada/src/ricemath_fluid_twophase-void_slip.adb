@@ -56,8 +56,8 @@ is
       return
         Next
           (Validation.Fraction ("x", X),
-           (Success => True,
-            Value   => 1.0 / (1.0 + Const (0.28) * H.Powf (T, Const (0.71)))));
+           Validation.Finite_Value
+             (1.0 / (1.0 + Const (0.28) * H.Powf (T, Const (0.71)))));
    end Lockhart_Martinelli_Void_Fraction;
    function Fauske_Void_Fraction
      (X : Real; Ph : Properties.Phases) return Result
