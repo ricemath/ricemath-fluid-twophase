@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+martinelli_parameter	yes	native	yes	rounded	yes		100.0_f64, 400.0	
+chisholm_liquid_multiplier	yes	native	yes	exact	yes	1 + c / martinelli + 1 / martinelli**2	2.0_f64, 5.0	
+chisholm_gas_multiplier	yes	native	yes	exact	yes	1 + martinelli * (c + martinelli)	2.0_f64, 5.0	
+lockhart_martinelli_gradient	yes	native	yes	rounded	yes		1.0_f64, 4.0, 20.0	
+chisholm_b_coefficient	yes	native	yes	rounded	yes		2.0_f64, 100.0	
+chisholm_b_multiplier	yes	native	yes	rounded	yes		0.0_f64, 100.0, 400.0, 500.0	
+chisholm_b_gradient	yes	native	yes	rounded	yes		0.0_f64, 100.0, 400.0, 500.0	

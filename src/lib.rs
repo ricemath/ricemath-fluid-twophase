@@ -126,6 +126,51 @@ pub use void_slip::{
     smith_void_fraction, zivi_void_fraction,
 };
 
+// Generated number forms follow the exports of their plain functions.
+pub use basic::{
+    homogeneous_density_ratio, homogeneous_void_fraction_ratio, lockhart_martinelli_xtt_ratio,
+    mcadams_viscosity_ratio, slip_void_fraction_ratio,
+};
+pub use boiling_condensation::{
+    chen_enhancement_factor_ratio, chen_suppression_factor_ratio, cooper_pool_boiling_htc_ratio,
+    nusselt_vertical_condensation_htc_ratio, shah_condensation_htc_ratio,
+    thom_boiling_superheat_ratio, thom_void_fraction_ratio,
+};
+pub use chisholm::{
+    chisholm_b_coefficient_ratio, chisholm_b_gradient_ratio, chisholm_b_multiplier_ratio,
+    chisholm_gas_multiplier_ratio, chisholm_liquid_multiplier_ratio,
+    lockhart_martinelli_gradient_ratio, martinelli_parameter_ratio,
+};
+pub use critical_fittings::{
+    critical_mass_flux_leung_ratio, critical_pressure_ratio_leung_ratio,
+    critical_slip_ratio_fauske_ratio, critical_slip_ratio_moody_ratio,
+    fitting_multiplier_chisholm_ratio, fitting_multiplier_homogeneous_ratio,
+};
+pub use flow::{
+    drift_flux_quality_ratio, equilibrium_quality_ratio, slip_quality_ratio, slip_ratio_ratio,
+    superficial_gas_velocity_ratio, superficial_liquid_velocity_ratio,
+    total_superficial_velocity_ratio,
+};
+pub use friedel::{
+    friedel_multiplier_ratio, two_phase_froude_number_ratio, two_phase_weber_number_ratio,
+};
+pub use gradient::{friction_gradient_ratio, muller_steinhagen_heck_gradient_ratio};
+pub use separated::{
+    acceleration_pressure_change_ratio, gas_velocity_ratio,
+    homogeneous_acceleration_pressure_change_ratio, hydrostatic_gradient_ratio,
+    liquid_velocity_ratio, momentum_density_ratio, void_weighted_density_ratio,
+};
+pub use void_drift::{
+    dix_void_fraction_ratio, drift_flux_void_fraction_ratio, gregory_scott_void_fraction_ratio,
+    nicklin_wilkes_davidson_void_fraction_ratio, rouhani_axelsson_2_void_fraction_ratio,
+    rouhani_axelsson_void_fraction_ratio,
+};
+pub use void_slip::{
+    armand_void_fraction_ratio, baroczy_void_fraction_ratio, chisholm_void_fraction_ratio,
+    fauske_void_fraction_ratio, huq_loth_void_fraction_ratio,
+    lockhart_martinelli_void_fraction_ratio, smith_void_fraction_ratio, zivi_void_fraction_ratio,
+};
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

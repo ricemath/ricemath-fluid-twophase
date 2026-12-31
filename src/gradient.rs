@@ -837,3 +837,8 @@ pub fn gronnerud_gradient_propagate(
     });
     gron_run(m, correlation, &meta, plain, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/gradient.rs"]
+mod forms;
+pub use forms::*;

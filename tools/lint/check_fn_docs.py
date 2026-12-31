@@ -106,7 +106,11 @@ def main() -> int:
     """Check src/**/*.rs, printing all faults and returning a failing exit status."""
     root = pathlib.Path(__file__).resolve().parents[2]
     source_dir = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "src"
-    paths = sorted(source_dir.rglob("*.rs"))
+    # Generated forms inherit the documentation of their plain function.
+    paths = sorted(
+        p for p in source_dir.rglob("*.rs")
+        if p.relative_to(source_dir).parts[0] != "generated"
+    )
     if not paths:
         print(f"check_fn_docs: no Rust source files in {source_dir}")
         return 1

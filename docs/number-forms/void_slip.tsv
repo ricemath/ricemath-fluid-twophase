@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zivi_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+chisholm_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+smith_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+armand_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+lockhart_martinelli_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+fauske_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+huq_loth_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+baroczy_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	

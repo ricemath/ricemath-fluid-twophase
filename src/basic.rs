@@ -810,6 +810,11 @@ fn real_value<T: Real>(result: T) -> Result<T, Error> {
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/basic.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

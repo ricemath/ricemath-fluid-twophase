@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+thom_void_fraction	yes	native	yes	exact	yes	gamma * x / (1 + x * (gamma - 1))	0.25_f64, 2.0	
+thom_boiling_superheat	yes	native	yes	rounded	yes		0.0_f64, 1.0e6	
+cooper_pool_boiling_htc	yes	native	yes	rounded	yes		0.1_f64, 1.0, 18.015, 5.0e4	
+chen_enhancement_factor	yes	native	yes	rounded	yes		25.0_f64	
+chen_suppression_factor	yes	native	yes	rounded	yes		0.0_f64	
+nusselt_vertical_condensation_htc	yes	native	yes	rounded	yes		958.35_f64, 0.5975, 2.82e-4, 0.679, 2.257e6, 9.80665, 1.0, 10.0	
+shah_condensation_htc	yes	native	yes	rounded	yes		500.0_f64, 0.0, 0.2	

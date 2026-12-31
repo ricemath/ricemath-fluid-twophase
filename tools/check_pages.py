@@ -83,7 +83,13 @@ def _crate_functions(root: pathlib.Path) -> set[str]:
         words = re.findall(r"[A-Za-z_0-9]+", block)
         names.update(w for w in words if re.fullmatch(r"[a-z_0-9]+", w))
     names.update(re.findall(r"^pub use [\w:]+::([a-z_0-9]+);", text, re.MULTILINE))
-    return names
+    # Generated forms inherit the page of their plain function.
+    generated = set()
+    for path in (root / "src" / "generated").glob("*.rs"):
+        generated.update(
+            re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+        )
+    return names - generated
 
 
 def _sections(text: str) -> dict[str, str | None]:
@@ -306,6 +312,18 @@ def self_test() -> int:
             ):
                 print("self-test FAILED: registry absence fault does not name the page")
                 failed += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "src/lib.rs").write_text(
+            "pub use sample::{sample_ratio, handwritten_ratio};\n", encoding="utf-8"
+        )
+        (root / "src/generated/forms.rs").write_text(
+            "pub fn sample_ratio() {}\n", encoding="utf-8"
+        )
+        if _crate_functions(root) != {"handwritten_ratio"}:
+            print("self-test FAILED: exclude only generated declarations")
+            failed += 1
     print("self-test failed" if failed else "self-test ok")
     return 1 if failed else 0
 

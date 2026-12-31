@@ -1365,3 +1365,8 @@ pub fn baroczy_void_fraction_propagate(
         baroczy_void_fraction_partials,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/void_slip.rs"]
+mod forms;
+pub use forms::*;

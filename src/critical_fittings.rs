@@ -989,3 +989,8 @@ pub fn fitting_multiplier_chisholm_propagate(
         fitting_multiplier_chisholm_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/critical_fittings.rs"]
+mod forms;
+pub use forms::*;

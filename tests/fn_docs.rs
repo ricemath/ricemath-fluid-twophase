@@ -183,3 +183,31 @@ fn given_crate_when_documentation_checked_then_passes() {
         .unwrap();
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn generated_forms_inherit_docs_but_handwritten_ratio_functions_are_checked() {
+    if !can_start("python3") {
+        return;
+    }
+    let tree = SourceTree::new(&format!("{DOCS}pub fn sample() {{}}\n"));
+    std::fs::create_dir_all(tree.0.join("generated")).unwrap();
+    std::fs::write(
+        tree.0.join("generated/forms.rs"),
+        "pub fn sample_ratio() {}\n",
+    )
+    .unwrap();
+    let output = tree.check();
+    assert!(output.status.success(), "{output:?}");
+    std::fs::write(
+        tree.0.join("nested/forms.rs"),
+        "pub fn handwritten_ratio() {}\n",
+    )
+    .unwrap();
+    let output = tree.check();
+    assert!(!output.status.success(), "{output:?}");
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("handwritten_ratio: missing")
+    );
+}

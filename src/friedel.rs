@@ -759,3 +759,8 @@ pub fn two_phase_weber_number_propagate(
         weber_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/friedel.rs"]
+mod forms;
+pub use forms::*;
