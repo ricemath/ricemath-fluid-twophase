@@ -1,0 +1,1 @@
+- Add exact integer and ratio input types for the typed function forms.
