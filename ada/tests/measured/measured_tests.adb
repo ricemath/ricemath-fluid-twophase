@@ -91,6 +91,9 @@ procedure Measured_Tests is
    is (Rho_Liquid => I (P), Rho_Gas => I (P + 1),
        Mu_Liquid  => I (P + 2), Mu_Gas => I (P + 3));
 
+   pragma Annotate
+     (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+      "one flat dispatch on the function name; splitting it would not change the bits");
    function Run (Name : String; I : M.Measured_Array) return M.Outcome is
    begin
       if False then
@@ -167,6 +170,7 @@ procedure Measured_Tests is
       end if;
       raise Program_Error with "unknown form " & Name;
    end Run;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Known (Name : String) return Boolean
    is (Name in

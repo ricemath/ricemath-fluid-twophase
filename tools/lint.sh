@@ -126,9 +126,8 @@ lint_matlab() {
 lint_excel() {
     need node || return 1
     type_check excel || return 1
-    if [ -f excel/eslint.config.mjs ]; then
-        node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs 'excel/tests/*.mjs'
-    fi
+    need eslint || return 1
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 }
 
 case "${1-}" in
