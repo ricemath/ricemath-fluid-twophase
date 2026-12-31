@@ -1,0 +1,1 @@
+- The list of missing functions of a language is now one file for each language, `tools/language_gaps/LANGUAGE.txt`, so two languages that finish the same function merge without a conflict.
