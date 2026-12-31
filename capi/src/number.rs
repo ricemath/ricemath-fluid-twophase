@@ -24,7 +24,7 @@ pub(crate) fn input(value: RmRatio, name: &'static str, rounded: bool) -> Result
     let value =
         Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(|| invalid(name))?;
     if rounded && value.is_integer() {
-        let integer = i64::try_from(value.numer()).map_err(|_| invalid(name))?;
+        let integer = value.numer();
         integer.to_f64().ok_or_else(|| invalid(name))?;
     }
     Ok(value)
