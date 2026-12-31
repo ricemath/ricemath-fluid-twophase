@@ -107,3 +107,8 @@ fn prefix<T: Float>(x: &[T], slip: &[T], heavy: T, light: T, out: &mut [T], kind
         0
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/kernel.rs"]
+mod forms;
+pub use forms::*;
