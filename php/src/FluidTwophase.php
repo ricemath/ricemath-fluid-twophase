@@ -283,12 +283,6 @@ final class FluidTwophase
         return Native::real('rm_fluidtwophase_slip_quality_f32', true, [$alpha, $phases, $slip]);
     }
 
-    /** Call `rm_fluidtwophase_slip_ratio`. */
-    public static function slipRatio(float $x, float $alpha, Phases $phases): float
-    {
-        return Native::real('rm_fluidtwophase_slip_ratio', false, [$x, $alpha, $phases]);
-    }
-
     /** Call `rm_fluidtwophase_slip_ratio_f32`. */
     public static function slipRatioF32(float $x, float $alpha, Phases $phases): float
     {

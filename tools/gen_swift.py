@@ -86,6 +86,8 @@ def group(funcs: list[Func]) -> dict[str, Form]:
         ("measured", re.compile(r"rm_fluid_twophase_(\w+?)(_f32)?_u")),
     )
     for func in funcs:
+        if func.name.endswith(("_ratio", "_i64")):
+            continue
         for kind, pattern in patterns:
             match = pattern.fullmatch(func.name)
             if kind == "plain" and (match is None or match.group(1) in MISC):
@@ -314,6 +316,10 @@ def main() -> int:
     files[TESTS / "ReplayDispatch.swift"] = dispatch_file(forms)
     if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
         files[PAGE] = page_text(forms)
+    missing = ROOT / "swift/not-in-this-package.tsv"
+    lines = [line for line in missing.read_text().splitlines() if not line.split("\t")[0].endswith(("_ratio", "_i64"))]
+    lines += [f"{f.name}\tthe forms of this language come with its own task" for f in funcs if f.name.endswith(("_ratio", "_i64"))]
+    files[missing] = "\n".join(lines) + "\n"
     bad = 0
     for path, text in files.items():
         old = path.read_text(encoding="utf-8") if path.is_file() else None

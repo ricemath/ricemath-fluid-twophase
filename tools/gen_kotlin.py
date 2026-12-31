@@ -340,6 +340,8 @@ def tsv_text() -> str:
     for name in header_names():
         if name in NOT_IN_PACKAGE:
             rows.append(f"{name}\t{NOT_IN_PACKAGE[name]}")
+        elif name.endswith(("_ratio", "_i64")):
+            rows.append(f"{name}\tthe forms of this language come with its own task")
         elif name.endswith("_propagate_f32"):
             reason = "the Java package has no float form of an uncertain function; Kotlin has none"
             rows.append(f"{name}\t{reason}")
