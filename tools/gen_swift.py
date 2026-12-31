@@ -307,4 +307,38 @@ def page_text(forms: dict[str, Form]) -> str:
     start = text.index(BEGIN) + len(BEGIN)
     stop = text.index(END)
     return text[:start] + "\n\n" + page_block(forms) + "\n\n" + text[stop:]
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 863 bytes)
+
+
+def main() -> int:
+    """Write or check the generated files."""
+    check = "--check" in sys.argv[1:]
+    funcs, counts = read_headers()
+    forms = group(funcs)
+    files = wrapper_files(forms, counts)
+    files[TESTS / "ReplayDispatch.swift"] = dispatch_file(forms)
+    if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
+        files[PAGE] = page_text(forms)
+    missing = ROOT / "swift/not-in-this-package.tsv"
+    names = {f.name for f in funcs}
+    deferred = {n for n in names if any(n.endswith(e) and n.removesuffix(e) in names
+                                      for e in ("_ratio", "_i64"))}
+    lines = [line for line in missing.read_text().splitlines()
+             if line.split("\t")[0] not in deferred]
+    lines += [f"{n}\tthe forms of this language come with its own task" for n in sorted(deferred)]
+    files[missing] = "\n".join(lines) + "\n"
+    bad = 0
+    for path, text in files.items():
+        old = path.read_text(encoding="utf-8") if path.is_file() else None
+        if old == text:
+            continue
+        if check:
+            sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} is not current\n")
+            bad = 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())

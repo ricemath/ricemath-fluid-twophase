@@ -338,5 +338,17 @@ def main(argv: list[str]) -> int:
     """Write the files, or with --check only compare them."""
     check = "--check" in argv
     status = 0
-    for 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 446 bytes)
+    for path, text in outputs().items():
+        current = path.read_text(encoding="utf-8") if path.is_file() else None
+        if current == text:
+            continue
+        if check:
+            print(f"{path.relative_to(ROOT)} is not up to date; run python3 -I tools/gen_php.py")
+            status = 1
+        else:
+            path.write_text(text, encoding="utf-8")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
