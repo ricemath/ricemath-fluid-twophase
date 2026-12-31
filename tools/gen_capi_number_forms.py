@@ -237,6 +237,28 @@ def outputs() -> dict[Path, str]:
     }
 
 
+def coverage() -> bool:
+    """Require each indexed form of a bound function in the main C header."""
+    header = (ROOT / "capi/include/ricemath_fluidtwophase.h").read_text()
+    names = set(re.findall(r"\b(rm_fluidtwophase_\w+)\(", header))
+    bound = bindings()
+    valid = True
+    with (ROOT / "docs/number-forms.tsv").open() as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if row["function"] not in bound:
+                continue
+            for column, ending in (
+                ("f32", "f32"),
+                ("ratio", "ratio"),
+                ("integer", "i64"),
+            ):
+                name = f"rm_fluidtwophase_{row['function']}_{ending}"
+                if row[column] != "-" and name not in names:
+                    print(f"C number-form coverage: absent {name}", file=sys.stderr)
+                    valid = False
+    return valid
+
+
 def main() -> int:
     """Write generated files, or reject stale forms and coverage."""
     failed = False
@@ -249,6 +271,8 @@ def main() -> int:
                 failed = True
         else:
             path.write_text(text)
+    if "--check" in sys.argv and not coverage():
+        failed = True
     return int(failed)
 
 
