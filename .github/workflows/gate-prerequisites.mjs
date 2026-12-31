@@ -19,7 +19,7 @@ test('Given the gate cross targets, when Rust selects the project toolchain, the
   }
 });
 
-function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = false, module, component, missingPackage } = {}) {
+function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = false, module, component, missingPackage, localGnatcheck = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
     const bin = join(root, 'bin');
@@ -32,7 +32,7 @@ function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = 
       let body = 'exit 0';
       if (tool === 'dirname') body = '/usr/bin/dirname "$@"';
       if (tool === 'cargo') body = 'case "$1 $2" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
-      if (tool === 'python3') body = 'if [ "$1" = -c ]; then exit 0; fi; echo "prerequisites passed"; exit 73';
+      if (tool === 'python3') body = 'if [ "$1" = -c ]; then case "$2" in "import maturin"|"import build") exit 9;; esac; exit 0; fi; echo "prerequisites passed"; exit 73';
       if (tool === 'cargo' && component) body = `if [ "$1" = "${component}" ]; then exit 9; fi; exit 0`;
       if (tool === 'perl' && module) body = `case "$1" in -M${module}) exit 9;; esac; exit 0`;
       if (tool === 'python3' && ['pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath'].includes(module)) body = `if [ "$2" = "import ${module}" ]; then exit 9; fi; exit 0`;
@@ -40,8 +40,10 @@ function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = 
       if (tool === 'gprls' && module === 'AUnit') body = 'exit 9';
       if (tool === 'php' && module === 'PHP ffi') body = 'exit 9';
       if (tool === 'rustup') body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
-      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
-      chmodSync(join(bin, tool), 0o755);
+      const toolBin = localGnatcheck && tool === 'gnatcheck' ? join(root, '.local/opt/gnatcheck/gate-bin') : bin;
+      mkdirSync(toolBin, { recursive: true });
+      writeFileSync(join(toolBin, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(toolBin, tool), 0o755);
     }
     return spawnSync('/bin/bash', [resolve('tools/gate.sh')], {
       env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
@@ -564,7 +566,7 @@ test('Given several missing tools, when prerequisites run, then all are named be
   for (const tool of ['cc', 'java', 'ruff']) failsBeforeBuild(result, tool);
 });
 
-test('Given all prerequisites, when the preflight runs, then it reaches generation', () => {
+test('Given prerequisites without build or maturin Python modules, when preflight runs, then it reaches generation', () => {
   const result = runGate();
   assert.equal(result.status, 73, result.stderr);
   assert.match(result.stdout, /prerequisites passed/);
@@ -606,3 +608,11 @@ for (const tool of ['basename', 'cmp', 'ls', 'rm']) {
     failsBeforeBuild(runGate({ missingTool: tool }), tool);
   });
 }
+
+
+test('Given gnatcheck in its installation folder only, when preflight runs, then it reaches generation', () => {
+  const result = runGate({ localGnatcheck: true });
+  assert.equal(result.status, 73, result.stderr);
+  assert.match(result.stdout, /prerequisites passed/);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
