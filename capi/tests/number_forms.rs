@@ -3,11 +3,11 @@
 use ricemath_fluid_twophase_capi::*;
 
 #[test]
-fn slip_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_void_fraction_f32(
+fn slip_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -18,9 +18,12 @@ fn slip_void_fraction_examples() {
             2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -31,14 +34,21 @@ fn slip_void_fraction_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -52,9 +62,12 @@ fn slip_void_fraction_examples() {
             RmRatio { num: 2, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -65,14 +78,21 @@ fn slip_void_fraction_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -83,9 +103,12 @@ fn slip_void_fraction_examples() {
             2,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -96,20 +119,20 @@ fn slip_void_fraction_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn homogeneous_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_void_fraction_f32(
+fn homogeneous_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -119,9 +142,12 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -131,14 +157,21 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -151,9 +184,12 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -163,14 +199,21 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -180,9 +223,12 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -192,20 +238,20 @@ fn homogeneous_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn homogeneous_density_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_density_f32(
+fn homogeneous_density_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_density_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -215,9 +261,12 @@ fn homogeneous_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_density(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -227,14 +276,21 @@ fn homogeneous_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_density_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_density_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_density_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -247,9 +303,12 @@ fn homogeneous_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_density(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -259,14 +318,21 @@ fn homogeneous_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_density_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_density_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_density_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -276,9 +342,12 @@ fn homogeneous_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_density(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -288,20 +357,20 @@ fn homogeneous_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn mcadams_viscosity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_mcadams_viscosity_f32(
+fn mcadams_viscosity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_mcadams_viscosity_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -311,9 +380,12 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_mcadams_viscosity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_mcadams_viscosity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -323,14 +395,21 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_mcadams_viscosity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn mcadams_viscosity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_mcadams_viscosity_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -343,9 +422,12 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_mcadams_viscosity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_mcadams_viscosity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -355,14 +437,21 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_mcadams_viscosity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn mcadams_viscosity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_mcadams_viscosity_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -372,9 +461,12 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_mcadams_viscosity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_mcadams_viscosity(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -384,20 +476,20 @@ fn mcadams_viscosity_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn lockhart_martinelli_xtt_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_xtt_f32(
+fn lockhart_martinelli_xtt_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -407,9 +499,12 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -419,14 +514,21 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_xtt_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_xtt_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -439,9 +541,12 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -451,14 +556,21 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_xtt_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_xtt_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -468,9 +580,12 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_xtt(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -480,106 +595,123 @@ fn lockhart_martinelli_xtt_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn thom_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_thom_void_fraction_f32(
+fn thom_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_void_fraction_f32(
             0.25_f32,
             2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_void_fraction(
-            0.25,
-            2.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_thom_void_fraction_ratio(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_void_fraction(0.25, 2.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn thom_void_fraction_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_void_fraction_ratio(
             RmRatio { num: 1, den: 4 },
             RmRatio { num: 2, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_void_fraction(
-            0.25,
-            2.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status =
-            rm_fluidtwophase_thom_void_fraction_i64(1, 2, &raw mut out, core::ptr::null_mut());
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_void_fraction(
-            1.0,
-            2.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_void_fraction(0.25, 2.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn thom_void_fraction_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_void_fraction_i64(1, 2, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_void_fraction(1.0, 2.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn thom_boiling_superheat_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_thom_boiling_superheat_f32(
+fn thom_boiling_superheat_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat_f32(
             0.0_f32,
             1_000_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_boiling_superheat(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat(
             0.0,
             1_000_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_thom_boiling_superheat_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn thom_boiling_superheat_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio {
                 num: 1_000_000,
@@ -587,69 +719,92 @@ fn thom_boiling_superheat_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_boiling_superheat(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat(
             0.0,
             1_000_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_thom_boiling_superheat_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn thom_boiling_superheat_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat_i64(
             0,
             1_000_000,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_thom_boiling_superheat(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_thom_boiling_superheat(
             0.0,
             1_000_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn cooper_pool_boiling_htc_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_cooper_pool_boiling_htc_f32(
+fn cooper_pool_boiling_htc_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc_f32(
             0.1_f32,
             1.0_f32,
             18.015_f32,
             50_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_cooper_pool_boiling_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc(
             0.1,
             1.0,
             18.015,
             50_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_cooper_pool_boiling_htc_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn cooper_pool_boiling_htc_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc_ratio(
             RmRatio { num: 1, den: 10 },
             RmRatio { num: 1, den: 1 },
             RmRatio {
@@ -662,160 +817,185 @@ fn cooper_pool_boiling_htc_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_cooper_pool_boiling_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc(
             0.1,
             1.0,
             18.015,
             50_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_cooper_pool_boiling_htc_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn cooper_pool_boiling_htc_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc_i64(
             1,
             1,
             3_603,
             50_000,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_cooper_pool_boiling_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_cooper_pool_boiling_htc(
             1.0,
             1.0,
             3_603.0,
             50_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chen_enhancement_factor_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chen_enhancement_factor_f32(
-            25.0_f32,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_enhancement_factor(
-            25.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chen_enhancement_factor_ratio(
+fn chen_enhancement_factor_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor_f32(25.0_f32, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor(25.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chen_enhancement_factor_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor_ratio(
             RmRatio { num: 25, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_enhancement_factor(
-            25.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status =
-            rm_fluidtwophase_chen_enhancement_factor_i64(25, &raw mut out, core::ptr::null_mut());
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_enhancement_factor(
-            25.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor(25.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chen_enhancement_factor_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor_i64(25, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_enhancement_factor(25.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chen_suppression_factor_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chen_suppression_factor_f32(
-            0.0_f32,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_suppression_factor(
-            0.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chen_suppression_factor_ratio(
+fn chen_suppression_factor_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_suppression_factor_f32(0.0_f32, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_suppression_factor(0.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chen_suppression_factor_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_suppression_factor_ratio(
             RmRatio { num: 0, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_suppression_factor(
-            0.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status =
-            rm_fluidtwophase_chen_suppression_factor_i64(0, &raw mut out, core::ptr::null_mut());
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chen_suppression_factor(
-            0.0,
-            &raw mut reference,
-            core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_suppression_factor(0.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chen_suppression_factor_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chen_suppression_factor_i64(0, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chen_suppression_factor(0.0, &raw mut reference, core::ptr::null_mut())
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn nusselt_vertical_condensation_htc_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(
+fn nusselt_vertical_condensation_htc_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(
             958.35_f32,
             0.597_5_f32,
             0.000_282_f32,
@@ -826,9 +1006,12 @@ fn nusselt_vertical_condensation_htc_examples() {
             10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nusselt_vertical_condensation_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc(
             958.35,
             0.597_5,
             0.000_282,
@@ -839,14 +1022,21 @@ fn nusselt_vertical_condensation_htc_examples() {
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nusselt_vertical_condensation_htc_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn nusselt_vertical_condensation_htc_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc_ratio(
             RmRatio {
                 num: 19_167,
                 den: 20,
@@ -872,9 +1062,12 @@ fn nusselt_vertical_condensation_htc_examples() {
             RmRatio { num: 10, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nusselt_vertical_condensation_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc(
             958.35,
             0.597_5,
             0.000_282,
@@ -885,14 +1078,21 @@ fn nusselt_vertical_condensation_htc_examples() {
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nusselt_vertical_condensation_htc_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn nusselt_vertical_condensation_htc_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc_i64(
             19_167,
             239,
             141,
@@ -903,9 +1103,12 @@ fn nusselt_vertical_condensation_htc_examples() {
             10,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nusselt_vertical_condensation_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nusselt_vertical_condensation_htc(
             19_167.0,
             239.0,
             141.0,
@@ -916,650 +1119,841 @@ fn nusselt_vertical_condensation_htc_examples() {
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn shah_condensation_htc_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_shah_condensation_htc_f32(
+fn shah_condensation_htc_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_shah_condensation_htc_f32(
             500.0_f32,
             0.0_f32,
             0.2_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_shah_condensation_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_shah_condensation_htc(
             500.0,
             0.0,
             0.2,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_shah_condensation_htc_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn shah_condensation_htc_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_shah_condensation_htc_ratio(
             RmRatio { num: 500, den: 1 },
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 1, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_shah_condensation_htc(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_shah_condensation_htc(
             500.0,
             0.0,
             0.2,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_shah_condensation_htc_i64(
-            500,
-            0,
-            1,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_shah_condensation_htc(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn shah_condensation_htc_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_shah_condensation_htc_i64(500, 0, 1, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_shah_condensation_htc(
             500.0,
             0.0,
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn martinelli_parameter_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_martinelli_parameter_f32(
+fn martinelli_parameter_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_martinelli_parameter_f32(
             100.0_f32,
             400.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_martinelli_parameter(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_martinelli_parameter(
             100.0,
             400.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_martinelli_parameter_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn martinelli_parameter_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_martinelli_parameter_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 400, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_martinelli_parameter(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_martinelli_parameter(
             100.0,
             400.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_martinelli_parameter_i64(
-            100,
-            400,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_martinelli_parameter(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn martinelli_parameter_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_martinelli_parameter_i64(100, 400, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_martinelli_parameter(
             100.0,
             400.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_liquid_multiplier_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_liquid_multiplier_f32(
+fn chisholm_liquid_multiplier_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier_f32(
             2.0_f32,
             5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_liquid_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_chisholm_liquid_multiplier_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_liquid_multiplier_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier_ratio(
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 5, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_liquid_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_chisholm_liquid_multiplier_i64(
-            2,
-            5,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_liquid_multiplier(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_liquid_multiplier_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier_i64(2, 5, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_liquid_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_gas_multiplier_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_gas_multiplier_f32(
+fn chisholm_gas_multiplier_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier_f32(
             2.0_f32,
             5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_gas_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_chisholm_gas_multiplier_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_gas_multiplier_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier_ratio(
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 5, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_gas_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status =
-            rm_fluidtwophase_chisholm_gas_multiplier_i64(2, 5, &raw mut out, core::ptr::null_mut());
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_gas_multiplier(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_gas_multiplier_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier_i64(2, 5, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_gas_multiplier(
             2.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn lockhart_martinelli_gradient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_gradient_f32(
+fn lockhart_martinelli_gradient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient_f32(
             1.0_f32,
             4.0_f32,
             20.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient(
             1.0,
             4.0,
             20.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_gradient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_gradient_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 20, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient(
             1.0,
             4.0,
             20.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_gradient_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_gradient_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient_i64(
             1,
             4,
             20,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_gradient(
             1.0,
             4.0,
             20.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_b_coefficient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_coefficient_f32(
+fn chisholm_b_coefficient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient_f32(
             2.0_f32,
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_coefficient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient(
             2.0,
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_coefficient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_coefficient_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient_ratio(
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_coefficient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient(
             2.0,
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_coefficient_i64(
-            2,
-            100,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_coefficient(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_coefficient_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient_i64(2, 100, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_coefficient(
             2.0,
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_b_multiplier_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_multiplier_f32(
+fn chisholm_b_multiplier_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier_f32(
             0.0_f32,
             100.0_f32,
             400.0_f32,
             500.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_multiplier_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_multiplier_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 400, den: 1 },
             RmRatio { num: 500, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_multiplier_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_multiplier_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier_i64(
             0,
             100,
             400,
             500,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_multiplier(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_b_gradient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_gradient_f32(
+fn chisholm_b_gradient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient_f32(
             0.0_f32,
             100.0_f32,
             400.0_f32,
             500.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_gradient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_gradient_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 400, den: 1 },
             RmRatio { num: 500, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_b_gradient_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_b_gradient_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient_i64(
             0,
             100,
             400,
             500,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_b_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_b_gradient(
             0.0,
             100.0,
             400.0,
             500.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn critical_pressure_ratio_leung_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_pressure_ratio_leung_f32(
+fn critical_pressure_ratio_leung_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung_f32(
             1.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_pressure_ratio_leung(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung(
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_pressure_ratio_leung_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_pressure_ratio_leung_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung_ratio(
             RmRatio { num: 1, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_pressure_ratio_leung(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung(
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_pressure_ratio_leung_i64(
-            1,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_pressure_ratio_leung(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_pressure_ratio_leung_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung_i64(1, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_pressure_ratio_leung(
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn critical_mass_flux_leung_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_mass_flux_leung_f32(
+fn critical_mass_flux_leung_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung_f32(
             1.0_f32,
             1_000_000.0_f32,
             800.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_mass_flux_leung(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung(
             1.0,
             1_000_000.0,
             800.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_mass_flux_leung_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_mass_flux_leung_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung_ratio(
             RmRatio { num: 1, den: 1 },
             RmRatio {
                 num: 1_000_000,
@@ -1568,335 +1962,440 @@ fn critical_mass_flux_leung_examples() {
             RmRatio { num: 800, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_mass_flux_leung(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung(
             1.0,
             1_000_000.0,
             800.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_mass_flux_leung_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_mass_flux_leung_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung_i64(
             1,
             1_000_000,
             800,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_mass_flux_leung(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_mass_flux_leung(
             1.0,
             1_000_000.0,
             800.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn critical_slip_ratio_fauske_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_fauske_f32(
+fn critical_slip_ratio_fauske_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske_f32(
             1_000.0_f32,
             10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_fauske(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske(
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_fauske_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_slip_ratio_fauske_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske_ratio(
             RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 10, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_fauske(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske(
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_fauske_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_slip_ratio_fauske_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske_i64(
             1_000,
             10,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_fauske(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_fauske(
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn critical_slip_ratio_moody_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_moody_f32(
+fn critical_slip_ratio_moody_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody_f32(
             1_000.0_f32,
             1.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_moody(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody(
             1_000.0,
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_moody_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_slip_ratio_moody_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody_ratio(
             RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_moody(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody(
             1_000.0,
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_critical_slip_ratio_moody_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn critical_slip_ratio_moody_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody_i64(
             1_000,
             1,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_critical_slip_ratio_moody(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_critical_slip_ratio_moody(
             1_000.0,
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn fitting_multiplier_homogeneous_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_fitting_multiplier_homogeneous_f32(
+fn fitting_multiplier_homogeneous_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous_f32(
             0.25_f32,
             1_000.0_f32,
             10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_homogeneous(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous(
             0.25,
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_fitting_multiplier_homogeneous_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fitting_multiplier_homogeneous_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous_ratio(
             RmRatio { num: 1, den: 4 },
             RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 10, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_homogeneous(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous(
             0.25,
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_fitting_multiplier_homogeneous_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fitting_multiplier_homogeneous_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous_i64(
             1,
             1_000,
             10,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_homogeneous(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_homogeneous(
             1.0,
             1_000.0,
             10.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn fitting_multiplier_chisholm_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_fitting_multiplier_chisholm_f32(
+fn fitting_multiplier_chisholm_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm_f32(
             0.25_f32,
             1_000.0_f32,
             10.0_f32,
             5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_chisholm(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm(
             0.25,
             1_000.0,
             10.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_fitting_multiplier_chisholm_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fitting_multiplier_chisholm_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm_ratio(
             RmRatio { num: 1, den: 4 },
             RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 10, den: 1 },
             RmRatio { num: 5, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_chisholm(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm(
             0.25,
             1_000.0,
             10.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_fitting_multiplier_chisholm_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fitting_multiplier_chisholm_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm_i64(
             1,
             1_000,
             10,
             5,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fitting_multiplier_chisholm(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fitting_multiplier_chisholm(
             1.0,
             1_000.0,
             10.0,
             5.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn drift_flux_quality_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_quality_f32(
+fn drift_flux_quality_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_quality_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -1909,9 +2408,12 @@ fn drift_flux_quality_examples() {
             0.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_quality(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -1924,14 +2426,21 @@ fn drift_flux_quality_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_quality_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn drift_flux_quality_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_quality_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -1947,9 +2456,12 @@ fn drift_flux_quality_examples() {
             RmRatio { num: 0, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_quality(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -1962,14 +2474,21 @@ fn drift_flux_quality_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_quality_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn drift_flux_quality_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_quality_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -1982,9 +2501,12 @@ fn drift_flux_quality_examples() {
             0,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_quality(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -1997,20 +2519,20 @@ fn drift_flux_quality_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn total_superficial_velocity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_total_superficial_velocity_f32(
+fn total_superficial_velocity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_total_superficial_velocity_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -2021,9 +2543,12 @@ fn total_superficial_velocity_examples() {
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_total_superficial_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_total_superficial_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2034,14 +2559,21 @@ fn total_superficial_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_total_superficial_velocity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn total_superficial_velocity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_total_superficial_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -2055,9 +2587,12 @@ fn total_superficial_velocity_examples() {
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_total_superficial_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_total_superficial_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2068,14 +2603,21 @@ fn total_superficial_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_total_superficial_velocity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn total_superficial_velocity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_total_superficial_velocity_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -2086,9 +2628,12 @@ fn total_superficial_velocity_examples() {
             100,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_total_superficial_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_total_superficial_velocity(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2099,20 +2644,20 @@ fn total_superficial_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn superficial_gas_velocity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_gas_velocity_f32(
+fn superficial_gas_velocity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -2123,9 +2668,12 @@ fn superficial_gas_velocity_examples() {
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2136,14 +2684,21 @@ fn superficial_gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_gas_velocity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn superficial_gas_velocity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -2157,9 +2712,12 @@ fn superficial_gas_velocity_examples() {
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2170,14 +2728,21 @@ fn superficial_gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_gas_velocity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn superficial_gas_velocity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -2188,9 +2753,12 @@ fn superficial_gas_velocity_examples() {
             100,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_gas_velocity(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2201,20 +2769,20 @@ fn superficial_gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn superficial_liquid_velocity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_liquid_velocity_f32(
+fn superficial_liquid_velocity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -2225,9 +2793,12 @@ fn superficial_liquid_velocity_examples() {
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2238,14 +2809,21 @@ fn superficial_liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_liquid_velocity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn superficial_liquid_velocity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -2259,9 +2837,12 @@ fn superficial_liquid_velocity_examples() {
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2272,14 +2853,21 @@ fn superficial_liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_superficial_liquid_velocity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn superficial_liquid_velocity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -2290,9 +2878,12 @@ fn superficial_liquid_velocity_examples() {
             100,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_superficial_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_superficial_liquid_velocity(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2303,92 +2894,114 @@ fn superficial_liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn equilibrium_quality_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_equilibrium_quality_f32(
+fn equilibrium_quality_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_equilibrium_quality_f32(
             3.0_f32,
             2.0_f32,
             4.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_equilibrium_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_equilibrium_quality(
             3.0,
             2.0,
             4.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_equilibrium_quality_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn equilibrium_quality_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_equilibrium_quality_ratio(
             RmRatio { num: 3, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 4, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_equilibrium_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_equilibrium_quality(
             3.0,
             2.0,
             4.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status =
-            rm_fluidtwophase_equilibrium_quality_i64(3, 2, 4, &raw mut out, core::ptr::null_mut());
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_equilibrium_quality(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn equilibrium_quality_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_equilibrium_quality_i64(3, 2, 4, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_equilibrium_quality(
             3.0,
             2.0,
             4.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn slip_quality_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_quality_f32(
+fn slip_quality_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_quality_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -2399,9 +3012,12 @@ fn slip_quality_examples() {
             2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_quality(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2412,14 +3028,21 @@ fn slip_quality_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_quality_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_quality_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_quality_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -2433,9 +3056,12 @@ fn slip_quality_examples() {
             RmRatio { num: 2, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_quality(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2446,14 +3072,21 @@ fn slip_quality_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_quality_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_quality_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_quality_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -2464,9 +3097,12 @@ fn slip_quality_examples() {
             2,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_quality(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_quality(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2477,20 +3113,20 @@ fn slip_quality_examples() {
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn slip_ratio_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_ratio_f32(
+fn slip_ratio_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_ratio_f32(
             0.5_f32,
             0.5_f32,
             &RmFluidtwophasePhases {
@@ -2501,9 +3137,12 @@ fn slip_ratio_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_ratio(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_ratio(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -2514,14 +3153,21 @@ fn slip_ratio_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_ratio_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_ratio_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_ratio_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
@@ -2535,9 +3181,12 @@ fn slip_ratio_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_ratio(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_ratio(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -2548,14 +3197,21 @@ fn slip_ratio_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_slip_ratio_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn slip_ratio_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_slip_ratio_i64(
             1,
             1,
             &RmFluidtwophasePhases {
@@ -2566,9 +3222,12 @@ fn slip_ratio_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_slip_ratio(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_slip_ratio(
             1.0,
             1.0,
             &RmFluidtwophasePhases {
@@ -2579,20 +3238,20 @@ fn slip_ratio_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn friedel_multiplier_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_friedel_multiplier_f32(
+fn friedel_multiplier_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friedel_multiplier_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -2608,9 +3267,12 @@ fn friedel_multiplier_examples() {
             9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friedel_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friedel_multiplier(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2626,14 +3288,21 @@ fn friedel_multiplier_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_friedel_multiplier_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn friedel_multiplier_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friedel_multiplier_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -2652,9 +3321,12 @@ fn friedel_multiplier_examples() {
             RmRatio { num: 49, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friedel_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friedel_multiplier(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2670,14 +3342,21 @@ fn friedel_multiplier_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_friedel_multiplier_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn friedel_multiplier_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friedel_multiplier_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -2693,9 +3372,12 @@ fn friedel_multiplier_examples() {
             49,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friedel_multiplier(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friedel_multiplier(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -2711,338 +3393,423 @@ fn friedel_multiplier_examples() {
             49.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn two_phase_froude_number_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_two_phase_froude_number_f32(
+fn two_phase_froude_number_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_froude_number_f32(
             4.0_f32,
             2.0_f32,
             1.0_f32,
             2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_froude_number(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_froude_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_two_phase_froude_number_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn two_phase_froude_number_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_froude_number_ratio(
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_froude_number(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_froude_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_two_phase_froude_number_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn two_phase_froude_number_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_froude_number_i64(
             4,
             2,
             1,
             2,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_froude_number(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_froude_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn two_phase_weber_number_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_two_phase_weber_number_f32(
+fn two_phase_weber_number_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_weber_number_f32(
             4.0_f32,
             2.0_f32,
             1.0_f32,
             2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_weber_number(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_weber_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_two_phase_weber_number_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn two_phase_weber_number_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_weber_number_ratio(
             RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_weber_number(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_weber_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_two_phase_weber_number_i64(
-            4,
-            2,
-            1,
-            2,
-            &raw mut out,
-            core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_two_phase_weber_number(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn two_phase_weber_number_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_two_phase_weber_number_i64(4, 2, 1, 2, &raw mut out, core::ptr::null_mut())
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_two_phase_weber_number(
             4.0,
             2.0,
             1.0,
             2.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn friction_gradient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_friction_gradient_f32(
+fn friction_gradient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friction_gradient_f32(
             0.02_f32,
             1_000.0_f32,
             0.02_f32,
             1_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friction_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friction_gradient(
             0.02,
             1_000.0,
             0.02,
             1_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_friction_gradient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn friction_gradient_ratio_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friction_gradient_ratio(
             RmRatio { num: 1, den: 50 },
             RmRatio { num: 1_000, den: 1 },
             RmRatio { num: 1, den: 50 },
             RmRatio { num: 1_000, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friction_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friction_gradient(
             0.02,
             1_000.0,
             0.02,
             1_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = RmRatio { num: 0, den: 1 };
-        let status = rm_fluidtwophase_friction_gradient_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn friction_gradient_i64_example() {
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_friction_gradient_i64(
             1,
             1_000,
             1,
             1_000,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_friction_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_friction_gradient(
             1.0,
             1_000.0,
             1.0,
             1_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value =
-                ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
-                    .unwrap()
-                    .to_float::<f64>()
-                    .unwrap();
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value =
+            ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den))
+                .unwrap()
+                .to_float::<f64>()
+                .unwrap();
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn muller_steinhagen_heck_gradient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(
+fn muller_steinhagen_heck_gradient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(
             0.0_f32,
             100.0_f32,
             2_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_muller_steinhagen_heck_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient(
             0.0,
             100.0,
             2_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_muller_steinhagen_heck_gradient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn muller_steinhagen_heck_gradient_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient_ratio(
             RmRatio { num: 0, den: 1 },
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 2_000, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_muller_steinhagen_heck_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient(
             0.0,
             100.0,
             2_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_muller_steinhagen_heck_gradient_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn muller_steinhagen_heck_gradient_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient_i64(
             0,
             100,
             2_000,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_muller_steinhagen_heck_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_muller_steinhagen_heck_gradient(
             0.0,
             100.0,
             2_000.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn void_weighted_density_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_void_weighted_density_f32(
+fn void_weighted_density_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_void_weighted_density_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -3052,9 +3819,12 @@ fn void_weighted_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_void_weighted_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_void_weighted_density(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3064,14 +3834,21 @@ fn void_weighted_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_void_weighted_density_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn void_weighted_density_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_void_weighted_density_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -3084,9 +3861,12 @@ fn void_weighted_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_void_weighted_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_void_weighted_density(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3096,14 +3876,21 @@ fn void_weighted_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_void_weighted_density_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn void_weighted_density_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_void_weighted_density_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -3113,9 +3900,12 @@ fn void_weighted_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_void_weighted_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_void_weighted_density(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3125,20 +3915,20 @@ fn void_weighted_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn momentum_density_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_momentum_density_f32(
+fn momentum_density_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_momentum_density_f32(
             0.5_f32,
             0.5_f32,
             &RmFluidtwophasePhases {
@@ -3149,9 +3939,12 @@ fn momentum_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_momentum_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_momentum_density(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3162,14 +3955,21 @@ fn momentum_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_momentum_density_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn momentum_density_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_momentum_density_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
@@ -3183,9 +3983,12 @@ fn momentum_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_momentum_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_momentum_density(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3196,14 +3999,21 @@ fn momentum_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_momentum_density_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn momentum_density_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_momentum_density_i64(
             1,
             1,
             &RmFluidtwophasePhases {
@@ -3214,9 +4024,12 @@ fn momentum_density_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_momentum_density(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_momentum_density(
             1.0,
             1.0,
             &RmFluidtwophasePhases {
@@ -3227,20 +4040,20 @@ fn momentum_density_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn acceleration_pressure_change_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_acceleration_pressure_change_f32(
+fn acceleration_pressure_change_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change_f32(
             100.0_f32,
             0.25_f32,
             0.5_f32,
@@ -3260,9 +4073,12 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change(
             100.0,
             0.25,
             0.5,
@@ -3282,14 +4098,21 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_acceleration_pressure_change_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn acceleration_pressure_change_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 1, den: 4 },
             RmRatio { num: 1, den: 2 },
@@ -3315,9 +4138,12 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change(
             100.0,
             0.25,
             0.5,
@@ -3337,14 +4163,21 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_acceleration_pressure_change_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn acceleration_pressure_change_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change_i64(
             100,
             1,
             1,
@@ -3364,9 +4197,12 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_acceleration_pressure_change(
             100.0,
             1.0,
             1.0,
@@ -3386,20 +4222,20 @@ fn acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn homogeneous_acceleration_pressure_change_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32(
+fn homogeneous_acceleration_pressure_change_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32(
             100.0_f32,
             0.25_f32,
             &RmFluidtwophasePhases {
@@ -3417,9 +4253,12 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             0.25,
             &RmFluidtwophasePhases {
@@ -3437,14 +4276,21 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_acceleration_pressure_change_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 1, den: 4 },
             &RmFluidtwophasePhases {
@@ -3468,9 +4314,12 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             0.25,
             &RmFluidtwophasePhases {
@@ -3488,14 +4337,21 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn homogeneous_acceleration_pressure_change_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change_i64(
             100,
             1,
             &RmFluidtwophasePhases {
@@ -3513,9 +4369,12 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             1.0,
             &RmFluidtwophasePhases {
@@ -3533,20 +4392,20 @@ fn homogeneous_acceleration_pressure_change_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn hydrostatic_gradient_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_hydrostatic_gradient_f32(
+fn hydrostatic_gradient_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -3558,9 +4417,12 @@ fn hydrostatic_gradient_examples() {
             0.5_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_hydrostatic_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3572,14 +4434,21 @@ fn hydrostatic_gradient_examples() {
             0.5,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_hydrostatic_gradient_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn hydrostatic_gradient_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -3594,9 +4463,12 @@ fn hydrostatic_gradient_examples() {
             RmRatio { num: 1, den: 2 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_hydrostatic_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3608,14 +4480,21 @@ fn hydrostatic_gradient_examples() {
             0.5,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_hydrostatic_gradient_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn hydrostatic_gradient_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -3627,9 +4506,12 @@ fn hydrostatic_gradient_examples() {
             1,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_hydrostatic_gradient(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_hydrostatic_gradient(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3641,20 +4523,20 @@ fn hydrostatic_gradient_examples() {
             1.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn gas_velocity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gas_velocity_f32(
+fn gas_velocity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gas_velocity_f32(
             0.5_f32,
             0.5_f32,
             &RmFluidtwophasePhases {
@@ -3666,9 +4548,12 @@ fn gas_velocity_examples() {
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gas_velocity(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3680,14 +4565,21 @@ fn gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gas_velocity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn gas_velocity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gas_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
@@ -3702,9 +4594,12 @@ fn gas_velocity_examples() {
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gas_velocity(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3716,14 +4611,21 @@ fn gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gas_velocity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn gas_velocity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gas_velocity_i64(
             1,
             1,
             &RmFluidtwophasePhases {
@@ -3735,9 +4637,12 @@ fn gas_velocity_examples() {
             100,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gas_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gas_velocity(
             1.0,
             1.0,
             &RmFluidtwophasePhases {
@@ -3749,20 +4654,20 @@ fn gas_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn liquid_velocity_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_liquid_velocity_f32(
+fn liquid_velocity_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_liquid_velocity_f32(
             0.5_f32,
             0.5_f32,
             &RmFluidtwophasePhases {
@@ -3774,9 +4679,12 @@ fn liquid_velocity_examples() {
             100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_liquid_velocity(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3788,14 +4696,21 @@ fn liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_liquid_velocity_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn liquid_velocity_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_liquid_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
@@ -3810,9 +4725,12 @@ fn liquid_velocity_examples() {
             RmRatio { num: 100, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_liquid_velocity(
             0.5,
             0.5,
             &RmFluidtwophasePhases {
@@ -3824,14 +4742,21 @@ fn liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_liquid_velocity_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn liquid_velocity_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_liquid_velocity_i64(
             1,
             1,
             &RmFluidtwophasePhases {
@@ -3843,9 +4768,12 @@ fn liquid_velocity_examples() {
             100,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_liquid_velocity(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_liquid_velocity(
             1.0,
             1.0,
             &RmFluidtwophasePhases {
@@ -3857,20 +4785,20 @@ fn liquid_velocity_examples() {
             100.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn drift_flux_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_void_fraction_f32(
+fn drift_flux_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -3883,9 +4811,12 @@ fn drift_flux_void_fraction_examples() {
             0.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3898,14 +4829,21 @@ fn drift_flux_void_fraction_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn drift_flux_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -3921,9 +4859,12 @@ fn drift_flux_void_fraction_examples() {
             RmRatio { num: 0, den: 1 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3936,14 +4877,21 @@ fn drift_flux_void_fraction_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_drift_flux_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn drift_flux_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -3956,9 +4904,12 @@ fn drift_flux_void_fraction_examples() {
             0,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_drift_flux_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_drift_flux_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -3971,20 +4922,20 @@ fn drift_flux_void_fraction_examples() {
             0.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn rouhani_axelsson_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(
+fn rouhani_axelsson_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -3997,9 +4948,12 @@ fn rouhani_axelsson_void_fraction_examples() {
             9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4012,14 +4966,21 @@ fn rouhani_axelsson_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn rouhani_axelsson_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4035,9 +4996,12 @@ fn rouhani_axelsson_void_fraction_examples() {
             RmRatio { num: 49, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4050,14 +5014,21 @@ fn rouhani_axelsson_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn rouhani_axelsson_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4070,9 +5041,12 @@ fn rouhani_axelsson_void_fraction_examples() {
             49,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4085,20 +5059,20 @@ fn rouhani_axelsson_void_fraction_examples() {
             49.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn gregory_scott_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gregory_scott_void_fraction_f32(
+fn gregory_scott_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4108,9 +5082,12 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gregory_scott_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4120,14 +5097,21 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gregory_scott_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn gregory_scott_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4140,9 +5124,12 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gregory_scott_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4152,14 +5139,21 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_gregory_scott_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn gregory_scott_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4169,9 +5163,12 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_gregory_scott_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_gregory_scott_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4181,20 +5178,20 @@ fn gregory_scott_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn nicklin_wilkes_davidson_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32(
+fn nicklin_wilkes_davidson_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4207,9 +5204,12 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4222,14 +5222,21 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn nicklin_wilkes_davidson_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4245,9 +5252,12 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             RmRatio { num: 49, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4260,14 +5270,21 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn nicklin_wilkes_davidson_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4280,9 +5297,12 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             49,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4295,20 +5315,20 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
             49.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn dix_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_dix_void_fraction_f32(
+fn dix_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_dix_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4321,9 +5341,12 @@ fn dix_void_fraction_examples() {
             9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_dix_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_dix_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4336,14 +5359,21 @@ fn dix_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_dix_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn dix_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_dix_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4359,9 +5389,12 @@ fn dix_void_fraction_examples() {
             RmRatio { num: 49, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_dix_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_dix_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4374,14 +5407,21 @@ fn dix_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_dix_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn dix_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_dix_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4394,9 +5434,12 @@ fn dix_void_fraction_examples() {
             49,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_dix_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_dix_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4409,20 +5452,20 @@ fn dix_void_fraction_examples() {
             49.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn rouhani_axelsson_2_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32(
+fn rouhani_axelsson_2_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4436,9 +5479,12 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4452,14 +5498,21 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn rouhani_axelsson_2_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4476,9 +5529,12 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             RmRatio { num: 49, den: 5 },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4492,14 +5548,21 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             9.8,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn rouhani_axelsson_2_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4513,9 +5576,12 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             49,
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4529,20 +5595,20 @@ fn rouhani_axelsson_2_void_fraction_examples() {
             49.0,
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn zivi_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_zivi_void_fraction_f32(
+fn zivi_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_zivi_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4552,9 +5618,12 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_zivi_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_zivi_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4564,14 +5633,21 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_zivi_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn zivi_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_zivi_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4584,9 +5660,12 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_zivi_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_zivi_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4596,14 +5675,21 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_zivi_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn zivi_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_zivi_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4613,9 +5699,12 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_zivi_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_zivi_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4625,20 +5714,20 @@ fn zivi_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn chisholm_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_void_fraction_f32(
+fn chisholm_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4648,9 +5737,12 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4660,14 +5752,21 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4680,9 +5779,12 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4692,14 +5794,21 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_chisholm_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn chisholm_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4709,9 +5818,12 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_chisholm_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_chisholm_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4721,20 +5833,20 @@ fn chisholm_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn smith_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_smith_void_fraction_f32(
+fn smith_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_smith_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4744,9 +5856,12 @@ fn smith_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_smith_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_smith_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4756,14 +5871,21 @@ fn smith_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_smith_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn smith_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_smith_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4776,9 +5898,12 @@ fn smith_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_smith_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_smith_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4788,14 +5913,21 @@ fn smith_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_smith_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn smith_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_smith_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4805,9 +5937,12 @@ fn smith_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_smith_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_smith_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4817,20 +5952,20 @@ fn smith_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn armand_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_armand_void_fraction_f32(
+fn armand_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_armand_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4840,9 +5975,12 @@ fn armand_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_armand_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_armand_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4852,14 +5990,21 @@ fn armand_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_armand_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn armand_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_armand_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4872,9 +6017,12 @@ fn armand_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_armand_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_armand_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4884,14 +6032,21 @@ fn armand_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_armand_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn armand_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_armand_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4901,9 +6056,12 @@ fn armand_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_armand_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_armand_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4913,20 +6071,20 @@ fn armand_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn lockhart_martinelli_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_f32(
+fn lockhart_martinelli_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -4936,9 +6094,12 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4948,14 +6109,21 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -4968,9 +6136,12 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -4980,14 +6151,21 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn lockhart_martinelli_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -4997,9 +6175,12 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_lockhart_martinelli_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5009,20 +6190,20 @@ fn lockhart_martinelli_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn fauske_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_fauske_void_fraction_f32(
+fn fauske_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fauske_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -5032,9 +6213,12 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fauske_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fauske_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5044,14 +6228,21 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_fauske_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fauske_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fauske_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -5064,9 +6255,12 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fauske_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fauske_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5076,14 +6270,21 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_fauske_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn fauske_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_fauske_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -5093,9 +6294,12 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_fauske_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_fauske_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5105,20 +6309,20 @@ fn fauske_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn huq_loth_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_huq_loth_void_fraction_f32(
+fn huq_loth_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -5128,9 +6332,12 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_huq_loth_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5140,14 +6347,21 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_huq_loth_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn huq_loth_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -5160,9 +6374,12 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_huq_loth_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5172,14 +6389,21 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_huq_loth_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn huq_loth_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -5189,9 +6413,12 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_huq_loth_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_huq_loth_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5201,20 +6428,20 @@ fn huq_loth_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }
 #[test]
-fn baroczy_void_fraction_examples() {
-    // SAFETY: all pointers below refer to aligned local values.
-    unsafe {
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_baroczy_void_fraction_f32(
+fn baroczy_void_fraction_f32_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction_f32(
             0.5_f32,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0_f32,
@@ -5224,9 +6451,12 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_baroczy_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5236,14 +6466,21 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = f64::from(out);
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_baroczy_void_fraction_ratio(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = f64::from(out);
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn baroczy_void_fraction_ratio_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
             &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
@@ -5256,9 +6493,12 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_baroczy_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction(
             0.5,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5268,14 +6508,21 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
-        let mut out = 0.0;
-        let status = rm_fluidtwophase_baroczy_void_fraction_i64(
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+
+#[test]
+fn baroczy_void_fraction_i64_example() {
+    let mut out = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let status = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction_i64(
             1,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
@@ -5285,9 +6532,12 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut out,
             core::ptr::null_mut(),
-        );
-        let mut reference = 0.0;
-        let expected = rm_fluidtwophase_baroczy_void_fraction(
+        )
+    };
+    let mut reference = 0.0;
+    // SAFETY: pointers refer to aligned local values and disjoint outputs.
+    let expected = unsafe {
+        rm_fluidtwophase_baroczy_void_fraction(
             1.0,
             &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
@@ -5297,11 +6547,11 @@ fn baroczy_void_fraction_examples() {
             },
             &raw mut reference,
             core::ptr::null_mut(),
-        );
-        assert_eq!(status, expected);
-        if status == 0 {
-            let value = out;
-            assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
-        }
+        )
+    };
+    assert_eq!(status, expected);
+    if status == 0 {
+        let value = out;
+        assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
     }
 }

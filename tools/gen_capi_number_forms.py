@@ -68,8 +68,10 @@ def wrapper(row: dict[str, str], params: list[tuple[str, bool]], form: str) -> s
             lines += [
                 "            // SAFETY: run checked null; caller guarantees readable alignment.",
                 f"            let {p} = unsafe {{ *{p} }};",
-                f"            let {p} = number::phases({p}, |x, field| "
-                f"number::{convert}(x, field, true))?;",
+                (
+                    f"            let {p} = number::phases({p}, |x, field| "
+                    f"number::{convert}(x, field, true))?;"
+                ),
             ]
         else:
             lines += [
@@ -127,21 +129,22 @@ def example_test(row: dict[str, str]) -> str:
     """Exercise every generated form and the existing float form using index examples."""
     name = row["function"]
     exact = row["ratio"] == "exact"
-    lines = [
-        "#[test]",
-        f"fn {name}_examples() {{",
-        "    // SAFETY: all pointers below refer to aligned local values.",
-        "    unsafe {",
-    ]
+    tests = []
     for form in ("f32", "ratio", "i64"):
         result = "RmRatio { num: 0, den: 1 }" if exact and form != "f32" else "0.0"
-        args = example_args(row, form)
-        lines += [
-            f"        let mut out = {result};",
-            f"        let status = rm_fluidtwophase_{name}_{form}("
-            f"{', '.join(args)}, &raw mut out, core::ptr::null_mut());",
+        args = ", ".join(example_args(row, form))
+        lines = [
+            "#[test]",
+            f"fn {name}_{form}_example() {{",
+            f"    let mut out = {result};",
         ]
-        # Integer arguments use the numerators of the example ratios; compare their plain call.
+        lines += [
+            "    // SAFETY: pointers refer to aligned local values and disjoint outputs.",
+            (
+                f"    let status = unsafe {{ rm_fluidtwophase_{name}_{form}("
+                f"{args}, &raw mut out, core::ptr::null_mut()) }};"
+            ),
+        ]
         plain = example_args(row, "f64") if form != "i64" else example_args(row, "i64")
         if form == "i64":
             plain = [
@@ -149,28 +152,29 @@ def example_test(row: dict[str, str]) -> str:
                 for a in plain
             ]
         lines += [
-            "        let mut reference = 0.0;",
-            f"        let expected = rm_fluidtwophase_{name}({', '.join(plain)}, "
-            "&raw mut reference, core::ptr::null_mut());",
-            "        assert_eq!(status, expected);",
+            "    let mut reference = 0.0;",
+            "    // SAFETY: pointers refer to aligned local values and disjoint outputs.",
+            (
+                f"    let expected = unsafe {{ rm_fluidtwophase_{name}({', '.join(plain)}, "
+                "&raw mut reference, core::ptr::null_mut()) };"
+            ),
+            "    assert_eq!(status, expected);",
         ]
-        value = (
-            "(out.num as f64) / (out.den as f64)"
-            if exact and form != "f32"
-            else "f64::from(out)"
-            if form == "f32"
-            else "out"
-        )
+        value = "f64::from(out)" if form == "f32" else "out"
         if exact and form != "f32":
             value = (
                 "ricemath_fluid_twophase::Fraction::new(i128::from(out.num), "
                 "i128::from(out.den)).unwrap().to_float::<f64>().unwrap()"
             )
         lines += [
-            f"        if status == 0 {{ let value = {value}; "
-            "assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30)); }"
+            (
+                f"    if status == 0 {{ let value = {value}; "
+                "assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30)); }"
+            ),
+            "}\n",
         ]
-    return "\n".join([*lines, "    }", "}\n"])
+        tests.append("\n".join(lines))
+    return "\n".join(tests)
 
 
 def rustfmt(text: str) -> str:
@@ -200,8 +204,8 @@ def outputs() -> dict[Path, str]:
         "RmFluidtwophaseErrorDetail};\n\n"
     )
     tests = (
-        BANNER
-        + "//! Generated calls for every scalar C number form.\nuse ricemath_fluid_twophase_capi::*;\n\n"
+        BANNER + "//! Generated calls for every scalar C number form.\n"
+        "use ricemath_fluid_twophase_capi::*;\n\n"
     )
     for row in selected:
         for form in ("ratio", "i64"):
