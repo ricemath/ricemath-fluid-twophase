@@ -139,3 +139,30 @@ with tempfile.TemporaryDirectory() as temporary:
 "#,
     );
 }
+
+#[test]
+fn given_missing_program_when_repo_tests_then_missing_tool_fails() {
+    const PROGRAM: &str = "ricemath-missing-prerequisite-test";
+    if std::env::var_os("RICEMATH_TOOL_PROBE").is_some() {
+        assert!(!can_start(PROGRAM));
+        return;
+    }
+    for required in ["0", "1"] {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "given_missing_program_when_repo_tests_then_missing_tool_fails",
+                "--nocapture",
+            ])
+            .env("RICEMATH_TOOL_PROBE", "1")
+            .env("RICEMATH_REPO_TESTS", required)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.success(), required == "0");
+        if required == "1" {
+            let text = String::from_utf8_lossy(&output.stdout).into_owned()
+                + &String::from_utf8_lossy(&output.stderr);
+            assert!(text.contains(&format!("MISSING TOOL: {PROGRAM}")), "{text}");
+        }
+    }
+}

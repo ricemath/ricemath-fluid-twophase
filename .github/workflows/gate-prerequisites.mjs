@@ -35,7 +35,7 @@ function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = 
       if (tool === 'python3') body = 'if [ "$1" = -c ]; then exit 0; fi; echo "prerequisites passed"; exit 73';
       if (tool === 'cargo' && component) body = `if [ "$1" = "${component}" ]; then exit 9; fi; exit 0`;
       if (tool === 'perl' && module) body = `case "$1" in -M${module}) exit 9;; esac; exit 0`;
-      if (tool === 'python3' && ['pytest', 'setuptools', 'wheel', 'pip', 'venv'].includes(module)) body = `if [ "$2" = "import ${module}" ]; then exit 9; fi; exit 0`;
+      if (tool === 'python3' && ['pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath'].includes(module)) body = `if [ "$2" = "import ${module}" ]; then exit 9; fi; exit 0`;
       if (tool === 'Rscript' && ['testthat', 'codetools'].includes(module)) body = `if [ "$2" = "library(${module})" ]; then exit 9; fi; exit 0`;
       if (tool === 'gprls' && module === 'AUnit') body = 'exit 9';
       if (tool === 'php' && module === 'PHP ffi') body = 'exit 9';
@@ -72,7 +72,7 @@ for (const target of targets) {
 test('Given failing rustup, when the gate runs, then it reports the failure', () => {
   failsBeforeBuild(runGate({ rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'testthat', 'codetools', 'AUnit', 'PHP ffi']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'mpmath', 'testthat', 'codetools', 'AUnit', 'PHP ffi']) {
   test(`Given missing ${module}, when the gate runs, then it reports the module`, () => {
     failsBeforeBuild(runGate({ module }), module);
   });
