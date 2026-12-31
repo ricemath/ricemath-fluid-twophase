@@ -86,7 +86,9 @@ def _crate_functions(root: pathlib.Path) -> set[str]:
     # Generated forms inherit the page of their plain function.
     generated = set()
     for path in (root / "src" / "generated").glob("*.rs"):
-        generated.update(re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE))
+        generated.update(
+            re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+        )
     return names - generated
 
 

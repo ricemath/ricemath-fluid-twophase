@@ -9,8 +9,10 @@ fn exact_scalar_forms_agree_with_plain_functions() {
     for (numerator, denominator) in [(0_i64, 1_i64), (1, 2), (1, 1)] {
         let exact = thom_void_fraction_ratio((numerator, denominator), 2_i64).unwrap();
         let plain = ricemath_fluid_twophase::boiling_condensation::thom_void_fraction(
-            (numerator, denominator).to_f64().unwrap(), 2.0,
-        ).unwrap();
+            (numerator, denominator).to_f64().unwrap(),
+            2.0,
+        )
+        .unwrap();
         assert_eq!(exact.to_f64().unwrap(), plain);
     }
 }
