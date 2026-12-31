@@ -348,7 +348,7 @@ static void jump_and_f32(void) {
     CHECK(fval == 7.0F, "f32 output unchanged");
 }
 
-/* FNV-1a of the plain header at the baseline of this row. */
+/* FNV-1a of the C header, including the additive integer and ratio forms. */
 static uint64_t fnv(const unsigned char *p, size_t n) {
     uint64_t h = 0xcbf29ce484222325ULL;
     for (size_t i = 0; i < n; i++) {
@@ -366,8 +366,8 @@ static void header_unchanged(const char *header_path) {
         n = fread(buf, 1, sizeof buf, f);
         (void)fclose(f);
     }
-    CHECK(n == 22849U, "plain header has its baseline size");
-    CHECK(fnv(buf, n) == 0x154ab9507f2f37cdULL, "plain header is byte for byte unchanged");
+    CHECK(n == 43564U, "C header has its expected size");
+    CHECK(fnv(buf, n) == 0x0508a17df5595573ULL, "C header matches its ABI snapshot");
 }
 
 static void abi_numbers(void) {
