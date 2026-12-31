@@ -346,10 +346,8 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
         return ["tools/lint/ruff-baseline.toml: missing"]
     pairs, faults = baseline_pairs(path.read_text(encoding="utf-8"))
     ruff = shutil.which("ruff")
-    if not run_ruff:
-        return faults
-    if ruff is None:
-        return [*faults, "MISSING TOOL: ruff"]
+    if not run_ruff or ruff is None:
+        return faults + (["MISSING TOOL: ruff"] if run_ruff else [])
     py = [str(p.resolve()) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults

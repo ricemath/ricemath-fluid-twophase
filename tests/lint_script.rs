@@ -45,8 +45,8 @@ impl Sandbox {
         fs::write(repo.join("capi/a.c"), "int a;\n").unwrap();
         fs::write(repo.join("cobol/a.cbl"), "x\n").unwrap();
         for tool in [
-            "git", "sh", "dirname", "mktemp", "grep", "sort", "cut", "rm", "touch", "cat", "sed",
-            "tee",
+            "git", "python3", "sh", "dirname", "mktemp", "grep", "sort", "cut", "rm", "touch",
+            "cat", "sed", "tee",
         ] {
             std::os::unix::fs::symlink(find_in_path(tool), bin.join(tool)).unwrap();
         }
