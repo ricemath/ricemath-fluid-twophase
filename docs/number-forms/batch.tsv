@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-homogeneous_void_fraction_batch	yes	native	-	rounded	yes		?	?
-homogeneous_density_batch	yes	native	-	rounded	yes		?	?
-mcadams_viscosity_batch	yes	native	-	rounded	yes		?	?
-slip_void_fraction_batch	yes	native	-	rounded	yes		?	?
+homogeneous_void_fraction_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+homogeneous_density_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+mcadams_viscosity_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+slip_void_fraction_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
