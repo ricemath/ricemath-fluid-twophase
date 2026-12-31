@@ -6,3 +6,4 @@ Read API, package layout, bibliography and gate environment; discovered compiled
 Added Node regression tests first and observed all three fail without the checker/catalog. Supplied checker is written and passes strict Ruff; catalog metadata is being taken from the function page and bibliography.
 C backend built successfully. Extracted documented input units, meanings, result descriptions and original README examples; next generate all 60 entries, add plain-language queries, and compare example outputs.
 - 2026-12-31T11:11:43Z launcher: no commit for 60 s; 248 s elapsed. Files changed so far: docs/worker-notes/demand-77d86ad1b0434795baad3afa51dec9ae.md, tests/assistant.test.mjs, tools/check_assistant.py.
+Authored all 60 descriptions and 47 questions across nine groups. Catalog uses documented SI units, real spreadsheet aliases and bibliography keys; validating search rankings and example results now.
