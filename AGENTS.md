@@ -36,8 +36,9 @@
 5. The fixture header names the generator, its version, the Python, mpmath, numpy and `fluids`
    versions, the date and the precision. The tolerance of each row is in the row; the rules are in the
    header and in the helper docs of `tests/common/`.
-6. The generator needs mpmath, numpy and `fluids`. The gate does not run this generator. Repository tests use mpmath for the
-   critical-fittings reproducibility check; the gate checks for that module up front.
+6. The generator needs mpmath, numpy and `fluids`. The gate does not run this generator.
+   Repository tests use mpmath for the critical-fittings reproducibility check; the gate checks
+   for that module up front.
 
 ## 3. One file set per row
 
