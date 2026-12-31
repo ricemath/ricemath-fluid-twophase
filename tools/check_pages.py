@@ -275,6 +275,15 @@ def self_test() -> int:
             ),
             1,
         ),
+        (
+            "generic registry absence",
+            good,
+            other.replace(
+                "## Release notes",
+                "## Release notes\n\nThe C library is not in a package registry.",
+            ),
+            1,
+        ),
     ]
     failed = 0
     failed += _prep_cases(lib, good, notes)
