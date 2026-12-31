@@ -1252,7 +1252,12 @@ fn readme_example_quick_start_error() {
 #[test]
 fn worked_examples_blocks_match_printed_results() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))
+    let pages = root.join("docs/pages");
+    if !pages.is_dir() {
+        println!("worked examples page check skipped outside repository checkout");
+        return;
+    }
+    let page = std::fs::read_to_string(pages.join("examples.md"))
         .expect("worked examples page is present in the repository checkout");
     let mut count = 0;
     for example in page.split("## ").skip(1) {
