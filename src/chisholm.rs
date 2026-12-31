@@ -112,6 +112,26 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
 /// # References
 /// - Kind: definition. Method: `docs/methods/chisholm.md#martinelli_parameter`.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
+/// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
+///
+/// Formula: X = sqrt(dp_l / dp_g); phi_l^2 = 1 + C / X + 1 / X^2; phi_g^2 = 1 + C X + X^2; dp =
+/// phi_l^2 dp_l = dp_l + C sqrt(dp_l dp_g) + dp_g; C = 20, 12, 10, 5 (tt, vt, tv, vv)
+///
+/// Domain: dp_liquid finite >= 0, dp_gas finite > 0 (martinelli_parameter) or >= 0 (gradient);
+/// martinelli finite > 0 (liquid) or >= 0 (gas); c finite >= 0; NoValue above the largest value of
+/// the type
+///
+/// Spec citations (not read; no new source claim):
+/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
+/// phase two-component flow in pipes (paper, 1949 as commonly cited)
+/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
+/// (paper, 1967 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_positive("dp_gas", dp_gas)?;
@@ -161,6 +181,26 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// # References
 /// - Kind: definition. Method: `docs/methods/chisholm.md#chisholm_liquid_multiplier`.
 /// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
+/// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
+///
+/// Formula: X = sqrt(dp_l / dp_g); phi_l^2 = 1 + C / X + 1 / X^2; phi_g^2 = 1 + C X + X^2; dp =
+/// phi_l^2 dp_l = dp_l + C sqrt(dp_l dp_g) + dp_g; C = 20, 12, 10, 5 (tt, vt, tv, vv)
+///
+/// Domain: dp_liquid finite >= 0, dp_gas finite > 0 (martinelli_parameter) or >= 0 (gradient);
+/// martinelli finite > 0 (liquid) or >= 0 (gas); c finite >= 0; NoValue above the largest value of
+/// the type
+///
+/// Spec citations (not read; no new source claim):
+/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
+/// phase two-component flow in pipes (paper, 1949 as commonly cited)
+/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
+/// (paper, 1967 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -209,6 +249,26 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// # References
 /// - Kind: definition. Method: `docs/methods/chisholm.md#chisholm_gas_multiplier`.
 /// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
+/// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
+///
+/// Formula: X = sqrt(dp_l / dp_g); phi_l^2 = 1 + C / X + 1 / X^2; phi_g^2 = 1 + C X + X^2; dp =
+/// phi_l^2 dp_l = dp_l + C sqrt(dp_l dp_g) + dp_g; C = 20, 12, 10, 5 (tt, vt, tv, vv)
+///
+/// Domain: dp_liquid finite >= 0, dp_gas finite > 0 (martinelli_parameter) or >= 0 (gradient);
+/// martinelli finite > 0 (liquid) or >= 0 (gas); c finite >= 0; NoValue above the largest value of
+/// the type
+///
+/// Spec citations (not read; no new source claim):
+/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
+/// phase two-component flow in pipes (paper, 1949 as commonly cited)
+/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
+/// (paper, 1967 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
     check_non_negative("c", c)?;
@@ -259,6 +319,26 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// # References
 /// - Kind: definition. Method: `docs/methods/chisholm.md#lockhart_martinelli_gradient`.
 /// - see-also: Chisholm (1967), A theoretical basis for the Lockhart-Martinelli correlation for two-phase flow; locator missing; not read by anyone here.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
+/// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
+///
+/// Formula: X = sqrt(dp_l / dp_g); phi_l^2 = 1 + C / X + 1 / X^2; phi_g^2 = 1 + C X + X^2; dp =
+/// phi_l^2 dp_l = dp_l + C sqrt(dp_l dp_g) + dp_g; C = 20, 12, 10, 5 (tt, vt, tv, vv)
+///
+/// Domain: dp_liquid finite >= 0, dp_gas finite > 0 (martinelli_parameter) or >= 0 (gradient);
+/// martinelli finite > 0 (liquid) or >= 0 (gas); c finite >= 0; NoValue above the largest value of
+/// the type
+///
+/// Spec citations (not read; no new source claim):
+/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
+/// phase two-component flow in pipes (paper, 1949 as commonly cited)
+/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
+/// (paper, 1967 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
     check_non_negative("dp_gas", dp_gas)?;
@@ -298,6 +378,26 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// - Kind: constants. Method: `docs/methods/chisholm.md#chisholm_b_coefficient`.
 /// - constants: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
+/// chisholm_b_multiplier, chisholm_b_gradient].
+///
+/// Formula: Gamma = sqrt(dp_go)/sqrt(dp_lo); Gamma <= 9.5: B = 4.8 (G <= 500), 2400/G (500 < G <
+/// 1900), 55/sqrt(G) (G >= 1900); 9.5 < Gamma <= 28: B = 520/(Gamma sqrt(G)) (G <= 600), 21/Gamma
+/// (G > 600); Gamma > 28: B = 15000/(Gamma^2 sqrt(G)); phi_lo^2 = 1 + (Gamma^2 - 1) (B (x
+/// (1-x))^0.875 + x^1.75); gradient = phi_lo^2 dp_lo
+///
+/// Domain: Published validity ranges not read; extrapolated. x finite in [0,1]; other inputs finite
+/// positive, checked in argument order. mass_flux in kg/(m^2 s), exception to C2. Gamma = 28
+/// belongs to the middle band, matching fluids 1.3.1; the quoted form leaves that point open.
+/// Nonfinite results give NoValue.
+///
+/// Spec citations (not read; no new source claim):
+/// - Chisholm (1973), commonly quoted B-coefficient form
+/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// <!-- sverif-spec:end -->
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
     check_positive("gamma", gamma)?;
     check_positive("mass_flux", mass_flux)?;
@@ -351,6 +451,26 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_b_multiplier`.
 /// - formula: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
+/// chisholm_b_multiplier, chisholm_b_gradient].
+///
+/// Formula: Gamma = sqrt(dp_go)/sqrt(dp_lo); Gamma <= 9.5: B = 4.8 (G <= 500), 2400/G (500 < G <
+/// 1900), 55/sqrt(G) (G >= 1900); 9.5 < Gamma <= 28: B = 520/(Gamma sqrt(G)) (G <= 600), 21/Gamma
+/// (G > 600); Gamma > 28: B = 15000/(Gamma^2 sqrt(G)); phi_lo^2 = 1 + (Gamma^2 - 1) (B (x
+/// (1-x))^0.875 + x^1.75); gradient = phi_lo^2 dp_lo
+///
+/// Domain: Published validity ranges not read; extrapolated. x finite in [0,1]; other inputs finite
+/// positive, checked in argument order. mass_flux in kg/(m^2 s), exception to C2. Gamma = 28
+/// belongs to the middle band, matching fluids 1.3.1; the quoted form leaves that point open.
+/// Nonfinite results give NoValue.
+///
+/// Spec citations (not read; no new source claim):
+/// - Chisholm (1973), commonly quoted B-coefficient form
+/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// <!-- sverif-spec:end -->
 pub fn chisholm_b_multiplier<T: Float>(
     x: T,
     dp_liquid_only: T,
@@ -401,6 +521,26 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// - Kind: published. Method: `docs/methods/chisholm.md#chisholm_b_gradient`.
 /// - formula: Chisholm (1973), Pressure gradients due to friction during the flow of evaporating two-phase mixtures in smooth tubes and channels, doi:10.1016/0017-9310(73)90063-x; locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
+/// chisholm_b_multiplier, chisholm_b_gradient].
+///
+/// Formula: Gamma = sqrt(dp_go)/sqrt(dp_lo); Gamma <= 9.5: B = 4.8 (G <= 500), 2400/G (500 < G <
+/// 1900), 55/sqrt(G) (G >= 1900); 9.5 < Gamma <= 28: B = 520/(Gamma sqrt(G)) (G <= 600), 21/Gamma
+/// (G > 600); Gamma > 28: B = 15000/(Gamma^2 sqrt(G)); phi_lo^2 = 1 + (Gamma^2 - 1) (B (x
+/// (1-x))^0.875 + x^1.75); gradient = phi_lo^2 dp_lo
+///
+/// Domain: Published validity ranges not read; extrapolated. x finite in [0,1]; other inputs finite
+/// positive, checked in argument order. mass_flux in kg/(m^2 s), exception to C2. Gamma = 28
+/// belongs to the middle band, matching fluids 1.3.1; the quoted form leaves that point open.
+/// Nonfinite results give NoValue.
+///
+/// Spec citations (not read; no new source claim):
+/// - Chisholm (1973), commonly quoted B-coefficient form
+/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// <!-- sverif-spec:end -->
 pub fn chisholm_b_gradient<T: Float>(
     x: T,
     dp_liquid_only: T,

@@ -96,6 +96,27 @@ use crate::phases::Phases;
 /// # References
 /// - Kind: derived. Method: `docs/methods/void_drift.md#drift_flux_void_fraction`.
 /// - see-also: Zuber (1965), Average volumetric concentration in two-phase flow systems (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/void_drift.yaml`; shared relations for [drift_flux_void_fraction,
+/// rouhani_axelsson_void_fraction].
+///
+/// Formula: alpha = (x / rho_g) / (C0 (x / rho_g + (1 - x) / rho_l) + v_gj / G); Rouhani-Axelsson:
+/// C0 = 1 + 0.12 (1 - x), v_gj = 1.18 (1 - x) (g sigma (rho_l - rho_g))^0.25 / rho_l^0.5
+///
+/// Domain: x finite in [0, 1]; mass_flux, sigma, g finite > 0; c0 finite >= 1; drift_velocity
+/// finite >= 0 (else InvalidInput with the name); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow systems
+/// (paper, 1965 as commonly cited; the drift-flux model)
+/// - Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the subcooled
+/// and quality boiling regions (paper, 1970 as commonly cited)
+/// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
+/// Atlas, 1993 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -161,6 +182,27 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - formula: Steiner (1993), VDI Heat Atlas, the form of the Rouhani-Axelsson correlation for horizontal tubes (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/void_drift.yaml`; shared relations for [drift_flux_void_fraction,
+/// rouhani_axelsson_void_fraction].
+///
+/// Formula: alpha = (x / rho_g) / (C0 (x / rho_g + (1 - x) / rho_l) + v_gj / G); Rouhani-Axelsson:
+/// C0 = 1 + 0.12 (1 - x), v_gj = 1.18 (1 - x) (g sigma (rho_l - rho_g))^0.25 / rho_l^0.5
+///
+/// Domain: x finite in [0, 1]; mass_flux, sigma, g finite > 0; c0 finite >= 1; drift_velocity
+/// finite >= 0 (else InvalidInput with the name); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow systems
+/// (paper, 1965 as commonly cited; the drift-flux model)
+/// - Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the subcooled
+/// and quality boiling regions (paper, 1970 as commonly cited)
+/// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
+/// Atlas, 1993 as commonly cited)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -230,6 +272,26 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// - Kind: published. Method: `docs/methods/void_drift.md#gregory_scott_void_fraction`.
 /// - formula: Gregory (n.d.), Gregory and Scott, void fraction with C0 = 1.19 (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
+/// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
+///
+/// Formula: alpha = x / (C0 (x + (1 - x) rho_g / rho_l) + rho_g v_gj / G); Gregory-Scott: C0 =
+/// 1.19, v_gj = 0; NWD: C0 = 1.2, v_gj = 0.35 sqrt(g D); Dix: C0 = beta + beta^(1 - b) (1 -
+/// beta)^b, beta homogeneous void fraction, b = (rho_g / rho_l)^0.1, v_gj = 2.9 (g sigma (rho_l -
+/// rho_g) / rho_l^2)^0.25; Rouhani II: C0 = 1 + 0.2 (1 - x) (g D)^0.25 (rho_l / G)^0.5, v_gj = 1.18
+/// (1 - x) (g sigma (rho_l - rho_g) / rho_l^2)^0.25
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, g finite > 0 (else InvalidInput with the
+/// name, in argument order); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
+/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     // The drift term is zero, so the mass flux is any positive number.
@@ -278,6 +340,26 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// - Kind: published. Method: `docs/methods/void_drift.md#nicklin_wilkes_davidson_void_fraction`.
 /// - formula: Nicklin and others (n.d.), Nicklin, Wilkes and Davidson, drift velocity of a bubble (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
+/// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
+///
+/// Formula: alpha = x / (C0 (x + (1 - x) rho_g / rho_l) + rho_g v_gj / G); Gregory-Scott: C0 =
+/// 1.19, v_gj = 0; NWD: C0 = 1.2, v_gj = 0.35 sqrt(g D); Dix: C0 = beta + beta^(1 - b) (1 -
+/// beta)^b, beta homogeneous void fraction, b = (rho_g / rho_l)^0.1, v_gj = 2.9 (g sigma (rho_l -
+/// rho_g) / rho_l^2)^0.25; Rouhani II: C0 = 1 + 0.2 (1 - x) (g D)^0.25 (rho_l / G)^0.5, v_gj = 1.18
+/// (1 - x) (g sigma (rho_l - rho_g) / rho_l^2)^0.25
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, g finite > 0 (else InvalidInput with the
+/// name, in argument order); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
+/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -341,6 +423,26 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// - Kind: published. Method: `docs/methods/void_drift.md#dix_void_fraction`.
 /// - formula: Dix (n.d.), Dix, distribution parameter (the year and title are not recorded in this repository); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
+/// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
+///
+/// Formula: alpha = x / (C0 (x + (1 - x) rho_g / rho_l) + rho_g v_gj / G); Gregory-Scott: C0 =
+/// 1.19, v_gj = 0; NWD: C0 = 1.2, v_gj = 0.35 sqrt(g D); Dix: C0 = beta + beta^(1 - b) (1 -
+/// beta)^b, beta homogeneous void fraction, b = (rho_g / rho_l)^0.1, v_gj = 2.9 (g sigma (rho_l -
+/// rho_g) / rho_l^2)^0.25; Rouhani II: C0 = 1 + 0.2 (1 - x) (g D)^0.25 (rho_l / G)^0.5, v_gj = 1.18
+/// (1 - x) (g sigma (rho_l - rho_g) / rho_l^2)^0.25
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, g finite > 0 (else InvalidInput with the
+/// name, in argument order); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
+/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn dix_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
@@ -411,6 +513,26 @@ pub fn dix_void_fraction<T: Float>(
 /// - Kind: published. Method: `docs/methods/void_drift.md#rouhani_axelsson_2_void_fraction`.
 /// - formula: Rouhani (1970), Calculation of void volume fraction in the subcooled and quality boiling regions (the title as the spec of `void_drift` names it); locator missing; not read by anyone here.
 /// - Status: open gap; the source is not closed yet (docs/missing-citations.txt).
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
+/// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
+///
+/// Formula: alpha = x / (C0 (x + (1 - x) rho_g / rho_l) + rho_g v_gj / G); Gregory-Scott: C0 =
+/// 1.19, v_gj = 0; NWD: C0 = 1.2, v_gj = 0.35 sqrt(g D); Dix: C0 = beta + beta^(1 - b) (1 -
+/// beta)^b, beta homogeneous void fraction, b = (rho_g / rho_l)^0.1, v_gj = 2.9 (g sigma (rho_l -
+/// rho_g) / rho_l^2)^0.25; Rouhani II: C0 = 1 + 0.2 (1 - x) (g D)^0.25 (rho_l / G)^0.5, v_gj = 1.18
+/// (1 - x) (g sigma (rho_l - rho_g) / rho_l^2)^0.25
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, g finite > 0 (else InvalidInput with the
+/// name, in argument order); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
+/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
+/// - fluids (MIT), fluids 1.3.1
+/// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(
     x: T,
     phases: Phases<T>,
