@@ -165,7 +165,7 @@ fn slip_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn slip_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -345,7 +345,7 @@ fn homogeneous_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn homogeneous_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -524,7 +524,7 @@ fn homogeneous_density_ratio_invalid_input() {
 
 #[test]
 fn homogeneous_density_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -703,7 +703,7 @@ fn mcadams_viscosity_ratio_invalid_input() {
 
 #[test]
 fn mcadams_viscosity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -882,7 +882,7 @@ fn lockhart_martinelli_xtt_ratio_invalid_input() {
 
 #[test]
 fn lockhart_martinelli_xtt_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -981,7 +981,7 @@ fn thom_void_fraction_i64_example() {
 }
 #[test]
 fn thom_void_fraction_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1120,7 +1120,7 @@ fn thom_boiling_superheat_ratio_invalid_input() {
 
 #[test]
 fn thom_boiling_superheat_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1279,7 +1279,7 @@ fn cooper_pool_boiling_htc_ratio_invalid_input() {
 
 #[test]
 fn cooper_pool_boiling_htc_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1387,7 +1387,7 @@ fn chen_enhancement_factor_ratio_invalid_input() {
 
 #[test]
 fn chen_enhancement_factor_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1492,7 +1492,7 @@ fn chen_suppression_factor_ratio_invalid_input() {
 
 #[test]
 fn chen_suppression_factor_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1693,7 +1693,7 @@ fn nusselt_vertical_condensation_htc_ratio_invalid_input() {
 
 #[test]
 fn nusselt_vertical_condensation_htc_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1833,7 +1833,7 @@ fn shah_condensation_htc_ratio_invalid_input() {
 
 #[test]
 fn shah_condensation_htc_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -1962,7 +1962,7 @@ fn martinelli_parameter_ratio_invalid_input() {
 
 #[test]
 fn martinelli_parameter_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2071,7 +2071,7 @@ fn chisholm_liquid_multiplier_i64_example() {
 }
 #[test]
 fn chisholm_liquid_multiplier_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2180,7 +2180,7 @@ fn chisholm_gas_multiplier_i64_example() {
 }
 #[test]
 fn chisholm_gas_multiplier_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2320,7 +2320,7 @@ fn lockhart_martinelli_gradient_ratio_invalid_input() {
 
 #[test]
 fn lockhart_martinelli_gradient_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2449,7 +2449,7 @@ fn chisholm_b_coefficient_ratio_invalid_input() {
 
 #[test]
 fn chisholm_b_coefficient_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2596,7 +2596,7 @@ fn chisholm_b_multiplier_ratio_invalid_input() {
 
 #[test]
 fn chisholm_b_multiplier_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2745,7 +2745,7 @@ fn chisholm_b_gradient_ratio_invalid_input() {
 
 #[test]
 fn chisholm_b_gradient_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -2869,7 +2869,7 @@ fn critical_pressure_ratio_leung_ratio_invalid_input() {
 
 #[test]
 fn critical_pressure_ratio_leung_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3014,7 +3014,7 @@ fn critical_mass_flux_leung_ratio_invalid_input() {
 
 #[test]
 fn critical_mass_flux_leung_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3148,7 +3148,7 @@ fn critical_slip_ratio_fauske_ratio_invalid_input() {
 
 #[test]
 fn critical_slip_ratio_fauske_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3281,7 +3281,7 @@ fn critical_slip_ratio_moody_ratio_invalid_input() {
 
 #[test]
 fn critical_slip_ratio_moody_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3401,7 +3401,7 @@ fn fitting_multiplier_homogeneous_i64_example() {
 }
 #[test]
 fn fitting_multiplier_homogeneous_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3528,7 +3528,7 @@ fn fitting_multiplier_chisholm_i64_example() {
 }
 #[test]
 fn fitting_multiplier_chisholm_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3725,7 +3725,7 @@ fn drift_flux_quality_ratio_invalid_input() {
 
 #[test]
 fn drift_flux_quality_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -3914,7 +3914,7 @@ fn total_superficial_velocity_ratio_invalid_input() {
 
 #[test]
 fn total_superficial_velocity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4101,7 +4101,7 @@ fn superficial_gas_velocity_ratio_invalid_input() {
 
 #[test]
 fn superficial_gas_velocity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4288,7 +4288,7 @@ fn superficial_liquid_velocity_ratio_invalid_input() {
 
 #[test]
 fn superficial_liquid_velocity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4408,7 +4408,7 @@ fn equilibrium_quality_i64_example() {
 }
 #[test]
 fn equilibrium_quality_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4590,7 +4590,7 @@ fn slip_quality_ratio_invalid_input() {
 
 #[test]
 fn slip_quality_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4777,7 +4777,7 @@ fn slip_ratio_ratio_invalid_input() {
 
 #[test]
 fn slip_ratio_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -4999,7 +4999,7 @@ fn friedel_multiplier_ratio_invalid_input() {
 
 #[test]
 fn friedel_multiplier_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5136,7 +5136,7 @@ fn two_phase_froude_number_i64_example() {
 }
 #[test]
 fn two_phase_froude_number_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5257,7 +5257,7 @@ fn two_phase_weber_number_i64_example() {
 }
 #[test]
 fn two_phase_weber_number_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5385,7 +5385,7 @@ fn friction_gradient_i64_example() {
 }
 #[test]
 fn friction_gradient_ratio_invalid_input() {
-    for invalid in [RmRatio { num: 1, den: 0 }] {
+    for invalid in [RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }] {
         let mut out = RmRatio { num: 17, den: 1 };
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5527,7 +5527,7 @@ fn muller_steinhagen_heck_gradient_ratio_invalid_input() {
 
 #[test]
 fn muller_steinhagen_heck_gradient_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5702,7 +5702,7 @@ fn void_weighted_density_ratio_invalid_input() {
 
 #[test]
 fn void_weighted_density_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -5888,7 +5888,7 @@ fn momentum_density_ratio_invalid_input() {
 
 #[test]
 fn momentum_density_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -6144,7 +6144,7 @@ fn acceleration_pressure_change_ratio_invalid_input() {
 
 #[test]
 fn acceleration_pressure_change_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -6395,7 +6395,7 @@ fn homogeneous_acceleration_pressure_change_ratio_invalid_input() {
 
 #[test]
 fn homogeneous_acceleration_pressure_change_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -6596,7 +6596,7 @@ fn hydrostatic_gradient_ratio_invalid_input() {
 
 #[test]
 fn hydrostatic_gradient_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -6791,7 +6791,7 @@ fn gas_velocity_ratio_invalid_input() {
 
 #[test]
 fn gas_velocity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -6986,7 +6986,7 @@ fn liquid_velocity_ratio_invalid_input() {
 
 #[test]
 fn liquid_velocity_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -7188,7 +7188,7 @@ fn drift_flux_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn drift_flux_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -7391,7 +7391,7 @@ fn rouhani_axelsson_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn rouhani_axelsson_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -7573,7 +7573,7 @@ fn gregory_scott_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn gregory_scott_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -7773,7 +7773,7 @@ fn nicklin_wilkes_davidson_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn nicklin_wilkes_davidson_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -7976,7 +7976,7 @@ fn dix_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn dix_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -8186,7 +8186,7 @@ fn rouhani_axelsson_2_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn rouhani_axelsson_2_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -8369,7 +8369,7 @@ fn zivi_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn zivi_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -8548,7 +8548,7 @@ fn chisholm_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn chisholm_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -8727,7 +8727,7 @@ fn smith_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn smith_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -8906,7 +8906,7 @@ fn armand_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn armand_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -9085,7 +9085,7 @@ fn lockhart_martinelli_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn lockhart_martinelli_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -9264,7 +9264,7 @@ fn fauske_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn fauske_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -9443,7 +9443,7 @@ fn huq_loth_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn huq_loth_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {
@@ -9622,7 +9622,7 @@ fn baroczy_void_fraction_ratio_invalid_input() {
 
 #[test]
 fn baroczy_void_fraction_i64_invalid_input() {
-    for invalid in [9_007_199_254_740_993] {
+    for invalid in [9_007_199_254_740_993, -9_007_199_254_740_993] {
         let mut out = 17.0_f64;
         // SAFETY: pointers refer to aligned disjoint local storage.
         let status = unsafe {

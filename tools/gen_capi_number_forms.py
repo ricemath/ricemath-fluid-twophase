@@ -189,14 +189,14 @@ def edge_tests(row: dict[str, str], params: list[tuple[str, bool]]) -> str:
         args = example_args(row, form)
         args[first] = "invalid"
         invalids = (
-            "[RmRatio { num: 1, den: 0 }]"
+            "[RmRatio { num: 1, den: 0 }, RmRatio { num: -1, den: 0 }]"
             if exact
             else (
                 "[RmRatio { num: 1, den: 0 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }]"
             )
         )
         if form == "i64":
-            invalids = "[9_007_199_254_740_993]"
+            invalids = "[9_007_199_254_740_993, -9_007_199_254_740_993]"
         result = "RmRatio { num: 17, den: 1 }" if exact else "17.0_f64"
         call = f"rm_fluidtwophase_{name}_{form}({', '.join(args)}, "
         call += "&raw mut out, core::ptr::null_mut())"
