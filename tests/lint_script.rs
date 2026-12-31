@@ -166,5 +166,5 @@ fn missing_tool_fails() {
     fs::remove_file(sb.bin.join("cobc")).unwrap();
     let out = sb.run(&["cobol"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("required tool cobc"), "{}", text(&out));
+    assert!(text(&out).contains("MISSING TOOL: cobc"), "{}", text(&out));
 }
