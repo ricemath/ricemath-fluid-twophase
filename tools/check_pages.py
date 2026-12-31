@@ -51,6 +51,10 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["java/README.md", "csharp/README.md"]
 PAGES += ["fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
@@ -143,6 +147,8 @@ def _check_text(rel: str, name: str, text: str) -> list[str]:
         errors.append(f"{rel}: the section ## Release notes is missing")
     body = text.split("\n## Technical notes", maxsplit=1)[0]
     errors.extend(f"{rel}: banned text '{word}'" for word in BANNED if word in body)
+    if REGISTRY_ABSENCE.search(body):
+        errors.append(f"{rel}: registry absence wording is not allowed")
     return errors
 
 
@@ -258,6 +264,7 @@ def self_test() -> int:
         ),
         ("not left out", good, cut + FOOTER + "\n", 1),
         ("technical notes", good, other + "\n## Technical notes\n\nfixture\n", 0),
+        ("registry absence names page", good, other.replace("## Release notes", "## Release notes\n\nThe package is not on NuGet yet."), 1),
     ]
     failed = 0
     failed += _prep_cases(lib, good, notes)
