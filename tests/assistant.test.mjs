@@ -21,6 +21,11 @@ test('all questions find their function and all examples reproduce their result'
 test('the imported package resource equals the documented catalog', () => {
   run(['-c', `from importlib.resources import files
 from pathlib import Path
+import os
+import pyrmathfluidtwophase as package
+if os.environ.get('ASSISTANT_PYTHON'):
+    assert package.BACKEND == 'pyo3'
+    assert 'wheel-venv' in str(files('pyrmathfluidtwophase'))
 assert files('pyrmathfluidtwophase').joinpath('assistant.json').read_bytes() == Path('docs/assistant/functions.json').read_bytes()
 `]);
 });
