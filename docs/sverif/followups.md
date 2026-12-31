@@ -55,3 +55,16 @@ The commands below are focused checks; the factory runs the full gate.
   Its non-writing companion tests/plain_api_unchanged.rs checks the pinned API.
 - D7.8, full gate on this head: reserved for the factory by this session's
   explicit rule. No `GATE GREEN` result for this head is claimed here.
+
+## Focused validation of this repair
+
+- `MW_TEST_SELECT=0 mw-test --full tests/sverif.rs`: 66 passed, 0 failed,
+  0 ignored. The new checks execute in well under one minute.
+- The same SVERIF target with `--no-default-features`: 66 passed.
+- All 14 release integration targets and tests/plain_api_unchanged.rs passed
+  together through `mw-test --full`.
+- `cargo test --offline --locked -j 2 --doc`: 197 passed.
+- Focused clippy with warnings denied, rustfmt, ruff, bibliography consistency,
+  spec checks, generated spec-doc checks and fixture integrity checks passed.
+- The new gate part runs the generated spec-doc consistency check. The whole
+  gate remains a factory check, not a result claimed by this session.
