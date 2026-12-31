@@ -317,7 +317,6 @@ import tempfile
 # Paths outside src/, tests/ and examples/ that Cargo.toml `include` adds: tests read them.
 EXTRA = (
     "docs/metadata.toml",
-    "docs/pages/examples.md",
     "docs/guide/accuracy-and-validation.md",
     "docs/guide/handle-errors-inputs-and-precision.md",
     "docs/guide/install-and-homogeneous-void-fraction.md",
