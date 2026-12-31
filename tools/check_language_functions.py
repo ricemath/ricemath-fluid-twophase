@@ -223,7 +223,7 @@ def merge_test() -> list[str]:
         root = Path(tmp)
 
         def run(*args: str) -> subprocess.CompletedProcess[str]:
-            return subprocess.run(  # noqa: S603
+            return subprocess.run(
                 [git, "-c", "user.name=t", "-c", "user.email=t@t", *args],
                 cwd=root, capture_output=True, text=True, check=False,
             )
