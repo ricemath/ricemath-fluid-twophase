@@ -8,14 +8,7 @@ This library gives you the pressure drop, the void fraction and other values for
 
 You need Java 22 or newer. The package uses the Foreign Function and Memory API, which is final since Java 22. It needs no other package.
 
-The package is not on Maven Central yet. Until then, build it from the source. Do these steps in the repository folder:
-
-1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
-2. Compile the Java files: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
-3. Make the jar: `jar --create --file build/ricemath-fluid-twophase.jar -C build/classes .`
-4. Put the jar on your class path. Start Java with `--enable-native-access=ALL-UNNAMED` and `-Dricemath.fluid-twophase.lib=<full path of the C library in target/release/>`.
-
-When the package is on Maven Central, this command installs it (version 0.1.2):
+Install with Maven using version 0.1.2:
 
 ```xml
 <dependency>
@@ -25,11 +18,18 @@ When the package is on Maven Central, this command installs it (version 0.1.2):
 </dependency>
 ```
 
-Gradle:
+Or with Gradle:
 
 ```groovy
 implementation 'com.ricemath:ricemath-fluid-twophase:0.1.2'
 ```
+
+If the registry does not have this version, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
+2. Compile the Java files: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
+3. Make the jar: `jar --create --file build/ricemath-fluid-twophase.jar -C build/classes .`
+4. Put the jar on your class path. Start Java with `--enable-native-access=ALL-UNNAMED` and `-Dricemath.fluid-twophase.lib=<full path of the C library in target/release/>`.
 
 Start Java with `--enable-native-access=ALL-UNNAMED`. The jar contains the C library;
 you do not need a separate native installation. Supported platforms are Linux
