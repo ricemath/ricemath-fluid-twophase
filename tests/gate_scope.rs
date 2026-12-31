@@ -5,8 +5,6 @@
 use std::path::Path;
 use std::process::Command;
 
-mod tool_present;
-
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -15,7 +13,16 @@ fn gate_scope_self_test_passes() {
         eprintln!("gate_scope: tools/gate_scope.py is not in this package; test skipped");
         return;
     }
-    if !tool_present::tool_present("python3", "--version") {
+    let python_starts = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !python_starts {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("gate_scope: python3 is not installed; test skipped");
         return;
     }
     let out = Command::new("python3")
