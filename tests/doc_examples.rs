@@ -1252,14 +1252,8 @@ fn readme_example_quick_start_error() {
 #[test]
 fn worked_examples_blocks_match_printed_results() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = match std::fs::read_to_string(root.join("docs/pages/examples.md")) {
-        Ok(page) => page,
-        Err(error) if !root.join("docs").is_dir() => {
-            eprintln!("worked examples page is not in the unpacked crate: {error}");
-            return;
-        }
-        Err(error) => panic!("read worked examples page: {error}"),
-    };
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))
+        .expect("worked examples page is present in the repository checkout");
     let mut count = 0;
     for example in page.split("## ").skip(1) {
         let Some((rust, rest)) = example.split_once("```rust\n") else {
