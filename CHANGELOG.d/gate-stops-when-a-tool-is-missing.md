@@ -1,0 +1,2 @@
+- Require successful tool probes in repository-only Rust checks and report missing tools explicitly; standalone package builds retain optional probes.
+- Check mpmath before gate steps because the critical-fittings reproducibility test uses it.

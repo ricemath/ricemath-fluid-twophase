@@ -4,9 +4,16 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-/// True when the program can start. A test that needs it prints a SKIP reason and returns otherwise.
+/// True when the program succeeds; repository tests require it.
 fn can_start(program: &str) -> bool {
-    let started = Command::new(program).arg("--version").output().is_ok();
+    let started = Command::new(program)
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    assert!(
+        started || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "MISSING TOOL: {program}"
+    );
     if !started {
         eprintln!("SKIP: {program} cannot start");
     }

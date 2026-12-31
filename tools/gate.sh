@@ -34,7 +34,7 @@ require_tools() {
     done
   fi
   if command -v python3 >/dev/null 2>&1; then
-    for module in pytest setuptools wheel pip venv; do
+    for module in pytest setuptools wheel pip venv mpmath; do
       python3 -c "import $module" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$module" >&2; missing=1; }
     done
   fi
