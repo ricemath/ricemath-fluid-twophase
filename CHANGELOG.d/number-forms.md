@@ -1,1 +1,1 @@
-- Add a tool to generate and check f32 and ratio forms for public functions.
+- Add tools/gen_number_forms.py: the `f32` and `ratio` forms of each public function, their lists and a gate step.
