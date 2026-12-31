@@ -71,6 +71,10 @@ fn five(x: f64, phases: Phases<f64>) -> [f64; 5] {
 /// so it is `0.833` at `x = 1`.
 #[test]
 fn route_p_range_ends_and_homogeneous_bound() {
+    // Route P: each void fraction is in `[0, 1]`. Zivi, Chisholm, Smith and Armand are at most the
+    // homogeneous void fraction. All five are 0 at `x = 0`. Zivi, Chisholm, Smith and Lockhart-
+    // Martinelli are 1 at `x = 1`. Armand stays `0.833` times the homogeneous value, so it is `0.833`
+    // at `x = 1`.
     let phases = steam();
     for x in QUALITIES {
         let homogeneous = homogeneous_void_fraction(x, phases).unwrap();
@@ -99,6 +103,7 @@ fn route_p_range_ends_and_homogeneous_bound() {
 /// Route P: Armand is `0.833` times the homogeneous void fraction.
 #[test]
 fn route_p_armand_factor() {
+    // Route P: Armand is `0.833` times the homogeneous void fraction.
     let phases = steam();
     for x in QUALITIES {
         let homogeneous = homogeneous_void_fraction(x, phases).unwrap();
@@ -114,6 +119,7 @@ fn route_p_armand_factor() {
 /// Route P: Smith's stable form is finite for a tiny quality and 0 at `x = 0`.
 #[test]
 fn route_p_smith_stable_at_zero() {
+    // Route P: Smith's stable form is finite for a tiny quality and 0 at `x = 0`.
     let phases = steam();
     assert_eq!(SMITH_K.to_bits(), 0.4_f64.to_bits());
     assert_eq!(smith_void_fraction(0.0, phases), Ok(0.0));
@@ -125,6 +131,8 @@ fn route_p_smith_stable_at_zero() {
 /// (`Float::cbrt`), bit for bit.
 #[test]
 fn route_p_zivi_matches_slip() {
+    // Route P: Zivi is the slip void fraction with `S = (rho_liquid / rho_gas).cbrt()`
+    // (`Float::cbrt`), bit for bit.
     let phases = steam();
     let slip = g_cbrt::<f64>(phases.rho_liquid() / phases.rho_gas());
     for x in QUALITIES {
@@ -139,6 +147,7 @@ fn route_p_zivi_matches_slip() {
 /// Route P: a quality outside `[0, 1]` is `InvalidInput` `"x"`.
 #[test]
 fn route_p_rejects_quality_above_one() {
+    // Route P: a quality outside `[0, 1]` is `InvalidInput` `"x"`.
     let phases = steam();
     assert!(matches!(
         zivi_void_fraction(1.5, phases),

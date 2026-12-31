@@ -2647,3 +2647,157 @@ fn d7_10_no_std_no_unsafe_libm_only() {
         );
     }
 }
+
+/// Compare spec text after folding case, white space, Markdown and subscript punctuation.
+/// Powers keep their exponent digits, so a changed coefficient or exponent still fails.
+fn spec_text(text: &str) -> String {
+    text.chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '`' | '_' | '"'))
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// Given the 47 release functions, their docs state their spec formulas, domains and citations.
+#[test]
+fn d6_4_spec_text_in_function_docs() {
+    let functions = pub_fns();
+    let mut count = 0;
+    assert_ne!(spec_text("rho_g^0.5"), spec_text("rho_g^0.05"));
+    assert_ne!(spec_text("1 - x"), spec_text("1 + x"));
+    for (_, spec) in spec_files() {
+        let names = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .unwrap()
+            .trim_end_matches(']');
+        for name in names.split(',').map(str::trim) {
+            let function = functions.iter().find(|f| f.name == name).unwrap();
+            let doc = spec_text(&function.doc);
+            for line in spec.lines() {
+                let line = line.trim();
+                let value = [
+                    "formula:",
+                    "range_note:",
+                    "- source:",
+                    "locator:",
+                    "read:",
+                    "work:",
+                ]
+                .iter()
+                .find_map(|key| line.strip_prefix(key));
+                if let Some(value) = value {
+                    assert!(doc.contains(&spec_text(value)), "{name}: missing {line}");
+                }
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 47);
+}
+
+/// Collect explicitly qualified calls and function-reference headings, including unknown names.
+fn binding_doc_names(text: &str, prefix: &str) -> Vec<String> {
+    let qualified = text.split(prefix).skip(1).map(|rest| {
+        rest.chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect::<String>()
+            .to_ascii_lowercase()
+    });
+    let headings = text.lines().filter_map(|line| {
+        line.strip_prefix("### `")
+            .and_then(|rest| rest.strip_suffix('`'))
+            .map(str::to_ascii_lowercase)
+    });
+    qualified
+        .chain(headings)
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+/// Given the four binding guides, all named calls have a spec or a documented helper role.
+#[test]
+fn d5_12_other_binding_docs_have_no_unknown_functions() {
+    // The current API also has 13 post-release functions. Check their actual specs rather than
+    // misreporting these implemented extensions as missing release-0.1 functions.
+    let names: Vec<String> = files_in(&["spec"], "yaml")
+        .into_iter()
+        .flat_map(|(_, text)| {
+            text.lines()
+                .filter_map(|l| l.strip_prefix("functions: ["))
+                .flat_map(|l| l.trim_end_matches(']').split(','))
+                .map(|s| s.trim().to_owned())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    for (path, prefix) in [
+        ("docs/excel.md", "FLUIDTWOPHASE."),
+        ("docs/excel-xll.md", "FLUIDTWOPHASE."),
+        ("docs/matlab.md", "ricemath.fluidtwophase."),
+        ("docs/perl.md", "Math::RiceMath::FluidTwophase::"),
+    ] {
+        let text = repo_file(path);
+        let found = binding_doc_names(&text, prefix);
+        assert!(!found.is_empty(), "{path}: no names extracted");
+        for name in found {
+            let base = name
+                .strip_suffix("_f32")
+                .or_else(|| name.strip_suffix("_u"))
+                .unwrap_or(&name);
+            assert!(
+                names.iter().any(|n| n == base)
+                    || listed(
+                        "phases|phases_new|version|functions|error_kind_name|error",
+                        base
+                    ),
+                "{path}: unknown function {name}"
+            );
+        }
+        for name in spec_names() {
+            let shown = if prefix == "FLUIDTWOPHASE." {
+                name.to_ascii_uppercase()
+            } else {
+                name.clone()
+            };
+            assert!(text.contains(&shown), "{path}: missing {shown}");
+        }
+        let mutation = format!("{text}\n{prefix}invented_correlation(0)\n");
+        assert!(binding_doc_names(&mutation, prefix).contains(&"invented_correlation".into()));
+    }
+}
+
+/// Check each test separately: replay counts come from fixtures; other assertions name route P.
+/// This is a source audit guard, not a proof of arbitrary Rust data flow. The actual replay
+/// helpers and property assertions run as tests, independently of this check.
+fn expected_provenance_errors(text: &str) -> Vec<String> {
+    text.split("#[test]")
+        .skip(1)
+        .filter_map(|part| {
+            let start = part.find("fn ")?;
+            let name = part[start + 3..].split('(').next()?;
+            let body = part[start..].split("\n}").next()?;
+            let replay = name.starts_with("replay_") && body.contains("replay_all::<")
+                || body.contains("// Route O/X: fixture replay");
+            let property = body.contains("// Route P: ");
+            (!replay && !property).then(|| name.to_owned())
+        })
+        .collect()
+}
+
+/// Given each release function test, its expected values have a stated fixture or property route.
+#[test]
+fn d7_2_each_test_states_expected_value_provenance() {
+    for (file, _) in spec_files() {
+        let path = format!("tests/{}.rs", file.trim_end_matches(".yaml"));
+        let text = repo_file(&path);
+        assert!(text.contains("#[test]"), "{path}: no tests");
+        assert!(
+            expected_provenance_errors(&text).is_empty(),
+            "{path}: {:?}",
+            expected_provenance_errors(&text)
+        );
+    }
+    // A self-comparison without a named property must fail the audit.
+    let circular =
+        "#[test]\nfn self_oracle() {\n let expected = f(x);\n assert_eq!(f(x), expected);\n}";
+    assert_eq!(expected_provenance_errors(circular), ["self_oracle"]);
+}

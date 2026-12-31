@@ -67,6 +67,44 @@ pub const SMITH_K: f64 = 0.4;
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
+/// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
+///
+/// Formula: slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g))
+/// (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4
+/// (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+/// (the published ranges were not read)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/void_slip.md#zivi_void_fraction`.
 /// - see-also: Zivi (1964), Estimation of steady-state steam void-fraction by means of the principle of minimum entropy production (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
@@ -113,6 +151,44 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`smith_void_fraction`]: slip with liquid entrainment.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
+/// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
+///
+/// Formula: slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g))
+/// (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4
+/// (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+/// (the published ranges were not read)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/void_slip.md#chisholm_void_fraction`.
 /// - formula: Chisholm (1973), The slip ratio of two-phase flow (the title as the spec of `void_slip` names it; the year 1973 is as commonly cited); locator missing; not read by anyone here.
@@ -161,6 +237,44 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`zivi_void_fraction`]: density-only slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
+/// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
+///
+/// Formula: slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g))
+/// (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4
+/// (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+/// (the published ranges were not read)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/void_slip.md#smith_void_fraction`.
 /// - see-also: Smith (1969), Void fractions in two-phase flow (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
@@ -209,6 +323,44 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// - [`zivi_void_fraction`]: density-dependent slip instead of a fixed factor.
 /// - [`smith_void_fraction`]: quality-dependent slip with liquid entrainment.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
+/// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
+///
+/// Formula: slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g))
+/// (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4
+/// (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+/// (the published ranges were not read)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/void_slip.md#armand_void_fraction`.
 /// - formula: Armand (1946), The resistance during the movement of a two-phase system in horizontal pipes (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
@@ -257,6 +409,44 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - [`zivi_void_fraction`]: density-only slip, without a viscosity dependence.
 /// - [`homogeneous_void_fraction`]: assume equal phase velocities.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
+/// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
+///
+/// Formula: slip form with S = (rho_l / rho_g)^(1/3) (Zivi), S = sqrt(1 - x (1 - rho_l / rho_g))
+/// (Chisholm), S = K + (1 - K) sqrt((rho_l / rho_g + K (1 - x) / x) / (1 + K (1 - x) / x)), K = 0.4
+/// (Smith); alpha = 0.833 alpha_h (Armand); alpha = 1 / (1 + 0.28 Xtt^0.71) (Lockhart-Martinelli)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+/// (the published ranges were not read)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/void_slip.md#lockhart_martinelli_void_fraction`.
 /// - formula: Butterworth (1975), A comparison of some void-fraction relationships for co-current gas-liquid flow (the title as the spec of `void_slip` names it); locator missing; not read by anyone here.
@@ -306,6 +496,36 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// - [`zivi_void_fraction`]: cube-root slip.
 /// - [`slip_void_fraction`]: supply a known slip ratio.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
+/// huq_loth_void_fraction, baroczy_void_fraction].
+///
+/// Formula: slip form with S = sqrt(rho_l / rho_g) (Fauske); alpha = 1 - 2 (1 - x)^2 / (1 - 2 x +
+/// sqrt(1 + 4 x (1 - x) (rho_l / rho_g - 1))) (Huq-Loth); alpha = 1 / (1 + ((1 - x) / x)^0.74
+/// (rho_g / rho_l)^0.65 (mu_l / mu_g)^0.13) (Baroczy)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/void_slip.md#fauske_void_fraction`.
 /// - see-also: Fauske (n.d.), Fauske, slip ratio sqrt(`rho_l` / `rho_g`) (the year and title are not recorded in this repository); locator missing; not read by anyone here.
@@ -350,6 +570,36 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - [`fauske_void_fraction`]: slip form from the density ratio.
 /// - [`baroczy_void_fraction`]: a form that uses the viscosities.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
+/// huq_loth_void_fraction, baroczy_void_fraction].
+///
+/// Formula: slip form with S = sqrt(rho_l / rho_g) (Fauske); alpha = 1 - 2 (1 - x)^2 / (1 - 2 x +
+/// sqrt(1 + 4 x (1 - x) (rho_l / rho_g - 1))) (Huq-Loth); alpha = 1 / (1 + ((1 - x) / x)^0.74
+/// (rho_g / rho_l)^0.65 (mu_l / mu_g)^0.13) (Baroczy)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/void_slip.md#huq_loth_void_fraction`.
 /// - formula: Huq (n.d.), Huq and Loth, void fraction (the year and title are not recorded in this repository); locator missing; not read by anyone here.
@@ -397,6 +647,36 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - [`lockhart_martinelli_void_fraction`]: the same layout with other exponents.
 /// - [`huq_loth_void_fraction`]: density ratio only.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
+/// huq_loth_void_fraction, baroczy_void_fraction].
+///
+/// Formula: slip form with S = sqrt(rho_l / rho_g) (Fauske); alpha = 1 - 2 (1 - x)^2 / (1 - 2 x +
+/// sqrt(1 + 4 x (1 - x) (rho_l / rho_g - 1))) (Huq-Loth); alpha = 1 / (1 + ((1 - x) / x)^0.74
+/// (rho_g / rho_l)^0.65 (mu_l / mu_g)^0.13) (Baroczy)
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/void_slip.md#baroczy_void_fraction`.
 /// - formula: Baroczy (n.d.), Baroczy, void fraction (the year and title are not recorded in this repository); locator missing; not read by anyone here.

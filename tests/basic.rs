@@ -56,6 +56,8 @@ fn water_steam() -> Phases<f64> {
 /// fraction, and a larger slip ratio gives a smaller void fraction.
 #[test]
 fn homogeneous_relations() {
+    // Route P: the homogeneous density is the void-weighted density at the homogeneous void fraction,
+    // and a larger slip ratio gives a smaller void fraction.
     let p = water_steam();
     for x in [1e-6, 0.01, 0.3, 0.9, 0.999] {
         let a = homogeneous_void_fraction(x, p).unwrap();
@@ -75,6 +77,7 @@ fn homogeneous_relations() {
 /// Route P: the `McAdams` viscosity is between the two viscosities, and `Xtt` falls with `x`.
 #[test]
 fn viscosity_bounds_and_xtt() {
+    // Route P: the `McAdams` viscosity is between the two viscosities, and `Xtt` falls with `x`.
     let p = water_steam();
     let mut last = f64::MAX;
     for x in [1e-9, 1e-3, 0.1, 0.5, 0.9, 1.0] {
@@ -97,6 +100,7 @@ fn viscosity_bounds_and_xtt() {
 /// Route P: the f32 functions agree with the f64 functions at f32 inputs.
 #[test]
 fn f32_agrees_with_f64() {
+    // Route P: the f32 functions agree with the f64 functions at f32 inputs.
     let p32 = Phases::new(1260.0_f32, 20.2, 2.4e-4, 1.1e-5).unwrap();
     let p64 = Phases::new(
         f64::from(p32.rho_liquid()),

@@ -52,6 +52,7 @@ fn water_steam() -> Phases<f64> {
 /// Given water and steam, inverse slip relations recover quality and slip (route P).
 #[test]
 fn slip_round_trip() {
+    // Route P: slip quality and slip ratio invert slip void fraction.
     // Rounded high-pressure water/steam properties keep alpha away from one,
     // where rounding of the forward relation is amplified by the inverse.
     let p = Phases::new(700.0, 35.0, 8e-5, 2e-5).unwrap();
@@ -77,6 +78,7 @@ fn slip_round_trip() {
 /// Given near-unit void fractions, inverse error includes forward rounding sensitivity.
 #[test]
 fn atmospheric_slip_round_trip() {
+    // Route P: slip inverses recover the original input with the stated sensitivity bound.
     let p = water_steam();
     for x in [1e-6, 0.1, 0.5, 0.9] {
         for slip in [1.0, 2.5] {
@@ -106,6 +108,7 @@ fn atmospheric_slip_round_trip() {
 /// Given both superficial velocities, their density-weighted sum recovers mass flux.
 #[test]
 fn mass_flux_balance() {
+    // Route P: density-weighted superficial velocities recover the input mass flux.
     let p = water_steam();
     for x in [0.0, 1e-6, 0.1, 0.5, 0.9, 1.0] {
         for mass_flux in [0.0, 1e-20, 1.0, 1000.0, 1e20] {
@@ -120,6 +123,7 @@ fn mass_flux_balance() {
 /// Given saturation enthalpies, quality has exact endpoints and is not clamped.
 #[test]
 fn equilibrium_limits() {
+    // Route P: saturation enthalpies give 0 and 1; extrapolated quality is not clamped.
     let h_liquid = 400.0;
     let h_gas = 2600.0;
     assert_eq!(equilibrium_quality(h_liquid, h_liquid, h_gas), Ok(0.0));
@@ -131,6 +135,7 @@ fn equilibrium_limits() {
 /// Given invalid inputs, checks report the first invalid argument in signature order.
 #[test]
 fn input_errors() {
+    // Route P: invalid inputs identify the first bad argument.
     let p = water_steam();
     assert!(matches!(
         equilibrium_quality(1.0, 2.0, 2.0),

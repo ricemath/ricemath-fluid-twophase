@@ -95,6 +95,32 @@ use crate::phases::Phases;
 /// - [`two_phase_weber_number`]: the Weber number it uses.
 /// - [`friction_gradient`](crate::friction_gradient): a single-phase gradient from a Darcy factor.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
+/// two_phase_weber_number].
+///
+/// Formula: phi_lo^2 = E + 3.24 F H / (Fr^0.045 We^0.035); E = (1 - x)^2 + x^2 rho_l f_gas_only /
+/// (rho_g f_liquid_only); F = x^0.78 (1 - x)^0.224; H = (rho_l / rho_g)^0.91 (mu_g / mu_l)^0.19 (1
+/// - mu_g / mu_l)^0.7; Fr = G^2 / (g D rho_h^2); We = G^2 D / (sigma rho_h)
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g finite > 0
+/// (Friedel); mass_flux finite >= 0 and the others > 0 (Fr, We); Phases rules; NoValue above the
+/// largest value of the type; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/friedel.md#friedel_multiplier`.
 /// - formula: Friedel (1979), Improved friction pressure drop correlations for horizontal and vertical two-phase pipe flow; locator missing; not read by anyone here.
@@ -173,6 +199,32 @@ pub fn friedel_multiplier<T: Float>(
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 /// - Reading: [Froude number](https://en.wikipedia.org/wiki/Froude_number), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
+/// two_phase_weber_number].
+///
+/// Formula: phi_lo^2 = E + 3.24 F H / (Fr^0.045 We^0.035); E = (1 - x)^2 + x^2 rho_l f_gas_only /
+/// (rho_g f_liquid_only); F = x^0.78 (1 - x)^0.224; H = (rho_l / rho_g)^0.91 (mu_g / mu_l)^0.19 (1
+/// - mu_g / mu_l)^0.7; Fr = G^2 / (g D rho_h^2); We = G^2 D / (sigma rho_h)
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g finite > 0
+/// (Friedel); mass_flux finite >= 0 and the others > 0 (Fr, We); Phases rules; NoValue above the
+/// largest value of the type; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/friedel.md#two_phase_froude_number`.
 pub fn two_phase_froude_number<T: Float>(
@@ -226,6 +278,32 @@ pub fn two_phase_froude_number<T: Float>(
 /// - [`friedel_multiplier`]: uses this number.
 /// - [`homogeneous_density`](crate::homogeneous_density): gives the `density` input.
 /// - Reading: [Weber number](https://en.wikipedia.org/wiki/Weber_number), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
+/// two_phase_weber_number].
+///
+/// Formula: phi_lo^2 = E + 3.24 F H / (Fr^0.045 We^0.035); E = (1 - x)^2 + x^2 rho_l f_gas_only /
+/// (rho_g f_liquid_only); F = x^0.78 (1 - x)^0.224; H = (rho_l / rho_g)^0.91 (mu_g / mu_l)^0.19 (1
+/// - mu_g / mu_l)^0.7; Fr = G^2 / (g D rho_h^2); We = G^2 D / (sigma rho_h)
+///
+/// Domain: x finite in [0, 1]; sigma, mass_flux, diameter, f_liquid_only, f_gas_only, g finite > 0
+/// (Friedel); mass_flux finite >= 0 and the others > 0 (Fr, We); Phases rules; NoValue above the
+/// largest value of the type; no correlation range is checked
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/friedel.md#two_phase_weber_number`.
 pub fn two_phase_weber_number<T: Float>(

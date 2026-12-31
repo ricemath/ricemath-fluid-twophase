@@ -159,10 +159,12 @@ fn p_checks<T: Float>() {
 
 #[test]
 fn route_p_f64() {
+    // Route P: the named property helper checks limits and relations, independently of replay.
     p_checks::<f64>();
 }
 
 #[test]
 fn route_p_f32() {
+    // Route P: the named property helper checks limits and relations, independently of replay.
     p_checks::<f32>();
 }

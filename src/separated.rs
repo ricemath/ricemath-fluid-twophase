@@ -49,6 +49,31 @@ use crate::phases::Phases;
 /// - [`momentum_density`]: effective density for momentum transport.
 /// - [`crate::homogeneous_density`]: density from mass quality with no slip.
 /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
+/// hydrostatic_gradient, gas_velocity, liquid_velocity].
+///
+/// Formula: rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 /
+/// ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) /
+/// (rho_l (1 - alpha))
+///
+/// Domain: alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0,
+/// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/separated.md#void_weighted_density`.
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
@@ -97,6 +122,31 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// - [`void_weighted_density`]: mixture mass per volume.
 /// - [`crate::homogeneous_void_fraction`]: no-slip void fraction for a known quality.
 /// - Reading: [Momentum](https://en.wikipedia.org/wiki/Momentum), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
+/// hydrostatic_gradient, gas_velocity, liquid_velocity].
+///
+/// Formula: rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 /
+/// ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) /
+/// (rho_l (1 - alpha))
+///
+/// Domain: alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0,
+/// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#momentum_density`.
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
@@ -145,6 +195,26 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
 /// - [`momentum_density`]: separated-flow state density.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/acceleration.yaml`; shared relations for [acceleration_pressure_change,
+/// homogeneous_acceleration_pressure_change].
+///
+/// Formula: G * (G / rho_out) - G * (G / rho_in); rho is momentum_density for separated states and
+/// homogeneous_density for homogeneous states
+///
+/// Domain: mass_flux finite and positive; qualities finite in [0, 1]; separated void fractions
+/// finite in (0, 1); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier and Thome, separated-flow model"
+/// locator: missing
+/// read: none
+/// work: collier-thome
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#acceleration_pressure_change`.
 pub fn acceleration_pressure_change<T: Float>(
@@ -199,6 +269,26 @@ pub fn acceleration_pressure_change<T: Float>(
 /// - [`acceleration_pressure_change`]: separated-flow form.
 /// - [`crate::basic::homogeneous_density`]: density used for each state.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/acceleration.yaml`; shared relations for [acceleration_pressure_change,
+/// homogeneous_acceleration_pressure_change].
+///
+/// Formula: G * (G / rho_out) - G * (G / rho_in); rho is momentum_density for separated states and
+/// homogeneous_density for homogeneous states
+///
+/// Domain: mass_flux finite and positive; qualities finite in [0, 1]; separated void fractions
+/// finite in (0, 1); Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier and Thome, separated-flow model"
+/// locator: missing
+/// read: none
+/// work: collier-thome
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#homogeneous_acceleration_pressure_change`.
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
@@ -256,6 +346,31 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// - [`void_weighted_density`]: density used in the gravity term.
 /// - [`crate::friction_gradient`]: single-phase friction contribution.
 /// - Reading: [Hydrostatics](https://en.wikipedia.org/wiki/Hydrostatics), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
+/// hydrostatic_gradient, gas_velocity, liquid_velocity].
+///
+/// Formula: rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 /
+/// ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) /
+/// (rho_l (1 - alpha))
+///
+/// Domain: alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0,
+/// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#hydrostatic_gradient`.
 pub fn hydrostatic_gradient<T: Float>(
@@ -313,6 +428,31 @@ pub fn hydrostatic_gradient<T: Float>(
 /// - [`liquid_velocity`]: true liquid speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
+/// hydrostatic_gradient, gas_velocity, liquid_velocity].
+///
+/// Formula: rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 /
+/// ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) /
+/// (rho_l (1 - alpha))
+///
+/// Domain: alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0,
+/// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#gas_velocity`.
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
@@ -364,6 +504,31 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// - [`gas_velocity`]: true gas speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
+/// hydrostatic_gradient, gas_velocity, liquid_velocity].
+///
+/// Formula: rho = alpha rho_g + (1 - alpha) rho_l; rho' = 1 / (x^2 / (alpha rho_g) + (1 - x)^2 /
+/// ((1 - alpha) rho_l)); dp/dz = rho g sin(theta); u_g = G x / (rho_g alpha); u_l = G (1 - x) /
+/// (rho_l (1 - alpha))
+///
+/// Domain: alpha finite in [0, 1] (density, hydrostatic) or in (0, 1) (the others); x finite in [0,
+/// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/separated.md#liquid_velocity`.
 pub fn liquid_velocity<T: Float>(

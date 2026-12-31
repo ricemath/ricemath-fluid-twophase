@@ -1,0 +1,1 @@
+- Repair the remaining local SVERIF checks: compare formula, domain and citation text in function docs with specs; audit expected-value routes in all release test files; check function names in the Excel, XLL, MATLAB and Perl guides. Record unavailable external checks explicitly. Numerical results and fixtures are unchanged.
