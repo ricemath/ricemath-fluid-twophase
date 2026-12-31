@@ -149,3 +149,20 @@ fn pointer_checks_precede_conversion_and_float_overflow_preserves_output() {
         );
     }
 }
+
+#[test]
+fn exact_result_uses_a_negative_denominator_when_needed_to_fit() {
+    let mut out = ratio(17, 1);
+    // SAFETY: out points to aligned writable storage and detail is null.
+    let status = unsafe {
+        rm_fluidtwophase_equilibrium_quality_ratio(
+            ratio(1, 1),
+            ratio(0, 1),
+            ratio(i64::MIN, -1),
+            &raw mut out,
+            null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert_eq!(out, ratio(-1, i64::MIN));
+}

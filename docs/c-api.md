@@ -2778,8 +2778,8 @@ loss. Rounded forms reject integers that a double cannot hold exactly, including
 2^53 + 1. Noninteger ratios are rounded once to double.
 
 The result type follows [the number-form index](number-forms.tsv). An exact form
-writes a reduced `rm_ratio`; a numerator or denominator outside `int64_t` gives
-`no_value`. A rounded form writes `double`. No result is written on failure.
+writes a reduced `rm_ratio`. It uses a negative denominator when that sign
+choice lets the result fit; if neither sign fits in `int64_t`, it gives `no_value`. A rounded form writes `double`. No result is written on failure.
 Phase records for ratio calls use `rm_fluidtwophase_phases_ratio`; their four
 ratio fields are checked and converted to double without allocation.
 

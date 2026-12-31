@@ -3,7 +3,7 @@ use ricemath_fluid_twophase::{Error, Fraction, Phases};
 
 use crate::RmFluidtwophasePhases;
 
-/// A signed ratio. A zero denominator is invalid; results have a positive denominator.
+/// A signed ratio. A zero denominator is invalid; results are reduced.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RmRatio {
@@ -37,15 +37,17 @@ pub(crate) fn integer(value: i64, name: &'static str, rounded: bool) -> Result<F
 }
 
 pub(crate) fn output(value: Fraction) -> Result<RmRatio, Error> {
-    let convert = || {
+    let convert = |num: i128, den: i128| {
         Some(RmRatio {
-            num: value.numer().try_into().ok()?,
-            den: value.denom().try_into().ok()?,
+            num: num.try_into().ok()?,
+            den: den.try_into().ok()?,
         })
     };
-    convert().ok_or(Error::NoValue {
-        reason: "exact result does not fit in rm_ratio",
-    })
+    convert(value.numer(), value.denom())
+        .or_else(|| convert(value.numer().checked_neg()?, value.denom().checked_neg()?))
+        .ok_or(Error::NoValue {
+            reason: "exact result does not fit in rm_ratio",
+        })
 }
 
 pub(crate) fn phases<T: Copy>(
