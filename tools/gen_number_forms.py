@@ -116,7 +116,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if type_ == "&mut [f64]" or re.fullmatch(r"&mut \[Result<.*>\]", type_):
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -195,7 +195,7 @@ def example_of(f: Function, text: str) -> list[str] | None:
         items = items_of(arg) if p.kind == "list" else [arg]
         if p.kind in ("real", "list") and any(number(x) is None for x in items):
             return None
-        if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
+        if p.kind == "out" and not re.fullmatch(r"&mut \[(?:0\.0|Ok\(0\.0\)); \d+\]", arg):
             return None
         if (
             p.kind in ("same", "whole", "other")
