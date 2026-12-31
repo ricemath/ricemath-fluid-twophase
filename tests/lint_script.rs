@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 //! Tests of `tools/lint.sh` in a temporary git repository with a false linter on its own small PATH.
 //! The unpacked crate file has no `tools/` folder: then the tests print a message and pass.
 
