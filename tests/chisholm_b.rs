@@ -94,6 +94,7 @@ fn properties<T: Float>() {
 
 #[test]
 fn routes_o_x_p_precisions() {
+    // Route P: B falls with flux; equal gradients give unit multiplier and phase gradient.
     replay::<f64>(F64_ROWS);
     replay::<f32>(F32_ROWS);
     properties::<f64>();

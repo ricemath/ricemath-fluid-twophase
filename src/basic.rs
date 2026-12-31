@@ -71,6 +71,36 @@ use num_core::{BaseFloat, Dual, Real};
 /// - [`slip_ratio`](crate::slip_ratio): `S` from `x` and `alpha`.
 /// - [`smith_void_fraction`](crate::smith_void_fraction): a correlation that needs no slip ratio.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
+/// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
+///
+/// Formula: alpha = x rho_l / (x rho_l + S (1 - x) rho_g) (S = 1: homogeneous); rho_h = 1 / (x /
+/// rho_g + (1 - x) / rho_l); mu_h = 1 / (x / mu_g + (1 - x) / mu_l); Xtt = ((1 - x) / x)^0.9 (rho_g
+/// / rho_l)^0.5 (mu_l / mu_g)^0.1
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); slip finite > 0; Phases rules (Phases::new);
+/// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/basic.md#slip_void_fraction`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
@@ -119,6 +149,36 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// - [`drift_flux_void_fraction`](crate::drift_flux_void_fraction): the drift-flux model.
 /// - [`homogeneous_density`]: the density of the same model.
 /// - Reading: [Two-phase flow](https://en.wikipedia.org/wiki/Two-phase_flow), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
+/// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
+///
+/// Formula: alpha = x rho_l / (x rho_l + S (1 - x) rho_g) (S = 1: homogeneous); rho_h = 1 / (x /
+/// rho_g + (1 - x) / rho_l); mu_h = 1 / (x / mu_g + (1 - x) / mu_l); Xtt = ((1 - x) / x)^0.9 (rho_g
+/// / rho_l)^0.5 (mu_l / mu_g)^0.1
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); slip finite > 0; Phases rules (Phases::new);
+/// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/basic.md#homogeneous_void_fraction`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
@@ -167,6 +227,36 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - [`mcadams_viscosity`]: the viscosity of the mixture.
 /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
+/// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
+///
+/// Formula: alpha = x rho_l / (x rho_l + S (1 - x) rho_g) (S = 1: homogeneous); rho_h = 1 / (x /
+/// rho_g + (1 - x) / rho_l); mu_h = 1 / (x / mu_g + (1 - x) / mu_l); Xtt = ((1 - x) / x)^0.9 (rho_g
+/// / rho_l)^0.5 (mu_l / mu_g)^0.1
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); slip finite > 0; Phases rules (Phases::new);
+/// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/basic.md#homogeneous_density`.
 /// - see-also: Collier (n.d.), Convective Boiling and Condensation; locator missing; not read by anyone here.
@@ -213,6 +303,36 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - [`homogeneous_density`]: the density of the same model.
 /// - [`homogeneous_void_fraction`]: the void fraction of the same model.
 /// - Reading: [Viscosity](https://en.wikipedia.org/wiki/Viscosity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
+/// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
+///
+/// Formula: alpha = x rho_l / (x rho_l + S (1 - x) rho_g) (S = 1: homogeneous); rho_h = 1 / (x /
+/// rho_g + (1 - x) / rho_l); mu_h = 1 / (x / mu_g + (1 - x) / mu_l); Xtt = ((1 - x) / x)^0.9 (rho_g
+/// / rho_l)^0.5 (mu_l / mu_g)^0.1
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); slip finite > 0; Phases rules (Phases::new);
+/// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/basic.md#mcadams_viscosity`.
 /// - see-also: `McAdams` (1942), Vaporization inside horizontal tubes; locator missing; not read by anyone here.
@@ -271,6 +391,36 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// - [`lockhart_martinelli_void_fraction`](crate::lockhart_martinelli_void_fraction): the void fraction of this method.
 /// - [`lockhart_martinelli_gradient`](crate::lockhart_martinelli_gradient): the two-phase frictional gradient.
 /// - Reading: [Lockhart–Martinelli parameter](https://en.wikipedia.org/wiki/Lockhart%E2%80%93Martinelli_parameter), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
+/// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
+///
+/// Formula: alpha = x rho_l / (x rho_l + S (1 - x) rho_g) (S = 1: homogeneous); rho_h = 1 / (x /
+/// rho_g + (1 - x) / rho_l); mu_h = 1 / (x / mu_g + (1 - x) / mu_l); Xtt = ((1 - x) / x)^0.9 (rho_g
+/// / rho_l)^0.5 (mu_l / mu_g)^0.1
+///
+/// Domain: x finite in [0, 1] (else InvalidInput x); slip finite > 0; Phases rules (Phases::new);
+/// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/basic.md#lockhart_martinelli_xtt`.
 /// - see-also: Lockhart (1949), Proposed correlation of data for isothermal two-phase, two-component flow in pipes; locator missing; not read by anyone here.

@@ -68,6 +68,7 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn oracle_and_fluids_rows() {
+    // Route O/X: fixture replay; route P checks zero flux and gradient = multiplier times input.
     replay::<f64>(include_str!("data/gronnerud.tsv"));
     replay::<f32>(include_str!("data/gronnerud_f32.tsv"));
 }

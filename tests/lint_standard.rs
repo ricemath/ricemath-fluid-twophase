@@ -3,9 +3,16 @@
 use std::path::Path;
 use std::process::Command;
 
-/// True when the program can start. A test that needs it prints a SKIP reason and returns otherwise.
+/// True when the program succeeds; repository tests require it.
 fn can_start(program: &str) -> bool {
-    let started = Command::new(program).arg("--version").output().is_ok();
+    let started = Command::new(program)
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    assert!(
+        started || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "MISSING TOOL: {program}"
+    );
     if !started {
         eprintln!("SKIP: {program} cannot start");
     }
@@ -138,4 +145,31 @@ with tempfile.TemporaryDirectory() as temporary:
     assert check(root)
 "#,
     );
+}
+
+#[test]
+fn given_missing_program_when_repo_tests_then_missing_tool_fails() {
+    const PROGRAM: &str = "ricemath-missing-prerequisite-test";
+    if std::env::var_os("RICEMATH_TOOL_PROBE").is_some() {
+        assert!(!can_start(PROGRAM));
+        return;
+    }
+    for required in ["0", "1"] {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "given_missing_program_when_repo_tests_then_missing_tool_fails",
+                "--nocapture",
+            ])
+            .env("RICEMATH_TOOL_PROBE", "1")
+            .env("RICEMATH_REPO_TESTS", required)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.success(), required == "0");
+        if required == "1" {
+            let text = String::from_utf8_lossy(&output.stdout).into_owned()
+                + &String::from_utf8_lossy(&output.stderr);
+            assert!(text.contains(&format!("MISSING TOOL: {PROGRAM}")), "{text}");
+        }
+    }
 }

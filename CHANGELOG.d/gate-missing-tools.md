@@ -1,0 +1,1 @@
+- The gate reports all missing prerequisites before builds and fails instead of skipping checks when a tool is absent.

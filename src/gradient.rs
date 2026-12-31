@@ -57,6 +57,30 @@ use crate::float::Float;
 /// - [`muller_steinhagen_heck_gradient`]: combines whole-flow single-phase gradients.
 /// - [`crate::lockhart_martinelli_gradient`]: combines actual phase gradients.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/gradient.yaml`; shared relations for [friction_gradient,
+/// muller_steinhagen_heck_gradient].
+///
+/// Formula: dp/dz = f G^2 / (2 D rho); MSH: (A + 2 (B - A) x) (1 - x)^(1/3) + B x^3 with A =
+/// dp_liquid_only, B = dp_gas_only
+///
+/// Domain: darcy_f, diameter, density finite > 0, mass_flux finite >= 0; x finite in [0, 1],
+/// dp_liquid_only and dp_gas_only finite >= 0; NoValue above the largest value of the type
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for
+/// two-phase flow in pipes (paper, 1986 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: muller1986
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/gradient.md#friction_gradient`.
 pub fn friction_gradient<T: Float>(
@@ -110,6 +134,30 @@ pub fn friction_gradient<T: Float>(
 /// - [`friction_gradient`]: computes each whole-flow single-phase gradient.
 /// - [`crate::lockhart_martinelli_gradient`]: uses Chisholm's coefficient and phase gradients.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/gradient.yaml`; shared relations for [friction_gradient,
+/// muller_steinhagen_heck_gradient].
+///
+/// Formula: dp/dz = f G^2 / (2 D rho); MSH: (A + 2 (B - A) x) (1 - x)^(1/3) + B x^3 with A =
+/// dp_liquid_only, B = dp_gas_only
+///
+/// Domain: darcy_f, diameter, density finite > 0, mass_flux finite >= 0; x finite in [0, 1],
+/// dp_liquid_only and dp_gas_only finite >= 0; NoValue above the largest value of the type
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for
+/// two-phase flow in pipes (paper, 1986 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: muller1986
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/gradient.md#muller_steinhagen_heck_gradient`.
 /// - formula: Muller-Steinhagen (1986), A simple friction pressure drop correlation for two-phase flow in pipes; locator missing; not read by anyone here.
@@ -149,6 +197,30 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// # See also
 /// [`gronnerud_gradient`] multiplies a supplied liquid-only gradient.
 /// - Reading: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/gronnerud.yaml`; shared relations for [gronnerud_multiplier, gronnerud_gradient].
+///
+/// Formula: Fr = (G / rho_liquid)^2 / (g D); f = 1 if Fr >= 1 else Fr^0.3 + 0.0055 ln(1 / Fr)^2;
+/// dpFr = f (x + 4 (x^1.8 - x^10 sqrt(f))); phi = 1 + dpFr ((rho_liquid / rho_gas) / (mu_liquid /
+/// mu_gas)^0.25 - 1); gradient = phi dp_liquid_only
+///
+/// Domain: Quoted form; published validity range not read or checked. x finite in [0,1];
+/// dp_liquid_only finite >= 0; mass_flux, diameter, g finite > 0; checked Phases. InvalidInput in
+/// argument order; NoValue for nonfinite results. Extrapolates outside any published range.
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Gronnerud (commonly quoted form; no paper read)"
+/// locator: missing
+/// read: none
+/// work: gronnerud
+/// - source: "fluids 1.3.1 (MIT), called for values only"
+/// locator: "Gronnerud / one_phase_dP; source not read"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/gradient.md#gronnerud_multiplier`.
 /// - formula: Gronnerud (n.d.), Gronnerud, friction multiplier (the year and title are not recorded in this repository); locator missing; not read by anyone here.
@@ -201,6 +273,30 @@ pub fn gronnerud_multiplier<T: Float>(
 /// # See also
 /// [`friction_gradient`] can supply the liquid-only gradient.
 /// - Reading: [Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/gronnerud.yaml`; shared relations for [gronnerud_multiplier, gronnerud_gradient].
+///
+/// Formula: Fr = (G / rho_liquid)^2 / (g D); f = 1 if Fr >= 1 else Fr^0.3 + 0.0055 ln(1 / Fr)^2;
+/// dpFr = f (x + 4 (x^1.8 - x^10 sqrt(f))); phi = 1 + dpFr ((rho_liquid / rho_gas) / (mu_liquid /
+/// mu_gas)^0.25 - 1); gradient = phi dp_liquid_only
+///
+/// Domain: Quoted form; published validity range not read or checked. x finite in [0,1];
+/// dp_liquid_only finite >= 0; mass_flux, diameter, g finite > 0; checked Phases. InvalidInput in
+/// argument order; NoValue for nonfinite results. Extrapolates outside any published range.
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Gronnerud (commonly quoted form; no paper read)"
+/// locator: missing
+/// read: none
+/// work: gronnerud
+/// - source: "fluids 1.3.1 (MIT), called for values only"
+/// locator: "Gronnerud / one_phase_dP; source not read"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: published. Method: `docs/methods/gradient.md#gronnerud_gradient`.
 /// - formula: Gronnerud (n.d.), Gronnerud, friction multiplier (the year and title are not recorded in this repository); locator missing; not read by anyone here.

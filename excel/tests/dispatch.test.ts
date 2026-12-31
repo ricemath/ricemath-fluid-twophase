@@ -105,7 +105,7 @@ ${gate}`,
       { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 5000 },
     );
     assert.equal(result.status, 1, result.stderr);
-    assert.ok(result.stderr.includes(`gate: ERROR: required tool ${tool} is not installed`));
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
   const after = await Promise.all(

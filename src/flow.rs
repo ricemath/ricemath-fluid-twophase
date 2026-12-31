@@ -84,6 +84,28 @@ use crate::phases::Phases;
 /// - [`crate::void_drift::drift_flux_void_fraction`]: the forward drift-flux relation.
 /// - [`slip_quality`]: quality from void fraction and slip.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow_2.yaml`; shared relations for [drift_flux_quality, total_superficial_velocity].
+///
+/// Formula: x = alpha (c0 q + d) / (1 - alpha c0 p), q = rho_g / rho_l, p = (rho_l - rho_g) /
+/// rho_l, d = rho_g drift_velocity / G; j = G x / rho_g + G (1 - x) / rho_l
+///
+/// Domain: alpha and x finite in [0, 1]; mass_flux finite > 0 for drift_flux_quality and >= 0 for
+/// total_superficial_velocity; c0 finite >= 1; drift_velocity finite >= 0; a non-positive inverse
+/// denominator or x > 1 gives NoValue; phases follow Phases::new
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "drift-flux relation (commonly quoted form; inverse derived algebraically)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/flow.md#drift_flux_quality`.
 pub fn drift_flux_quality<T: Float>(
@@ -153,6 +175,28 @@ pub fn drift_flux_quality<T: Float>(
 /// - [`superficial_gas_velocity`]: gas phase contribution.
 /// - [`superficial_liquid_velocity`]: liquid phase contribution.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow_2.yaml`; shared relations for [drift_flux_quality, total_superficial_velocity].
+///
+/// Formula: x = alpha (c0 q + d) / (1 - alpha c0 p), q = rho_g / rho_l, p = (rho_l - rho_g) /
+/// rho_l, d = rho_g drift_velocity / G; j = G x / rho_g + G (1 - x) / rho_l
+///
+/// Domain: alpha and x finite in [0, 1]; mass_flux finite > 0 for drift_flux_quality and >= 0 for
+/// total_superficial_velocity; c0 finite >= 1; drift_velocity finite >= 0; a non-positive inverse
+/// denominator or x > 1 gives NoValue; phases follow Phases::new
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "drift-flux relation (commonly quoted form; inverse derived algebraically)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/flow.md#total_superficial_velocity`.
 pub fn total_superficial_velocity<T: Float>(
@@ -203,6 +247,31 @@ pub fn total_superficial_velocity<T: Float>(
 /// - [`superficial_liquid_velocity`]: the same quantity of the other phase.
 /// - [`gas_velocity`](crate::gas_velocity): the actual velocity in the phase area.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
+/// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
+///
+/// Formula: j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S
+/// rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)
+///
+/// Domain: x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for
+/// slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid
+/// (else InvalidInput h_gas); x_e is not clamped
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/flow.md#superficial_gas_velocity`.
 pub fn superficial_gas_velocity<T: Float>(
@@ -251,6 +320,31 @@ pub fn superficial_gas_velocity<T: Float>(
 /// - [`superficial_gas_velocity`]: the same quantity of the other phase.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual velocity in the phase area.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
+/// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
+///
+/// Formula: j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S
+/// rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)
+///
+/// Domain: x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for
+/// slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid
+/// (else InvalidInput h_gas); x_e is not clamped
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/flow.md#superficial_liquid_velocity`.
 pub fn superficial_liquid_velocity<T: Float>(
@@ -301,6 +395,31 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// - [`homogeneous_void_fraction`](crate::homogeneous_void_fraction): void fraction from a quality in `[0, 1]`.
 /// - [`superficial_gas_velocity`]: takes a quality in `[0, 1]`.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
+/// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
+///
+/// Formula: j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S
+/// rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)
+///
+/// Domain: x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for
+/// slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid
+/// (else InvalidInput h_gas); x_e is not clamped
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: definition. Method: `docs/methods/flow.md#equilibrium_quality`.
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
@@ -356,6 +475,31 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// - [`slip_ratio`]: `S` from `x` and `alpha`.
 /// - [`equilibrium_quality`]: quality from enthalpies.
 /// - Reading: [Vapor quality](https://en.wikipedia.org/wiki/Vapor_quality), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
+/// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
+///
+/// Formula: j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S
+/// rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)
+///
+/// Domain: x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for
+/// slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid
+/// (else InvalidInput h_gas); x_e is not clamped
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/flow.md#slip_quality`.
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
@@ -405,6 +549,31 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// - [`gas_velocity`](crate::gas_velocity): the actual gas velocity.
 /// - [`liquid_velocity`](crate::liquid_velocity): the actual liquid velocity.
 /// - Reading: [Slip ratio](https://en.wikipedia.org/wiki/Slip_ratio_(gas%E2%80%93liquid_flow)), background on the method.
+/// <!-- sverif-spec:start -->
+/// # Specification
+///
+/// ```text
+/// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
+/// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
+///
+/// Formula: j_g = G x / rho_g; j_l = G (1 - x) / rho_l; x_e = (h - h_l) / (h_g - h_l); x = alpha S
+/// rho_g / (alpha S rho_g + (1 - alpha) rho_l); S = x (1 - alpha) rho_l / ((1 - x) alpha rho_g)
+///
+/// Domain: x finite in [0, 1] (in (0, 1) for slip_ratio); alpha finite in [0, 1] (in (0, 1) for
+/// slip_ratio); mass_flux finite >= 0; slip finite > 0; enthalpies finite and h_gas > h_liquid
+/// (else InvalidInput h_gas); x_e is not clamped
+///
+/// Spec citations (not read; no new source claim):
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
+/// ```
+/// <!-- sverif-spec:end -->
 /// # References
 /// - Kind: derived. Method: `docs/methods/flow.md#slip_ratio`.
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {

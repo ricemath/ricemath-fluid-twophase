@@ -1,0 +1,3 @@
+- Require successful tool probes in repository-only Rust checks and report missing tools explicitly; standalone package builds retain optional probes.
+- Check mpmath before gate steps because the critical-fittings reproducibility test uses it.
+- Share the missing-program guard between startup checks and the pyo3 wheel step, preserving its explicit maturin prerequisite.

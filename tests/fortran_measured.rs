@@ -10,10 +10,6 @@ use std::process::Command;
 mod tool_present;
 use tool_present::tool_present;
 
-fn tool_exists(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
-}
-
 #[cfg(unix)]
 #[test]
 fn fortran_package_checks_pass() {
@@ -21,7 +17,7 @@ fn fortran_package_checks_pass() {
         return;
     }
     // Given gfortran and fpm, when the Fortran tests run through the C library, then they pass.
-    if !(tool_exists("gfortran") && tool_exists("fpm")) {
+    if !(tool_present("gfortran", "--version") && tool_present("fpm", "--version")) {
         eprintln!("gfortran or fpm is missing: the gate requires both");
         return;
     }

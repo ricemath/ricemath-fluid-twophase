@@ -116,6 +116,7 @@ const QUALITIES: [f64; 9] = [0.0, 1e-30, 1e-9, 0.01, 0.3, 0.5, 0.9, 0.999, 1.0];
 /// Route P: alpha(0) = 0, alpha(1) = 1 and the result is in [0, 1], in f64 and f32.
 #[test]
 fn route_p_ends_and_range() {
+    // Route P: alpha(0) = 0, alpha(1) = 1 and the result is in [0, 1], in f64 and f32.
     let funcs: [Func<f64>; 3] = [
         fauske_void_fraction,
         huq_loth_void_fraction,
@@ -142,6 +143,7 @@ fn route_p_ends_and_range() {
 /// Route P: Fauske and Baroczy rise with x.
 #[test]
 fn route_p_monotone_in_x() {
+    // Route P: Fauske and Baroczy rise with x.
     for f in [fauske_void_fraction::<f64>, baroczy_void_fraction::<f64>] {
         let mut prev = 0.0;
         for x in QUALITIES {
@@ -155,6 +157,8 @@ fn route_p_monotone_in_x() {
 /// Route P: Fauske is the slip void fraction with `S = (rho_liquid / rho_gas).sqrt()`, bit for bit.
 #[test]
 fn route_p_fauske_matches_slip() {
+    // Route P: Fauske is the slip void fraction with `S = (rho_liquid / rho_gas).sqrt()`, bit for
+    // bit.
     let p = steam();
     let slip = g_sqrt::<f64>(p.rho_liquid() / p.rho_gas());
     for x in QUALITIES {
@@ -169,6 +173,7 @@ fn route_p_fauske_matches_slip() {
 /// An invalid quality is `InvalidInput` `"x"`.
 #[test]
 fn rejects_bad_quality() {
+    // Route P: invalid quality identifies x.
     for x in [-0.1, 1.1, f64::NAN] {
         for f in [
             fauske_void_fraction::<f64>,

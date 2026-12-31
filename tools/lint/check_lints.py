@@ -347,7 +347,7 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     pairs, faults = baseline_pairs(path.read_text(encoding="utf-8"))
     ruff = shutil.which("ruff")
     if not run_ruff or ruff is None:
-        return faults
+        return faults + (["MISSING TOOL: ruff"] if run_ruff else [])
     py = [str(p.resolve()) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults

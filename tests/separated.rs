@@ -50,6 +50,7 @@ fn phases() -> Phases<f64> {
 /// Route P: homogeneous void fraction gives homogeneous density and equal velocities.
 #[test]
 fn homogeneous_relations() {
+    // Route P: homogeneous void fraction gives homogeneous density and equal velocities.
     let p = phases();
     for x in [0.01, 0.3, 0.8] {
         let alpha = basic::homogeneous_void_fraction(x, p).unwrap();
@@ -65,6 +66,7 @@ fn homogeneous_relations() {
 /// Route P: pure-phase limits are exact; the hydrostatic gradient changes sign with angle.
 #[test]
 fn density_limits_and_hydrostatic_symmetry() {
+    // Route P: pure-phase limits are exact; the hydrostatic gradient changes sign with angle.
     let p = phases();
     assert_eq!(
         void_weighted_density(0.0, p).unwrap().to_bits(),
@@ -88,6 +90,7 @@ fn density_limits_and_hydrostatic_symmetry() {
 /// Route P: invalid area fractions and angles name the failing input.
 #[test]
 fn invalid_inputs() {
+    // Route P: invalid area fractions and angles name the failing input.
     let p = phases();
     assert!(matches!(
         momentum_density(0.3, 0.0, p),

@@ -13,14 +13,19 @@ fn gate_scope_self_test_passes() {
         eprintln!("gate_scope: tools/gate_scope.py is not in this package; test skipped");
         return;
     }
-    let python = match Command::new("python3").arg("--version").output() {
-        Ok(out) if out.status.success() => "python3",
-        _ => {
-            eprintln!("gate_scope: python3 is not installed; test skipped");
-            return;
-        }
-    };
-    let out = Command::new(python)
+    let python_starts = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !python_starts {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("gate_scope: python3 is not installed; test skipped");
+        return;
+    }
+    let out = Command::new("python3")
         .args(["-I", "tools/gate_scope.py", "--self-test"])
         .current_dir(root)
         .output()

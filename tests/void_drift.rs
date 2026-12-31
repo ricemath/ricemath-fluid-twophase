@@ -31,6 +31,7 @@ fn replay_f32() {
 
 #[test]
 fn homogeneous_limit() {
+    // Route P: zero drift and c0 = 1 give the homogeneous void fraction.
     let p = Phases::new(1260.0_f64, 20.2, 2.4e-4, 1.1e-5).unwrap();
     for x in [1e-6, 0.1, 0.5, 0.99] {
         let alpha = drift_flux_void_fraction(x, p, 300.0, 1.0, 0.0).unwrap();
@@ -41,6 +42,7 @@ fn homogeneous_limit() {
 
 #[test]
 fn larger_drift_velocity_reduces_void_fraction() {
+    // Route P: increasing drift reduces the gas area fraction.
     let p = Phases::new(1260.0_f64, 20.2, 2.4e-4, 1.1e-5).unwrap();
     let mut previous = drift_flux_void_fraction(0.3, p, 300.0, 1.0, 0.0).unwrap();
     for drift_velocity in [0.1, 0.5, 2.0] {
@@ -52,6 +54,7 @@ fn larger_drift_velocity_reduces_void_fraction() {
 
 #[test]
 fn rouhani_axelsson_limits_and_mass_flux() {
+    // Route P: pure phases give 0 and 1; void fraction rises with mass flux.
     let p = Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap();
     let liquid = rouhani_axelsson_void_fraction(0.0, p, 0.0589, 300.0, 9.80665).unwrap();
     assert_eq!(liquid.to_bits(), 0.0_f64.to_bits());
@@ -67,6 +70,7 @@ fn rouhani_axelsson_limits_and_mass_flux() {
 
 #[test]
 fn invalid_inputs_and_check_order() {
+    // Route P: invalid inputs identify the first bad argument.
     let p = Phases::new(1260.0_f64, 20.2, 2.4e-4, 1.1e-5).unwrap();
     for (x, mass_flux, c0, drift_velocity, name) in [
         (0.3, 300.0, 0.9, 0.0, "c0"),
@@ -96,6 +100,7 @@ fn invalid_inputs_and_check_order() {
 
 #[test]
 fn f32_agrees_with_f64() {
+    // Route P: cross-precision comparison at identical rounded inputs, not an oracle.
     let p32 = Phases::new(1260.0_f32, 20.2, 2.4e-4, 1.1e-5).unwrap();
     let p64 = Phases::new(
         f64::from(p32.rho_liquid()),

@@ -28,7 +28,7 @@ files() { # files FOLDER PATTERN...: the files of the repository below the folde
 
 need() { # need TOOL...: a missing tool is an error
     for tool in "$@"; do
-        command -v "$tool" >/dev/null 2>&1 || { echo "lint: required tool $tool is not installed" >&2; return 1; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 1; }
     done
 }
 
@@ -125,7 +125,7 @@ lint_matlab() {
 lint_excel() {
     need node || return 1
     type_check excel || return 1
-    [ -f "$JS/eslint/bin/eslint.js" ] || { echo "lint: required tool eslint is not installed" >&2; return 1; }
+    [ -f "$JS/eslint/bin/eslint.js" ] || { echo "MISSING TOOL: eslint" >&2; return 1; }
     node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 }
 
