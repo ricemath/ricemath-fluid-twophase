@@ -1256,7 +1256,7 @@ fn worked_examples_blocks_match_printed_results() {
         .expect("worked examples page is present in the repository checkout");
     let mut count = 0;
     for example in page.split("## ").skip(1) {
-        let Some((rust, rest)) = example.split_once("```rust\n") else {
+        let Some((context, rest)) = example.split_once("```rust\n") else {
             continue;
         };
         let code = rest.split("```").next().unwrap_or_default();
@@ -1289,13 +1289,13 @@ fn worked_examples_blocks_match_printed_results() {
                 )
                 .unwrap()
             ),
-            _ => panic!("unexpected extra example: {rust}"),
+            _ => panic!("unexpected extra example: {context}"),
         };
         assert_eq!(
             output,
             printed,
             "wrong printed result for {}",
-            rust.lines().next().unwrap_or_default()
+            context.lines().next().unwrap_or_default()
         );
         assert!(
             code.contains("println!"),
