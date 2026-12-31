@@ -37,8 +37,7 @@ METHOD = re.compile(
     r"/\*\*((?:(?!\*/).)*?)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL
 )
 CONSTANT = re.compile(
-    r"/\*\*((?:(?!\*/).)*?)\*/\s*public static final double (\w+) = ([0-9.]+);",
-    re.DOTALL,
+    r"/\*\*((?:(?!\*/).)*?)\*/\s*public static final double (\w+) = ([0-9.]+);", re.DOTALL
 )
 FORM_FILES = {
     "double": "Functions.kt",
@@ -126,9 +125,7 @@ def java_methods() -> list[Method]:
     text = (JAVA_DIR / "FluidTwophase.java").read_text(encoding="utf-8")
     found = []
     for raw, returns, name, arguments in METHOD.findall(text):
-        params = [
-            tuple(a.strip().rsplit(" ", 1)) for a in arguments.split(",") if a.strip()
-        ]
+        params = [tuple(a.strip().rsplit(" ", 1)) for a in arguments.split(",") if a.strip()]
         doc, pdocs, _ = parse_doc(raw)
         found.append(Method(name, returns, params, doc, pdocs))
     return found
@@ -137,9 +134,7 @@ def java_methods() -> list[Method]:
 def kdoc(method: Method) -> str:
     """Return the KDoc block of a wrapper function."""
     rows = ["/**", f" * {method.doc}", " *"]
-    rows.extend(
-        f" * @param {n} {method.param_docs.get(n, n)}" for _, n in method.params
-    )
+    rows.extend(f" * @param {n} {method.param_docs.get(n, n)}" for _, n in method.params)
     rows.extend(
         (
             " * @return the result of the Java method of the same name",
@@ -192,9 +187,9 @@ def wrapper_files(methods: list[Method]) -> dict[Path, str]:
 
 def replay_entries() -> list[tuple[str, str]]:
     """Return the (method name, argument kinds) rows of the Java replay table."""
-    text = (
-        ROOT / "java/src/test/java/com/ricemath/fluidtwophase/ReplayTable.java"
-    ).read_text(encoding="utf-8")
+    text = (ROOT / "java/src/test/java/com/ricemath/fluidtwophase/ReplayTable.java").read_text(
+        encoding="utf-8"
+    )
     return re.findall(r'"(\w+):([dp]+)"', text)
 
 
@@ -228,8 +223,7 @@ def replay_file() -> str:
         )
     )
     parts.extend(
-        f"    {i} -> {n}({replay_arguments(k, single=False)})"
-        for i, (n, k) in enumerate(entries)
+        f"    {i} -> {n}({replay_arguments(k, single=False)})" for i, (n, k) in enumerate(entries)
     )
     parts.extend(
         (
@@ -239,8 +233,7 @@ def replay_file() -> str:
         )
     )
     parts.extend(
-        f"    {i} -> {n}({replay_arguments(k, single=True)})"
-        for i, (n, k) in enumerate(entries)
+        f"    {i} -> {n}({replay_arguments(k, single=True)})" for i, (n, k) in enumerate(entries)
     )
     parts.append('    else -> error("unknown function number $id")\n}\n')
     return "\n".join(parts)
@@ -273,19 +266,11 @@ def snake(name: str) -> str:
 def info_for(method: Method, sections: dict[str, str]) -> Info:
     """Return the page words of a function from functions.md, or from the javadoc."""
     key = method.base.lower()
-    body = sections.get(key) or sections.get(
-        "phases::new" if key == "phasesnew" else key
-    )
+    body = sections.get(key) or sections.get("phases::new" if key == "phasesnew" else key)
     if body is None:
-        inputs = [
-            f"`{snake(n)}`: {method.param_docs.get(n, '')}" for _, n in method.params
-        ]
-        return Info(
-            method.doc, inputs, f"A `{kotlin_type(method.returns)}` value, no unit."
-        )
-    plain = re.search(
-        r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", body, re.DOTALL
-    )
+        inputs = [f"`{snake(n)}`: {method.param_docs.get(n, '')}" for _, n in method.params]
+        return Info(method.doc, inputs, f"A `{kotlin_type(method.returns)}` value, no unit.")
+    plain = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", body, re.DOTALL)
     inputs = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n?)+)", body)
     result = re.search(r"\*\*Result:\*\*[ \t]*(.*)", body)
     return Info(
@@ -306,17 +291,13 @@ def short_inputs(lines: list[str]) -> str:
     for row in lines:
         match = re.match(r"- `(\w+)`: (.*)", row)
         if match:
-            out.append(
-                f"`{match.group(1)}` {match.group(2).split('. ')[0].rstrip('.')}"
-            )
+            out.append(f"`{match.group(1)}` {match.group(2).split('. ')[0].rstrip('.')}")
     return cell("; ".join(out)) if out else "none"
 
 
 def page_part(methods: list[Method]) -> str:
     """Return the generated part of the page: the table and one section per function."""
-    sections = split_sections(
-        (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    )
+    sections = split_sections((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
     groups: dict[str, list[Method]] = {}
     for method in methods:
         groups.setdefault(method.base, []).append(method)
@@ -338,76 +319,5 @@ def page_part(methods: list[Method]) -> str:
         lines.extend(["", f"**Result:** {info.result}", ""])
         lines.extend(f"**Kotlin:** `{signature(m)}`\n" for m in items)
         detail.append("\n".join(lines))
-    reason = "Not in this package: the function is in the Rust library only."
-    table.extend(f"| `{name}` | none | {reason} | none |" for name in RUST_ONLY)
-    head = "## Functions\n\n" + "\n".join(table) + "\n\n"
-    return head + "\n".join(detail)
-
-
-def header_names() -> list[str]:
-    """Return the names of the functions in the two C headers."""
-    names = set()
-    for name in ("ricemath_fluidtwophase.h", "ricemath_fluid_twophase_uncertain.h"):
-        text = (ROOT / "capi/include" / name).read_text(encoding="utf-8")
-        names.update(re.findall(r"\b(rm_fluidtwophase_\w+)\(", text))
-    return sorted(names)
-
-
-def tsv_text() -> str:
-    """Return the text of kotlin/not-in-this-package.tsv."""
-    rows = []
-    for name in header_names():
-        if name in NOT_IN_PACKAGE:
-            rows.append(f"{name}\t{NOT_IN_PACKAGE[name]}")
-        elif (
-            name.endswith(("_ratio", "_i64")) and name != "rm_fluidtwophase_slip_ratio"
-        ):
-            rows.append(f"{name}\tthe forms of this language come with its own task")
-        elif name.endswith("_propagate_f32"):
-            reason = "the Java package has no float form of an uncertain function; Kotlin has none"
-            rows.append(f"{name}\t{reason}")
-    return "\n".join(rows) + "\n"
-
-
-def page_text(methods: list[Method]) -> str:
-    """Return the page with the generated part between the marker comments."""
-    text = PAGE.read_text(encoding="utf-8")
-    start = text.find(BEGIN)
-    stop = text.find(END)
-    if start < 0 or stop < start:
-        message = "kotlin/README.md has no pair of generator marker comments"
-        raise SystemExit(message)
-    return text[: start + len(BEGIN)] + "\n\n" + page_part(methods) + "\n" + text[stop:]
-
-
-def outputs() -> dict[Path, str]:
-    """Return every file that the generator writes, with its text."""
-    methods = java_methods()
-    files = wrapper_files(methods)
-    files[TEST_DIR / "ReplayDispatch.kt"] = replay_file()
-    files[TSV] = tsv_text()
-    files[PAGE] = page_text(methods)
-    return files
-
-
-def main(argv: list[str]) -> int:
-    """Write the files, or with --check compare them and report a difference."""
-    check = "--check" in argv
-    bad = []
-    for path, text in outputs().items():
-        old = path.read_text(encoding="utf-8") if path.is_file() else None
-        if old == text:
-            continue
-        if check:
-            bad.append(path.relative_to(ROOT).as_posix())
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    if bad:
-        print("not current, run python3 -I tools/gen_kotlin.py: " + " ".join(bad))
-        return 1
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    reason = "Not in this package: the function is in 
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2502 bytes)
