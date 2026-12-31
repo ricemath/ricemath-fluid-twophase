@@ -77,6 +77,7 @@ use num_core::{BaseFloat, Dual, Real};
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
 /// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
 ///
@@ -93,6 +94,7 @@ use num_core::{BaseFloat, Dual, Real};
 /// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
 /// cited; the mixture viscosity)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
@@ -145,6 +147,7 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
 /// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
 ///
@@ -161,6 +164,7 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
 /// cited; the mixture viscosity)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
@@ -213,6 +217,7 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
 /// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
 ///
@@ -229,6 +234,7 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
 /// cited; the mixture viscosity)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
@@ -279,6 +285,7 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
 /// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
 ///
@@ -295,6 +302,7 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
 /// cited; the mixture viscosity)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;
@@ -357,6 +365,7 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/basic.yaml`; shared relations for [homogeneous_void_fraction, homogeneous_density,
 /// mcadams_viscosity, lockhart_martinelli_xtt, slip_void_fraction].
 ///
@@ -373,6 +382,7 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
 /// cited; the mixture viscosity)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x.value(), false)?;

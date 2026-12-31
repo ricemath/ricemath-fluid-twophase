@@ -40,6 +40,7 @@ def contracts() -> dict[str, str]:
         content = [
             "# Specification",
             "",
+            "```text",
             f"From `spec/{path.name}`; shared relations for "
             + fields["functions"]
             + ".",
@@ -50,6 +51,7 @@ def contracts() -> dict[str, str]:
             "",
             "Spec citations (not read; no new source claim):",
             *["- " + source for source in sources],
+            "```",
         ]
         section = (
             START

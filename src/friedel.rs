@@ -102,6 +102,7 @@ use crate::phases::Phases;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
 /// two_phase_weber_number].
 ///
@@ -117,6 +118,7 @@ use crate::phases::Phases;
 /// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
 /// phase pipe flow (paper, 1979 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn friedel_multiplier<T: Float>(
     x: T,
@@ -197,6 +199,7 @@ pub fn friedel_multiplier<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
 /// two_phase_weber_number].
 ///
@@ -212,6 +215,7 @@ pub fn friedel_multiplier<T: Float>(
 /// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
 /// phase pipe flow (paper, 1979 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn two_phase_froude_number<T: Float>(
     mass_flux: T,
@@ -269,6 +273,7 @@ pub fn two_phase_froude_number<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/friedel.yaml`; shared relations for [friedel_multiplier, two_phase_froude_number,
 /// two_phase_weber_number].
 ///
@@ -284,6 +289,7 @@ pub fn two_phase_froude_number<T: Float>(
 /// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
 /// phase pipe flow (paper, 1979 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn two_phase_weber_number<T: Float>(
     mass_flux: T,

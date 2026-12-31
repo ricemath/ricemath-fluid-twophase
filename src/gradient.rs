@@ -62,6 +62,7 @@ use crate::float::Float;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/gradient.yaml`; shared relations for [friction_gradient,
 /// muller_steinhagen_heck_gradient].
 ///
@@ -75,6 +76,7 @@ use crate::float::Float;
 /// - Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase
 /// flow in pipes (paper, 1986 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn friction_gradient<T: Float>(
     darcy_f: T,
@@ -134,6 +136,7 @@ pub fn friction_gradient<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/gradient.yaml`; shared relations for [friction_gradient,
 /// muller_steinhagen_heck_gradient].
 ///
@@ -147,6 +150,7 @@ pub fn friction_gradient<T: Float>(
 /// - Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase
 /// flow in pipes (paper, 1986 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn muller_steinhagen_heck_gradient<T: Float>(
     x: T,
@@ -190,6 +194,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/gronnerud.yaml`; shared relations for [gronnerud_multiplier, gronnerud_gradient].
 ///
 /// Formula: Fr = (G / rho_liquid)^2 / (g D); f = 1 if Fr >= 1 else Fr^0.3 + 0.0055 ln(1 / Fr)^2;
@@ -203,6 +208,7 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// Spec citations (not read; no new source claim):
 /// - Gronnerud (commonly quoted form; no paper read)
 /// - fluids 1.3.1 (MIT), called for values only
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn gronnerud_multiplier<T: Float>(
     x: T,
@@ -259,6 +265,7 @@ pub fn gronnerud_multiplier<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/gronnerud.yaml`; shared relations for [gronnerud_multiplier, gronnerud_gradient].
 ///
 /// Formula: Fr = (G / rho_liquid)^2 / (g D); f = 1 if Fr >= 1 else Fr^0.3 + 0.0055 ln(1 / Fr)^2;
@@ -272,6 +279,7 @@ pub fn gronnerud_multiplier<T: Float>(
 /// Spec citations (not read; no new source claim):
 /// - Gronnerud (commonly quoted form; no paper read)
 /// - fluids 1.3.1 (MIT), called for values only
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn gronnerud_gradient<T: Float>(
     x: T,

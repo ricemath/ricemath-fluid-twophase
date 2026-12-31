@@ -73,6 +73,7 @@ pub const SMITH_K: f64 = 0.4;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
 /// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
 ///
@@ -93,6 +94,7 @@ pub const SMITH_K: f64 = 0.4;
 /// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
 /// cited; the form 1 / (1 + 0.28 Xtt^0.71))
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -144,6 +146,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
 /// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
 ///
@@ -164,6 +167,7 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
 /// cited; the form 1 / (1 + 0.28 Xtt^0.71))
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -215,6 +219,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
 /// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
 ///
@@ -235,6 +240,7 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
 /// cited; the form 1 / (1 + 0.28 Xtt^0.71))
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -288,6 +294,7 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
 /// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
 ///
@@ -308,6 +315,7 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
 /// cited; the form 1 / (1 + 0.28 Xtt^0.71))
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -360,6 +368,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip.yaml`; shared relations for [zivi_void_fraction, chisholm_void_fraction,
 /// smith_void_fraction, armand_void_fraction, lockhart_martinelli_void_fraction].
 ///
@@ -380,6 +389,7 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
 /// cited; the form 1 / (1 + 0.28 Xtt^0.71))
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -432,6 +442,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
 /// huq_loth_void_fraction, baroczy_void_fraction].
 ///
@@ -448,6 +459,7 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
 /// cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -497,6 +509,7 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
 /// huq_loth_void_fraction, baroczy_void_fraction].
 ///
@@ -513,6 +526,7 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
 /// cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -564,6 +578,7 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_slip_2.yaml`; shared relations for [fauske_void_fraction,
 /// huq_loth_void_fraction, baroczy_void_fraction].
 ///
@@ -580,6 +595,7 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
 /// cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;

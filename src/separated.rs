@@ -54,6 +54,7 @@ use crate::phases::Phases;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
 /// hydrostatic_gradient, gas_velocity, liquid_velocity].
 ///
@@ -68,6 +69,7 @@ use crate::phases::Phases;
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
 /// model)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
@@ -120,6 +122,7 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
 /// hydrostatic_gradient, gas_velocity, liquid_velocity].
 ///
@@ -134,6 +137,7 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
 /// model)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -186,6 +190,7 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/acceleration.yaml`; shared relations for [acceleration_pressure_change,
 /// homogeneous_acceleration_pressure_change].
 ///
@@ -197,6 +202,7 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 ///
 /// Spec citations (not read; no new source claim):
 /// - Collier and Thome, separated-flow model
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn acceleration_pressure_change<T: Float>(
     mass_flux: T,
@@ -255,6 +261,7 @@ pub fn acceleration_pressure_change<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/acceleration.yaml`; shared relations for [acceleration_pressure_change,
 /// homogeneous_acceleration_pressure_change].
 ///
@@ -266,6 +273,7 @@ pub fn acceleration_pressure_change<T: Float>(
 ///
 /// Spec citations (not read; no new source claim):
 /// - Collier and Thome, separated-flow model
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
     mass_flux: T,
@@ -327,6 +335,7 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
 /// hydrostatic_gradient, gas_velocity, liquid_velocity].
 ///
@@ -341,6 +350,7 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
 /// model)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn hydrostatic_gradient<T: Float>(
     alpha: T,
@@ -402,6 +412,7 @@ pub fn hydrostatic_gradient<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
 /// hydrostatic_gradient, gas_velocity, liquid_velocity].
 ///
@@ -416,6 +427,7 @@ pub fn hydrostatic_gradient<T: Float>(
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
 /// model)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -471,6 +483,7 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/separated.yaml`; shared relations for [void_weighted_density, momentum_density,
 /// hydrostatic_gradient, gas_velocity, liquid_velocity].
 ///
@@ -485,6 +498,7 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
 /// model)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn liquid_velocity<T: Float>(
     x: T,

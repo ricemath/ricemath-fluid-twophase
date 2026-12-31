@@ -2736,7 +2736,10 @@ fn d5_12_other_binding_docs_have_no_unknown_functions() {
                 .unwrap_or(&name);
             assert!(
                 names.iter().any(|n| n == base)
-                    || listed("phases|phases_new|version|functions|error_kind_name", base),
+                    || listed(
+                        "phases|phases_new|version|functions|error_kind_name|error",
+                        base
+                    ),
                 "{path}: unknown function {name}"
             );
         }

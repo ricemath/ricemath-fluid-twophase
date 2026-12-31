@@ -99,6 +99,7 @@ use crate::phases::Phases;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_drift.yaml`; shared relations for [drift_flux_void_fraction,
 /// rouhani_axelsson_void_fraction].
 ///
@@ -116,6 +117,7 @@ use crate::phases::Phases;
 /// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
 /// Atlas, 1993 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn drift_flux_void_fraction<T: Float>(
     x: T,
@@ -185,6 +187,7 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/void_drift.yaml`; shared relations for [drift_flux_void_fraction,
 /// rouhani_axelsson_void_fraction].
 ///
@@ -202,6 +205,7 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
 /// Atlas, 1993 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_void_fraction<T: Float>(
     x: T,
@@ -275,6 +279,7 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
 /// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
 ///
@@ -291,6 +296,7 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
 /// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
@@ -343,6 +349,7 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
 /// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
 ///
@@ -359,6 +366,7 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
 /// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
     x: T,
@@ -426,6 +434,7 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
 /// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
 ///
@@ -442,6 +451,7 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
 /// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn dix_void_fraction<T: Float>(
     x: T,
@@ -516,6 +526,7 @@ pub fn dix_void_fraction<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/drift_2.yaml`; shared relations for [gregory_scott_void_fraction,
 /// nicklin_wilkes_davidson_void_fraction, dix_void_fraction, rouhani_axelsson_2_void_fraction].
 ///
@@ -532,6 +543,7 @@ pub fn dix_void_fraction<T: Float>(
 /// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
 /// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(
     x: T,

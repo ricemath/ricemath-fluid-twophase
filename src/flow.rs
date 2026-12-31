@@ -89,6 +89,7 @@ use crate::phases::Phases;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow_2.yaml`; shared relations for [drift_flux_quality, total_superficial_velocity].
 ///
 /// Formula: x = alpha (c0 q + d) / (1 - alpha c0 p), q = rho_g / rho_l, p = (rho_l - rho_g) /
@@ -101,6 +102,7 @@ use crate::phases::Phases;
 /// Spec citations (not read; no new source claim):
 /// - drift-flux relation (commonly quoted form; inverse derived algebraically)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn drift_flux_quality<T: Float>(
     alpha: T,
@@ -174,6 +176,7 @@ pub fn drift_flux_quality<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow_2.yaml`; shared relations for [drift_flux_quality, total_superficial_velocity].
 ///
 /// Formula: x = alpha (c0 q + d) / (1 - alpha c0 p), q = rho_g / rho_l, p = (rho_l - rho_g) /
@@ -186,6 +189,7 @@ pub fn drift_flux_quality<T: Float>(
 /// Spec citations (not read; no new source claim):
 /// - drift-flux relation (commonly quoted form; inverse derived algebraically)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn total_superficial_velocity<T: Float>(
     x: T,
@@ -240,6 +244,7 @@ pub fn total_superficial_velocity<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
 /// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
 ///
@@ -254,6 +259,7 @@ pub fn total_superficial_velocity<T: Float>(
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
 /// the flow quantities)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn superficial_gas_velocity<T: Float>(
     x: T,
@@ -306,6 +312,7 @@ pub fn superficial_gas_velocity<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
 /// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
 ///
@@ -320,6 +327,7 @@ pub fn superficial_gas_velocity<T: Float>(
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
 /// the flow quantities)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn superficial_liquid_velocity<T: Float>(
     x: T,
@@ -374,6 +382,7 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
 /// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
 ///
@@ -388,6 +397,7 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
 /// the flow quantities)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
     check_finite("enthalpy", enthalpy)?;
@@ -447,6 +457,7 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
 /// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
 ///
@@ -461,6 +472,7 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
 /// the flow quantities)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
@@ -514,6 +526,7 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/flow.yaml`; shared relations for [superficial_gas_velocity,
 /// superficial_liquid_velocity, equilibrium_quality, slip_quality, slip_ratio].
 ///
@@ -528,6 +541,7 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
 /// the flow quantities)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, true)?;

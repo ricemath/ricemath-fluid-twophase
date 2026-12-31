@@ -115,6 +115,7 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
 /// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
 ///
@@ -131,6 +132,7 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
 /// (paper, 1967 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
@@ -184,6 +186,7 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
 /// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
 ///
@@ -200,6 +203,7 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
 /// (paper, 1967 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_positive("martinelli", martinelli)?;
@@ -252,6 +256,7 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
 /// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
 ///
@@ -268,6 +273,7 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
 /// (paper, 1967 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
     check_non_negative("martinelli", martinelli)?;
@@ -322,6 +328,7 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm.yaml`; shared relations for [martinelli_parameter,
 /// chisholm_liquid_multiplier, chisholm_gas_multiplier, lockhart_martinelli_gradient].
 ///
@@ -338,6 +345,7 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
 /// (paper, 1967 as commonly cited)
 /// - fluids (MIT), fluids 1.3.1
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
     check_non_negative("dp_liquid", dp_liquid)?;
@@ -381,6 +389,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
 /// chisholm_b_multiplier, chisholm_b_gradient].
 ///
@@ -397,6 +406,7 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// Spec citations (not read; no new source claim):
 /// - Chisholm (1973), commonly quoted B-coefficient form
 /// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
     check_positive("gamma", gamma)?;
@@ -454,6 +464,7 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
 /// chisholm_b_multiplier, chisholm_b_gradient].
 ///
@@ -470,6 +481,7 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// Spec citations (not read; no new source claim):
 /// - Chisholm (1973), commonly quoted B-coefficient form
 /// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_multiplier<T: Float>(
     x: T,
@@ -524,6 +536,7 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
+/// ```text
 /// From `spec/chisholm_b.yaml`; shared relations for [chisholm_b_coefficient,
 /// chisholm_b_multiplier, chisholm_b_gradient].
 ///
@@ -540,6 +553,7 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// Spec citations (not read; no new source claim):
 /// - Chisholm (1973), commonly quoted B-coefficient form
 /// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_gradient<T: Float>(
     x: T,
