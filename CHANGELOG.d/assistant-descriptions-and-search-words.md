@@ -1,0 +1,1 @@
+- Add assistant descriptions, SI input and output meanings, examples and search aliases for every plain Python function, plus a packaged catalog and 47 plain-language search checks.
