@@ -5,10 +5,10 @@ basic	homogeneous_density	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f6
 basic	mcadams_viscosity	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
 basic	lockhart_martinelli_xtt	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch	homogeneous_void_fraction_batch	yes	native	-	rounded	yes		?	?
-batch	homogeneous_density_batch	yes	native	-	rounded	yes		?	?
-batch	mcadams_viscosity_batch	yes	native	-	rounded	yes		?	?
-batch	slip_void_fraction_batch	yes	native	-	rounded	yes		?	?
+batch	homogeneous_void_fraction_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+batch	homogeneous_density_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+batch	mcadams_viscosity_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
+batch	slip_void_fraction_batch	yes	native	-	rounded	yes		&[0.0, 1.0], phases, &mut [Ok(0.0); 2]	batch outputs have one result per input lane
 boiling_condensation	thom_void_fraction	yes	native	yes	exact	yes	gamma * x / (1 + x * (gamma - 1))	0.25_f64, 2.0	
 boiling_condensation	thom_boiling_superheat	yes	native	yes	rounded	yes		0.0_f64, 1.0e6	
 boiling_condensation	cooper_pool_boiling_htc	yes	native	yes	rounded	yes		0.1_f64, 1.0, 18.015, 5.0e4	
