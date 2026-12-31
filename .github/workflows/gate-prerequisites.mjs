@@ -428,7 +428,7 @@ function mavenContract(text, cRelease) {
     assert.ok(publish.includes(`secrets.${secret}`), `missing secret reference ${secret}`);
   }
   for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
-    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.match(line, /^\s*(?:- )?uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
@@ -455,7 +455,7 @@ function nugetContract(text, cRelease) {
   assert.match(text, /^permissions:\n  contents: read\n/m);
   assert.doesNotMatch(text, /(?:write|admin)\b/, 'no permission above contents: read');
   for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
-    assert.match(line, /^\s*- uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
+    assert.match(line, /^\s*(?:- )?uses: [\w-]+\/[\w-]+@[0-9a-f]{40} # \S/);
     assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
   }
   const matrix = (source) => [...source.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map((match) => match.slice(1));
