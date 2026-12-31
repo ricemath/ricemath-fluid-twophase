@@ -1,0 +1,1 @@
+- Add 58 ratio and integer forms across ten two-phase modules, including nine exact rational formulas; document the unavailable Gronnerud ratio forms and preserve checks for handwritten APIs while generated forms inherit documentation and citations.

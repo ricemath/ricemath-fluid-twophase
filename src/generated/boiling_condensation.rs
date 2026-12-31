@@ -103,7 +103,7 @@ mod tests {
 
     #[test]
     fn thom_void_fraction_forms() {
-        number::agrees(thom_void_fraction_ratio((1, 2), 1_i64), super::super::thom_void_fraction(0.5, 1.0).unwrap());
+        number::agrees(thom_void_fraction_ratio((1, 4), 2_i64), super::super::thom_void_fraction(0.25, 2.0).unwrap());
     }
 
     #[test]

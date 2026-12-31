@@ -123,12 +123,12 @@ mod tests {
 
     #[test]
     fn chisholm_liquid_multiplier_forms() {
-        number::agrees(chisholm_liquid_multiplier_ratio(1_i64, 20_i64), super::super::chisholm_liquid_multiplier(1.0, 20.0).unwrap());
+        number::agrees(chisholm_liquid_multiplier_ratio(2_i64, 5_i64), super::super::chisholm_liquid_multiplier(2.0, 5.0).unwrap());
     }
 
     #[test]
     fn chisholm_gas_multiplier_forms() {
-        number::agrees(chisholm_gas_multiplier_ratio(0_i64, 20_i64), super::super::chisholm_gas_multiplier(0.0, 20.0).unwrap());
+        number::agrees(chisholm_gas_multiplier_ratio(2_i64, 5_i64), super::super::chisholm_gas_multiplier(2.0, 5.0).unwrap());
     }
 
     #[test]

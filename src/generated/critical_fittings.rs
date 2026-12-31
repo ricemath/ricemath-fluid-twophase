@@ -139,11 +139,11 @@ mod tests {
 
     #[test]
     fn fitting_multiplier_homogeneous_forms() {
-        number::agrees(fitting_multiplier_homogeneous_ratio(0_i64, 1_000_i64, 1_i64), super::super::fitting_multiplier_homogeneous(0.0, 1_000.0, 1.0).unwrap());
+        number::agrees(fitting_multiplier_homogeneous_ratio((1, 4), 1_000_i64, 10_i64), super::super::fitting_multiplier_homogeneous(0.25, 1_000.0, 10.0).unwrap());
     }
 
     #[test]
     fn fitting_multiplier_chisholm_forms() {
-        number::agrees(fitting_multiplier_chisholm_ratio(1_i64, 1_000_i64, 1_i64, 5_i64), super::super::fitting_multiplier_chisholm(1.0, 1_000.0, 1.0, 5.0).unwrap());
+        number::agrees(fitting_multiplier_chisholm_ratio((1, 4), 1_000_i64, 10_i64, 5_i64), super::super::fitting_multiplier_chisholm(0.25, 1_000.0, 10.0, 5.0).unwrap());
     }
 }

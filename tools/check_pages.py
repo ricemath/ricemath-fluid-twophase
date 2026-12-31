@@ -312,6 +312,18 @@ def self_test() -> int:
             ):
                 print("self-test FAILED: registry absence fault does not name the page")
                 failed += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "src/lib.rs").write_text(
+            "pub use sample::{sample_ratio, handwritten_ratio};\n", encoding="utf-8"
+        )
+        (root / "src/generated/forms.rs").write_text(
+            "pub fn sample_ratio() {}\n", encoding="utf-8"
+        )
+        if _crate_functions(root) != {"handwritten_ratio"}:
+            print("self-test FAILED: exclude only generated declarations")
+            failed += 1
     print("self-test failed" if failed else "self-test ok")
     return 1 if failed else 0
 
