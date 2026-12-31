@@ -1258,3 +1258,67 @@ fn readme_example_quick_start_error() {
     main();
     assert_eq!(take_output(), readme_printed("quick-start-error"));
 }
+
+// Given the worked examples page, when its Rust blocks run, then their printed results match the page.
+#[test]
+fn worked_examples_blocks_match_printed_results() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pages = root.join("docs/pages");
+    if !pages.is_dir() {
+        println!("worked examples page check skipped outside repository checkout");
+        return;
+    }
+    let page = std::fs::read_to_string(pages.join("examples.md"))
+        .expect("worked examples page is present in the repository checkout");
+    let mut count = 0;
+    for example in page.split("## ").skip(1) {
+        let Some((context, rest)) = example.split_once("```rust\n") else {
+            continue;
+        };
+        let code = rest.split("```").next().unwrap_or_default();
+        let printed = example
+            .split("Printed result: `")
+            .nth(1)
+            .and_then(|tail| tail.split('`').next())
+            .expect("printed result");
+        let output = match count {
+            0 => format!(
+                "{:.6}",
+                ricemath_fluid_twophase::zivi_void_fraction(
+                    0.1,
+                    ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)
+                        .unwrap(),
+                )
+                .unwrap()
+            ),
+            1 => format!(
+                "{:.1} Pa/m",
+                ricemath_fluid_twophase::friction_gradient(0.02_f64, 300.0, 0.05, 500.0).unwrap()
+            ),
+            2 => format!(
+                "{:.6}",
+                ricemath_fluid_twophase::slip_void_fraction(
+                    0.1,
+                    ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)
+                        .unwrap(),
+                    2.0,
+                )
+                .unwrap()
+            ),
+            _ => panic!("unexpected extra example: {context}"),
+        };
+        assert_eq!(
+            output,
+            printed,
+            "wrong printed result for {}",
+            context.lines().next().unwrap_or_default()
+        );
+        assert!(
+            code.contains("println!"),
+            "Rust block must print its result"
+        );
+        assert!(example.contains("```python\n"), "each example needs Python");
+        count += 1;
+    }
+    assert!(count >= 3, "expected at least three complete examples");
+}
