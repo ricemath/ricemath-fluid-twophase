@@ -1,0 +1,66 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+basic	slip_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 2.0	
+basic	homogeneous_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+basic	homogeneous_density	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+basic	mcadams_viscosity	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+basic	lockhart_martinelli_xtt	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	homogeneous_void_fraction_batch	yes	native	-	rounded	yes		?	?
+batch	homogeneous_density_batch	yes	native	-	rounded	yes		?	?
+batch	mcadams_viscosity_batch	yes	native	-	rounded	yes		?	?
+batch	slip_void_fraction_batch	yes	native	-	rounded	yes		?	?
+boiling_condensation	thom_void_fraction	yes	native	yes	exact	yes	gamma * x / (1 + x * (gamma - 1))	0.25_f64, 2.0	
+boiling_condensation	thom_boiling_superheat	yes	native	yes	rounded	yes		0.0_f64, 1.0e6	
+boiling_condensation	cooper_pool_boiling_htc	yes	native	yes	rounded	yes		0.1_f64, 1.0, 18.015, 5.0e4	
+boiling_condensation	chen_enhancement_factor	yes	native	yes	rounded	yes		25.0_f64	
+boiling_condensation	chen_suppression_factor	yes	native	yes	rounded	yes		0.0_f64	
+boiling_condensation	nusselt_vertical_condensation_htc	yes	native	yes	rounded	yes		958.35_f64, 0.5975, 2.82e-4, 0.679, 2.257e6, 9.80665, 1.0, 10.0	
+boiling_condensation	shah_condensation_htc	yes	native	yes	rounded	yes		500.0_f64, 0.0, 0.2	
+chisholm	martinelli_parameter	yes	native	yes	rounded	yes		100.0_f64, 400.0	
+chisholm	chisholm_liquid_multiplier	yes	native	yes	exact	yes	1 + c / martinelli + 1 / martinelli**2	2.0_f64, 5.0	
+chisholm	chisholm_gas_multiplier	yes	native	yes	exact	yes	1 + martinelli * (c + martinelli)	2.0_f64, 5.0	
+chisholm	lockhart_martinelli_gradient	yes	native	yes	rounded	yes		1.0_f64, 4.0, 20.0	
+chisholm	chisholm_b_coefficient	yes	native	yes	rounded	yes		2.0_f64, 100.0	
+chisholm	chisholm_b_multiplier	yes	native	yes	rounded	yes		0.0_f64, 100.0, 400.0, 500.0	
+chisholm	chisholm_b_gradient	yes	native	yes	rounded	yes		0.0_f64, 100.0, 400.0, 500.0	
+critical_fittings	critical_pressure_ratio_leung	yes	native	yes	rounded	yes		1.0_f64	
+critical_fittings	critical_mass_flux_leung	yes	native	yes	rounded	yes		1.0_f64, 1.0e6, 800.0	
+critical_fittings	critical_slip_ratio_fauske	yes	native	yes	rounded	yes		1000.0_f64, 10.0	
+critical_fittings	critical_slip_ratio_moody	yes	native	yes	rounded	yes		1000.0_f64, 1.0	
+critical_fittings	fitting_multiplier_homogeneous	yes	native	yes	exact	yes	1 + x * (rho_liquid / rho_gas - 1)	0.25_f64, 1000.0, 10.0	
+critical_fittings	fitting_multiplier_chisholm	yes	native	yes	exact	yes	1 + (rho_liquid / rho_gas - 1) * (b * x * (1 - x) + x**2)	0.25_f64, 1000.0, 10.0, 5.0	
+flow	drift_flux_quality	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 1.0, 0.0	
+flow	total_superficial_velocity	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0	
+flow	superficial_gas_velocity	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0	
+flow	superficial_liquid_velocity	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0	
+flow	equilibrium_quality	yes	native	yes	exact	yes	(enthalpy - h_liquid) / (h_gas - h_liquid)	3.0_f64, 2.0, 4.0	
+flow	slip_quality	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 2.0	
+flow	slip_ratio	yes	native	yes	rounded	yes		0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+friedel	friedel_multiplier	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 0.02, 0.02, 0.02, 9.8	
+friedel	two_phase_froude_number	yes	native	yes	exact	yes	mass_flux**2 / (density**2 * g * diameter)	4.0_f64, 2.0, 1.0, 2.0	
+friedel	two_phase_weber_number	yes	native	yes	exact	yes	mass_flux**2 * diameter / (density * sigma)	4.0_f64, 2.0, 1.0, 2.0	
+gradient	friction_gradient	yes	native	yes	exact	yes	darcy_f * mass_flux**2 / (2 * diameter * density)	0.02_f64, 1000.0, 0.02, 1000.0	
+gradient	muller_steinhagen_heck_gradient	yes	native	yes	rounded	yes		0.0_f64, 100.0, 2000.0	
+gradient	gronnerud_multiplier	yes	native	yes	-	-		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 0.02, 9.8	ratio: generator imports Phases from the plain module, which uses a qualified crate::Phases type; integer: ratio form unavailable
+gradient	gronnerud_gradient	yes	native	yes	-	-		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 100.0, 0.02, 9.8	ratio: generator imports Phases from the plain module, which uses a qualified crate::Phases type; integer: ratio form unavailable
+separated	void_weighted_density	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+separated	momentum_density	yes	native	yes	rounded	yes		0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+separated	acceleration_pressure_change	yes	native	yes	rounded	yes		100.0, 0.25, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.5, 0.75, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+separated	homogeneous_acceleration_pressure_change	yes	native	yes	rounded	yes		100.0, 0.25, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+separated	hydrostatic_gradient	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 9.8, 0.5	
+separated	gas_velocity	yes	native	yes	rounded	yes		0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0	
+separated	liquid_velocity	yes	native	yes	rounded	yes		0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0	
+void_drift	drift_flux_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 1.0, 0.0	
+void_drift	rouhani_axelsson_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 9.8	
+void_drift	gregory_scott_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_drift	nicklin_wilkes_davidson_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 0.02, 9.8	
+void_drift	dix_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 9.8	
+void_drift	rouhani_axelsson_2_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 0.02, 9.8	
+void_slip	zivi_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	chisholm_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	smith_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	armand_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	lockhart_martinelli_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	fauske_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	huq_loth_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+void_slip	baroczy_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
