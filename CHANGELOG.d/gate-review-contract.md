@@ -1,0 +1,1 @@
+- Update the Excel missing-tool regression to require the shared MISSING TOOL diagnostic.
