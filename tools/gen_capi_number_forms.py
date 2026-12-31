@@ -110,18 +110,22 @@ def example_args(row: dict[str, str], form: str) -> list[str]:
         if "Phases::new(" in arg:
             values = forms.split_top(arg.split("Phases::new(")[1].split(")")[0])
             fields = [
-                f"{p}: {example_args({**row, 'example': v}, form)[0]}"
+                f"{p}: {example_args(row | {'example': v}, form)[0]}"
                 for p, v in zip(FIELDS, values, strict=True)
             ]
             output.append("&RmFluidtwophasePhases { " + ", ".join(fields) + " }")
         elif form == "ratio":
             output.append(ratio(arg))
-        elif form == "i64":
-            output.append(f"{forms.number(arg).numerator:_}")
-        elif form == "f32":
-            output.append(f"{forms.literal(forms.number(arg))}_f32")
         else:
-            output.append(forms.literal(forms.number(arg)))
+            exact = forms.number(arg)
+            if exact is None:
+                raise ValueError(arg)
+            if form == "i64":
+                output.append(f"{exact.numerator:_}")
+            elif form == "f32":
+                output.append(f"{forms.literal(exact)}_f32")
+            else:
+                output.append(forms.literal(exact))
     return output
 
 
