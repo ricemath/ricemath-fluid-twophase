@@ -10,10 +10,10 @@ an empty file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -214,6 +214,16 @@ def gap_test() -> list[str]:
     return out + merge_test()
 
 
+async def spawn(git: str, root: Path, args: tuple[str, ...]) -> tuple[int, str]:
+    """Run git in root; return its exit code and its output."""
+    pipe = asyncio.subprocess.PIPE
+    task = await asyncio.create_subprocess_exec(
+        git, "-c", "user.name=t", "-c", "user.email=t@t", *args, cwd=root, stdout=pipe, stderr=pipe
+    )
+    out, _ = await task.communicate()
+    return task.returncode or 0, out.decode()
+
+
 def merge_test() -> list[str]:
     """Two branches that take the same function out of two languages merge without a conflict."""
     git = shutil.which("git")
@@ -222,17 +232,14 @@ def merge_test() -> list[str]:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
-        def run(*args: str) -> subprocess.CompletedProcess[str]:
-            return subprocess.run(
-                [git, "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                cwd=root, capture_output=True, text=True, check=False,
-            )
+        def run(*args: str) -> tuple[int, str]:
+            return asyncio.run(spawn(git, root, args))
 
         run("init", "-q")
         write_gaps(root, {("go", "a"), ("java", "a"), ("go", "b")}, [])
         run("add", "-A")
         run("commit", "-qm", "base")
-        base = run("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        base = run("rev-parse", "--abbrev-ref", "HEAD")[1].strip()
         for language in ("go", "java"):
             run("checkout", "-qb", language, base)
             (root / GAPS / f"{language}.txt").write_text(HEAD + ("b\n" if language == "go" else ""))
@@ -241,7 +248,7 @@ def merge_test() -> list[str]:
             run("add", "-A")
             run("commit", "-qm", language)
         run("checkout", "-q", "go")
-        if run("merge", "-q", "--no-edit", "java").returncode != 0:
+        if run("merge", "-q", "--no-edit", "java")[0] != 0:
             return ["self-test: two branches of two languages must merge without a conflict"]
     return []
 
