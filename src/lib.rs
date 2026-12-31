@@ -13,6 +13,9 @@
 //! (for example SI: kg/m^3, Pa s, kg/(m^2 s), m, N/m, m/s^2, Pa/m, J/kg). Qualities, void
 //! fractions, slip ratios, multipliers and the Martinelli parameter have no unit.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios
+//! ([`ExactNumber`]).
+//!
 //! All 47 functions and the correlation constants are available both at the crate root and in
 //! their public modules. The validation report in `docs/validation-report.json` records fixture
 //! replay results for every function in both precisions.
@@ -64,6 +67,7 @@ mod simd;
 
 mod error;
 mod float;
+mod number;
 mod phases;
 
 pub mod basic;
@@ -85,6 +89,7 @@ pub use batch::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use phases::Phases;
 
 // Root-level re-exports of the functions and correlation constants.
