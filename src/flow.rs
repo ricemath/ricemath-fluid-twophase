@@ -1399,3 +1399,8 @@ pub fn slip_ratio_propagate(
         slip_ratio_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/flow.rs"]
+mod forms;
+pub use forms::*;

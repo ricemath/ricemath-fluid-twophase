@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+void_weighted_density	yes	native	yes	rounded	yes		?	
+momentum_density	yes	native	yes	rounded	yes		?	
+acceleration_pressure_change	yes	native	yes	rounded	yes		?	
+homogeneous_acceleration_pressure_change	yes	native	yes	rounded	yes		?	
+hydrostatic_gradient	yes	native	yes	rounded	yes		?	
+gas_velocity	yes	native	yes	rounded	yes		?	
+liquid_velocity	yes	native	yes	rounded	yes		?	

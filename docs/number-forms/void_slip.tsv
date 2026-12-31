@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zivi_void_fraction	yes	native	yes	rounded	yes		?	
+chisholm_void_fraction	yes	native	yes	rounded	yes		?	
+smith_void_fraction	yes	native	yes	rounded	yes		?	
+armand_void_fraction	yes	native	yes	rounded	yes		?	
+lockhart_martinelli_void_fraction	yes	native	yes	rounded	yes		?	
+fauske_void_fraction	yes	native	yes	rounded	yes		?	
+huq_loth_void_fraction	yes	native	yes	rounded	yes		?	
+baroczy_void_fraction	yes	native	yes	rounded	yes		?	

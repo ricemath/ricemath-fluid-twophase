@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+slip_void_fraction	yes	native	yes	rounded	yes		?	
+homogeneous_void_fraction	yes	native	yes	rounded	yes		?	
+homogeneous_density	yes	native	yes	rounded	yes		?	
+mcadams_viscosity	yes	native	yes	rounded	yes		?	
+lockhart_martinelli_xtt	yes	native	yes	rounded	yes		?	

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+friedel_multiplier	yes	native	yes	rounded	yes		?	
+two_phase_froude_number	yes	native	yes	rounded	yes		4.0_f64, 2.0, 1.0, 2.0	
+two_phase_weber_number	yes	native	yes	rounded	yes		4.0_f64, 2.0, 1.0, 2.0	
