@@ -2647,3 +2647,41 @@ fn d7_10_no_std_no_unsafe_libm_only() {
         );
     }
 }
+
+/// Compare spec text after folding case, white space, Markdown and subscript punctuation.
+/// Powers keep their exponent digits, so a changed coefficient or exponent still fails.
+fn spec_text(text: &str) -> String {
+    text.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// Given the 47 release functions, their docs state their spec formulas, domains and citations.
+#[test]
+fn d6_4_spec_text_in_function_docs() {
+    let functions = pub_fns();
+    let mut count = 0;
+    for (_, spec) in spec_files() {
+        let names = spec
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .unwrap()
+            .trim_end_matches(']');
+        for name in names.split(',').map(str::trim) {
+            let function = functions.iter().find(|f| f.name == name).unwrap();
+            let doc = spec_text(&function.doc);
+            for line in spec.lines() {
+                let line = line.trim();
+                let value = ["formula:", "range_note:", "- source:"]
+                    .iter()
+                    .find_map(|key| line.strip_prefix(key));
+                if let Some(value) = value {
+                    assert!(doc.contains(&spec_text(value)), "{name}: missing {line}");
+                }
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 47);
+}
