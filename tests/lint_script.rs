@@ -45,7 +45,8 @@ impl Sandbox {
         fs::write(repo.join("capi/a.c"), "int a;\n").unwrap();
         fs::write(repo.join("cobol/a.cbl"), "x\n").unwrap();
         for tool in [
-            "git", "sh", "dirname", "mktemp", "grep", "sort", "cut", "rm", "touch", "cat", "sed", "tee",
+            "git", "sh", "dirname", "mktemp", "grep", "sort", "cut", "rm", "touch", "cat", "sed",
+            "tee",
         ] {
             std::os::unix::fs::symlink(find_in_path(tool), bin.join(tool)).unwrap();
         }
@@ -60,7 +61,15 @@ impl Sandbox {
         let sandbox = Self { dir, bin };
         sandbox.git(&["init", "-q"]);
         sandbox.git(&["add", "-A"]);
-        sandbox.git(&["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "base"]);
+        sandbox.git(&[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-qm",
+            "base",
+        ]);
         sandbox.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
         sandbox
     }
@@ -108,7 +117,9 @@ fn text(out: &Output) -> String {
 
 #[test]
 fn clean_branch_names_no_language() {
-    let Some(script) = script_source() else { return };
+    let Some(script) = script_source() else {
+        return;
+    };
     let sb = Sandbox::new("clean", &script);
     let out = sb.run(&[]);
     assert!(out.status.success(), "{}", text(&out));
@@ -117,7 +128,9 @@ fn clean_branch_names_no_language() {
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some(script) = script_source() else { return };
+    let Some(script) = script_source() else {
+        return;
+    };
     let sb = Sandbox::new("new", &script);
     fs::write(sb.repo().join("cobol/b.cbl"), "y\n").unwrap();
     let out = sb.run(&[]);
@@ -129,18 +142,26 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_1_and_names_language() {
-    let Some(script) = script_source() else { return };
+    let Some(script) = script_source() else {
+        return;
+    };
     let sb = Sandbox::new("finding", &script);
     fs::write(sb.repo().join("capi/b.c"), "int b;\n").unwrap();
     fs::write(sb.dir.join("fail"), "").unwrap();
     let out = sb.run(&[]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: capi has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: capi has findings"),
+        "{}",
+        text(&out)
+    );
 }
 
 #[test]
 fn missing_tool_fails() {
-    let Some(script) = script_source() else { return };
+    let Some(script) = script_source() else {
+        return;
+    };
     let sb = Sandbox::new("missing", &script);
     fs::remove_file(sb.bin.join("cobc")).unwrap();
     let out = sb.run(&["cobol"]);
