@@ -20,9 +20,14 @@ def contracts() -> dict[str, str]:
     result = {}
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         lines = path.read_text().splitlines()
-        if any(line in lines for line in (
-            "status: planned", "module: boiling_condensation", "module: critical_fittings"
-        )):
+        if any(
+            line in lines
+            for line in (
+                "status: planned",
+                "module: boiling_condensation",
+                "module: critical_fittings",
+            )
+        ):
             continue
         fields = {}
         sources = []
@@ -33,15 +38,28 @@ def contracts() -> dict[str, str]:
             if line.strip().startswith("- source:"):
                 sources.append(line.split(":", 1)[1].strip().strip('"'))
         content = [
-            "# Specification", "", f"From `spec/{path.name}`; shared relations for "
-            + fields["functions"] + ".", "", "Formula: " + fields["formula"], "",
-            "Domain: " + fields["range_note"], "", "Spec citations (not read; no new source claim):",
+            "# Specification",
+            "",
+            f"From `spec/{path.name}`; shared relations for "
+            + fields["functions"]
+            + ".",
+            "",
+            "Formula: " + fields["formula"],
+            "",
+            "Domain: " + fields["range_note"],
+            "",
+            "Spec citations (not read; no new source claim):",
             *["- " + source for source in sources],
         ]
-        section = START + "".join(
-            "///" + (" " + part if part else "") + "\n"
-            for line in content for part in (textwrap.wrap(line, 96) or [""])
-        ) + END
+        section = (
+            START
+            + "".join(
+                "///" + (" " + part if part else "") + "\n"
+                for line in content
+                for part in (textwrap.wrap(line, 96) or [""])
+            )
+            + END
+        )
         for name in fields["functions"].strip("[]").split(","):
             result[name.strip()] = section
     return result
@@ -58,7 +76,9 @@ def main() -> int:
     stale = []
     for path in sorted((ROOT / "src").glob("*.rs")):
         original = path.read_text()
-        clean = re.sub(re.escape(START) + r".*?" + re.escape(END), "", original, flags=re.S)
+        clean = re.sub(
+            re.escape(START) + r".*?" + re.escape(END), "", original, flags=re.DOTALL
+        )
 
         def insert(match: re.Match[str]) -> str:
             name = match[1]
@@ -67,15 +87,18 @@ def main() -> int:
             found.add(name)
             return sections[name] + match[0]
 
-        updated = re.sub(r"^pub fn (\w+)<", insert, clean, flags=re.M)
+        updated = re.sub(r"^pub fn (\w+)<", insert, clean, flags=re.MULTILINE)
         if original != updated:
             stale.append(path.name)
             if args.write:
                 path.write_text(updated)
     if found != sections.keys():
-        raise ValueError(f"functions without source docs: {sections.keys() - found}")
-    print(f"spec docs: {len(found)} functions; {len(stale)} files "
-          + ("updated" if args.write else "stale"))
+        message = f"functions without source docs: {sections.keys() - found}"
+        raise ValueError(message)
+    print(
+        f"spec docs: {len(found)} functions; {len(stale)} files "
+        + ("updated" if args.write else "stale")
+    )
     return int(bool(stale) and not args.write)
 
 

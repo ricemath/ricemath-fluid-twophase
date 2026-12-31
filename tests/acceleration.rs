@@ -106,6 +106,7 @@ fn phases() -> Phases<f64> {
 
 #[test]
 fn separated_idempotence_and_reversal() {
+    // Route P: equal states give zero; swapping states reverses pressure change.
     let p = phases();
     let value = acceleration_pressure_change(100.0, 0.2, 0.4, p, 0.7, 0.8, p).unwrap();
     let reverse = acceleration_pressure_change(100.0, 0.7, 0.8, p, 0.2, 0.4, p).unwrap();
@@ -118,6 +119,7 @@ fn separated_idempotence_and_reversal() {
 
 #[test]
 fn homogeneous_identity() {
+    // Route P: homogeneous alpha makes separated and homogeneous momentum models agree.
     let p = phases();
     for (x_in, x_out) in [(0.1, 0.6), (0.4, 0.9)] {
         let alpha_in = homogeneous_void_fraction(x_in, p).unwrap();
@@ -133,6 +135,7 @@ fn homogeneous_identity() {
 
 #[test]
 fn ordered_errors() {
+    // Route P: invalid inputs identify the first bad argument.
     let p = phases();
     assert!(matches!(
         acceleration_pressure_change(0.0, 0.2, 0.5, p, 0.3, 0.5, p),

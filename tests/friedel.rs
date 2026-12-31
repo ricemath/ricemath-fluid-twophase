@@ -56,6 +56,7 @@ fn relative(actual: f64, expected: f64) {
 
 #[test]
 fn single_phase_limits() {
+    // Route P: Friedel reduces to the pure liquid and pure gas terms at the ends.
     let phases = water_steam();
     assert_eq!(multiplier(0.0, phases).to_bits(), 1.0_f64.to_bits());
     relative(
@@ -66,6 +67,7 @@ fn single_phase_limits() {
 
 #[test]
 fn equal_viscosities_remove_interaction() {
+    // Route P: equal viscosities remove the interaction term, leaving E.
     let phases = Phases::new(958.35, 0.5975, 2.82e-4, 2.82e-4).unwrap();
     for x in [0.1, 0.5] {
         let expected = (1.0 - x) * (1.0 - x)
@@ -76,6 +78,7 @@ fn equal_viscosities_remove_interaction() {
 
 #[test]
 fn dimensionless_number_definitions() {
+    // Route P: Froude and Weber equal their defining dimensionless ratios.
     let mass_flux = 500.0_f64;
     let density = 50.0;
     let diameter = 0.05;
@@ -98,6 +101,7 @@ fn dimensionless_number_definitions() {
 
 #[test]
 fn multiplier_rises_to_half_quality() {
+    // Route P: Friedel rises with quality on this interval.
     let phases = water_steam();
     let mut last = multiplier(0.0, phases);
     for x in [0.001, 0.01, 0.1, 0.3, 0.5] {
@@ -109,6 +113,7 @@ fn multiplier_rises_to_half_quality() {
 
 #[test]
 fn invalid_geometry_and_flux() {
+    // Route P: invalid geometry and flux identify their arguments.
     for (mass_flux, diameter, name) in [(500.0, 0.0, "diameter"), (-1.0, 0.05, "mass_flux")] {
         let results = [
             friedel_multiplier(

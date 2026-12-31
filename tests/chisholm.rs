@@ -42,6 +42,7 @@ fn replay_f32() {
 
 #[test]
 fn gas_multiplier_equals_scaled_liquid_multiplier() {
+    // Route P: gas multiplier equals X squared times the liquid multiplier.
     for martinelli in [1e-3_f64, 0.1, 1.0, 7.0, 1e3] {
         for c in [0.0, 5.0, 20.0] {
             let gas = chisholm_gas_multiplier(martinelli, c).unwrap();
@@ -54,6 +55,7 @@ fn gas_multiplier_equals_scaled_liquid_multiplier() {
 
 #[test]
 fn gradient_equals_each_phase_multiplier() {
+    // Route P: gradient equals each phase gradient times its multiplier.
     for (dp_liquid, dp_gas) in [(100.0_f64, 400.0), (1e-3, 1e4), (5.0, 5.0)] {
         let martinelli = martinelli_parameter(dp_liquid, dp_gas).unwrap();
         let gradient = lockhart_martinelli_gradient(dp_liquid, dp_gas, 20.0).unwrap();
@@ -67,6 +69,7 @@ fn gradient_equals_each_phase_multiplier() {
 
 #[test]
 fn gradient_avoids_product_overflow_f32() {
+    // Route P: equal gradients give (2 + C) times either gradient.
     let gradient = lockhart_martinelli_gradient(1e30_f32, 1e30, 20.0).unwrap();
     let expected = 2.2e31_f32;
     assert!(gradient.is_finite());
@@ -75,6 +78,7 @@ fn gradient_avoids_product_overflow_f32() {
 
 #[test]
 fn constants_follow_liquid_then_gas_regimes() {
+    // Route P: regime constants equal the coefficients stated in spec/chisholm.yaml.
     for (actual, expected) in [
         (CHISHOLM_C_TT, 20.0_f64),
         (CHISHOLM_C_VT, 12.0),
@@ -87,6 +91,7 @@ fn constants_follow_liquid_then_gas_regimes() {
 
 #[test]
 fn invalid_inputs_name_the_argument() {
+    // Route P: invalid inputs identify their argument.
     assert!(matches!(
         chisholm_liquid_multiplier(0.0_f64, 20.0),
         Err(Error::InvalidInput {
