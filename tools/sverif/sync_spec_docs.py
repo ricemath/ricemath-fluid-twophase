@@ -88,13 +88,21 @@ def main() -> int:
         )
 
         def insert(match: re.Match[str]) -> str:
-            name = match[1]
+            doc, name = match[1], match[2]
             if name not in sections:
                 return match[0]
             found.add(name)
-            return sections[name] + match[0]
+            if "/// # References" in doc:
+                doc = doc.replace(
+                    "/// # References", sections[name] + "/// # References", 1
+                )
+            else:
+                doc += sections[name]
+            return doc + "pub fn " + name + "<"
 
-        updated = re.sub(r"^pub fn (\w+)<", insert, clean, flags=re.MULTILINE)
+        updated = re.sub(
+            r"((?:^///.*\n)+)pub fn (\w+)<", insert, clean, flags=re.MULTILINE
+        )
         if original != updated:
             stale.append(path.name)
             if args.write:

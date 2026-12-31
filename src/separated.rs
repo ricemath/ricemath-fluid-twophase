@@ -49,8 +49,6 @@ use crate::phases::Phases;
 /// - [`momentum_density`]: effective density for momentum transport.
 /// - [`crate::homogeneous_density`]: density from mass quality with no slip.
 /// - Reading: [Density](https://en.wikipedia.org/wiki/Density), background on the method.
-/// # References
-/// - Kind: definition. Method: `docs/methods/separated.md#void_weighted_density`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -76,6 +74,8 @@ use crate::phases::Phases;
 /// read: none
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: definition. Method: `docs/methods/separated.md#void_weighted_density`.
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("alpha", alpha, false)?;
     value(alpha * phases.rho_gas() + (T::ONE - alpha) * phases.rho_liquid())
@@ -122,8 +122,6 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// - [`void_weighted_density`]: mixture mass per volume.
 /// - [`crate::homogeneous_void_fraction`]: no-slip void fraction for a known quality.
 /// - Reading: [Momentum](https://en.wikipedia.org/wiki/Momentum), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#momentum_density`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -149,6 +147,8 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// read: none
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#momentum_density`.
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -195,8 +195,6 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// - [`homogeneous_acceleration_pressure_change`]: no-slip model form.
 /// - [`momentum_density`]: separated-flow state density.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#acceleration_pressure_change`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -217,6 +215,8 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// work: collier-thome
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#acceleration_pressure_change`.
 pub fn acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
@@ -269,8 +269,6 @@ pub fn acceleration_pressure_change<T: Float>(
 /// - [`acceleration_pressure_change`]: separated-flow form.
 /// - [`crate::basic::homogeneous_density`]: density used for each state.
 /// - Reading: [Acceleration](https://en.wikipedia.org/wiki/Acceleration), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#homogeneous_acceleration_pressure_change`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -291,6 +289,8 @@ pub fn acceleration_pressure_change<T: Float>(
 /// work: collier-thome
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#homogeneous_acceleration_pressure_change`.
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
     mass_flux: T,
     x_in: T,
@@ -346,8 +346,6 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// - [`void_weighted_density`]: density used in the gravity term.
 /// - [`crate::friction_gradient`]: single-phase friction contribution.
 /// - Reading: [Hydrostatics](https://en.wikipedia.org/wiki/Hydrostatics), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#hydrostatic_gradient`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -373,6 +371,8 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// read: none
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#hydrostatic_gradient`.
 pub fn hydrostatic_gradient<T: Float>(
     alpha: T,
     phases: Phases<T>,
@@ -428,8 +428,6 @@ pub fn hydrostatic_gradient<T: Float>(
 /// - [`liquid_velocity`]: true liquid speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#gas_velocity`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -455,6 +453,8 @@ pub fn hydrostatic_gradient<T: Float>(
 /// read: none
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#gas_velocity`.
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
     check_fraction("x", x, false)?;
     check_fraction("alpha", alpha, true)?;
@@ -504,8 +504,6 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// - [`gas_velocity`]: true gas speed.
 /// - [`crate::slip_ratio`]: gas-to-liquid speed ratio from quality and void fraction.
 /// - Reading: [Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), background on the method.
-/// # References
-/// - Kind: derived. Method: `docs/methods/separated.md#liquid_velocity`.
 /// <!-- sverif-spec:start -->
 /// # Specification
 ///
@@ -531,6 +529,8 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// read: none
 /// ```
 /// <!-- sverif-spec:end -->
+/// # References
+/// - Kind: derived. Method: `docs/methods/separated.md#liquid_velocity`.
 pub fn liquid_velocity<T: Float>(
     x: T,
     alpha: T,
