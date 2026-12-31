@@ -264,7 +264,15 @@ def self_test() -> int:
         ),
         ("not left out", good, cut + FOOTER + "\n", 1),
         ("technical notes", good, other + "\n## Technical notes\n\nfixture\n", 0),
-        ("registry absence names page", good, other.replace("## Release notes", "## Release notes\n\nThe package is not on NuGet yet."), 1),
+        (
+            "registry absence names page",
+            good,
+            other.replace(
+                "## Release notes",
+                "## Release notes\n\nThe package is not on NuGet yet.",
+            ),
+            1,
+        ),
     ]
     failed = 0
     failed += _prep_cases(lib, good, notes)
