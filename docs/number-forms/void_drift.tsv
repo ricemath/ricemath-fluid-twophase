@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-drift_flux_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 1.0, 0.0	
-rouhani_axelsson_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 9.8	
-gregory_scott_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
-nicklin_wilkes_davidson_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 0.02, 9.8	
-dix_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 9.8	
-rouhani_axelsson_2_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 0.02, 9.8	
+drift_flux_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 1.0, 0.0	
+rouhani_axelsson_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 9.8	
+gregory_scott_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()	
+nicklin_wilkes_davidson_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 0.02, 9.8	
+dix_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 9.8	
+rouhani_axelsson_2_void_fraction	yes	native	yes	rounded	yes		0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 0.02, 9.8	

@@ -107,29 +107,29 @@ mod tests {
 
     #[test]
     fn drift_flux_quality_forms() {
-        assert_eq!(drift_flux_quality_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64), super::super::drift_flux_quality(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 1.0, 0.0));
-        let big = drift_flux_quality_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64);
+        assert_eq!(drift_flux_quality_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64, 1_i64, 0_i64), super::super::drift_flux_quality(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0, 1.0, 0.0));
+        let big = drift_flux_quality_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64, 1_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 
     #[test]
     fn total_superficial_velocity_forms() {
-        assert_eq!(total_superficial_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::total_superficial_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
-        let big = total_superficial_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(total_superficial_velocity_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64), super::super::total_superficial_velocity(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0));
+        let big = total_superficial_velocity_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn superficial_gas_velocity_forms() {
-        assert_eq!(superficial_gas_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::superficial_gas_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
-        let big = superficial_gas_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(superficial_gas_velocity_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64), super::super::superficial_gas_velocity(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0));
+        let big = superficial_gas_velocity_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn superficial_liquid_velocity_forms() {
-        assert_eq!(superficial_liquid_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::superficial_liquid_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
-        let big = superficial_liquid_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(superficial_liquid_velocity_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64), super::super::superficial_liquid_velocity(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0));
+        let big = superficial_liquid_velocity_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
@@ -140,15 +140,15 @@ mod tests {
 
     #[test]
     fn slip_quality_forms() {
-        assert_eq!(slip_quality_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64), super::super::slip_quality(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2.0));
-        let big = slip_quality_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64);
+        assert_eq!(slip_quality_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 2_i64), super::super::slip_quality(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 2.0));
+        let big = slip_quality_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 2_i64);
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 
     #[test]
     fn slip_ratio_forms() {
-        assert_eq!(slip_ratio_ratio((1, 2), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::slip_ratio(0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
-        let big = slip_ratio_ratio(9_007_199_254_740_993_i64, (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(slip_ratio_ratio((1, 2), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()), super::super::slip_ratio(0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()));
+        let big = slip_ratio_ratio(9_007_199_254_740_993_i64, (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap());
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

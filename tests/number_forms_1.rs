@@ -1,15 +1,15 @@
 //! Root exports and invalid exact inputs for the first group of number forms.
 use ricemath_fluid_twophase::{
-    Phases, equilibrium_quality_ratio, fitting_multiplier_homogeneous_ratio,
+    ExactNumber, Phases, equilibrium_quality_ratio, fitting_multiplier_homogeneous_ratio,
     homogeneous_density_ratio, thom_void_fraction_ratio,
 };
 
 #[test]
 fn exact_scalar_forms_agree_with_plain_functions() {
-    for (numerator, denominator) in [(0_i32, 1_i32), (1, 2), (1, 1)] {
+    for (numerator, denominator) in [(0_i64, 1_i64), (1, 2), (1, 1)] {
         let exact = thom_void_fraction_ratio((numerator, denominator), 2_i64).unwrap();
         let plain = ricemath_fluid_twophase::boiling_condensation::thom_void_fraction(
-            f64::from(numerator) / f64::from(denominator), 2.0,
+            (numerator, denominator).to_f64().unwrap(), 2.0,
         ).unwrap();
         assert_eq!(exact.to_f64().unwrap(), plain);
     }

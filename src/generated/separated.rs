@@ -102,50 +102,50 @@ mod tests {
 
     #[test]
     fn void_weighted_density_forms() {
-        assert_eq!(void_weighted_density_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::void_weighted_density(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
-        let big = void_weighted_density_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(void_weighted_density_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()), super::super::void_weighted_density(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()));
+        let big = void_weighted_density_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap());
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 
     #[test]
     fn momentum_density_forms() {
-        assert_eq!(momentum_density_ratio((1, 2), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::momentum_density(0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
-        let big = momentum_density_ratio(9_007_199_254_740_993_i64, (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(momentum_density_ratio((1, 2), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()), super::super::momentum_density(0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()));
+        let big = momentum_density_ratio(9_007_199_254_740_993_i64, (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap());
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn acceleration_pressure_change_forms() {
-        assert_eq!(acceleration_pressure_change_ratio(100_i64, (1, 4), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (1, 2), (3, 4), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::acceleration_pressure_change(100.0, 0.25, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.5, 0.75, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
-        let big = acceleration_pressure_change_ratio(9_007_199_254_740_993_i64, (1, 4), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (1, 2), (3, 4), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(acceleration_pressure_change_ratio(100_i64, (1, 4), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (1, 2), (3, 4), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()), super::super::acceleration_pressure_change(100.0, 0.25, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.5, 0.75, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()));
+        let big = acceleration_pressure_change_ratio(9_007_199_254_740_993_i64, (1, 4), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (1, 2), (3, 4), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap());
         assert_eq!(big.err(), Some(number::refused("mass_flux")));
     }
 
     #[test]
     fn homogeneous_acceleration_pressure_change_forms() {
-        assert_eq!(homogeneous_acceleration_pressure_change_ratio(100_i64, (1, 4), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::homogeneous_acceleration_pressure_change(100.0, 0.25, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
-        let big = homogeneous_acceleration_pressure_change_ratio(9_007_199_254_740_993_i64, (1, 4), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(homogeneous_acceleration_pressure_change_ratio(100_i64, (1, 4), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()), super::super::homogeneous_acceleration_pressure_change(100.0, 0.25, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap()));
+        let big = homogeneous_acceleration_pressure_change_ratio(9_007_199_254_740_993_i64, (1, 4), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap());
         assert_eq!(big.err(), Some(number::refused("mass_flux")));
     }
 
     #[test]
     fn hydrostatic_gradient_forms() {
-        assert_eq!(hydrostatic_gradient_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (49, 5), (1, 2)), super::super::hydrostatic_gradient(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 9.8, 0.5));
-        let big = hydrostatic_gradient_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (49, 5), (1, 2));
+        assert_eq!(hydrostatic_gradient_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (49, 5), (1, 2)), super::super::hydrostatic_gradient(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 9.8, 0.5));
+        let big = hydrostatic_gradient_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (49, 5), (1, 2));
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 
     #[test]
     fn gas_velocity_forms() {
-        assert_eq!(gas_velocity_ratio((1, 2), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::gas_velocity(0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
-        let big = gas_velocity_ratio(9_007_199_254_740_993_i64, (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(gas_velocity_ratio((1, 2), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64), super::super::gas_velocity(0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0));
+        let big = gas_velocity_ratio(9_007_199_254_740_993_i64, (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn liquid_velocity_forms() {
-        assert_eq!(liquid_velocity_ratio((1, 2), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::liquid_velocity(0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
-        let big = liquid_velocity_ratio(9_007_199_254_740_993_i64, (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(liquid_velocity_ratio((1, 2), (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64), super::super::liquid_velocity(0.5, 0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100.0));
+        let big = liquid_velocity_ratio(9_007_199_254_740_993_i64, (1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 100_i64);
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

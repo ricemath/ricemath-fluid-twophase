@@ -83,7 +83,11 @@ def _crate_functions(root: pathlib.Path) -> set[str]:
         words = re.findall(r"[A-Za-z_0-9]+", block)
         names.update(w for w in words if re.fullmatch(r"[a-z_0-9]+", w))
     names.update(re.findall(r"^pub use [\w:]+::([a-z_0-9]+);", text, re.MULTILINE))
-    return names
+    # Generated forms inherit the page of their plain function.
+    generated = set()
+    for path in (root / "src" / "generated").glob("*.rs"):
+        generated.update(re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE))
+    return names - generated
 
 
 def _sections(text: str) -> dict[str, str | None]:

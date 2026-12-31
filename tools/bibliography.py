@@ -41,7 +41,8 @@ def enumerate_functions(root: pathlib.Path) -> dict[str, tuple[str, int]]:
     found: dict[str, tuple[str, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root).as_posix()
-        if rel.startswith("src/simd/") or rel == "src/lib.rs":
+        # Generated forms inherit the citation of their plain function.
+        if rel.startswith(("src/simd/", "src/generated/")) or rel == "src/lib.rs":
             continue
         owner = None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

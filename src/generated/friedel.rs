@@ -80,8 +80,8 @@ mod tests {
 
     #[test]
     fn friedel_multiplier_forms() {
-        assert_eq!(friedel_multiplier_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5)), super::super::friedel_multiplier(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 0.02, 0.02, 0.02, 9.8));
-        let big = friedel_multiplier_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5));
+        assert_eq!(friedel_multiplier_ratio((1, 2), Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5)), super::super::friedel_multiplier(0.5, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), 0.07, 100.0, 0.02, 0.02, 0.02, 9.8));
+        let big = friedel_multiplier_ratio(9_007_199_254_740_993_i64, Phases::new(1000.0_f64, 1.0, 0.001, 1e-5).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
