@@ -1,0 +1,3 @@
+- Exact `libm`: `Cargo.toml` names `libm = "=0.2.16"`; a test reads it. No result changes.
+- New tests: `tests/edge_inputs.rs` (special numbers in each argument of each plain function and wrong list lengths), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function is pinned, swept and in the validation report or in `docs/validation-gaps.tsv`).
+- Fix: `lockhart_martinelli_void_fraction` gave NaN with no error at `x = 0` with a gas density of 5e-324 (an infinite factor times zero). It now gives `Error::NoValue`. The Go and Ada ports had the same fault and have the same fix.
