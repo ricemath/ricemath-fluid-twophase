@@ -1,0 +1,3 @@
+- Add the exact-number gate checker with in-memory Rust lexer and mark regressions.
+- Check 13 unchanged hand-written Rust files; document 144 refused literals in nine deferred files.
+- Require new source files with new functions to enter the exact-number scope.
