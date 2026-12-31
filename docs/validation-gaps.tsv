@@ -1,0 +1,8 @@
+# function	reason (a fact; the functions here have no fixture replay row in docs/validation-report.json)
+batch_kernel	gives a text: the name of the kernel
+error_kind	gives a whole number code of an Error value
+error_kind_name	gives a text
+new	constructor of Phases: checks four numbers and stores them; its results are compared in tests/plain_api_unchanged.rs
+note_text	gives a text
+phases_new	the C form of new: constructor of Phases, see new
+version	gives a text

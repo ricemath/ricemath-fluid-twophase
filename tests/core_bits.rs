@@ -232,7 +232,7 @@ fn manifest_uses_one_core_package_and_the_root_patch() {
     assert_eq!(manifest.matches("[patch.crates-io]").count(), 1);
     let patch = format!("{name} = {{ path = \"vendor/generated/ricemath-core\" }}");
     assert_eq!(manifest.matches(&patch).count(), 1);
-    assert!(manifest.contains("libm = \"0.2\""));
+    assert!(manifest.contains("libm = \"=0.2.16\""));
     let lock = fs::read_to_string(root().join("Cargo.lock")).unwrap();
     assert_eq!(lock.matches(&format!("name = \"{name}\"")).count(), 1);
     assert_eq!(

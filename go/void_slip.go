@@ -56,7 +56,7 @@ func LockhartMartinelliVoidFraction[T Float](x T, phases Phases[T]) (T, error) {
 		return 0, err
 	}
 	xtt := T(powf((1-x)/x, T(0.9))*sqrt(phases.RhoGas()/phases.RhoLiquid())) * powf(phases.MuLiquid()/phases.MuGas(), T(0.1))
-	return 1 / (1 + T(T(0.28)*powf(xtt, T(0.71)))), nil
+	return finiteValue(1 / (1 + T(T(0.28)*powf(xtt, T(0.71)))))
 }
 
 // FauskeVoidFraction returns the dimensionless slip fraction with S=sqrt(rhoLiquid/rhoGas).
