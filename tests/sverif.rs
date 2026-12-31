@@ -2749,3 +2749,37 @@ fn d5_12_other_binding_docs_have_no_unknown_functions() {
         assert!(binding_doc_names(&mutation, prefix).contains(&"invented_correlation".into()));
     }
 }
+
+/// Check each test separately: replay counts come from fixtures; other assertions name route P.
+/// This is a source audit guard, not a proof of arbitrary Rust data flow. The actual replay
+/// helpers and property assertions run as tests, independently of this check.
+fn expected_provenance_errors(text: &str) -> Vec<String> {
+    text.split("#[test]")
+        .skip(1)
+        .filter_map(|part| {
+            let start = part.find("fn ")?;
+            let name = part[start + 3..].split('(').next()?;
+            let body = part[start..].split("\n}").next()?;
+            let replay = name.starts_with("replay_")
+                && body.contains("replay_all::<")
+                || body.contains("// Route O/X: fixture replay");
+            let property = body.contains("// Route P: ");
+            (!replay && !property).then(|| name.to_owned())
+        })
+        .collect()
+}
+
+/// Given each release function test, its expected values have a stated fixture or property route.
+#[test]
+fn d7_2_each_test_states_expected_value_provenance() {
+    for (file, _) in spec_files() {
+        let path = format!("tests/{}.rs", file.trim_end_matches(".yaml"));
+        let text = repo_file(&path);
+        assert!(text.contains("#[test]"), "{path}: no tests");
+        assert!(expected_provenance_errors(&text).is_empty(), "{path}: {:?}",
+            expected_provenance_errors(&text));
+    }
+    // A self-comparison without a named property must fail the audit.
+    let circular = "#[test]\nfn self_oracle() {\n let expected = f(x);\n assert_eq!(f(x), expected);\n}";
+    assert_eq!(expected_provenance_errors(circular), ["self_oracle"]);
+}
