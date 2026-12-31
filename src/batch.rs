@@ -232,4 +232,3 @@ pub fn slip_void_fraction_batch<T: Float>(
     }
     Ok(())
 }
-
