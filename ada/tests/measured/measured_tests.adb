@@ -16,6 +16,9 @@ with Ricemath_Fluid_Twophase.Flow;
 with Ricemath_Fluid_Twophase.Gradient;
 with Ricemath_Fluid_Twophase.Friedel;
 
+pragma Annotate
+  (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+   "flat test driver: one branch for each measured case, no shared logic to split");
 procedure Measured_Tests is
    package RFT renames Ricemath_Fluid_Twophase;
    package P64 is new RFT.Phases (Long_Float);
@@ -633,3 +636,4 @@ begin
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
 end Measured_Tests;
+pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
