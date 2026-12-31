@@ -10,6 +10,25 @@ const tools = gate.match(/^require_tools ([\s\S]*?)\n\n/m)[1].replaceAll('\\\n',
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
 
+test('Given the wheel prerequisite guard, when maturin is absent, then it fails and names the program', () => {
+  const guard = gate.match(/^require_tool\(\) \{[\s\S]*?^\}/m);
+  assert.ok(guard, 'the tool guard must be defined before the gate steps');
+  assert.ok(gate.indexOf(guard[0]) < gate.indexOf('step "Python: pyo3'));
+  for (const [tool, status] of [['maturin', 1], ['printf', 0]]) {
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${guard[0]}\nrequire_tool ${tool}\necho reached`], {
+      env: { PATH: '' }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.status, status, result.stderr);
+    if (status === 1) {
+      assert.equal(result.stderr, 'MISSING TOOL: maturin\n');
+      assert.equal(result.stdout, '');
+    } else {
+      assert.equal(result.stdout, 'reached\n');
+      assert.equal(result.stderr, '');
+    }
+  }
+});
+
 test('Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
   const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);

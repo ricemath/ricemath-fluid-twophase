@@ -7,13 +7,17 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 # Report all absent prerequisites before any generation or build starts.
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || {
+    printf 'MISSING TOOL: %s\n' "$1" >&2
+    return 1
+  }
+}
+
 require_tools() {
   local tool target installed package module component missing=0
   for tool in "$@"; do
-    if ! command -v "$tool" >/dev/null 2>&1; then
-      printf 'MISSING TOOL: %s\n' "$tool" >&2
-      missing=1
-    fi
+    require_tool "$tool" || missing=1
   done
   if command -v rustup >/dev/null 2>&1; then
     if installed=$(rustup target list --installed 2>/dev/null); then
@@ -742,6 +746,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/ta
 step "Python: SVERIF fresh points and error calls (D5.9, D5.10, D5.13)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_TWOPHASE_LIB="$PWD/target/release/libricemath_fluid_twophase_capi.so" python3 python/tests/sverif_points.py tests/sverif/generated/fresh_points.tsv
 step "Python: pyo3 package python/pyo3 (fmt, clippy, maturin build of the abi3 wheel, tests)"
+require_tool maturin
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 rm -rf target/pyo3/wheels target/pyo3/pkg target/wheel-run
