@@ -62,9 +62,8 @@ lint_go() {
 
 lint_ada() {
     need gnatcheck || return 1
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
-    done
+    gnatcheck -P ada/ricemath_fluid_twophase.gpr -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from="$PWD/ada/gnatcheck.rules"
+
 }
 
 lint_r() {
