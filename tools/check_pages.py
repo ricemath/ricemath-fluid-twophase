@@ -52,7 +52,9 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 REGISTRY_ABSENCE = re.compile(
-    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)"
+    r"|not\s+(?:yet\s+)?(?:on|in)\s+(?:a\s+)?package\s+registry"
+    r"|in\s+no\s+(?:package\s+)?registry)\b",
     re.IGNORECASE,
 )
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]

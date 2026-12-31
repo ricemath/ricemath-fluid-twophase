@@ -2828,7 +2828,7 @@ Not in this language: homogeneous_void_fraction_batch, homogeneous_density_batch
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md).
 
 - **Unreleased:** plain-language pages for the library and for every function.
-- **0.1.1 (2026-12-12):** the C library is new in this repository. It has a static and a shared library, a static library without the standard library, a header file, every function in `double` and `float`, and optional error details that you own. It has more functions than 0.1.0: Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud and the acceleration pressure change. The C library is not in a package registry.
+- **0.1.1 (2026-12-12):** the C library is new in this repository. It has a static and a shared library, a static library without the standard library, a header file, every function in `double` and `float`, and optional error details that you own. It has more functions than 0.1.0: Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud and the acceleration pressure change. The C library is built from the source in this repository.
 - **0.1.0 (2026-12-08):** first release of the Rust crate. It had no C library.
 
 ## Help
