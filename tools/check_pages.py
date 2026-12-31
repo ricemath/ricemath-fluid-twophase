@@ -51,6 +51,12 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)"
+    r"|not\s+(?:yet\s+)?(?:on|in)\s+(?:a\s+)?package\s+registry"
+    r"|in\s+no\s+(?:package\s+)?registry)\b",
+    re.IGNORECASE,
+)
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["java/README.md", "csharp/README.md"]
 PAGES += ["fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
@@ -143,6 +149,8 @@ def _check_text(rel: str, name: str, text: str) -> list[str]:
         errors.append(f"{rel}: the section ## Release notes is missing")
     body = text.split("\n## Technical notes", maxsplit=1)[0]
     errors.extend(f"{rel}: banned text '{word}'" for word in BANNED if word in body)
+    if REGISTRY_ABSENCE.search(body):
+        errors.append(f"{rel}: registry absence wording is not allowed")
     return errors
 
 
@@ -258,6 +266,24 @@ def self_test() -> int:
         ),
         ("not left out", good, cut + FOOTER + "\n", 1),
         ("technical notes", good, other + "\n## Technical notes\n\nfixture\n", 0),
+        (
+            "registry absence names page",
+            good,
+            other.replace(
+                "## Release notes",
+                "## Release notes\n\nThe package is not on NuGet yet.",
+            ),
+            1,
+        ),
+        (
+            "generic registry absence",
+            good,
+            other.replace(
+                "## Release notes",
+                "## Release notes\n\nThe C library is not in a package registry.",
+            ),
+            1,
+        ),
     ]
     failed = 0
     failed += _prep_cases(lib, good, notes)
@@ -269,9 +295,16 @@ def self_test() -> int:
             for rel, content in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(content, encoding="utf-8")
-            got = len(check(root))
+            faults = check(root)
+            got = len(faults)
             if (got == 0) != (want == 0):
                 print(f"self-test FAILED: {label}: {got} faults, wanted {want}")
+                failed += 1
+            if label == "registry absence names page" and not any(
+                fault == "go/README.md: registry absence wording is not allowed"
+                for fault in faults
+            ):
+                print("self-test FAILED: registry absence fault does not name the page")
                 failed += 1
     print("self-test failed" if failed else "self-test ok")
     return 1 if failed else 0

@@ -17,8 +17,8 @@ pip install pyrmathfluidtwophase
 | Platform | Package | State |
 |---|---|---|
 | Linux, macOS and Windows (CPython 3.11 and later) | Wheel | On PyPI |
-| Any system that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python 3.14t (Linux, macOS and Windows) | Wheel for 3.14t | Built by the release workflow; not on PyPI yet |
+| Any system that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Install with `pip install pyrmathfluidtwophase`; if the registry does not have this version, build from source |
+| Free-threaded Python 3.14t (Linux, macOS and Windows) | Wheel for 3.14t | Install with `pip install pyrmathfluidtwophase`; if the registry does not have this version, build from source |
 - The release on PyPI is 0.1.1 (2026-12-13).
 
 Import the package in your program:

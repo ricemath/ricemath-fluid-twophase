@@ -18,7 +18,7 @@ No function raises an exception.
 
 ## Install
 
-The crate is not in the Alire index yet. Until it is, use a copy of this repository. Alire can use the copy:
+Install with `alr with ricemath_fluid_twophase`. If the registry does not have this version, build it from the source using a copy of this repository. Alire can use the copy:
 
 ```sh
 alr with ricemath_fluid_twophase --use=<path of the copy>/ada
