@@ -695,9 +695,11 @@ def joined(listed: list[str]) -> str:
 
 def check(*, complete: bool) -> None:
     """Compare the files with the code and stop at a fault."""
-    listed = sorted(
-        p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")
-    )
+    listed = [
+        module
+        for module in modules()
+        if (LISTS / f"{module}.tsv").is_file()
+    ]
     missing = [m for m in modules() if m not in listed]
     bad = [
         f"{m}: no docs/number-forms/{m}.tsv; run --write {m}"

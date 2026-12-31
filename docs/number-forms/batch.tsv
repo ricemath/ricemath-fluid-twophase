@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+homogeneous_void_fraction_batch	yes	-	-	-	-		&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[0.0; 2]	batch output is a per-lane Result slice
+homogeneous_density_batch	yes	-	-	-	-		&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[0.0; 2]	batch output is a per-lane Result slice
+mcadams_viscosity_batch	yes	-	-	-	-		&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[0.0; 2]	batch output is a per-lane Result slice
+slip_void_fraction_batch	yes	-	-	-	-		&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[0.0; 2]	batch output is a per-lane Result slice

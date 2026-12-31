@@ -13,6 +13,8 @@ Steam and water in a boiler tube are one example.
 Air and water in a pipe are another.
 These estimates help engineers choose pumps and pipe sizes.
 The library returns a number or an <abbr title="An error reports an invalid input or that no finite result is available.">error</abbr>.
+
+A plain function `name` takes `f64`. The `name_f32` form takes `f32` and rounds each input once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when its listed formula uses only addition, subtraction, multiplication, division and whole powers. A 64-bit integer that `f64` cannot hold is an error. The full function list is in `docs/number-forms.tsv`. For example, with matching phase values, `homogeneous_void_fraction(0.5, phases)`, `homogeneous_void_fraction_f32(0.5_f32, phases_f32)`, `homogeneous_void_fraction_u(x, phases_u)`, and `homogeneous_void_fraction_ratio((1, 2), phases)` each give about `0.999001`; the measured form also returns uncertainty.
 An error can name an incorrect input or report that no <abbr title="A finite result is a number other than infinity or the invalid value NaN.">finite</abbr> result is available.
 
 **What you can do with it:**
