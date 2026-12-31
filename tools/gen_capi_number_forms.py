@@ -177,6 +177,51 @@ def example_test(row: dict[str, str]) -> str:
     return "\n".join(tests)
 
 
+def edge_tests(row: dict[str, str], params: list[tuple[str, bool]]) -> str:
+    """Reject bad denominators and inexact integers through every applicable export."""
+    name = row["function"]
+    exact = row["ratio"] == "exact"
+    first = next(i for i, (_, phase) in enumerate(params) if not phase)
+    tests = []
+    for form in ("ratio", "i64"):
+        if exact and form == "i64":
+            continue
+        args = example_args(row, form)
+        args[first] = "invalid"
+        invalids = (
+            "[RmRatio { num: 1, den: 0 }]"
+            if exact
+            else (
+                "[RmRatio { num: 1, den: 0 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }]"
+            )
+        )
+        if form == "i64":
+            invalids = "[9_007_199_254_740_993]"
+        result = "RmRatio { num: 17, den: 1 }" if exact else "17.0_f64"
+        call = f"rm_fluidtwophase_{name}_{form}({', '.join(args)}, "
+        call += "&raw mut out, core::ptr::null_mut())"
+        lines = [
+            "#[test]",
+            f"fn {name}_{form}_invalid_input() {{",
+            f"    for invalid in {invalids} {{",
+            f"        let mut out = {result};",
+            "        // SAFETY: pointers refer to aligned disjoint local storage.",
+            f"        let status = unsafe {{ {call} }};",
+            (
+                "        assert_eq!(rm_fluidtwophase_error_kind(status), "
+                "RM_FLUIDTWOPHASE_INVALID_INPUT);"
+            ),
+        ]
+        check = (
+            "assert_eq!(out, RmRatio { num: 17, den: 1 });"
+            if exact
+            else ("assert_eq!(out.to_bits(), 17.0_f64.to_bits());")
+        )
+        lines += [f"        {check}", "    }", "}\n"]
+        tests.append("\n".join(lines))
+    return "\n".join(tests)
+
+
 def rustfmt(text: str) -> str:
     """Match the workspace Rust formatting without temporary files."""
     return subprocess.run(
@@ -211,7 +256,7 @@ def outputs() -> dict[Path, str]:
         for form in ("ratio", "i64"):
             if row["ratio" if form == "ratio" else "integer"] != "-":
                 code += wrapper(row, bound[row["function"]], form)
-        tests += example_test(row)
+        tests += example_test(row) + edge_tests(row, bound[row["function"]])
     omissions = [
         r
         for r in rows

@@ -128,6 +128,68 @@ fn slip_void_fraction_i64_example() {
     }
 }
 #[test]
+fn slip_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 2, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn slip_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                2,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn homogeneous_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -244,6 +306,66 @@ fn homogeneous_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn homogeneous_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn homogeneous_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -366,6 +488,66 @@ fn homogeneous_density_i64_example() {
     }
 }
 #[test]
+fn homogeneous_density_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_density_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn homogeneous_density_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_density_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn mcadams_viscosity_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -482,6 +664,66 @@ fn mcadams_viscosity_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn mcadams_viscosity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_mcadams_viscosity_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn mcadams_viscosity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_mcadams_viscosity_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -604,6 +846,66 @@ fn lockhart_martinelli_xtt_i64_example() {
     }
 }
 #[test]
+fn lockhart_martinelli_xtt_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_xtt_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn lockhart_martinelli_xtt_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_xtt_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn thom_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -675,6 +977,26 @@ fn thom_void_fraction_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn thom_void_fraction_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_thom_void_fraction_ratio(
+                invalid,
+                RmRatio { num: 2, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -764,6 +1086,56 @@ fn thom_boiling_superheat_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn thom_boiling_superheat_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_thom_boiling_superheat_ratio(
+                invalid,
+                RmRatio {
+                    num: 1_000_000,
+                    den: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn thom_boiling_superheat_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_thom_boiling_superheat_i64(
+                invalid,
+                1_000_000,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -871,6 +1243,63 @@ fn cooper_pool_boiling_htc_i64_example() {
     }
 }
 #[test]
+fn cooper_pool_boiling_htc_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_cooper_pool_boiling_htc_ratio(
+                invalid,
+                RmRatio { num: 1, den: 1 },
+                RmRatio {
+                    num: 3_603,
+                    den: 200,
+                },
+                RmRatio {
+                    num: 50_000,
+                    den: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn cooper_pool_boiling_htc_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_cooper_pool_boiling_htc_i64(
+                invalid,
+                1,
+                3_603,
+                50_000,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn chen_enhancement_factor_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -931,6 +1360,51 @@ fn chen_enhancement_factor_i64_example() {
     }
 }
 #[test]
+fn chen_enhancement_factor_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chen_enhancement_factor_ratio(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chen_enhancement_factor_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chen_enhancement_factor_i64(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn chen_suppression_factor_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -988,6 +1462,51 @@ fn chen_suppression_factor_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn chen_suppression_factor_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chen_suppression_factor_ratio(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chen_suppression_factor_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chen_suppression_factor_i64(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -1128,6 +1647,77 @@ fn nusselt_vertical_condensation_htc_i64_example() {
     }
 }
 #[test]
+fn nusselt_vertical_condensation_htc_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_nusselt_vertical_condensation_htc_ratio(
+                invalid,
+                RmRatio { num: 239, den: 400 },
+                RmRatio {
+                    num: 141,
+                    den: 500_000,
+                },
+                RmRatio {
+                    num: 679,
+                    den: 1_000,
+                },
+                RmRatio {
+                    num: 2_257_000,
+                    den: 1,
+                },
+                RmRatio {
+                    num: 196_133,
+                    den: 20_000,
+                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 10, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn nusselt_vertical_condensation_htc_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_nusselt_vertical_condensation_htc_i64(
+                invalid,
+                239,
+                141,
+                679,
+                2_257_000,
+                196_133,
+                1,
+                10,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn shah_condensation_htc_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1214,6 +1804,55 @@ fn shah_condensation_htc_i64_example() {
     }
 }
 #[test]
+fn shah_condensation_htc_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_shah_condensation_htc_ratio(
+                invalid,
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 1, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn shah_condensation_htc_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_shah_condensation_htc_i64(
+                invalid,
+                0,
+                1,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn martinelli_parameter_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1292,6 +1931,53 @@ fn martinelli_parameter_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn martinelli_parameter_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_martinelli_parameter_ratio(
+                invalid,
+                RmRatio { num: 400, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn martinelli_parameter_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_martinelli_parameter_i64(
+                invalid,
+                400,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -1384,6 +2070,26 @@ fn chisholm_liquid_multiplier_i64_example() {
     }
 }
 #[test]
+fn chisholm_liquid_multiplier_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_liquid_multiplier_ratio(
+                invalid,
+                RmRatio { num: 5, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
+    }
+}
+#[test]
 fn chisholm_gas_multiplier_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1470,6 +2176,26 @@ fn chisholm_gas_multiplier_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn chisholm_gas_multiplier_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_gas_multiplier_ratio(
+                invalid,
+                RmRatio { num: 5, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -1565,6 +2291,55 @@ fn lockhart_martinelli_gradient_i64_example() {
     }
 }
 #[test]
+fn lockhart_martinelli_gradient_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_gradient_ratio(
+                invalid,
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 20, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn lockhart_martinelli_gradient_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_gradient_i64(
+                invalid,
+                4,
+                20,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn chisholm_b_coefficient_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1643,6 +2418,53 @@ fn chisholm_b_coefficient_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn chisholm_b_coefficient_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_coefficient_ratio(
+                invalid,
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chisholm_b_coefficient_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_coefficient_i64(
+                invalid,
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -1744,6 +2566,57 @@ fn chisholm_b_multiplier_i64_example() {
     }
 }
 #[test]
+fn chisholm_b_multiplier_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_multiplier_ratio(
+                invalid,
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 400, den: 1 },
+                RmRatio { num: 500, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chisholm_b_multiplier_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_multiplier_i64(
+                invalid,
+                100,
+                400,
+                500,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn chisholm_b_gradient_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1842,6 +2715,57 @@ fn chisholm_b_gradient_i64_example() {
     }
 }
 #[test]
+fn chisholm_b_gradient_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_gradient_ratio(
+                invalid,
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 400, den: 1 },
+                RmRatio { num: 500, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chisholm_b_gradient_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_b_gradient_i64(
+                invalid,
+                100,
+                400,
+                500,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn critical_pressure_ratio_leung_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -1915,6 +2839,51 @@ fn critical_pressure_ratio_leung_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn critical_pressure_ratio_leung_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_pressure_ratio_leung_ratio(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn critical_pressure_ratio_leung_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_pressure_ratio_leung_i64(
+                invalid,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -2013,6 +2982,58 @@ fn critical_mass_flux_leung_i64_example() {
     }
 }
 #[test]
+fn critical_mass_flux_leung_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_mass_flux_leung_ratio(
+                invalid,
+                RmRatio {
+                    num: 1_000_000,
+                    den: 1,
+                },
+                RmRatio { num: 800, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn critical_mass_flux_leung_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_mass_flux_leung_i64(
+                invalid,
+                1_000_000,
+                800,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn critical_slip_ratio_fauske_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -2099,6 +3120,53 @@ fn critical_slip_ratio_fauske_i64_example() {
     }
 }
 #[test]
+fn critical_slip_ratio_fauske_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_slip_ratio_fauske_ratio(
+                invalid,
+                RmRatio { num: 10, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn critical_slip_ratio_fauske_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_slip_ratio_fauske_i64(
+                invalid,
+                10,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn critical_slip_ratio_moody_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -2182,6 +3250,53 @@ fn critical_slip_ratio_moody_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn critical_slip_ratio_moody_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_slip_ratio_moody_ratio(
+                invalid,
+                RmRatio { num: 1, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn critical_slip_ratio_moody_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_critical_slip_ratio_moody_i64(
+                invalid,
+                1,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -2282,6 +3397,27 @@ fn fitting_multiplier_homogeneous_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn fitting_multiplier_homogeneous_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_fitting_multiplier_homogeneous_ratio(
+                invalid,
+                RmRatio { num: 1_000, den: 1 },
+                RmRatio { num: 10, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -2388,6 +3524,28 @@ fn fitting_multiplier_chisholm_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn fitting_multiplier_chisholm_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_fitting_multiplier_chisholm_ratio(
+                invalid,
+                RmRatio { num: 1_000, den: 1 },
+                RmRatio { num: 10, den: 1 },
+                RmRatio { num: 5, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -2528,6 +3686,72 @@ fn drift_flux_quality_i64_example() {
     }
 }
 #[test]
+fn drift_flux_quality_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_drift_flux_quality_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn drift_flux_quality_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_drift_flux_quality_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                1,
+                0,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn total_superficial_velocity_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -2650,6 +3874,68 @@ fn total_superficial_velocity_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn total_superficial_velocity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_total_superficial_velocity_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn total_superficial_velocity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_total_superficial_velocity_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -2778,6 +4064,68 @@ fn superficial_gas_velocity_i64_example() {
     }
 }
 #[test]
+fn superficial_gas_velocity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_superficial_gas_velocity_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn superficial_gas_velocity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_superficial_gas_velocity_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn superficial_liquid_velocity_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -2903,6 +4251,68 @@ fn superficial_liquid_velocity_i64_example() {
     }
 }
 #[test]
+fn superficial_liquid_velocity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_superficial_liquid_velocity_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn superficial_liquid_velocity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_superficial_liquid_velocity_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn equilibrium_quality_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -2994,6 +4404,27 @@ fn equilibrium_quality_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn equilibrium_quality_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_equilibrium_quality_ratio(
+                invalid,
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -3122,6 +4553,68 @@ fn slip_quality_i64_example() {
     }
 }
 #[test]
+fn slip_quality_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_quality_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 2, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn slip_quality_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_quality_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                2,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn slip_ratio_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -3244,6 +4737,68 @@ fn slip_ratio_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn slip_ratio_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_ratio_ratio(
+                invalid,
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn slip_ratio_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_slip_ratio_i64(
+                invalid,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -3402,6 +4957,78 @@ fn friedel_multiplier_i64_example() {
     }
 }
 #[test]
+fn friedel_multiplier_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_friedel_multiplier_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 7, den: 100 },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 49, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn friedel_multiplier_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_friedel_multiplier_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                7,
+                100,
+                1,
+                1,
+                1,
+                49,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn two_phase_froude_number_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -3508,6 +5135,28 @@ fn two_phase_froude_number_i64_example() {
     }
 }
 #[test]
+fn two_phase_froude_number_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_two_phase_froude_number_ratio(
+                invalid,
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
+    }
+}
+#[test]
 fn two_phase_weber_number_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -3604,6 +5253,28 @@ fn two_phase_weber_number_i64_example() {
                 .to_float::<f64>()
                 .unwrap();
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn two_phase_weber_number_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_two_phase_weber_number_ratio(
+                invalid,
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
     }
 }
 #[test]
@@ -3713,6 +5384,28 @@ fn friction_gradient_i64_example() {
     }
 }
 #[test]
+fn friction_gradient_ratio_invalid_input() {
+    for invalid in [RmRatio { num: 1, den: 0 }] {
+        let mut out = RmRatio { num: 17, den: 1 };
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_friction_gradient_ratio(
+                invalid,
+                RmRatio { num: 1_000, den: 1 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 1_000, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out, RmRatio { num: 17, den: 1 });
+    }
+}
+#[test]
 fn muller_steinhagen_heck_gradient_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -3802,6 +5495,55 @@ fn muller_steinhagen_heck_gradient_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn muller_steinhagen_heck_gradient_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_muller_steinhagen_heck_gradient_ratio(
+                invalid,
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 2_000, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn muller_steinhagen_heck_gradient_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_muller_steinhagen_heck_gradient_i64(
+                invalid,
+                100,
+                2_000,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -3921,6 +5663,66 @@ fn void_weighted_density_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn void_weighted_density_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_void_weighted_density_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn void_weighted_density_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_void_weighted_density_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -4046,6 +5848,68 @@ fn momentum_density_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn momentum_density_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_momentum_density_ratio(
+                invalid,
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn momentum_density_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_momentum_density_i64(
+                invalid,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -4231,6 +6095,89 @@ fn acceleration_pressure_change_i64_example() {
     }
 }
 #[test]
+fn acceleration_pressure_change_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_acceleration_pressure_change_ratio(
+                invalid,
+                RmRatio { num: 1, den: 4 },
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 1, den: 2 },
+                RmRatio { num: 3, den: 4 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn acceleration_pressure_change_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_acceleration_pressure_change_i64(
+                invalid,
+                1,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                1,
+                3,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn homogeneous_acceleration_pressure_change_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -4401,6 +6348,85 @@ fn homogeneous_acceleration_pressure_change_i64_example() {
     }
 }
 #[test]
+fn homogeneous_acceleration_pressure_change_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_acceleration_pressure_change_ratio(
+                invalid,
+                RmRatio { num: 1, den: 4 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn homogeneous_acceleration_pressure_change_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_homogeneous_acceleration_pressure_change_i64(
+                invalid,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn hydrostatic_gradient_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -4529,6 +6555,70 @@ fn hydrostatic_gradient_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn hydrostatic_gradient_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_hydrostatic_gradient_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 49, den: 5 },
+                RmRatio { num: 1, den: 2 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn hydrostatic_gradient_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_hydrostatic_gradient_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                49,
+                1,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -4663,6 +6753,70 @@ fn gas_velocity_i64_example() {
     }
 }
 #[test]
+fn gas_velocity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_gas_velocity_ratio(
+                invalid,
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn gas_velocity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_gas_velocity_i64(
+                invalid,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn liquid_velocity_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -4791,6 +6945,70 @@ fn liquid_velocity_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn liquid_velocity_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_liquid_velocity_ratio(
+                invalid,
+                RmRatio { num: 1, den: 2 },
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn liquid_velocity_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_liquid_velocity_i64(
+                invalid,
+                1,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -4931,6 +7149,72 @@ fn drift_flux_void_fraction_i64_example() {
     }
 }
 #[test]
+fn drift_flux_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_drift_flux_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn drift_flux_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_drift_flux_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                1,
+                0,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn rouhani_axelsson_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -5068,6 +7352,72 @@ fn rouhani_axelsson_void_fraction_i64_example() {
     }
 }
 #[test]
+fn rouhani_axelsson_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_rouhani_axelsson_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 7, den: 100 },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 49, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn rouhani_axelsson_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_rouhani_axelsson_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                7,
+                100,
+                49,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn gregory_scott_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -5184,6 +7534,66 @@ fn gregory_scott_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn gregory_scott_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_gregory_scott_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn gregory_scott_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_gregory_scott_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -5324,6 +7734,72 @@ fn nicklin_wilkes_davidson_void_fraction_i64_example() {
     }
 }
 #[test]
+fn nicklin_wilkes_davidson_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 49, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn nicklin_wilkes_davidson_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                100,
+                1,
+                49,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn dix_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -5458,6 +7934,72 @@ fn dix_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn dix_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_dix_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 7, den: 100 },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 49, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn dix_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_dix_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                7,
+                100,
+                49,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -5604,6 +8146,74 @@ fn rouhani_axelsson_2_void_fraction_i64_example() {
     }
 }
 #[test]
+fn rouhani_axelsson_2_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_rouhani_axelsson_2_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                RmRatio { num: 7, den: 100 },
+                RmRatio { num: 100, den: 1 },
+                RmRatio { num: 1, den: 50 },
+                RmRatio { num: 49, den: 5 },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn rouhani_axelsson_2_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_rouhani_axelsson_2_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                7,
+                100,
+                1,
+                49,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn zivi_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -5720,6 +8330,66 @@ fn zivi_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn zivi_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_zivi_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn zivi_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_zivi_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -5842,6 +8512,66 @@ fn chisholm_void_fraction_i64_example() {
     }
 }
 #[test]
+fn chisholm_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn chisholm_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_chisholm_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn smith_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -5958,6 +8688,66 @@ fn smith_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn smith_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_smith_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn smith_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_smith_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -6080,6 +8870,66 @@ fn armand_void_fraction_i64_example() {
     }
 }
 #[test]
+fn armand_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_armand_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn armand_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_armand_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn lockhart_martinelli_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -6196,6 +9046,66 @@ fn lockhart_martinelli_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn lockhart_martinelli_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn lockhart_martinelli_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_lockhart_martinelli_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }
 #[test]
@@ -6318,6 +9228,66 @@ fn fauske_void_fraction_i64_example() {
     }
 }
 #[test]
+fn fauske_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_fauske_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn fauske_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_fauske_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn huq_loth_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -6437,6 +9407,66 @@ fn huq_loth_void_fraction_i64_example() {
     }
 }
 #[test]
+fn huq_loth_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_huq_loth_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn huq_loth_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_huq_loth_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+#[test]
 fn baroczy_void_fraction_f32_example() {
     let mut out = 0.0;
     // SAFETY: pointers refer to aligned local values and disjoint outputs.
@@ -6553,5 +9583,65 @@ fn baroczy_void_fraction_i64_example() {
     if status == 0 {
         let value = out;
         assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30));
+    }
+}
+#[test]
+fn baroczy_void_fraction_ratio_invalid_input() {
+    for invalid in [
+        RmRatio { num: 1, den: 0 },
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+    ] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_baroczy_void_fraction_ratio(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: RmRatio { num: 1_000, den: 1 },
+                    rho_gas: RmRatio { num: 1, den: 1 },
+                    mu_liquid: RmRatio { num: 1, den: 1_000 },
+                    mu_gas: RmRatio {
+                        num: 1,
+                        den: 100_000,
+                    },
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    }
+}
+
+#[test]
+fn baroczy_void_fraction_i64_invalid_input() {
+    for invalid in [9_007_199_254_740_993] {
+        let mut out = 17.0_f64;
+        // SAFETY: pointers refer to aligned disjoint local storage.
+        let status = unsafe {
+            rm_fluidtwophase_baroczy_void_fraction_i64(
+                invalid,
+                &RmFluidtwophasePhases {
+                    rho_liquid: 1_000,
+                    rho_gas: 1,
+                    mu_liquid: 1,
+                    mu_gas: 1,
+                },
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            rm_fluidtwophase_error_kind(status),
+            RM_FLUIDTWOPHASE_INVALID_INPUT
+        );
+        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
     }
 }

@@ -1,5 +1,5 @@
 //! Checked conversions for the generated C number forms.
-use ricemath_fluid_twophase::{Error, ExactNumber, Fraction, Phases};
+use ricemath_fluid_twophase::{Error, Fraction, Phases};
 
 use crate::RmFluidtwophasePhases;
 
@@ -24,8 +24,10 @@ pub(crate) fn input(value: RmRatio, name: &'static str, rounded: bool) -> Result
     let value =
         Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(|| invalid(name))?;
     if rounded && value.is_integer() {
-        let integer = value.numer();
-        integer.to_f64().ok_or_else(|| invalid(name))?;
+        let nearest = value.to_float::<f64>().ok_or_else(|| invalid(name))?;
+        if Fraction::from_float_exact(nearest) != Some(value) {
+            return Err(invalid(name));
+        }
     }
     Ok(value)
 }
