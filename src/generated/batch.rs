@@ -70,4 +70,35 @@ pub fn slip_void_fraction_batch_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn homogeneous_void_fraction_batch_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(homogeneous_void_fraction_batch_ratio(&[0_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]), super::super::homogeneous_void_fraction_batch(&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64));
+        let big = homogeneous_void_fraction_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn homogeneous_density_batch_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(homogeneous_density_batch_ratio(&[0_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]), super::super::homogeneous_density_batch(&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64));
+        let big = homogeneous_density_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mcadams_viscosity_batch_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(mcadams_viscosity_batch_ratio(&[0_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]), super::super::mcadams_viscosity_batch(&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64));
+        let big = mcadams_viscosity_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn slip_void_fraction_batch_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(slip_void_fraction_batch_ratio(&[0_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[1_i64, 1_i64], &mut out_f64, &mut [0.0; 64]), super::super::slip_void_fraction_batch(&[0.0, 1.0], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[1.0, 1.0], &mut out_f64));
+        let big = slip_void_fraction_batch_ratio(&[9_007_199_254_740_993_i64, 1_i64], Phases::new(1000.0_f64, 1.0, 1e-3, 1.8e-5).unwrap(), &[1_i64, 1_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }
