@@ -48,7 +48,16 @@ impl Sandbox {
             "git", "python3", "sh", "dirname", "mktemp", "grep", "sort", "cut", "rm", "touch",
             "cat", "sed", "tee",
         ] {
-            std::os::unix::fs::symlink(find_in_path(tool), bin.join(tool)).unwrap();
+            // Launch at the original path so scripts can find their adjacent support files.
+            let original = find_in_path(tool)
+                .display()
+                .to_string()
+                .replace('\'', "'\\''");
+            let path = bin.join(tool);
+            fs::write(&path, format!("#!/bin/sh\nexec '{original}' \"$@\"\n")).unwrap();
+            let mut perm = fs::metadata(&path).unwrap().permissions();
+            std::os::unix::fs::PermissionsExt::set_mode(&mut perm, 0o755);
+            fs::set_permissions(&path, perm).unwrap();
         }
         // The false linters fail when the file named by FAKE_FAIL exists.
         for tool in ["cc", "c++", "cobc"] {

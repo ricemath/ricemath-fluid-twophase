@@ -132,7 +132,9 @@ for (const action of [
 }
 test('Given the gate source, when inspected, then no SKIPPED lines remain', () => {
   assert.doesNotMatch(gate, /(?:if|elif) (?:! )?have(?:_go|_xll)?\b|have(?:_go|_xll)?\(\)|CGO_ENABLED=0 go test/);
-  assert.doesNotMatch(gate, /SKIPPED/);
+  const scripts = ['tools/gate.sh', 'tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+    ...readdirSync('tools/gate.d').filter((name) => name.endsWith('.sh')).map((name) => `tools/gate.d/${name}`)];
+  for (const script of scripts) assert.doesNotMatch(readFileSync(script, 'utf8'), /SKIPPED/, script);
 });
 
 test('Given a PATH without gprbuild, when the Ada gate steps run, then the gate fails and names gprbuild', () => {
