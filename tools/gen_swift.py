@@ -22,7 +22,9 @@ TESTS = ROOT / "swift" / "tests" / "RiceMathFluidTwophaseTests"
 PAGE = ROOT / "swift" / "README.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
-BANNER = "// DO NOT EDIT. Written by python3 -I tools/gen_swift.py from the C headers.\n"
+BANNER = (
+    "// DO NOT EDIT. Written by python3 -I tools/gen_swift.py from the C headers.\n"
+)
 MISC = {"error_kind", "error_kind_name", "version", "note_text"}
 DETAIL = "rm_fluidtwophase_error_detail"
 DECL = re.compile(r"^(const char \*|int32_t )(rm_\w+)\(([^)]*)\);", re.MULTILINE)
@@ -71,7 +73,9 @@ def parse_params(text: str) -> list[Param]:
 
 def read_headers() -> tuple[list[Func], dict[str, int]]:
     """Return the functions of both headers and the input count of each propagate call."""
-    text = "\n".join((ROOT / "capi" / "include" / h).read_text(encoding="utf-8") for h in HEADERS)
+    text = "\n".join(
+        (ROOT / "capi" / "include" / h).read_text(encoding="utf-8") for h in HEADERS
+    )
     funcs = [Func(m.group(2), parse_params(m.group(3))) for m in DECL.finditer(text)]
     counts = {m.group(2): int(m.group(1)) for m in COUNT.finditer(text)}
     return funcs, counts
@@ -86,7 +90,10 @@ def group(funcs: list[Func]) -> dict[str, Form]:
         ("measured", re.compile(r"rm_fluid_twophase_(\w+?)(_f32)?_u")),
     )
     for func in funcs:
-        if func.name.endswith(("_ratio", "_i64")):
+        if (
+            func.name.endswith(("_ratio", "_i64"))
+            and func.name != "rm_fluidtwophase_slip_ratio"
+        ):
             continue
         for kind, pattern in patterns:
             match = pattern.fullmatch(func.name)
@@ -121,7 +128,8 @@ def signature(func: Func, *, single: bool, measured: bool) -> tuple[str, str]:
     """Return the Swift parameter list and the Swift result type of a call."""
     number, phases, result = swift_types(single=single, measured=measured)
     items = [
-        f"{camel(p.name)}: {phases if 'phases' in p.ctype else number}" for p in func.params[:-2]
+        f"{camel(p.name)}: {phases if 'phases' in p.ctype else number}"
+        for p in func.params[:-2]
     ]
     if func.params[-2].ctype.startswith("rm_fluidtwophase_phases"):
         result = phases
@@ -186,19 +194,33 @@ def wrapper_files(forms: dict[str, Form], counts: dict[str, int]) -> dict[Path, 
         for single in (False, True):
             if single in form.plain:
                 func = form.plain[single]
-                plain.append(plain_function(form.base, func, single=single, measured=False))
+                plain.append(
+                    plain_function(form.base, func, single=single, measured=False)
+                )
             if single in form.measured:
                 func = form.measured[single]
-                measured.append(plain_function(form.base, func, single=single, measured=True))
+                measured.append(
+                    plain_function(form.base, func, single=single, measured=True)
+                )
             if single in form.propagate:
                 func = form.propagate[single]
                 count = counts[func.name]
-                propagate.append(propagate_function(form.base, func, count, single=single))
+                propagate.append(
+                    propagate_function(form.base, func, count, single=single)
+                )
     head = "import CRiceMathFluidTwophase\n"
     return {
         SOURCES / "Plain.swift": BANNER + head + "\n" + "\n\n".join(plain[1:]) + "\n",
-        SOURCES / "Measured.swift": BANNER + head + "\n" + "\n\n".join(measured[1:]) + "\n",
-        SOURCES / "Propagate.swift": BANNER + head + "\n" + "\n\n".join(propagate[1:]) + "\n",
+        SOURCES / "Measured.swift": BANNER
+        + head
+        + "\n"
+        + "\n\n".join(measured[1:])
+        + "\n",
+        SOURCES / "Propagate.swift": BANNER
+        + head
+        + "\n"
+        + "\n\n".join(propagate[1:])
+        + "\n",
     }
 
 
@@ -212,7 +234,9 @@ def dispatch_case(base: str, func: Func, *, single: bool) -> str:
         label = camel(param.name)
         if "phases" in param.ctype:
             fields = ["rhoLiquid", "rhoGas", "muLiquid", "muGas"]
-            inner = ", ".join(f"{f}: {number}(a[{index + i}])" for i, f in enumerate(fields))
+            inner = ", ".join(
+                f"{f}: {number}(a[{index + i}])" for i, f in enumerate(fields)
+            )
             args.append(f"{label}: {phases}({inner})")
             index += 4
         else:
@@ -249,12 +273,16 @@ def read_plain_words() -> dict[str, str]:
     text = (ROOT / "docs" / "pages" / "functions.md").read_text(encoding="utf-8")
     out: dict[str, str] = {}
     parts = re.split(r"^#{3,4}[ \t]+(.+)$", text, flags=re.MULTILINE)
-    plain = re.compile(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL)
+    plain = re.compile(
+        r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n[ \t]*\n|\Z)", re.DOTALL
+    )
     for i in range(1, len(parts), 2):
         word = re.split(r"[\s(]", parts[i].strip().replace("`", ""))[0]
         match = plain.search(parts[i + 1].split("\n## ")[0])
         if match:
-            out[word.replace("_", "").replace("::", "").lower()] = " ".join(match.group(1).split())
+            out[word.replace("_", "").replace("::", "").lower()] = " ".join(
+                match.group(1).split()
+            )
     return out
 
 
@@ -317,8 +345,17 @@ def main() -> int:
     if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
         files[PAGE] = page_text(forms)
     missing = ROOT / "swift/not-in-this-package.tsv"
-    lines = [line for line in missing.read_text().splitlines() if not line.split("\t")[0].endswith(("_ratio", "_i64"))]
-    lines += [f"{f.name}\tthe forms of this language come with its own task" for f in funcs if f.name.endswith(("_ratio", "_i64"))]
+    lines = [
+        line
+        for line in missing.read_text().splitlines()
+        if not line.split("\t")[0].endswith(("_ratio", "_i64"))
+    ]
+    lines += [
+        f"{f.name}\tthe forms of this language come with its own task"
+        for f in funcs
+        if f.name.endswith(("_ratio", "_i64"))
+        and f.name != "rm_fluidtwophase_slip_ratio"
+    ]
     files[missing] = "\n".join(lines) + "\n"
     bad = 0
     for path, text in files.items():

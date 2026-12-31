@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,8 +29,7 @@ def bindings() -> dict[str, list[tuple[str, bool]]]:
         declaration = next(d for d in declarations if d.startswith("int32_t"))
         name, args = re.findall(r"rm_fluidtwophase_(\w+)\((.*)\);", declaration)[0]
         found[name] = [
-            (p.split()[-1].lstrip("*"), "phases" in p)
-            for p in args.split(", ")[:-2]
+            (p.split()[-1].lstrip("*"), "phases" in p) for p in args.split(", ")[:-2]
         ]
     return found
 
@@ -46,14 +46,16 @@ def wrapper(row: dict[str, str], params: list[tuple[str, bool]], form: str) -> s
         for p, phase in params
     ]
     arguments += [f"out: *mut {result}", "detail: *mut RmFluidtwophaseErrorDetail"]
-    pointers = [f'({p}.is_null(), {i}, "{p}")' for i, (p, phase) in enumerate(params) if phase]
+    pointers = [
+        f'({p}.is_null(), {i}, "{p}")' for i, (p, phase) in enumerate(params) if phase
+    ]
     pointers += [f'(out.is_null(), {len(params)}, "out")']
     lines = [
         f"/// The {form} form of `{name}`; see the C API Number types section.",
         "/// # Safety",
         "/// Nonnull pointers must be aligned and valid; outputs must be writable.",
         "/// Detail may be null and must not overlap other arguments.",
-        '#[unsafe(no_mangle)]',
+        "#[unsafe(no_mangle)]",
         f'pub unsafe extern "C" fn rm_fluidtwophase_{name}_{form}(',
         *(f"    {a}," for a in arguments),
         ") -> i32 {",
@@ -70,9 +72,13 @@ def wrapper(row: dict[str, str], params: list[tuple[str, bool]], form: str) -> s
                 f"            let {p} = number::phases({p}, |x, field| number::{convert}(x, field, true))?;",
             ]
         else:
-            lines += [f'            let {p} = number::{convert}({p}, "{p}", {str(rounded).lower()})?;']
-    call = f'ricemath_fluid_twophase::{row["module"]}::{name}_ratio({", ".join(p for p, _ in params)})'
-    lines += [f"            {call}" if rounded else f"            number::output({call}?)"]
+            lines += [
+                f'            let {p} = number::{convert}({p}, "{p}", {str(rounded).lower()})?;'
+            ]
+    call = f"ricemath_fluid_twophase::{row['module']}::{name}_ratio({', '.join(p for p, _ in params)})"
+    lines += [
+        f"            {call}" if rounded else f"            number::output({call}?)"
+    ]
     lines += [
         "        },",
         "        |value| {",
@@ -100,14 +106,17 @@ def example_args(row: dict[str, str], form: str) -> list[str]:
     for arg in forms.split_top(row["example"]):
         if "Phases::new(" in arg:
             values = forms.split_top(arg.split("Phases::new(")[1].split(")")[0])
-            fields = [f"{p}: {example_args({**row, 'example': v}, form)[0]}" for p, v in zip(FIELDS, values, strict=True)]
-            output.append("&raw const RmFluidtwophasePhases { " + ", ".join(fields) + " }")
+            fields = [
+                f"{p}: {example_args({**row, 'example': v}, form)[0]}"
+                for p, v in zip(FIELDS, values, strict=True)
+            ]
+            output.append("&RmFluidtwophasePhases { " + ", ".join(fields) + " }")
         elif form == "ratio":
             output.append(ratio(arg))
         elif form == "i64":
             output.append(f"{forms.number(arg).numerator:_}")
         elif form == "f32":
-            output.append(f"<f32 as ricemath_fluid_twophase::Float>::from_f64({forms.literal(forms.number(arg))})")
+            output.append(f"{forms.literal(forms.number(arg))}_f32")
         else:
             output.append(forms.literal(forms.number(arg)))
     return output
@@ -117,26 +126,59 @@ def example_test(row: dict[str, str]) -> str:
     """Exercise every generated form and the existing float form using index examples."""
     name = row["function"]
     exact = row["ratio"] == "exact"
-    lines = ["#[test]", f"fn {name}_examples() {{", "    // SAFETY: all pointers below refer to aligned local values.", "    unsafe {"]
+    lines = [
+        "#[test]",
+        f"fn {name}_examples() {{",
+        "    // SAFETY: all pointers below refer to aligned local values.",
+        "    unsafe {",
+    ]
     for form in ("f32", "ratio", "i64"):
         result = "RmRatio { num: 0, den: 1 }" if exact and form != "f32" else "0.0"
         args = example_args(row, form)
-        lines += [f"        let mut out = {result};", f"        let status = rm_fluidtwophase_{name}_{form}({', '.join(args)}, &raw mut out, core::ptr::null_mut());"]
+        lines += [
+            f"        let mut out = {result};",
+            f"        let status = rm_fluidtwophase_{name}_{form}({', '.join(args)}, &raw mut out, core::ptr::null_mut());",
+        ]
         # Integer arguments use the numerators of the example ratios; compare their plain call.
         plain = example_args(row, "f64") if form != "i64" else example_args(row, "i64")
         if form == "i64":
-            plain = [re.sub(r'(?<![A-Za-z0-9_])(-?[0-9][0-9_]*)(?![A-Za-z0-9_])', r'\1.0', a) for a in plain]
-        lines += ["        let mut reference = 0.0;", f"        let expected = rm_fluidtwophase_{name}({', '.join(plain)}, &raw mut reference, core::ptr::null_mut());", "        assert_eq!(status, expected);"]
-        value = "(out.num as f64) / (out.den as f64)" if exact and form != "f32" else "f64::from(out)" if form == "f32" else "out"
+            plain = [
+                re.sub(r"(?<![A-Za-z0-9_])(-?[0-9][0-9_]*)(?![A-Za-z0-9_])", r"\1.0", a)
+                for a in plain
+            ]
+        lines += [
+            "        let mut reference = 0.0;",
+            f"        let expected = rm_fluidtwophase_{name}({', '.join(plain)}, &raw mut reference, core::ptr::null_mut());",
+            "        assert_eq!(status, expected);",
+        ]
+        value = (
+            "(out.num as f64) / (out.den as f64)"
+            if exact and form != "f32"
+            else "f64::from(out)"
+            if form == "f32"
+            else "out"
+        )
         if exact and form != "f32":
             value = "ricemath_fluid_twophase::Fraction::new(i128::from(out.num), i128::from(out.den)).unwrap().to_float::<f64>().unwrap()"
-        lines += [f"        if status == 0 {{ let value = {value}; assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30)); }}"]
+        lines += [
+            f"        if status == 0 {{ let value = {value}; assert!((value - reference).abs() <= 2e-5 * reference.abs().max(1e-30)); }}"
+        ]
     return "\n".join([*lines, "    }", "}\n"])
 
 
 def rustfmt(text: str) -> str:
     """Match the workspace Rust formatting without temporary files."""
-    return subprocess.run(["rustfmt", "--edition", "2024"], input=text, text=True, capture_output=True, check=True).stdout
+    return subprocess.run(
+        [
+            shutil.which("rustfmt") or sys.exit("rustfmt is required"),
+            "--edition",
+            "2024",
+        ],
+        input=text,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
 
 
 def outputs() -> dict[Path, str]:
@@ -145,18 +187,29 @@ def outputs() -> dict[Path, str]:
         rows = list(csv.DictReader(source, delimiter="\t"))
     bound = bindings()
     selected = [r for r in rows if r["function"] in bound and r["ratio"] != "-"]
-    code = BANNER + "use crate::{finish, run, number, RmRatio, RmFluidtwophasePhases, RmFluidtwophaseErrorDetail};\n\n"
+    code = (
+        BANNER
+        + "use crate::{finish, run, number, RmRatio, RmFluidtwophasePhases, RmFluidtwophaseErrorDetail};\n\n"
+    )
     tests = BANNER + "use ricemath_fluid_twophase_capi::*;\n\n"
     for row in selected:
         for form in ("ratio", "i64"):
             if row["ratio" if form == "ratio" else "integer"] != "-":
                 code += wrapper(row, bound[row["function"]], form)
         tests += example_test(row)
-    omissions = [r for r in rows if r["function"] not in bound and any(r[k] != "-" for k in ("f32", "ratio", "integer"))]
+    omissions = [
+        r
+        for r in rows
+        if r["function"] not in bound
+        and any(r[k] != "-" for k in ("f32", "ratio", "integer"))
+    ]
     page = "<!-- @generated by tools/gen_capi_number_forms.py. -->\n"
     page += "The following index entries have no additional C number forms. Their input or result has no existing scalar C binding; this task preserves the current binding shapes.\n\n"
     page += "| Function | Reason |\n| --- | --- |\n"
-    page += "".join(f'| `{r["function"]}` | No existing scalar C binding; {r["reason"] or "structured input or result is not carried by the current C API"}. |\n' for r in omissions)
+    page += "".join(
+        f"| `{r['function']}` | No existing scalar C binding; {r['reason'] or 'structured input or result is not carried by the current C API'}. |\n"
+        for r in omissions
+    )
     return {
         ROOT / "capi/src/number_forms.rs": rustfmt(code),
         ROOT / "capi/tests/number_forms.rs": rustfmt(tests),
@@ -170,7 +223,9 @@ def main() -> int:
     for path, text in outputs().items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != text:
-                print(f"C number forms differ: {path.relative_to(ROOT)}", file=sys.stderr)
+                print(
+                    f"C number forms differ: {path.relative_to(ROOT)}", file=sys.stderr
+                )
                 failed = True
         else:
             path.write_text(text)

@@ -7,21 +7,21 @@ fn slip_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
+            2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -39,7 +39,7 @@ fn slip_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -55,7 +55,7 @@ fn slip_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -73,7 +73,7 @@ fn slip_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -86,7 +86,7 @@ fn slip_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -109,12 +109,12 @@ fn homogeneous_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -122,7 +122,7 @@ fn homogeneous_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -139,7 +139,7 @@ fn homogeneous_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -154,7 +154,7 @@ fn homogeneous_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -171,7 +171,7 @@ fn homogeneous_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -183,7 +183,7 @@ fn homogeneous_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -205,12 +205,12 @@ fn homogeneous_density_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_density_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -218,7 +218,7 @@ fn homogeneous_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_density(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -235,7 +235,7 @@ fn homogeneous_density_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_density_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -250,7 +250,7 @@ fn homogeneous_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_density(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -267,7 +267,7 @@ fn homogeneous_density_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_density_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -279,7 +279,7 @@ fn homogeneous_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_homogeneous_density(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -301,12 +301,12 @@ fn mcadams_viscosity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_mcadams_viscosity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -314,7 +314,7 @@ fn mcadams_viscosity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_mcadams_viscosity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -331,7 +331,7 @@ fn mcadams_viscosity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_mcadams_viscosity_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -346,7 +346,7 @@ fn mcadams_viscosity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_mcadams_viscosity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -363,7 +363,7 @@ fn mcadams_viscosity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_mcadams_viscosity_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -375,7 +375,7 @@ fn mcadams_viscosity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_mcadams_viscosity(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -397,12 +397,12 @@ fn lockhart_martinelli_xtt_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_xtt_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -410,7 +410,7 @@ fn lockhart_martinelli_xtt_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -427,7 +427,7 @@ fn lockhart_martinelli_xtt_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_xtt_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -442,7 +442,7 @@ fn lockhart_martinelli_xtt_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -459,7 +459,7 @@ fn lockhart_martinelli_xtt_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_xtt_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -471,7 +471,7 @@ fn lockhart_martinelli_xtt_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_xtt(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -493,8 +493,8 @@ fn thom_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_thom_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.25),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
+            0.25_f32,
+            2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -560,8 +560,8 @@ fn thom_boiling_superheat_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_thom_boiling_superheat_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000_000.0),
+            0.0_f32,
+            1_000_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -626,10 +626,10 @@ fn cooper_pool_boiling_htc_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_cooper_pool_boiling_htc_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.1),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(18.015),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(50_000.0),
+            0.1_f32,
+            1.0_f32,
+            18.015_f32,
+            50_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -707,7 +707,7 @@ fn chen_enhancement_factor_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chen_enhancement_factor_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(25.0),
+            25.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -761,7 +761,7 @@ fn chen_suppression_factor_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chen_suppression_factor_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
+            0.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -815,14 +815,14 @@ fn nusselt_vertical_condensation_htc_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_nusselt_vertical_condensation_htc_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(958.35),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.597_5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.000_282),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.679),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2_257_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.806_65),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(10.0),
+            958.35_f32,
+            0.597_5_f32,
+            0.000_282_f32,
+            0.679_f32,
+            2_257_000.0_f32,
+            9.806_65_f32,
+            1.0_f32,
+            10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -929,9 +929,9 @@ fn shah_condensation_htc_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_shah_condensation_htc_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(500.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.2),
+            500.0_f32,
+            0.0_f32,
+            0.2_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -998,8 +998,8 @@ fn martinelli_parameter_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_martinelli_parameter_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(400.0),
+            100.0_f32,
+            400.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1061,8 +1061,8 @@ fn chisholm_liquid_multiplier_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_liquid_multiplier_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(5.0),
+            2.0_f32,
+            5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1132,8 +1132,8 @@ fn chisholm_gas_multiplier_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_gas_multiplier_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(5.0),
+            2.0_f32,
+            5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1199,9 +1199,9 @@ fn lockhart_martinelli_gradient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_gradient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(4.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(20.0),
+            1.0_f32,
+            4.0_f32,
+            20.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1268,8 +1268,8 @@ fn chisholm_b_coefficient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_b_coefficient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            2.0_f32,
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1331,10 +1331,10 @@ fn chisholm_b_multiplier_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_b_multiplier_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(400.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(500.0),
+            0.0_f32,
+            100.0_f32,
+            400.0_f32,
+            500.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1406,10 +1406,10 @@ fn chisholm_b_gradient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_b_gradient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(400.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(500.0),
+            0.0_f32,
+            100.0_f32,
+            400.0_f32,
+            500.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1481,7 +1481,7 @@ fn critical_pressure_ratio_leung_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_critical_pressure_ratio_leung_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
+            1.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1538,9 +1538,9 @@ fn critical_mass_flux_leung_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_critical_mass_flux_leung_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(800.0),
+            1.0_f32,
+            1_000_000.0_f32,
+            800.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1610,8 +1610,8 @@ fn critical_slip_ratio_fauske_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_critical_slip_ratio_fauske_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(10.0),
+            1_000.0_f32,
+            10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1673,8 +1673,8 @@ fn critical_slip_ratio_moody_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_critical_slip_ratio_moody_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
+            1_000.0_f32,
+            1.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1736,9 +1736,9 @@ fn fitting_multiplier_homogeneous_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_fitting_multiplier_homogeneous_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.25),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(10.0),
+            0.25_f32,
+            1_000.0_f32,
+            10.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1813,10 +1813,10 @@ fn fitting_multiplier_chisholm_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_fitting_multiplier_chisholm_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.25),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(10.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(5.0),
+            0.25_f32,
+            1_000.0_f32,
+            10.0_f32,
+            5.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -1896,23 +1896,23 @@ fn drift_flux_quality_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_quality_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
+            100.0_f32,
+            1.0_f32,
+            0.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_quality(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -1932,7 +1932,7 @@ fn drift_flux_quality_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_quality_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -1950,7 +1950,7 @@ fn drift_flux_quality_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_quality(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -1970,7 +1970,7 @@ fn drift_flux_quality_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_quality_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -1985,7 +1985,7 @@ fn drift_flux_quality_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_quality(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2010,21 +2010,21 @@ fn total_superficial_velocity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_total_superficial_velocity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_total_superficial_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2042,7 +2042,7 @@ fn total_superficial_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_total_superficial_velocity_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2058,7 +2058,7 @@ fn total_superficial_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_total_superficial_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2076,7 +2076,7 @@ fn total_superficial_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_total_superficial_velocity_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2089,7 +2089,7 @@ fn total_superficial_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_total_superficial_velocity(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2112,21 +2112,21 @@ fn superficial_gas_velocity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_gas_velocity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_gas_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2144,7 +2144,7 @@ fn superficial_gas_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_gas_velocity_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2160,7 +2160,7 @@ fn superficial_gas_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_gas_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2178,7 +2178,7 @@ fn superficial_gas_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_gas_velocity_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2191,7 +2191,7 @@ fn superficial_gas_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_gas_velocity(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2214,21 +2214,21 @@ fn superficial_liquid_velocity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_liquid_velocity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_liquid_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2246,7 +2246,7 @@ fn superficial_liquid_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_liquid_velocity_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2262,7 +2262,7 @@ fn superficial_liquid_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_liquid_velocity(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2280,7 +2280,7 @@ fn superficial_liquid_velocity_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_superficial_liquid_velocity_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2293,7 +2293,7 @@ fn superficial_liquid_velocity_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_superficial_liquid_velocity(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2316,9 +2316,9 @@ fn equilibrium_quality_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_equilibrium_quality_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(3.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(4.0),
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -2388,21 +2388,21 @@ fn slip_quality_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_quality_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
+            2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_quality(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2420,7 +2420,7 @@ fn slip_quality_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_quality_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2436,7 +2436,7 @@ fn slip_quality_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_quality(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2454,7 +2454,7 @@ fn slip_quality_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_quality_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2467,7 +2467,7 @@ fn slip_quality_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_slip_quality(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2490,13 +2490,13 @@ fn slip_ratio_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_slip_ratio_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -2505,7 +2505,7 @@ fn slip_ratio_examples() {
         let expected = rm_fluidtwophase_slip_ratio(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2523,7 +2523,7 @@ fn slip_ratio_examples() {
         let status = rm_fluidtwophase_slip_ratio_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2539,7 +2539,7 @@ fn slip_ratio_examples() {
         let expected = rm_fluidtwophase_slip_ratio(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2557,7 +2557,7 @@ fn slip_ratio_examples() {
         let status = rm_fluidtwophase_slip_ratio_i64(
             1,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2570,7 +2570,7 @@ fn slip_ratio_examples() {
         let expected = rm_fluidtwophase_slip_ratio(
             1.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2592,26 +2592,26 @@ fn friedel_multiplier_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_friedel_multiplier_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.07),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
+            0.07_f32,
+            100.0_f32,
+            0.02_f32,
+            0.02_f32,
+            0.02_f32,
+            9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_friedel_multiplier(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2634,7 +2634,7 @@ fn friedel_multiplier_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_friedel_multiplier_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -2655,7 +2655,7 @@ fn friedel_multiplier_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_friedel_multiplier(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -2678,7 +2678,7 @@ fn friedel_multiplier_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_friedel_multiplier_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -2696,7 +2696,7 @@ fn friedel_multiplier_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_friedel_multiplier(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -2724,10 +2724,10 @@ fn two_phase_froude_number_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_two_phase_froude_number_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(4.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
+            4.0_f32,
+            2.0_f32,
+            1.0_f32,
+            2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -2807,10 +2807,10 @@ fn two_phase_weber_number_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_two_phase_weber_number_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(4.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2.0),
+            4.0_f32,
+            2.0_f32,
+            1.0_f32,
+            2.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -2890,10 +2890,10 @@ fn friction_gradient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_friction_gradient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
+            0.02_f32,
+            1_000.0_f32,
+            0.02_f32,
+            1_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -2973,9 +2973,9 @@ fn muller_steinhagen_heck_gradient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_muller_steinhagen_heck_gradient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(2_000.0),
+            0.0_f32,
+            100.0_f32,
+            2_000.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -3042,12 +3042,12 @@ fn void_weighted_density_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_void_weighted_density_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -3055,7 +3055,7 @@ fn void_weighted_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_void_weighted_density(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3072,7 +3072,7 @@ fn void_weighted_density_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_void_weighted_density_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3087,7 +3087,7 @@ fn void_weighted_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_void_weighted_density(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3104,7 +3104,7 @@ fn void_weighted_density_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_void_weighted_density_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3116,7 +3116,7 @@ fn void_weighted_density_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_void_weighted_density(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3138,13 +3138,13 @@ fn momentum_density_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_momentum_density_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -3153,7 +3153,7 @@ fn momentum_density_examples() {
         let expected = rm_fluidtwophase_momentum_density(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3171,7 +3171,7 @@ fn momentum_density_examples() {
         let status = rm_fluidtwophase_momentum_density_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3187,7 +3187,7 @@ fn momentum_density_examples() {
         let expected = rm_fluidtwophase_momentum_density(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3205,7 +3205,7 @@ fn momentum_density_examples() {
         let status = rm_fluidtwophase_momentum_density_i64(
             1,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3218,7 +3218,7 @@ fn momentum_density_examples() {
         let expected = rm_fluidtwophase_momentum_density(
             1.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3240,22 +3240,22 @@ fn acceleration_pressure_change_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_acceleration_pressure_change_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.25),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            100.0_f32,
+            0.25_f32,
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.75),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            0.75_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -3265,7 +3265,7 @@ fn acceleration_pressure_change_examples() {
             100.0,
             0.25,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3273,7 +3273,7 @@ fn acceleration_pressure_change_examples() {
             },
             0.5,
             0.75,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3292,7 +3292,7 @@ fn acceleration_pressure_change_examples() {
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 1, den: 4 },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3303,7 +3303,7 @@ fn acceleration_pressure_change_examples() {
             },
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 3, den: 4 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3320,7 +3320,7 @@ fn acceleration_pressure_change_examples() {
             100.0,
             0.25,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3328,7 +3328,7 @@ fn acceleration_pressure_change_examples() {
             },
             0.5,
             0.75,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3347,7 +3347,7 @@ fn acceleration_pressure_change_examples() {
             100,
             1,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3355,7 +3355,7 @@ fn acceleration_pressure_change_examples() {
             },
             1,
             3,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3369,7 +3369,7 @@ fn acceleration_pressure_change_examples() {
             100.0,
             1.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3377,7 +3377,7 @@ fn acceleration_pressure_change_examples() {
             },
             1.0,
             3.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3399,20 +3399,20 @@ fn homogeneous_acceleration_pressure_change_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.25),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            100.0_f32,
+            0.25_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -3421,14 +3421,14 @@ fn homogeneous_acceleration_pressure_change_examples() {
         let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             0.25,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
                 mu_gas: 1.0e-5,
             },
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3446,7 +3446,7 @@ fn homogeneous_acceleration_pressure_change_examples() {
         let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_ratio(
             RmRatio { num: 100, den: 1 },
             RmRatio { num: 1, den: 4 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3456,7 +3456,7 @@ fn homogeneous_acceleration_pressure_change_examples() {
                 },
             },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3472,14 +3472,14 @@ fn homogeneous_acceleration_pressure_change_examples() {
         let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             0.25,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
                 mu_gas: 1.0e-5,
             },
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3497,14 +3497,14 @@ fn homogeneous_acceleration_pressure_change_examples() {
         let status = rm_fluidtwophase_homogeneous_acceleration_pressure_change_i64(
             100,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
                 mu_gas: 1,
             },
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3517,14 +3517,14 @@ fn homogeneous_acceleration_pressure_change_examples() {
         let expected = rm_fluidtwophase_homogeneous_acceleration_pressure_change(
             100.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
                 mu_gas: 1.0,
             },
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3546,22 +3546,22 @@ fn hydrostatic_gradient_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_hydrostatic_gradient_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
+            9.8_f32,
+            0.5_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_hydrostatic_gradient(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3580,7 +3580,7 @@ fn hydrostatic_gradient_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_hydrostatic_gradient_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3597,7 +3597,7 @@ fn hydrostatic_gradient_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_hydrostatic_gradient(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3616,7 +3616,7 @@ fn hydrostatic_gradient_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_hydrostatic_gradient_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3630,7 +3630,7 @@ fn hydrostatic_gradient_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_hydrostatic_gradient(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3654,15 +3654,15 @@ fn gas_velocity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_gas_velocity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -3670,7 +3670,7 @@ fn gas_velocity_examples() {
         let expected = rm_fluidtwophase_gas_velocity(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3689,7 +3689,7 @@ fn gas_velocity_examples() {
         let status = rm_fluidtwophase_gas_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3706,7 +3706,7 @@ fn gas_velocity_examples() {
         let expected = rm_fluidtwophase_gas_velocity(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3725,7 +3725,7 @@ fn gas_velocity_examples() {
         let status = rm_fluidtwophase_gas_velocity_i64(
             1,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3739,7 +3739,7 @@ fn gas_velocity_examples() {
         let expected = rm_fluidtwophase_gas_velocity(
             1.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3762,15 +3762,15 @@ fn liquid_velocity_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_liquid_velocity_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
+            100.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
@@ -3778,7 +3778,7 @@ fn liquid_velocity_examples() {
         let expected = rm_fluidtwophase_liquid_velocity(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3797,7 +3797,7 @@ fn liquid_velocity_examples() {
         let status = rm_fluidtwophase_liquid_velocity_ratio(
             RmRatio { num: 1, den: 2 },
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3814,7 +3814,7 @@ fn liquid_velocity_examples() {
         let expected = rm_fluidtwophase_liquid_velocity(
             0.5,
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3833,7 +3833,7 @@ fn liquid_velocity_examples() {
         let status = rm_fluidtwophase_liquid_velocity_i64(
             1,
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3847,7 +3847,7 @@ fn liquid_velocity_examples() {
         let expected = rm_fluidtwophase_liquid_velocity(
             1.0,
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3870,23 +3870,23 @@ fn drift_flux_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.0),
+            100.0_f32,
+            1.0_f32,
+            0.0_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3906,7 +3906,7 @@ fn drift_flux_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -3924,7 +3924,7 @@ fn drift_flux_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -3944,7 +3944,7 @@ fn drift_flux_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_drift_flux_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -3959,7 +3959,7 @@ fn drift_flux_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_drift_flux_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -3984,23 +3984,23 @@ fn rouhani_axelsson_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.07),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
+            0.07_f32,
+            100.0_f32,
+            9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4020,7 +4020,7 @@ fn rouhani_axelsson_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4038,7 +4038,7 @@ fn rouhani_axelsson_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4058,7 +4058,7 @@ fn rouhani_axelsson_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4073,7 +4073,7 @@ fn rouhani_axelsson_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4098,12 +4098,12 @@ fn gregory_scott_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_gregory_scott_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4111,7 +4111,7 @@ fn gregory_scott_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_gregory_scott_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4128,7 +4128,7 @@ fn gregory_scott_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_gregory_scott_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4143,7 +4143,7 @@ fn gregory_scott_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_gregory_scott_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4160,7 +4160,7 @@ fn gregory_scott_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_gregory_scott_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4172,7 +4172,7 @@ fn gregory_scott_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_gregory_scott_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4194,23 +4194,23 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
+            100.0_f32,
+            0.02_f32,
+            9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4230,7 +4230,7 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4248,7 +4248,7 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4268,7 +4268,7 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4283,7 +4283,7 @@ fn nicklin_wilkes_davidson_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4308,23 +4308,23 @@ fn dix_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_dix_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.07),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
+            0.07_f32,
+            100.0_f32,
+            9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_dix_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4344,7 +4344,7 @@ fn dix_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_dix_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4362,7 +4362,7 @@ fn dix_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_dix_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4382,7 +4382,7 @@ fn dix_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_dix_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4397,7 +4397,7 @@ fn dix_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_dix_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4422,24 +4422,24 @@ fn rouhani_axelsson_2_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.07),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(100.0),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.02),
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(9.8),
+            0.07_f32,
+            100.0_f32,
+            0.02_f32,
+            9.8_f32,
             &raw mut out,
             core::ptr::null_mut(),
         );
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4460,7 +4460,7 @@ fn rouhani_axelsson_2_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4479,7 +4479,7 @@ fn rouhani_axelsson_2_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4500,7 +4500,7 @@ fn rouhani_axelsson_2_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_rouhani_axelsson_2_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4516,7 +4516,7 @@ fn rouhani_axelsson_2_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_rouhani_axelsson_2_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4542,12 +4542,12 @@ fn zivi_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_zivi_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4555,7 +4555,7 @@ fn zivi_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_zivi_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4572,7 +4572,7 @@ fn zivi_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_zivi_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4587,7 +4587,7 @@ fn zivi_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_zivi_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4604,7 +4604,7 @@ fn zivi_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_zivi_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4616,7 +4616,7 @@ fn zivi_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_zivi_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4638,12 +4638,12 @@ fn chisholm_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4651,7 +4651,7 @@ fn chisholm_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_chisholm_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4668,7 +4668,7 @@ fn chisholm_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4683,7 +4683,7 @@ fn chisholm_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_chisholm_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4700,7 +4700,7 @@ fn chisholm_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_chisholm_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4712,7 +4712,7 @@ fn chisholm_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_chisholm_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4734,12 +4734,12 @@ fn smith_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_smith_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4747,7 +4747,7 @@ fn smith_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_smith_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4764,7 +4764,7 @@ fn smith_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_smith_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4779,7 +4779,7 @@ fn smith_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_smith_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4796,7 +4796,7 @@ fn smith_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_smith_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4808,7 +4808,7 @@ fn smith_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_smith_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4830,12 +4830,12 @@ fn armand_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_armand_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4843,7 +4843,7 @@ fn armand_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_armand_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4860,7 +4860,7 @@ fn armand_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_armand_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4875,7 +4875,7 @@ fn armand_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_armand_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4892,7 +4892,7 @@ fn armand_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_armand_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -4904,7 +4904,7 @@ fn armand_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_armand_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -4926,12 +4926,12 @@ fn lockhart_martinelli_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -4939,7 +4939,7 @@ fn lockhart_martinelli_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4956,7 +4956,7 @@ fn lockhart_martinelli_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -4971,7 +4971,7 @@ fn lockhart_martinelli_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -4988,7 +4988,7 @@ fn lockhart_martinelli_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_lockhart_martinelli_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -5000,7 +5000,7 @@ fn lockhart_martinelli_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_lockhart_martinelli_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -5022,12 +5022,12 @@ fn fauske_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_fauske_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -5035,7 +5035,7 @@ fn fauske_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_fauske_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5052,7 +5052,7 @@ fn fauske_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_fauske_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -5067,7 +5067,7 @@ fn fauske_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_fauske_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5084,7 +5084,7 @@ fn fauske_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_fauske_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -5096,7 +5096,7 @@ fn fauske_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_fauske_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -5118,12 +5118,12 @@ fn huq_loth_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_huq_loth_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -5131,7 +5131,7 @@ fn huq_loth_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_huq_loth_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5148,7 +5148,7 @@ fn huq_loth_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_huq_loth_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -5163,7 +5163,7 @@ fn huq_loth_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_huq_loth_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5180,7 +5180,7 @@ fn huq_loth_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_huq_loth_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -5192,7 +5192,7 @@ fn huq_loth_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_huq_loth_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,
@@ -5214,12 +5214,12 @@ fn baroczy_void_fraction_examples() {
     unsafe {
         let mut out = 0.0;
         let status = rm_fluidtwophase_baroczy_void_fraction_f32(
-            <f32 as ricemath_fluid_twophase::Float>::from_f64(0.5),
-            &raw const RmFluidtwophasePhases {
-                rho_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(1_000.0),
-                rho_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0),
-                mu_liquid: <f32 as ricemath_fluid_twophase::Float>::from_f64(0.001),
-                mu_gas: <f32 as ricemath_fluid_twophase::Float>::from_f64(1.0e-5),
+            0.5_f32,
+            &RmFluidtwophasePhases {
+                rho_liquid: 1_000.0_f32,
+                rho_gas: 1.0_f32,
+                mu_liquid: 0.001_f32,
+                mu_gas: 1.0e-5_f32,
             },
             &raw mut out,
             core::ptr::null_mut(),
@@ -5227,7 +5227,7 @@ fn baroczy_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_baroczy_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5244,7 +5244,7 @@ fn baroczy_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_baroczy_void_fraction_ratio(
             RmRatio { num: 1, den: 2 },
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: RmRatio { num: 1_000, den: 1 },
                 rho_gas: RmRatio { num: 1, den: 1 },
                 mu_liquid: RmRatio { num: 1, den: 1_000 },
@@ -5259,7 +5259,7 @@ fn baroczy_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_baroczy_void_fraction(
             0.5,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 0.001,
@@ -5276,7 +5276,7 @@ fn baroczy_void_fraction_examples() {
         let mut out = 0.0;
         let status = rm_fluidtwophase_baroczy_void_fraction_i64(
             1,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000,
                 rho_gas: 1,
                 mu_liquid: 1,
@@ -5288,7 +5288,7 @@ fn baroczy_void_fraction_examples() {
         let mut reference = 0.0;
         let expected = rm_fluidtwophase_baroczy_void_fraction(
             1.0,
-            &raw const RmFluidtwophasePhases {
+            &RmFluidtwophasePhases {
                 rho_liquid: 1_000.0,
                 rho_gas: 1.0,
                 mu_liquid: 1.0,

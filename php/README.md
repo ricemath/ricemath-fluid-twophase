@@ -145,7 +145,7 @@ The table has one line for each function. The inputs are the inputs of the `doub
 | `superficialGasVelocity` | x (no unit); phases (a value of the type Phases); mass_flux (in kg/(m² s)) | The superficial gas velocity, in m/s | double, float, propagate, propagate float, measured, measured float |
 | `superficialLiquidVelocity` | x (no unit); phases (a value of the type Phases); mass_flux (in kg/(m² s)) | The superficial liquid velocity, in m/s | double, float, propagate, propagate float, measured, measured float |
 | `slipQuality` | alpha (no unit); phases (a value of the type Phases); slip (no unit) | The quality, no unit, from 0 to 1 | double, float, propagate, propagate float, measured, measured float |
-| `slipRatio` | x (no unit); alpha (no unit); phases (a value of the type Phases) | The slip ratio, no unit | float, propagate, propagate float, measured, measured float |
+| `slipRatio` | x (no unit); alpha (no unit); phases (a value of the type Phases) | The slip ratio, no unit | double, float, propagate, propagate float, measured, measured float |
 | `friedelMultiplier` | x (no unit); phases (a value of the type Phases); sigma (in N/m); mass_flux (in kg/(m² s)); diameter (in m); f_liquid_only (no unit); f_gas_only (no unit); g (in m/s²) | The multiplier, no unit | double, float, propagate, propagate float, measured, measured float |
 | `voidWeightedDensity` | alpha (no unit); phases (a value of the type Phases) | The density, in the density unit of `phases` | double, float, propagate, propagate float, measured, measured float |
 | `momentumDensity` | x (no unit); alpha (no unit); phases (a value of the type Phases) | The density, in the density unit of `phases` | double, float, propagate, propagate float, measured, measured float |
@@ -478,7 +478,7 @@ The table has one line for each function. The inputs are the inputs of the `doub
 
 **Result:** The slip ratio, no unit.
 
-**PHP:** `FluidTwophase::slipRatio(...)`
+**PHP:** `FluidTwophase::slipRatio(float $x, float $alpha, Phases $phases): float`
 
 ### friedelMultiplier
 

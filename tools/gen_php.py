@@ -93,7 +93,8 @@ def statements_of(text: str) -> list[str]:
     keep = [
         line
         for line in text.splitlines()
-        if not line.lstrip().startswith("#") and line.strip() not in ('extern "C" {', "}")
+        if not line.lstrip().startswith("#")
+        and line.strip() not in ('extern "C" {', "}")
     ]
     return split_statements("\n".join(keep))
 
@@ -125,7 +126,10 @@ def read_headers() -> tuple[list[str], list[Func]]:
         for statement in statements_of(path.read_text(encoding="utf-8")):
             func = parse_func(statement)
             if func is not None:
-                if not func.name.endswith(("_ratio", "_i64")):
+                if not (
+                    func.name.endswith(("_ratio", "_i64"))
+                    and func.name != "rm_fluidtwophase_slip_ratio"
+                ):
                     funcs.append(func)
             elif statement.startswith("typedef") and statement not in types:
                 types.append(statement)
@@ -229,7 +233,9 @@ def page_sections() -> dict[str, str]:
 
 def paragraph(section: str, label: str) -> str:
     """Return the paragraph that starts with a bold label, or an empty text."""
-    match = re.search(rf"\*\*{re.escape(label)}\*\*.*?(?:\n[ \t]*\n|\Z)", section, re.DOTALL)
+    match = re.search(
+        rf"\*\*{re.escape(label)}\*\*.*?(?:\n[ \t]*\n|\Z)", section, re.DOTALL
+    )
     return match.group(0).strip() if match else ""
 
 
@@ -272,7 +278,9 @@ def section_text(base: str, section: str, funcs: list[Func]) -> str:
         "into one checked value. You make it once and pass it to most other functions."
     )
     parts = [f"### {camel(base)}", words]
-    parts += [p for p in (paragraph(section, "Inputs:"), paragraph(section, "Result:")) if p]
+    parts += [
+        p for p in (paragraph(section, "Inputs:"), paragraph(section, "Result:")) if p
+    ]
     parts.append(f"**PHP:** {signature_line(funcs, base)}")
     return "\n\n".join(parts) + "\n"
 
@@ -290,7 +298,8 @@ def page_block(funcs: list[Func]) -> str:
     names |= {"propagate_f32": "propagate float"}
     head = "| Function | Inputs, with units | Result | Forms |\n|---|---|---|---|\n"
     rows = [
-        table_row(b, sections.get(b, ""), [names[f] for f in fs]) for b, fs in forms.items()
+        table_row(b, sections.get(b, ""), [names[f] for f in fs])
+        for b, fs in forms.items()
     ]
     body = [section_text(b, sections.get(b, ""), funcs) for b in forms]
     return "\n".join([BEGIN, "", head + "\n".join(rows), "", "\n".join(body), END])
@@ -309,10 +318,20 @@ def readme_text(funcs: list[Func]) -> str:
 def missing_forms() -> str:
     """Record the C forms reserved for the PHP number-form task."""
     path = ROOT / "php/not-in-this-package.tsv"
-    lines = [line for line in path.read_text().splitlines() if not line.split("\t")[0].endswith(("_ratio", "_i64"))]
+    lines = [
+        line
+        for line in path.read_text().splitlines()
+        if not line.split("\t")[0].endswith(("_ratio", "_i64"))
+    ]
     for header in HEADERS:
-        names = re.findall(r"\b(rm_fluidtwophase_\w+(?:_ratio|_i64))\(", header.read_text())
-        lines += [f"{name}\tthe forms of this language come with its own task" for name in names]
+        names = re.findall(
+            r"\b(rm_fluidtwophase_\w+(?:_ratio|_i64))\(", header.read_text()
+        )
+        names = [name for name in names if name != "rm_fluidtwophase_slip_ratio"]
+        lines += [
+            f"{name}\tthe forms of this language come with its own task"
+            for name in names
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -337,7 +356,9 @@ def main(argv: list[str]) -> int:
         if current == text:
             continue
         if check:
-            print(f"{path.relative_to(ROOT)} is not up to date; run python3 -I tools/gen_php.py")
+            print(
+                f"{path.relative_to(ROOT)} is not up to date; run python3 -I tools/gen_php.py"
+            )
             status = 1
         else:
             path.write_text(text, encoding="utf-8")
