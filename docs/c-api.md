@@ -2769,6 +2769,39 @@ To read the detail, give a pointer to a `rm_fluidtwophase_error_detail` as the l
 
 ## Number types
 
+Names ending in `_ratio` take `rm_ratio { int64_t num; int64_t den; }` for each
+real number. The denominator must be nonzero. Names ending in `_i64` take
+`int64_t` instead, including the phase fields in `rm_fluidtwophase_phases_i64`.
+An `int32_t` fits in this form without loss. C silently converts an `int64_t` to
+`double`, even above 2^53, so the explicit integer form is necessary to detect
+loss. Rounded forms reject integers that a double cannot hold exactly, including
+2^53 + 1. Noninteger ratios are rounded once to double.
+
+The result type follows [the number-form index](number-forms.tsv). An exact form
+writes a reduced `rm_ratio`; a numerator or denominator outside `int64_t` gives
+`no_value`. A rounded form writes `double`. No result is written on failure.
+Phase records for ratio calls use `rm_fluidtwophase_phases_ratio`; their four
+ratio fields are checked and converted to double without allocation.
+
+For example, these calls all return status 0:
+
+```c
+float small;
+double rounded;
+rm_ratio exact;
+rm_fluidtwophase_martinelli_parameter_f32(4.0f, 1.0f, &small, NULL); /* 2 */
+rm_fluidtwophase_martinelli_parameter_ratio((rm_ratio){4, 1},
+    (rm_ratio){1, 1}, &rounded, NULL); /* 2 */
+rm_fluidtwophase_equilibrium_quality_i64(1, 0, 3, &exact, NULL); /* {1, 3} */
+rm_fluidtwophase_equilibrium_quality_ratio((rm_ratio){1, 1},
+    (rm_ratio){0, 1}, (rm_ratio){3, 1}, &exact, NULL); /* {1, 3} */
+```
+
+[Functions without additional forms and their reasons](c-number-form-omissions.md)
+are checked against the same index. Lists, arrays and structures without an
+existing scalar C adapter keep their present forms.
+
+
 - Double precision: `double`, with `rm_fluidtwophase_phases`. Names have no suffix.
 - Single precision: `float`, with `rm_fluidtwophase_phases_f32`. Names end in `_f32`.
 - The status is `int32_t`. The `rm_fluidtwophase_error_detail` struct is the same for both precisions.

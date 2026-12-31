@@ -1,0 +1,1 @@
+- Generate C ratio and checked integer forms from the number-form index, with explicit scalar exports, phase records, example coverage and range checks.
