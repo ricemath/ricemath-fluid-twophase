@@ -2699,7 +2699,10 @@ fn binding_doc_names(text: &str, prefix: &str) -> Vec<String> {
             .and_then(|rest| rest.strip_suffix('`'))
             .map(str::to_ascii_lowercase)
     });
-    qualified.chain(headings).filter(|s| !s.is_empty()).collect()
+    qualified
+        .chain(headings)
+        .filter(|s| !s.is_empty())
+        .collect()
 }
 
 /// Given the four binding guides, all named calls have a spec or a documented helper role.
@@ -2760,8 +2763,7 @@ fn expected_provenance_errors(text: &str) -> Vec<String> {
             let start = part.find("fn ")?;
             let name = part[start + 3..].split('(').next()?;
             let body = part[start..].split("\n}").next()?;
-            let replay = name.starts_with("replay_")
-                && body.contains("replay_all::<")
+            let replay = name.starts_with("replay_") && body.contains("replay_all::<")
                 || body.contains("// Route O/X: fixture replay");
             let property = body.contains("// Route P: ");
             (!replay && !property).then(|| name.to_owned())
@@ -2776,10 +2778,14 @@ fn d7_2_each_test_states_expected_value_provenance() {
         let path = format!("tests/{}.rs", file.trim_end_matches(".yaml"));
         let text = repo_file(&path);
         assert!(text.contains("#[test]"), "{path}: no tests");
-        assert!(expected_provenance_errors(&text).is_empty(), "{path}: {:?}",
-            expected_provenance_errors(&text));
+        assert!(
+            expected_provenance_errors(&text).is_empty(),
+            "{path}: {:?}",
+            expected_provenance_errors(&text)
+        );
     }
     // A self-comparison without a named property must fail the audit.
-    let circular = "#[test]\nfn self_oracle() {\n let expected = f(x);\n assert_eq!(f(x), expected);\n}";
+    let circular =
+        "#[test]\nfn self_oracle() {\n let expected = f(x);\n assert_eq!(f(x), expected);\n}";
     assert_eq!(expected_provenance_errors(circular), ["self_oracle"]);
 }

@@ -107,3 +107,9 @@ Read: PLAN.md, PROVENANCE.md, AGENTS.md, every file of spec/ (the fields `functi
 | D7.8 | `tools/gate.sh` ends with `GATE GREEN` on the base and the lint run passes without `allow` attributes. | AGENTS.md 5.2; task text | Run with `TMPDIR` and `XDG_CACHE_HOME` under `target/`; `grep -rn 'allow(' src` is empty. |
 | D7.9 | Test runtime: each test file runs in under 1 minute. | owner standing rule 4 | `cargo test` timing per binary. |
 | D7.10 | The crate is `no_std` with default feature `std`, `forbid(unsafe_code)` in the core crate, no allocation in `src/`, and `libm` is the only dependency (plus the `num_core` exception of AGENTS.md 1.4 if the manifest has it). | AGENTS.md 1.4, 3.4; PLAN.md owner rules | `cargo build --no-default-features`; read Cargo.toml `[dependencies]`; `grep -rn 'unsafe' src`. |
+
+## Execution limits of the repair
+
+The SKIPPED entries in Input limits describe the original definition-writing row,
+not a new failure. Current repairs and the remaining execution limits are recorded
+in followups.md. No paper-read, cross-platform or new full-gate result is claimed.
