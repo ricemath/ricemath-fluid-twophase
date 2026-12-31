@@ -1,0 +1,2 @@
+- Check basename, cmp, ls and rm with the other gate prerequisites so missing shell tools fail before generation or builds.
+- Keep the gate scope test self-contained so the packaged crate compiles without repository-only test helpers.
