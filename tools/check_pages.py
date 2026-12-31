@@ -284,9 +284,16 @@ def self_test() -> int:
             for rel, content in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(content, encoding="utf-8")
-            got = len(check(root))
+            faults = check(root)
+            got = len(faults)
             if (got == 0) != (want == 0):
                 print(f"self-test FAILED: {label}: {got} faults, wanted {want}")
+                failed += 1
+            if label == "registry absence names page" and not any(
+                fault == "go/README.md: registry absence wording is not allowed"
+                for fault in faults
+            ):
+                print("self-test FAILED: registry absence fault does not name the page")
                 failed += 1
     print("self-test failed" if failed else "self-test ok")
     return 1 if failed else 0

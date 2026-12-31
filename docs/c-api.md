@@ -8,7 +8,7 @@ This page is for C programmers. The library is a static or shared library with a
 
 ## Install
 
-The C library is in this repository. It is not in a package registry. Build it from a checkout of the repository:
+Build the C library from the repository source:
 
 ```sh
 cargo build --release -p ricemath-fluid-twophase-capi
