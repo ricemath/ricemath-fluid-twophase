@@ -1,5 +1,6 @@
-# Exact numbers use integer fractions; cited marks document measured values,
-# exact-ok marks document limits or constant tables with a formula or generator.
+# Exact numbers use integer fractions; binary-exact decimal values pass.
+# cited: SOURCE and cited-begin/end mark measurements; exact-ok: REASON marks
+# limits; exact-ok-begin/end marks constant tables with a formula or generator.
 """Check decimal Rust literals without changing existing arithmetic."""
 
 from __future__ import annotations
@@ -171,6 +172,9 @@ def self_test() -> None:
         assert not check_text(text, "sample.rs"), text
     for text in failing_cases():
         assert check_text(text, "sample.rs"), text
+    for literal in failing_cases()[:8]:
+        expected = f"sample.rs:1: literal {literal} is not exact; use a fraction or mark"
+        assert check_text(literal, "sample.rs") == [expected]
     expected = "sample.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     assert check_text("fn f() {\n0.3333333333333333;\n}", "sample.rs") == [expected]
     print("check_exact_numbers self-test: ok")
