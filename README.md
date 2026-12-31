@@ -2434,6 +2434,10 @@ Checks come before the handling of endpoints, and they follow the order of the a
 
 ## Number types
 
+Each plain `name` function takes `f64`; `name_f32` takes `f32` and rounds each input once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. Ratio results are exact when the function has a formula made only from addition, subtraction, multiplication, division, and whole powers. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, with the same phases, `homogeneous_void_fraction(0.5, phases)`, `homogeneous_void_fraction_f32(0.5_f32, phases_f32)`, `homogeneous_void_fraction_u(x, phases_u)`, and `homogeneous_void_fraction_ratio((1, 2), phases)` return approximately `0.999001`; the measured form also reports its uncertainty.
+
 Functions use the sealed `Float` trait for `f32` and `f64`. Choose the type with a literal suffix
 such as `1000.0_f32` or `1000.0_f64`. The accuracy report below checks both types.
 The crate allocates nothing and uses `libm` for transcendental math.
