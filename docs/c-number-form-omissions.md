@@ -3,3 +3,7 @@ The following index entries have no additional C number forms. Their input or re
 
 | Function | Reason |
 | --- | --- |
+| `homogeneous_void_fraction_batch` | No existing scalar C binding. batch output is a per-lane Result slice. |
+| `homogeneous_density_batch` | No existing scalar C binding. batch output is a per-lane Result slice. |
+| `mcadams_viscosity_batch` | No existing scalar C binding. batch output is a per-lane Result slice. |
+| `slip_void_fraction_batch` | No existing scalar C binding. batch output is a per-lane Result slice. |
