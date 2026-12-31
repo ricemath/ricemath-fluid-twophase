@@ -46,3 +46,6 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidtwophase._native_pyo3"
 python-source = "."
 features = ["pyo3/extension-module"]
+
+# Assistant discovery metadata is installed beside the Python modules.
+include = [{ path = "pyrmathfluidtwophase/assistant.json", format = "wheel" }]
