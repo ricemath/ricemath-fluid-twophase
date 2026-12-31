@@ -6,10 +6,9 @@ import { join, posix, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports golangci-lint jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = gate.match(/^require_tools ([\s\S]*?)\n\n/m)[1].replaceAll('\\\n', ' ').trim().split(/\s+/);
 const toolchainTargets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const targets = ['aarch64-unknown-linux-gnu', ...toolchainTargets];
-const adaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 
 test('Given the gate cross targets, when Rust selects the project toolchain, then every target is declared for installation', () => {
   const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
@@ -28,15 +27,18 @@ function runGate({ missingTools = [], missingTool, missingTarget, rustupFails = 
     for (const packageName of ['@types/node', 'typescript-eslint']) {
       if (packageName !== missingPackage) mkdirSync(join(root, 'js-tools/node_modules', packageName), { recursive: true });
     }
-    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
-    for (const tool of [...tools, 'eslint', 'prettier']) {
+    for (const tool of tools) {
       if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = 'exit 0';
-      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
-      if (tool === 'cargo' && (missingPackage || ['eslint', 'prettier'].includes(missingTool))) body = 'case "$1 $2" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'dirname') body = '/usr/bin/dirname "$@"';
+      if (tool === 'cargo') body = 'case "$1 $2" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'python3') body = 'if [ "$1" = -c ]; then exit 0; fi; echo "prerequisites passed"; exit 73';
       if (tool === 'cargo' && component) body = `if [ "$1" = "${component}" ]; then exit 9; fi; exit 0`;
       if (tool === 'perl' && module) body = `case "$1" in -M${module}) exit 9;; esac; exit 0`;
-      if (tool === 'python3' && module === 'pytest') body = 'exit 9';
+      if (tool === 'python3' && ['pytest', 'setuptools', 'wheel', 'pip', 'venv'].includes(module)) body = `if [ "$2" = "import ${module}" ]; then exit 9; fi; exit 0`;
+      if (tool === 'Rscript' && ['testthat', 'codetools'].includes(module)) body = `if [ "$2" = "library(${module})" ]; then exit 9; fi; exit 0`;
+      if (tool === 'gprls' && module === 'AUnit') body = 'exit 9';
+      if (tool === 'php' && module === 'PHP ffi') body = 'exit 9';
       if (tool === 'rustup') body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
       chmodSync(join(bin, tool), 0o755);
@@ -70,7 +72,7 @@ for (const target of targets) {
 test('Given failing rustup, when the gate runs, then it reports the failure', () => {
   failsBeforeBuild(runGate({ rustupFails: true }), 'rustup target list --installed');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'setuptools', 'wheel', 'pip', 'venv', 'testthat', 'codetools', 'AUnit', 'PHP ffi']) {
   test(`Given missing ${module}, when the gate runs, then it reports the module`, () => {
     failsBeforeBuild(runGate({ module }), module);
   });
@@ -559,3 +561,27 @@ test('Given several missing tools, when prerequisites run, then all are named be
   const result = runGate({ missingTools: ['cc', 'java', 'ruff'] });
   for (const tool of ['cc', 'java', 'ruff']) failsBeforeBuild(result, tool);
 });
+
+test('Given all prerequisites, when the preflight runs, then it reaches generation', () => {
+  const result = runGate();
+  assert.equal(result.status, 73, result.stderr);
+  assert.match(result.stdout, /prerequisites passed/);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
+
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given no ${tool}, when the ${language} gate runs, then it fails without skipping`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-language-'));
+    try {
+      for (const name of ['dirname', 'readlink']) symlinkSync(`/usr/bin/${name}`, join(root, name));
+      const result = spawnSync('/bin/bash', [resolve(language, 'gate.sh')], {
+        env: { PATH: root }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+      assert.doesNotMatch(result.stdout, /SKIPPED/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
