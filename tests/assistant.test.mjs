@@ -24,3 +24,22 @@ from pathlib import Path
 assert files('pyrmathfluidtwophase').joinpath('assistant.json').read_bytes() == Path('docs/assistant/functions.json').read_bytes()
 `]);
 });
+
+test('public discovery includes compiled functions and folds available forms', () => {
+  run(['-c', `import math
+import runpy
+from types import ModuleType
+check = runpy.run_path('tools/check_assistant.py')
+package = ModuleType('sample')
+package.sine = math.sin
+package.sine_f32 = math.sin
+package.sine_u = math.sin
+package.sine_propagate = math.sin
+package.sine_exact = math.sin
+package._private = math.cos
+assert list(check['public'](package)) == ['sine']
+assert check['same']({'value': [1.0]}, {'value': [1.0 + 1e-14]})
+assert not check['same']({'value': [1.0]}, {'value': [1.1]})
+assert not check['same']([1.0], [])
+`]);
+});

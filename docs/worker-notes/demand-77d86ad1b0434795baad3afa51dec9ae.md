@@ -8,3 +8,4 @@ C backend built successfully. Extracted documented input units, meanings, result
 - 2026-12-31T11:11:43Z launcher: no commit for 60 s; 248 s elapsed. Files changed so far: docs/worker-notes/demand-77d86ad1b0434795baad3afa51dec9ae.md, tests/assistant.test.mjs, tools/check_assistant.py.
 Authored all 60 descriptions and 47 questions across nine groups. Catalog uses documented SI units, real spreadsheet aliases and bibliography keys; validating search rankings and example results now.
 All 60 examples and all 47 search questions pass the checker. Catalog output is compact by field to keep both copies within the 3000-line task limit; wheel build and installed-resource checks are in progress.
+Compared every original example with README printed output: 47 matches. Reviewed the 13 added examples against documented dimensions and ranges, including equal fitting factors at b=1 and critical slip square/cube roots.
