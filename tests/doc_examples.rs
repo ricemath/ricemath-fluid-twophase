@@ -1262,7 +1262,9 @@ fn worked_examples_blocks_match_printed_results() {
     };
     let mut count = 0;
     for example in page.split("## ").skip(1) {
-        let Some((rust, rest)) = example.split_once("```rust\n") else { continue };
+        let Some((rust, rest)) = example.split_once("```rust\n") else {
+            continue;
+        };
         let code = rest.split("```").next().unwrap_or_default();
         let printed = example
             .split("Printed result: `")
@@ -1270,20 +1272,41 @@ fn worked_examples_blocks_match_printed_results() {
             .and_then(|tail| tail.split('`').next())
             .expect("printed result");
         let output = match count {
-            0 => format!("{:.6}", ricemath_fluid_twophase::zivi_void_fraction(
-                0.1,
-                ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap(),
-            ).unwrap()),
-            1 => format!("{:.1} Pa/m", ricemath_fluid_twophase::friction_gradient(0.02_f64, 300.0, 0.05, 500.0).unwrap()),
-            2 => format!("{:.6}", ricemath_fluid_twophase::slip_void_fraction(
-                0.1,
-                ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5).unwrap(),
-                2.0,
-            ).unwrap()),
+            0 => format!(
+                "{:.6}",
+                ricemath_fluid_twophase::zivi_void_fraction(
+                    0.1,
+                    ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)
+                        .unwrap(),
+                )
+                .unwrap()
+            ),
+            1 => format!(
+                "{:.1} Pa/m",
+                ricemath_fluid_twophase::friction_gradient(0.02_f64, 300.0, 0.05, 500.0).unwrap()
+            ),
+            2 => format!(
+                "{:.6}",
+                ricemath_fluid_twophase::slip_void_fraction(
+                    0.1,
+                    ricemath_fluid_twophase::Phases::new(958.35_f64, 0.5975, 2.82e-4, 1.227e-5)
+                        .unwrap(),
+                    2.0,
+                )
+                .unwrap()
+            ),
             _ => panic!("unexpected extra example: {rust}"),
         };
-        assert_eq!(output, printed, "wrong printed result for {}", rust.lines().next().unwrap_or_default());
-        assert!(code.contains("println!"), "Rust block must print its result");
+        assert_eq!(
+            output,
+            printed,
+            "wrong printed result for {}",
+            rust.lines().next().unwrap_or_default()
+        );
+        assert!(
+            code.contains("println!"),
+            "Rust block must print its result"
+        );
         assert!(example.contains("```python\n"), "each example needs Python");
         count += 1;
     }
