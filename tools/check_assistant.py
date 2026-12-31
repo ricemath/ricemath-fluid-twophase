@@ -54,7 +54,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -190,6 +191,25 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def catalog_text(data: Entry) -> str:
+    """Keep each metadata field on one line so the two catalog copies stay reviewable."""
+    lines = ["{"]
+    for key, value in data.items():
+        if key != "functions":
+            lines.append(f" {json.dumps(key)}: {json.dumps(value, ensure_ascii=False)},")
+            continue
+        lines.append(' "functions": [')
+        for index, entry in enumerate(value):
+            fields = [
+                f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in entry.items()
+            ]
+            lines.append(
+                " {\n" + ",\n".join(fields) + "\n }" + ("," if index + 1 < len(value) else "")
+            )
+        lines.append(" ]")
+    return "\n".join([*lines, "}", ""])
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -201,7 +221,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = catalog_text(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)

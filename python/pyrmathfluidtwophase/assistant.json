@@ -1,3204 +1,786 @@
 {
  "library": "pyrmathfluidtwophase",
- "groups": [
-  {
-   "id": "base",
-   "title": "Fluid properties and equal-speed gas area"
-  },
-  {
-   "id": "slip",
-   "title": "Gas area from unequal phase speeds"
-  },
-  {
-   "id": "drift",
-   "title": "Gas area and mass share with relative gas motion"
-  },
-  {
-   "id": "flow",
-   "title": "Mass share and volume flow per area"
-  },
-  {
-   "id": "friction",
-   "title": "Pipe friction and pressure loss"
-  },
-  {
-   "id": "separated",
-   "title": "Actual speeds, mixture density and pressure contributions"
-  },
-  {
-   "id": "heat",
-   "title": "Boiling and condensation heat transfer"
-  },
-  {
-   "id": "critical",
-   "title": "Limiting flow and critical speed ratios"
-  },
-  {
-   "id": "fittings",
-   "title": "Local fitting pressure loss"
-  }
- ],
+ "groups": [{"id": "base", "title": "Fluid properties and equal-speed gas area"}, {"id": "slip", "title": "Gas area from unequal phase speeds"}, {"id": "drift", "title": "Gas area and mass share with relative gas motion"}, {"id": "flow", "title": "Mass share and volume flow per area"}, {"id": "friction", "title": "Pipe friction and pressure loss"}, {"id": "separated", "title": "Actual speeds, mixture density and pressure contributions"}, {"id": "heat", "title": "Boiling and condensation heat transfer"}, {"id": "critical", "title": "Limiting flow and critical speed ratios"}, {"id": "fittings", "title": "Local fitting pressure loss"}],
  "functions": [
-  {
-   "function": "acceleration_pressure_change",
-   "summary": "Pressure change from acceleration between inlet and outlet with unequal phase speeds",
-   "other_names": [
-    "separated acceleration pressure drop",
-    "inlet outlet momentum pressure change",
-    "FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "x_in",
-     "unit": "1",
-     "meaning": "the quality at the inlet, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "alpha_in",
-     "unit": "1",
-     "meaning": "the void fraction at the inlet, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases_in",
-     "unit": "record",
-     "meaning": "the phase properties at the inlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "x_out",
-     "unit": "1",
-     "meaning": "the quality at the outlet, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "alpha_out",
-     "unit": "1",
-     "meaning": "the void fraction at the outlet, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases_out",
-     "unit": "record",
-     "meaning": "the phase properties at the outlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa",
-     "meaning": "The pressure change, in Pa."
-    }
-   ],
-   "forms": [
-    "acceleration_pressure_change_f32"
-   ],
-   "example": {
-    "arguments": {
-     "mass_flux": 500.0,
-     "x_in": 0.05,
-     "alpha_in": 0.4,
-     "phases_in": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "x_out": 0.2,
-     "alpha_out": 0.7,
-     "phases_out": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 12880.505952380958
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "armand_void_fraction",
-   "summary": "Gas area share as a fixed share of the equal-speed estimate",
-   "other_names": [
-    "fixed fraction homogeneous gas holdup",
-    "Armand voidage",
-    "FLUIDTWOPHASE.ARMAND_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "armand_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.8255698711595638
-   },
-   "source": "armand1946",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "baroczy_void_fraction",
-   "summary": "Gas area share estimated using both phase densities and viscosities",
-   "other_names": [
-    "viscosity dependent gas holdup",
-    "Baroczy voidage",
-    "FLUIDTWOPHASE.BAROCZY_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "baroczy_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9122830288602135
-   },
-   "source": "baroczy",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chen_enhancement_factor",
-   "summary": "Increase factor for the moving-liquid contribution to boiling heat transfer",
-   "other_names": [
-    "convective boiling enhancement",
-    "Chen F factor",
-    "FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR"
-   ],
-   "group": "heat",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x_tt",
-     "unit": "1",
-     "meaning": "Positive turbulent-turbulent Martinelli parameter."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Enhancement factor, no unit, at least 1 for ordinary finite arithmetic."
-    }
-   ],
-   "forms": [
-    "chen_enhancement_factor_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x_tt": 0.5
-    },
-    "result": 4.2167143599552865
-   },
-   "source": "chen1966",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chen_suppression_factor",
-   "summary": "Reduction factor for bubble-forming heat transfer in moving flow",
-   "other_names": [
-    "nucleate boiling suppression",
-    "Chen S factor",
-    "FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR"
-   ],
-   "group": "heat",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "re_tp",
-     "unit": "1",
-     "meaning": "Two-phase Reynolds input, already scaled by enhancement factor to the power 1.25."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Suppression factor, no unit; zero input gives 1, and increasing input reduces the result toward zero."
-    }
-   ],
-   "forms": [
-    "chen_suppression_factor_f32"
-   ],
-   "example": {
-    "arguments": {
-     "re_tp": 10000.0
-    },
-    "result": 0.891986330563697
-   },
-   "source": "chen1966",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_b_coefficient",
-   "summary": "Interaction coefficient for pipe friction from reference losses and mass flux",
-   "other_names": [
-    "pipe friction B coefficient",
-    "Chisholm B parameter",
-    "FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "gamma",
-     "unit": "1",
-     "meaning": "the square root of the gas-only gradient divided by the square root of the liquid-only gradient, no unit. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The coefficient B, no unit."
-    }
-   ],
-   "forms": [
-    "chisholm_b_coefficient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "gamma": 5.0,
-     "mass_flux": 500.0
-    },
-    "result": 4.8
-   },
-   "source": "chisholm1973",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_b_gradient",
-   "summary": "Pressure loss per metre using whole-flow reference losses and the mass flux",
-   "other_names": [
-    "mass flux dependent friction gradient",
-    "Chisholm B pressure drop",
-    "FLUIDTWOPHASE.CHISHOLM_B_GRADIENT"
-   ],
-   "group": "friction",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "dp_liquid_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. More than 0."
-    },
-    {
-     "name": "dp_gas_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."
-    }
-   ],
-   "forms": [
-    "chisholm_b_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "dp_liquid_only": 2000.0,
-     "dp_gas_only": 800.0,
-     "mass_flux": 500.0
-    },
-    "result": 1278.1984868275665
-   },
-   "source": "chisholm1973",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_b_multiplier",
-   "summary": "Pressure-loss factor from whole-flow liquid and gas references and mass flux",
-   "other_names": [
-    "mass flux dependent friction multiplier",
-    "Chisholm B pressure factor",
-    "FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "dp_liquid_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. More than 0."
-    },
-    {
-     "name": "dp_gas_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "chisholm_b_multiplier_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "dp_liquid_only": 2000.0,
-     "dp_gas_only": 800.0,
-     "mass_flux": 500.0
-    },
-    "result": 0.6390992434137832
-   },
-   "source": "chisholm1973",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_gas_multiplier",
-   "summary": "Pressure-loss factor relative to the gas flowing alone at its own mass flow",
-   "other_names": [
-    "gas reference two phase multiplier",
-    "phi gas squared",
-    "FLUIDTWOPHASE.CHISHOLM_GAS_MULTIPLIER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "martinelli",
-     "unit": "1",
-     "meaning": "the Martinelli parameter, no unit. 0 or more."
-    },
-    {
-     "name": "c",
-     "unit": "1",
-     "meaning": "the Chisholm constant, no unit. 0 or more. Use one of the constants CHISHOLM_C_TT, CHISHOLM_C_VT, CHISHOLM_C_TV or CHISHOLM_C_VV."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The gas multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "chisholm_gas_multiplier_f32"
-   ],
-   "example": {
-    "arguments": {
-     "martinelli": 1.5,
-     "c": 20.0
-    },
-    "result": 33.25
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_liquid_multiplier",
-   "summary": "Pressure-loss factor relative to the liquid flowing alone at its own mass flow",
-   "other_names": [
-    "liquid reference two phase multiplier",
-    "phi liquid squared",
-    "FLUIDTWOPHASE.CHISHOLM_LIQUID_MULTIPLIER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "martinelli",
-     "unit": "1",
-     "meaning": "the Martinelli parameter, no unit. More than 0."
-    },
-    {
-     "name": "c",
-     "unit": "1",
-     "meaning": "the Chisholm constant, no unit. 0 or more. Use one of the constants CHISHOLM_C_TT (20), CHISHOLM_C_VT (12), CHISHOLM_C_TV (10) or CHISHOLM_C_VV (5)."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The liquid multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "chisholm_liquid_multiplier_f32"
-   ],
-   "example": {
-    "arguments": {
-     "martinelli": 1.5,
-     "c": 20.0
-    },
-    "result": 14.777777777777779
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "chisholm_void_fraction",
-   "summary": "Gas area share with a speed difference that depends on gas mass share",
-   "other_names": [
-    "quality dependent slip gas holdup",
-    "Chisholm voidage",
-    "FLUIDTWOPHASE.CHISHOLM_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "chisholm_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9170912018559452
-   },
-   "source": "chisholm-slip",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "cooper_pool_boiling_htc",
-   "summary": "Heat transfer coefficient for bubbles forming in a boiling pool",
-   "other_names": [
-    "pool boiling heat transfer",
-    "Cooper boiling coefficient",
-    "FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC"
-   ],
-   "group": "heat",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "p_r",
-     "unit": "1",
-     "meaning": "Pressure divided by critical pressure, strictly between 0 and 1."
-    },
-    {
-     "name": "roughness_um",
-     "unit": "µm",
-     "meaning": "Heated surface roughness in micrometres."
-    },
-    {
-     "name": "molar_mass",
-     "unit": "g/mol",
-     "meaning": "Mass per mole in g/mol."
-    },
-    {
-     "name": "heat_flux",
-     "unit": "W/m²",
-     "meaning": "Heat flow per heated surface area."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "W/(m² K)",
-     "meaning": "Heat transfer coefficient in W/(m² K)."
-    }
-   ],
-   "forms": [
-    "cooper_pool_boiling_htc_f32"
-   ],
-   "example": {
-    "arguments": {
-     "p_r": 0.1,
-     "roughness_um": 1.0,
-     "molar_mass": 18.0,
-     "heat_flux": 100000.0
-    },
-    "result": 22015.39271731636
-   },
-   "source": "cooper1984",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "critical_mass_flux_leung",
-   "summary": "Limiting mass flow per area from upstream pressure, density and a supplied flow parameter",
-   "other_names": [
-    "choked mass flux",
-    "omega limiting flow",
-    "FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG"
-   ],
-   "group": "critical",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "w",
-     "unit": "1",
-     "meaning": "Positive supplied omega flow parameter."
-    },
-    {
-     "name": "p0",
-     "unit": "Pa",
-     "meaning": "Stagnation pressure."
-    },
-    {
-     "name": "rho0",
-     "unit": "kg/m³",
-     "meaning": "Stagnation density."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "kg/(m² s)",
-     "meaning": "Critical mass flux in kg/(m² s)."
-    }
-   ],
-   "forms": [
-    "critical_mass_flux_leung_f32"
-   ],
-   "example": {
-    "arguments": {
-     "w": 1.0,
-     "p0": 1000000.0,
-     "rho0": 1000.0
-    },
-    "result": 19180.183554164498
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "critical_pressure_ratio_leung",
-   "summary": "Critical pressure divided by upstream pressure from a supplied flow parameter",
-   "other_names": [
-    "omega critical pressure ratio",
-    "choked pressure ratio",
-    "FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG"
-   ],
-   "group": "critical",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "w",
-     "unit": "1",
-     "meaning": "Positive supplied omega flow parameter."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Critical pressure ratio, no unit, intended between 0 and 1."
-    }
-   ],
-   "forms": [
-    "critical_pressure_ratio_leung_f32"
-   ],
-   "example": {
-    "arguments": {
-     "w": 1.0
-    },
-    "result": 0.6065306597126334
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "critical_slip_ratio_fauske",
-   "summary": "Gas-to-liquid speed ratio for critical flow using a square root of density ratio",
-   "other_names": [
-    "square root critical slip",
-    "Fauske choked speed ratio",
-    "FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE"
-   ],
-   "group": "critical",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "rho_liquid",
-     "unit": "kg/m³",
-     "meaning": "Liquid density."
-    },
-    {
-     "name": "rho_gas",
-     "unit": "kg/m³",
-     "meaning": "Gas density."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Slip ratio, no unit, at least 1 for finite arithmetic."
-    }
-   ],
-   "forms": [
-    "critical_slip_ratio_fauske_f32"
-   ],
-   "example": {
-    "arguments": {
-     "rho_liquid": 1000.0,
-     "rho_gas": 1.0
-    },
-    "result": 31.622776601683793
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "critical_slip_ratio_moody",
-   "summary": "Gas-to-liquid speed ratio for critical flow using a cube root of density ratio",
-   "other_names": [
-    "cube root critical slip",
-    "Moody choked speed ratio",
-    "FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY"
-   ],
-   "group": "critical",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "rho_liquid",
-     "unit": "kg/m³",
-     "meaning": "Liquid density."
-    },
-    {
-     "name": "rho_gas",
-     "unit": "kg/m³",
-     "meaning": "Gas density."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Slip ratio, no unit, at least 1 for finite arithmetic."
-    }
-   ],
-   "forms": [
-    "critical_slip_ratio_moody_f32"
-   ],
-   "example": {
-    "arguments": {
-     "rho_liquid": 1000.0,
-     "rho_gas": 1.0
-    },
-    "result": 9.999999999999998
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "dix_void_fraction",
-   "summary": "Gas area share with gas distribution dependent on density ratio",
-   "other_names": [
-    "density dependent distribution gas holdup",
-    "Dix voidage",
-    "FLUIDTWOPHASE.DIX_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "sigma",
-     "unit": "N/m",
-     "meaning": "the surface tension of the liquid, in N/m. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "dix_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "sigma": 0.07,
-     "mass_flux": 500.0,
-     "g": 9.81
-    },
-    "result": 0.9060220310301556
-   },
-   "source": "dix",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "drift_flux_quality",
-   "summary": "Gas mass share recovered from gas area share in the drift model",
-   "other_names": [
-    "inverse drift flux quality",
-    "mass quality from distribution",
-    "FLUIDTWOPHASE.DRIFT_FLUX_QUALITY"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "c0",
-     "unit": "1",
-     "meaning": "the distribution parameter, no unit. 1 or more."
-    },
-    {
-     "name": "drift_velocity",
-     "unit": "m/s",
-     "meaning": "the speed at which the gas rises through the liquid, in m/s. 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The quality, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "drift_flux_quality_f32"
-   ],
-   "example": {
-    "arguments": {
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0,
-     "c0": 1.2,
-     "drift_velocity": 0.2
-    },
-    "result": 0.001997004493260109
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "drift_flux_void_fraction",
-   "summary": "Gas area share from a supplied flow distribution and rising-gas speed",
-   "other_names": [
-    "distribution coefficient gas holdup",
-    "drift flux voidage",
-    "FLUIDTWOPHASE.DRIFT_FLUX_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "c0",
-     "unit": "1",
-     "meaning": "the distribution parameter. It tells how the gas spreads over the cross-section. No unit. 1 or more."
-    },
-    {
-     "name": "drift_velocity",
-     "unit": "m/s",
-     "meaning": "the speed at which the gas rises through the liquid, in m/s. 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "drift_flux_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0,
-     "c0": 1.2,
-     "drift_velocity": 0.2
-    },
-    "result": 0.8231807704972013
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "equilibrium_quality",
-   "summary": "Gas mass share from mixture and phase heat contents",
-   "other_names": [
-    "vapour quality from enthalpy",
-    "steam mass fraction from heat content",
-    "FLUIDTWOPHASE.EQUILIBRIUM_QUALITY"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "enthalpy",
-     "unit": "J/kg",
-     "meaning": "the enthalpy of the mixture, in J/kg. Any finite number."
-    },
-    {
-     "name": "h_liquid",
-     "unit": "J/kg",
-     "meaning": "the enthalpy of the liquid, in J/kg. Any finite number."
-    },
-    {
-     "name": "h_gas",
-     "unit": "J/kg",
-     "meaning": "the enthalpy of the gas, in J/kg. It must be more than h_liquid."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The quality, no unit. It is not limited to the range 0 to 1."
-    }
-   ],
-   "forms": [
-    "equilibrium_quality_f32"
-   ],
-   "example": {
-    "arguments": {
-     "enthalpy": 1000000.0,
-     "h_liquid": 400000.0,
-     "h_gas": 2700000.0
-    },
-    "result": 0.2608695652173913
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "fauske_void_fraction",
-   "summary": "Gas area share with a square-root density estimate of the speed ratio",
-   "other_names": [
-    "square root slip gas holdup",
-    "Fauske voidage",
-    "FLUIDTWOPHASE.FAUSKE_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "fauske_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.7784494130411815
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "fitting_multiplier_chisholm",
-   "summary": "Local fitting pressure-loss factor from mass share, densities and a supplied coefficient",
-   "other_names": [
-    "coefficient dependent fitting loss multiplier",
-    "Chisholm local loss",
-    "FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM"
-   ],
-   "group": "fittings",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "Gas mass share from 0 to 1."
-    },
-    {
-     "name": "rho_liquid",
-     "unit": "kg/m³",
-     "meaning": "Liquid density."
-    },
-    {
-     "name": "rho_gas",
-     "unit": "kg/m³",
-     "meaning": "Gas density."
-    },
-    {
-     "name": "b",
-     "unit": "1",
-     "meaning": "Supplied nonnegative local fitting coefficient."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Fitting-loss multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "fitting_multiplier_chisholm_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "rho_liquid": 1000.0,
-     "rho_gas": 1.0,
-     "b": 1.0
-    },
-    "result": 100.9
-   },
-   "source": "fitting_multiplier_chisholm",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "fitting_multiplier_homogeneous",
-   "summary": "Local fitting pressure-loss factor when gas and liquid move at the same speed",
-   "other_names": [
-    "equal speed fitting loss multiplier",
-    "homogeneous local loss",
-    "FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS"
-   ],
-   "group": "fittings",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "Gas mass share from 0 to 1."
-    },
-    {
-     "name": "rho_liquid",
-     "unit": "kg/m³",
-     "meaning": "Liquid density."
-    },
-    {
-     "name": "rho_gas",
-     "unit": "kg/m³",
-     "meaning": "Gas density."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Fitting-loss multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "fitting_multiplier_homogeneous_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "rho_liquid": 1000.0,
-     "rho_gas": 1.0
-    },
-    "result": 100.9
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "friction_gradient",
-   "summary": "Pressure loss per metre for one fluid from its Darcy friction factor",
-   "other_names": [
-    "single phase friction pressure gradient",
-    "Darcy pipe loss",
-    "FLUIDTWOPHASE.FRICTION_GRADIENT"
-   ],
-   "group": "friction",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "darcy_f",
-     "unit": "1",
-     "meaning": "the Darcy friction factor, no unit. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "density",
-     "unit": "kg/m³",
-     "meaning": "the density of the fluid, in kg/m³. More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The friction pressure gradient, in Pa/m."
-    }
-   ],
-   "forms": [
-    "friction_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "darcy_f": 0.02,
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "density": 50.0
-    },
-    "result": 1000.0
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "friedel_multiplier",
-   "summary": "Pressure-loss factor relative to whole-flow liquid using gravity and surface tension",
-   "other_names": [
-    "surface tension friction multiplier",
-    "Friedel pressure factor",
-    "FLUIDTWOPHASE.FRIEDEL_MULTIPLIER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "sigma",
-     "unit": "N/m",
-     "meaning": "the surface tension of the liquid, in N/m. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "f_liquid_only",
-     "unit": "1",
-     "meaning": "the friction factor when all the flow is liquid, no unit. More than 0."
-    },
-    {
-     "name": "f_gas_only",
-     "unit": "1",
-     "meaning": "the friction factor when all the flow is gas, no unit. More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "friedel_multiplier_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "sigma": 0.07,
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "f_liquid_only": 0.02,
-     "f_gas_only": 0.03,
-     "g": 9.81
-    },
-    "result": 78.49256938043796
-   },
-   "source": "friedel1979",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "gas_velocity",
-   "summary": "Actual gas speed in the part of the pipe occupied by gas",
-   "other_names": [
-    "true gas velocity",
-    "in situ gas speed",
-    "FLUIDTWOPHASE.GAS_VELOCITY"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "m/s",
-     "meaning": "The gas speed, in m/s."
-    }
-   ],
-   "forms": [
-    "gas_velocity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0
-    },
-    "result": 100.0
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "gregory_scott_void_fraction",
-   "summary": "Gas area share from a drift estimate needing only mass share and densities",
-   "other_names": [
-    "simple drift gas holdup",
-    "Gregory Scott voidage",
-    "FLUIDTWOPHASE.GREGORY_SCOTT_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "gregory_scott_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.8328405693298132
-   },
-   "source": "gregory-scott",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "gronnerud_gradient",
-   "summary": "Pressure loss per metre from liquid reference loss, pipe size and gravity",
-   "other_names": [
-    "gravity dependent friction gradient",
-    "Gronnerud pressure drop",
-    "FLUIDTWOPHASE.GRONNERUD_GRADIENT"
-   ],
-   "group": "friction",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "dp_liquid_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. 0 or more."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The two-phase friction pressure gradient, in the unit of dp_liquid_only."
-    }
-   ],
-   "forms": [
-    "gronnerud_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "dp_liquid_only": 2000.0,
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "g": 9.81
-    },
-    "result": 99817.80019000126
-   },
-   "source": "gronnerud",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "gronnerud_multiplier",
-   "summary": "Pressure-loss factor relative to whole-flow liquid using pipe size and gravity",
-   "other_names": [
-    "gravity dependent friction multiplier",
-    "Gronnerud pressure factor",
-    "FLUIDTWOPHASE.GRONNERUD_MULTIPLIER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The multiplier, no unit."
-    }
-   ],
-   "forms": [
-    "gronnerud_multiplier_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "g": 9.81
-    },
-    "result": 49.90890009500063
-   },
-   "source": "gronnerud",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "homogeneous_acceleration_pressure_change",
-   "summary": "Pressure change from acceleration between inlet and outlet with equal phase speeds",
-   "other_names": [
-    "equal speed acceleration pressure drop",
-    "homogeneous momentum pressure change",
-    "FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "x_in",
-     "unit": "1",
-     "meaning": "the quality at the inlet, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases_in",
-     "unit": "record",
-     "meaning": "the phase properties at the inlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "x_out",
-     "unit": "1",
-     "meaning": "the quality at the outlet, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases_out",
-     "unit": "record",
-     "meaning": "the phase properties at the outlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa",
-     "meaning": "The pressure change, in Pa."
-    }
-   ],
-   "forms": [
-    "homogeneous_acceleration_pressure_change_f32"
-   ],
-   "example": {
-    "arguments": {
-     "mass_flux": 500.0,
-     "x_in": 0.05,
-     "phases_in": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "x_out": 0.2,
-     "phases_out": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 37462.5
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "homogeneous_density",
-   "summary": "Mixture mass per volume when gas and liquid move at the same speed",
-   "other_names": [
-    "equal speed mixture density",
-    "homogeneous mixture mass density",
-    "FLUIDTWOPHASE.HOMOGENEOUS_DENSITY"
-   ],
-   "group": "base",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "kg/m³",
-     "meaning": "The mixture density, in the density unit of phases (for example kg/m³)."
-    }
-   ],
-   "forms": [
-    "homogeneous_density_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 9.910802775024777
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "homogeneous_void_fraction",
-   "summary": "Gas area share when gas and liquid move at the same speed",
-   "other_names": [
-    "equal speed gas holdup",
-    "well mixed gas area share",
-    "FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION"
-   ],
-   "group": "base",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "homogeneous_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9910802775024776
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "huq_loth_void_fraction",
-   "summary": "Gas area share estimated from gas mass share and the density ratio",
-   "other_names": [
-    "density ratio gas holdup",
-    "Huq Loth voidage",
-    "FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "huq_loth_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9181426422126217
-   },
-   "source": "huq-loth",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "hydrostatic_gradient",
-   "summary": "Pressure change per metre from fluid weight and pipe slope",
-   "other_names": [
-    "gravitational pressure gradient",
-    "static head per length",
-    "FLUIDTWOPHASE.HYDROSTATIC_GRADIENT"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    },
-    {
-     "name": "sin_angle",
-     "unit": "1",
-     "meaning": "the sine of the angle of the pipe above horizontal, no unit. From -1 (straight down) to 1 (straight up)."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The pressure gradient, in Pa/m."
-    }
-   ],
-   "forms": [
-    "hydrostatic_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "g": 9.81,
-     "sin_angle": 0.5
-    },
-    "result": 2454.9525000000003
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "liquid_velocity",
-   "summary": "Actual liquid speed in the part of the pipe occupied by liquid",
-   "other_names": [
-    "true liquid velocity",
-    "in situ liquid speed",
-    "FLUIDTWOPHASE.LIQUID_VELOCITY"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "m/s",
-     "meaning": "The liquid speed, in m/s."
-    }
-   ],
-   "forms": [
-    "liquid_velocity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0
-    },
-    "result": 0.9
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "lockhart_martinelli_gradient",
-   "summary": "Pressure loss per metre from phase-alone losses and a supplied interaction constant",
-   "other_names": [
-    "combined phase friction loss",
-    "Lockhart Martinelli pressure drop",
-    "FLUIDTWOPHASE.LOCKHART_MARTINELLI_GRADIENT"
-   ],
-   "group": "friction",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "dp_liquid",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient of the liquid alone, in Pa/m. 0 or more."
-    },
-    {
-     "name": "dp_gas",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient of the gas alone, in the same unit. 0 or more."
-    },
-    {
-     "name": "c",
-     "unit": "1",
-     "meaning": "the Chisholm constant, no unit. 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."
-    }
-   ],
-   "forms": [
-    "lockhart_martinelli_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "dp_liquid": 1000.0,
-     "dp_gas": 400.0,
-     "c": 20.0
-    },
-    "result": 14049.110640673516
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "lockhart_martinelli_void_fraction",
-   "summary": "Gas area share estimated from the turbulent liquid-to-gas flow comparison",
-   "other_names": [
-    "Xtt gas holdup",
-    "Lockhart Martinelli voidage",
-    "FLUIDTWOPHASE.LOCKHART_MARTINELLI_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "lockhart_martinelli_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.884521051545783
-   },
-   "source": "butterworth1975",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "lockhart_martinelli_xtt",
-   "summary": "Liquid-to-gas flow comparison from gas mass share and fluid properties",
-   "other_names": [
-    "turbulent turbulent Martinelli parameter",
-    "Xtt",
-    "FLUIDTWOPHASE.LOCKHART_MARTINELLI_XTT"
-   ],
-   "group": "base",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. More than 0 and not more than 1."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The Lockhart-Martinelli parameter Xtt, no unit."
-    }
-   ],
-   "forms": [
-    "lockhart_martinelli_xtt_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.34142161159144124
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "martinelli_parameter",
-   "summary": "Liquid-to-gas pressure-loss comparison from phase-alone gradients",
-   "other_names": [
-    "square root pressure gradient ratio",
-    "Martinelli X",
-    "FLUIDTWOPHASE.MARTINELLI_PARAMETER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "dp_liquid",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient of the liquid alone, in Pa/m. 0 or more."
-    },
-    {
-     "name": "dp_gas",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient of the gas alone, in the same unit. More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The Martinelli parameter, no unit."
-    }
-   ],
-   "forms": [
-    "martinelli_parameter_f32"
-   ],
-   "example": {
-    "arguments": {
-     "dp_liquid": 1000.0,
-     "dp_gas": 400.0
-    },
-    "result": 1.5811388300841895
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "mcadams_viscosity",
-   "summary": "Mixture resistance to shearing when treated as one fluid",
-   "other_names": [
-    "mixture dynamic viscosity",
-    "gas liquid viscosity",
-    "FLUIDTWOPHASE.MCADAMS_VISCOSITY"
-   ],
-   "group": "base",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa s",
-     "meaning": "The mixture viscosity, in the viscosity unit of phases (for example Pa s)."
-    }
-   ],
-   "forms": [
-    "mcadams_viscosity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.0001549053356282272
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "momentum_density",
-   "summary": "Effective mixture density for momentum when gas and liquid have unequal speeds",
-   "other_names": [
-    "momentum flux density",
-    "separated flow momentum density",
-    "FLUIDTWOPHASE.MOMENTUM_DENSITY"
-   ],
-   "group": "separated",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "kg/m³",
-     "meaning": "The density, in the density unit of phases."
-    }
-   ],
-   "forms": [
-    "momentum_density_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 46.253469010175756
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "muller_steinhagen_heck_gradient",
-   "summary": "Pressure loss per metre interpolated from whole-flow liquid and gas reference losses",
-   "other_names": [
-    "interpolated friction gradient",
-    "MSH pressure drop",
-    "FLUIDTWOPHASE.MULLER_STEINHAGEN_HECK_GRADIENT"
-   ],
-   "group": "friction",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "dp_liquid_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. 0 or more."
-    },
-    {
-     "name": "dp_gas_only",
-     "unit": "Pa/m",
-     "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "Pa/m",
-     "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."
-    }
-   ],
-   "forms": [
-    "muller_steinhagen_heck_gradient_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "dp_liquid_only": 2000.0,
-     "dp_gas_only": 800.0
-    },
-    "result": 1700.0613169059084
-   },
-   "source": "muller1986",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "nicklin_wilkes_davidson_void_fraction",
-   "summary": "Gas area share for large bubbles rising in a pipe",
-   "other_names": [
-    "slug flow gas holdup",
-    "large bubble voidage",
-    "FLUIDTWOPHASE.NICKLIN_WILKES_DAVIDSON_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "nicklin_wilkes_davidson_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "g": 9.81
-    },
-    "result": 0.8225696669409914
-   },
-   "source": "nicklin-wilkes-davidson",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "nusselt_vertical_condensation_htc",
-   "summary": "Heat transfer coefficient for a condensing liquid film on a vertical plate",
-   "other_names": [
-    "vertical plate film condensation",
-    "laminar condensate heat transfer",
-    "FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC"
-   ],
-   "group": "heat",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "rho_liquid",
-     "unit": "kg/m³",
-     "meaning": "Liquid density."
-    },
-    {
-     "name": "rho_gas",
-     "unit": "kg/m³",
-     "meaning": "Gas density."
-    },
-    {
-     "name": "mu_liquid",
-     "unit": "Pa s",
-     "meaning": "Liquid dynamic viscosity."
-    },
-    {
-     "name": "k_liquid",
-     "unit": "W/(m K)",
-     "meaning": "Liquid thermal conductivity."
-    },
-    {
-     "name": "h_fg",
-     "unit": "J/kg",
-     "meaning": "Latent heat of condensation per mass."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "Acceleration of gravity."
-    },
-    {
-     "name": "length",
-     "unit": "m",
-     "meaning": "Vertical plate height."
-    },
-    {
-     "name": "delta_t",
-     "unit": "K",
-     "meaning": "Condensation temperature minus wall temperature."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "W/(m² K)",
-     "meaning": "Mean heat transfer coefficient in W/(m² K)."
-    }
-   ],
-   "forms": [
-    "nusselt_vertical_condensation_htc_f32"
-   ],
-   "example": {
-    "arguments": {
-     "rho_liquid": 1000.0,
-     "rho_gas": 1.0,
-     "mu_liquid": 0.001,
-     "k_liquid": 0.6,
-     "h_fg": 2000000.0,
-     "g": 9.81,
-     "length": 1.0,
-     "delta_t": 10.0
-    },
-    "result": 4277.512165186864
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "rouhani_axelsson_2_void_fraction",
-   "summary": "Gas area share from a second drift estimate that includes pipe diameter",
-   "other_names": [
-    "diameter dependent drift gas holdup",
-    "Rouhani Axelsson second form",
-    "FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "sigma",
-     "unit": "N/m",
-     "meaning": "the surface tension of the liquid, in N/m. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "rouhani_axelsson_2_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "sigma": 0.07,
-     "mass_flux": 500.0,
-     "diameter": 0.05,
-     "g": 9.81
-    },
-    "result": 0.8147383286988942
-   },
-   "source": "rouhani1970",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "rouhani_axelsson_void_fraction",
-   "summary": "Gas area share from surface tension and gravity without a fitted distribution constant",
-   "other_names": [
-    "Steiner gas holdup",
-    "Rouhani Axelsson voidage",
-    "FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION"
-   ],
-   "group": "drift",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "sigma",
-     "unit": "N/m",
-     "meaning": "the surface tension of the liquid, in N/m. More than 0."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0 (9.81 on Earth)."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "rouhani_axelsson_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "sigma": 0.07,
-     "mass_flux": 500.0,
-     "g": 9.81
-    },
-    "result": 0.8917349422472337
-   },
-   "source": "rouhani1970",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "shah_condensation_htc",
-   "summary": "Heat transfer coefficient for condensation inside a tube",
-   "other_names": [
-    "in tube condensation coefficient",
-    "Shah condensation heat transfer",
-    "FLUIDTWOPHASE.SHAH_CONDENSATION_HTC"
-   ],
-   "group": "heat",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "h_liquid",
-     "unit": "W/(m² K)",
-     "meaning": "Heat transfer coefficient for the whole flow as liquid."
-    },
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "Gas mass share from 0 to 1."
-    },
-    {
-     "name": "p_r",
-     "unit": "1",
-     "meaning": "Pressure divided by critical pressure, strictly between 0 and 1."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "W/(m² K)",
-     "meaning": "Heat transfer coefficient in W/(m² K)."
-    }
-   ],
-   "forms": [
-    "shah_condensation_htc_f32"
-   ],
-   "example": {
-    "arguments": {
-     "h_liquid": 1000.0,
-     "x": 0.1,
-     "p_r": 0.1
-    },
-    "result": 2496.6077450612343
-   },
-   "source": "shah1979",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "slip_quality",
-   "summary": "Gas mass share recovered from gas area share and a known speed ratio",
-   "other_names": [
-    "quality from void fraction and slip",
-    "inverse slip gas holdup",
-    "FLUIDTWOPHASE.SLIP_QUALITY"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "slip",
-     "unit": "1",
-     "meaning": "the slip ratio, no unit. More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The quality, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "slip_quality_f32"
-   ],
-   "example": {
-    "arguments": {
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "slip": 2.0
-    },
-    "result": 0.001996007984031936
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "slip_ratio",
-   "summary": "Gas speed divided by liquid speed from mass share and area share",
-   "other_names": [
-    "gas to liquid velocity ratio",
-    "relative phase speed",
-    "FLUIDTWOPHASE.SLIP_RATIO"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. More than 0 and less than 1."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The slip ratio, no unit."
-    }
-   ],
-   "forms": [
-    "slip_ratio_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 111.11111111111111
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "slip_void_fraction",
-   "summary": "Gas area share when the gas-to-liquid speed ratio is known",
-   "other_names": [
-    "gas holdup from slip",
-    "gas cross section share",
-    "FLUIDTWOPHASE.SLIP_VOID_FRACTION"
-   ],
-   "group": "base",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "slip",
-     "unit": "1",
-     "meaning": "the slip ratio, no unit. More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "slip_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "slip": 2.0
-    },
-    "result": 0.9823182711198428
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "smith_void_fraction",
-   "summary": "Gas area share when part of the liquid travels with the gas",
-   "other_names": [
-    "entrained liquid gas holdup",
-    "Smith voidage",
-    "FLUIDTWOPHASE.SMITH_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "smith_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9230526330282977
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "superficial_gas_velocity",
-   "summary": "Gas speed if the gas alone filled the whole pipe cross-section",
-   "other_names": [
-    "gas superficial speed",
-    "gas volume flow per pipe area",
-    "FLUIDTWOPHASE.SUPERFICIAL_GAS_VELOCITY"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "m/s",
-     "meaning": "The superficial gas velocity, in m/s."
-    }
-   ],
-   "forms": [
-    "superficial_gas_velocity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0
-    },
-    "result": 50.0
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "superficial_liquid_velocity",
-   "summary": "Liquid speed if the liquid alone filled the whole pipe cross-section",
-   "other_names": [
-    "liquid superficial speed",
-    "liquid volume flow per pipe area",
-    "FLUIDTWOPHASE.SUPERFICIAL_LIQUID_VELOCITY"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "m/s",
-     "meaning": "The superficial liquid velocity, in m/s."
-    }
-   ],
-   "forms": [
-    "superficial_liquid_velocity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0
-    },
-    "result": 0.45
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "thom_boiling_superheat",
-   "summary": "Wall temperature above boiling temperature for water",
-   "other_names": [
-    "boiling wall superheat",
-    "water nucleate boiling temperature difference",
-    "FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT"
-   ],
-   "group": "heat",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "heat_flux",
-     "unit": "W/m²",
-     "meaning": "Heat flow per heated surface area."
-    },
-    {
-     "name": "pressure",
-     "unit": "Pa",
-     "meaning": "Pressure for the water boiling estimate."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "K",
-     "meaning": "Wall superheat in K."
-    }
-   ],
-   "forms": [
-    "thom_boiling_superheat_f32"
-   ],
-   "example": {
-    "arguments": {
-     "heat_flux": 100000.0,
-     "pressure": 1000000.0
-    },
-    "result": 6.384829441125951
-   },
-   "source": "thom1965",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "thom_void_fraction",
-   "summary": "Gas area share from gas mass share and a supplied weighting coefficient",
-   "other_names": [
-    "coefficient weighted gas holdup",
-    "Thom voidage",
-    "FLUIDTWOPHASE.THOM_VOID_FRACTION"
-   ],
-   "group": "heat",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "Gas mass share from 0 to 1."
-    },
-    {
-     "name": "gamma",
-     "unit": "1",
-     "meaning": "Positive gas weighting coefficient."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "Gas area share, no unit, from 0 to 1 for ordinary finite arithmetic."
-    }
-   ],
-   "forms": [
-    "thom_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "gamma": 10.0
-    },
-    "result": 0.5263157894736842
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "total_superficial_velocity",
-   "summary": "Total volume flow per pipe area from both gas and liquid",
-   "other_names": [
-    "combined superficial speed",
-    "mixture volumetric flux",
-    "FLUIDTWOPHASE.TOTAL_SUPERFICIAL_VELOCITY"
-   ],
-   "group": "flow",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    },
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "m/s",
-     "meaning": "The total superficial velocity, in m/s."
-    }
-   ],
-   "forms": [
-    "total_superficial_velocity_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     },
-     "mass_flux": 500.0
-    },
-    "result": 50.45
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "two_phase_froude_number",
-   "summary": "Flow inertia compared with gravity for the mixture",
-   "other_names": [
-    "inertia gravity ratio",
-    "mixture Froude number",
-    "FLUIDTWOPHASE.TWO_PHASE_FROUDE_NUMBER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    },
-    {
-     "name": "density",
-     "unit": "kg/m³",
-     "meaning": "the density of the mixture, in kg/m³. More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "g",
-     "unit": "m/s²",
-     "meaning": "the acceleration of gravity, in m/s². More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The Froude number, no unit."
-    }
-   ],
-   "forms": [
-    "two_phase_froude_number_f32"
-   ],
-   "example": {
-    "arguments": {
-     "mass_flux": 500.0,
-     "density": 50.0,
-     "diameter": 0.05,
-     "g": 9.81
-    },
-    "result": 203.8735983690112
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "two_phase_weber_number",
-   "summary": "Flow inertia compared with surface tension for the mixture",
-   "other_names": [
-    "inertia surface tension ratio",
-    "mixture Weber number",
-    "FLUIDTWOPHASE.TWO_PHASE_WEBER_NUMBER"
-   ],
-   "group": "friction",
-   "whole_task": false,
-   "inputs": [
-    {
-     "name": "mass_flux",
-     "unit": "kg/(m² s)",
-     "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."
-    },
-    {
-     "name": "density",
-     "unit": "kg/m³",
-     "meaning": "the density of the mixture, in kg/m³. More than 0."
-    },
-    {
-     "name": "diameter",
-     "unit": "m",
-     "meaning": "the inside diameter of the pipe, in m. More than 0."
-    },
-    {
-     "name": "sigma",
-     "unit": "N/m",
-     "meaning": "the surface tension of the liquid, in N/m. More than 0."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The Weber number, no unit."
-    }
-   ],
-   "forms": [
-    "two_phase_weber_number_f32"
-   ],
-   "example": {
-    "arguments": {
-     "mass_flux": 500.0,
-     "density": 50.0,
-     "diameter": 0.05,
-     "sigma": 0.07
-    },
-    "result": 3571.428571428571
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "void_weighted_density",
-   "summary": "Mixture mass per volume from the measured gas area share",
-   "other_names": [
-    "area weighted mixture density",
-    "in situ density",
-    "FLUIDTWOPHASE.VOID_WEIGHTED_DENSITY"
-   ],
-   "group": "separated",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "alpha",
-     "unit": "1",
-     "meaning": "the void fraction, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "kg/m³",
-     "meaning": "The density, in the density unit of phases."
-    }
-   ],
-   "forms": [
-    "void_weighted_density_f32"
-   ],
-   "example": {
-    "arguments": {
-     "alpha": 0.5,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 500.5
-   },
-   "source": "definition",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  },
-  {
-   "function": "zivi_void_fraction",
-   "summary": "Gas area share with a cube-root density estimate of the speed ratio",
-   "other_names": [
-    "cube root slip gas holdup",
-    "Zivi voidage",
-    "FLUIDTWOPHASE.ZIVI_VOID_FRACTION"
-   ],
-   "group": "slip",
-   "whole_task": true,
-   "inputs": [
-    {
-     "name": "x",
-     "unit": "1",
-     "meaning": "the quality, no unit. From 0 to 1, both included."
-    },
-    {
-     "name": "phases",
-     "unit": "record",
-     "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."
-    }
-   ],
-   "outputs": [
-    {
-     "name": "result",
-     "unit": "1",
-     "meaning": "The void fraction, no unit, from 0 to 1."
-    }
-   ],
-   "forms": [
-    "zivi_void_fraction_f32"
-   ],
-   "example": {
-    "arguments": {
-     "x": 0.1,
-     "phases": {
-      "rho_liquid": 1000.0,
-      "rho_gas": 1.0,
-      "mu_liquid": 0.001,
-      "mu_gas": 1.8e-05
-     }
-    },
-    "result": 0.9174311926605505
-   },
-   "source": "derivation",
-   "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
-  }
+ {
+  "function": "acceleration_pressure_change",
+  "summary": "Pressure change from acceleration between inlet and outlet with unequal phase speeds",
+  "other_names": ["separated acceleration pressure drop", "inlet outlet momentum pressure change", "FLUIDTWOPHASE.ACCELERATION_PRESSURE_CHANGE"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "x_in", "unit": "1", "meaning": "the quality at the inlet, no unit. From 0 to 1, both included."}, {"name": "alpha_in", "unit": "1", "meaning": "the void fraction at the inlet, no unit. More than 0 and less than 1."}, {"name": "phases_in", "unit": "record", "meaning": "the phase properties at the inlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "x_out", "unit": "1", "meaning": "the quality at the outlet, no unit. From 0 to 1, both included."}, {"name": "alpha_out", "unit": "1", "meaning": "the void fraction at the outlet, no unit. More than 0 and less than 1."}, {"name": "phases_out", "unit": "record", "meaning": "the phase properties at the outlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "Pa", "meaning": "The pressure change, in Pa."}],
+  "forms": ["acceleration_pressure_change_f32"],
+  "example": {"arguments": {"mass_flux": 500.0, "x_in": 0.05, "alpha_in": 0.4, "phases_in": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "x_out": 0.2, "alpha_out": 0.7, "phases_out": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 12880.505952380958},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "armand_void_fraction",
+  "summary": "Gas area share as a fixed share of the equal-speed estimate",
+  "other_names": ["fixed fraction homogeneous gas holdup", "Armand voidage", "FLUIDTWOPHASE.ARMAND_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["armand_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.8255698711595638},
+  "source": "armand1946",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "baroczy_void_fraction",
+  "summary": "Gas area share estimated using both phase densities and viscosities",
+  "other_names": ["viscosity dependent gas holdup", "Baroczy voidage", "FLUIDTWOPHASE.BAROCZY_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["baroczy_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9122830288602135},
+  "source": "baroczy",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chen_enhancement_factor",
+  "summary": "Increase factor for the moving-liquid contribution to boiling heat transfer",
+  "other_names": ["convective boiling enhancement", "Chen F factor", "FLUIDTWOPHASE.CHEN_ENHANCEMENT_FACTOR"],
+  "group": "heat",
+  "whole_task": false,
+  "inputs": [{"name": "x_tt", "unit": "1", "meaning": "Positive turbulent-turbulent Martinelli parameter."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Enhancement factor, no unit, at least 1 for ordinary finite arithmetic."}],
+  "forms": ["chen_enhancement_factor_f32"],
+  "example": {"arguments": {"x_tt": 0.5}, "result": 4.2167143599552865},
+  "source": "chen1966",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chen_suppression_factor",
+  "summary": "Reduction factor for bubble-forming heat transfer in moving flow",
+  "other_names": ["nucleate boiling suppression", "Chen S factor", "FLUIDTWOPHASE.CHEN_SUPPRESSION_FACTOR"],
+  "group": "heat",
+  "whole_task": false,
+  "inputs": [{"name": "re_tp", "unit": "1", "meaning": "Two-phase Reynolds input, already scaled by enhancement factor to the power 1.25."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Suppression factor, no unit; zero input gives 1, and increasing input reduces the result toward zero."}],
+  "forms": ["chen_suppression_factor_f32"],
+  "example": {"arguments": {"re_tp": 10000.0}, "result": 0.891986330563697},
+  "source": "chen1966",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_b_coefficient",
+  "summary": "Interaction coefficient for pipe friction from reference losses and mass flux",
+  "other_names": ["pipe friction B coefficient", "Chisholm B parameter", "FLUIDTWOPHASE.CHISHOLM_B_COEFFICIENT"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "gamma", "unit": "1", "meaning": "the square root of the gas-only gradient divided by the square root of the liquid-only gradient, no unit. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The coefficient B, no unit."}],
+  "forms": ["chisholm_b_coefficient_f32"],
+  "example": {"arguments": {"gamma": 5.0, "mass_flux": 500.0}, "result": 4.8},
+  "source": "chisholm1973",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_b_gradient",
+  "summary": "Pressure loss per metre using whole-flow reference losses and the mass flux",
+  "other_names": ["mass flux dependent friction gradient", "Chisholm B pressure drop", "FLUIDTWOPHASE.CHISHOLM_B_GRADIENT"],
+  "group": "friction",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "dp_liquid_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. More than 0."}, {"name": "dp_gas_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."}],
+  "forms": ["chisholm_b_gradient_f32"],
+  "example": {"arguments": {"x": 0.1, "dp_liquid_only": 2000.0, "dp_gas_only": 800.0, "mass_flux": 500.0}, "result": 1278.1984868275665},
+  "source": "chisholm1973",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_b_multiplier",
+  "summary": "Pressure-loss factor from whole-flow liquid and gas references and mass flux",
+  "other_names": ["mass flux dependent friction multiplier", "Chisholm B pressure factor", "FLUIDTWOPHASE.CHISHOLM_B_MULTIPLIER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "dp_liquid_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. More than 0."}, {"name": "dp_gas_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The multiplier, no unit."}],
+  "forms": ["chisholm_b_multiplier_f32"],
+  "example": {"arguments": {"x": 0.1, "dp_liquid_only": 2000.0, "dp_gas_only": 800.0, "mass_flux": 500.0}, "result": 0.6390992434137832},
+  "source": "chisholm1973",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_gas_multiplier",
+  "summary": "Pressure-loss factor relative to the gas flowing alone at its own mass flow",
+  "other_names": ["gas reference two phase multiplier", "phi gas squared", "FLUIDTWOPHASE.CHISHOLM_GAS_MULTIPLIER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "martinelli", "unit": "1", "meaning": "the Martinelli parameter, no unit. 0 or more."}, {"name": "c", "unit": "1", "meaning": "the Chisholm constant, no unit. 0 or more. Use one of the constants CHISHOLM_C_TT, CHISHOLM_C_VT, CHISHOLM_C_TV or CHISHOLM_C_VV."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The gas multiplier, no unit."}],
+  "forms": ["chisholm_gas_multiplier_f32"],
+  "example": {"arguments": {"martinelli": 1.5, "c": 20.0}, "result": 33.25},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_liquid_multiplier",
+  "summary": "Pressure-loss factor relative to the liquid flowing alone at its own mass flow",
+  "other_names": ["liquid reference two phase multiplier", "phi liquid squared", "FLUIDTWOPHASE.CHISHOLM_LIQUID_MULTIPLIER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "martinelli", "unit": "1", "meaning": "the Martinelli parameter, no unit. More than 0."}, {"name": "c", "unit": "1", "meaning": "the Chisholm constant, no unit. 0 or more. Use one of the constants CHISHOLM_C_TT (20), CHISHOLM_C_VT (12), CHISHOLM_C_TV (10) or CHISHOLM_C_VV (5)."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The liquid multiplier, no unit."}],
+  "forms": ["chisholm_liquid_multiplier_f32"],
+  "example": {"arguments": {"martinelli": 1.5, "c": 20.0}, "result": 14.777777777777779},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "chisholm_void_fraction",
+  "summary": "Gas area share with a speed difference that depends on gas mass share",
+  "other_names": ["quality dependent slip gas holdup", "Chisholm voidage", "FLUIDTWOPHASE.CHISHOLM_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["chisholm_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9170912018559452},
+  "source": "chisholm-slip",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "cooper_pool_boiling_htc",
+  "summary": "Heat transfer coefficient for bubbles forming in a boiling pool",
+  "other_names": ["pool boiling heat transfer", "Cooper boiling coefficient", "FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC"],
+  "group": "heat",
+  "whole_task": true,
+  "inputs": [{"name": "p_r", "unit": "1", "meaning": "Pressure divided by critical pressure, strictly between 0 and 1."}, {"name": "roughness_um", "unit": "µm", "meaning": "Heated surface roughness in micrometres."}, {"name": "molar_mass", "unit": "g/mol", "meaning": "Mass per mole in g/mol."}, {"name": "heat_flux", "unit": "W/m²", "meaning": "Heat flow per heated surface area."}],
+  "outputs": [{"name": "result", "unit": "W/(m² K)", "meaning": "Heat transfer coefficient in W/(m² K)."}],
+  "forms": ["cooper_pool_boiling_htc_f32"],
+  "example": {"arguments": {"p_r": 0.1, "roughness_um": 1.0, "molar_mass": 18.0, "heat_flux": 100000.0}, "result": 22015.39271731636},
+  "source": "cooper1984",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "critical_mass_flux_leung",
+  "summary": "Limiting mass flow per area from upstream pressure, density and a supplied flow parameter",
+  "other_names": ["choked mass flux", "omega limiting flow", "FLUIDTWOPHASE.CRITICAL_MASS_FLUX_LEUNG"],
+  "group": "critical",
+  "whole_task": true,
+  "inputs": [{"name": "w", "unit": "1", "meaning": "Positive supplied omega flow parameter."}, {"name": "p0", "unit": "Pa", "meaning": "Stagnation pressure."}, {"name": "rho0", "unit": "kg/m³", "meaning": "Stagnation density."}],
+  "outputs": [{"name": "result", "unit": "kg/(m² s)", "meaning": "Critical mass flux in kg/(m² s)."}],
+  "forms": ["critical_mass_flux_leung_f32"],
+  "example": {"arguments": {"w": 1.0, "p0": 1000000.0, "rho0": 1000.0}, "result": 19180.183554164498},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "critical_pressure_ratio_leung",
+  "summary": "Critical pressure divided by upstream pressure from a supplied flow parameter",
+  "other_names": ["omega critical pressure ratio", "choked pressure ratio", "FLUIDTWOPHASE.CRITICAL_PRESSURE_RATIO_LEUNG"],
+  "group": "critical",
+  "whole_task": true,
+  "inputs": [{"name": "w", "unit": "1", "meaning": "Positive supplied omega flow parameter."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Critical pressure ratio, no unit, intended between 0 and 1."}],
+  "forms": ["critical_pressure_ratio_leung_f32"],
+  "example": {"arguments": {"w": 1.0}, "result": 0.6065306597126334},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "critical_slip_ratio_fauske",
+  "summary": "Gas-to-liquid speed ratio for critical flow using a square root of density ratio",
+  "other_names": ["square root critical slip", "Fauske choked speed ratio", "FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_FAUSKE"],
+  "group": "critical",
+  "whole_task": true,
+  "inputs": [{"name": "rho_liquid", "unit": "kg/m³", "meaning": "Liquid density."}, {"name": "rho_gas", "unit": "kg/m³", "meaning": "Gas density."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Slip ratio, no unit, at least 1 for finite arithmetic."}],
+  "forms": ["critical_slip_ratio_fauske_f32"],
+  "example": {"arguments": {"rho_liquid": 1000.0, "rho_gas": 1.0}, "result": 31.622776601683793},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "critical_slip_ratio_moody",
+  "summary": "Gas-to-liquid speed ratio for critical flow using a cube root of density ratio",
+  "other_names": ["cube root critical slip", "Moody choked speed ratio", "FLUIDTWOPHASE.CRITICAL_SLIP_RATIO_MOODY"],
+  "group": "critical",
+  "whole_task": true,
+  "inputs": [{"name": "rho_liquid", "unit": "kg/m³", "meaning": "Liquid density."}, {"name": "rho_gas", "unit": "kg/m³", "meaning": "Gas density."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Slip ratio, no unit, at least 1 for finite arithmetic."}],
+  "forms": ["critical_slip_ratio_moody_f32"],
+  "example": {"arguments": {"rho_liquid": 1000.0, "rho_gas": 1.0}, "result": 9.999999999999998},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "dix_void_fraction",
+  "summary": "Gas area share with gas distribution dependent on density ratio",
+  "other_names": ["density dependent distribution gas holdup", "Dix voidage", "FLUIDTWOPHASE.DIX_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "sigma", "unit": "N/m", "meaning": "the surface tension of the liquid, in N/m. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["dix_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "sigma": 0.07, "mass_flux": 500.0, "g": 9.81}, "result": 0.9060220310301556},
+  "source": "dix",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "drift_flux_quality",
+  "summary": "Gas mass share recovered from gas area share in the drift model",
+  "other_names": ["inverse drift flux quality", "mass quality from distribution", "FLUIDTWOPHASE.DRIFT_FLUX_QUALITY"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "c0", "unit": "1", "meaning": "the distribution parameter, no unit. 1 or more."}, {"name": "drift_velocity", "unit": "m/s", "meaning": "the speed at which the gas rises through the liquid, in m/s. 0 or more."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The quality, no unit, from 0 to 1."}],
+  "forms": ["drift_flux_quality_f32"],
+  "example": {"arguments": {"alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0, "c0": 1.2, "drift_velocity": 0.2}, "result": 0.001997004493260109},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "drift_flux_void_fraction",
+  "summary": "Gas area share from a supplied flow distribution and rising-gas speed",
+  "other_names": ["distribution coefficient gas holdup", "drift flux voidage", "FLUIDTWOPHASE.DRIFT_FLUX_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "c0", "unit": "1", "meaning": "the distribution parameter. It tells how the gas spreads over the cross-section. No unit. 1 or more."}, {"name": "drift_velocity", "unit": "m/s", "meaning": "the speed at which the gas rises through the liquid, in m/s. 0 or more."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["drift_flux_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0, "c0": 1.2, "drift_velocity": 0.2}, "result": 0.8231807704972013},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "equilibrium_quality",
+  "summary": "Gas mass share from mixture and phase heat contents",
+  "other_names": ["vapour quality from enthalpy", "steam mass fraction from heat content", "FLUIDTWOPHASE.EQUILIBRIUM_QUALITY"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "enthalpy", "unit": "J/kg", "meaning": "the enthalpy of the mixture, in J/kg. Any finite number."}, {"name": "h_liquid", "unit": "J/kg", "meaning": "the enthalpy of the liquid, in J/kg. Any finite number."}, {"name": "h_gas", "unit": "J/kg", "meaning": "the enthalpy of the gas, in J/kg. It must be more than h_liquid."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The quality, no unit. It is not limited to the range 0 to 1."}],
+  "forms": ["equilibrium_quality_f32"],
+  "example": {"arguments": {"enthalpy": 1000000.0, "h_liquid": 400000.0, "h_gas": 2700000.0}, "result": 0.2608695652173913},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "fauske_void_fraction",
+  "summary": "Gas area share with a square-root density estimate of the speed ratio",
+  "other_names": ["square root slip gas holdup", "Fauske voidage", "FLUIDTWOPHASE.FAUSKE_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["fauske_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.7784494130411815},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "fitting_multiplier_chisholm",
+  "summary": "Local fitting pressure-loss factor from mass share, densities and a supplied coefficient",
+  "other_names": ["coefficient dependent fitting loss multiplier", "Chisholm local loss", "FLUIDTWOPHASE.FITTING_MULTIPLIER_CHISHOLM"],
+  "group": "fittings",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "Gas mass share from 0 to 1."}, {"name": "rho_liquid", "unit": "kg/m³", "meaning": "Liquid density."}, {"name": "rho_gas", "unit": "kg/m³", "meaning": "Gas density."}, {"name": "b", "unit": "1", "meaning": "Supplied nonnegative local fitting coefficient."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Fitting-loss multiplier, no unit."}],
+  "forms": ["fitting_multiplier_chisholm_f32"],
+  "example": {"arguments": {"x": 0.1, "rho_liquid": 1000.0, "rho_gas": 1.0, "b": 1.0}, "result": 100.9},
+  "source": "fitting_multiplier_chisholm",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "fitting_multiplier_homogeneous",
+  "summary": "Local fitting pressure-loss factor when gas and liquid move at the same speed",
+  "other_names": ["equal speed fitting loss multiplier", "homogeneous local loss", "FLUIDTWOPHASE.FITTING_MULTIPLIER_HOMOGENEOUS"],
+  "group": "fittings",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "Gas mass share from 0 to 1."}, {"name": "rho_liquid", "unit": "kg/m³", "meaning": "Liquid density."}, {"name": "rho_gas", "unit": "kg/m³", "meaning": "Gas density."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Fitting-loss multiplier, no unit."}],
+  "forms": ["fitting_multiplier_homogeneous_f32"],
+  "example": {"arguments": {"x": 0.1, "rho_liquid": 1000.0, "rho_gas": 1.0}, "result": 100.9},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "friction_gradient",
+  "summary": "Pressure loss per metre for one fluid from its Darcy friction factor",
+  "other_names": ["single phase friction pressure gradient", "Darcy pipe loss", "FLUIDTWOPHASE.FRICTION_GRADIENT"],
+  "group": "friction",
+  "whole_task": true,
+  "inputs": [{"name": "darcy_f", "unit": "1", "meaning": "the Darcy friction factor, no unit. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "density", "unit": "kg/m³", "meaning": "the density of the fluid, in kg/m³. More than 0."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The friction pressure gradient, in Pa/m."}],
+  "forms": ["friction_gradient_f32"],
+  "example": {"arguments": {"darcy_f": 0.02, "mass_flux": 500.0, "diameter": 0.05, "density": 50.0}, "result": 1000.0},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "friedel_multiplier",
+  "summary": "Pressure-loss factor relative to whole-flow liquid using gravity and surface tension",
+  "other_names": ["surface tension friction multiplier", "Friedel pressure factor", "FLUIDTWOPHASE.FRIEDEL_MULTIPLIER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "sigma", "unit": "N/m", "meaning": "the surface tension of the liquid, in N/m. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "f_liquid_only", "unit": "1", "meaning": "the friction factor when all the flow is liquid, no unit. More than 0."}, {"name": "f_gas_only", "unit": "1", "meaning": "the friction factor when all the flow is gas, no unit. More than 0. Use the same type of factor (Darcy or Fanning) as for the liquid."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The multiplier, no unit."}],
+  "forms": ["friedel_multiplier_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "sigma": 0.07, "mass_flux": 500.0, "diameter": 0.05, "f_liquid_only": 0.02, "f_gas_only": 0.03, "g": 9.81}, "result": 78.49256938043796},
+  "source": "friedel1979",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "gas_velocity",
+  "summary": "Actual gas speed in the part of the pipe occupied by gas",
+  "other_names": ["true gas velocity", "in situ gas speed", "FLUIDTWOPHASE.GAS_VELOCITY"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. More than 0 and less than 1."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}],
+  "outputs": [{"name": "result", "unit": "m/s", "meaning": "The gas speed, in m/s."}],
+  "forms": ["gas_velocity_f32"],
+  "example": {"arguments": {"x": 0.1, "alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0}, "result": 100.0},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "gregory_scott_void_fraction",
+  "summary": "Gas area share from a drift estimate needing only mass share and densities",
+  "other_names": ["simple drift gas holdup", "Gregory Scott voidage", "FLUIDTWOPHASE.GREGORY_SCOTT_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["gregory_scott_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.8328405693298132},
+  "source": "gregory-scott",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "gronnerud_gradient",
+  "summary": "Pressure loss per metre from liquid reference loss, pipe size and gravity",
+  "other_names": ["gravity dependent friction gradient", "Gronnerud pressure drop", "FLUIDTWOPHASE.GRONNERUD_GRADIENT"],
+  "group": "friction",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "dp_liquid_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. 0 or more."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The two-phase friction pressure gradient, in the unit of dp_liquid_only."}],
+  "forms": ["gronnerud_gradient_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "dp_liquid_only": 2000.0, "mass_flux": 500.0, "diameter": 0.05, "g": 9.81}, "result": 99817.80019000126},
+  "source": "gronnerud",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "gronnerud_multiplier",
+  "summary": "Pressure-loss factor relative to whole-flow liquid using pipe size and gravity",
+  "other_names": ["gravity dependent friction multiplier", "Gronnerud pressure factor", "FLUIDTWOPHASE.GRONNERUD_MULTIPLIER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The multiplier, no unit."}],
+  "forms": ["gronnerud_multiplier_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0, "diameter": 0.05, "g": 9.81}, "result": 49.90890009500063},
+  "source": "gronnerud",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "homogeneous_acceleration_pressure_change",
+  "summary": "Pressure change from acceleration between inlet and outlet with equal phase speeds",
+  "other_names": ["equal speed acceleration pressure drop", "homogeneous momentum pressure change", "FLUIDTWOPHASE.HOMOGENEOUS_ACCELERATION_PRESSURE_CHANGE"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "x_in", "unit": "1", "meaning": "the quality at the inlet, no unit. From 0 to 1, both included."}, {"name": "phases_in", "unit": "record", "meaning": "the phase properties at the inlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "x_out", "unit": "1", "meaning": "the quality at the outlet, no unit. From 0 to 1, both included."}, {"name": "phases_out", "unit": "record", "meaning": "the phase properties at the outlet. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "Pa", "meaning": "The pressure change, in Pa."}],
+  "forms": ["homogeneous_acceleration_pressure_change_f32"],
+  "example": {"arguments": {"mass_flux": 500.0, "x_in": 0.05, "phases_in": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "x_out": 0.2, "phases_out": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 37462.5},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "homogeneous_density",
+  "summary": "Mixture mass per volume when gas and liquid move at the same speed",
+  "other_names": ["equal speed mixture density", "homogeneous mixture mass density", "FLUIDTWOPHASE.HOMOGENEOUS_DENSITY"],
+  "group": "base",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "kg/m³", "meaning": "The mixture density, in the density unit of phases (for example kg/m³)."}],
+  "forms": ["homogeneous_density_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 9.910802775024777},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "homogeneous_void_fraction",
+  "summary": "Gas area share when gas and liquid move at the same speed",
+  "other_names": ["equal speed gas holdup", "well mixed gas area share", "FLUIDTWOPHASE.HOMOGENEOUS_VOID_FRACTION"],
+  "group": "base",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["homogeneous_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9910802775024776},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "huq_loth_void_fraction",
+  "summary": "Gas area share estimated from gas mass share and the density ratio",
+  "other_names": ["density ratio gas holdup", "Huq Loth voidage", "FLUIDTWOPHASE.HUQ_LOTH_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["huq_loth_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9181426422126217},
+  "source": "huq-loth",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "hydrostatic_gradient",
+  "summary": "Pressure change per metre from fluid weight and pipe slope",
+  "other_names": ["gravitational pressure gradient", "static head per length", "FLUIDTWOPHASE.HYDROSTATIC_GRADIENT"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}, {"name": "sin_angle", "unit": "1", "meaning": "the sine of the angle of the pipe above horizontal, no unit. From -1 (straight down) to 1 (straight up)."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The pressure gradient, in Pa/m."}],
+  "forms": ["hydrostatic_gradient_f32"],
+  "example": {"arguments": {"alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "g": 9.81, "sin_angle": 0.5}, "result": 2454.9525000000003},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "liquid_velocity",
+  "summary": "Actual liquid speed in the part of the pipe occupied by liquid",
+  "other_names": ["true liquid velocity", "in situ liquid speed", "FLUIDTWOPHASE.LIQUID_VELOCITY"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. More than 0 and less than 1."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}],
+  "outputs": [{"name": "result", "unit": "m/s", "meaning": "The liquid speed, in m/s."}],
+  "forms": ["liquid_velocity_f32"],
+  "example": {"arguments": {"x": 0.1, "alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0}, "result": 0.9},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "lockhart_martinelli_gradient",
+  "summary": "Pressure loss per metre from phase-alone losses and a supplied interaction constant",
+  "other_names": ["combined phase friction loss", "Lockhart Martinelli pressure drop", "FLUIDTWOPHASE.LOCKHART_MARTINELLI_GRADIENT"],
+  "group": "friction",
+  "whole_task": true,
+  "inputs": [{"name": "dp_liquid", "unit": "Pa/m", "meaning": "the friction pressure gradient of the liquid alone, in Pa/m. 0 or more."}, {"name": "dp_gas", "unit": "Pa/m", "meaning": "the friction pressure gradient of the gas alone, in the same unit. 0 or more."}, {"name": "c", "unit": "1", "meaning": "the Chisholm constant, no unit. 0 or more."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."}],
+  "forms": ["lockhart_martinelli_gradient_f32"],
+  "example": {"arguments": {"dp_liquid": 1000.0, "dp_gas": 400.0, "c": 20.0}, "result": 14049.110640673516},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "lockhart_martinelli_void_fraction",
+  "summary": "Gas area share estimated from the turbulent liquid-to-gas flow comparison",
+  "other_names": ["Xtt gas holdup", "Lockhart Martinelli voidage", "FLUIDTWOPHASE.LOCKHART_MARTINELLI_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["lockhart_martinelli_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.884521051545783},
+  "source": "butterworth1975",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "lockhart_martinelli_xtt",
+  "summary": "Liquid-to-gas flow comparison from gas mass share and fluid properties",
+  "other_names": ["turbulent turbulent Martinelli parameter", "Xtt", "FLUIDTWOPHASE.LOCKHART_MARTINELLI_XTT"],
+  "group": "base",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. More than 0 and not more than 1."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The Lockhart-Martinelli parameter Xtt, no unit."}],
+  "forms": ["lockhart_martinelli_xtt_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.34142161159144124},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "martinelli_parameter",
+  "summary": "Liquid-to-gas pressure-loss comparison from phase-alone gradients",
+  "other_names": ["square root pressure gradient ratio", "Martinelli X", "FLUIDTWOPHASE.MARTINELLI_PARAMETER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "dp_liquid", "unit": "Pa/m", "meaning": "the friction pressure gradient of the liquid alone, in Pa/m. 0 or more."}, {"name": "dp_gas", "unit": "Pa/m", "meaning": "the friction pressure gradient of the gas alone, in the same unit. More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The Martinelli parameter, no unit."}],
+  "forms": ["martinelli_parameter_f32"],
+  "example": {"arguments": {"dp_liquid": 1000.0, "dp_gas": 400.0}, "result": 1.5811388300841895},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "mcadams_viscosity",
+  "summary": "Mixture resistance to shearing when treated as one fluid",
+  "other_names": ["mixture dynamic viscosity", "gas liquid viscosity", "FLUIDTWOPHASE.MCADAMS_VISCOSITY"],
+  "group": "base",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "Pa s", "meaning": "The mixture viscosity, in the viscosity unit of phases (for example Pa s)."}],
+  "forms": ["mcadams_viscosity_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.0001549053356282272},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "momentum_density",
+  "summary": "Effective mixture density for momentum when gas and liquid have unequal speeds",
+  "other_names": ["momentum flux density", "separated flow momentum density", "FLUIDTWOPHASE.MOMENTUM_DENSITY"],
+  "group": "separated",
+  "whole_task": false,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. More than 0 and less than 1."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "kg/m³", "meaning": "The density, in the density unit of phases."}],
+  "forms": ["momentum_density_f32"],
+  "example": {"arguments": {"x": 0.1, "alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 46.253469010175756},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "muller_steinhagen_heck_gradient",
+  "summary": "Pressure loss per metre interpolated from whole-flow liquid and gas reference losses",
+  "other_names": ["interpolated friction gradient", "MSH pressure drop", "FLUIDTWOPHASE.MULLER_STEINHAGEN_HECK_GRADIENT"],
+  "group": "friction",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "dp_liquid_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is liquid, in Pa/m. 0 or more."}, {"name": "dp_gas_only", "unit": "Pa/m", "meaning": "the friction pressure gradient when all the flow is gas, in the same unit. 0 or more."}],
+  "outputs": [{"name": "result", "unit": "Pa/m", "meaning": "The two-phase friction pressure gradient, in the unit of the inputs."}],
+  "forms": ["muller_steinhagen_heck_gradient_f32"],
+  "example": {"arguments": {"x": 0.1, "dp_liquid_only": 2000.0, "dp_gas_only": 800.0}, "result": 1700.0613169059084},
+  "source": "muller1986",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "nicklin_wilkes_davidson_void_fraction",
+  "summary": "Gas area share for large bubbles rising in a pipe",
+  "other_names": ["slug flow gas holdup", "large bubble voidage", "FLUIDTWOPHASE.NICKLIN_WILKES_DAVIDSON_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["nicklin_wilkes_davidson_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0, "diameter": 0.05, "g": 9.81}, "result": 0.8225696669409914},
+  "source": "nicklin-wilkes-davidson",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "nusselt_vertical_condensation_htc",
+  "summary": "Heat transfer coefficient for a condensing liquid film on a vertical plate",
+  "other_names": ["vertical plate film condensation", "laminar condensate heat transfer", "FLUIDTWOPHASE.NUSSELT_VERTICAL_CONDENSATION_HTC"],
+  "group": "heat",
+  "whole_task": true,
+  "inputs": [{"name": "rho_liquid", "unit": "kg/m³", "meaning": "Liquid density."}, {"name": "rho_gas", "unit": "kg/m³", "meaning": "Gas density."}, {"name": "mu_liquid", "unit": "Pa s", "meaning": "Liquid dynamic viscosity."}, {"name": "k_liquid", "unit": "W/(m K)", "meaning": "Liquid thermal conductivity."}, {"name": "h_fg", "unit": "J/kg", "meaning": "Latent heat of condensation per mass."}, {"name": "g", "unit": "m/s²", "meaning": "Acceleration of gravity."}, {"name": "length", "unit": "m", "meaning": "Vertical plate height."}, {"name": "delta_t", "unit": "K", "meaning": "Condensation temperature minus wall temperature."}],
+  "outputs": [{"name": "result", "unit": "W/(m² K)", "meaning": "Mean heat transfer coefficient in W/(m² K)."}],
+  "forms": ["nusselt_vertical_condensation_htc_f32"],
+  "example": {"arguments": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "k_liquid": 0.6, "h_fg": 2000000.0, "g": 9.81, "length": 1.0, "delta_t": 10.0}, "result": 4277.512165186864},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "rouhani_axelsson_2_void_fraction",
+  "summary": "Gas area share from a second drift estimate that includes pipe diameter",
+  "other_names": ["diameter dependent drift gas holdup", "Rouhani Axelsson second form", "FLUIDTWOPHASE.ROUHANI_AXELSSON_2_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "sigma", "unit": "N/m", "meaning": "the surface tension of the liquid, in N/m. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["rouhani_axelsson_2_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "sigma": 0.07, "mass_flux": 500.0, "diameter": 0.05, "g": 9.81}, "result": 0.8147383286988942},
+  "source": "rouhani1970",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "rouhani_axelsson_void_fraction",
+  "summary": "Gas area share from surface tension and gravity without a fitted distribution constant",
+  "other_names": ["Steiner gas holdup", "Rouhani Axelsson voidage", "FLUIDTWOPHASE.ROUHANI_AXELSSON_VOID_FRACTION"],
+  "group": "drift",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "sigma", "unit": "N/m", "meaning": "the surface tension of the liquid, in N/m. More than 0."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0 (9.81 on Earth)."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["rouhani_axelsson_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "sigma": 0.07, "mass_flux": 500.0, "g": 9.81}, "result": 0.8917349422472337},
+  "source": "rouhani1970",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "shah_condensation_htc",
+  "summary": "Heat transfer coefficient for condensation inside a tube",
+  "other_names": ["in tube condensation coefficient", "Shah condensation heat transfer", "FLUIDTWOPHASE.SHAH_CONDENSATION_HTC"],
+  "group": "heat",
+  "whole_task": true,
+  "inputs": [{"name": "h_liquid", "unit": "W/(m² K)", "meaning": "Heat transfer coefficient for the whole flow as liquid."}, {"name": "x", "unit": "1", "meaning": "Gas mass share from 0 to 1."}, {"name": "p_r", "unit": "1", "meaning": "Pressure divided by critical pressure, strictly between 0 and 1."}],
+  "outputs": [{"name": "result", "unit": "W/(m² K)", "meaning": "Heat transfer coefficient in W/(m² K)."}],
+  "forms": ["shah_condensation_htc_f32"],
+  "example": {"arguments": {"h_liquid": 1000.0, "x": 0.1, "p_r": 0.1}, "result": 2496.6077450612343},
+  "source": "shah1979",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "slip_quality",
+  "summary": "Gas mass share recovered from gas area share and a known speed ratio",
+  "other_names": ["quality from void fraction and slip", "inverse slip gas holdup", "FLUIDTWOPHASE.SLIP_QUALITY"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "slip", "unit": "1", "meaning": "the slip ratio, no unit. More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The quality, no unit, from 0 to 1."}],
+  "forms": ["slip_quality_f32"],
+  "example": {"arguments": {"alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "slip": 2.0}, "result": 0.001996007984031936},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "slip_ratio",
+  "summary": "Gas speed divided by liquid speed from mass share and area share",
+  "other_names": ["gas to liquid velocity ratio", "relative phase speed", "FLUIDTWOPHASE.SLIP_RATIO"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. More than 0 and less than 1."}, {"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. More than 0 and less than 1."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The slip ratio, no unit."}],
+  "forms": ["slip_ratio_f32"],
+  "example": {"arguments": {"x": 0.1, "alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 111.11111111111111},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "slip_void_fraction",
+  "summary": "Gas area share when the gas-to-liquid speed ratio is known",
+  "other_names": ["gas holdup from slip", "gas cross section share", "FLUIDTWOPHASE.SLIP_VOID_FRACTION"],
+  "group": "base",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "slip", "unit": "1", "meaning": "the slip ratio, no unit. More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["slip_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "slip": 2.0}, "result": 0.9823182711198428},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "smith_void_fraction",
+  "summary": "Gas area share when part of the liquid travels with the gas",
+  "other_names": ["entrained liquid gas holdup", "Smith voidage", "FLUIDTWOPHASE.SMITH_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["smith_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9230526330282977},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "superficial_gas_velocity",
+  "summary": "Gas speed if the gas alone filled the whole pipe cross-section",
+  "other_names": ["gas superficial speed", "gas volume flow per pipe area", "FLUIDTWOPHASE.SUPERFICIAL_GAS_VELOCITY"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}],
+  "outputs": [{"name": "result", "unit": "m/s", "meaning": "The superficial gas velocity, in m/s."}],
+  "forms": ["superficial_gas_velocity_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0}, "result": 50.0},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "superficial_liquid_velocity",
+  "summary": "Liquid speed if the liquid alone filled the whole pipe cross-section",
+  "other_names": ["liquid superficial speed", "liquid volume flow per pipe area", "FLUIDTWOPHASE.SUPERFICIAL_LIQUID_VELOCITY"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}],
+  "outputs": [{"name": "result", "unit": "m/s", "meaning": "The superficial liquid velocity, in m/s."}],
+  "forms": ["superficial_liquid_velocity_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0}, "result": 0.45},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "thom_boiling_superheat",
+  "summary": "Wall temperature above boiling temperature for water",
+  "other_names": ["boiling wall superheat", "water nucleate boiling temperature difference", "FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT"],
+  "group": "heat",
+  "whole_task": true,
+  "inputs": [{"name": "heat_flux", "unit": "W/m²", "meaning": "Heat flow per heated surface area."}, {"name": "pressure", "unit": "Pa", "meaning": "Pressure for the water boiling estimate."}],
+  "outputs": [{"name": "result", "unit": "K", "meaning": "Wall superheat in K."}],
+  "forms": ["thom_boiling_superheat_f32"],
+  "example": {"arguments": {"heat_flux": 100000.0, "pressure": 1000000.0}, "result": 6.384829441125951},
+  "source": "thom1965",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "thom_void_fraction",
+  "summary": "Gas area share from gas mass share and a supplied weighting coefficient",
+  "other_names": ["coefficient weighted gas holdup", "Thom voidage", "FLUIDTWOPHASE.THOM_VOID_FRACTION"],
+  "group": "heat",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "Gas mass share from 0 to 1."}, {"name": "gamma", "unit": "1", "meaning": "Positive gas weighting coefficient."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "Gas area share, no unit, from 0 to 1 for ordinary finite arithmetic."}],
+  "forms": ["thom_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "gamma": 10.0}, "result": 0.5263157894736842},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "total_superficial_velocity",
+  "summary": "Total volume flow per pipe area from both gas and liquid",
+  "other_names": ["combined superficial speed", "mixture volumetric flux", "FLUIDTWOPHASE.TOTAL_SUPERFICIAL_VELOCITY"],
+  "group": "flow",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}, {"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}],
+  "outputs": [{"name": "result", "unit": "m/s", "meaning": "The total superficial velocity, in m/s."}],
+  "forms": ["total_superficial_velocity_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}, "mass_flux": 500.0}, "result": 50.45},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "two_phase_froude_number",
+  "summary": "Flow inertia compared with gravity for the mixture",
+  "other_names": ["inertia gravity ratio", "mixture Froude number", "FLUIDTWOPHASE.TWO_PHASE_FROUDE_NUMBER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}, {"name": "density", "unit": "kg/m³", "meaning": "the density of the mixture, in kg/m³. More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "g", "unit": "m/s²", "meaning": "the acceleration of gravity, in m/s². More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The Froude number, no unit."}],
+  "forms": ["two_phase_froude_number_f32"],
+  "example": {"arguments": {"mass_flux": 500.0, "density": 50.0, "diameter": 0.05, "g": 9.81}, "result": 203.8735983690112},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "two_phase_weber_number",
+  "summary": "Flow inertia compared with surface tension for the mixture",
+  "other_names": ["inertia surface tension ratio", "mixture Weber number", "FLUIDTWOPHASE.TWO_PHASE_WEBER_NUMBER"],
+  "group": "friction",
+  "whole_task": false,
+  "inputs": [{"name": "mass_flux", "unit": "kg/(m² s)", "meaning": "the total mass flow for each unit of pipe cross-section, in kg/(m² s). 0 or more."}, {"name": "density", "unit": "kg/m³", "meaning": "the density of the mixture, in kg/m³. More than 0."}, {"name": "diameter", "unit": "m", "meaning": "the inside diameter of the pipe, in m. More than 0."}, {"name": "sigma", "unit": "N/m", "meaning": "the surface tension of the liquid, in N/m. More than 0."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The Weber number, no unit."}],
+  "forms": ["two_phase_weber_number_f32"],
+  "example": {"arguments": {"mass_flux": 500.0, "density": 50.0, "diameter": 0.05, "sigma": 0.07}, "result": 3571.428571428571},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "void_weighted_density",
+  "summary": "Mixture mass per volume from the measured gas area share",
+  "other_names": ["area weighted mixture density", "in situ density", "FLUIDTWOPHASE.VOID_WEIGHTED_DENSITY"],
+  "group": "separated",
+  "whole_task": true,
+  "inputs": [{"name": "alpha", "unit": "1", "meaning": "the void fraction, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "kg/m³", "meaning": "The density, in the density unit of phases."}],
+  "forms": ["void_weighted_density_f32"],
+  "example": {"arguments": {"alpha": 0.5, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 500.5},
+  "source": "definition",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ },
+ {
+  "function": "zivi_void_fraction",
+  "summary": "Gas area share with a cube-root density estimate of the speed ratio",
+  "other_names": ["cube root slip gas holdup", "Zivi voidage", "FLUIDTWOPHASE.ZIVI_VOID_FRACTION"],
+  "group": "slip",
+  "whole_task": true,
+  "inputs": [{"name": "x", "unit": "1", "meaning": "the quality, no unit. From 0 to 1, both included."}, {"name": "phases", "unit": "record", "meaning": "the densities and viscosities of the two phases. Fields: rho_liquid and rho_gas in kg/m³; mu_liquid and mu_gas in Pa s."}],
+  "outputs": [{"name": "result", "unit": "1", "meaning": "The void fraction, no unit, from 0 to 1."}],
+  "forms": ["zivi_void_fraction_f32"],
+  "example": {"arguments": {"x": 0.1, "phases": {"rho_liquid": 1000.0, "rho_gas": 1.0, "mu_liquid": 0.001, "mu_gas": 1.8e-05}}, "result": 0.9174311926605505},
+  "source": "derivation",
+  "notice": "No published correlation validity range is checked; inputs outside those ranges are extrapolated."
+ }
  ]
 }
