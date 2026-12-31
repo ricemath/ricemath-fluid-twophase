@@ -5,10 +5,12 @@ use std::process::Command;
 #[test]
 fn c_number_forms_match_index() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    assert!(Command::new("python3")
-        .args(["-I", "tools/gen_capi_number_forms.py", "--check"])
-        .current_dir(root)
-        .status()
-        .expect("run C number-form coverage")
-        .success());
+    assert!(
+        Command::new("python3")
+            .args(["-I", "tools/gen_capi_number_forms.py", "--check"])
+            .current_dir(root)
+            .status()
+            .expect("run C number-form coverage")
+            .success()
+    );
 }

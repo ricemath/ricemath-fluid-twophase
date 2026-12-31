@@ -18,7 +18,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_void_fraction_ratio(
         &["x", "phases", "slip"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let slip = number::input(slip, "slip", true)?;
@@ -50,7 +50,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_void_fraction_i64(
         &["x", "phases", "slip"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let slip = number::integer(slip, "slip", true)?;
@@ -81,7 +81,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::basic::homogeneous_void_fraction_ratio(x, phases)
@@ -111,7 +111,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::basic::homogeneous_void_fraction_ratio(x, phases)
@@ -141,7 +141,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_density_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::basic::homogeneous_density_ratio(x, phases)
@@ -171,7 +171,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_density_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::basic::homogeneous_density_ratio(x, phases)
@@ -201,7 +201,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_mcadams_viscosity_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::basic::mcadams_viscosity_ratio(x, phases)
@@ -231,7 +231,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_mcadams_viscosity_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::basic::mcadams_viscosity_ratio(x, phases)
@@ -261,7 +261,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_lockhart_martinelli_xtt_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::basic::lockhart_martinelli_xtt_ratio(x, phases)
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_lockhart_martinelli_xtt_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::basic::lockhart_martinelli_xtt_ratio(x, phases)
@@ -1604,7 +1604,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_drift_flux_quality_ratio(
         &["alpha", "phases", "mass_flux", "c0", "drift_velocity"],
         || {
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -1646,7 +1646,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_drift_flux_quality_i64(
         &["alpha", "phases", "mass_flux", "c0", "drift_velocity"],
         || {
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -1686,7 +1686,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_total_superficial_velocity_ratio(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -1718,7 +1718,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_total_superficial_velocity_i64(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -1750,7 +1750,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_superficial_gas_velocity_ratio(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -1782,7 +1782,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_superficial_gas_velocity_i64(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -1814,7 +1814,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_superficial_liquid_velocity_ratio(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -1846,7 +1846,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_superficial_liquid_velocity_i64(
         &["x", "phases", "mass_flux"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -1942,7 +1942,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_quality_ratio(
         &["alpha", "phases", "slip"],
         || {
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let slip = number::input(slip, "slip", true)?;
@@ -1974,7 +1974,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_quality_i64(
         &["alpha", "phases", "slip"],
         || {
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let slip = number::integer(slip, "slip", true)?;
@@ -2007,7 +2007,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_ratio_ratio(
         || {
             let x = number::input(x, "x", true)?;
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::flow::slip_ratio_ratio(x, alpha, phases)
@@ -2039,7 +2039,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_slip_ratio_i64(
         || {
             let x = number::integer(x, "x", true)?;
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::flow::slip_ratio_ratio(x, alpha, phases)
@@ -2084,7 +2084,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_friedel_multiplier_ratio(
         ],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let sigma = number::input(sigma, "sigma", true)?;
@@ -2144,7 +2144,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_friedel_multiplier_i64(
         ],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let sigma = number::integer(sigma, "sigma", true)?;
@@ -2469,7 +2469,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_void_weighted_density_ratio(
         &["alpha", "phases"],
         || {
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::separated::void_weighted_density_ratio(alpha, phases)
@@ -2499,7 +2499,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_void_weighted_density_i64(
         &["alpha", "phases"],
         || {
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::separated::void_weighted_density_ratio(alpha, phases)
@@ -2531,7 +2531,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_momentum_density_ratio(
         || {
             let x = number::input(x, "x", true)?;
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::separated::momentum_density_ratio(x, alpha, phases)
@@ -2563,7 +2563,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_momentum_density_i64(
         || {
             let x = number::integer(x, "x", true)?;
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::separated::momentum_density_ratio(x, alpha, phases)
@@ -2612,12 +2612,12 @@ pub unsafe extern "C" fn rm_fluidtwophase_acceleration_pressure_change_ratio(
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
             let x_in = number::input(x_in, "x_in", true)?;
             let alpha_in = number::input(alpha_in, "alpha_in", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_in = unsafe { *phases_in };
             let phases_in = number::phases(phases_in, |x, field| number::input(x, field, true))?;
             let x_out = number::input(x_out, "x_out", true)?;
             let alpha_out = number::input(alpha_out, "alpha_out", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_out = unsafe { *phases_out };
             let phases_out = number::phases(phases_out, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::separated::acceleration_pressure_change_ratio(
@@ -2668,12 +2668,12 @@ pub unsafe extern "C" fn rm_fluidtwophase_acceleration_pressure_change_i64(
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
             let x_in = number::integer(x_in, "x_in", true)?;
             let alpha_in = number::integer(alpha_in, "alpha_in", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_in = unsafe { *phases_in };
             let phases_in = number::phases(phases_in, |x, field| number::integer(x, field, true))?;
             let x_out = number::integer(x_out, "x_out", true)?;
             let alpha_out = number::integer(alpha_out, "alpha_out", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_out = unsafe { *phases_out };
             let phases_out =
                 number::phases(phases_out, |x, field| number::integer(x, field, true))?;
@@ -2714,11 +2714,11 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_acceleration_pressure_chan
         || {
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
             let x_in = number::input(x_in, "x_in", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_in = unsafe { *phases_in };
             let phases_in = number::phases(phases_in, |x, field| number::input(x, field, true))?;
             let x_out = number::input(x_out, "x_out", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_out = unsafe { *phases_out };
             let phases_out = number::phases(phases_out, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change_ratio(
@@ -2758,11 +2758,11 @@ pub unsafe extern "C" fn rm_fluidtwophase_homogeneous_acceleration_pressure_chan
         || {
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
             let x_in = number::integer(x_in, "x_in", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_in = unsafe { *phases_in };
             let phases_in = number::phases(phases_in, |x, field| number::integer(x, field, true))?;
             let x_out = number::integer(x_out, "x_out", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases_out = unsafe { *phases_out };
             let phases_out =
                 number::phases(phases_out, |x, field| number::integer(x, field, true))?;
@@ -2797,7 +2797,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_hydrostatic_gradient_ratio(
         &["alpha", "phases", "g", "sin_angle"],
         || {
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let g = number::input(g, "g", true)?;
@@ -2833,7 +2833,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_hydrostatic_gradient_i64(
         &["alpha", "phases", "g", "sin_angle"],
         || {
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let g = number::integer(g, "g", true)?;
@@ -2870,7 +2870,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_gas_velocity_ratio(
         || {
             let x = number::input(x, "x", true)?;
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -2904,7 +2904,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_gas_velocity_i64(
         || {
             let x = number::integer(x, "x", true)?;
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -2938,7 +2938,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_liquid_velocity_ratio(
         || {
             let x = number::input(x, "x", true)?;
             let alpha = number::input(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -2972,7 +2972,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_liquid_velocity_i64(
         || {
             let x = number::integer(x, "x", true)?;
             let alpha = number::integer(alpha, "alpha", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -3006,7 +3006,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_drift_flux_void_fraction_ratio(
         &["x", "phases", "mass_flux", "c0", "drift_velocity"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -3048,7 +3048,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_drift_flux_void_fraction_i64(
         &["x", "phases", "mass_flux", "c0", "drift_velocity"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -3090,7 +3090,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_rouhani_axelsson_void_fraction_ratio(
         &["x", "phases", "sigma", "mass_flux", "g"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let sigma = number::input(sigma, "sigma", true)?;
@@ -3128,7 +3128,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_rouhani_axelsson_void_fraction_i64(
         &["x", "phases", "sigma", "mass_flux", "g"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let sigma = number::integer(sigma, "sigma", true)?;
@@ -3163,7 +3163,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_gregory_scott_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_drift::gregory_scott_void_fraction_ratio(x, phases)
@@ -3193,7 +3193,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_gregory_scott_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_drift::gregory_scott_void_fraction_ratio(x, phases)
@@ -3226,7 +3226,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_
         &["x", "phases", "mass_flux", "diameter", "g"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let mass_flux = number::input(mass_flux, "mass_flux", true)?;
@@ -3264,7 +3264,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_nicklin_wilkes_davidson_void_fraction_
         &["x", "phases", "mass_flux", "diameter", "g"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let mass_flux = number::integer(mass_flux, "mass_flux", true)?;
@@ -3302,7 +3302,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_dix_void_fraction_ratio(
         &["x", "phases", "sigma", "mass_flux", "g"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let sigma = number::input(sigma, "sigma", true)?;
@@ -3340,7 +3340,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_dix_void_fraction_i64(
         &["x", "phases", "sigma", "mass_flux", "g"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let sigma = number::integer(sigma, "sigma", true)?;
@@ -3379,7 +3379,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_rouhani_axelsson_2_void_fraction_ratio
         &["x", "phases", "sigma", "mass_flux", "diameter", "g"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             let sigma = number::input(sigma, "sigma", true)?;
@@ -3419,7 +3419,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_rouhani_axelsson_2_void_fraction_i64(
         &["x", "phases", "sigma", "mass_flux", "diameter", "g"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             let sigma = number::integer(sigma, "sigma", true)?;
@@ -3455,7 +3455,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_zivi_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::zivi_void_fraction_ratio(x, phases)
@@ -3485,7 +3485,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_zivi_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::zivi_void_fraction_ratio(x, phases)
@@ -3515,7 +3515,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_chisholm_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::chisholm_void_fraction_ratio(x, phases)
@@ -3545,7 +3545,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_chisholm_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::chisholm_void_fraction_ratio(x, phases)
@@ -3575,7 +3575,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_smith_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::smith_void_fraction_ratio(x, phases)
@@ -3605,7 +3605,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_smith_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::smith_void_fraction_ratio(x, phases)
@@ -3635,7 +3635,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_armand_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::armand_void_fraction_ratio(x, phases)
@@ -3665,7 +3665,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_armand_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::armand_void_fraction_ratio(x, phases)
@@ -3695,7 +3695,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_lockhart_martinelli_void_fraction_rati
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::lockhart_martinelli_void_fraction_ratio(x, phases)
@@ -3725,7 +3725,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_lockhart_martinelli_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::lockhart_martinelli_void_fraction_ratio(x, phases)
@@ -3755,7 +3755,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_fauske_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::fauske_void_fraction_ratio(x, phases)
@@ -3785,7 +3785,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_fauske_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::fauske_void_fraction_ratio(x, phases)
@@ -3815,7 +3815,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_huq_loth_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::huq_loth_void_fraction_ratio(x, phases)
@@ -3845,7 +3845,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_huq_loth_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::huq_loth_void_fraction_ratio(x, phases)
@@ -3875,7 +3875,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_baroczy_void_fraction_ratio(
         &["x", "phases"],
         || {
             let x = number::input(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::input(x, field, true))?;
             ricemath_fluid_twophase::void_slip::baroczy_void_fraction_ratio(x, phases)
@@ -3905,7 +3905,7 @@ pub unsafe extern "C" fn rm_fluidtwophase_baroczy_void_fraction_i64(
         &["x", "phases"],
         || {
             let x = number::integer(x, "x", true)?;
-            // SAFETY: run checked the pointer; caller guarantees readable alignment.
+            // SAFETY: run checked null; caller guarantees readable alignment.
             let phases = unsafe { *phases };
             let phases = number::phases(phases, |x, field| number::integer(x, field, true))?;
             ricemath_fluid_twophase::void_slip::baroczy_void_fraction_ratio(x, phases)
