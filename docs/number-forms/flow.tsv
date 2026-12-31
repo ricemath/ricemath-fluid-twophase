@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-drift_flux_quality	yes	native	yes	rounded	yes		?	
-total_superficial_velocity	yes	native	yes	rounded	yes		?	
-superficial_gas_velocity	yes	native	yes	rounded	yes		?	
-superficial_liquid_velocity	yes	native	yes	rounded	yes		?	
-equilibrium_quality	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-slip_quality	yes	native	yes	rounded	yes		?	
-slip_ratio	yes	native	yes	rounded	yes		?	
+drift_flux_quality	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 1.0, 0.0	
+total_superficial_velocity	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0	
+superficial_gas_velocity	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0	
+superficial_liquid_velocity	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0	
+equilibrium_quality	yes	native	yes	exact	yes	(enthalpy - h_liquid) / (h_gas - h_liquid)	3.0_f64, 2.0, 4.0	
+slip_quality	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2.0	
+slip_ratio	yes	native	yes	rounded	yes		0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	

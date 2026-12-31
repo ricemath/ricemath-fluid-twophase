@@ -2,19 +2,34 @@
 //! The `_f32` and `_ratio` forms of the module `gradient`.
 
 use super::{Phases};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
-/// [`friction_gradient`](super::friction_gradient) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`friction_gradient`](super::friction_gradient) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn friction_gradient_ratio(
     darcy_f: impl ExactNumber,
     mass_flux: impl ExactNumber,
     diameter: impl ExactNumber,
     density: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::friction_gradient(number::real(darcy_f, "darcy_f")?, number::real(mass_flux, "mass_flux")?, number::real(diameter, "diameter")?, number::real(density, "density")?)
+) -> Result<Fraction, Error> {
+    let darcy_f = number::ratio(darcy_f, "darcy_f")?;
+    let mass_flux = number::ratio(mass_flux, "mass_flux")?;
+    let diameter = number::ratio(diameter, "diameter")?;
+    let density = number::ratio(density, "density")?;
+    // The plain form checks the range of the inputs.
+    super::friction_gradient(number::nearest(darcy_f), number::nearest(mass_flux), number::nearest(diameter), number::nearest(density))?;
+    let value = || {
+        let t0 = mass_flux.checked_mul(mass_flux)?;
+        let t1 = darcy_f.checked_mul(t0)?;
+        let t2 = number::whole(2_i64)?;
+        let t3 = t2.checked_mul(diameter)?;
+        let t4 = t3.checked_mul(density)?;
+        let t5 = t1.checked_div(t4)?;
+        Some(t5)
+    };
+    number::exact(value())
 }
 
 /// [`muller_steinhagen_heck_gradient`](super::muller_steinhagen_heck_gradient) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -64,15 +79,27 @@ mod tests {
 
     #[test]
     fn friction_gradient_forms() {
-        assert_eq!(friction_gradient_ratio((1, 50), 1_000_i64, (1, 50), 1_000_i64), super::super::friction_gradient(0.02, 1_000.0, 0.02, 1_000.0));
-        let big = friction_gradient_ratio(9_007_199_254_740_993_i64, 1_000_i64, (1, 50), 1_000_i64);
-        assert_eq!(big.err(), Some(number::refused("darcy_f")));
+        number::agrees(friction_gradient_ratio((1, 50), 1_000_i64, (1, 50), 1_000_i64), super::super::friction_gradient(0.02, 1_000.0, 0.02, 1_000.0).unwrap());
     }
 
     #[test]
     fn muller_steinhagen_heck_gradient_forms() {
         assert_eq!(muller_steinhagen_heck_gradient_ratio(0_i64, 100_i64, 2_000_i64), super::super::muller_steinhagen_heck_gradient(0.0, 100.0, 2_000.0));
         let big = muller_steinhagen_heck_gradient_ratio(9_007_199_254_740_993_i64, 100_i64, 2_000_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn gronnerud_multiplier_forms() {
+        assert_eq!(gronnerud_multiplier_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, (1, 50), (49, 5)), super::super::gronnerud_multiplier(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 0.02, 9.8));
+        let big = gronnerud_multiplier_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, (1, 50), (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn gronnerud_gradient_forms() {
+        assert_eq!(gronnerud_gradient_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 100_i64, (1, 50), (49, 5)), super::super::gronnerud_gradient(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 100.0, 0.02, 9.8));
+        let big = gronnerud_gradient_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 100_i64, (1, 50), (49, 5));
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

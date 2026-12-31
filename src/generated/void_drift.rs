@@ -90,4 +90,45 @@ pub fn rouhani_axelsson_2_void_fraction_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn drift_flux_void_fraction_forms() {
+        assert_eq!(drift_flux_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64), super::super::drift_flux_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 1.0, 0.0));
+        let big = drift_flux_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn rouhani_axelsson_void_fraction_forms() {
+        assert_eq!(rouhani_axelsson_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (49, 5)), super::super::rouhani_axelsson_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 9.8));
+        let big = rouhani_axelsson_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn gregory_scott_void_fraction_forms() {
+        assert_eq!(gregory_scott_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::gregory_scott_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = gregory_scott_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn nicklin_wilkes_davidson_void_fraction_forms() {
+        assert_eq!(nicklin_wilkes_davidson_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, (1, 50), (49, 5)), super::super::nicklin_wilkes_davidson_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 0.02, 9.8));
+        let big = nicklin_wilkes_davidson_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, (1, 50), (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn dix_void_fraction_forms() {
+        assert_eq!(dix_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (49, 5)), super::super::dix_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 9.8));
+        let big = dix_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn rouhani_axelsson_2_void_fraction_forms() {
+        assert_eq!(rouhani_axelsson_2_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (49, 5)), super::super::rouhani_axelsson_2_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 0.02, 9.8));
+        let big = rouhani_axelsson_2_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

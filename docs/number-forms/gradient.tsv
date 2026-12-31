@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-friction_gradient	yes	native	yes	rounded	yes		0.02_f64, 1000.0, 0.02, 1000.0	
+friction_gradient	yes	native	yes	exact	yes	darcy_f * mass_flux**2 / (2 * diameter * density)	0.02_f64, 1000.0, 0.02, 1000.0	
 muller_steinhagen_heck_gradient	yes	native	yes	rounded	yes		0.0_f64, 100.0, 2000.0	
-gronnerud_multiplier	yes	native	yes	rounded	yes		?	
-gronnerud_gradient	yes	native	yes	rounded	yes		?	
+gronnerud_multiplier	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 0.02, 9.8	
+gronnerud_gradient	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 100.0, 0.02, 9.8	

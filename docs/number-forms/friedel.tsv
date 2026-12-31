@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-friedel_multiplier	yes	native	yes	rounded	yes		?	
-two_phase_froude_number	yes	native	yes	rounded	yes		4.0_f64, 2.0, 1.0, 2.0	
-two_phase_weber_number	yes	native	yes	rounded	yes		4.0_f64, 2.0, 1.0, 2.0	
+friedel_multiplier	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 0.02, 0.02, 0.02, 9.8	
+two_phase_froude_number	yes	native	yes	exact	yes	mass_flux**2 / (density**2 * g * diameter)	4.0_f64, 2.0, 1.0, 2.0	
+two_phase_weber_number	yes	native	yes	exact	yes	mass_flux**2 * diameter / (density * sigma)	4.0_f64, 2.0, 1.0, 2.0	

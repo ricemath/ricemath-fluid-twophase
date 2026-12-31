@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `flow`.
 
 use super::{Phases};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`drift_flux_quality`](super::drift_flux_quality) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -54,16 +54,27 @@ pub fn superficial_liquid_velocity_ratio(
     super::superficial_liquid_velocity(number::real(x, "x")?, phases, number::real(mass_flux, "mass_flux")?)
 }
 
-/// [`equilibrium_quality`](super::equilibrium_quality) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`equilibrium_quality`](super::equilibrium_quality) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn equilibrium_quality_ratio(
     enthalpy: impl ExactNumber,
     h_liquid: impl ExactNumber,
     h_gas: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::equilibrium_quality(number::real(enthalpy, "enthalpy")?, number::real(h_liquid, "h_liquid")?, number::real(h_gas, "h_gas")?)
+) -> Result<Fraction, Error> {
+    let enthalpy = number::ratio(enthalpy, "enthalpy")?;
+    let h_liquid = number::ratio(h_liquid, "h_liquid")?;
+    let h_gas = number::ratio(h_gas, "h_gas")?;
+    // The plain form checks the range of the inputs.
+    super::equilibrium_quality(number::nearest(enthalpy), number::nearest(h_liquid), number::nearest(h_gas))?;
+    let value = || {
+        let t0 = enthalpy.checked_sub(h_liquid)?;
+        let t1 = h_gas.checked_sub(h_liquid)?;
+        let t2 = t0.checked_div(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`slip_quality`](super::slip_quality) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -95,9 +106,49 @@ mod tests {
     use super::*;
 
     #[test]
+    fn drift_flux_quality_forms() {
+        assert_eq!(drift_flux_quality_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64), super::super::drift_flux_quality(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0, 1.0, 0.0));
+        let big = drift_flux_quality_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64, 1_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
+
+    #[test]
+    fn total_superficial_velocity_forms() {
+        assert_eq!(total_superficial_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::total_superficial_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
+        let big = total_superficial_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn superficial_gas_velocity_forms() {
+        assert_eq!(superficial_gas_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::superficial_gas_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
+        let big = superficial_gas_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn superficial_liquid_velocity_forms() {
+        assert_eq!(superficial_liquid_velocity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64), super::super::superficial_liquid_velocity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100.0));
+        let big = superficial_liquid_velocity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 100_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn equilibrium_quality_forms() {
-        assert_eq!(equilibrium_quality_ratio(3_i64, 2_i64, 4_i64), super::super::equilibrium_quality(3.0, 2.0, 4.0));
-        let big = equilibrium_quality_ratio(9_007_199_254_740_993_i64, 2_i64, 4_i64);
-        assert_eq!(big.err(), Some(number::refused("enthalpy")));
+        number::agrees(equilibrium_quality_ratio(3_i64, 2_i64, 4_i64), super::super::equilibrium_quality(3.0, 2.0, 4.0).unwrap());
+    }
+
+    #[test]
+    fn slip_quality_forms() {
+        assert_eq!(slip_quality_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64), super::super::slip_quality(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2.0));
+        let big = slip_quality_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64);
+        assert_eq!(big.err(), Some(number::refused("alpha")));
+    }
+
+    #[test]
+    fn slip_ratio_forms() {
+        assert_eq!(slip_ratio_ratio((1, 2), (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::slip_ratio(0.5, 0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = slip_ratio_ratio(9_007_199_254_740_993_i64, (1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

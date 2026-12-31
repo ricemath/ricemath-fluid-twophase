@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `friedel`.
 
 use super::{Phases};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`friedel_multiplier`](super::friedel_multiplier) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -21,30 +21,57 @@ pub fn friedel_multiplier_ratio(
     super::friedel_multiplier(number::real(x, "x")?, phases, number::real(sigma, "sigma")?, number::real(mass_flux, "mass_flux")?, number::real(diameter, "diameter")?, number::real(f_liquid_only, "f_liquid_only")?, number::real(f_gas_only, "f_gas_only")?, number::real(g, "g")?)
 }
 
-/// [`two_phase_froude_number`](super::two_phase_froude_number) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`two_phase_froude_number`](super::two_phase_froude_number) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn two_phase_froude_number_ratio(
     mass_flux: impl ExactNumber,
     density: impl ExactNumber,
     diameter: impl ExactNumber,
     g: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::two_phase_froude_number(number::real(mass_flux, "mass_flux")?, number::real(density, "density")?, number::real(diameter, "diameter")?, number::real(g, "g")?)
+) -> Result<Fraction, Error> {
+    let mass_flux = number::ratio(mass_flux, "mass_flux")?;
+    let density = number::ratio(density, "density")?;
+    let diameter = number::ratio(diameter, "diameter")?;
+    let g = number::ratio(g, "g")?;
+    // The plain form checks the range of the inputs.
+    super::two_phase_froude_number(number::nearest(mass_flux), number::nearest(density), number::nearest(diameter), number::nearest(g))?;
+    let value = || {
+        let t0 = mass_flux.checked_mul(mass_flux)?;
+        let t1 = density.checked_mul(density)?;
+        let t2 = t1.checked_mul(g)?;
+        let t3 = t2.checked_mul(diameter)?;
+        let t4 = t0.checked_div(t3)?;
+        Some(t4)
+    };
+    number::exact(value())
 }
 
-/// [`two_phase_weber_number`](super::two_phase_weber_number) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`two_phase_weber_number`](super::two_phase_weber_number) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn two_phase_weber_number_ratio(
     mass_flux: impl ExactNumber,
     density: impl ExactNumber,
     diameter: impl ExactNumber,
     sigma: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::two_phase_weber_number(number::real(mass_flux, "mass_flux")?, number::real(density, "density")?, number::real(diameter, "diameter")?, number::real(sigma, "sigma")?)
+) -> Result<Fraction, Error> {
+    let mass_flux = number::ratio(mass_flux, "mass_flux")?;
+    let density = number::ratio(density, "density")?;
+    let diameter = number::ratio(diameter, "diameter")?;
+    let sigma = number::ratio(sigma, "sigma")?;
+    // The plain form checks the range of the inputs.
+    super::two_phase_weber_number(number::nearest(mass_flux), number::nearest(density), number::nearest(diameter), number::nearest(sigma))?;
+    let value = || {
+        let t0 = mass_flux.checked_mul(mass_flux)?;
+        let t1 = t0.checked_mul(diameter)?;
+        let t2 = density.checked_mul(sigma)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -52,16 +79,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn friedel_multiplier_forms() {
+        assert_eq!(friedel_multiplier_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5)), super::super::friedel_multiplier(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 0.07, 100.0, 0.02, 0.02, 0.02, 9.8));
+        let big = friedel_multiplier_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), (7, 100), 100_i64, (1, 50), (1, 50), (1, 50), (49, 5));
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn two_phase_froude_number_forms() {
-        assert_eq!(two_phase_froude_number_ratio(4_i64, 2_i64, 1_i64, 2_i64), super::super::two_phase_froude_number(4.0, 2.0, 1.0, 2.0));
-        let big = two_phase_froude_number_ratio(9_007_199_254_740_993_i64, 2_i64, 1_i64, 2_i64);
-        assert_eq!(big.err(), Some(number::refused("mass_flux")));
+        number::agrees(two_phase_froude_number_ratio(4_i64, 2_i64, 1_i64, 2_i64), super::super::two_phase_froude_number(4.0, 2.0, 1.0, 2.0).unwrap());
     }
 
     #[test]
     fn two_phase_weber_number_forms() {
-        assert_eq!(two_phase_weber_number_ratio(4_i64, 2_i64, 1_i64, 2_i64), super::super::two_phase_weber_number(4.0, 2.0, 1.0, 2.0));
-        let big = two_phase_weber_number_ratio(9_007_199_254_740_993_i64, 2_i64, 1_i64, 2_i64);
-        assert_eq!(big.err(), Some(number::refused("mass_flux")));
+        number::agrees(two_phase_weber_number_ratio(4_i64, 2_i64, 1_i64, 2_i64), super::super::two_phase_weber_number(4.0, 2.0, 1.0, 2.0).unwrap());
     }
 }

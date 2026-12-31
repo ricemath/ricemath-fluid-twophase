@@ -58,4 +58,38 @@ pub fn lockhart_martinelli_xtt_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn slip_void_fraction_forms() {
+        assert_eq!(slip_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64), super::super::slip_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2.0));
+        let big = slip_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2_i64);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn homogeneous_void_fraction_forms() {
+        assert_eq!(homogeneous_void_fraction_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::homogeneous_void_fraction(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = homogeneous_void_fraction_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn homogeneous_density_forms() {
+        assert_eq!(homogeneous_density_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::homogeneous_density(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = homogeneous_density_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mcadams_viscosity_forms() {
+        assert_eq!(mcadams_viscosity_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::mcadams_viscosity(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = mcadams_viscosity_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn lockhart_martinelli_xtt_forms() {
+        assert_eq!(lockhart_martinelli_xtt_ratio((1, 2), crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()), super::super::lockhart_martinelli_xtt(0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()));
+        let big = lockhart_martinelli_xtt_ratio(9_007_199_254_740_993_i64, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap());
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-zivi_void_fraction	yes	native	yes	rounded	yes		?	
-chisholm_void_fraction	yes	native	yes	rounded	yes		?	
-smith_void_fraction	yes	native	yes	rounded	yes		?	
-armand_void_fraction	yes	native	yes	rounded	yes		?	
-lockhart_martinelli_void_fraction	yes	native	yes	rounded	yes		?	
-fauske_void_fraction	yes	native	yes	rounded	yes		?	
-huq_loth_void_fraction	yes	native	yes	rounded	yes		?	
-baroczy_void_fraction	yes	native	yes	rounded	yes		?	
+zivi_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+chisholm_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+smith_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+armand_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+lockhart_martinelli_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+fauske_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+huq_loth_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+baroczy_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	

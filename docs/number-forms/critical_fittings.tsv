@@ -3,5 +3,5 @@ critical_pressure_ratio_leung	yes	native	yes	rounded	yes		1.0_f64
 critical_mass_flux_leung	yes	native	yes	rounded	yes		1.0_f64, 1.0e6, 800.0	
 critical_slip_ratio_fauske	yes	native	yes	rounded	yes		1000.0_f64, 10.0	
 critical_slip_ratio_moody	yes	native	yes	rounded	yes		1000.0_f64, 1.0	
-fitting_multiplier_homogeneous	yes	native	yes	rounded	yes		0.0_f64, 1000.0, 1.0	
-fitting_multiplier_chisholm	yes	native	yes	rounded	yes		1.0_f64, 1000.0, 1.0, 5.0	
+fitting_multiplier_homogeneous	yes	native	yes	exact	yes	1 + x * (rho_liquid / rho_gas - 1)	0.0_f64, 1000.0, 1.0	
+fitting_multiplier_chisholm	yes	native	yes	exact	yes	1 + (rho_liquid / rho_gas - 1) * (b * x * (1 - x) + x**2)	1.0_f64, 1000.0, 1.0, 5.0	

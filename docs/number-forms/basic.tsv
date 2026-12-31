@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-slip_void_fraction	yes	native	yes	rounded	yes		?	
-homogeneous_void_fraction	yes	native	yes	rounded	yes		?	
-homogeneous_density	yes	native	yes	rounded	yes		?	
-mcadams_viscosity	yes	native	yes	rounded	yes		?	
-lockhart_martinelli_xtt	yes	native	yes	rounded	yes		?	
+slip_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap(), 2.0	
+homogeneous_void_fraction	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+homogeneous_density	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+mcadams_viscosity	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
+lockhart_martinelli_xtt	yes	native	yes	rounded	yes		0.5, crate::Phases::new(1000.0_f64, 1.0, 0.001, 0.00001).unwrap()	
