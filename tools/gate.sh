@@ -69,7 +69,7 @@ require_tools aarch64-linux-gnu-gcc qemu-aarch64 c++ cargo cc clang-tidy cobc cp
   jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
   gprbuild gprls gnatformat gnatcheck gnatprove R Rscript kotlinc php swift maturin eslint prettier pkg-config \
-  ar as ld rustc bash sh awk cat chmod cp cut diff dirname env find git grep head make mkdir mktemp nice readlink sed sort tar tee touch uname
+  ar as ld rustc bash sh awk basename cat chmod cmp cp cut diff dirname env find git grep head ls make mkdir mktemp nice readlink rm sed sort tar tee touch uname
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not

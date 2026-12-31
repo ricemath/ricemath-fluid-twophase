@@ -599,3 +599,10 @@ test('Given no ruff, when the lint checker runs, then it reports a missing tool'
   ], { env: { PATH: '' }, encoding: 'utf8', timeout: 5000 });
   assert.equal(result.status, 0, result.stderr);
 });
+
+for (const tool of ['basename', 'cmp', 'ls', 'rm']) {
+  test(`Given missing ${tool}, when the gate checks shell prerequisites, then it fails before generation`, () => {
+    assert.ok(tools.includes(tool), `${tool} is started by the gate or its source-package scripts`);
+    failsBeforeBuild(runGate({ missingTool: tool }), tool);
+  });
+}

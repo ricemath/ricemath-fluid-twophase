@@ -1,0 +1,1 @@
+- Check basename, cmp, ls and rm with the other gate prerequisites so missing shell tools fail before generation or builds.
