@@ -115,9 +115,14 @@ use crate::phases::Phases;
 /// largest value of the type; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
-/// phase pipe flow (paper, 1979 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn friedel_multiplier<T: Float>(
@@ -212,9 +217,14 @@ pub fn friedel_multiplier<T: Float>(
 /// largest value of the type; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
-/// phase pipe flow (paper, 1979 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn two_phase_froude_number<T: Float>(
@@ -286,9 +296,14 @@ pub fn two_phase_froude_number<T: Float>(
 /// largest value of the type; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Friedel, L., improved friction pressure drop correlations for horizontal and vertical two-
-/// phase pipe flow (paper, 1979 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Friedel, L., improved friction pressure drop correlations for horizontal and vertical
+/// two-phase pipe flow (paper, 1979 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: friedel1979
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn two_phase_weber_number<T: Float>(

@@ -66,9 +66,14 @@ use crate::phases::Phases;
 /// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
-/// model)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T, Error> {
@@ -134,9 +139,14 @@ pub fn void_weighted_density<T: Float>(alpha: T, phases: Phases<T>) -> Result<T,
 /// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
-/// model)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {
@@ -201,7 +211,10 @@ pub fn momentum_density<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T
 /// finite in (0, 1); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier and Thome, separated-flow model
+/// - source: "Collier and Thome, separated-flow model"
+/// locator: missing
+/// read: none
+/// work: collier-thome
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn acceleration_pressure_change<T: Float>(
@@ -272,7 +285,10 @@ pub fn acceleration_pressure_change<T: Float>(
 /// finite in (0, 1); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier and Thome, separated-flow model
+/// - source: "Collier and Thome, separated-flow model"
+/// locator: missing
+/// read: none
+/// work: collier-thome
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_acceleration_pressure_change<T: Float>(
@@ -347,9 +363,14 @@ pub fn homogeneous_acceleration_pressure_change<T: Float>(
 /// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
-/// model)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn hydrostatic_gradient<T: Float>(
@@ -424,9 +445,14 @@ pub fn hydrostatic_gradient<T: Float>(
 /// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
-/// model)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -> Result<T, Error> {
@@ -495,9 +521,14 @@ pub fn gas_velocity<T: Float>(x: T, alpha: T, phases: Phases<T>, mass_flux: T) -
 /// 1]; g finite > 0; sin_angle finite in [-1, 1]; mass_flux finite >= 0; Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the separated-flow
-/// model)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// separated-flow model)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn liquid_velocity<T: Float>(

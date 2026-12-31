@@ -127,11 +127,19 @@ pub const CHISHOLM_C_VV: f64 = 5.0;
 /// the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
-/// (paper, 1967 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-
+/// phase flow (paper, 1967 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: chisholm1967
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Error> {
@@ -198,11 +206,19 @@ pub fn martinelli_parameter<T: Float>(dp_liquid: T, dp_gas: T) -> Result<T, Erro
 /// the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
-/// (paper, 1967 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-
+/// phase flow (paper, 1967 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: chisholm1967
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
@@ -268,11 +284,19 @@ pub fn chisholm_liquid_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Er
 /// the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
-/// (paper, 1967 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-
+/// phase flow (paper, 1967 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: chisholm1967
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error> {
@@ -340,11 +364,19 @@ pub fn chisholm_gas_multiplier<T: Float>(martinelli: T, c: T) -> Result<T, Error
 /// the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-phase flow
-/// (paper, 1967 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "Chisholm, D., a theoretical basis for the Lockhart-Martinelli correlation for two-
+/// phase flow (paper, 1967 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: chisholm1967
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> Result<T, Error> {
@@ -404,8 +436,13 @@ pub fn lockhart_martinelli_gradient<T: Float>(dp_liquid: T, dp_gas: T, c: T) -> 
 /// Nonfinite results give NoValue.
 ///
 /// Spec citations (not read; no new source claim):
-/// - Chisholm (1973), commonly quoted B-coefficient form
-/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// - source: "Chisholm (1973), commonly quoted B-coefficient form"
+/// locator: missing
+/// read: none
+/// work: chisholm1973
+/// - source: "fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only"
+/// locator: "route X values; no source read"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Error> {
@@ -479,8 +516,13 @@ pub fn chisholm_b_coefficient<T: Float>(gamma: T, mass_flux: T) -> Result<T, Err
 /// Nonfinite results give NoValue.
 ///
 /// Spec citations (not read; no new source claim):
-/// - Chisholm (1973), commonly quoted B-coefficient form
-/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// - source: "Chisholm (1973), commonly quoted B-coefficient form"
+/// locator: missing
+/// read: none
+/// work: chisholm1973
+/// - source: "fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only"
+/// locator: "route X values; no source read"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_multiplier<T: Float>(
@@ -551,8 +593,13 @@ pub fn chisholm_b_multiplier<T: Float>(
 /// Nonfinite results give NoValue.
 ///
 /// Spec citations (not read; no new source claim):
-/// - Chisholm (1973), commonly quoted B-coefficient form
-/// - fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only
+/// - source: "Chisholm (1973), commonly quoted B-coefficient form"
+/// locator: missing
+/// read: none
+/// work: chisholm1973
+/// - source: "fluids 1.3.1 (MIT), Chisholm and one_phase_dP called for values only"
+/// locator: "route X values; no source read"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_b_gradient<T: Float>(

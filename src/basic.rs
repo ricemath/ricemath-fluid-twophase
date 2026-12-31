@@ -89,11 +89,19 @@ use num_core::{BaseFloat, Dual, Real};
 /// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
-/// cited; the mixture viscosity)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
@@ -159,11 +167,19 @@ pub fn slip_void_fraction<T: Real>(x: T, phases: Phases<T>, slip: T) -> Result<T
 /// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
-/// cited; the mixture viscosity)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -229,11 +245,19 @@ pub fn homogeneous_void_fraction<T: Real>(x: T, phases: Phases<T>) -> Result<T, 
 /// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
-/// cited; the mixture viscosity)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -297,11 +321,19 @@ pub fn homogeneous_density<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
-/// cited; the mixture viscosity)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -377,11 +409,19 @@ pub fn mcadams_viscosity<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {
 /// Xtt NoValue at x = 0; no correlation range is checked (PLAN.md design point C4)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for isothermal two-
-/// phase two-component flow in pipes (paper, 1949 as commonly cited)
-/// - McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as commonly
-/// cited; the mixture viscosity)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Lockhart, R. W. and Martinelli, R. C., the proposed correlation of data for
+/// isothermal two-phase two-component flow in pipes (paper, 1949 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: lockhart1949
+/// - source: "McAdams, W. H. and others, the vaporization inside horizontal tubes (paper, 1942 as
+/// commonly cited; the mixture viscosity)"
+/// locator: "missing"
+/// read: none
+/// work: mcadams1942
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_xtt<T: Real>(x: T, phases: Phases<T>) -> Result<T, Error> {

@@ -2662,6 +2662,8 @@ fn spec_text(text: &str) -> String {
 fn d6_4_spec_text_in_function_docs() {
     let functions = pub_fns();
     let mut count = 0;
+    assert_ne!(spec_text("rho_g^0.5"), spec_text("rho_g^0.05"));
+    assert_ne!(spec_text("1 - x"), spec_text("1 + x"));
     for (_, spec) in spec_files() {
         let names = spec
             .lines()
@@ -2673,9 +2675,16 @@ fn d6_4_spec_text_in_function_docs() {
             let doc = spec_text(&function.doc);
             for line in spec.lines() {
                 let line = line.trim();
-                let value = ["formula:", "range_note:", "- source:"]
-                    .iter()
-                    .find_map(|key| line.strip_prefix(key));
+                let value = [
+                    "formula:",
+                    "range_note:",
+                    "- source:",
+                    "locator:",
+                    "read:",
+                    "work:",
+                ]
+                .iter()
+                .find_map(|key| line.strip_prefix(key));
                 if let Some(value) = value {
                     assert!(doc.contains(&spec_text(value)), "{name}: missing {line}");
                 }

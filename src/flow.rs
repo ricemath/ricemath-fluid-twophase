@@ -100,8 +100,12 @@ use crate::phases::Phases;
 /// denominator or x > 1 gives NoValue; phases follow Phases::new
 ///
 /// Spec citations (not read; no new source claim):
-/// - drift-flux relation (commonly quoted form; inverse derived algebraically)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "drift-flux relation (commonly quoted form; inverse derived algebraically)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn drift_flux_quality<T: Float>(
@@ -187,8 +191,12 @@ pub fn drift_flux_quality<T: Float>(
 /// denominator or x > 1 gives NoValue; phases follow Phases::new
 ///
 /// Spec citations (not read; no new source claim):
-/// - drift-flux relation (commonly quoted form; inverse derived algebraically)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "drift-flux relation (commonly quoted form; inverse derived algebraically)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn total_superficial_velocity<T: Float>(
@@ -256,9 +264,14 @@ pub fn total_superficial_velocity<T: Float>(
 /// (else InvalidInput h_gas); x_e is not clamped
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
-/// the flow quantities)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn superficial_gas_velocity<T: Float>(
@@ -324,9 +337,14 @@ pub fn superficial_gas_velocity<T: Float>(
 /// (else InvalidInput h_gas); x_e is not clamped
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
-/// the flow quantities)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn superficial_liquid_velocity<T: Float>(
@@ -394,9 +412,14 @@ pub fn superficial_liquid_velocity<T: Float>(
 /// (else InvalidInput h_gas); x_e is not clamped
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
-/// the flow quantities)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Result<T, Error> {
@@ -469,9 +492,14 @@ pub fn equilibrium_quality<T: Float>(enthalpy: T, h_liquid: T, h_gas: T) -> Resu
 /// (else InvalidInput h_gas); x_e is not clamped
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
-/// the flow quantities)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T, Error> {
@@ -538,9 +566,14 @@ pub fn slip_quality<T: Float>(alpha: T, phases: Phases<T>, slip: T) -> Result<T,
 /// (else InvalidInput h_gas); x_e is not clamped
 ///
 /// Spec citations (not read; no new source claim):
-/// - Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the definitions of
-/// the flow quantities)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Collier, J. G. and Thome, J. R., Convective Boiling and Condensation (book; the
+/// definitions of the flow quantities)"
+/// locator: "missing"
+/// read: none
+/// work: collier-thome
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn slip_ratio<T: Float>(x: T, alpha: T, phases: Phases<T>) -> Result<T, Error> {

@@ -31,12 +31,17 @@ def contracts() -> dict[str, str]:
             continue
         fields = {}
         sources = []
+        in_citations = False
         for line in lines:
             if line.startswith(("functions:", "formula:", "range_note:")):
                 key, value = line.split(":", 1)
                 fields[key] = value.strip().strip('"')
-            if line.strip().startswith("- source:"):
-                sources.append(line.split(":", 1)[1].strip().strip('"'))
+            if line == "citations:":
+                in_citations = True
+            elif line and not line.startswith(" "):
+                in_citations = False
+            elif in_citations and line.strip():
+                sources.append(line.strip())
         content = [
             "# Specification",
             "",
@@ -50,7 +55,7 @@ def contracts() -> dict[str, str]:
             "Domain: " + fields["range_note"],
             "",
             "Spec citations (not read; no new source claim):",
-            *["- " + source for source in sources],
+            *sources,
             "```",
         ]
         section = (

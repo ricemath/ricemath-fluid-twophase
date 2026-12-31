@@ -110,13 +110,21 @@ use crate::phases::Phases;
 /// finite >= 0 (else InvalidInput with the name); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow systems
-/// (paper, 1965 as commonly cited; the drift-flux model)
-/// - Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the subcooled
-/// and quality boiling regions (paper, 1970 as commonly cited)
-/// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
-/// Atlas, 1993 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow
+/// systems (paper, 1965 as commonly cited; the drift-flux model)"
+/// locator: "missing"
+/// read: none
+/// - source: "Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the
+/// subcooled and quality boiling regions (paper, 1970 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI
+/// Heat Atlas, 1993 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn drift_flux_void_fraction<T: Float>(
@@ -198,13 +206,21 @@ pub fn drift_flux_void_fraction<T: Float>(
 /// finite >= 0 (else InvalidInput with the name); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow systems
-/// (paper, 1965 as commonly cited; the drift-flux model)
-/// - Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the subcooled
-/// and quality boiling regions (paper, 1970 as commonly cited)
-/// - Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI Heat
-/// Atlas, 1993 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zuber, N. and Findlay, J. A., the average volumetric concentration in two-phase flow
+/// systems (paper, 1965 as commonly cited; the drift-flux model)"
+/// locator: "missing"
+/// read: none
+/// - source: "Rouhani, S. Z. and Axelsson, E., the calculation of the void volume fraction in the
+/// subcooled and quality boiling regions (paper, 1970 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Steiner, D., the form of the Rouhani-Axelsson correlation for horizontal tubes (VDI
+/// Heat Atlas, 1993 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_void_fraction<T: Float>(
@@ -293,9 +309,13 @@ pub fn rouhani_axelsson_void_fraction<T: Float>(
 /// name, in argument order); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
-/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.;
+/// Dix, G. E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -363,9 +383,13 @@ pub fn gregory_scott_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<
 /// name, in argument order); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
-/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.;
+/// Dix, G. E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
@@ -448,9 +472,13 @@ pub fn nicklin_wilkes_davidson_void_fraction<T: Float>(
 /// name, in argument order); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
-/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.;
+/// Dix, G. E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn dix_void_fraction<T: Float>(
@@ -540,9 +568,13 @@ pub fn dix_void_fraction<T: Float>(
 /// name, in argument order); Phases rules
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.; Dix, G.
-/// E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Gregory, G. A. and Scott, D. S.; Nicklin, D. J., Wilkes, J. O. and Davidson, J. F.;
+/// Dix, G. E.; Rouhani, S. Z. and Axelsson, E. (papers, as commonly cited; the quoted forms)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn rouhani_axelsson_2_void_fraction<T: Float>(

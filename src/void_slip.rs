@@ -85,15 +85,27 @@ pub const SMITH_K: f64 = 0.4;
 /// (the published ranges were not read)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964
-/// as commonly cited)
-/// - Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)
-/// - Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)
-/// - Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes
-/// (paper, 1946 as commonly cited)
-/// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
-/// cited; the form 1 / (1 + 0.28 Xtt^0.71))
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -158,15 +170,27 @@ pub fn zivi_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error>
 /// (the published ranges were not read)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964
-/// as commonly cited)
-/// - Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)
-/// - Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)
-/// - Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes
-/// (paper, 1946 as commonly cited)
-/// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
-/// cited; the form 1 / (1 + 0.28 Xtt^0.71))
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -231,15 +255,27 @@ pub fn chisholm_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// (the published ranges were not read)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964
-/// as commonly cited)
-/// - Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)
-/// - Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)
-/// - Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes
-/// (paper, 1946 as commonly cited)
-/// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
-/// cited; the form 1 / (1 + 0.28 Xtt^0.71))
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -306,15 +342,27 @@ pub fn smith_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error
 /// (the published ranges were not read)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964
-/// as commonly cited)
-/// - Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)
-/// - Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)
-/// - Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes
-/// (paper, 1946 as commonly cited)
-/// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
-/// cited; the form 1 / (1 + 0.28 Xtt^0.71))
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -380,15 +428,27 @@ pub fn armand_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// (the published ranges were not read)
 ///
 /// Spec citations (not read; no new source claim):
-/// - Zivi, S. M., the void fraction from the principle of minimum entropy production (paper, 1964
-/// as commonly cited)
-/// - Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)
-/// - Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)
-/// - Armand, A. A., the resistance during the movement of a two-phase system in horizontal pipes
-/// (paper, 1946 as commonly cited)
-/// - Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as commonly
-/// cited; the form 1 / (1 + 0.28 Xtt^0.71))
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Zivi, S. M., the void fraction from the principle of minimum entropy production
+/// (paper, 1964 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Chisholm, D., the slip ratio of two-phase flow (paper, 1973 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Smith, S. L., the void fractions in two-phase flow (paper, 1969 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Armand, A. A., the resistance during the movement of a two-phase system in horizontal
+/// pipes (paper, 1946 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Butterworth, D., a comparison of some void-fraction relationships (paper, 1975 as
+/// commonly cited; the form 1 / (1 + 0.28 Xtt^0.71))"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -453,12 +513,20 @@ pub fn lockhart_martinelli_void_fraction<T: Float>(x: T, phases: Phases<T>) -> R
 /// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)
-/// - Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as commonly
-/// cited)
-/// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
-/// cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -520,12 +588,20 @@ pub fn fauske_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Erro
 /// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)
-/// - Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as commonly
-/// cited)
-/// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
-/// cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {
@@ -589,12 +665,20 @@ pub fn huq_loth_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Er
 /// Domain: x finite in [0, 1] (else InvalidInput x); Phases rules; no correlation range is checked
 ///
 /// Spec citations (not read; no new source claim):
-/// - Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)
-/// - Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as commonly
-/// cited)
-/// - Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as commonly
-/// cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Fauske, H., critical two-phase, steam-water flows (paper, as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Huq, R., Loth, J. L., analytical two-phase flow void prediction method (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "Baroczy, C. J., a systematic correlation for two-phase pressure drop (paper, as
+/// commonly cited)"
+/// locator: "missing"
+/// read: none
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn baroczy_void_fraction<T: Float>(x: T, phases: Phases<T>) -> Result<T, Error> {

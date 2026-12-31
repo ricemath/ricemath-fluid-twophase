@@ -73,9 +73,14 @@ use crate::float::Float;
 /// dp_liquid_only and dp_gas_only finite >= 0; NoValue above the largest value of the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase
-/// flow in pipes (paper, 1986 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for
+/// two-phase flow in pipes (paper, 1986 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: muller1986
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn friction_gradient<T: Float>(
@@ -147,9 +152,14 @@ pub fn friction_gradient<T: Float>(
 /// dp_liquid_only and dp_gas_only finite >= 0; NoValue above the largest value of the type
 ///
 /// Spec citations (not read; no new source claim):
-/// - Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for two-phase
-/// flow in pipes (paper, 1986 as commonly cited)
-/// - fluids (MIT), fluids 1.3.1
+/// - source: "Muller-Steinhagen, H. and Heck, K., a simple friction pressure drop correlation for
+/// two-phase flow in pipes (paper, 1986 as commonly cited)"
+/// locator: "missing"
+/// read: none
+/// work: muller1986
+/// - source: "fluids (MIT), fluids 1.3.1"
+/// locator: "route X values only (called for values; its source was not read)"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn muller_steinhagen_heck_gradient<T: Float>(
@@ -206,8 +216,13 @@ pub fn muller_steinhagen_heck_gradient<T: Float>(
 /// argument order; NoValue for nonfinite results. Extrapolates outside any published range.
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gronnerud (commonly quoted form; no paper read)
-/// - fluids 1.3.1 (MIT), called for values only
+/// - source: "Gronnerud (commonly quoted form; no paper read)"
+/// locator: missing
+/// read: none
+/// work: gronnerud
+/// - source: "fluids 1.3.1 (MIT), called for values only"
+/// locator: "Gronnerud / one_phase_dP; source not read"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn gronnerud_multiplier<T: Float>(
@@ -277,8 +292,13 @@ pub fn gronnerud_multiplier<T: Float>(
 /// argument order; NoValue for nonfinite results. Extrapolates outside any published range.
 ///
 /// Spec citations (not read; no new source claim):
-/// - Gronnerud (commonly quoted form; no paper read)
-/// - fluids 1.3.1 (MIT), called for values only
+/// - source: "Gronnerud (commonly quoted form; no paper read)"
+/// locator: missing
+/// read: none
+/// work: gronnerud
+/// - source: "fluids 1.3.1 (MIT), called for values only"
+/// locator: "Gronnerud / one_phase_dP; source not read"
+/// read: none
 /// ```
 /// <!-- sverif-spec:end -->
 pub fn gronnerud_gradient<T: Float>(
