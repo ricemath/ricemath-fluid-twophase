@@ -1,0 +1,47 @@
+How much pipe area does gas fill if both fluids move at the same speed?	homogeneous_void_fraction
+What is the mixture mass per volume when both phases move equally fast?	homogeneous_density
+What is the viscosity of the gas liquid mixture?	mcadams_viscosity
+What share of the pipe is gas if I know the gas to liquid speed ratio?	slip_void_fraction
+What gas area share uses a cube root estimate of the speed difference?	zivi_void_fraction
+What gas area share uses a square root estimate of the speed difference?	fauske_void_fraction
+How much gas area is predicted when part of the liquid travels with gas?	smith_void_fraction
+What gas holdup estimate accounts for both densities and viscosities?	baroczy_void_fraction
+How much gas area is predicted from my distribution coefficient and rising gas speed?	drift_flux_void_fraction
+How much gas fills a pipe with large rising bubbles?	nicklin_wilkes_davidson_void_fraction
+What gas mass share gives my measured gas area share in a drift model?	drift_flux_quality
+How fast would the gas move if it alone filled the pipe?	superficial_gas_velocity
+How fast would the liquid move if it alone filled the pipe?	superficial_liquid_velocity
+What is the combined volume flow per pipe area?	total_superficial_velocity
+What is the steam mass fraction from the mixture heat content?	equilibrium_quality
+How do I recover gas mass share from gas area share and a known slip?	slip_quality
+How many times faster is gas than liquid from the mass and area shares?	slip_ratio
+What pressure loss per metre does one fluid have from its Darcy factor?	friction_gradient
+How do I compare liquid and gas pressure losses with a square root ratio?	martinelli_parameter
+What is the pressure loss factor relative to the gas at its own flow rate?	chisholm_gas_multiplier
+What is the pressure loss factor relative to the liquid at its own flow rate?	chisholm_liquid_multiplier
+What is the combined friction pressure loss from phase alone losses?	lockhart_martinelli_gradient
+What coefficient for pipe friction depends on mass flux and reference losses?	chisholm_b_coefficient
+What friction pressure gradient depends on mass flux and whole flow reference losses?	chisholm_b_gradient
+What pressure loss multiplier accounts for surface tension?	friedel_multiplier
+How strong is flow inertia compared with gravity?	two_phase_froude_number
+How strong is flow inertia compared with surface tension?	two_phase_weber_number
+What is the interpolated pressure loss from whole flow liquid and gas references?	muller_steinhagen_heck_gradient
+What is the mixture mass per volume from a measured gas area share?	void_weighted_density
+What effective density describes momentum with unequal gas and liquid speeds?	momentum_density
+What pressure change comes from acceleration between inlet and outlet with unequal speeds?	acceleration_pressure_change
+What pressure change comes from acceleration between inlet and outlet at equal speeds?	homogeneous_acceleration_pressure_change
+What pressure change per metre comes from fluid weight and pipe slope?	hydrostatic_gradient
+How fast does the gas actually move in the gas occupied area?	gas_velocity
+How fast does the liquid actually move in the liquid occupied area?	liquid_velocity
+How much hotter is a boiling water wall than the boiling temperature?	thom_boiling_superheat
+What heat transfer coefficient applies to a boiling pool?	cooper_pool_boiling_htc
+What increases the moving liquid contribution to boiling heat transfer?	chen_enhancement_factor
+What reduces the bubble forming part of heat transfer in moving flow?	chen_suppression_factor
+What is the heat transfer coefficient for a condensing film on a vertical plate?	nusselt_vertical_condensation_htc
+What is the heat transfer coefficient for condensation inside a tube?	shah_condensation_htc
+What is the limiting mass flow per area from upstream pressure and density?	critical_mass_flux_leung
+What is the critical pressure divided by upstream pressure?	critical_pressure_ratio_leung
+What critical gas to liquid speed ratio uses a square root of density ratio?	critical_slip_ratio_fauske
+What critical gas to liquid speed ratio uses a cube root of density ratio?	critical_slip_ratio_moody
+What local fitting loss multiplier assumes equal phase speeds?	fitting_multiplier_homogeneous
+What local fitting loss multiplier uses a coefficient I supply?	fitting_multiplier_chisholm
