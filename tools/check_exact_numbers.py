@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 QUOTED = re.compile(
-    r\x27r(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)\x27
-    r\x27|"(?:\\[\s\S]|[^"\\])*"\x27
-    r"|\x27(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|[^\n])|[^\x27\\\n])\x27"
+    r'r(?P<hashes>\#*)"[\s\S]*?"(?P=hashes)'
+    r'|"(?:\\[\s\S]|[^"\\])*"'
+    r"|'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|[^\n])|[^'\\\n])'"
 )
 DIGITS = r"[0-9][0-9_]*"
 TOKENS = re.compile(
@@ -76,9 +76,13 @@ def decimal_literals(code: str) -> list[str]:
     previous = ""
     for match in TOKENS.finditer(code):
         token = match[0]
-        if match.lastgroup == "number" and previous != ".":
-            if re.search(r"[.eE]|f(?:32|64)$", token):
-                literals.append(token)
+        if (
+            match.lastgroup == "number"
+            and previous != "."
+            and not re.search(r"[iu](?:8|16|32|64|128|size)$", token)
+            and re.search(r"[.eE]|f(?:32|64)$", token)
+        ):
+            literals.append(token)
         previous = token
     return literals
 
@@ -136,14 +140,14 @@ def passing_cases() -> tuple[str, ...]:
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        \x27"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#\x27,
+        '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
-        "fn f<\x27a>(x: &\x27a f64) {}",
-        \x27b"0.1"; br##"0.3"##; "escaped \\\"0.2"; \x27 + "\x27x\x27; \x27\\n\x27; \x27\\x30\x27; \x27\\u{31}\x27",
+        "fn f<'a>(x: &'a f64) {}",
+        'b"0.1"; br##"0.3"##; "escaped \\"0.2"; ' + "'x'; '\\n'; '\\x30'; '\\u{31}'",
         "1..=2; 1.; 1.f64_method(); 0xff_u32; 12usize; 12_i64",
         "/* // cited: fake */ 0.125",
-        \x27"#[cfg(test)]"; 0.125\x27,
+        '"#[cfg(test)]"; 0.125',
     )
 
 
@@ -155,7 +159,7 @@ def failing_cases() -> tuple[str, ...]:
         "// cited-begin:", "// cited-begin: Smith 1990\n// cited-end\n0.1",
         "0.1; // note: cited: x", "// exact-ok-begin:",
         "// exact-ok-begin: table generator\n// exact-ok-end\n0.1",
-        \x27"// cited: fake"; 0.1\x27, "/* #[cfg(test)] */\n0.1",
+        '"// cited: fake"; 0.1', "/* #[cfg(test)] */\n0.1",
         "/* // cited-begin: fake */ 0.1", "pair.0 + 0.1",
         "0.1; /* ignored */ // cited:   ",
     )
