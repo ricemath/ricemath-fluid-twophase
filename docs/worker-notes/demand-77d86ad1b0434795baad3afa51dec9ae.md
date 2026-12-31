@@ -9,3 +9,4 @@ C backend built successfully. Extracted documented input units, meanings, result
 Authored all 60 descriptions and 47 questions across nine groups. Catalog uses documented SI units, real spreadsheet aliases and bibliography keys; validating search rankings and example results now.
 All 60 examples and all 47 search questions pass the checker. Catalog output is compact by field to keep both copies within the 3000-line task limit; wheel build and installed-resource checks are in progress.
 Compared every original example with README printed output: 47 matches. Reviewed the 13 added examples against documented dimensions and ranges, including equal fitting factors at b=1 and critical slip square/cube roots.
+Built the abi3 wheel offline with maturin; its output confirms inclusion of assistant.json. Installing into an isolated repository-local venv and running the same four Node checks against the installed compiled backend.
