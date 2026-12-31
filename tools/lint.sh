@@ -126,8 +126,8 @@ lint_matlab() {
 lint_excel() {
     need node || return 1
     type_check excel || return 1
-    need eslint || return 1
-    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+    [ -f "$JS/eslint/bin/eslint.js" ] || { echo "lint: required tool eslint is not installed" >&2; return 1; }
+    node "$JS/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 }
 
 case "${1-}" in
