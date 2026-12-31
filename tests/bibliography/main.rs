@@ -216,3 +216,19 @@ fn a_spec_citation_above_the_register_fails() {
     .unwrap();
     fails_naming(&dir, "citation of smith1990 says read: direct");
 }
+
+// Generated forms share the plain citation; handwritten forms still require entries.
+#[test]
+fn generated_forms_inherit_citations_but_handwritten_ratio_functions_are_checked() {
+    let dir = sample("generated_forms");
+    fs::create_dir_all(dir.join("src/generated")).unwrap();
+    fs::write(
+        dir.join("src/generated/forms.rs"),
+        "pub fn sample_ratio() {}\n",
+    )
+    .unwrap();
+    let (passed, said) = check(&dir);
+    assert!(passed, "{said}");
+    append(&dir, "src/sample.rs", "\npub fn handwritten_ratio() {}\n");
+    fails_naming(&dir, "handwritten_ratio: no entry");
+}
