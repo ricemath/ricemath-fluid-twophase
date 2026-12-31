@@ -585,3 +585,15 @@ for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift',
     }
   });
 }
+
+test('Given a missing tool, target, module and component, when preflight runs, then it reports every failure', () => {
+  const result = runGate({ missingTool: 'cc', missingTarget: targets[0], module: 'testthat', component: 'fmt', missingPackage: '@types/node' });
+  for (const name of ['cc', targets[0], 'testthat', 'rustfmt', '@types/node']) failsBeforeBuild(result, name);
+});
+
+test('Given no ruff, when the lint checker runs, then it reports a missing tool', () => {
+  const result = spawnSync('/usr/bin/python3', ['-I', '-c',
+    'import pathlib, runpy; m = runpy.run_path("tools/lint/check_lints.py"); faults = m["rule5"](pathlib.Path.cwd(), run_ruff=True); assert "MISSING TOOL: ruff" in faults, faults',
+  ], { env: { PATH: '' }, encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 0, result.stderr);
+});

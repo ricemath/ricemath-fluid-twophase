@@ -10,10 +10,6 @@ use std::process::Command;
 mod tool_present;
 use tool_present::tool_present;
 
-fn tool_exists(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
-}
-
 #[cfg(unix)]
 #[test]
 fn generated_cobol_files_are_current() {
@@ -83,7 +79,7 @@ fn readme_shows_plain_calls_first_then_the_measured_section() {
 #[test]
 fn cobol_package_checks_pass() {
     // Given GnuCOBOL, when the measured test runs through the C library, then it passes.
-    if !tool_exists("cobc") {
+    if !tool_present("cobc", "--version") {
         eprintln!("cobc is missing: skipped");
         return;
     }
