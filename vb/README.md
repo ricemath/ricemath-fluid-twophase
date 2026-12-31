@@ -8,7 +8,7 @@ This page is for VB.NET with .NET 10 or newer. VBA in Office (Excel, Word and ot
 
 ## Install
 
-You need .NET 10 or newer and the Rust tool `cargo`. The package is not on a package index. Build it from the source. Do these steps in the repository folder:
+You need .NET 10 or newer. Install version 0.1.2 with `dotnet add package RiceMath.FluidTwophase`. If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
 2. In your own Visual Basic project, add a project reference to the C# project: `dotnet add reference csharp/src/RiceMath.FluidTwophase.csproj`

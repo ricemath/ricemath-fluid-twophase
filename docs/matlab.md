@@ -29,7 +29,7 @@ This library does calculations for a gas and a liquid that flow together in a pi
 
 ## Install
 
-The MATLAB and Octave package is in this repository. It is in no package registry. You build it from a checkout.
+Build the MATLAB and Octave package from the repository source using the steps below.
 
 - **Supported:** Octave 8 or newer with `mkoctfile`, on Linux. MATLAB R2018a or newer on Linux, with a C compiler that MATLAB supports. The build also needs Rust and `cargo`. Other platforms need a new build, because the package holds a binary for one platform and one Octave version.
 - **Octave:** run these commands from the repository root:
@@ -1684,7 +1684,7 @@ Newest first. This list holds only what a MATLAB or Octave user can see.
 - **0.1.1 (2026-12-12):** the MATLAB and Octave binding is in this repository. Build it from a checkout, as the Install section shows. More functions than in 0.1.0: the correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 - **0.1.0 (2026-12-08):** first release of the Rust library. The MATLAB and Octave binding did not exist.
 
-The Rust crate `ricemath-fluid-twophase` is on crates.io (0.1.0 and 0.1.1). The MATLAB and Octave package is in no registry. Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md).
+The Rust crate `ricemath-fluid-twophase` is on crates.io (0.1.0 and 0.1.1). Build the MATLAB and Octave package from the repository source. Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/CHANGELOG.md).
 
 ## Help
 
@@ -1716,7 +1716,7 @@ These notes are for maintainers.
 ### Status of the binding
 
 The functions in `matlab/` call the Rust C library through one MEX gateway.
-They are not published; no File Exchange upload or package distribution is provided.
+Use the source build instructions above to install the MATLAB and Octave package.
 Octave 8 or newer and `mkoctfile` are required for the checked build below.
 The package contains a binary for the platform and Octave ABI used to build it.
 Rebuild it for another platform or Octave ABI.

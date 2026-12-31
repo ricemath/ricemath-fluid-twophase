@@ -10,7 +10,7 @@ There are two ways to get the functions. The **Office add-in** works in Excel on
 
 ## Install
 
-The Excel add-ins are in this repository. They are in no package registry (no AppSource, no npm). You build them from a checkout of the repository.
+Build either Excel add-in from the repository source using the steps below.
 
 **Which one to choose**
 
@@ -1881,7 +1881,7 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid
 
 ### 0.1.1 (2026-12-12)
 
-- The Excel add-ins (Office add-in and XLL) are in this repository. They are in no package registry. Build them from a checkout, as this page and [the XLL page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel-xll.md) show.
+- The Excel add-ins (Office add-in and XLL) are built from a checkout, as this page and [the XLL page](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/docs/excel-xll.md) show.
 - 47 functions at this release, in double precision. They include the new correlations of Fauske, Huq and Loth, Baroczy, Gregory and Scott, Nicklin, Wilkes and Davidson, Dix, Rouhani and Axelsson II, the Chisholm B method, Gronnerud, and the acceleration pressure change.
 
 ### 0.1.0 (2026-12-08)
@@ -1952,7 +1952,7 @@ These notes are for maintainers. The XLL has its own technical text in [the XLL 
 
 ### Status
 
-The Office.js add-in is private. Nothing is published to AppSource or npm. This document completes the Office.js chain; the native XLL chain follows. The package has no runtime dependency; it loads the local WebAssembly wrapper.
+The Office.js add-in uses the local WebAssembly wrapper. This document completes the Office.js chain; the native XLL chain follows. The package has no runtime dependency; it loads the local WebAssembly wrapper.
 
 ### How it works
 

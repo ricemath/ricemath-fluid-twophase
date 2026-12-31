@@ -8,7 +8,7 @@ This library gives you the pressure drop, the void fraction and other values for
 
 You need Java 22 or later, on a desktop or a server. The package does not run on Android. You also need a Kotlin compiler (`kotlinc`) and a JDK with `javac`.
 
-The package is not in a package index. Build it from the source folder. Do these steps in the repository folder:
+Use the Java package with Maven or Gradle as shown in [the Java install instructions](../java/README.md#install). To build the Kotlin layer from source, do these steps in the repository folder:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-twophase-capi`
 2. Compile the Java files: `javac --release 22 -d build/java $(find java/src/main/java -name '*.java')`

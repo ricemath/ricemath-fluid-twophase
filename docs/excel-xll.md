@@ -162,7 +162,7 @@ The second formula gives three cells (value, std_dev, note); enter it as an arra
 
 ## Install and unblock
 
-The XLL supports **64-bit Excel for Windows only**. It is not signed and is not published. The add-in is never code-signed; builds contain no signing step or certificate placeholder. The library and these original interface declarations use the repository licence, MIT OR Apache-2.0.
+The XLL supports **64-bit Excel for Windows only**. It is not signed. The add-in is never code-signed; builds contain no signing step or certificate placeholder. The library and these original interface declarations use the repository licence, MIT OR Apache-2.0.
 
 1. Copy `ricemath_fluidtwophase.xll` to a trusted local folder whose contents you control. Use only an add-in whose origin you trust.
 2. For a downloaded file, right-click the XLL in Windows Explorer, choose **Properties**, tick **Unblock** if shown, and choose **Apply**, then **OK**. Do this before adding the file to Excel.
