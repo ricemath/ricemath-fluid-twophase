@@ -19,7 +19,8 @@ SOURCES = ROOT / "capi" / "src"
 OUTPUT = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 CRATE = "ricemath_fluid_twophase_capi"
 DECLARATION = re.compile(r"\b(rm_fluid_?twophase_[a-z0-9_]+)\(")
-MODULES = ("measured", "uncertain", "number_forms")
+# Number forms are re-exported at the crate root; their module is private.
+MODULES = ("measured", "uncertain")
 
 
 def exported_names() -> list[str]:
