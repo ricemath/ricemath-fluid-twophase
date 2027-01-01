@@ -39,6 +39,10 @@ for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
     next if $name =~ / _f32 \z /x;
     like( $api // q{}, qr/ ^ \| \s \[ ` \Q$name\E ` \] /mx, "$name has an index row" );
     like( $api // q{}, qr/ ^ \#\#\# \s ` \Q$name\E ` $ /mx, "$name has its own section" );
+    if ( $name eq 'phases_new' ) {
+        like( $api // q{}, qr/constructor uses double precision/x, 'constructor precision documented' );
+        next;
+    }
     like( $api // q{}, qr/ `\Q$name\E_f32` /x,              "$name names its f32 partner" );
 }
 
