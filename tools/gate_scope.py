@@ -68,12 +68,12 @@ def owner(name: str) -> str | None:
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         return support_owner(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
+        patterns = (
+            rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            for stem in stems
+        )
+        if name.startswith(folders) or any(re.fullmatch(pattern, name) for pattern in patterns):
             return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
     if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
         # The C examples read this page; a change must still exercise them.
         return None if name == "docs/c-api.md" else ""
@@ -289,6 +289,15 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            for name in (
+                f"tools/gate.d/13-{stem}-tests.sh",
+                f"tools/language_gaps/{stem}.txt",
+                f"tools/lint/{stem}.toml",
+            ):
+                if owner(name) != lang:
+                    errors.append(f"{name}: wrong support-file owner")
     errors.extend(selection_tests(text))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
