@@ -90,23 +90,24 @@ await test("missing required tools fail the gate without changing the package", 
   const before = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
-  const guard = /^require_tool\(\) \{[\s\S]*?^\}/m.exec(gate)?.[0];
-  const requiredTools = /^require_tools ([\s\S]*?)\n\n/m.exec(gate)?.[1];
-  assert.ok(guard, "gate defines the tool guard");
-  assert.ok(requiredTools, "gate calls the prerequisite check");
+  const preflightEnd = gate.indexOf('\ncd "$(dirname "$0")/.."');
+  assert.ok(preflightEnd > 0, "prerequisites end before the gate changes directory");
+  const preflight = gate.slice(0, preflightEnd);
+  // Hide module-probe tools too, so this regression performs only executable checks.
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(requiredTools.split(/\s+/).includes(tool), `${tool} is required by the gate`);
     const result: SpawnSyncReturns<string> = spawnSync(
       "bash",
       [
         "-c",
-        `set -euo pipefail
-command() {
-  if [ "$1" = -v ] && [ "$2" = "${tool}" ]; then return 1; fi
+        `command() {
+  if [ "$1" = -v ]; then
+    case "$2" in
+      "${tool}"|rustup|perl|python3|cargo|Rscript|gprls|php) return 1 ;;
+    esac
+  fi
   builtin command "$@"
 }
-${guard}
-require_tool ${tool}`,
+${preflight}`,
         "tools/gate.sh",
       ],
       { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 1000 },
