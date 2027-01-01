@@ -4,7 +4,6 @@ Each language folder of this library should have each function of the C header. 
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | *_ratio | the forms of this language come with its own task |
 | ada | *_i64 | the forms of this language come with its own task |
 | cobol | *_ratio | the forms of this language come with its own task |
@@ -29,6 +28,4 @@ Each language folder of this library should have each function of the C header. 
 | r | *_i64 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-=======
 | r | phases_new | the name is phases |
->>>>>>> abbfae157072b3760e384ef5288a9428b2947472

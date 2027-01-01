@@ -855,3 +855,12 @@ For an offline source build, use `tools/gate.sh`: its Java step uses `javac` and
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## C number forms
+
+The C header also declares these forms for functions that have a plain C form:
+
+- `*_ratio`: the forms of this language come with its own task.
+- `*_i64`: the forms of this language come with its own task.
+
+The coverage test checks these exceptions and still requires every plain and float Java method.
