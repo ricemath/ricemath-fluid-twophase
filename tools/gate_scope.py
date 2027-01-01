@@ -205,7 +205,9 @@ def shorten_steps(text: str, langs: set[str]) -> tuple[str, list[str]]:
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     # This repository-wide dispatcher otherwise runs the omitted language linters again.
     selected = " ".join(sorted(langs - {"rust"}))
-    short = short.replace("sh tools/lint.sh --all", f"sh tools/lint.sh {selected}" if selected else ":")
+    short = short.replace(
+        "sh tools/lint.sh --all", f"sh tools/lint.sh {selected}" if selected else ":"
+    )
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
