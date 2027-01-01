@@ -143,7 +143,7 @@ The test names below are in tests/sverif.rs unless another file is named.
 | F5, cancellation bounds | C | closed | `fresh_points_f64` and `fresh_points_f32` pass, including reversed gradient order and the spec term-magnitude bound. No tolerance changed. |
 | F6, overflow error kinds | B | closed | `f6_slip_overflow_gives_no_value_f64_f32` and `d3_9_10_18_19_extreme_positive_inputs_f64_f32` pass; no known-case exemption remains. |
 | F7, units | C | closed | `d6_1_d6_2_docs_state_units_and_f32_rule` passes with no known unit gap. |
-| F8, f32 rule | C | closed | The same test passes with no known precision-rule gap. |
+| F8, f32 rule | C | closed | `d6_1_d6_2_docs_state_units_and_f32_rule` passes with no known precision-rule gap. |
 | F9, acceleration fixtures | C | closed | `d7_1_fixture_headers_name_generator_and_versions` and `d7_6_fixture_rows_per_function` pass without known exceptions; `python3 -I tools/check_fixtures.py` reports 12 matching manifest files. This closes fixture header/coverage defects, not the separate fresh-point generator failure F12. |
 | F10, range disclaimers | C | closed | `d6_5_no_read_claim_and_no_range_check_stated` passes with no known range-note gap. |
 | F11, upstream helper naming | C | closed | `upstream_names_map_to_crate_or_reason` passes, including the reason for `one_phase_dP`. |
@@ -259,6 +259,18 @@ Other skipped claims and limits:
 - D7.8 remains a factory validation step under the explicit session restriction;
   the historical gate success is not evidence for this base. No check or gate
   step was weakened, and no full-gate command was invoked here.
+
+Additional focused validation:
+
+- `MW_TEST_SELECT=0 nice -n 10 mw-test --full tests/sverif.rs --no-default-features`:
+  66 passed, 0 failed, 0 ignored; binary runtime 12.59 seconds.
+- `MW_TEST_SELECT=0 nice -n 10 mw-test --full tests/basic.rs tests/chisholm.rs tests/flow.rs tests/friedel.rs tests/gradient.rs tests/separated.rs tests/void_drift.rs tests/void_slip.rs tests/acceleration.rs tests/chisholm_b.rs tests/drift_2.rs tests/flow_2.rs tests/gronnerud.rs tests/void_slip_2.rs tests/plain_api_unchanged.rs tests/replay_guard.rs tests/mutants_1_float.rs tests/mutants_2_chisholm_flow.rs`:
+  exit 0 in 8 seconds for all 18 selected targets. This includes the actual
+  acceleration fixture replays, the pinned API and the mutation regression tests.
+- From go/, `nice -n 10 go test -tags ricemath_capi -count=1 ./cgo`:
+  exit 0, package tests pass in 0.630 seconds.
+- `nice -n 10 cargo test --offline --locked -j 2 --doc`:
+  197 passed, 0 failed, 0 ignored; all doctests complete in 1.70 seconds.
 
 Current grade: C, the lowest open finding grade (F4 B, F12 C).
 The repaired repository checks close their original defects, but do not close
