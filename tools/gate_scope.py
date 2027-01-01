@@ -54,7 +54,7 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -62,25 +62,35 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
+            support = (
+                rf"tools/(gate\.d/\d\d-[^/]*|language_gaps/|lint/(?:[^/]+/)*)"
+                rf"{re.escape(stem)}(?:[_.-][^/]*)?\.[^/]+"
+            )
+            if re.fullmatch(own, name) or re.fullmatch(support, name):
                 return lang
+    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+        # The C examples read this page; a change must still exercise them.
+        return None if name == "docs/c-api.md" else ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -88,6 +98,10 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in {"Python lint v1", "Python: package name prefix is pyrmath"}:
+        return None
+    if title.startswith("C library:") or title == "C lint v1":
+        return "capi"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -155,12 +169,25 @@ def folders(body: str) -> set[str]:
 
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
+    # Inline task parts in subshells, as the original loop does, so their steps can be scoped
+    # and their build inputs participate in the same dependency check as the main gate.
+    loop = re.compile(r"for part in tools/gate\.d/[^\n]+\n.*?^done\n", re.MULTILINE | re.DOTALL)
+    expanded = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        body, _ = shorten_steps(path.read_text(), langs)
+        expanded.append("(\n" + body + "\n)\n")
+    text = loop.sub(lambda _: "".join(expanded), text)
+    return shorten_steps(text, langs)
+
+
+def shorten_steps(text: str, langs: set[str]) -> tuple[str, list[str]]:
+    """Select steps, retaining producers of variables and build artifacts used later."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -172,6 +199,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # This repository-wide dispatcher otherwise runs the omitted language linters again.
+    selected = " ".join(sorted(langs - {"rust"}))
+    short = short.replace("sh tools/lint.sh --all", f"sh tools/lint.sh {selected}" if selected else ":")
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
