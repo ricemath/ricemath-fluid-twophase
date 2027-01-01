@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -21,13 +22,17 @@ def entries() -> tuple[list[dict[str, str]], dict[str, tuple[str, str]]]:
     with (ROOT / "docs/number-forms.tsv").open() as source:
         rows = list(csv.DictReader(source, delimiter="\t"))
     js = (ROOT / "wasm/js/fluid-twophase.js").read_text()
-    bound = {n: (m, s) for m, n, s in re.findall(r"\['(\w+)', '(\w+)', '([^']+)'\]", js)}
+    bound = {
+        n: (m, s) for m, n, s in re.findall(r"\['(\w+)', '(\w+)', '([^']+)'\]", js)
+    }
     return rows, bound
 
 
 def rust(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) -> str:
     """Render a ratio dispatcher that calls the core without floating point transport loss."""
-    names = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0])
+    names = re.findall(
+        r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text().split("];", 1)[0]
+    )
     arms = []
     for row in rows:
         name = row["function"]
@@ -46,20 +51,35 @@ def rust(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) -> str:
                 args.append(f'input(args, {at}, "{p}", {rounded})?')
                 at += 1
         call = f"ricemath_fluid_twophase::{row['module']}::{name}_ratio({', '.join(args)})?"
-        output = f"exact({call}, out);" if row["ratio"] == "exact" else f"out.push({call});"
-        arms.append(f"{names.index(name)} if args.len() == {count * 2} => {{ {output} }}")
+        output = (
+            f"exact({call}, out);" if row["ratio"] == "exact" else f"out.push({call});"
+        )
+        arms.append(
+            f"{names.index(name)} if args.len() == {count * 2} => {{ {output} }}"
+        )
     template = (ROOT / "wasm/src/number_forms.template").read_text()
     code = BANNER + template.replace("// DISPATCH", ",\n".join(arms))
-    return subprocess.run(["rustfmt", "--edition", "2024"], input=code, text=True, capture_output=True, check=True).stdout
+    return subprocess.run(
+        [shutil.which("rustfmt") or "rustfmt", "--edition", "2024"],
+        input=code,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
 
 
 def declarations(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) -> str:
     """Render named declarations for every supported form."""
-    lines = [BANNER, 'import type { Phases } from "./fluid-twophase.js";\n',
-             "export interface Ratio { readonly num: bigint; readonly den: bigint; }\n",
-             "export type RatioInput = bigint | Ratio;\n",
-             "export type RatioPhases = readonly [RatioInput, RatioInput, RatioInput, RatioInput] | { rho_liquid: RatioInput; rho_gas: RatioInput; mu_liquid: RatioInput; mu_gas: RatioInput };\n",
-             "export interface NumberForms {\n"]
+    lines = [
+        BANNER,
+        'import type { Phases } from "./fluid-twophase.js";\n',
+        "export interface Ratio { readonly num: bigint; readonly den: bigint; }\n",
+        "export type RatioInput = bigint | Ratio;\n",
+        "export type RatioPhases = readonly [RatioInput, RatioInput, RatioInput, RatioInput] | { "
+        "rho_liquid: RatioInput; rho_gas: RatioInput; "
+        "mu_liquid: RatioInput; mu_gas: RatioInput };\n",
+        "export interface NumberForms {\n",
+    ]
     for row in rows:
         if row["function"] not in bound:
             continue
@@ -73,7 +93,9 @@ def declarations(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) 
                 if column == "ratio":
                     type_ = "RatioPhases" if p.startswith("phases") else "RatioInput"
                 args.append(f"{p}: {type_}")
-            result = "Ratio" if column == "ratio" and row["ratio"] == "exact" else "number"
+            result = (
+                "Ratio" if column == "ratio" and row["ratio"] == "exact" else "number"
+            )
             lines.append(f"  {member}{ending}({', '.join(args)}): {result};\n")
     return "".join(lines) + "}\n"
 
@@ -88,7 +110,9 @@ def example(row: dict[str, str]) -> tuple[str, str]:
         if any(n is None for n in numbers):
             raise ValueError(row["function"] + ": unsupported indexed example")
         plain_parts = [repr(float(n)) for n in numbers]
-        exact_parts = [f"{{ num: {n.numerator}n, den: {n.denominator}n }}" for n in numbers]
+        exact_parts = [
+            f"{{ num: {n.numerator}n, den: {n.denominator}n }}" for n in numbers
+        ]
         plain.append("[" + ", ".join(plain_parts) + "]" if phase else plain_parts[0])
         ratios.append("[" + ", ".join(exact_parts) + "]" if phase else exact_parts[0])
     return "[" + ", ".join(plain) + "]", "[" + ", ".join(ratios) + "]"
@@ -102,7 +126,10 @@ def outputs() -> dict[Path, str]:
         name = row["function"]
         if name not in bound:
             if row["f32"] != "-" or row["ratio"] != "-":
-                omissions.append(f"| `{name}` | The current WebAssembly binding has no adapter for this input or result. {row['reason']} |\n")
+                omissions.append(
+                    f"| `{name}` | The current WebAssembly binding has no adapter "
+                    f"for this input or result. {row['reason']} |\n"
+                )
             continue
         member, spec = bound[name]
         metadata.append([member, name, spec, row["f32"], row["ratio"]])
@@ -110,10 +137,23 @@ def outputs() -> dict[Path, str]:
         examples.append(f"  [{json.dumps(member)}, {plain}, {ratio}],\n")
     return {
         ROOT / "wasm/src/number_forms.rs": rust(rows, bound),
-        ROOT / "wasm/js/number-forms.js": BANNER + "export const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";\n",
+        ROOT / "wasm/js/number-forms.js": BANNER
+        + "export const NUMBER_FORMS = "
+        + json.dumps(metadata, indent=2)
+        + ";\n",
         ROOT / "wasm/js/number-forms.d.ts": declarations(rows, bound),
-        ROOT / "wasm/tests/number-form-examples.mjs": BANNER + "export const EXAMPLES = [\n" + "".join(examples) + "];\n",
-        ROOT / "docs/wasm-number-form-omissions.md": "<!-- @generated by tools/gen_wasm_number_forms.py. -->\n# WebAssembly form omissions\n\nThese functions have no plain binding for their list, structure or result; adding their forms needs a new binding contract.\n\n| Function | Reason |\n| --- | --- |\n" + "".join(omissions),
+        ROOT / "wasm/tests/number-form-examples.mjs": BANNER
+        + "export const EXAMPLES = [\n"
+        + "".join(examples)
+        + "];\n",
+        ROOT / "docs/wasm-number-form-omissions.md": (
+            "<!-- @generated by tools/gen_wasm_number_forms.py. -->\n"
+            "# WebAssembly form omissions\n\n"
+            "These functions have no plain binding for their list, structure or result; "
+            "adding their forms needs a new binding contract.\n\n"
+            "| Function | Reason |\n| --- | --- |\n"
+        )
+        + "".join(omissions),
     }
 
 
