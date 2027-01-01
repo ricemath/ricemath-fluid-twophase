@@ -131,11 +131,20 @@ double stdDev = r.stdDev();
 
 ## Functions that are not Java methods
 
-Each other function of the C header is a Java method. These three are not, for the reasons given:
+The plain and float functions of the C header are Java methods, with these exceptions:
 
 - `errorKind`: the C function turns a status number into a kind number. Java gives you the kind as `ErrorKind` and never shows a status number.
 - `errorKindName`: the C function gives the name of a kind number. Use `ErrorKind.name()`.
 - The library has no function that takes a slice or a callback, so no method needs a `double[]` or a callback.
+
+## C number forms
+
+The C header also declares these forms for functions that have a plain C form:
+
+- `*_ratio`: the forms of this language come with its own task.
+- `*_i64`: the forms of this language come with its own task.
+
+The coverage test checks these exceptions and still requires every plain and float Java method.
 
 ## Functions
 
@@ -855,12 +864,3 @@ For an offline source build, use `tools/gate.sh`: its Java step uses `javac` and
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-twophase/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## C number forms
-
-The C header also declares these forms for functions that have a plain C form:
-
-- `*_ratio`: the forms of this language come with its own task.
-- `*_i64`: the forms of this language come with its own task.
-
-The coverage test checks these exceptions and still requires every plain and float Java method.

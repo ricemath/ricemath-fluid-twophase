@@ -56,6 +56,11 @@ result$field                             # "x"
 
 The kind `invalid_input` means that an input is outside its range. The kind `no_value` means that the inputs are in range but there is no number to give. A value of the wrong shape, for example two numbers for `x`, is a plain R error. `fluidtwophase_version()` gives the version of the library.
 
+## C number forms
+
+The C functions with endings `_ratio` and `_i64` are left out when their plain C function exists:
+the forms of this language come with its own task. Plain and single precision calls remain covered.
+
 ## Functions
 
 ### `phases`
