@@ -86,7 +86,8 @@ def declarations(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) 
         "export interface Ratio { readonly num: bigint; readonly den: bigint; }\n",
         "export type RatioInput = bigint | Ratio;\n",
         (
-            "export type RatioPhases = readonly [RatioInput, RatioInput, RatioInput, RatioInput] | { "
+            "export type RatioPhases = "
+            "readonly [RatioInput, RatioInput, RatioInput, RatioInput] | { "
             "rho_liquid: RatioInput; rho_gas: RatioInput; "
             "mu_liquid: RatioInput; mu_gas: RatioInput };\n"
         ),

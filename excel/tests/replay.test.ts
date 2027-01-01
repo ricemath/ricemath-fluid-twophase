@@ -10,10 +10,13 @@ type Binding = (...args: (number | Phases)[]) => number;
 const documentation = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 function coverage(members: object, names: readonly string[], bindings: object): void {
   for (const member of Object.keys(members).filter((key): boolean => key !== "call")) {
+    // Number forms use bigint or explicit precision; worksheet cells carry plain numbers.
+    // The existing custom function for the base name covers the worksheet numeric type.
+    const plainMember = member.replace(/(?:F32|Ratio)$/, "");
     const name = names.find(
       (item): boolean =>
         item.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase()) ===
-        member,
+        plainMember,
     );
     assert.ok(name, `unknown wrapper member ${member}`);
     assert.ok(Object.hasOwn(bindings, name), `missing custom function for ${member} (${name})`);

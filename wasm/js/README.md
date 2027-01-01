@@ -140,6 +140,34 @@ This table is the index. Each name links to its section.
 
 The `phases` argument holds the density and viscosity of the liquid and of the gas. It is a list of four values (`rho_liquid`, `rho_gas`, `mu_liquid`, `mu_gas`) or an object with these names. For example, `[1000, 1.2, 1e-3, 1e-5]` is the same as `{ rho_liquid: 1000, rho_gas: 1.2, mu_liquid: 1e-3, mu_gas: 1e-5 }`.
 
+## Number types
+
+The plain function takes JavaScript numbers. The same name ending in `F32` rounds
+all inputs with `Math.fround`, uses the single precision calculation, and gives a
+single precision result as a JavaScript number. For example,
+`f64.equilibriumQualityF32(3, 2, 4)` gives `0.5`.
+
+The ending `Ratio` accepts `bigint` integers and `{ num, den }` records with bigint
+parts, mixed in one call. For example,
+`f64.equilibriumQualityRatio(3n, { num: 2n, den: 1n }, 4n)` gives
+`{ num: 1n, den: 2n }`. Integer inputs use this same form; there is no separate
+integer member. `f64.martinelliParameterRatio(4n, 1n)` gives `2`.
+These names are also available on `f32`; a Ratio call always uses the table's
+exact or double precision result, regardless of the namespace.
+
+Each input part must fit a signed 64-bit integer, and denominators must be
+nonzero. Exact formulas return a reduced ratio with bigint parts. Other formulas
+round ratios once to double precision and return a number. They reject an integer
+that double precision cannot hold, including `2n ** 53n + 1n`. Exact results use
+the core's checked 128-bit fraction arithmetic and report overflow.
+Phase records keep their current shape, with bigint or ratio values for each
+field; their properties are converted once to double precision, as in the core.
+Finite inputs above the single precision range are errors in the F32 form.
+
+The [form omission list](../../docs/wasm-number-form-omissions.md) names functions
+whose list, structure or result has no adapter in the current WebAssembly API.
+Functions with `-` in the number-form table have no such form here.
+
 ### `homogeneousVoidFraction`
 
 - **In plain words:** Tells you how much of the pipe cross-section the gas fills, when gas and liquid move at the same speed. Use it for a first estimate, or for a well mixed flow.
