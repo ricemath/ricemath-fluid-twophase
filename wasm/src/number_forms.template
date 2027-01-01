@@ -1,0 +1,38 @@
+//! Transport of signed 64-bit ratio parts through the existing argument buffer.
+use ricemath_fluid_twophase::{Error, ExactNumber, Fraction, Phases};
+
+fn invalid(name: &'static str) -> Error {
+    Error::InvalidInput { name, reason: "zero denominator or integer not held exactly by double" }
+}
+
+fn input(args: &[f64], at: usize, name: &'static str, rounded: bool) -> Result<Fraction, Error> {
+    let num = i64::from_ne_bytes(args.get(2 * at).ok_or_else(|| invalid(name))?.to_ne_bytes());
+    let den = i64::from_ne_bytes(args.get(2 * at + 1).ok_or_else(|| invalid(name))?.to_ne_bytes());
+    let value = (num, den).to_fraction().ok_or_else(|| invalid(name))?;
+    if rounded && value.is_integer() {
+        let nearest = value.to_float::<f64>().ok_or_else(|| invalid(name))?;
+        if Fraction::from_float_exact(nearest) != Some(value) {
+            return Err(invalid(name));
+        }
+    }
+    Ok(value)
+}
+
+fn phases(args: &[f64], at: usize) -> Result<Phases<f64>, Error> {
+    let real = |i, name| input(args, at + i, name, true)?.to_f64().ok_or_else(|| invalid(name));
+    Phases::new(real(0, "rho_liquid")?, real(1, "rho_gas")?, real(2, "mu_liquid")?, real(3, "mu_gas")?)
+}
+
+fn exact(value: Fraction, out: &mut Vec<f64>) {
+    for part in [value.numer(), value.denom()] {
+        out.extend(part.to_le_bytes().map(f64::from));
+    }
+}
+
+pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    out.clear();
+    match function {
+        // DISPATCH
+        _ => Err(invalid("arguments")),
+    }
+}
