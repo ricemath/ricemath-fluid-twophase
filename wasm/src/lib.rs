@@ -1,6 +1,7 @@
 //! Plain C ABI for WebAssembly: one numbered call export for f64 and one for f32, no import.
 //! The host writes the argument list, calls, then reads the result list or the error record.
 //! The module has no formula of its own: `call` runs the core function.
+mod number_forms;
 mod uncertain;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
@@ -464,6 +465,26 @@ pub extern "C" fn rm_fluidtwophase_wasm_propagate(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_fluidtwophase_wasm_propagate_f32(function: u32) -> i32 {
     run_propagate::<f32>(function)
+}
+
+/// Run a ratio call. Argument slots contain signed i64 numerator and denominator bits.
+/// An exact result is 32 byte values: little-endian i128 numerator, then denominator.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidtwophase_wasm_call_ratio(function: u32) -> i32 {
+    with_state(
+        RM_FLUIDTWOPHASE_WASM_BAD_CALL,
+        |s| match number_forms::call(function, &s.args, &mut s.result) {
+            Ok(()) => {
+                s.detail = EMPTY_DETAIL;
+                0
+            }
+            Err(error) => {
+                s.result.clear();
+                s.detail = fault_of(&error, inputs(function).unwrap_or(&[])).detail();
+                s.detail.code
+            }
+        },
+    )
 }
 
 /// Address of the result list (f64 values).

@@ -1,5 +1,6 @@
 // JavaScript wrapper of the fluid-twophase WebAssembly module (ES module, Node 22 and browsers).
-// The wrapper computes nothing: every number comes from the module.
+// Results come from the module; the wrapper converts and validates input types.
+import { NUMBER_FORMS } from "./number-forms.js";
 
 /**
  * @typedef {readonly [number, number, number, number]
@@ -314,6 +315,57 @@ function precision(exports, functionNames, single) {
     const shape = labelsOf(spec);
     /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (object))[member] = (/** @type {any[]} */ ...args) =>
       (needsUncertainty(args) ? measuredCall(name, shape, args) : object.call(name, args));
+  }
+  for (const [member, name, spec, f32, ratio] of NUMBER_FORMS) {
+    if (f32 !== '-') object[member + 'F32'] = (...args) => {
+      const values = args.flatMap(flatten).map(Math.fround);
+      if (values.some((value) => !Number.isFinite(value))) {
+        throw fail(STATUS.INVALID_INPUT, '', 'input is outside the finite f32 range');
+      }
+      const at = exports.rm_fluidtwophase_wasm_args(values.length);
+      new Float64Array(memory.buffer, at, values.length).set(values);
+      const status = exports.rm_fluidtwophase_wasm_call_f32(functionNames.indexOf(name));
+      if (status !== 0) {
+        const detail = exports.rm_fluidtwophase_wasm_error_ptr();
+        throw fail(status, cString(memory, detail + 48, 32), cString(memory, detail + 80, 128));
+      }
+      return Math.fround(new Float64Array(memory.buffer, exports.rm_fluidtwophase_wasm_result_ptr(), 1)[0]);
+    };
+    if (ratio !== '-') object[member + 'Ratio'] = (...args) => {
+      const parameters = spec.split(' ');
+      if (args.length !== parameters.length) throw fail(STATUS.BAD_CALL, '', 'wrong argument count');
+      const values = args.flatMap((value, i) => parameters[i].startsWith('phases') ? flatten(value) : [value]);
+      const pairs = values.map((value) => {
+        const pair = typeof value === 'bigint' ? { num: value, den: 1n } : value;
+        if (pair === null || typeof pair !== 'object' || typeof pair.num !== 'bigint' || typeof pair.den !== 'bigint') {
+          throw fail(STATUS.INVALID_INPUT, '', 'ratio input must be bigint or { num, den } with bigint parts');
+        }
+        if ([pair.num, pair.den].some((part) => part < -(1n << 63n) || part >= (1n << 63n))) {
+          throw fail(STATUS.INVALID_INPUT, '', 'ratio parts must fit a signed 64-bit integer');
+        }
+        if (pair.den === 0n) throw fail(STATUS.INVALID_INPUT, '', 'denominator must be nonzero');
+        return pair;
+      });
+      const at = exports.rm_fluidtwophase_wasm_args(pairs.length * 2);
+      const view = new DataView(memory.buffer);
+      pairs.forEach((pair, i) => {
+        view.setBigInt64(at + i * 16, pair.num, true);
+        view.setBigInt64(at + i * 16 + 8, pair.den, true);
+      });
+      const status = exports.rm_fluidtwophase_wasm_call_ratio(functionNames.indexOf(name));
+      if (status !== 0) {
+        const detail = exports.rm_fluidtwophase_wasm_error_ptr();
+        throw fail(status, cString(memory, detail + 48, 32), cString(memory, detail + 80, 128));
+      }
+      const result = new Float64Array(memory.buffer, exports.rm_fluidtwophase_wasm_result_ptr(), exports.rm_fluidtwophase_wasm_result_len());
+      if (ratio !== 'exact') return result[0];
+      const integer = (start) => {
+        let value = 0n;
+        for (let i = 15; i >= 0; i--) value = (value << 8n) | BigInt(result[start + i]);
+        return BigInt.asIntN(128, value);
+      };
+      return Object.freeze({ num: integer(0), den: integer(16) });
+    };
   }
   return Object.freeze(object);
 }

@@ -27,9 +27,11 @@ for (let i = 0; i < lines.length; i += 2) {
   assert.match(lines[i + 1], /\): UncertainResult;$/, 'the measured overload is second');
   assert.equal(lines[i].trim().split('(')[0], lines[i + 1].trim().split('(')[0]);
 }
+const formTypes = await readFile(new URL('number-forms.d.ts', base), 'utf8');
+const formMembers = names(formTypes, /^\s*(\w+)\s*\(/gm);
 const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/ricemath_fluid_twophase_wasm.wasm'));
 for (const precision of [m.f64, m.f32]) {
-  assert.deepEqual([...members, 'call'].sort(), Object.keys(precision).sort());
+  assert.deepEqual([...members, ...formMembers, 'call'].sort(), Object.keys(precision).sort());
 }
 assert.equal(pkg.private, undefined, 'the package is published, not private');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {

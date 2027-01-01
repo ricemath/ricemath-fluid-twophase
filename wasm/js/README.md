@@ -1718,12 +1718,31 @@ An input error or a computation error throws `FluidTwophaseError`. It extends `E
 
 ## Number types
 
-- Every number is a JavaScript number, which is an f64 value.
-- The `f64` members compute in double precision.
-- The `f32` members round every input to single precision before they check and compute. They then widen the f32 result to a JavaScript number. The rounding can change whether an input is valid. For example, a very small positive input can round to 0.
-- `Phases` is a list of four numbers or an object with the four names. In TypeScript, `Phases` is exported by `fluid-twophase.d.ts`. The same file exports `ResultList`, `Functions`, `Precision` and `Loaded`.
-- The module takes at most 16,777,216 values in one call. Each `phases` argument counts as four values.
-- The module has no imports. Use one instance for each thread.
+The plain function takes JavaScript numbers. The same name ending in `F32` rounds
+all inputs with `Math.fround`, uses the single precision calculation, and gives a
+single precision result as a JavaScript number. For example,
+`f64.equilibriumQualityF32(3, 2, 4)` gives `0.5`.
+
+The ending `Ratio` accepts `bigint` integers and `{ num, den }` records with bigint
+parts, mixed in one call. For example,
+`f64.equilibriumQualityRatio(3n, { num: 2n, den: 1n }, 4n)` gives
+`{ num: 1n, den: 2n }`. Integer inputs use this same form; there is no separate
+integer member. `f64.martinelliParameterRatio(4n, 1n)` gives `2`.
+These names are also available on `f32`; a Ratio call always uses the table's
+exact or double precision result, regardless of the namespace.
+
+Each input part must fit a signed 64-bit integer, and denominators must be
+nonzero. Exact formulas return a reduced ratio with bigint parts. Other formulas
+round ratios once to double precision and return a number. They reject an integer
+that double precision cannot hold, including `2n ** 53n + 1n`. Exact results use
+the core's checked 128-bit fraction arithmetic and report overflow.
+Phase records keep their current shape, with bigint or ratio values for each
+field; their properties are converted once to double precision, as in the core.
+Finite inputs above the single precision range are errors in the F32 form.
+
+The [form omission list](https://github.com/ricemath/ricemath-fluid-twophase/blob/HEAD/docs/wasm-number-form-omissions.md) names functions
+whose list, structure or result has no adapter in the current WebAssembly API.
+Functions with `-` in the number-form table have no such form here.
 
 ## Accuracy
 

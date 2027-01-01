@@ -1,4 +1,8 @@
-// Declarations of fluid-twophase.js, written by hand.
+// Declarations of fluid-twophase.js.
+import type { NumberForms } from "./number-forms.js";
+export type Ratio = import("./number-forms.js").Ratio;
+export type RatioInput = import("./number-forms.js").RatioInput;
+export type RatioPhases = import("./number-forms.js").RatioPhases;
 
 /** Four values as a list or as an object. */
 export type Phases =
@@ -194,7 +198,7 @@ export interface ExpansionFunctions {
 }
 
 /** One precision: a call by name and one member per function. */
-export interface Precision extends Functions, ExpansionFunctions {
+export interface Precision extends Functions, ExpansionFunctions, NumberForms {
   call(name: string, args: ReadonlyArray<number | Phases>): number | ResultList;
 }
 
