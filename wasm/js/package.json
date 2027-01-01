@@ -14,6 +14,8 @@
   "files": [
     "fluid-twophase.js",
     "fluid-twophase.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
     "fluid-twophase.wasm",
     "README.md",
     "LICENSE-MIT",
