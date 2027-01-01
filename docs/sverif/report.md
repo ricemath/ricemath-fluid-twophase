@@ -95,7 +95,7 @@ tests/sverif/generated/fresh_points.tsv changes (mpmath 1.3.0 to 1.4.1), the 940
 | D4.14 | yes | Recheck 2: `properties` checks X(a,b) = 1/X(b,a) within 4 eps; `gas_liquid_multiplier_relation` checks phi_g^2 = X^2 phi_l^2 within 16 eps at the same 79 points for C = 20, 12, 10, 5. |
 | D4.15 | yes | Recheck 2: `hydrostatic_sign_and_ends`: alpha 0, 0.1, 0.5, 0.97, 1: exactly 0 at sin_angle = 0, rho_mix g within 4 eps at 1 (rho_mix = `void_weighted_density`), negative at -0.5 and positive at 1. |
 | D4.16 | yes (scope stated) | Recheck 2: `momentum_density_at_homogeneous_alpha`: at the homogeneous alpha the momentum density equals the homogeneous density (the separated.yaml formula gives equality) within 16 eps (1 + c), c the condition number in alpha, 100 points, two density ratios; never smaller beyond that bound. At x = 0 and 1 the spec domain of alpha is open, so the call returns InvalidInput naming alpha; at x = 1e-9 and 1 - 1e-9 the two agree within 1e-6. |
-| D4.17 | yes (one platform) | Recheck 2: `determinism_bit_identical_on_repeat`: every fresh-point call (282 rows) twice in f64 and in f32; the bit patterns are equal. Bit equality across platforms is not checked: it needs a second platform, and the committed fixtures are f64 only. |
+| D4.17 | yes (tested targets) | Recheck 4: `determinism_bit_identical_on_repeat` passes 940 rows twice in each precision. Native and emulated aarch64 `fixture_results` streams compare byte-equal (9174 rows, both precisions); wasm replay also matches native bits. The exact commands and target limits are below; this is measured target coverage, not a proof for every platform. |
 | D5.1 | yes | Every one of the 47 names occurs in capi/include/*.h; the other header items not checked. |
 | D5.2 | yes (runtime) | Recheck 4: the strict C build and `target/capi/sverif_replay target/capi/fixture_results.tsv tests/sverif/generated/fresh_points.tsv` exit 0, checking codes 0 to 5 and the output/detail rules. Unreachable panic/unknown kinds are checked through the status/name helpers, not a fabricated public-call panic. |
 | D5.3 | yes | Fix R2-5: `c_header_items` parses `CHISHOLM_C_TT`, `C_VT`, `C_TV`, `C_VV` and `SMITH_K` of the header and compares their bits with the Rust constants of the crate root; all equal. |
@@ -139,7 +139,7 @@ The test names below are in tests/sverif.rs unless another file is named.
 | F1, cgo functions | C | closed | `cgo_exposes_every_function` passes and checks all 47 release names. |
 | F2, scope and overflow docs | B | closed | `d6_6_readme_and_plan_match_the_base` and `f32_overflow_is_no_value_and_small_gradient_is_kept` pass. |
 | F3, crate-root exports | B | closed | `all_47_functions_at_crate_root` passes. |
-| F4, skipped verification | B | open limit | The repository checks now pass: `d6_4_spec_text_in_function_docs`, `d7_2_each_test_states_expected_value_provenance`, `d5_12_other_binding_docs_have_no_unknown_functions`. Runtime evidence is below. Fresh route X remains unavailable: `python3 -I -c 'import fluids'` exits 1 with `ModuleNotFoundError`. The offline run permits no download. Numerical agreement with stored O/S values does not substitute for fresh external route X. Grade B is retained for this limit. |
+| F4, skipped verification | B | open limit | The repository checks now pass: `d6_4_spec_text_in_function_docs`, `d7_2_each_test_states_expected_value_provenance`, `d5_12_other_binding_docs_have_no_unknown_functions`. Runtime evidence is below. Fresh route X remains unavailable: `python3 -I -c 'import fluids'` exits 1 with `ModuleNotFoundError`. The offline run permits no download. Numerical agreement with stored O/S values does not substitute for fresh external route X. Grade B is retained for this limit and the unproved fresh-point bit comparisons across all bindings (D5.10). |
 | F5, cancellation bounds | C | closed | `fresh_points_f64` and `fresh_points_f32` pass, including reversed gradient order and the spec term-magnitude bound. No tolerance changed. |
 | F6, overflow error kinds | B | closed | `f6_slip_overflow_gives_no_value_f64_f32` and `d3_9_10_18_19_extreme_positive_inputs_f64_f32` pass; no known-case exemption remains. |
 | F7, units | C | closed | `d6_1_d6_2_docs_state_units_and_f32_rule` passes with no known unit gap. |
@@ -210,3 +210,58 @@ exits 0: 66 passed, 0 failed, 0 ignored; binary runtime 9.91 seconds.
 0 files stale. `python3 -I tools/check_specs.py` and
 `python3 -I tools/check_fixtures.py` also exit 0 (12 manifest files match).
 The findings table records the current closures and the two open grades.
+
+
+Binding commands rerun on this base (all exit 0):
+
+- `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-twophase-capi -p ricemath-fluid-twophase-wasm`;
+  `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-twophase-wasm --target wasm32-unknown-unknown`.
+- `nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results.tsv`;
+  `nice -n 10 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/sverif_replay.c target/release/libricemath_fluid_twophase_capi.a -ldl -lpthread -lm -o target/capi/sverif_replay`;
+  `target/capi/sverif_replay target/capi/fixture_results.tsv tests/sverif/generated/fresh_points.tsv`:
+  9174 fixture rows with equal bits, 940 fresh points in f64/f32 within k,
+  codes 0 to 5 and the output rule.
+- After copying the built wasm module and native fixture stream to target/wasm,
+  `node wasm/tests/check-types.mjs`: 60 current function members;
+  `node wasm/tests/replay.mjs`: 9174 fixture rows with equal bits;
+  `node wasm/tests/sverif_points.mjs target/wasm/ricemath_fluid_twophase_wasm.wasm tests/sverif/generated/fresh_points.tsv`:
+  940 points in f64/f32 within k, error kinds 1 and 2.
+- The Python command in D5.9: 940 points in f64/f32 within k, error kinds 1 to 5.
+
+Cross-platform recheck: the available ARM64 compiler and emulator allow the
+previous second-platform limitation to be narrowed. The command
+`CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER='qemu-aarch64 -L /usr/aarch64-linux-gnu' nice -n 10 cargo run --offline --locked -j 2 --quiet --target aarch64-unknown-linux-gnu -p ricemath-fluid-twophase-wasm --example fixture_results > target/capi/fixture_results_aarch64.tsv`
+exits 0. `cmp target/capi/fixture_results.tsv target/capi/fixture_results_aarch64.tsv`
+exits 0 without output. These streams cover 9174 fixture rows, including both
+precisions and error statuses. This checks x86_64 Linux, emulated aarch64 Linux
+and the wasm replay on the available Node runtime; other platforms remain
+unmeasured. The historical one-platform-only limitation is superseded for
+these tested targets.
+
+Other skipped claims and limits:
+
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'` succeeds: 1.3.0;
+  no alternative Python is needed. Fresh-point regeneration was attempted
+  without writing any output and fails as F12. The committed data is unchanged.
+- `python3 -I -c 'import fluids'` exits 1, `ModuleNotFoundError` (F4).
+  No upstream source or paper was read, and no package was downloaded.
+  Original input-limit statements in dod.md describe its definition-writing
+  session; later tests do not establish paper citations or validity ranges.
+- `cargo public-api --version` exits 101: no such command. The executed
+  `all_47_functions_at_crate_root`, `spec_files_have_14_fields`,
+  `signatures_cover_47_functions_and_base_rows_are_ok` and the plain API
+  snapshot test provide the repository API checks; no public-api run is claimed.
+- D7.7 asks for the existing mutation reports to be read rather than a full
+  rerun. Both reports were read, and `d7_7_mutants_reports_have_no_survivor`
+  passes. They state 44 caught/zero missed and 194 caught/49 unviable/zero
+  missed respectively. No new mutation or coverage percentage is claimed.
+  The old llvm-cov failure is historical and does not support a fresh claim.
+- D7.8 remains a factory validation step under the explicit session restriction;
+  the historical gate success is not evidence for this base. No check or gate
+  step was weakened, and no full-gate command was invoked here.
+
+Current grade: C, the lowest open finding grade (F4 B, F12 C).
+The repaired repository checks close their original defects, but do not close
+these remaining verification gaps. See followups.md for the remaining work.
+
+SVERIF: C 2026-12-31 57fb7eab970cf6eaf0131f7a82673cf13e4c4efd
