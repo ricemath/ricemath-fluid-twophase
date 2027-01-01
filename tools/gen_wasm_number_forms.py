@@ -121,15 +121,21 @@ def declarations(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) 
     return "".join(lines) + "}\n"
 
 
+def example_number(text: str) -> Fraction:
+    """Read an indexed number and reject unsupported expressions."""
+    number = forms.number(text)
+    if number is None:
+        raise ValueError(f"unsupported indexed number: {text}")
+    return number
+
+
 def example(row: dict[str, str]) -> tuple[str, str]:
     """Translate the indexed example to plain and exact JavaScript argument lists."""
     plain, ratios = [], []
     for arg in forms.split_top(row["example"]):
         phase = re.search(r"Phases::new\((.*)\)\.unwrap\(\)", arg)
         parts = forms.split_top(phase[1]) if phase else [arg]
-        numbers = [forms.number(p) for p in parts]
-        if any(n is None for n in numbers):
-            raise ValueError(row["function"] + ": unsupported indexed example")
+        numbers = [example_number(p) for p in parts]
         plain_parts = [repr(float(n)) for n in numbers]
         exact_parts = [
             f"{{ num: {n.numerator}n, den: {n.denominator}n }}" for n in numbers
@@ -146,7 +152,7 @@ def exact_example(row: dict[str, str], spec: str) -> str:
     values = dict(
         zip(
             spec.split(),
-            map(forms.number, forms.split_top(row["example"])),
+            map(example_number, forms.split_top(row["example"])),
             strict=True,
         )
     )
@@ -154,7 +160,7 @@ def exact_example(row: dict[str, str], spec: str) -> str:
     def value(node: ast.expr) -> Fraction:
         if isinstance(node, ast.Name):
             return values[node.id]
-        if isinstance(node, ast.Constant):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return Fraction(node.value)
         if isinstance(node, ast.BinOp):
             left, right = value(node.left), value(node.right)
