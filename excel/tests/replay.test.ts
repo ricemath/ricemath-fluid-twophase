@@ -12,7 +12,12 @@ function coverage(members: object, names: readonly string[], bindings: object): 
   for (const member of Object.keys(members).filter((key): boolean => key !== "call")) {
     // Number forms use bigint or explicit precision; worksheet cells carry plain numbers.
     // The existing custom function for the base name covers the worksheet numeric type.
-    const plainMember = member.replace(/(?:F32|Ratio)$/, "");
+    const isPlain = names.some(
+      (item): boolean =>
+        item.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase()) ===
+        member,
+    );
+    const plainMember = isPlain ? member : member.replace(/(?:F32|Ratio)$/, "");
     const name = names.find(
       (item): boolean =>
         item.replace(/_([a-z0-9])/g, (_, letter: string): string => letter.toUpperCase()) ===

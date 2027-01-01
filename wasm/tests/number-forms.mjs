@@ -67,3 +67,10 @@ test('Given invalid number forms, When called, Then zero denominators, unsafe ro
     assert.equal(namespace.homogeneousVoidFractionRatio({ num: 1n, den: 2n }, { rho_liquid: 1000n, rho_gas: 1n, mu_liquid: { num: 1n, den: 1000n }, mu_gas: { num: 1n, den: 100000n } }), m.f64.homogeneousVoidFraction(0.5, [1000, 1, 0.001, 0.00001]));
   }
 });
+
+test('Given signed boundaries and wide exact results, When ratios cross the ABI, Then all bits survive', () => {
+  const top = (1n << 63n) - 1n;
+  assert.deepEqual(m.f64.chisholmGasMultiplierRatio(top, 1n), { num: 1n + top * (top + 1n), den: 1n });
+  assert.deepEqual(m.f64.equilibriumQualityRatio(-(1n << 63n), -(1n << 63n), 0n), { num: 0n, den: 1n });
+  assert.throws(() => m.f64.twoPhaseWeberNumberRatio(top, { num: 1n, den: top }, top, { num: 1n, den: top }));
+});
