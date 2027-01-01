@@ -109,7 +109,11 @@ foreach ($entries as [$method]) {
     $replayed[$method] = true;
     $replayed[$method . 'F32'] = true;
 }
-foreach (array_unique(headerFunctions()) as $name) {
+$names = array_unique(headerFunctions());
+foreach ($names as $name) {
+    if (deferredNumberForm($name, $names)) {
+        continue;
+    }
     [$base, $form] = classify($name);
     $method = camel($base);
     if (!isset($replayed[$method . $form]) && in_array($form, ['', 'F32'], true)) {

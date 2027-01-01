@@ -18,8 +18,16 @@ foreach (file(__DIR__ . '/../not-in-this-package.tsv', FILE_IGNORE_NEW_LINES) as
     check(in_array($name, $names, true), "not-in-this-package.tsv names $name, which is not in the headers");
     $reasons[$name] = $reason;
 }
+// A suffix alone must not hide a function that has no plain counterpart.
+check(!deferredNumberForm('rm_fluidtwophase_slip_ratio', $names),
+    'slip_ratio is a plain function, not a deferred ratio form');
+check(!deferredNumberForm('rm_fluidtwophase_unbound_i64', $names),
+    'an unbound integer form is not excluded by its suffix');
+check(!deferredNumberForm('rm_fluidtwophase_slip_ratio_i64', []),
+    'an integer form needs its plain function in the header');
 $called = 0;
 foreach ($names as $name) {
+    deferredNumberForm($name, $names);
     if (str_contains($wrapper, "'$name'")) {
         $called++;
     } else {

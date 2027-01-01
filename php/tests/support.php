@@ -50,6 +50,19 @@ function headerFunctions(): array
     return $names;
 }
 
+/** A deferred number form must have its plain C function and a documented reason. */
+function deferredNumberForm(string $name, array $names): bool
+{
+    $base = preg_replace('/_(ratio|i64)$/', '', $name);
+    if ($base === $name || !in_array($base, $names, true)) {
+        return false;
+    }
+    $entry = $name . "\tthe forms of this language come with its own task";
+    check(in_array($entry, file(__DIR__ . '/../not-in-this-package.tsv', FILE_IGNORE_NEW_LINES), true),
+        "deferred number form $name has its reason in not-in-this-package.tsv");
+    return true;
+}
+
 /** Return [base, form] of a C name, as tools/gen_php.py does. */
 function classify(string $name): array
 {
