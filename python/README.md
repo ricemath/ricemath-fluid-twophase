@@ -1982,10 +1982,60 @@ The [Python guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/main
 
 ## Number types
 
-- Every function returns a Python `float`.
-- The unsuffixed functions calculate in f64 (double precision).
-- The `_f32` functions round all real inputs to f32 (single precision), calculate in f32 and return the result as a Python `float`.
-- `Phases` holds `rho_liquid`, `rho_gas`, `mu_liquid` and `mu_gas` as floats. Both precisions use it.
+Use the same function name for all number types. Python `float` inputs keep the
+same double precision results. An `int` or `fractions.Fraction` selects the ratio
+form when the other real arguments are also exact. Exact forms return a reduced
+`Fraction`; rounded forms return a `float`. The phase properties are converted to
+double precision for rounded forms, as in the ordinary call.
+
+```python
+from fractions import Fraction
+import pyrmathfluidtwophase as fluid
+
+print(fluid.equilibrium_quality(3.0, 2.0, 4.0))
+print(fluid.equilibrium_quality(3, 2, 4))
+print(fluid.equilibrium_quality(Fraction(3), Fraction(2), Fraction(4)))
+```
+
+```text
+0.5
+1/2
+1/2
+```
+
+A `float` beside an exact number selects double precision. Each integer must fit
+that precision exactly: `2**53 + 1` raises `ValueError` in a rounded call. Exact
+scalar inputs and results must fit signed 64-bit numerators and denominators at
+the native boundary; an oversized input raises `OverflowError`. A zero denominator
+is refused. A `bool` is not a real argument.
+
+When every real argument, including every field of `Phases`, is a
+`numpy.float32`, the same name selects single precision. NumPy is optional; the
+package does not import it. Existing explicit `_f32` names remain available and
+return a Python `float`. Values above the single precision range raise an input
+error in those calls.
+
+```python
+import numpy as np
+import pyrmathfluidtwophase as fluid
+
+print(fluid.equilibrium_quality(np.float32(3), np.float32(2), np.float32(4)))
+print(fluid.equilibrium_quality_f32(3.0, 2.0, 4.0))
+```
+
+```text
+0.5
+0.5
+```
+
+The ratio and integer forms of `gronnerud_multiplier` and `gronnerud_gradient`
+are absent from the shared number-form index because its generator cannot carry
+their qualified phase type. Use floats for these two functions. `Phases` itself
+is a record, so its fields retain the supplied number types; it has no separate
+ratio constructor. The scalar binding has no array or output-buffer interface:
+`homogeneous_void_fraction_batch`, `homogeneous_density_batch`,
+`mcadams_viscosity_batch` and `slip_void_fraction_batch` have no Python forms.
+`batch_kernel` selects an internal batch kernel and is not a Python calculation.
 
 ## Uncertain values
 

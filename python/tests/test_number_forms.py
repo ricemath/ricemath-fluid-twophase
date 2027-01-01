@@ -1,10 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Type dispatch and coverage of the Python number forms."""
 
+import csv
+import dataclasses
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
+import numpy as np
 import pyrmathfluidtwophase as fluid
 import pytest
+from pyrmathfluidtwophase._number_forms import FORMS
 
 
 def test_exact_result() -> None:
@@ -23,16 +30,8 @@ def test_large_integer_is_refused() -> None:
 def test_bool_is_refused() -> None:
     """Given a bool, when a real argument is required, then it is refused."""
     with pytest.raises(TypeError):
-        fluid.martinelli_parameter(True, 1.0)
+        fluid.martinelli_parameter(dp_liquid=True, dp_gas=1.0)
 
-
-import csv
-import dataclasses
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathfluidtwophase._number_forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -88,8 +87,6 @@ def test_integer_example(name: str) -> None:
 @pytest.mark.parametrize("name", FORMS)
 def test_float32_example(name: str) -> None:
     """Given numpy.float32 arguments, when called, then the existing f32 form is selected."""
-    import numpy as np
-
     args = _arguments(name, np.float32)
     assert getattr(fluid, name)(*args) == getattr(fluid, name + "_f32")(*args)
 
@@ -129,7 +126,7 @@ def test_zero_denominator() -> None:
     """Given a zero denominator, when constructing an input, then Python refuses it."""
     with pytest.raises(ZeroDivisionError):
         fluid.martinelli_parameter(Fraction(1, 0), 1)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="equal|zero|positive|denominator"):
         fluid.equilibrium_quality(Fraction(3), Fraction(2), Fraction(2))
 
 
@@ -142,23 +139,27 @@ def test_float32_overflow() -> None:
 def test_no_numpy_import() -> None:
     """Given an interpreter without numpy, when importing the package, then numpy stays absent."""
     result = subprocess.run(
-        [sys.executable, "-c", "import sys; import pyrmathfluidtwophase; assert 'numpy' not in sys.modules"],
-        check=False, capture_output=True, timeout=10,
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathfluidtwophase; assert 'numpy' not in sys.modules",
+        ],
+        check=False,
+        capture_output=True,
+        timeout=10,
     )
     assert result.returncode == 0, result.stderr
 
 
 def test_phase_bool_is_refused() -> None:
     """Given a bool in a phase record, when called, then it is refused."""
-    phase = fluid.Phases(True, 0.1, 0.001, 0.0001)
+    phase = fluid.Phases(rho_liquid=True, rho_gas=0.1, mu_liquid=0.001, mu_gas=0.0001)
     with pytest.raises(TypeError):
         fluid.homogeneous_void_fraction(0.5, phase)
 
 
 def test_float32_phase_fields() -> None:
     """Given all f32 real fields, when a structure is passed, then its f32 call is used."""
-    import numpy as np
-
     phase = fluid.Phases(*(np.float32(v) for v in (1000, 1, 0.001, 0.00001)))
     assert dataclasses.is_dataclass(phase)
     assert fluid.homogeneous_void_fraction(np.float32(0.5), phase) == (

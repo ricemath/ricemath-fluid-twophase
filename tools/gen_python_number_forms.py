@@ -51,16 +51,38 @@ def render() -> str:
     )
 
 
+def stub() -> str:
+    """Generate signatures for the existing names, including exact and measured inputs."""
+    bindings = capi.bindings()
+    with (ROOT / "docs/number-forms.tsv").open() as stream:
+        rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    text = BANNER + (ROOT / "tools/python/number_forms.pyi.in").read_text()
+    for name, params in bindings.items():
+        row = rows[name]
+        for suffix in ("", "_f32"):
+            exact = row["ratio"] == "exact" and not suffix
+            forms = [("int | Fraction", "Fraction")] if exact else []
+            forms += [("_r" if suffix else "_Real", "_r | Fraction" if exact else "_r")]
+            forms += [("_r | Measured" if suffix else "_Real | Measured", "Measured | Unavailable")]
+            for real, result in forms:
+                args = ",\n".join(
+                    f"    {param}: {'Phases' if phase else real}" for param, phase in params
+                )
+                text += f"@overload\ndef {name}{suffix}(\n{args},\n) -> {result}: ...\n"
+    return text
+
+
 def main() -> int:
     """Write metadata or check that regeneration produces the same bytes."""
-    text = render()
+    outputs = {OUTPUT: render(), ROOT / "python/pyrmathfluidtwophase/__init__.pyi": stub()}
     if "--check" in sys.argv:
-        if not OUTPUT.exists() or OUTPUT.read_text() != text:
+        if any(not path.exists() or path.read_text() != text for path, text in outputs.items()):
             print("Python number forms are stale; run tools/gen_python_number_forms.py")
             return 1
         print("Python number forms: current")
     else:
-        OUTPUT.write_text(text)
+        for path, text in outputs.items():
+            path.write_text(text)
     return 0
 
 
