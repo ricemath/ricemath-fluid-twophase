@@ -66,16 +66,7 @@ def owner(name: str) -> str | None:
     if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
         return ""
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        # Longest names first: excel-xll belongs to XLL, not to Excel.
-        stems = sorted(
-            ((stem, lang) for lang, (_, _, words) in LANGUAGES.items() for stem in words),
-            key=lambda item: len(item[0]),
-            reverse=True,
-        )
-        for stem, lang in stems:
-            if re.search(rf"(?:^|[/_.-]){re.escape(stem)}(?=[/_.-]|$)", name):
-                return lang
-        return None
+        return support_owner(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -88,6 +79,19 @@ def owner(name: str) -> str | None:
         return None if name == "docs/c-api.md" else ""
     return None
 
+
+def support_owner(name: str) -> str | None:
+    """Find a language token in a gate-part, language-gap or lint path."""
+    # Longest names first: excel-xll belongs to XLL, not to Excel.
+    stems = sorted(
+        ((stem, lang) for lang, (_, _, words) in LANGUAGES.items() for stem in words),
+        key=lambda item: len(item[0]),
+        reverse=True,
+    )
+    for stem, lang in stems:
+        if re.search(rf"(?:^|[/_.-]){re.escape(stem)}(?=[/_.-]|$)", name):
+            return lang
+    return None
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
