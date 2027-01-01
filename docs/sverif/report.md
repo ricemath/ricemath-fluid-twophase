@@ -180,10 +180,25 @@ the gate result of this row is the launcher's gate run.
 
 Grade before recheck 3: C 2026-12-07 da7627b. Recheck 3 grade B: the only open finding F4 is grade B.
 
-SVERIF: B 2026-12-07 e33bd8f
+Historical grade: B 2026-12-07 e33bd8f
 
 ## Repair evidence for the remaining open checks
 
 The three repository-local gaps of F4 are repaired above. External and execution
 limits are itemised in docs/sverif/followups.md. This repair does not assign a grade.
 The earlier results and grades above are the historical independent reports.
+
+
+## Independent recheck after the last fixes
+
+Recheck base: 57fb7eab970cf6eaf0131f7a82673cf13e4c4efd; date: 2026-12-31.
+This checks the release 0.1 statements (47 functions in 14 release specs).
+Later API additions are outside that historical statement set. The current
+spec consistency command reports 16 specs and 60 functions.
+
+The focused run `MW_TEST_SELECT=0 nice -n 10 mw-test --full tests/sverif.rs`
+exits 0: 66 passed, 0 failed, 0 ignored; binary runtime 9.91 seconds.
+`python3 -I tools/sverif/sync_spec_docs.py --check` reports 47 functions,
+0 files stale. `python3 -I tools/check_specs.py` and
+`python3 -I tools/check_fixtures.py` also exit 0 (12 manifest files match).
+Further evidence and the final disposition follow below.
