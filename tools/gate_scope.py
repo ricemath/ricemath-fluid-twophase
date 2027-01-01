@@ -281,7 +281,7 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in [*LANGUAGES, "rust", ""]:
+    for lang in (*LANGUAGES, "rust", ""):
         selected = kept([f"{LANGUAGES[lang][1][0]}file"]) if lang in LANGUAGES else {lang} - {""}
         short, left_out = shorten(text, selected or set())
         if not valid(short):
