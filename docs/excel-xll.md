@@ -19,6 +19,7 @@ Use one consistent unit system per call; the table gives SI units. `phases`, `ph
 
 | Excel name | Arguments with SI units | Result | C function |
 |---|---|---|---|
+| `FLUIDTWOPHASE.VERSION` | none | version text | `rm_fluidtwophase_version` |
 | `FLUIDTWOPHASE.THOM_VOID_FRACTION` | x (unitless); gamma (unitless) | unitless | `rm_fluidtwophase_thom_void_fraction` |
 | `FLUIDTWOPHASE.THOM_BOILING_SUPERHEAT` | heat_flux (W/m^2); pressure (Pa) | K | `rm_fluidtwophase_thom_boiling_superheat` |
 | `FLUIDTWOPHASE.COOPER_POOL_BOILING_HTC` | p_r (unitless); roughness_um (micrometre); molar_mass (g/mol); heat_flux (W/m^2) | W/(m^2 K) | `rm_fluidtwophase_cooper_pool_boiling_htc` |
