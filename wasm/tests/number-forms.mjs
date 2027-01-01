@@ -13,6 +13,7 @@ test('Given exact inputs, When equilibrium quality runs, Then the result is an e
 const { EXAMPLES } = await import('./number-form-examples.mjs');
 const { NUMBER_FORMS } = await import('../js/number-forms.js');
 const plain = (value) => Array.isArray(value) ? value.map(plain) : typeof value === 'bigint' ? Number(value) : Number(value.num) / Number(value.den);
+const mixed = (value) => Array.isArray(value) ? value.map(mixed) : value.den === 1n ? value.num : value;
 const single = (value) => Array.isArray(value) ? value.map(Math.fround) : Math.fround(value);
 for (const [member, args, ratios, exact] of EXAMPLES) {
   const row = NUMBER_FORMS.find((row) => row[0] === member);
@@ -24,6 +25,7 @@ for (const [member, args, ratios, exact] of EXAMPLES) {
     });
     if (row[4] !== '-') test(`Given the indexed example, When ${namespace === m.f64 ? 'f64' : 'f32'}.${member}Ratio runs, Then it agrees with the plain function`, () => {
       const result = namespace[member + 'Ratio'](...ratios);
+      assert.deepEqual(namespace[member + 'Ratio'](...ratios.map(mixed)), result);
       if (exact !== null) assert.deepEqual(result, exact);
       const actual = typeof result === 'number' ? result : plain(result);
       const expected = m.f64[member](...args);
