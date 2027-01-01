@@ -84,6 +84,21 @@ for my $row (@functions) {
         push @EXPORT_OK, $name . $suffix;
     }
 }
+$ffi->attach(
+    [ 'rm_fluidtwophase_phases_new' => 'phases_new' ],
+    [ ( 'double' ) x 4, 'record(Math::RiceMath::FluidTwophase::FFI::Phases)*',
+        'record(Math::RiceMath::FluidTwophase::FFI::Detail)*' ],
+    'sint32',
+    sub {
+        my ( $native, @values ) = @_;
+        my $out = Math::RiceMath::FluidTwophase::FFI::Phases->new;
+        my $detail = Math::RiceMath::FluidTwophase::FFI::Detail->new;
+        my $status = $native->( @values, $out, $detail );
+        Math::RiceMath::FluidTwophase::Error->from_detail($detail) if $status;
+        return { map { $_ => $out->$_() } qw(rho_liquid rho_gas mu_liquid mu_gas) };
+    }
+);
+push @EXPORT_OK, 'phases_new';
 1;
 __END__
 =encoding utf8
@@ -105,6 +120,16 @@ Version v0.1.2.
         mu_liquid => 0.001, mu_gas => 0.000018 };
     printf "void fraction: %.6f\n", homogeneous_void_fraction(0.01, $phases);
     printf "density: %.6f\n", homogeneous_density(0.01, $phases);
+
+=head2 phases_new
+
+    my $phases = phases_new(1000, 1, 0.001, 0.000018);
+
+Returns a hash reference of checked properties, in rho_liquid, rho_gas,
+mu_liquid, mu_gas argument order. All must be finite and positive; gas density
+must be below liquid density and gas viscosity at most liquid viscosity.
+The C constructor supplies validation and the usual typed errors. Import
+C<phases_new> explicitly. The returned hash can be passed to plain functions.
 
 =head1 DESCRIPTION
 

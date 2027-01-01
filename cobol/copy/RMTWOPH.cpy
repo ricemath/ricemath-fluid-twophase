@@ -27,3 +27,11 @@
           05 RM-DETAIL-REASON         PIC X(128).
       *> Status of a call: 0, or kind + 256 * (k + 1).
        01 RM-STATUS                   BINARY-LONG.
+      *> Constructor CALL form (PROCEDURE DIVISION):
+      *> CALL STATIC "rm_fluidtwophase_phases_new"
+      *>   USING BY VALUE RM-RHO-LIQUID RM-RHO-GAS
+      *>     RM-MU-LIQUID RM-MU-GAS BY REFERENCE RM-PHASES
+      *>     RM-ERROR-DETAIL RETURNING RM-STATUS END-CALL.
+      *> Version CALL form, returning a USAGE POINTER:
+      *> CALL STATIC "rm_fluidtwophase_version"
+      *>   RETURNING VERSION-POINTER END-CALL.

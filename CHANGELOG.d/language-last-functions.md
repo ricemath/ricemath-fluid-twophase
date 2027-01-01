@@ -1,0 +1,1 @@
+- Close seven language coverage gaps: document the Ada constructor name and spreadsheet phase records, expose COBOL call forms, and add Perl phase construction and the XLL version function.

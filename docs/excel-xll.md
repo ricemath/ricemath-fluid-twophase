@@ -4,6 +4,11 @@
 
 The Office.js add-in, where available, serves Excel on the web, Mac and Windows. The XLL runs in Windows desktop Excel, needs no web server and avoids the web bridge overhead on large sheets; speed has not been benchmarked here. Both routes use the same names, `FLUIDTWOPHASE.<ID>`: **load only one** to avoid conflicting function registrations.
 
+## Version
+
+`=FLUIDTWOPHASE.VERSION()` takes no arguments and returns the C library version
+as text, from `rm_fluidtwophase_version`.
+
 ## Functions
 
 All 60 UDFs below use double precision. Arguments appear in call order. The C function column names the export behind each UDF; its extra `out` and `detail` arguments belong to the C API, not to the worksheet call. See [C API](c-api.md).
