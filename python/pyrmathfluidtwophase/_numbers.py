@@ -8,6 +8,7 @@ import math
 import sys
 from collections.abc import Callable
 from fractions import Fraction
+from typing import cast
 
 from ._errors import check
 from ._native import PREFIX, Detail, load
@@ -17,6 +18,9 @@ from ._phases import Phases
 
 class _Ratio(ctypes.Structure):
     """Signed 64-bit numerator and denominator of the C ratio ABI."""
+
+    num: int
+    den: int
 
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
@@ -49,6 +53,9 @@ def _nearest(value: object) -> object:
 
 def _ratio(value: object) -> _Ratio:
     """Check the integer widths before crossing the C boundary."""
+    if not isinstance(value, (int, float, Fraction)):
+        message = "expected a real ratio argument"
+        raise TypeError(message)
     exact = Fraction(value)
     if not -(2**63) <= exact.numerator < 2**63 or not 0 < exact.denominator < 2**63:
         message = "ratio does not fit signed 64-bit numerator and denominator"
@@ -85,13 +92,16 @@ def _ratio_call(name: str, values: list[object]) -> float | Fraction:
     out, detail = result(), Detail()
     arguments = [_ratio_argument(v, phase=p) for v, (_, p) in zip(values, params, strict=True)]
     status = function(*arguments, ctypes.byref(out), ctypes.byref(detail))
+    assert __package__ is not None
     package = sys.modules[__package__]
     if status and package.BACKEND == "pyo3":
         sys.modules[__package__ + "._native_pyo3"].raise_for_status(
             status, detail.field.decode(), detail.reason.decode()
         )
     check(status, detail)
-    return Fraction(out.num, out.den) if ratio == "exact" else out.value
+    if isinstance(out, _Ratio):
+        return Fraction(out.num, out.den)
+    return out.value
 
 
 def _wrap(name: str, plain: Callable, single: Callable, *, explicit: bool = False) -> Callable:
@@ -122,7 +132,7 @@ def _wrap(name: str, plain: Callable, single: Callable, *, explicit: bool = Fals
                 raise TypeError(message)
             return _ratio_call(name, values)
         converted = [
-            Phases(*(_nearest(v) for v in vars(value).values()))
+            Phases(*(cast("float", _nearest(v)) for v in vars(value).values()))
             if phase and isinstance(value, Phases)
             else _nearest(value)
             for value, (_, phase) in zip(values, params, strict=True)

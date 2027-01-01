@@ -62,8 +62,8 @@ def stub() -> str:
         for suffix in ("", "_f32"):
             exact = row["ratio"] == "exact" and not suffix
             forms = [("int | Fraction", "Fraction")] if exact else []
-            forms += [("_r" if suffix else "_Real", "_r | Fraction" if exact else "_r")]
-            forms += [("_r | Measured" if suffix else "_Real | Measured", "Measured | Unavailable")]
+            forms += [("_Real", "_r | Fraction" if exact else "_r")]
+            forms += [("_Real | Measured", "Measured | Unavailable")]
             for real, result in forms:
                 args = ",\n".join(
                     f"    {param}: {'Phases' if phase else real}" for param, phase in params

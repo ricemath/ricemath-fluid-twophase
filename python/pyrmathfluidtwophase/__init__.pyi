@@ -81,12 +81,12 @@ def homogeneous_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def homogeneous_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def homogeneous_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -101,12 +101,12 @@ def homogeneous_density(
 ) -> Measured | Unavailable: ...
 @overload
 def homogeneous_density_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def homogeneous_density_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -121,12 +121,12 @@ def mcadams_viscosity(
 ) -> Measured | Unavailable: ...
 @overload
 def mcadams_viscosity_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def mcadams_viscosity_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -141,12 +141,12 @@ def lockhart_martinelli_xtt(
 ) -> Measured | Unavailable: ...
 @overload
 def lockhart_martinelli_xtt_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def lockhart_martinelli_xtt_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -163,15 +163,15 @@ def slip_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def slip_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    slip: _r,
+    slip: _Real,
 ) -> _r: ...
 @overload
 def slip_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    slip: _r | Measured,
+    slip: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def zivi_void_fraction(
@@ -185,12 +185,12 @@ def zivi_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def zivi_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def zivi_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -205,12 +205,12 @@ def chisholm_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def chisholm_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -225,12 +225,12 @@ def smith_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def smith_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def smith_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -245,12 +245,12 @@ def armand_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def armand_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def armand_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -265,12 +265,12 @@ def lockhart_martinelli_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def lockhart_martinelli_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def lockhart_martinelli_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -285,13 +285,13 @@ def martinelli_parameter(
 ) -> Measured | Unavailable: ...
 @overload
 def martinelli_parameter_f32(
-    dp_liquid: _r,
-    dp_gas: _r,
+    dp_liquid: _Real,
+    dp_gas: _Real,
 ) -> _r: ...
 @overload
 def martinelli_parameter_f32(
-    dp_liquid: _r | Measured,
-    dp_gas: _r | Measured,
+    dp_liquid: _Real | Measured,
+    dp_gas: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_liquid_multiplier(
@@ -310,13 +310,13 @@ def chisholm_liquid_multiplier(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_liquid_multiplier_f32(
-    martinelli: _r,
-    c: _r,
+    martinelli: _Real,
+    c: _Real,
 ) -> _r: ...
 @overload
 def chisholm_liquid_multiplier_f32(
-    martinelli: _r | Measured,
-    c: _r | Measured,
+    martinelli: _Real | Measured,
+    c: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_gas_multiplier(
@@ -335,13 +335,13 @@ def chisholm_gas_multiplier(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_gas_multiplier_f32(
-    martinelli: _r,
-    c: _r,
+    martinelli: _Real,
+    c: _Real,
 ) -> _r: ...
 @overload
 def chisholm_gas_multiplier_f32(
-    martinelli: _r | Measured,
-    c: _r | Measured,
+    martinelli: _Real | Measured,
+    c: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def lockhart_martinelli_gradient(
@@ -357,15 +357,15 @@ def lockhart_martinelli_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def lockhart_martinelli_gradient_f32(
-    dp_liquid: _r,
-    dp_gas: _r,
-    c: _r,
+    dp_liquid: _Real,
+    dp_gas: _Real,
+    c: _Real,
 ) -> _r: ...
 @overload
 def lockhart_martinelli_gradient_f32(
-    dp_liquid: _r | Measured,
-    dp_gas: _r | Measured,
-    c: _r | Measured,
+    dp_liquid: _Real | Measured,
+    dp_gas: _Real | Measured,
+    c: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def equilibrium_quality(
@@ -387,15 +387,15 @@ def equilibrium_quality(
 ) -> Measured | Unavailable: ...
 @overload
 def equilibrium_quality_f32(
-    enthalpy: _r,
-    h_liquid: _r,
-    h_gas: _r,
+    enthalpy: _Real,
+    h_liquid: _Real,
+    h_gas: _Real,
 ) -> _r: ...
 @overload
 def equilibrium_quality_f32(
-    enthalpy: _r | Measured,
-    h_liquid: _r | Measured,
-    h_gas: _r | Measured,
+    enthalpy: _Real | Measured,
+    h_liquid: _Real | Measured,
+    h_gas: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def two_phase_froude_number(
@@ -420,17 +420,17 @@ def two_phase_froude_number(
 ) -> Measured | Unavailable: ...
 @overload
 def two_phase_froude_number_f32(
-    mass_flux: _r,
-    density: _r,
-    diameter: _r,
-    g: _r,
+    mass_flux: _Real,
+    density: _Real,
+    diameter: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def two_phase_froude_number_f32(
-    mass_flux: _r | Measured,
-    density: _r | Measured,
-    diameter: _r | Measured,
-    g: _r | Measured,
+    mass_flux: _Real | Measured,
+    density: _Real | Measured,
+    diameter: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def two_phase_weber_number(
@@ -455,17 +455,17 @@ def two_phase_weber_number(
 ) -> Measured | Unavailable: ...
 @overload
 def two_phase_weber_number_f32(
-    mass_flux: _r,
-    density: _r,
-    diameter: _r,
-    sigma: _r,
+    mass_flux: _Real,
+    density: _Real,
+    diameter: _Real,
+    sigma: _Real,
 ) -> _r: ...
 @overload
 def two_phase_weber_number_f32(
-    mass_flux: _r | Measured,
-    density: _r | Measured,
-    diameter: _r | Measured,
-    sigma: _r | Measured,
+    mass_flux: _Real | Measured,
+    density: _Real | Measured,
+    diameter: _Real | Measured,
+    sigma: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def friction_gradient(
@@ -490,17 +490,17 @@ def friction_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def friction_gradient_f32(
-    darcy_f: _r,
-    mass_flux: _r,
-    diameter: _r,
-    density: _r,
+    darcy_f: _Real,
+    mass_flux: _Real,
+    diameter: _Real,
+    density: _Real,
 ) -> _r: ...
 @overload
 def friction_gradient_f32(
-    darcy_f: _r | Measured,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    density: _r | Measured,
+    darcy_f: _Real | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    density: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def muller_steinhagen_heck_gradient(
@@ -516,15 +516,15 @@ def muller_steinhagen_heck_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def muller_steinhagen_heck_gradient_f32(
-    x: _r,
-    dp_liquid_only: _r,
-    dp_gas_only: _r,
+    x: _Real,
+    dp_liquid_only: _Real,
+    dp_gas_only: _Real,
 ) -> _r: ...
 @overload
 def muller_steinhagen_heck_gradient_f32(
-    x: _r | Measured,
-    dp_liquid_only: _r | Measured,
-    dp_gas_only: _r | Measured,
+    x: _Real | Measured,
+    dp_liquid_only: _Real | Measured,
+    dp_gas_only: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def superficial_gas_velocity(
@@ -540,15 +540,15 @@ def superficial_gas_velocity(
 ) -> Measured | Unavailable: ...
 @overload
 def superficial_gas_velocity_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def superficial_gas_velocity_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def superficial_liquid_velocity(
@@ -564,15 +564,15 @@ def superficial_liquid_velocity(
 ) -> Measured | Unavailable: ...
 @overload
 def superficial_liquid_velocity_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def superficial_liquid_velocity_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def slip_quality(
@@ -588,15 +588,15 @@ def slip_quality(
 ) -> Measured | Unavailable: ...
 @overload
 def slip_quality_f32(
-    alpha: _r,
+    alpha: _Real,
     phases: Phases,
-    slip: _r,
+    slip: _Real,
 ) -> _r: ...
 @overload
 def slip_quality_f32(
-    alpha: _r | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
-    slip: _r | Measured,
+    slip: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def slip_ratio(
@@ -612,14 +612,14 @@ def slip_ratio(
 ) -> Measured | Unavailable: ...
 @overload
 def slip_ratio_f32(
-    x: _r,
-    alpha: _r,
+    x: _Real,
+    alpha: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def slip_ratio_f32(
-    x: _r | Measured,
-    alpha: _r | Measured,
+    x: _Real | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -646,25 +646,25 @@ def friedel_multiplier(
 ) -> Measured | Unavailable: ...
 @overload
 def friedel_multiplier_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    sigma: _r,
-    mass_flux: _r,
-    diameter: _r,
-    f_liquid_only: _r,
-    f_gas_only: _r,
-    g: _r,
+    sigma: _Real,
+    mass_flux: _Real,
+    diameter: _Real,
+    f_liquid_only: _Real,
+    f_gas_only: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def friedel_multiplier_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    sigma: _r | Measured,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    f_liquid_only: _r | Measured,
-    f_gas_only: _r | Measured,
-    g: _r | Measured,
+    sigma: _Real | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    f_liquid_only: _Real | Measured,
+    f_gas_only: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def void_weighted_density(
@@ -678,12 +678,12 @@ def void_weighted_density(
 ) -> Measured | Unavailable: ...
 @overload
 def void_weighted_density_f32(
-    alpha: _r,
+    alpha: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def void_weighted_density_f32(
-    alpha: _r | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -700,14 +700,14 @@ def momentum_density(
 ) -> Measured | Unavailable: ...
 @overload
 def momentum_density_f32(
-    x: _r,
-    alpha: _r,
+    x: _Real,
+    alpha: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def momentum_density_f32(
-    x: _r | Measured,
-    alpha: _r | Measured,
+    x: _Real | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -726,17 +726,17 @@ def hydrostatic_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def hydrostatic_gradient_f32(
-    alpha: _r,
+    alpha: _Real,
     phases: Phases,
-    g: _r,
-    sin_angle: _r,
+    g: _Real,
+    sin_angle: _Real,
 ) -> _r: ...
 @overload
 def hydrostatic_gradient_f32(
-    alpha: _r | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
-    g: _r | Measured,
-    sin_angle: _r | Measured,
+    g: _Real | Measured,
+    sin_angle: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def gas_velocity(
@@ -754,17 +754,17 @@ def gas_velocity(
 ) -> Measured | Unavailable: ...
 @overload
 def gas_velocity_f32(
-    x: _r,
-    alpha: _r,
+    x: _Real,
+    alpha: _Real,
     phases: Phases,
-    mass_flux: _r,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def gas_velocity_f32(
-    x: _r | Measured,
-    alpha: _r | Measured,
+    x: _Real | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def liquid_velocity(
@@ -782,17 +782,17 @@ def liquid_velocity(
 ) -> Measured | Unavailable: ...
 @overload
 def liquid_velocity_f32(
-    x: _r,
-    alpha: _r,
+    x: _Real,
+    alpha: _Real,
     phases: Phases,
-    mass_flux: _r,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def liquid_velocity_f32(
-    x: _r | Measured,
-    alpha: _r | Measured,
+    x: _Real | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def drift_flux_void_fraction(
@@ -812,19 +812,19 @@ def drift_flux_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def drift_flux_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
-    c0: _r,
-    drift_velocity: _r,
+    mass_flux: _Real,
+    c0: _Real,
+    drift_velocity: _Real,
 ) -> _r: ...
 @overload
 def drift_flux_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
-    c0: _r | Measured,
-    drift_velocity: _r | Measured,
+    mass_flux: _Real | Measured,
+    c0: _Real | Measured,
+    drift_velocity: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def rouhani_axelsson_void_fraction(
@@ -844,19 +844,19 @@ def rouhani_axelsson_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def rouhani_axelsson_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    sigma: _r,
-    mass_flux: _r,
-    g: _r,
+    sigma: _Real,
+    mass_flux: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def rouhani_axelsson_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    sigma: _r | Measured,
-    mass_flux: _r | Measured,
-    g: _r | Measured,
+    sigma: _Real | Measured,
+    mass_flux: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_coefficient(
@@ -870,13 +870,13 @@ def chisholm_b_coefficient(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_coefficient_f32(
-    gamma: _r,
-    mass_flux: _r,
+    gamma: _Real,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def chisholm_b_coefficient_f32(
-    gamma: _r | Measured,
-    mass_flux: _r | Measured,
+    gamma: _Real | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_multiplier(
@@ -894,17 +894,17 @@ def chisholm_b_multiplier(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_multiplier_f32(
-    x: _r,
-    dp_liquid_only: _r,
-    dp_gas_only: _r,
-    mass_flux: _r,
+    x: _Real,
+    dp_liquid_only: _Real,
+    dp_gas_only: _Real,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def chisholm_b_multiplier_f32(
-    x: _r | Measured,
-    dp_liquid_only: _r | Measured,
-    dp_gas_only: _r | Measured,
-    mass_flux: _r | Measured,
+    x: _Real | Measured,
+    dp_liquid_only: _Real | Measured,
+    dp_gas_only: _Real | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_gradient(
@@ -922,17 +922,17 @@ def chisholm_b_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def chisholm_b_gradient_f32(
-    x: _r,
-    dp_liquid_only: _r,
-    dp_gas_only: _r,
-    mass_flux: _r,
+    x: _Real,
+    dp_liquid_only: _Real,
+    dp_gas_only: _Real,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def chisholm_b_gradient_f32(
-    x: _r | Measured,
-    dp_liquid_only: _r | Measured,
-    dp_gas_only: _r | Measured,
-    mass_flux: _r | Measured,
+    x: _Real | Measured,
+    dp_liquid_only: _Real | Measured,
+    dp_gas_only: _Real | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def drift_flux_quality(
@@ -952,19 +952,19 @@ def drift_flux_quality(
 ) -> Measured | Unavailable: ...
 @overload
 def drift_flux_quality_f32(
-    alpha: _r,
+    alpha: _Real,
     phases: Phases,
-    mass_flux: _r,
-    c0: _r,
-    drift_velocity: _r,
+    mass_flux: _Real,
+    c0: _Real,
+    drift_velocity: _Real,
 ) -> _r: ...
 @overload
 def drift_flux_quality_f32(
-    alpha: _r | Measured,
+    alpha: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
-    c0: _r | Measured,
-    drift_velocity: _r | Measured,
+    mass_flux: _Real | Measured,
+    c0: _Real | Measured,
+    drift_velocity: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def total_superficial_velocity(
@@ -980,15 +980,15 @@ def total_superficial_velocity(
 ) -> Measured | Unavailable: ...
 @overload
 def total_superficial_velocity_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
+    mass_flux: _Real,
 ) -> _r: ...
 @overload
 def total_superficial_velocity_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
+    mass_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def thom_void_fraction(
@@ -1007,13 +1007,13 @@ def thom_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def thom_void_fraction_f32(
-    x: _r,
-    gamma: _r,
+    x: _Real,
+    gamma: _Real,
 ) -> _r: ...
 @overload
 def thom_void_fraction_f32(
-    x: _r | Measured,
-    gamma: _r | Measured,
+    x: _Real | Measured,
+    gamma: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def thom_boiling_superheat(
@@ -1027,13 +1027,13 @@ def thom_boiling_superheat(
 ) -> Measured | Unavailable: ...
 @overload
 def thom_boiling_superheat_f32(
-    heat_flux: _r,
-    pressure: _r,
+    heat_flux: _Real,
+    pressure: _Real,
 ) -> _r: ...
 @overload
 def thom_boiling_superheat_f32(
-    heat_flux: _r | Measured,
-    pressure: _r | Measured,
+    heat_flux: _Real | Measured,
+    pressure: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def cooper_pool_boiling_htc(
@@ -1051,17 +1051,17 @@ def cooper_pool_boiling_htc(
 ) -> Measured | Unavailable: ...
 @overload
 def cooper_pool_boiling_htc_f32(
-    p_r: _r,
-    roughness_um: _r,
-    molar_mass: _r,
-    heat_flux: _r,
+    p_r: _Real,
+    roughness_um: _Real,
+    molar_mass: _Real,
+    heat_flux: _Real,
 ) -> _r: ...
 @overload
 def cooper_pool_boiling_htc_f32(
-    p_r: _r | Measured,
-    roughness_um: _r | Measured,
-    molar_mass: _r | Measured,
-    heat_flux: _r | Measured,
+    p_r: _Real | Measured,
+    roughness_um: _Real | Measured,
+    molar_mass: _Real | Measured,
+    heat_flux: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chen_enhancement_factor(
@@ -1073,11 +1073,11 @@ def chen_enhancement_factor(
 ) -> Measured | Unavailable: ...
 @overload
 def chen_enhancement_factor_f32(
-    x_tt: _r,
+    x_tt: _Real,
 ) -> _r: ...
 @overload
 def chen_enhancement_factor_f32(
-    x_tt: _r | Measured,
+    x_tt: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def chen_suppression_factor(
@@ -1089,11 +1089,11 @@ def chen_suppression_factor(
 ) -> Measured | Unavailable: ...
 @overload
 def chen_suppression_factor_f32(
-    re_tp: _r,
+    re_tp: _Real,
 ) -> _r: ...
 @overload
 def chen_suppression_factor_f32(
-    re_tp: _r | Measured,
+    re_tp: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def nusselt_vertical_condensation_htc(
@@ -1119,25 +1119,25 @@ def nusselt_vertical_condensation_htc(
 ) -> Measured | Unavailable: ...
 @overload
 def nusselt_vertical_condensation_htc_f32(
-    rho_liquid: _r,
-    rho_gas: _r,
-    mu_liquid: _r,
-    k_liquid: _r,
-    h_fg: _r,
-    g: _r,
-    length: _r,
-    delta_t: _r,
+    rho_liquid: _Real,
+    rho_gas: _Real,
+    mu_liquid: _Real,
+    k_liquid: _Real,
+    h_fg: _Real,
+    g: _Real,
+    length: _Real,
+    delta_t: _Real,
 ) -> _r: ...
 @overload
 def nusselt_vertical_condensation_htc_f32(
-    rho_liquid: _r | Measured,
-    rho_gas: _r | Measured,
-    mu_liquid: _r | Measured,
-    k_liquid: _r | Measured,
-    h_fg: _r | Measured,
-    g: _r | Measured,
-    length: _r | Measured,
-    delta_t: _r | Measured,
+    rho_liquid: _Real | Measured,
+    rho_gas: _Real | Measured,
+    mu_liquid: _Real | Measured,
+    k_liquid: _Real | Measured,
+    h_fg: _Real | Measured,
+    g: _Real | Measured,
+    length: _Real | Measured,
+    delta_t: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def shah_condensation_htc(
@@ -1153,15 +1153,15 @@ def shah_condensation_htc(
 ) -> Measured | Unavailable: ...
 @overload
 def shah_condensation_htc_f32(
-    h_liquid: _r,
-    x: _r,
-    p_r: _r,
+    h_liquid: _Real,
+    x: _Real,
+    p_r: _Real,
 ) -> _r: ...
 @overload
 def shah_condensation_htc_f32(
-    h_liquid: _r | Measured,
-    x: _r | Measured,
-    p_r: _r | Measured,
+    h_liquid: _Real | Measured,
+    x: _Real | Measured,
+    p_r: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def critical_pressure_ratio_leung(
@@ -1173,11 +1173,11 @@ def critical_pressure_ratio_leung(
 ) -> Measured | Unavailable: ...
 @overload
 def critical_pressure_ratio_leung_f32(
-    w: _r,
+    w: _Real,
 ) -> _r: ...
 @overload
 def critical_pressure_ratio_leung_f32(
-    w: _r | Measured,
+    w: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def critical_mass_flux_leung(
@@ -1193,15 +1193,15 @@ def critical_mass_flux_leung(
 ) -> Measured | Unavailable: ...
 @overload
 def critical_mass_flux_leung_f32(
-    w: _r,
-    p0: _r,
-    rho0: _r,
+    w: _Real,
+    p0: _Real,
+    rho0: _Real,
 ) -> _r: ...
 @overload
 def critical_mass_flux_leung_f32(
-    w: _r | Measured,
-    p0: _r | Measured,
-    rho0: _r | Measured,
+    w: _Real | Measured,
+    p0: _Real | Measured,
+    rho0: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def critical_slip_ratio_fauske(
@@ -1215,13 +1215,13 @@ def critical_slip_ratio_fauske(
 ) -> Measured | Unavailable: ...
 @overload
 def critical_slip_ratio_fauske_f32(
-    rho_liquid: _r,
-    rho_gas: _r,
+    rho_liquid: _Real,
+    rho_gas: _Real,
 ) -> _r: ...
 @overload
 def critical_slip_ratio_fauske_f32(
-    rho_liquid: _r | Measured,
-    rho_gas: _r | Measured,
+    rho_liquid: _Real | Measured,
+    rho_gas: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def critical_slip_ratio_moody(
@@ -1235,13 +1235,13 @@ def critical_slip_ratio_moody(
 ) -> Measured | Unavailable: ...
 @overload
 def critical_slip_ratio_moody_f32(
-    rho_liquid: _r,
-    rho_gas: _r,
+    rho_liquid: _Real,
+    rho_gas: _Real,
 ) -> _r: ...
 @overload
 def critical_slip_ratio_moody_f32(
-    rho_liquid: _r | Measured,
-    rho_gas: _r | Measured,
+    rho_liquid: _Real | Measured,
+    rho_gas: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def fitting_multiplier_homogeneous(
@@ -1263,15 +1263,15 @@ def fitting_multiplier_homogeneous(
 ) -> Measured | Unavailable: ...
 @overload
 def fitting_multiplier_homogeneous_f32(
-    x: _r,
-    rho_liquid: _r,
-    rho_gas: _r,
+    x: _Real,
+    rho_liquid: _Real,
+    rho_gas: _Real,
 ) -> _r: ...
 @overload
 def fitting_multiplier_homogeneous_f32(
-    x: _r | Measured,
-    rho_liquid: _r | Measured,
-    rho_gas: _r | Measured,
+    x: _Real | Measured,
+    rho_liquid: _Real | Measured,
+    rho_gas: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def fitting_multiplier_chisholm(
@@ -1296,17 +1296,17 @@ def fitting_multiplier_chisholm(
 ) -> Measured | Unavailable: ...
 @overload
 def fitting_multiplier_chisholm_f32(
-    x: _r,
-    rho_liquid: _r,
-    rho_gas: _r,
-    b: _r,
+    x: _Real,
+    rho_liquid: _Real,
+    rho_gas: _Real,
+    b: _Real,
 ) -> _r: ...
 @overload
 def fitting_multiplier_chisholm_f32(
-    x: _r | Measured,
-    rho_liquid: _r | Measured,
-    rho_gas: _r | Measured,
-    b: _r | Measured,
+    x: _Real | Measured,
+    rho_liquid: _Real | Measured,
+    rho_gas: _Real | Measured,
+    b: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def gronnerud_multiplier(
@@ -1326,19 +1326,19 @@ def gronnerud_multiplier(
 ) -> Measured | Unavailable: ...
 @overload
 def gronnerud_multiplier_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
-    diameter: _r,
-    g: _r,
+    mass_flux: _Real,
+    diameter: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def gronnerud_multiplier_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    g: _r | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def gronnerud_gradient(
@@ -1360,21 +1360,21 @@ def gronnerud_gradient(
 ) -> Measured | Unavailable: ...
 @overload
 def gronnerud_gradient_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    dp_liquid_only: _r,
-    mass_flux: _r,
-    diameter: _r,
-    g: _r,
+    dp_liquid_only: _Real,
+    mass_flux: _Real,
+    diameter: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def gronnerud_gradient_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    dp_liquid_only: _r | Measured,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    g: _r | Measured,
+    dp_liquid_only: _Real | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def acceleration_pressure_change(
@@ -1398,22 +1398,22 @@ def acceleration_pressure_change(
 ) -> Measured | Unavailable: ...
 @overload
 def acceleration_pressure_change_f32(
-    mass_flux: _r,
-    x_in: _r,
-    alpha_in: _r,
+    mass_flux: _Real,
+    x_in: _Real,
+    alpha_in: _Real,
     phases_in: Phases,
-    x_out: _r,
-    alpha_out: _r,
+    x_out: _Real,
+    alpha_out: _Real,
     phases_out: Phases,
 ) -> _r: ...
 @overload
 def acceleration_pressure_change_f32(
-    mass_flux: _r | Measured,
-    x_in: _r | Measured,
-    alpha_in: _r | Measured,
+    mass_flux: _Real | Measured,
+    x_in: _Real | Measured,
+    alpha_in: _Real | Measured,
     phases_in: Phases,
-    x_out: _r | Measured,
-    alpha_out: _r | Measured,
+    x_out: _Real | Measured,
+    alpha_out: _Real | Measured,
     phases_out: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -1434,18 +1434,18 @@ def homogeneous_acceleration_pressure_change(
 ) -> Measured | Unavailable: ...
 @overload
 def homogeneous_acceleration_pressure_change_f32(
-    mass_flux: _r,
-    x_in: _r,
+    mass_flux: _Real,
+    x_in: _Real,
     phases_in: Phases,
-    x_out: _r,
+    x_out: _Real,
     phases_out: Phases,
 ) -> _r: ...
 @overload
 def homogeneous_acceleration_pressure_change_f32(
-    mass_flux: _r | Measured,
-    x_in: _r | Measured,
+    mass_flux: _Real | Measured,
+    x_in: _Real | Measured,
     phases_in: Phases,
-    x_out: _r | Measured,
+    x_out: _Real | Measured,
     phases_out: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -1460,12 +1460,12 @@ def gregory_scott_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def gregory_scott_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def gregory_scott_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -1486,19 +1486,19 @@ def nicklin_wilkes_davidson_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def nicklin_wilkes_davidson_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    mass_flux: _r,
-    diameter: _r,
-    g: _r,
+    mass_flux: _Real,
+    diameter: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def nicklin_wilkes_davidson_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    g: _r | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def dix_void_fraction(
@@ -1518,19 +1518,19 @@ def dix_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def dix_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    sigma: _r,
-    mass_flux: _r,
-    g: _r,
+    sigma: _Real,
+    mass_flux: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def dix_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    sigma: _r | Measured,
-    mass_flux: _r | Measured,
-    g: _r | Measured,
+    sigma: _Real | Measured,
+    mass_flux: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def rouhani_axelsson_2_void_fraction(
@@ -1552,21 +1552,21 @@ def rouhani_axelsson_2_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def rouhani_axelsson_2_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
-    sigma: _r,
-    mass_flux: _r,
-    diameter: _r,
-    g: _r,
+    sigma: _Real,
+    mass_flux: _Real,
+    diameter: _Real,
+    g: _Real,
 ) -> _r: ...
 @overload
 def rouhani_axelsson_2_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
-    sigma: _r | Measured,
-    mass_flux: _r | Measured,
-    diameter: _r | Measured,
-    g: _r | Measured,
+    sigma: _Real | Measured,
+    mass_flux: _Real | Measured,
+    diameter: _Real | Measured,
+    g: _Real | Measured,
 ) -> Measured | Unavailable: ...
 @overload
 def fauske_void_fraction(
@@ -1580,12 +1580,12 @@ def fauske_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def fauske_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def fauske_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -1600,12 +1600,12 @@ def huq_loth_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def huq_loth_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def huq_loth_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...
 @overload
@@ -1620,11 +1620,11 @@ def baroczy_void_fraction(
 ) -> Measured | Unavailable: ...
 @overload
 def baroczy_void_fraction_f32(
-    x: _r,
+    x: _Real,
     phases: Phases,
 ) -> _r: ...
 @overload
 def baroczy_void_fraction_f32(
-    x: _r | Measured,
+    x: _Real | Measured,
     phases: Phases,
 ) -> Measured | Unavailable: ...

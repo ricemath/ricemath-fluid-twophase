@@ -7,8 +7,10 @@ import dataclasses
 import operator
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pyrmathfluidtwophase as fluid
@@ -38,13 +40,16 @@ def test_bool_is_refused() -> None:
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _arguments(name: str, convert: object) -> list[object]:
+def _arguments(
+    name: str, convert: Callable[[Any], float | int | Fraction | np.float32]
+) -> list[object]:
     """Convert the shared index example, including each real field of a phase record."""
     params, _, _, example = FORMS[name]
-    return [
+    arguments: list[object] = [
         fluid.Phases(*(convert(v) for v in value)) if phase else convert(value)
         for value, (_, phase) in zip(example, params, strict=True)
     ]
+    return arguments
 
 
 @pytest.mark.parametrize("name", FORMS)
@@ -117,12 +122,12 @@ def test_index_coverage() -> None:
             assert f"`{name}`" in page
     assert {row["function"] for row in rows} >= FORMS.keys()
     assert not {name + suffix for name in FORMS for suffix in ("_ratio", "_i64")} & set(
-        fluid.__all__
+        getattr(fluid, "__all__")
     )
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, Fraction(2**53 + 1)])
-def test_mixed_float_rejects_large_integer(value: object) -> None:
+def test_mixed_float_rejects_large_integer(value: int | Fraction) -> None:
     """Given a large exact integer beside a float, when called, then rounding is refused."""
     with pytest.raises(ValueError, match="exactly"):
         fluid.equilibrium_quality(value, 0.0, 1.0)
@@ -183,6 +188,7 @@ def _evaluate(node: ast.AST, variables: dict) -> Fraction:
     if isinstance(node, ast.Name):
         return variables[node.id]
     if isinstance(node, ast.Constant):
+        assert isinstance(node.value, int)
         return Fraction(node.value)
     assert isinstance(node, ast.BinOp)
     operations = {
