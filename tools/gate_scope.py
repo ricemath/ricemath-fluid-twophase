@@ -291,13 +291,14 @@ def self_test() -> int:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     for lang, (_, _, stems) in LANGUAGES.items():
         for stem in stems:
-            for name in (
+            paths = (
                 f"tools/gate.d/13-{stem}-tests.sh",
                 f"tools/language_gaps/{stem}.txt",
                 f"tools/lint/{stem}.toml",
-            ):
-                if owner(name) != lang:
-                    errors.append(f"{name}: wrong support-file owner")
+            )
+            errors.extend(
+                f"{name}: wrong support-file owner" for name in paths if owner(name) != lang
+            )
     errors.extend(selection_tests(text))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
