@@ -161,7 +161,8 @@ def exact_example(row: dict[str, str], spec: str) -> str:
             if isinstance(node.op, ast.Pow):
                 return left ** int(right)
             return forms.EXACT[type(node.op)](left, right)
-        raise ValueError("unsupported exact formula")
+        message = "unsupported exact formula"
+        raise ValueError(message)
 
     result = value(ast.parse(row["formula"], mode="eval").body)
     return f"{{ num: {result.numerator}n, den: {result.denominator}n }}"
