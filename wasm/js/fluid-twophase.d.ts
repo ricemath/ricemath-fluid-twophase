@@ -1,5 +1,8 @@
 // Declarations of fluid-twophase.js.
 import type { NumberForms } from "./number-forms.js";
+export type Ratio = import("./number-forms.js").Ratio;
+export type RatioInput = import("./number-forms.js").RatioInput;
+export type RatioPhases = import("./number-forms.js").RatioPhases;
 
 /** Four values as a list or as an object. */
 export type Phases =
