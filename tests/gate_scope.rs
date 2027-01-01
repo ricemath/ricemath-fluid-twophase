@@ -1,6 +1,6 @@
 //! The review gate scope: `tools/gate_scope.py --self-test` checks its language rules against
-//! `tools/gate.sh`, including tests-only and documentation-only changes. The crate package has no `tools/` folder, so the test passes with a message
-//! when the script or `python3` is not there.
+//! `tools/gate.sh`, including tests-only and documentation-only changes. The crate package has no
+//! `tools/` folder, so the test passes with a message when the script or `python3` is not there.
 
 use std::path::Path;
 use std::process::Command;

@@ -93,6 +93,7 @@ def support_owner(name: str) -> str | None:
             return lang
     return None
 
+
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
