@@ -23,7 +23,10 @@ fn last_language_functions_are_covered() {
             String::new()
         };
         for name in names {
-            assert!(!gaps.lines().any(|line| line == *name), "{language}: {name}");
+            assert!(
+                !gaps.lines().any(|line| line == *name),
+                "{language}: {name}"
+            );
         }
     }
     let output = Command::new("python3")
@@ -31,5 +34,10 @@ fn last_language_functions_are_covered() {
         .current_dir(root)
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

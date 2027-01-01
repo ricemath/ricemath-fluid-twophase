@@ -58,7 +58,7 @@ for my $precision (qw(f64 f32)) {
     }
 }
 my @public = sort @Math::RiceMath::FluidTwophase::EXPORT_OK;
-my @mapped = sort map { ( $_, $_ . q{_f32} ) } @names;
+my @mapped = sort( q{phases_new}, map { ( $_, $_ . q{_f32} ) } @names );
 is( \@mapped, \@public, q{table covers precisely the public numeric API} );
 
 # Given a single changed expectation, comparison must reject each observable difference.
