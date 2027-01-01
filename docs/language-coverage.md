@@ -4,3 +4,4 @@ Each language folder of this library should have each function of the C header. 
 
 | language | function | reason |
 | --- | --- | --- |
+| r | phases_new | the name is phases |
