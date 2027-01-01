@@ -154,6 +154,12 @@ static int string_operand(XLOPER12 *operand, XCHAR *buffer, const char *text) {
     for (unsigned i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
+__declspec(dllexport) XLOPER12 *xll_version(void);
+__declspec(dllexport) XLOPER12 *xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    if (string_operand(&result, text, rm_fluidtwophase_version()) == 0) { return error_result(xlerrValue); }
+    return &result;
+}
 static int register_udf(const XLOPER12 *module, const char *procedure, const char *types, const char *labels, const char *name, const char *help) {
     const char *texts[] = {procedure, types, name, labels, "", "ricemath fluidtwophase", "", "", help};
     XLOPER12 operands[10] = {0}; XCHAR strings[9][256] = {{0}}; XLOPER12 *args[10];
@@ -167,6 +173,7 @@ static int register_udf(const XLOPER12 *module, const char *procedure, const cha
     return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 static const struct { const char *procedure; const char *types; const char *labels; const char *name; const char *help; } udfs[] = {
+    {"xll_version", "Q$", "", "FLUIDTWOPHASE.VERSION", "Return the C library version."},
 #define REGISTER(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) types, labels
 #define UDF(name, id, shape, help) {"xll_" #name, shape(REGISTER, name), "FLUIDTWOPHASE." #id, help},
 #define UDFU(name, id, count, help) {"xll_" #name "_u", "QQQQ$", "values,std_devs,corr", "FLUIDTWOPHASE." #id "_U", help},

@@ -18,3 +18,8 @@ printf "void fraction: %.6f\n", homogeneous_void_fraction(0.01, $phases);
 ```
 See the [Perl guide](https://github.com/ricemath/ricemath-fluid-twophase/blob/HEAD/docs/perl.md).
 Licensed under MIT OR Apache-2.0. See LICENSE.
+
+Import `phases_new` to construct checked properties:
+`my $phases = phases_new($rho_liquid, $rho_gas, $mu_liquid, $mu_gas);`.
+It returns the same hash shape used above and throws the usual typed C error
+for invalid properties. The constructor uses double precision.
