@@ -90,20 +90,28 @@ await test("missing required tools fail the gate without changing the package", 
   const before = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
+  const guard = /^require_tool\(\) \{[\s\S]*?^\}/m.exec(gate)?.[0];
+  const requiredTools = /^require_tools ([\s\S]*?)\n\n/m.exec(gate)?.[1];
+  assert.ok(guard, "gate defines the tool guard");
+  assert.ok(requiredTools, "gate calls the prerequisite check");
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(requiredTools.split(/\s+/).includes(tool), `${tool} is required by the gate`);
     const result: SpawnSyncReturns<string> = spawnSync(
       "bash",
       [
         "-c",
-        `command() {
+        `set -euo pipefail
+command() {
   if [ "$1" = -v ] && [ "$2" = "${tool}" ]; then return 1; fi
   builtin command "$@"
 }
-${gate}`,
+${guard}
+require_tool ${tool}`,
         "tools/gate.sh",
       ],
-      { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 5000 },
+      { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 1000 },
     );
+    assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
     assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
