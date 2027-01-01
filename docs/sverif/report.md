@@ -272,6 +272,11 @@ Additional focused validation:
 - `nice -n 10 cargo test --offline --locked -j 2 --doc`:
   197 passed, 0 failed, 0 ignored; all doctests complete in 1.70 seconds.
 
+The final report audit passes: 94 statement rows, 10 closures with explicit
+test evidence, F4/F12 in followups.md, and the last-line grade equals the
+lowest open grade. `git diff --check` passes; the generated fresh points and
+the definition in dod.md are unchanged from the recheck base.
+
 Current grade: C, the lowest open finding grade (F4 B, F12 C).
 The repaired repository checks close their original defects, but do not close
 these remaining verification gaps. See followups.md for the remaining work.
