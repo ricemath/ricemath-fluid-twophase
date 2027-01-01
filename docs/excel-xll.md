@@ -11,7 +11,7 @@ as text, from `rm_fluidtwophase_version`.
 
 ## Functions
 
-All 60 UDFs below use double precision. Arguments appear in call order. The C function column names the export behind each UDF; its extra `out` and `detail` arguments belong to the C API, not to the worksheet call. See [C API](c-api.md).
+The numeric UDFs below use double precision. Arguments appear in call order. The C function column names the export behind each UDF; its extra `out` and `detail` arguments belong to the C API, not to the worksheet call. See [C API](c-api.md).
 
 Use one consistent unit system per call; the table gives SI units. `phases`, `phases_in` and `phases_out` are four numeric cells in row-major order: `rho_liquid` (kg/m³), `rho_gas` (kg/m³), `mu_liquid` (Pa s), `mu_gas` (Pa s). Use a 1×4 row, 4×1 column or 2×2 range. Each property must be finite and positive, with `rho_gas < rho_liquid` and `mu_gas <= mu_liquid`. The inlet and outlet ranges are separate for acceleration pressure changes.
 
