@@ -30,3 +30,4 @@ Each language folder of this library should have each function of the C header. 
 | excel | phases_new | The worksheet API takes four numeric cells as a phase range; a cell cannot hold the C phases record. Each calculation validates the supplied properties. |
 | excel-xll | phases_new | The worksheet API takes four numeric cells as a phase range; a cell cannot hold the C phases record. Each calculation validates the supplied properties. |
 | r | phases_new | the name is phases |
+| wasm | *_i64 | Integer bigint inputs use the corresponding Ratio member; a separate I64 member would duplicate its types and result. |

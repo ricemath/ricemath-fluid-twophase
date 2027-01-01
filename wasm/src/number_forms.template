@@ -6,8 +6,8 @@ fn invalid(name: &'static str) -> Error {
 }
 
 fn input(args: &[f64], at: usize, name: &'static str, rounded: bool) -> Result<Fraction, Error> {
-    let num = i64::from_ne_bytes(args[2 * at].to_ne_bytes());
-    let den = i64::from_ne_bytes(args[2 * at + 1].to_ne_bytes());
+    let num = i64::from_ne_bytes(args.get(2 * at).ok_or_else(|| invalid(name))?.to_ne_bytes());
+    let den = i64::from_ne_bytes(args.get(2 * at + 1).ok_or_else(|| invalid(name))?.to_ne_bytes());
     let value = (num, den).to_fraction().ok_or_else(|| invalid(name))?;
     if rounded && value.is_integer() {
         let nearest = value.to_float::<f64>().ok_or_else(|| invalid(name))?;
@@ -33,7 +33,6 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
     out.clear();
     match function {
         // DISPATCH
-        _ => return Err(invalid("arguments")),
+        _ => Err(invalid("arguments")),
     }
-    Ok(())
 }

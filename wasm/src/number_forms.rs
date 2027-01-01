@@ -10,8 +10,12 @@ fn invalid(name: &'static str) -> Error {
 }
 
 fn input(args: &[f64], at: usize, name: &'static str, rounded: bool) -> Result<Fraction, Error> {
-    let num = i64::from_ne_bytes(args[2 * at].to_ne_bytes());
-    let den = i64::from_ne_bytes(args[2 * at + 1].to_ne_bytes());
+    let num = i64::from_ne_bytes(args.get(2 * at).ok_or_else(|| invalid(name))?.to_ne_bytes());
+    let den = i64::from_ne_bytes(
+        args.get(2 * at + 1)
+            .ok_or_else(|| invalid(name))?
+            .to_ne_bytes(),
+    );
     let value = (num, den).to_fraction().ok_or_else(|| invalid(name))?;
     if rounded && value.is_integer() {
         let nearest = value.to_float::<f64>().ok_or_else(|| invalid(name))?;
@@ -45,6 +49,27 @@ fn exact(value: Fraction, out: &mut Vec<f64>) {
 pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
     out.clear();
     match function {
+        4 | 0 | 1 | 2 => part_0(function, args, out),
+        3 | 47 | 48 | 49 => part_1(function, args, out),
+        50 | 51 | 52 | 53 => part_2(function, args, out),
+        10 | 11 | 12 | 13 => part_3(function, args, out),
+        31 | 32 | 33 | 54 => part_4(function, args, out),
+        55 | 56 | 57 | 58 => part_5(function, args, out),
+        59 | 34 | 35 | 19 => part_6(function, args, out),
+        20 | 14 | 21 | 22 => part_7(function, args, out),
+        23 | 15 | 16 | 17 => part_8(function, args, out),
+        18 | 24 | 25 | 45 => part_9(function, args, out),
+        46 | 26 | 27 | 28 => part_10(function, args, out),
+        29 | 30 | 41 | 42 => part_11(function, args, out),
+        43 | 44 | 5 | 6 => part_12(function, args, out),
+        7 | 8 | 9 | 36 => part_13(function, args, out),
+        37 | 38 => part_14(function, args, out),
+        _ => Err(invalid("arguments")),
+    }
+}
+
+fn part_0(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         4 if args.len() == 12 => {
             out.push(ricemath_fluid_twophase::basic::slip_void_fraction_ratio(
                 input(args, 0, "x", true)?,
@@ -72,6 +97,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 phases(args, 1)?,
             )?);
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_1(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         3 if args.len() == 10 => {
             out.push(
                 ricemath_fluid_twophase::basic::lockhart_martinelli_xtt_ratio(
@@ -107,6 +138,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_2(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         50 if args.len() == 2 => {
             out.push(
                 ricemath_fluid_twophase::boiling_condensation::chen_enhancement_factor_ratio(
@@ -133,6 +170,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_3(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         10 if args.len() == 4 => {
             out.push(
                 ricemath_fluid_twophase::chisholm::martinelli_parameter_ratio(
@@ -168,6 +211,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_4(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         31 if args.len() == 4 => {
             out.push(
                 ricemath_fluid_twophase::chisholm::chisholm_b_coefficient_ratio(
@@ -203,6 +252,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_5(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         55 if args.len() == 6 => {
             out.push(
                 ricemath_fluid_twophase::critical_fittings::critical_mass_flux_leung_ratio(
@@ -238,6 +293,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 out,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_6(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         59 if args.len() == 8 => {
             exact(
                 ricemath_fluid_twophase::critical_fittings::fitting_multiplier_chisholm_ratio(
@@ -276,6 +337,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_7(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         20 if args.len() == 12 => {
             out.push(
                 ricemath_fluid_twophase::flow::superficial_liquid_velocity_ratio(
@@ -309,6 +376,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 phases(args, 2)?,
             )?);
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_8(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         23 if args.len() == 22 => {
             out.push(ricemath_fluid_twophase::friedel::friedel_multiplier_ratio(
                 input(args, 0, "x", true)?,
@@ -354,6 +427,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 out,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_9(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         18 if args.len() == 6 => {
             out.push(
                 ricemath_fluid_twophase::gradient::muller_steinhagen_heck_gradient_ratio(
@@ -391,6 +470,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_10(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         46 if args.len() == 22 => {
             out.push(
                 ricemath_fluid_twophase::separated::homogeneous_acceleration_pressure_change_ratio(
@@ -428,6 +513,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 input(args, 6, "mass_flux", true)?,
             )?);
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_11(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         29 if args.len() == 16 => {
             out.push(
                 ricemath_fluid_twophase::void_drift::drift_flux_void_fraction_ratio(
@@ -469,6 +560,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_12(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         43 if args.len() == 16 => {
             out.push(
                 ricemath_fluid_twophase::void_drift::dix_void_fraction_ratio(
@@ -508,6 +605,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_13(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         7 if args.len() == 10 => {
             out.push(
                 ricemath_fluid_twophase::void_slip::smith_void_fraction_ratio(
@@ -540,6 +643,12 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
                 )?,
             );
         }
+        _ => return Err(invalid("arguments")),
+    }
+    Ok(())
+}
+fn part_14(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Error> {
+    match function {
         37 if args.len() == 10 => {
             out.push(
                 ricemath_fluid_twophase::void_slip::huq_loth_void_fraction_ratio(
