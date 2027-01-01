@@ -52,8 +52,6 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -100,6 +98,10 @@ def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
     if title in {"Python lint v1", "Python: package name prefix is pyrmath"}:
         return None
+    if title == "C library: release build":
+        return None  # Repository checks load the shared library and inspect its exports.
+    if title.startswith("Assistant catalog: installed wheel"):
+        return "python"
     if title.startswith("C library:") or title == "C lint v1":
         return "capi"
     found = [
@@ -172,12 +174,14 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     # Inline task parts in subshells, as the original loop does, so their steps can be scoped
     # and their build inputs participate in the same dependency check as the main gate.
     loop = re.compile(r"for part in tools/gate\.d/[^\n]+\n.*?^done\n", re.MULTILINE | re.DOTALL)
-    expanded = []
+    expanded, omitted = [], []
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
-        body, _ = shorten_steps(path.read_text(), langs)
-        expanded.append("(\n" + body + "\n)\n")
+        body, titles = shorten_steps(path.read_text(), langs)
+        omitted.extend(titles)
+        expanded.append("(\n:\n" + body + "\n)\n")
     text = loop.sub(lambda _: "".join(expanded), text)
-    return shorten_steps(text, langs)
+    short, titles = shorten_steps(text, langs)
+    return short, titles + omitted
 
 
 def shorten_steps(text: str, langs: set[str]) -> tuple[str, list[str]]:
@@ -185,7 +189,7 @@ def shorten_steps(text: str, langs: set[str]) -> tuple[str, list[str]]:
     parts = sections(text)
     out = {
         i
-        for i, (title, _) in enumerate(parts[:-1])
+        for i, (title, _) in enumerate(parts)
         if title
         and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
