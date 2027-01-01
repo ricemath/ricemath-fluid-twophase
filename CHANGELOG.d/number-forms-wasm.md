@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and Ratio members from the number-form index, with bigint inputs, exact results, checked integer ranges and full indexed example coverage.

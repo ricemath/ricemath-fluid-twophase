@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import ast
 import csv
 import json
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -62,7 +64,13 @@ def rust(rows: list[dict[str, str]], bound: dict[str, tuple[str, str]]) -> str:
         index = offset // 4
         group = arms[offset : offset + 4]
         ids = [arm.split(" if", 1)[0] for arm in group]
-        routes.append(f"{' | '.join(ids)} => part_{index}(function, args, out),")
+        numbers = sorted(map(int, ids))
+        pattern = (
+            f"{numbers[0]}..={numbers[-1]}"
+            if numbers == list(range(numbers[0], numbers[-1] + 1))
+            else " | ".join(ids)
+        )
+        routes.append(f"{pattern} => part_{index}(function, args, out),")
         groups.append(
             f"fn part_{index}(function: u32, args: &[f64], out: &mut Vec<f64>) "
             "-> Result<(), Error> { match function {"
@@ -131,6 +139,34 @@ def example(row: dict[str, str]) -> tuple[str, str]:
     return "[" + ", ".join(plain) + "]", "[" + ", ".join(ratios) + "]"
 
 
+def exact_example(row: dict[str, str], spec: str) -> str:
+    """Evaluate the indexed exact formula independently with Python fractions."""
+    if row["ratio"] != "exact":
+        return "null"
+    values = dict(
+        zip(
+            spec.split(),
+            map(forms.number, forms.split_top(row["example"])),
+            strict=True,
+        )
+    )
+
+    def value(node: ast.expr) -> Fraction:
+        if isinstance(node, ast.Name):
+            return values[node.id]
+        if isinstance(node, ast.Constant):
+            return Fraction(node.value)
+        if isinstance(node, ast.BinOp):
+            left, right = value(node.left), value(node.right)
+            if isinstance(node.op, ast.Pow):
+                return left ** int(right)
+            return forms.EXACT[type(node.op)](left, right)
+        raise ValueError("unsupported exact formula")
+
+    result = value(ast.parse(row["formula"], mode="eval").body)
+    return f"{{ num: {result.numerator}n, den: {result.denominator}n }}"
+
+
 def outputs() -> dict[Path, str]:
     """Produce dispatch, runtime metadata, declarations, examples and omission reasons."""
     rows, bound = entries()
@@ -147,7 +183,9 @@ def outputs() -> dict[Path, str]:
         member, spec = bound[name]
         metadata.append([member, name, spec, row["f32"], row["ratio"]])
         plain, ratio = example(row)
-        examples.append(f"  [{json.dumps(member)}, {plain}, {ratio}],\n")
+        examples.append(
+            f"  [{json.dumps(member)}, {plain}, {ratio}, {exact_example(row, spec)}],\n"
+        )
     return {
         ROOT / "wasm/src/number_forms.rs": rust(rows, bound),
         ROOT / "wasm/js/number-forms.js": BANNER

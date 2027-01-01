@@ -14,7 +14,7 @@ const { EXAMPLES } = await import('./number-form-examples.mjs');
 const { NUMBER_FORMS } = await import('../js/number-forms.js');
 const plain = (value) => Array.isArray(value) ? value.map(plain) : typeof value === 'bigint' ? Number(value) : Number(value.num) / Number(value.den);
 const single = (value) => Array.isArray(value) ? value.map(Math.fround) : Math.fround(value);
-for (const [member, args, ratios] of EXAMPLES) {
+for (const [member, args, ratios, exact] of EXAMPLES) {
   const row = NUMBER_FORMS.find((row) => row[0] === member);
   for (const namespace of [m.f64, m.f32]) {
     if (row[3] !== '-') test(`Given the indexed example, When ${namespace === m.f64 ? 'f64' : 'f32'}.${member}F32 runs, Then it agrees with the single precision form`, () => {
@@ -24,6 +24,7 @@ for (const [member, args, ratios] of EXAMPLES) {
     });
     if (row[4] !== '-') test(`Given the indexed example, When ${namespace === m.f64 ? 'f64' : 'f32'}.${member}Ratio runs, Then it agrees with the plain function`, () => {
       const result = namespace[member + 'Ratio'](...ratios);
+      if (exact !== null) assert.deepEqual(result, exact);
       const actual = typeof result === 'number' ? result : plain(result);
       const expected = m.f64[member](...args);
       assert.ok(Math.abs(actual - expected) <= 1e-12 * Math.max(1, Math.abs(expected)), member);

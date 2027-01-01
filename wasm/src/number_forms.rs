@@ -51,10 +51,10 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
     match function {
         4 | 0 | 1 | 2 => part_0(function, args, out),
         3 | 47 | 48 | 49 => part_1(function, args, out),
-        50 | 51 | 52 | 53 => part_2(function, args, out),
-        10 | 11 | 12 | 13 => part_3(function, args, out),
+        50..=53 => part_2(function, args, out),
+        10..=13 => part_3(function, args, out),
         31 | 32 | 33 | 54 => part_4(function, args, out),
-        55 | 56 | 57 | 58 => part_5(function, args, out),
+        55..=58 => part_5(function, args, out),
         59 | 34 | 35 | 19 => part_6(function, args, out),
         20 | 14 | 21 | 22 => part_7(function, args, out),
         23 | 15 | 16 | 17 => part_8(function, args, out),
@@ -63,7 +63,7 @@ pub(super) fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
         29 | 30 | 41 | 42 => part_11(function, args, out),
         43 | 44 | 5 | 6 => part_12(function, args, out),
         7 | 8 | 9 | 36 => part_13(function, args, out),
-        37 | 38 => part_14(function, args, out),
+        37..=38 => part_14(function, args, out),
         _ => Err(invalid("arguments")),
     }
 }
