@@ -21,6 +21,12 @@ class _Ratio(ctypes.Structure):
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
 
 
+class _RatioPhases(ctypes.Structure):
+    """The four phase properties in the C ratio ABI."""
+
+    _fields_ = tuple((field, _Ratio) for field in ("rho_liquid", "rho_gas", "mu_liquid", "mu_gas"))
+
+
 def _float32(value: object) -> bool:
     """Recognize numpy's scalar only when numpy is already imported."""
     numpy = sys.modules.get("numpy")
@@ -50,23 +56,45 @@ def _ratio(value: object) -> _Ratio:
     return _Ratio(exact.numerator, exact.denominator)
 
 
-def _exact_call(name: str, values: list[object]) -> Fraction:
-    """Call an exact scalar C form and return its reduced rational result."""
+def _ratio_argument(value: object, *, phase: bool) -> object:
+    """Build a scalar or phase argument, checking its ratio widths."""
+    if not phase:
+        return _ratio(value)
+    if not isinstance(value, Phases):
+        message = f"expected Phases, got {type(value).__name__}"
+        raise TypeError(message)
+    # The shortest decimal representation round-trips to the same double in C.
+    fields = [
+        Fraction(str(float(v))) if isinstance(v, float) or _float32(v) else v
+        for v in vars(value).values()
+    ]
+    return ctypes.byref(_RatioPhases(*(_ratio(v) for v in fields)))
+
+
+def _ratio_call(name: str, values: list[object]) -> float | Fraction:
+    """Call the indexed C ratio form and preserve its exact or rounded result type."""
+    params, ratio, _, _ = FORMS[name]
+    result = _Ratio if ratio == "exact" else ctypes.c_double
     function = getattr(load(), PREFIX + name + "_ratio")
-    function.argtypes = [*([_Ratio] * len(values)), ctypes.POINTER(_Ratio), ctypes.POINTER(Detail)]
+    function.argtypes = [
+        *(ctypes.POINTER(_RatioPhases) if phase else _Ratio for _, phase in params),
+        ctypes.POINTER(result),
+        ctypes.POINTER(Detail),
+    ]
     function.restype = ctypes.c_int32
-    out, detail = _Ratio(), Detail()
-    status = function(*(_ratio(v) for v in values), ctypes.byref(out), ctypes.byref(detail))
+    out, detail = result(), Detail()
+    arguments = [_ratio_argument(v, phase=p) for v, (_, p) in zip(values, params, strict=True)]
+    status = function(*arguments, ctypes.byref(out), ctypes.byref(detail))
     package = sys.modules[__package__]
     if status and package.BACKEND == "pyo3":
         sys.modules[__package__ + "._native_pyo3"].raise_for_status(
             status, detail.field.decode(), detail.reason.decode()
         )
     check(status, detail)
-    return Fraction(out.num, out.den)
+    return Fraction(out.num, out.den) if ratio == "exact" else out.value
 
 
-def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
+def _wrap(name: str, plain: Callable, single: Callable, *, explicit: bool = False) -> Callable:
     """Add dispatch to an existing name, retaining its call signature."""
     params, ratio, f32, _ = FORMS[name]
     signature = inspect.signature(plain)
@@ -85,15 +113,14 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
         if any(isinstance(v, bool) for v in [*scalars, *fields]):
             message = "bool is not a real argument"
             raise TypeError(message)
-        if f32 != "-" and all(_float32(v) for v in [*scalars, *fields]):
+        if not explicit and f32 != "-" and all(_float32(v) for v in [*scalars, *fields]):
             return single(*args, **kwargs)
-        exact = any(isinstance(v, (int, Fraction)) for v in scalars)
-        mixed = any(isinstance(v, float) or _float32(v) for v in scalars)
-        if exact and not mixed and ratio == "exact":
-            return _exact_call(name, values)
-        if exact and not mixed and ratio == "-":
-            message = f"{name} has no ratio form; see Number types"
-            raise TypeError(message)
+        exact = all(isinstance(v, (int, Fraction)) for v in scalars)
+        if exact and not explicit:
+            if ratio == "-":
+                message = f"{name} has no ratio form; see Number types"
+                raise TypeError(message)
+            return _ratio_call(name, values)
         converted = [
             Phases(*(_nearest(v) for v in vars(value).values()))
             if phase and isinstance(value, Phases)
@@ -107,7 +134,12 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
 
 def _install(functions: dict[str, Callable]) -> dict[str, Callable]:
     """Wrap existing plain names; keep every explicit precision name unchanged."""
-    return {
-        name: _wrap(name, function, functions[name + "_f32"]) if name in FORMS else function
-        for name, function in functions.items()
-    }
+    wrapped = {}
+    for name, function in functions.items():
+        if name in FORMS:
+            wrapped[name] = _wrap(name, function, functions[name + "_f32"])
+        elif name.endswith("_f32") and name.removesuffix("_f32") in FORMS:
+            wrapped[name] = _wrap(name.removesuffix("_f32"), function, function, explicit=True)
+        else:
+            wrapped[name] = function
+    return wrapped

@@ -195,3 +195,15 @@ def _evaluate(node: ast.AST, variables: dict) -> Fraction:
     return operations[type(node.op)](
         _evaluate(node.left, variables), _evaluate(node.right, variables)
     )
+
+
+def test_explicit_float32_bool_is_refused() -> None:
+    """Given a bool, when the explicit f32 form runs, then it is refused too."""
+    with pytest.raises(TypeError, match="bool"):
+        fluid.martinelli_parameter_f32(dp_liquid=True, dp_gas=1.0)
+
+
+def test_ratio_width_is_checked() -> None:
+    """Given an oversized ratio, when crossing the C boundary, then it cannot wrap."""
+    with pytest.raises(OverflowError, match="64-bit"):
+        fluid.equilibrium_quality(Fraction(2**64), 0, 1)

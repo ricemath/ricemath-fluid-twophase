@@ -2004,8 +2004,8 @@ print(fluid.equilibrium_quality(Fraction(3), Fraction(2), Fraction(4)))
 ```
 
 A `float` beside an exact number selects double precision. Each integer must fit
-that precision exactly: `2**53 + 1` raises `ValueError` in a rounded call. Exact
-scalar inputs and results must fit signed 64-bit numerators and denominators at
+that precision exactly: `2**53 + 1` raises `ValueError` in a rounded call. Ratio
+inputs, phase fields and exact results must fit signed 64-bit numerators and denominators at
 the native boundary; an oversized input raises `OverflowError`. A zero denominator
 is refused. A `bool` is not a real argument.
 
