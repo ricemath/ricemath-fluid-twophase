@@ -1,0 +1,1 @@
+- Independently recheck the SVERIF repairs, record focused runtime evidence, and retain open verification limits and the fresh-point regeneration failure.
