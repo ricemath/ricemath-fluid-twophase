@@ -25,7 +25,7 @@ SECTIONS = [
 
 
 def _run(code: str) -> str:
-    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    env = os.environ | {"PYTHONPATH": str(ROOT)}
     run = subprocess.run(
         args=[sys.executable, "-"],
         input=code,
