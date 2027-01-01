@@ -84,6 +84,9 @@ for my $row (@functions) {
         push @EXPORT_OK, $name . $suffix;
     }
 }
+Math::RiceMath::FluidTwophase::FFI::attach( $ffi, 'phases_new', 'rm_fluidtwophase_phases_new',
+    [qw(rho_liquid rho_gas mu_liquid mu_gas)], 0 );
+push @EXPORT_OK, 'phases_new';
 1;
 __END__
 =encoding utf8
@@ -127,6 +130,16 @@ Nothing is exported by default. Import names from C<@EXPORT_OK> with an explicit
 =head1 FUNCTIONS
 
 Use one consistent unit system. The examples use SI units. All scalar inputs must be finite Perl numbers. C<x> is the gas mass fraction. C<alpha> is the gas area fraction. Both are unitless. The individual domains below apply to both precisions. No published correlation range is checked. A value outside that range is an extrapolation. Each C<phases>, C<phases_in> or C<phases_out> argument is a hash reference. It has C<rho_liquid> and C<rho_gas> in kg/m³, and C<mu_liquid> and C<mu_gas> in Pa s. All four values must be finite and more than zero. The gas density must be less than the liquid density. The gas viscosity must not exceed the liquid viscosity. Each example uses the C<$phases> hash from L</SYNOPSIS>. Import the function named in the example, or use its full package name. Input gradients C<dp_liquid> and C<dp_gas> use each phase's own mass flux. Gradients C<dp_liquid_only> and C<dp_gas_only> use the total mass flux. C<mass_flux> is in kg/(m² s). Diameters are in m. Surface tension is in N/m. Gravity is in m/s². The Chisholm values 20, 12, 10 and 5 correspond to TT, VT, TV and VV. The first letter is the liquid regime. T means turbulent. V means viscous. Pass the numeric value; these constant names are not Perl exports.
+
+=head2 phases_new
+
+    my $phases = phases_new(1000, 1, 0.001, 0.000018);
+
+Returns a hash reference of checked properties, in rho_liquid, rho_gas,
+mu_liquid, mu_gas argument order. All must be finite and positive; gas density
+must be below liquid density and gas viscosity at most liquid viscosity.
+The C constructor supplies validation and the usual typed errors. Import
+C<phases_new> explicitly. The returned hash can be passed to plain functions.
 
 =head2 slip_void_fraction
 

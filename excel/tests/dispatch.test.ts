@@ -90,20 +90,29 @@ await test("missing required tools fail the gate without changing the package", 
   const before = await Promise.all(
     files.map((file: string): Promise<Buffer> => readFile(new URL(`../${file}`, import.meta.url))),
   );
+  const preflightEnd = gate.indexOf('\ncd "$(dirname "$0")/.."');
+  assert.ok(preflightEnd > 0, "prerequisites end before the gate changes directory");
+  const preflight = gate.slice(0, preflightEnd);
+  // Hide module-probe tools too, so this regression performs only executable checks.
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
     const result: SpawnSyncReturns<string> = spawnSync(
       "bash",
       [
         "-c",
         `command() {
-  if [ "$1" = -v ] && [ "$2" = "${tool}" ]; then return 1; fi
+  if [ "$1" = -v ]; then
+    case "$2" in
+      "${tool}"|rustup|perl|python3|cargo|Rscript|gprls|php) return 1 ;;
+    esac
+  fi
   builtin command "$@"
 }
-${gate}`,
+${preflight}`,
         "tools/gate.sh",
       ],
-      { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 5000 },
+      { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 1000 },
     );
+    assert.ifError(result.error);
     assert.equal(result.status, 1, result.stderr);
     assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);

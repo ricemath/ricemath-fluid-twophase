@@ -29,6 +29,7 @@ static int text_equal(const XLOPER12 *value, const char *text) {
 #define LABELS(name, params, core_params, core_args, udf_args, prep, types, labels, replay_args, count, native_args) labels
 #include "udf_list.h"
 static struct { const char *procedure; const char *types; const char *name; const char *labels; const char *help; unsigned seen; } registrations_expected[] = {
+    {"xll_version", "Q$", "FLUIDTWOPHASE.VERSION", "", "Return the C library version.", 0},
 #define UDF(name, id, shape, help) {"xll_" #name, shape(TYPES, name), "FLUIDTWOPHASE." #id, shape(LABELS, name), help, 0},
 #define UDFU(name, id, count, help) {"xll_" #name "_u", "QQQQ$", "FLUIDTWOPHASE." #id "_U", "values,std_devs,corr", help, 0},
 #include "udf_list.h"
@@ -245,6 +246,14 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; path[i] != 0; ++i) { if (path[i] == L'/') { path[i] = L'\\'; } }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
+    typedef XLOPER12 *(*version_fn)(void);
+    version_fn version;
+    FARPROC version_address = GetProcAddress(library, "xll_version");
+    check(version_address != NULL);
+    if (version_address == NULL) { FreeLibrary(library); return 1; }
+    memcpy((void *)&version, (const void *)&version_address, sizeof version);
+    check(text_equal(version(), rm_fluidtwophase_version()));
+    check(text_equal(version(), rm_fluidtwophase_version()));
     auto_fn open; FARPROC open_address = GetProcAddress(library, "xlAutoOpen"); memcpy((void *)&open, (const void *)&open_address, sizeof open);
     auto_fn close; FARPROC close_address = GetProcAddress(library, "xlAutoClose"); memcpy((void *)&close, (const void *)&close_address, sizeof close);
     info_fn info; FARPROC info_address = GetProcAddress(library, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&info_address, sizeof info);
