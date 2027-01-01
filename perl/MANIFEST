@@ -18,4 +18,5 @@ LICENSE
 README.md
 t/01-smoke.t
 t/04-uncertain.t
+t/05-phases.t
 t/22-pod.t
