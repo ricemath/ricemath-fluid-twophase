@@ -30,8 +30,10 @@ def header_functions() -> list[tuple[str, bool, list[tuple[str, str]]]]:
     names = {name for name, _ in declarations}
     for name, params in declarations:
         # The forms of this language come with its own task; keep unknown names strict.
-        if any(name.endswith(ending) and name.removesuffix(ending) in names
-               for ending in ("_ratio", "_i64")):
+        if any(
+            name.endswith(ending) and name.removesuffix(ending) in names
+            for ending in ("_ratio", "_i64")
+        ):
             continue
         if name.startswith("phases_new") or name == "error_kind":
             continue
