@@ -1,8 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Type dispatch and coverage of the Python number forms."""
 
+import ast
 import csv
 import dataclasses
+import operator
 import subprocess
 import sys
 from fractions import Fraction
@@ -67,6 +69,11 @@ def test_fraction_example(name: str) -> None:
     expected = function(*_arguments(name, float))
     assert float(result) == pytest.approx(expected, rel=2e-14)
     assert isinstance(result, Fraction if ratio == "exact" else float)
+    if ratio == "exact":
+        with (ROOT / "docs/number-forms.tsv").open() as stream:
+            row = next(r for r in csv.DictReader(stream, delimiter="\t") if r["function"] == name)
+        variables = dict(zip((p for p, _ in params), args, strict=True))
+        assert result == _evaluate(ast.parse(row["formula"], mode="eval").body, variables)
     # Passing exact values as keywords must use the same dispatch path.
     assert function(**dict(zip((p for p, _ in params), args, strict=True))) == result
 
@@ -98,9 +105,11 @@ def test_index_coverage() -> None:
     page = (ROOT / "python/README.md").read_text()
     for row in rows:
         name = row["function"]
-        if name not in FORMS:
-            assert f"`{name}`" in page
+        if not hasattr(fluid, name):
+            number_types = page.split("## Number types", 1)[1].split("## Uncertain values", 1)[0]
+            assert f"`{name}`" in number_types
             continue
+        assert name in FORMS
         assert FORMS[name][1:3] == [row["ratio"], row["f32"]]
         assert hasattr(fluid, name)
         assert hasattr(fluid, name + "_f32")
@@ -166,4 +175,23 @@ def test_float32_phase_fields() -> None:
     assert dataclasses.is_dataclass(phase)
     assert fluid.homogeneous_void_fraction(np.float32(0.5), phase) == (
         fluid.homogeneous_void_fraction_f32(np.float32(0.5), phase)
+    )
+
+
+def _evaluate(node: ast.AST, variables: dict) -> Fraction:
+    """Evaluate the index's elementary rational formula independently of the binding."""
+    if isinstance(node, ast.Name):
+        return variables[node.id]
+    if isinstance(node, ast.Constant):
+        return Fraction(node.value)
+    assert isinstance(node, ast.BinOp)
+    operations = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.Pow: operator.pow,
+    }
+    return operations[type(node.op)](
+        _evaluate(node.left, variables), _evaluate(node.right, variables)
     )
