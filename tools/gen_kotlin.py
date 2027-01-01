@@ -337,9 +337,13 @@ def header_names() -> list[str]:
 def tsv_text() -> str:
     """Return the text of kotlin/not-in-this-package.tsv."""
     rows = []
-    for name in header_names():
+    names = set(header_names())
+    for name in sorted(names):
         if name in NOT_IN_PACKAGE:
             rows.append(f"{name}\t{NOT_IN_PACKAGE[name]}")
+        elif any(name.endswith(e) and name.removesuffix(e) in names
+                 for e in ("_ratio", "_i64")):
+            rows.append(f"{name}\tthe forms of this language come with its own task")
         elif name.endswith("_propagate_f32"):
             reason = "the Java package has no float form of an uncertain function; Kotlin has none"
             rows.append(f"{name}\t{reason}")

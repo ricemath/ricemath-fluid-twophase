@@ -128,6 +128,9 @@ def read_headers() -> tuple[list[str], list[Func]]:
                 funcs.append(func)
             elif statement.startswith("typedef") and statement not in types:
                 types.append(statement)
+    names = {f.name for f in funcs}
+    funcs = [f for f in funcs if not any(f.name.endswith(e)
+             and f.name.removesuffix(e) in names for e in ("_ratio", "_i64"))]
     return types, funcs
 
 
@@ -305,6 +308,20 @@ def readme_text(funcs: list[Func]) -> str:
     return text[:start] + page_block(funcs) + text[stop + len(END) :]
 
 
+def missing_forms() -> str:
+    """Record C forms reserved for the PHP number-form task."""
+    names = set()
+    for header in HEADERS:
+        names.update(re.findall(r"\b(rm_fluidtwophase_\w+)\(", header.read_text()))
+    deferred = {n for n in names if any(n.endswith(e) and n.removesuffix(e) in names
+                                      for e in ("_ratio", "_i64"))}
+    path = ROOT / "php/not-in-this-package.tsv"
+    lines = [line for line in path.read_text().splitlines()
+             if line.split("\t")[0] not in deferred]
+    lines += [f"{n}\tthe forms of this language come with its own task" for n in sorted(deferred)]
+    return "\n".join(lines) + "\n"
+
+
 def outputs() -> dict[Path, str]:
     """Return the text of each generated file."""
     types, funcs = read_headers()
@@ -313,6 +330,7 @@ def outputs() -> dict[Path, str]:
         DECLARATIONS: declarations_text(types, prototypes()),
         WRAPPER: wrapper_text(funcs, counts),
         README: readme_text(funcs),
+        ROOT / "php/not-in-this-package.tsv": missing_forms(),
     }
 
 

@@ -148,11 +148,20 @@ Output:
 
 ## Functions that are not C# methods
 
-Each other function of the C header is a C# method. These are not, for the reasons given:
+The plain and float functions of the C header are C# methods, with these exceptions:
 
 - `ErrorKind`: the C function turns a status number into a kind number. C# gives you the kind as the enum `ErrorKind` and never shows a status number.
 - `ErrorKindName`: the C function gives the name of a kind number. Use `ErrorKind.ToString()`.
 - The library has no function that takes a slice or a callback, so no method needs a `ReadOnlySpan` or a delegate.
+
+## C number forms
+
+The C header also declares these forms for functions that have a plain C form:
+
+- `*_ratio`: the forms of this language come with its own task.
+- `*_i64`: the forms of this language come with its own task.
+
+The coverage test checks these exceptions and still requires every plain and float C# method.
 
 ## Functions
 

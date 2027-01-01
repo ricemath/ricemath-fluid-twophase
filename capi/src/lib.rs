@@ -9,6 +9,10 @@ extern crate std;
 use core::ffi::c_char;
 use ricemath_fluid_twophase::{Error, Float, Phases};
 pub mod measured;
+mod number;
+mod number_forms;
+pub use number::RmRatio;
+pub use number_forms::*;
 pub mod uncertain;
 // Core functions return errors and do not panic; the last Rust artifact in firmware holds the handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]

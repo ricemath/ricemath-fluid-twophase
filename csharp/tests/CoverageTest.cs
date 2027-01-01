@@ -51,6 +51,15 @@ internal static class CoverageTest
         Check.That(names.Count > 50, "the header lists functions: " + names.Count);
         foreach (string name in names)
         {
+            string numberBase = Regex.Replace(name, "_(ratio|i64)$", "", RegexOptions.None, TimeSpan.FromSeconds(1));
+            if (numberBase != name && names.Contains(numberBase))
+            {
+                string ending = name[numberBase.Length..];
+                Check.That(page.Contains("`*" + ending + "`: the forms of this language come with its own task", StringComparison.Ordinal),
+                    "README names the reason for " + name);
+                continue;
+            }
+
             bool single = text.Contains("rm_fluidtwophase_" + name + "_f32(", StringComparison.Ordinal);
             var methods = typeof(FluidTwophase).GetMethods().Where(m => m.Name == Pascal(name)).ToList();
             if (methods.Count > 0)

@@ -1,0 +1,2 @@
+- Generate C ratio and checked integer forms from the number-form index, with explicit scalar exports, phase records, example coverage and range checks.
+- Keep Java, C# and R header checks strict while documenting C integer and ratio forms assigned to their own language tasks.

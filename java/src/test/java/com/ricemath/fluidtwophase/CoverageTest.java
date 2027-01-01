@@ -55,6 +55,13 @@ public final class CoverageTest {
                 Check.that(readme.contains(entry), "java/README.md names the function " + name + " with a reason");
                 continue;
             }
+            String numberBase = name.replaceFirst("_(ratio|i64)$", "");
+            if (!numberBase.equals(name) && names.contains(numberBase)) {
+                String ending = name.substring(numberBase.length());
+                Check.that(readme.contains("`*" + ending + "`: the forms of this language come with its own task"),
+                    "java/README.md names the number form " + ending + " with a reason");
+                continue;
+            }
             boolean f32 = name.endsWith("_f32");
             String java = camel(f32 ? name.substring(0, name.length() - 4) : name);
             expectedMethods.add(java);

@@ -11,8 +11,12 @@ foreach (['Maven Central', 'Packagist', 'NuGet', 'composer require ricemath/'] a
 }
 check(str_contains($page, '## Release notes'), 'the page has Release notes');
 
-// One table line for each function of the headers, also bulk and batch calls.
-foreach (array_unique(headerFunctions()) as $name) {
+// One table line for each supported function, also bulk and batch calls.
+$names = array_unique(headerFunctions());
+foreach ($names as $name) {
+    if (deferredNumberForm($name, $names)) {
+        continue;
+    }
     [$base] = classify($name);
     if (in_array($base, ['error_kind', 'error_kind_name', 'version', 'note_text'], true)) {
         continue;

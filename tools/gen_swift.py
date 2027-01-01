@@ -85,7 +85,11 @@ def group(funcs: list[Func]) -> dict[str, Form]:
         ("propagate", re.compile(r"rm_fluidtwophase_(\w+?)_propagate(_f32)?")),
         ("measured", re.compile(r"rm_fluid_twophase_(\w+?)(_f32)?_u")),
     )
+    names = {f.name for f in funcs}
     for func in funcs:
+        if any(func.name.endswith(e) and func.name.removesuffix(e) in names
+               for e in ("_ratio", "_i64")):
+            continue
         for kind, pattern in patterns:
             match = pattern.fullmatch(func.name)
             if kind == "plain" and (match is None or match.group(1) in MISC):
@@ -314,6 +318,14 @@ def main() -> int:
     files[TESTS / "ReplayDispatch.swift"] = dispatch_file(forms)
     if PAGE.is_file() and BEGIN in PAGE.read_text(encoding="utf-8"):
         files[PAGE] = page_text(forms)
+    missing = ROOT / "swift/not-in-this-package.tsv"
+    names = {f.name for f in funcs}
+    deferred = {n for n in names if any(n.endswith(e) and n.removesuffix(e) in names
+                                      for e in ("_ratio", "_i64"))}
+    lines = [line for line in missing.read_text().splitlines()
+             if line.split("\t")[0] not in deferred]
+    lines += [f"{n}\tthe forms of this language come with its own task" for n in sorted(deferred)]
+    files[missing] = "\n".join(lines) + "\n"
     bad = 0
     for path, text in files.items():
         old = path.read_text(encoding="utf-8") if path.is_file() else None

@@ -26,7 +26,15 @@ def header_functions() -> list[tuple[str, bool, list[tuple[str, str]]]]:
     """Return (name, is32, [(kind, parameter)]) for each calculation of the header."""
     text = (ROOT / "capi/include/ricemath_fluidtwophase.h").read_text(encoding="utf-8")
     out = []
-    for name, params in re.findall(rf"^int32_t {PREFIX}(\w+)\((.*)\);$", text, re.MULTILINE):
+    declarations = re.findall(rf"^int32_t {PREFIX}(\w+)\((.*)\);$", text, re.MULTILINE)
+    names = {name for name, _ in declarations}
+    for name, params in declarations:
+        # The forms of this language come with its own task; keep unknown names strict.
+        if any(
+            name.endswith(ending) and name.removesuffix(ending) in names
+            for ending in ("_ratio", "_i64")
+        ):
+            continue
         if name.startswith("phases_new") or name == "error_kind":
             continue
         args = []
