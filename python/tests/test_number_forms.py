@@ -107,7 +107,9 @@ def test_index_coverage() -> None:
         if row["ratio"] == "-":
             assert f"`{name}`" in page
     assert {row["function"] for row in rows} >= FORMS.keys()
-    assert not {name + suffix for name in FORMS for suffix in ("_ratio", "_i64")} & set(fluid.__all__)
+    assert not {name + suffix for name in FORMS for suffix in ("_ratio", "_i64")} & set(
+        fluid.__all__
+    )
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, Fraction(2**53 + 1)])
@@ -142,8 +144,7 @@ def test_no_numpy_import() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathfluidtwophase; "
-            "assert 'numpy' not in sys.modules",
+            ("import sys; import pyrmathfluidtwophase; assert 'numpy' not in sys.modules"),
         ],
         check=False,
         capture_output=True,

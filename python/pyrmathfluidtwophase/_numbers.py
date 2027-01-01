@@ -59,7 +59,9 @@ def _exact_call(name: str, values: list[object]) -> Fraction:
     status = function(*(_ratio(v) for v in values), ctypes.byref(out), ctypes.byref(detail))
     package = sys.modules[__package__]
     if status and package.BACKEND == "pyo3":
-        package._native_pyo3.raise_for_status(status, detail.field.decode(), detail.reason.decode())
+        sys.modules[__package__ + "._native_pyo3"].raise_for_status(
+            status, detail.field.decode(), detail.reason.decode()
+        )
     check(status, detail)
     return Fraction(out.num, out.den)
 
