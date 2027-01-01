@@ -219,8 +219,30 @@ sub _note_warning {
     return { kind => $label, input => $input };
 }
 
+sub _attach_phases {
+    my ($ffi) = @_;
+    $ffi->attach(
+        [ 'rm_fluidtwophase_phases_new' => 'Math::RiceMath::FluidTwophase::phases_new' ],
+        [   ('double') x 4,
+            'record(Math::RiceMath::FluidTwophase::FFI::Phases)*',
+            'record(Math::RiceMath::FluidTwophase::FFI::Detail)*'
+        ],
+        'sint32',
+        sub {
+            my ( $native, @values ) = @_;
+            my $out    = Math::RiceMath::FluidTwophase::FFI::Phases->new;
+            my $detail = Math::RiceMath::FluidTwophase::FFI::Detail->new;
+            my $status = $native->( @values, $out, $detail );
+            Math::RiceMath::FluidTwophase::Error->from_detail($detail) if $status;
+            return { map { $_ => $out->$_() } qw(rho_liquid rho_gas mu_liquid mu_gas) };
+        }
+    );
+    return;
+}
+
 sub attach {
     my ( $ffi, $name, $c_name, $arguments, $small ) = @_;
+    return _attach_phases($ffi) if $name eq 'phases_new';
     my $scalar      = $small ? 'float' : 'double';
     my $phase_class = __PACKAGE__ . ( $small ? '::PhasesF32' : '::Phases' );
     my @types       = map { /\Aphases/x ? "record($phase_class)*" : $scalar } @{$arguments};

@@ -13,3 +13,7 @@ gprbuild -P your_project.gpr -largs -L target/release -lricemath_fluid_twophase_
 ```
 
 See [the Ada page](../docs/ada.md) for the full description.
+
+Create checked phase properties with `Properties.New_Phases` (the C API calls this
+`phases_new`). It returns `Phases_Result`, with either the properties or an error.
+The existing fixture replay tests construct properties through this function.

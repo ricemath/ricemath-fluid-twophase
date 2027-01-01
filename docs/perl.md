@@ -87,6 +87,10 @@ caught invalid_input: field=x position=0
 
 ## Functions
 
+| Function | Result |
+| --- | --- |
+| [`phases_new`](#phases_new) | Checked phase properties as a hash reference |
+
 Every function is also in a single-precision form with the suffix `_f32`. Pass the arguments by position, in the order of the table. Each name links to its section.
 
 | Function | Arguments |
@@ -1865,6 +1869,16 @@ Errors and notes:
   the function dies with the reason in the error, because no output is left.
 - `slip_void_fraction`, `homogeneous_void_fraction`, `homogeneous_density`, `mcadams_viscosity` and
   `lockhart_martinelli_xtt` take numbers only. A record for them dies with an `InvalidInput` error.
+
+### `phases_new`
+
+Import `phases_new` and call
+`my $phases = phases_new($rho_liquid, $rho_gas, $mu_liquid, $mu_gas);`.
+The result is a hash reference in the same shape as a plain phase argument.
+The C constructor checks finite positive properties, gas density below liquid
+density, and gas viscosity at most liquid viscosity. Invalid input throws the
+usual typed C error with its property field and argument position.
+This constructor uses double precision.
 
 ## Errors
 
