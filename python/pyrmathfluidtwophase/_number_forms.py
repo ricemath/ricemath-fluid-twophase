@@ -1655,119 +1655,119 @@ FORMS = json.loads(
 """,
 )
 
-# slip_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# slip_void_fraction_i64: selected by the argument types, under the existing Python name.
-# homogeneous_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# homogeneous_void_fraction_i64: selected by the argument types, under the existing Python name.
-# homogeneous_density_ratio: selected by the argument types, under the existing Python name.
-# homogeneous_density_i64: selected by the argument types, under the existing Python name.
-# mcadams_viscosity_ratio: selected by the argument types, under the existing Python name.
-# mcadams_viscosity_i64: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_xtt_ratio: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_xtt_i64: selected by the argument types, under the existing Python name.
-# thom_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# thom_void_fraction_i64: selected by the argument types, under the existing Python name.
-# thom_boiling_superheat_ratio: selected by the argument types, under the existing Python name.
-# thom_boiling_superheat_i64: selected by the argument types, under the existing Python name.
-# cooper_pool_boiling_htc_ratio: selected by the argument types, under the existing Python name.
-# cooper_pool_boiling_htc_i64: selected by the argument types, under the existing Python name.
-# chen_enhancement_factor_ratio: selected by the argument types, under the existing Python name.
-# chen_enhancement_factor_i64: selected by the argument types, under the existing Python name.
-# chen_suppression_factor_ratio: selected by the argument types, under the existing Python name.
-# chen_suppression_factor_i64: selected by the argument types, under the existing Python name.
-# nusselt_vertical_condensation_htc_ratio: selected by the argument types, under the existing Python name.
-# nusselt_vertical_condensation_htc_i64: selected by the argument types, under the existing Python name.
-# shah_condensation_htc_ratio: selected by the argument types, under the existing Python name.
-# shah_condensation_htc_i64: selected by the argument types, under the existing Python name.
-# martinelli_parameter_ratio: selected by the argument types, under the existing Python name.
-# martinelli_parameter_i64: selected by the argument types, under the existing Python name.
-# chisholm_liquid_multiplier_ratio: selected by the argument types, under the existing Python name.
-# chisholm_liquid_multiplier_i64: selected by the argument types, under the existing Python name.
-# chisholm_gas_multiplier_ratio: selected by the argument types, under the existing Python name.
-# chisholm_gas_multiplier_i64: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_gradient_ratio: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_gradient_i64: selected by the argument types, under the existing Python name.
-# chisholm_b_coefficient_ratio: selected by the argument types, under the existing Python name.
-# chisholm_b_coefficient_i64: selected by the argument types, under the existing Python name.
-# chisholm_b_multiplier_ratio: selected by the argument types, under the existing Python name.
-# chisholm_b_multiplier_i64: selected by the argument types, under the existing Python name.
-# chisholm_b_gradient_ratio: selected by the argument types, under the existing Python name.
-# chisholm_b_gradient_i64: selected by the argument types, under the existing Python name.
-# critical_pressure_ratio_leung_ratio: selected by the argument types, under the existing Python name.
-# critical_pressure_ratio_leung_i64: selected by the argument types, under the existing Python name.
-# critical_mass_flux_leung_ratio: selected by the argument types, under the existing Python name.
-# critical_mass_flux_leung_i64: selected by the argument types, under the existing Python name.
-# critical_slip_ratio_fauske_ratio: selected by the argument types, under the existing Python name.
-# critical_slip_ratio_fauske_i64: selected by the argument types, under the existing Python name.
-# critical_slip_ratio_moody_ratio: selected by the argument types, under the existing Python name.
-# critical_slip_ratio_moody_i64: selected by the argument types, under the existing Python name.
-# fitting_multiplier_homogeneous_ratio: selected by the argument types, under the existing Python name.
-# fitting_multiplier_homogeneous_i64: selected by the argument types, under the existing Python name.
-# fitting_multiplier_chisholm_ratio: selected by the argument types, under the existing Python name.
-# fitting_multiplier_chisholm_i64: selected by the argument types, under the existing Python name.
-# drift_flux_quality_ratio: selected by the argument types, under the existing Python name.
-# drift_flux_quality_i64: selected by the argument types, under the existing Python name.
-# total_superficial_velocity_ratio: selected by the argument types, under the existing Python name.
-# total_superficial_velocity_i64: selected by the argument types, under the existing Python name.
-# superficial_gas_velocity_ratio: selected by the argument types, under the existing Python name.
-# superficial_gas_velocity_i64: selected by the argument types, under the existing Python name.
-# superficial_liquid_velocity_ratio: selected by the argument types, under the existing Python name.
-# superficial_liquid_velocity_i64: selected by the argument types, under the existing Python name.
-# equilibrium_quality_ratio: selected by the argument types, under the existing Python name.
-# equilibrium_quality_i64: selected by the argument types, under the existing Python name.
-# slip_quality_ratio: selected by the argument types, under the existing Python name.
-# slip_quality_i64: selected by the argument types, under the existing Python name.
-# slip_ratio_ratio: selected by the argument types, under the existing Python name.
-# slip_ratio_i64: selected by the argument types, under the existing Python name.
-# friedel_multiplier_ratio: selected by the argument types, under the existing Python name.
-# friedel_multiplier_i64: selected by the argument types, under the existing Python name.
-# two_phase_froude_number_ratio: selected by the argument types, under the existing Python name.
-# two_phase_froude_number_i64: selected by the argument types, under the existing Python name.
-# two_phase_weber_number_ratio: selected by the argument types, under the existing Python name.
-# two_phase_weber_number_i64: selected by the argument types, under the existing Python name.
-# friction_gradient_ratio: selected by the argument types, under the existing Python name.
-# friction_gradient_i64: selected by the argument types, under the existing Python name.
-# muller_steinhagen_heck_gradient_ratio: selected by the argument types, under the existing Python name.
-# muller_steinhagen_heck_gradient_i64: selected by the argument types, under the existing Python name.
-# void_weighted_density_ratio: selected by the argument types, under the existing Python name.
-# void_weighted_density_i64: selected by the argument types, under the existing Python name.
-# momentum_density_ratio: selected by the argument types, under the existing Python name.
-# momentum_density_i64: selected by the argument types, under the existing Python name.
-# acceleration_pressure_change_ratio: selected by the argument types, under the existing Python name.
-# acceleration_pressure_change_i64: selected by the argument types, under the existing Python name.
-# homogeneous_acceleration_pressure_change_ratio: selected by the argument types, under the existing Python name.
-# homogeneous_acceleration_pressure_change_i64: selected by the argument types, under the existing Python name.
-# hydrostatic_gradient_ratio: selected by the argument types, under the existing Python name.
-# hydrostatic_gradient_i64: selected by the argument types, under the existing Python name.
-# gas_velocity_ratio: selected by the argument types, under the existing Python name.
-# gas_velocity_i64: selected by the argument types, under the existing Python name.
-# liquid_velocity_ratio: selected by the argument types, under the existing Python name.
-# liquid_velocity_i64: selected by the argument types, under the existing Python name.
-# drift_flux_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# drift_flux_void_fraction_i64: selected by the argument types, under the existing Python name.
-# rouhani_axelsson_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# rouhani_axelsson_void_fraction_i64: selected by the argument types, under the existing Python name.
-# gregory_scott_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# gregory_scott_void_fraction_i64: selected by the argument types, under the existing Python name.
-# nicklin_wilkes_davidson_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# nicklin_wilkes_davidson_void_fraction_i64: selected by the argument types, under the existing Python name.
-# dix_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# dix_void_fraction_i64: selected by the argument types, under the existing Python name.
-# rouhani_axelsson_2_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# rouhani_axelsson_2_void_fraction_i64: selected by the argument types, under the existing Python name.
-# zivi_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# zivi_void_fraction_i64: selected by the argument types, under the existing Python name.
-# chisholm_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# chisholm_void_fraction_i64: selected by the argument types, under the existing Python name.
-# smith_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# smith_void_fraction_i64: selected by the argument types, under the existing Python name.
-# armand_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# armand_void_fraction_i64: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# lockhart_martinelli_void_fraction_i64: selected by the argument types, under the existing Python name.
-# fauske_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# fauske_void_fraction_i64: selected by the argument types, under the existing Python name.
-# huq_loth_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# huq_loth_void_fraction_i64: selected by the argument types, under the existing Python name.
-# baroczy_void_fraction_ratio: selected by the argument types, under the existing Python name.
-# baroczy_void_fraction_i64: selected by the argument types, under the existing Python name.
+# slip_void_fraction_ratio: type dispatch.
+# slip_void_fraction_i64: type dispatch.
+# homogeneous_void_fraction_ratio: type dispatch.
+# homogeneous_void_fraction_i64: type dispatch.
+# homogeneous_density_ratio: type dispatch.
+# homogeneous_density_i64: type dispatch.
+# mcadams_viscosity_ratio: type dispatch.
+# mcadams_viscosity_i64: type dispatch.
+# lockhart_martinelli_xtt_ratio: type dispatch.
+# lockhart_martinelli_xtt_i64: type dispatch.
+# thom_void_fraction_ratio: type dispatch.
+# thom_void_fraction_i64: type dispatch.
+# thom_boiling_superheat_ratio: type dispatch.
+# thom_boiling_superheat_i64: type dispatch.
+# cooper_pool_boiling_htc_ratio: type dispatch.
+# cooper_pool_boiling_htc_i64: type dispatch.
+# chen_enhancement_factor_ratio: type dispatch.
+# chen_enhancement_factor_i64: type dispatch.
+# chen_suppression_factor_ratio: type dispatch.
+# chen_suppression_factor_i64: type dispatch.
+# nusselt_vertical_condensation_htc_ratio: type dispatch.
+# nusselt_vertical_condensation_htc_i64: type dispatch.
+# shah_condensation_htc_ratio: type dispatch.
+# shah_condensation_htc_i64: type dispatch.
+# martinelli_parameter_ratio: type dispatch.
+# martinelli_parameter_i64: type dispatch.
+# chisholm_liquid_multiplier_ratio: type dispatch.
+# chisholm_liquid_multiplier_i64: type dispatch.
+# chisholm_gas_multiplier_ratio: type dispatch.
+# chisholm_gas_multiplier_i64: type dispatch.
+# lockhart_martinelli_gradient_ratio: type dispatch.
+# lockhart_martinelli_gradient_i64: type dispatch.
+# chisholm_b_coefficient_ratio: type dispatch.
+# chisholm_b_coefficient_i64: type dispatch.
+# chisholm_b_multiplier_ratio: type dispatch.
+# chisholm_b_multiplier_i64: type dispatch.
+# chisholm_b_gradient_ratio: type dispatch.
+# chisholm_b_gradient_i64: type dispatch.
+# critical_pressure_ratio_leung_ratio: type dispatch.
+# critical_pressure_ratio_leung_i64: type dispatch.
+# critical_mass_flux_leung_ratio: type dispatch.
+# critical_mass_flux_leung_i64: type dispatch.
+# critical_slip_ratio_fauske_ratio: type dispatch.
+# critical_slip_ratio_fauske_i64: type dispatch.
+# critical_slip_ratio_moody_ratio: type dispatch.
+# critical_slip_ratio_moody_i64: type dispatch.
+# fitting_multiplier_homogeneous_ratio: type dispatch.
+# fitting_multiplier_homogeneous_i64: type dispatch.
+# fitting_multiplier_chisholm_ratio: type dispatch.
+# fitting_multiplier_chisholm_i64: type dispatch.
+# drift_flux_quality_ratio: type dispatch.
+# drift_flux_quality_i64: type dispatch.
+# total_superficial_velocity_ratio: type dispatch.
+# total_superficial_velocity_i64: type dispatch.
+# superficial_gas_velocity_ratio: type dispatch.
+# superficial_gas_velocity_i64: type dispatch.
+# superficial_liquid_velocity_ratio: type dispatch.
+# superficial_liquid_velocity_i64: type dispatch.
+# equilibrium_quality_ratio: type dispatch.
+# equilibrium_quality_i64: type dispatch.
+# slip_quality_ratio: type dispatch.
+# slip_quality_i64: type dispatch.
+# slip_ratio_ratio: type dispatch.
+# slip_ratio_i64: type dispatch.
+# friedel_multiplier_ratio: type dispatch.
+# friedel_multiplier_i64: type dispatch.
+# two_phase_froude_number_ratio: type dispatch.
+# two_phase_froude_number_i64: type dispatch.
+# two_phase_weber_number_ratio: type dispatch.
+# two_phase_weber_number_i64: type dispatch.
+# friction_gradient_ratio: type dispatch.
+# friction_gradient_i64: type dispatch.
+# muller_steinhagen_heck_gradient_ratio: type dispatch.
+# muller_steinhagen_heck_gradient_i64: type dispatch.
+# void_weighted_density_ratio: type dispatch.
+# void_weighted_density_i64: type dispatch.
+# momentum_density_ratio: type dispatch.
+# momentum_density_i64: type dispatch.
+# acceleration_pressure_change_ratio: type dispatch.
+# acceleration_pressure_change_i64: type dispatch.
+# homogeneous_acceleration_pressure_change_ratio: type dispatch.
+# homogeneous_acceleration_pressure_change_i64: type dispatch.
+# hydrostatic_gradient_ratio: type dispatch.
+# hydrostatic_gradient_i64: type dispatch.
+# gas_velocity_ratio: type dispatch.
+# gas_velocity_i64: type dispatch.
+# liquid_velocity_ratio: type dispatch.
+# liquid_velocity_i64: type dispatch.
+# drift_flux_void_fraction_ratio: type dispatch.
+# drift_flux_void_fraction_i64: type dispatch.
+# rouhani_axelsson_void_fraction_ratio: type dispatch.
+# rouhani_axelsson_void_fraction_i64: type dispatch.
+# gregory_scott_void_fraction_ratio: type dispatch.
+# gregory_scott_void_fraction_i64: type dispatch.
+# nicklin_wilkes_davidson_void_fraction_ratio: type dispatch.
+# nicklin_wilkes_davidson_void_fraction_i64: type dispatch.
+# dix_void_fraction_ratio: type dispatch.
+# dix_void_fraction_i64: type dispatch.
+# rouhani_axelsson_2_void_fraction_ratio: type dispatch.
+# rouhani_axelsson_2_void_fraction_i64: type dispatch.
+# zivi_void_fraction_ratio: type dispatch.
+# zivi_void_fraction_i64: type dispatch.
+# chisholm_void_fraction_ratio: type dispatch.
+# chisholm_void_fraction_i64: type dispatch.
+# smith_void_fraction_ratio: type dispatch.
+# smith_void_fraction_i64: type dispatch.
+# armand_void_fraction_ratio: type dispatch.
+# armand_void_fraction_i64: type dispatch.
+# lockhart_martinelli_void_fraction_ratio: type dispatch.
+# lockhart_martinelli_void_fraction_i64: type dispatch.
+# fauske_void_fraction_ratio: type dispatch.
+# fauske_void_fraction_i64: type dispatch.
+# huq_loth_void_fraction_ratio: type dispatch.
+# huq_loth_void_fraction_i64: type dispatch.
+# baroczy_void_fraction_ratio: type dispatch.
+# baroczy_void_fraction_i64: type dispatch.

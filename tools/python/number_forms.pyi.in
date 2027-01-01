@@ -3,7 +3,7 @@
 import enum
 from builtins import float as _r
 from fractions import Fraction
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 __version__: str
 
@@ -53,7 +53,7 @@ class _Float32(Protocol):
     def dtype(self) -> object: ...
     def __float__(self) -> float: ...
 
-_Real = _r | int | Fraction | _Float32
+_Real: TypeAlias = _r | int | Fraction | _Float32
 
 class Phases:
     rho_liquid: _Real

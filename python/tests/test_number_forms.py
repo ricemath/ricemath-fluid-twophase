@@ -107,7 +107,7 @@ def test_index_coverage() -> None:
         if row["ratio"] == "-":
             assert f"`{name}`" in page
     assert {row["function"] for row in rows} >= FORMS.keys()
-    assert not any(n.endswith(("_ratio", "_i64")) for n in fluid.__all__)
+    assert not {name + suffix for name in FORMS for suffix in ("_ratio", "_i64")} & set(fluid.__all__)
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, Fraction(2**53 + 1)])
@@ -126,7 +126,7 @@ def test_zero_denominator() -> None:
     """Given a zero denominator, when constructing an input, then Python refuses it."""
     with pytest.raises(ZeroDivisionError):
         fluid.martinelli_parameter(Fraction(1, 0), 1)
-    with pytest.raises(ValueError, match="equal|zero|positive|denominator"):
+    with pytest.raises(ValueError, match="must be greater than h_liquid"):
         fluid.equilibrium_quality(Fraction(3), Fraction(2), Fraction(2))
 
 
@@ -142,7 +142,8 @@ def test_no_numpy_import() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathfluidtwophase; assert 'numpy' not in sys.modules",
+            "import sys; import pyrmathfluidtwophase; "
+            "assert 'numpy' not in sys.modules",
         ],
         check=False,
         capture_output=True,

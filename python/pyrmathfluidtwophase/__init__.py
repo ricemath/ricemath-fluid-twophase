@@ -10,6 +10,7 @@ import importlib
 import types
 
 from ._native import LibraryNotFoundError
+from ._numbers import _install
 from ._phases import Phases
 from ._uncertain import NearLimitWarning, Unavailable
 
@@ -73,7 +74,6 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
-from ._numbers import _install
 
 FUNCTIONS = _install(FUNCTIONS)
 

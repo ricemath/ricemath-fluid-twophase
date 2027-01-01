@@ -35,7 +35,7 @@ def render() -> str:
             ast.literal_eval(f"({example},)"),
         )
     symbols = [
-        f"# {name}_{form}: selected by the argument types, under the existing Python name."
+        f"# {name}_{form}: type dispatch."
         for name, (_, ratio, _, _) in entries.items()
         if ratio != "-"
         for form in ("ratio", "i64")

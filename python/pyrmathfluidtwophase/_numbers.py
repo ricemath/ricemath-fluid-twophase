@@ -56,7 +56,11 @@ def _exact_call(name: str, values: list[object]) -> Fraction:
     function.argtypes = [*([_Ratio] * len(values)), ctypes.POINTER(_Ratio), ctypes.POINTER(Detail)]
     function.restype = ctypes.c_int32
     out, detail = _Ratio(), Detail()
-    check(function(*(_ratio(v) for v in values), ctypes.byref(out), ctypes.byref(detail)), detail)
+    status = function(*(_ratio(v) for v in values), ctypes.byref(out), ctypes.byref(detail))
+    package = sys.modules[__package__]
+    if status and package.BACKEND == "pyo3":
+        package._native_pyo3.raise_for_status(status, detail.field.decode(), detail.reason.decode())
+    check(status, detail)
     return Fraction(out.num, out.den)
 
 
