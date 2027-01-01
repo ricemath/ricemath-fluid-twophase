@@ -73,6 +73,10 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
+from ._numbers import _install
+
+FUNCTIONS = _install(FUNCTIONS)
+
 # The functions join the module and `__all__` here, from the route in use.
 globals().update(FUNCTIONS)
 globals()["__all__"] = [*__all__, *FUNCTIONS]
