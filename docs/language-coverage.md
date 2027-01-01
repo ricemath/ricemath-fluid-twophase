@@ -4,7 +4,6 @@ Each language folder of this library should have each function of the C header. 
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | *_ratio | the forms of this language come with its own task |
 | ada | *_i64 | the forms of this language come with its own task |
 | cobol | *_ratio | the forms of this language come with its own task |
@@ -27,11 +26,7 @@ Each language folder of this library should have each function of the C header. 
 | perl | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
-=======
 | ada | phases_new | the name is Properties.New_Phases |
 | excel | phases_new | The worksheet API takes four numeric cells as a phase range; a cell cannot hold the C phases record. Each calculation validates the supplied properties. |
 | excel-xll | phases_new | The worksheet API takes four numeric cells as a phase range; a cell cannot hold the C phases record. Each calculation validates the supplied properties. |
->>>>>>> a79f5e66ba4af210ee0d3f146607bd352e1eb658
 | r | phases_new | the name is phases |
