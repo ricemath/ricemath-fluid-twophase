@@ -1,6 +1,6 @@
 //! The review gate scope: `tools/gate_scope.py --self-test` checks its language rules against
-//! `tools/gate.sh`. The crate package has no `tools/` folder, so the test passes with a message
-//! when the script or `python3` is not there.
+//! `tools/gate.sh`, including tests-only and documentation-only changes. The crate package has no
+//! `tools/` folder, so the test passes with a message when the script or `python3` is not there.
 
 use std::path::Path;
 use std::process::Command;
@@ -36,4 +36,12 @@ fn gate_scope_self_test_passes() {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
+    // Given no review base, the selector must ask the caller for the unchanged whole gate.
+    let merge = Command::new("python3")
+        .args(["-I", "tools/gate_scope.py", "target/unused-gate-scope.sh"])
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .current_dir(root)
+        .output()
+        .expect("run gate scope without a review base");
+    assert_eq!(merge.status.code(), Some(3));
 }
