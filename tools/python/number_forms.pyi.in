@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
+import enum
+from builtins import float as _r
+from fractions import Fraction
+from typing import Protocol, TypeAlias, overload
+
+__version__: str
+
+class ErrorKind(enum.IntEnum):
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
+
+class FluidTwophaseError(Exception):
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+    def __init__(self, status: int, detail: object) -> None: ...
+
+class InvalidInputError(FluidTwophaseError, ValueError): ...
+class NoValueError(FluidTwophaseError, ArithmeticError): ...
+class NullPointerError(FluidTwophaseError, ValueError): ...
+class PanicError(FluidTwophaseError): ...
+class UnknownError(FluidTwophaseError): ...
+class LibraryNotFoundError(OSError): ...
+
+class Measured(Protocol):
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
+
+class NearLimitWarning(UserWarning): ...
+
+class Unavailable:
+    value: None
+    unavailable: dict[str, str]
+    def __init__(self, value: None, unavailable: dict[str, str]) -> None: ...
+
+class _Float32(Protocol):
+    @property
+    def dtype(self) -> object: ...
+    def __float__(self) -> float: ...
+
+_Real: TypeAlias = _r | int | Fraction | _Float32
+
+class Phases:
+    rho_liquid: _Real
+    rho_gas: _Real
+    mu_liquid: _Real
+    mu_gas: _Real
+    def __init__(
+        self,
+        rho_liquid: _Real,
+        rho_gas: _Real,
+        mu_liquid: _Real,
+        mu_gas: _Real,
+    ) -> None: ...
+

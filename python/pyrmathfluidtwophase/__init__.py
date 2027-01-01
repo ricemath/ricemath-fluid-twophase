@@ -10,6 +10,7 @@ import importlib
 import types
 
 from ._native import LibraryNotFoundError
+from ._numbers import _install
 from ._phases import Phases
 from ._uncertain import NearLimitWarning, Unavailable
 
@@ -73,6 +74,9 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
+
+FUNCTIONS = _install(FUNCTIONS)
+
 # The functions join the module and `__all__` here, from the route in use.
 globals().update(FUNCTIONS)
 globals()["__all__"] = [*__all__, *FUNCTIONS]

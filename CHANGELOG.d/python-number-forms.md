@@ -1,0 +1,1 @@
+- Python keeps its existing names and float results, selects single precision for NumPy float32 inputs, and accepts checked integers and fractions with exact Fraction results where supported. The shared number-form index generates dispatch metadata, type hints and example coverage.
