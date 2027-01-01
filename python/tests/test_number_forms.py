@@ -122,7 +122,7 @@ def test_index_coverage() -> None:
             assert f"`{name}`" in page
     assert {row["function"] for row in rows} >= FORMS.keys()
     assert not {name + suffix for name in FORMS for suffix in ("_ratio", "_i64")} & set(
-        getattr(fluid, "__all__")
+        vars(fluid)["__all__"]
     )
 
 

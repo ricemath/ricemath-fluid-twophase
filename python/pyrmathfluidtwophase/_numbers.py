@@ -120,10 +120,10 @@ def _wrap(name: str, plain: Callable, single: Callable, *, explicit: bool = Fals
             if phase and isinstance(value, Phases)
             for field in vars(value).values()
         ]
-        if any(isinstance(v, bool) for v in [*scalars, *fields]):
+        if any(isinstance(v, bool) for v in (*scalars, *fields)):
             message = "bool is not a real argument"
             raise TypeError(message)
-        if not explicit and f32 != "-" and all(_float32(v) for v in [*scalars, *fields]):
+        if not explicit and f32 != "-" and all(_float32(v) for v in (*scalars, *fields)):
             return single(*args, **kwargs)
         exact = all(isinstance(v, (int, Fraction)) for v in scalars)
         if exact and not explicit:
