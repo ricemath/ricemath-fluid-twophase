@@ -11,10 +11,12 @@ my @fields = qw(rho_liquid rho_gas mu_liquid mu_gas);
 my $data = File::Spec->catfile( dirname(__FILE__), '..', '..', 'tests', 'data', 'void_slip_2.tsv' );
 skip_all('repository phase inputs required') if !-f $data;
 open my $fh, '<', $data or croak "cannot open phase inputs: $!";
+my @lines = <$fh>;
+close $fh;
 my $count = 0;
 
 # Given generated phase inputs, construction preserves each field and produces usable properties.
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     next if $line =~ /\A\s*\#/x;
     my @columns = split /\t/x, $line;
     next if @columns < 3;
@@ -47,6 +49,6 @@ while ( my $line = <$fh> ) {
     }
     last if ++$count >= 8;
 }
-close $fh;
 ok( $count > 0, 'replayed generated phase inputs' );
 done_testing;
+1;

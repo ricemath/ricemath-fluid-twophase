@@ -42,7 +42,7 @@ for my $name (@Math::RiceMath::FluidTwophase::EXPORT_OK) {
     if ( $name eq 'phases_new' ) {
         like(
             $api // q{},
-            qr/constructor uses double precision/x,
+            qr/constructor[ ]uses[ ]double[ ]precision/x,
             'constructor precision documented'
         );
         next;
