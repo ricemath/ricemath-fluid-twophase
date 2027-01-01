@@ -125,7 +125,8 @@ def example_number(text: str) -> Fraction:
     """Read an indexed number and reject unsupported expressions."""
     number = forms.number(text)
     if number is None:
-        raise ValueError(f"unsupported indexed number: {text}")
+        message = f"unsupported indexed number: {text}"
+        raise ValueError(message)
     return number
 
 
